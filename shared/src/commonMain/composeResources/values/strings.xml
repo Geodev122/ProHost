@@ -1339,6 +1339,11 @@
     <string name="admin_web_console_title">Admin tools are on the web</string>
     <string name="admin_web_console_body">Open the ProHost console in your browser and sign in with this admin account to manage users, listings, payments and reports.</string>
     <string name="admin_web_console_open">Open the web console</string>
+    <string name="send_you_notifications">send you notifications</string>
+    <string name="notifications_prompt_message">Get booking requests, answers and reminders the moment they happen.</string>
+    <string name="notifications_blocked_message">Notifications are turned off for ProHost. Open Settings and allow notifications so you don't miss booking requests.</string>
+    <string name="launch_location_prompt_message">Used to show spaces near you and to centre the map on where you are. ProHost never tracks your location.</string>
+    <string name="device_location_off_message">Location is turned off on this device. Turn it on in Settings › Privacy &amp; Security › Location Services to see spaces near you.</string>
     <plurals name="x_dates">
         <item quantity="one">%1$s • 1 date</item>
         <item quantity="other">%1$s • %2$d dates</item>

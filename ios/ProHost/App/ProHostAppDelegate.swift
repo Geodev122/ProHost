@@ -45,9 +45,9 @@ final class ProHostAppDelegate: NSObject, UIApplicationDelegate {
         IosPush.shared.install(bridge: FcmTokenBridge())
         Messaging.messaging().delegate = self
         UNUserNotificationCenter.current().delegate = self
-        // Analytics is opt-in (shared consent dialog); the notification prompt waits for that choice, like Android.
+        // Analytics is opt-in (shared consent dialog). The notification prompt is the shared LaunchPermissionPrompts (asked on
+        // every start while off); registering for the APNs token shows nothing and keeps the FCM token fresh.
         IosPlatform.shared.installAnalytics(sink: FirebaseAnalyticsSink()) {
-            UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound]) { _, _ in }
             DispatchQueue.main.async { application.registerForRemoteNotifications() }
         }
         return true

@@ -263,6 +263,9 @@ object AnalyticsTracker {
     /** [result]: granted, denied, blocked (Android won't ask again) or location_off. */
     fun locationPermission(result: String, source: String) =
         log(Event.LOCATION_PERMISSION, mapOf(Param.RESULT to result, Param.SOURCE to source))
+    /** Launch prompt answered: [permission] notifications | location, [action] allow | settings | turn_on | not_now. */
+    fun launchPermissionPrompt(permission: String, action: String) =
+        log(Event.LAUNCH_PERMISSION_PROMPT, mapOf(Param.SOURCE to permission, Param.ACTION to action))
 
     // ---- discovery --------------------------------------------------------------------
 

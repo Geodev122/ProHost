@@ -346,3 +346,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   Unlimited, optional congratulation email from admin@pro-host.tech, EN + AR); new grant id `admin_forced_single`
   (ownerListingLimit 1); Maintenance `grantpremium`. First use: an iOS sign-up granted Unlimited for free on the owner's
   request; the email was shown to the owner before sending.
+- 28 Nov 2026: owner approved the grant email → sent to the iOS sign-up (U-8Q912M) from admin@pro-host.tech + in-app welcome
+  notification (no device token on her account yet). App change requested by the owner: notifications and location are asked
+  on every start while off (LaunchPermissionPrompts), never when on; ships with the next Android/TestFlight builds.

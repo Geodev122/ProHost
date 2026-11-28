@@ -366,7 +366,12 @@ plan + recurring price + date;
   `SystemStylePermissionDialog` (`ui/components/PermissionPrompts.kt`, Android 12+ permission-dialog look: centred icon,
   "Allow **ProHost** to …?", stacked equal-weight choices). Location goes through `rememberLocationAccess` (rationale →
   system prompt → "Open settings" when blocked for good → Play services' "turn on location" dialog), never a toast.
-  The notification prompt waits for the first-launch analytics choice (`MainActivity`), so prompts never stack.
+  Launch prompts (owner, 28 Nov 2026): `LaunchPermissionPrompts` (shared, in `ProHostAppRoot`) asks on EVERY app start, once
+  the signed-in shell is up and the analytics choice is made, for notifications and then location when they are off, and never
+  when on (`nextLaunchPrompt`, unit-tested; platform status via `rememberPlatformPermissions`: Android system prompts +
+  "asked before" flag → blocked → Settings, Play services "turn on location"; iOS UserNotifications + Core Location bridge).
+  "Not now" = asked again next start. Analytics consent is NOT re-asked (free one-time choice). No other code requests these
+  at launch (MainActivity / AppDelegate only register for the token); the map keeps its in-context location prompt.
 - No camera / photo-library permissions (Play Photo & Video Permissions policy): the manifest strips CAMERA,
   READ_MEDIA_IMAGES/VIDEO and READ_EXTERNAL_STORAGE (`tools:node="remove"`); photos come from `PickVisualMedia` /
   `GetContent`, "Take Photo" hands off via `TakePicture` (needs no permission when CAMERA isn't declared — declaring it

@@ -1339,4 +1339,9 @@
     <string name="admin_web_console_title">أدوات المشرف متاحة على الويب</string>
     <string name="admin_web_console_body">افتح لوحة ProHost في المتصفح وسجّل الدخول بحساب المشرف هذا لإدارة المستخدمين والإعلانات والمدفوعات والبلاغات.</string>
     <string name="admin_web_console_open">افتح لوحة الويب</string>
+    <string name="send_you_notifications">إرسال الإشعارات إليك</string>
+    <string name="notifications_prompt_message">تصلك طلبات الحجز والردود والتذكيرات فور حدوثها.</string>
+    <string name="notifications_blocked_message">الإشعارات متوقفة لتطبيق ProHost. افتح الإعدادات واسمح بالإشعارات كي لا تفوتك طلبات الحجز.</string>
+    <string name="launch_location_prompt_message">يُستخدم لعرض المساحات القريبة منك وتوسيط الخريطة على مكانك. لا يتتبّع ProHost موقعك أبداً.</string>
+    <string name="device_location_off_message">الموقع متوقف على هذا الجهاز. فعّله من الإعدادات › الخصوصية والأمن › خدمات الموقع لترى المساحات القريبة منك.</string>
 </resources>

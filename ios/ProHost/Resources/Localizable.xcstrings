@@ -5690,6 +5690,23 @@
         }
       }
     },
+    "device_location_off_message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Location is turned off on this device. Turn it on in Settings › Privacy & Security › Location Services to see spaces near you."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الموقع متوقف على هذا الجهاز. فعّله من الإعدادات › الخصوصية والأمن › خدمات الموقع لترى المساحات القريبة منك."
+          }
+        }
+      }
+    },
     "discard": {
       "extractionState": "manual",
       "localizations": {
@@ -9087,6 +9104,23 @@
         }
       }
     },
+    "launch_location_prompt_message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Used to show spaces near you and to centre the map on where you are. ProHost never tracks your location."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُستخدم لعرض المساحات القريبة منك وتوسيط الخريطة على مكانك. لا يتتبّع ProHost موقعك أبداً."
+          }
+        }
+      }
+    },
     "legal": {
       "extractionState": "manual",
       "localizations": {
@@ -11870,6 +11904,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "تُحفظ الإشعارات لمدة 48 ساعة."
+          }
+        }
+      }
+    },
+    "notifications_blocked_message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications are turned off for ProHost. Open Settings and allow notifications so you don't miss booking requests."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإشعارات متوقفة لتطبيق ProHost. افتح الإعدادات واسمح بالإشعارات كي لا تفوتك طلبات الحجز."
+          }
+        }
+      }
+    },
+    "notifications_prompt_message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get booking requests, answers and reminders the moment they happen."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تصلك طلبات الحجز والردود والتذكيرات فور حدوثها."
           }
         }
       }
@@ -17712,6 +17780,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "إرسال رابط إعادة التعيين"
+          }
+        }
+      }
+    },
+    "send_you_notifications": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "send you notifications"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إرسال الإشعارات إليك"
           }
         }
       }

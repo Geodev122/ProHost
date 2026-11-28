@@ -46,6 +46,7 @@ How analytics is wired, what is tracked, and the console steps that only the pro
 | | `notification_permission` | `granted` |
 | | `notification_mark_read` | `action`=all |
 | | `location_permission` | `result` (granted/denied/blocked), `source`=map |
+| | `launch_permission_prompt` | `source` (notifications/location), `action` (allow/settings/turn_on/not_now) — app-start prompts |
 | | `analytics_consent` | `granted`=true (first event after opting in) |
 | Auth | `auth_start` | `method` (password/password_reset/google) |
 | | `auth_fallback` | `from`=password_reset, `to`=sent (a reset email was requested; the answer never says whether the account exists) |

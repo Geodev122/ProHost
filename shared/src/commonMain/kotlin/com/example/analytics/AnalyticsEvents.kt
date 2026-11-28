@@ -83,6 +83,7 @@ object Event {
     const val PREMIUM_PLAN_SELECT = "premium_plan_select"
     const val PREMIUM_PROMO_CHECKOUT = "premium_promo_checkout"
     const val LOCATION_PERMISSION = "location_permission"
+    const val LAUNCH_PERMISSION_PROMPT = "launch_permission_prompt"
     const val ANALYTICS_CONSENT = "analytics_consent"
 
     const val ADMIN_ACTION = "admin_action"

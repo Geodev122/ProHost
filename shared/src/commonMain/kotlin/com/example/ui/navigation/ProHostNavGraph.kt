@@ -1,5 +1,6 @@
 package com.example.ui.navigation
 
+import com.example.data.model.isProfileComplete
 import com.example.ui.theme.Spacing
 
 import com.example.ui.util.UiMessages
@@ -985,6 +986,12 @@ fun ProHostAppRoot(
     if (!showSplash && analyticsConsent == com.example.analytics.ConsentState.UNKNOWN) {
         com.example.ui.components.AnalyticsConsentDialog()
     }
+    // Owner rule (28 Nov 2026): every start, ask for notifications and location if they are off (never when already on),
+    // once the signed-in shell is on screen and the analytics choice is made, so prompts never stack.
+    com.example.ui.components.LaunchPermissionPrompts(
+        enabled = !showSplash && analyticsConsent != com.example.analytics.ConsentState.UNKNOWN &&
+            currentUser?.let { it.isProfileComplete() && !it.isSuspended } == true && !showKycGate,
+    )
 }
 
 /**
