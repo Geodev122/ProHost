@@ -59,7 +59,9 @@ price per slot, `PER_ATTENDEE` = price per person from `attendeeTiers`, slots ca
 - `user_profiles/{uid}`: profile; billing/entitlement mirror fields are server-only. Push: `fcmToken` = the latest device,
   `fcmTokens` = every signed-in device (owner-written arrayUnion; removed on sign-out and by `sendPushToUser` when FCM
   reports a token dead); `lib/push.ts` sends to all of them (`deviceTokens`, max 10). `ownerListingLimit` (server-only):
-  1 on the single-listing plan, absent for Unlimited; the publish trigger enforces it.
+  1 on the single-listing plan and on the free 1-listing admin grant, absent for Unlimited; the publish trigger enforces it.
+  Admin grants (`entitlementSource: admin_forced`, platform `admin`, lifetime expiry): `ownerPackageId` `admin_forced` (Unlimited)
+  or `admin_forced_single` (1 listing), set by `forceProHostUpgrade` / Maintenance `grantpremium` (`admin/adminGrantPremium.ts`).
   `user_profiles/{uid}/notifications/{id}`: in-app notification centre (48 h: `expireAt` millis for the app, `ttlAt` Timestamp for the
   Firestore TTL policy; the owner may change only `read`/`readAt`; the web console's bell reads an admin's own).
 - `display_codes/{code}`: registry of `U-`/`L-`/`D-`/`B-` codes (server-only).
@@ -101,7 +103,7 @@ operating settings (mode, killSwitch, settings, ai, sheetId, enabled) and `platf
 events, contacts, threads, leads, learn, rules, stats, `private/secrets` (tokens, app secrets, AI keys), `private/knowledge`. The first brand, `prohost`, keeps
 the original `ig_*` collections and `app_config/instagram*`, plus an optional `ig_brands/prohost` profile overlay.
 
-## Report / block (server-written, added 14 Nov 2026; app UI not built yet)
+## Report / block (server-written, added 14 Nov 2026; app UI live since 15 Nov)
 - `reports/{id}`: review queue. Fields: `status` (NEW · DISMISSED · ACTIONED), `targetType` (listing · user), `listingId`, `listingTitle`, `listingCode`, `targetUid`, `targetCode`, `bookingId`, `reason` (MISLEADING · SCAM · OFFENSIVE · UNSAFE · HARASSMENT · OTHER), `details` (≤ 500), `reporterUid`, `reporterCode`, `createdAtMillis`, `dueAtMillis` (+24 h), then `lastAction`, `resolutionNote`, `reviewedAtMillis`, `reviewedByEmail`. Written by `reportContent` / `adminResolveReport`; read by admins only (web console).
 - `user_profiles/{uid}.blockedUserIds` (string[], ≤ 500, server-only) and `user_profiles/{uid}/blocks/{otherUid}` (`displayName`, `displayCode`, `blockedAtMillis`; owner reads). Written by `blockUser` / `unblockUser`.
 - Effect: `onBookingRequestCreated` auto-rejects (`rejectedBySystem`) a request when either side blocked the other; the app hides a blocked host's listings from the blocker. Nobody is notified of a block; existing bookings are untouched.
@@ -112,3 +114,19 @@ the original `ig_*` collections and `app_config/instagram*`, plus an optional `i
 - `workspace_listings/{id}.schedule.closedDates[]` and `subdivisions[].scheduleOverride.closedDates[]` (ISO dates, union applies to the room); `pricing.bookingHorizonMonths` (default 3) for hourly / shift / day.
 - `booking_occupancy/{id}` also carries `bookedSlots` (date, key, hours only), `selectedStartHour`, `selectedEndHour`.
 - Rules engine: `functions/src/bookings/dateSlots.ts` (pure; app mirror `com.example.ui.util.DateSlots`; shared cases `tests/vectors/date-slots.json`). `onBookingRequestCreated` → `datedBookingCheck.ts` auto-rejects (`rejectedBySystem`) a dated request whose slot is not offered, closed, outside the window, taken, or mispriced; `bookingConflictGuard.findConflict` compares exact dates and hours when either booking has dated slots.
+
+## Added in the 28 Nov 2026 debug round
+- `workspace_listings/{id}`: `locationPinned` (false only on a draft whose pin was never dropped; missing = true for old
+  listings; publishing requires it), `adminHidden` + `adminHiddenPrevStatus` (server-only: admin Hide / Deactivate pauses the
+  listing; Activate restores the previous status; the owner can't republish or clear it). Slots a pending or accepted booking
+  uses are put back on any save (`listings/slotUsage.ts` ↔ `SlotUsage.kt`, `tests/vectors/slot-usage.json`).
+- `booking_requests`: PENDING requests whose first day has passed are closed by `expireStaleBookingRequests` (every 6 h,
+  `rejectedBySystem`); a block closes the pair's PENDING requests.
+- `schema_suggestions/{CATEGORY_slug}` (server-only): host taxonomy suggestions — `category`, `name`, `scopedToIds`, `amenityGroup`,
+  `status` (OPEN · APPROVED · DISMISSED), `suggestedBy[]`, `createdAtMillis`, `resolvedBy`, `resolvedAtMillis`; written by
+  `suggestSchemaItem` / `resolveSchemaSuggestion`, listed by `adminSchemaSuggestions` (web console Schema › Suggestions).
+  `schema_suggestion_limits/{uid}` (`day`, `count`; 20 per day). Approval appends the item to `schema_architecture/main`.
+- Subdivision `displayCode`: a room whose stored code belongs to another room (duplicated room) gets its own code
+  (`ids/displayCodes.ts` `nextSubdivisionCode`).
+- Shared vectors now also cover per-attendee pricing (`tests/vectors/attendee-pricing.json`) and saved keys
+  (`tests/vectors/saved-keys.json`).

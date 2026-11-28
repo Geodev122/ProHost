@@ -344,6 +344,15 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Host taxonomy suggestions (28 Nov 2026): written only by suggestSchemaItem / resolveSchemaSuggestion; admins read them
+    // through adminSchemaSuggestions. The per-host daily counter is server-only too.
+    match /schema_suggestions/{suggestionId} {
+      allow read, write: if false;
+    }
+    match /schema_suggestion_limits/{uid} {
+      allow read, write: if false;
+    }
+
     // ---------------------------------------------------------------
     // subscription_formulas — reference/catalog data, not per-user pricing
     // ---------------------------------------------------------------

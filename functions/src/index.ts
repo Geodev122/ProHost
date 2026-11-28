@@ -8,6 +8,7 @@ export { assignInitialRole } from "./roles/assignInitialRole";
 export { grantAdminRole } from "./roles/grantAdminRole";
 export { setAccountSuspended } from "./roles/setAccountSuspended";
 export { reportContent, blockUser, unblockUser, adminResolveReport } from "./reports/reports";
+export { suggestSchemaItem, adminSchemaSuggestions, resolveSchemaSuggestion } from "./admin/schemaSuggestions";
 export { revokeProHostRole } from "./roles/revokeProHostRole";
 export { deleteOwnAccount } from "./roles/deleteOwnAccount";
 export { onAuthUserDeleted } from "./auth/onAuthUserDeleted";

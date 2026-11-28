@@ -378,4 +378,12 @@ describe("report / block (server-written)", () => {
     await assertFails(updateDoc(doc(adminCtx(), "reports", "r1"), { status: "DISMISSED" }));
     await assertFails(deleteDoc(doc(adminCtx(), "reports", "r1")));
   });
+  test("schema suggestions and their limits are server-only, even for admins", async () => {
+    await assertFails(setDoc(doc(hostCtx(), "schema_suggestions", "AMENITY_x"), { name: "x", status: "OPEN" }));
+    await assertFails(getDoc(doc(hostCtx(), "schema_suggestions", "AMENITY_x")));
+    await assertFails(getDoc(doc(adminCtx(), "schema_suggestions", "AMENITY_x")));
+    await assertFails(setDoc(doc(adminCtx(), "schema_suggestions", "AMENITY_x"), { name: "x", status: "APPROVED" }));
+    await assertFails(setDoc(doc(hostCtx(), "schema_suggestion_limits", HOST), { day: "2026-11-28", count: 0 }));
+    await assertFails(getDoc(doc(hostCtx(), "schema_suggestion_limits", HOST)));
+  });
 });

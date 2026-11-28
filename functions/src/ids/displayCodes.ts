@@ -18,6 +18,17 @@ async function ensureDocCode(ref: DocumentReference, data: Data, kind: DisplayCo
 }
 
 /**
+ * The D- code to write for a room, or null to leave it: a freshly minted code replaces the stored one when that is empty or is
+ * still the code found not to belong to this room (a duplicated room carries its source's code). Before 28 Nov 2026 only empty
+ * codes were filled, so a wrong code stayed and a new one was minted on every save. Pure (unit-tested).
+ */
+export function nextSubdivisionCode(current: unknown, checked: unknown, minted: string | undefined): string | null {
+  if (!minted) return null;
+  if (!current) return minted;
+  return current === checked ? minted : null;
+}
+
+/**
  * Listing + every division in one write. The subdivisions array is replaced whole
  * by client saves, so division codes are re-checked on every write; a write that
  * changes nothing is skipped, which is what stops this trigger re-firing forever.
@@ -48,11 +59,13 @@ async function ensureListingCodes(ref: DocumentReference, data: Data): Promise<b
     if (listingCode && !current.displayCode) update.displayCode = listingCode;
     const currentSubs = Array.isArray(current.subdivisions) ? (current.subdivisions as Data[]) : [];
     let subsChanged = false;
+    const checked = Object.fromEntries(subs.map((s) => [String(s.id ?? ""), s.displayCode]));
     const nextSubs = currentSubs.map((sub) => {
       const id = String(sub.id ?? "");
-      if (id && subCodes[id] && !sub.displayCode) {
+      const code = nextSubdivisionCode(sub.displayCode, checked[id], subCodes[id]);
+      if (id && code) {
         subsChanged = true;
-        return { ...sub, displayCode: subCodes[id] };
+        return { ...sub, displayCode: code };
       }
       return sub;
     });

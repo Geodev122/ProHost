@@ -1,0 +1,40 @@
+{
+ "description": "savedSpaceIds entries: listing id and room id of each key. Generated from functions/src/users/savedKeys.ts (UPDATE_VECTORS=1 npm test); com.example.data.model.SavedKeys must produce the same.",
+ "cases": [
+  {
+   "key": "L1",
+   "listing": "L1",
+   "room": null
+  },
+  {
+   "key": "L1#R1",
+   "listing": "L1",
+   "room": "R1"
+  },
+  {
+   "key": "L1#",
+   "listing": "L1",
+   "room": null
+  },
+  {
+   "key": "L1# ",
+   "listing": "L1",
+   "room": null
+  },
+  {
+   "key": "abc#def#ghi",
+   "listing": "abc",
+   "room": "def#ghi"
+  },
+  {
+   "key": "",
+   "listing": "",
+   "room": null
+  },
+  {
+   "key": "#R1",
+   "listing": "",
+   "room": "R1"
+  }
+ ]
+}

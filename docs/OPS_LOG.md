@@ -349,3 +349,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 28 Nov 2026: owner approved the grant email → sent to the iOS sign-up (U-8Q912M) from admin@pro-host.tech + in-app welcome
   notification (no device token on her account yet). App change requested by the owner: notifications and location are asked
   on every start while off (LaunchPermissionPrompts), never when on; ships with the next Android/TestFlight builds.
+- 28 Nov 2026 (evening): I6 batch — host taxonomy suggestions (`suggestSchemaItem` → `schema_suggestions`, admin web Schema ›
+  Suggestions, approve/dismiss; before, hosts' own items were silently denied), room display-code fix for duplicated rooms,
+  strict Maintenance `prodcheck` (missing / inactive / wrong-runtime functions fail the run), shared vectors for per-attendee
+  pricing and saved keys, DATA_MODEL.md section for the debug round. Live 1.0.54 internal; TestFlight 1.0.1 build 27.

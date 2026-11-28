@@ -504,6 +504,8 @@ open class FirebaseFunctionsClient : com.example.data.gateway.FunctionsGateway {
      */
     /** Report a listing or a person (App Review 1.2). [payload] keys: targetType, listingId, targetUid, bookingId, reason, details, alsoBlock. */
     override suspend fun reportContent(payload: Map<String, Any?>): Result<Unit> = callUnit("reportContent", payload)
+    override suspend fun suggestSchemaItem(category: String, name: String, scopedToIds: List<String>, amenityGroup: String): Result<Unit> =
+        callUnit("suggestSchemaItem", mapOf("category" to category, "name" to name, "scopedToIds" to scopedToIds, "amenityGroup" to amenityGroup))
 
     /** Block a person, given directly ([targetUid]) or as the owner of [listingId]. */
     override suspend fun blockUser(targetUid: String?, listingId: String?): Result<Unit> =

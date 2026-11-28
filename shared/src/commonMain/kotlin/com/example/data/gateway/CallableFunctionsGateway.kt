@@ -93,6 +93,8 @@ class CallableFunctionsGateway(private val transport: CallableTransport) : Funct
         unit("setListingSubscriptionActive", mapOf("spaceId" to spaceId, "active" to active))
 
     override suspend fun reportContent(payload: Map<String, Any?>): Result<Unit> = unit("reportContent", payload)
+    override suspend fun suggestSchemaItem(category: String, name: String, scopedToIds: List<String>, amenityGroup: String): Result<Unit> =
+        unit("suggestSchemaItem", mapOf("category" to category, "name" to name, "scopedToIds" to scopedToIds, "amenityGroup" to amenityGroup))
 
     override suspend fun blockUser(targetUid: String?, listingId: String?): Result<Unit> =
         unit("blockUser", mapOf("targetUid" to targetUid, "listingId" to listingId).filterValues { it != null })

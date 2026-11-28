@@ -92,6 +92,8 @@ fun SchemaTab(gateway: AdminGateway) {
   var amenityGroup by remember { mutableStateOf("All") }
   var hashtags by remember { mutableStateOf<List<Json>>(emptyList()) }
   var hashtagReload by remember { mutableStateOf(0) }
+  var suggestions by remember { mutableStateOf<List<Json>>(emptyList()) }
+  var suggestionReload by remember { mutableStateOf(0) }
   val scope = rememberCoroutineScope()
 
   LaunchedEffect(Unit) {
@@ -100,6 +102,9 @@ fun SchemaTab(gateway: AdminGateway) {
       @Suppress("UNCHECKED_CAST")
       schema = if (json == null) createDefaultSchema() else SpaceArchitectureSchema.fromFirestoreMap(Json.parse(json).toKotlin() as? Map<String, Any?> ?: emptyMap())
     } catch (e: Throwable) { loadError = "Couldn't load the schema: ${e.message}"; schema = createDefaultSchema() }
+  }
+  LaunchedEffect(suggestionReload) {
+    suggestions = try { Json.parse(gateway.call("adminSchemaSuggestions"))["rows"].list() } catch (_: Throwable) { emptyList() }
   }
   LaunchedEffect(hashtagReload) { hashtags = try { Json.parse(gateway.hashtagUsage()).list() } catch (_: Throwable) { emptyList() } }
 
@@ -136,9 +141,46 @@ fun SchemaTab(gateway: AdminGateway) {
     }
   }
 
+  /** Approve (the server appends it to the schema) or dismiss; the schema is re-read so a later save can't drop the new item. */
+  fun resolve(row: Json, approve: Boolean) {
+    scope.launch {
+      notice = try {
+        gateway.call("resolveSchemaSuggestion", """{"id":${jsonQuote(row["id"].str())},"approve":$approve}""")
+        if (approve) {
+          gateway.readDoc("schema_architecture/main")?.let { json ->
+            @Suppress("UNCHECKED_CAST")
+            schema = SpaceArchitectureSchema.fromFirestoreMap(Json.parse(json).toKotlin() as? Map<String, Any?> ?: emptyMap())
+          }
+        }
+        suggestionReload++
+        if (approve) "\"${row["name"].str()}\" added to the schema" else "Suggestion dismissed"
+      } catch (e: Throwable) { "Couldn't update the suggestion (${e.message})" }
+    }
+  }
+
   Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
     loadError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     notice?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
+    if (suggestions.isNotEmpty()) Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+      Column(Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        Text("Suggestions from hosts (${suggestions.size})", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Text("Items hosts typed in the listing wizard. Approve adds one to the schema for everyone; the host's own listing keeps the name either way.",
+          style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        suggestions.forEach { row ->
+          Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+              Text(row["name"].str(), fontWeight = FontWeight.SemiBold)
+              Text(row["category"].str().lowercase().replace("_", " ") +
+                (row["amenityGroup"].str().takeIf { it.isNotBlank() }?.let { " · $it" } ?: "") +
+                " · ${row["hosts"].int()} host${if (row["hosts"].int() == 1) "" else "s"}",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Button(onClick = { resolve(row, true) }) { Text("Approve") }
+            TextButton(onClick = { resolve(row, false) }) { Text("Dismiss") }
+          }
+        }
+      }
+    }
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
       Column(Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {

@@ -884,6 +884,11 @@ class ProHostRepository(
         val current = _spaceArchitectureSchema.value
         val allNames = current.allItems.map { it.name.lowercase() }
         if (item.name.lowercase() in allNames) return true // deduplicate silently
+        // Only admins may write the schema (rules); a host's item goes to the review queue instead (28 Nov 2026:
+        // the direct write was denied and the suggestion silently lost). The host's listing keeps the name either way.
+        if (_currentUser.value?.role != UserRole.ADMIN) {
+            return functionsClient.suggestSchemaItem(item.category, item.name, item.scopedToIds, item.amenityGroup).isSuccess
+        }
         return addSchemaItem(item)
     }
 

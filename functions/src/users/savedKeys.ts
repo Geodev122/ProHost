@@ -12,5 +12,5 @@ export function savedListingOf(key: string): string {
 export function savedRoomOf(key: string): string | null {
   const i = key.indexOf(SAVED_KEY_SEPARATOR);
   const room = i < 0 ? "" : key.slice(i + 1);
-  return room ? room : null;
+  return room.trim() ? room : null; // blank = whole place, like Kotlin's ifBlank
 }

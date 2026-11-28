@@ -65,7 +65,8 @@ const LIB = path.join(__dirname, "../../functions/lib");
 const admin = require(path.join(__dirname, "../../functions/node_modules/firebase-admin"));
 
 const notice = (msg) => console.log(`::notice::${String(msg).replace(/\r?\n/g, " ")}`);
-const fail = (msg) => console.log(`::error::${String(msg).replace(/\r?\n/g, " ")}`);
+let failures = 0;
+const fail = (msg) => { failures++; console.log(`::error::${String(msg).replace(/\r?\n/g, " ")}`); };
 const ADMIN_REQ = (data = {}) => ({
   auth: { uid: "maintenance-workflow", token: { role: "ADMIN", email: "maintenance@pro-host.tech" } },
   data,
@@ -1080,8 +1081,12 @@ async function prodcheck(db, auth) {
     const notActive = Object.entries(deployed).filter(([, f]) => f.state !== "ACTIVE").map(([n, f]) => `${n}:${f.state}`);
     const runtimes = {};
     Object.values(deployed).forEach((f) => { const r = f.buildConfig?.runtime || "?"; runtimes[r] = (runtimes[r] || 0) + 1; });
-    return `exported=${exported.length} deployed=${Object.keys(deployed).length} missing=[${missing.join(",")}] ` +
+    const summary = `exported=${exported.length} deployed=${Object.keys(deployed).length} missing=[${missing.join(",")}] ` +
       `notInCode=[${extra.join(",")}] notActive=[${notActive.join(",")}] runtimes=${JSON.stringify(runtimes).replace(/[{}"]/g, "")}`;
+    // Strict since 28 Nov 2026: a missing or inactive function, or one on another runtime, fails the run (was a notice only).
+    const wrongRuntime = Object.keys(runtimes).filter((r) => r !== "nodejs22");
+    if (missing.length || notActive.length || wrongRuntime.length) throw new Error(`NOT READY ${summary}`);
+    return summary;
   });
   // 2. Firestore composite indexes are built.
   await step("firestoreIndexes", async () => {
@@ -1234,6 +1239,8 @@ async function prodcheck(db, auth) {
     throw new Error("published, but playBillingRtdn didn't record it within 2 min");
   });
   await audit(db, auth);
+  // Strict (28 Nov 2026): any failed prodcheck step fails the workflow run, not just an annotation.
+  if (failures > 0) process.exitCode = 1;
 }
 
 async function mailingcode(db, code) {

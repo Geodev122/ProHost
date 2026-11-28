@@ -36,6 +36,7 @@ class CallableFunctionsGatewayTest {
         g.setListingVerification("s1", true)
         g.setListingSubscriptionActive("s1", false)
         g.reportContent(mapOf("reason" to "SCAM"))
+        g.suggestSchemaItem("AMENITY", "Massage table", listOf("DT1"), "Clinical")
         g.blockUser(null, "s1")
         g.unblockUser("u2")
         g.deleteOwnAccount()
@@ -63,6 +64,7 @@ class CallableFunctionsGatewayTest {
                 Triple("setListingVerification", mapOf("spaceId" to "s1", "verified" to true), 0),
                 Triple("setListingSubscriptionActive", mapOf("spaceId" to "s1", "active" to false), 0),
                 Triple("reportContent", mapOf("reason" to "SCAM"), 0),
+                Triple("suggestSchemaItem", mapOf("category" to "AMENITY", "name" to "Massage table", "scopedToIds" to listOf("DT1"), "amenityGroup" to "Clinical"), 0),
                 Triple("blockUser", mapOf("listingId" to "s1"), 0),
                 Triple("unblockUser", mapOf("targetUid" to "u2"), 0),
                 Triple("deleteOwnAccount", null, 180),

@@ -29,6 +29,8 @@ interface FunctionsGateway {
     /** Admin-only, see [updatePricing]. */
     suspend fun setListingSubscriptionActive(spaceId: String, active: Boolean): Result<Unit>
     suspend fun reportContent(payload: Map<String, Any?>): Result<Unit>
+    /** A host's own amenity / facility / room type for the taxonomy, reviewed by admins (`suggestSchemaItem`). */
+    suspend fun suggestSchemaItem(category: String, name: String, scopedToIds: List<String>, amenityGroup: String): Result<Unit>
     suspend fun blockUser(targetUid: String?, listingId: String?): Result<Unit>
     suspend fun unblockUser(targetUid: String): Result<Unit>
     suspend fun deleteOwnAccount(): Result<Unit>
