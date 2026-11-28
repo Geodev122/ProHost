@@ -13,7 +13,7 @@ export const REGISTRY_TABS = ["Brands", "Platforms", "Secrets"] as const;
 
 const HEADERS: Record<string, readonly string[]> = {
   Rules: RULE_COLUMNS, Log: LOG_COLUMNS, Contacts: CONTACT_COLUMNS, Status: ["key", "value"], Knowledge: ["question", "answer"],
-  Learn: ["time", "lang", "question", "times", "status", "id"], Leads: LEAD_COLUMNS,
+  Learn: ["time", "lang", "question", "times", "status", "id", "suggested answer"], Leads: LEAD_COLUMNS,
   Profile: ["key", "value"], Buttons: BUTTON_COLUMNS, Playbooks: PLAYBOOK_COLUMNS, Sources: SOURCE_COLUMNS,
   KnowledgeDraft: ["section", "text", "sources", "status"],
   Brands: BRAND_COLUMNS, Platforms: PLATFORM_COLUMNS, Secrets: SECRET_COLUMNS,

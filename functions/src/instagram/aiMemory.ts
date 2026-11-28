@@ -15,9 +15,15 @@ export const FLOW_TTL_MS = 48 * 3_600_000;
 export const ACTIVE_MS = 24 * 3_600_000;
 export const MEMORY_MAX = 700;
 
-/** Appends turns and keeps the last STORED_TURNS (texts capped at 600 characters). */
+/**
+ * Longest stored text per turn. The agent's own turns hold its whole answer (up to 3 messages of ~450 characters): cutting them at
+ * 600 lost the closing question / next step, so the model repeated itself (audit 28 Nov 2026).
+ */
+export const TURN_MAX = { u: 1000, a: 1400 } as const;
+
+/** Appends turns and keeps the last STORED_TURNS (texts capped at TURN_MAX). */
 export function appendTurns(prev: Turn[], add: Turn[]): Turn[] {
-  return [...prev, ...add.map((t) => ({ ...t, t: t.t.slice(0, 600) }))].filter((t) => t.t.trim()).slice(-STORED_TURNS);
+  return [...prev, ...add.map((t) => ({ ...t, t: t.t.slice(0, TURN_MAX[t.r]) }))].filter((t) => t.t.trim()).slice(-STORED_TURNS);
 }
 
 /** The model's running summary of the person: one paragraph, no newlines, capped. Empty input keeps nothing. */

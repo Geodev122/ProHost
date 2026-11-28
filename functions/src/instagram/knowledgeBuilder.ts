@@ -1,5 +1,5 @@
 import { drive_v3 } from "googleapis";
-import { AiConfig, complete } from "./aiLlm";
+import { AiConfig, LlmResult, complete } from "./aiLlm";
 import { BrandProfile } from "./brands";
 import { IgConfig } from "./config";
 
@@ -168,22 +168,24 @@ export function composeKnowledge(rows: string[][]): { text: string; applied: num
   return { text: parts.join("\n\n"), applied };
 }
 
+/** Drafting is rare and quality matters: it runs on the knowledge model (Sonnet 5.5 by default), medium effort. */
 export function aiConfigFor(config: IgConfig): AiConfig {
   const ai = config.ai;
-  return { provider: ai.provider, model: ai.model, workspaceId: ai.workspaceId, apiKey: ai.provider === "anthropic" ? config.anthropicKey : "" };
+  return { provider: ai.provider, model: ai.modelKnowledge || ai.model, workspaceId: ai.workspaceId, apiKey: ai.provider === "anthropic" ? config.anthropicKey : "", effort: "medium" };
 }
 
 /** Gathers the sources and asks the brand's AI for a draft. Returns the draft and what happened to each source. */
-export async function buildKnowledgeDraft(config: IgConfig, sources: SourceRow[], deps: BuilderDeps): Promise<{ sections: DraftSection[]; gathered: Gathered[]; error: string }> {
+export async function buildKnowledgeDraft(config: IgConfig, sources: SourceRow[], deps: BuilderDeps): Promise<{ sections: DraftSection[]; gathered: Gathered[]; error: string; usage?: LlmResult }> {
   const gathered = await gather(sources, deps);
   if (!gathered.some((g) => g.text)) return { sections: [], gathered, error: "none of the sources could be read" };
   const cfg = aiConfigFor(config);
   if (!cfg.apiKey) return { sections: [], gathered, error: `no ${cfg.provider} key: paste it in the Secrets tab` };
   const { system, user } = draftPrompt(config.brand, gathered);
   try {
-    const res = await deps.complete(cfg, system, "", [{ role: "user", content: user }], 4000, deps.fetch, 120_000);
+    // Sonnet / Opus routes go through Anthropic's server-side fallback if the model declines.
+    const res = await deps.complete(cfg, system, "", [{ role: "user", content: user }], 8000, deps.fetch, 180_000, "", { fallbacks: /claude-(?:sonnet|opus)-5/.test(cfg.model) });
     const sections = parseDraft(res.text);
-    return { sections, gathered, error: sections.length ? "" : "the model returned no usable sections, try again" };
+    return { sections, gathered, error: sections.length ? "" : "the model returned no usable sections, try again", usage: res };
   } catch (e) {
     return { sections: [], gathered, error: `AI unavailable: ${(e as Error).message.slice(0, 120)}` };
   }

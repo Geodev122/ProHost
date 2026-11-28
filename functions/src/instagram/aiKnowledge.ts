@@ -49,9 +49,45 @@ export const BASE_KNOWLEDGE = PROHOST_KNOWLEDGE_BASE;
 
 export interface KnowledgeItem { q: string; a: string }
 
+const formatQa = (items: KnowledgeItem[]) => items.map((i) => `Q: ${i.q.trim().slice(0, 300)}\nA: ${i.a.trim().slice(0, 900)}`).join("\n\n");
+const usable = (items: KnowledgeItem[]) => items.filter((i) => i.q.trim() && i.a.trim()).slice(0, 80);
+
+/**
+ * Owner answers up to this size travel inside the cached knowledge (cheap to re-read). Beyond it, only the answers relevant to
+ * the person's message are sent with each call ({@link relevantOwnerAnswers}), so a growing Knowledge tab does not grow every call.
+ */
+export const OWNER_INLINE_MAX = 12_000;
+export function ownerAnswersFitInline(extra: KnowledgeItem[]): boolean {
+  return formatQa(usable(extra)).length <= OWNER_INLINE_MAX;
+}
+
 export function buildKnowledge(extra: KnowledgeItem[], base: string = PROHOST_KNOWLEDGE_BASE, release: string = RELEASE_KNOWLEDGE): string {
   const text = [base.trim(), release.trim()].filter(Boolean).join("\n\n") || "(No business knowledge has been added for this brand yet: say you do not know and offer the contact.)";
-  const owner = extra.filter((i) => i.q.trim() && i.a.trim()).slice(0, 80)
-    .map((i) => `Q: ${i.q.trim().slice(0, 300)}\nA: ${i.a.trim().slice(0, 900)}`).join("\n\n");
+  const owner = formatQa(usable(extra));
   return owner ? `${text}\n\nOWNER-APPROVED ANSWERS (these override anything above if they conflict)\n${owner}` : text;
+}
+
+const STOP = new Set(["the", "and", "for", "you", "your", "are", "can", "how", "what", "with", "this", "that", "have", "does", "from", "about", "there", "please", "hello", "thanks", "est", "les", "des", "pour", "que", "una", "los", "las", "para", "على", "في", "من", "عن", "شو", "كيف", "هل", "ما"]);
+const words = (s: string) => new Set((s.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) ?? []).filter((w) => !STOP.has(w)));
+
+/** The owner answers most related to `query` (shared words; a question match counts double), best first. Pure; model-free. */
+export function rankOwnerAnswers(extra: KnowledgeItem[], query: string, k = 8): KnowledgeItem[] {
+  const q = words(query);
+  if (!q.size) return [];
+  return usable(extra)
+    .map((item, i) => {
+      const inQ = [...words(item.q)].filter((w) => q.has(w)).length;
+      const inA = [...words(item.a)].filter((w) => q.has(w)).length;
+      return { item, i, score: inQ * 2 + inA };
+    })
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score || a.i - b.i)
+    .slice(0, k)
+    .map((x) => x.item);
+}
+
+/** The per-message block of owner answers used when they are too many to send whole (empty when none relates). */
+export function relevantOwnerAnswers(extra: KnowledgeItem[], query: string, k = 8): string {
+  const top = rankOwnerAnswers(extra, query, k);
+  return top.length ? `OWNER-APPROVED ANSWERS RELATED TO THIS MESSAGE (these override the knowledge if they conflict)\n${formatQa(top)}` : "";
 }

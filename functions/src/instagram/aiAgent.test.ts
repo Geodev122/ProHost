@@ -42,13 +42,16 @@ test("owner answers are appended to the knowledge", () => {
 });
 
 test("runAgent returns the model output, retries once on broken output, salvages prose, else hands off safely", async () => {
-  const seq = (texts: string[]) => { const calls: number[] = []; const f = (async () => { calls.push(1); const text = texts[Math.min(calls.length - 1, texts.length - 1)]; return { ok: true, status: 200, json: async () => ({ content: [{ type: "text", text }], usage: { input_tokens: 5, output_tokens: 5 } }) } as Response; }) as unknown as typeof fetch; return { f, calls }; };
+  const seq = (texts: string[]) => { const calls: number[] = []; const f = (async () => { calls.push(1); const text = texts[Math.min(calls.length - 1, texts.length - 1)]; return new Response(JSON.stringify({ content: [{ type: "text", text }], usage: { input_tokens: 5, output_tokens: 5 }, stop_reason: "end_turn" }), { status: 200, headers: { "content-type": "application/json" } }); }) as unknown as typeof fetch; return { f, calls }; };
   const cfg = { provider: "anthropic" as const, model: "m", apiKey: "k" };
   const good = seq(['{"reply":"حمّل التطبيق من هنا","lang":"ar","buttons":["download"],"handoff":false,"confidence":0.9,"learn":false}']);
   const g = await runAgent(cfg, "KB", [], "كيف أنزل التطبيق؟", good.f);
   assert.equal(g.out.lang, "ar"); assert.equal(g.out.buttons[0], "download"); assert.equal(good.calls.length, 1);
   const retry = seq(['{"reply":"cut off', '{"reply":"Second try works","lang":"en"}']);
-  assert.equal((await runAgent(cfg, "KB", [], "x", retry.f)).out.reply, "Second try works"); assert.equal(retry.calls.length, 2);
+  const r2 = await runAgent(cfg, "KB", [], "x", retry.f);
+  assert.equal(r2.out.reply, "Second try works"); assert.equal(retry.calls.length, 2);
+  // both attempts are counted (they used to be lost)
+  assert.equal(r2.usage.calls, 2); assert.equal(r2.usage.inputTokens, 10);
   const prose = seq(["Sure, I can help you list your training center on ProHost, it takes a few minutes."]);
   const p = await runAgent(cfg, "KB", [], "x", prose.f);
   assert.ok(p.out.reply.startsWith("Sure, I can help")); assert.equal(p.out.handoff, false);

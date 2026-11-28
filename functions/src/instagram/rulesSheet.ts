@@ -101,13 +101,18 @@ export function settingsFromStatus(status: Map<string, string>): Record<string, 
   return out;
 }
 
-/** Status keys for the DM agent (ai_enabled, ai_provider, ai_model, ai_daily_cap, ai_per_person_per_hour, ai_comments, ai_comment_dm). */
+/** Status keys for the DM agent (ai_enabled, ai_provider, ai_model, ai_model_comment, ai_model_knowledge, ai_effort, ai_cache_ttl, ai_daily_usd_cap, ai_daily_cap, ai_per_person_per_hour, ai_comments, ai_comment_dm). */
 export function aiFromStatus(status: Map<string, string>): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   const t = (k: string) => (status.get(k) ?? "").trim();
   out.enabled = /^(true|yes|1|on)$/i.test(t("ai_enabled"));
   if (t("ai_provider") === "anthropic") out.provider = "anthropic";
   if (/^[A-Za-z0-9@._-]{3,80}$/.test(t("ai_model"))) out.model = t("ai_model");
+  if (/^[A-Za-z0-9@._-]{3,80}$/.test(t("ai_model_comment"))) out.modelComment = t("ai_model_comment");
+  if (/^[A-Za-z0-9@._-]{3,80}$/.test(t("ai_model_knowledge"))) out.modelKnowledge = t("ai_model_knowledge");
+  if (/^(low|medium|high)$/.test(t("ai_effort"))) out.effort = t("ai_effort") as "low" | "medium" | "high";
+  if (/^(5m|1h)$/.test(t("ai_cache_ttl"))) out.cacheTtl = t("ai_cache_ttl") as "5m" | "1h";
+  const usd = Number(t("ai_daily_usd_cap")); if (t("ai_daily_usd_cap") && Number.isFinite(usd) && usd >= 0.1 && usd <= 500) out.dailyUsdCap = Math.round(usd * 100) / 100;
   if (/^wrkspc_[A-Za-z0-9]{10,40}$/.test(t("ai_workspace_id"))) out.workspaceId = t("ai_workspace_id");
   const cap = Number(t("ai_daily_cap")); if (t("ai_daily_cap") && Number.isFinite(cap) && cap >= 1 && cap <= 5000) out.dailyCap = Math.round(cap);
   const pp = Number(t("ai_per_person_per_hour")); if (t("ai_per_person_per_hour") && Number.isFinite(pp) && pp >= 1 && pp <= 60) out.perPersonPerHour = Math.round(pp);

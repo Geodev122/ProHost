@@ -9,7 +9,10 @@ import { IgConfig, clearConfigCache, loadAllConfigs, loadConfig } from "./config
 import { LEAD_COLUMNS, isoTime, leadRow, logRow, aiFromStatus, parseRulesSheet, settingsFromStatus } from "./rulesSheet";
 import { parseButtonsTab, parsePlaybooksTab, parseProfileTab } from "./registryTabs";
 import { BuilderDeps, buildKnowledgeDraft, composeKnowledge, parseSources } from "./knowledgeBuilder";
-import { complete } from "./aiLlm";
+import { AiConfig, complete } from "./aiLlm";
+import { cacheHitRate, recordUsage } from "./aiSpend";
+import { SUGGEST_SCHEMA, openQuestions, parseSuggestions, suggestPrompt } from "./learnSuggest";
+import { KnowledgeItem, buildKnowledge } from "./aiKnowledge";
 import { syncRegistry } from "./registrySync";
 import { range, readTab, ensureTabs, q } from "./sheetTabs";
 import { brandCol, brandConfigRef, brandKnowledgeRef, brandRef, LEGACY_BRAND } from "./store";
@@ -209,6 +212,8 @@ export async function syncBrand(sheets: sheets_v4.Sheets, sid: string, config: I
     ["health_dm_poll", dmPoll ? (dmPoll.lastError ? `FAILING: ${String(dmPoll.lastError).slice(0, 200)}` : `ok, last run ${isoTime(Number(dmPoll.lastRun))}, ${Number(dmPoll.processed) || 0} DMs handled`) : "not run yet"],
     ["health_ai_replies_today", String(Number(aiDay?.calls) || 0)],
     ["health_ai_tokens_today", aiDay ? `${Number(aiDay.inputTokens) || 0} in / ${Number(aiDay.outputTokens) || 0} out / ${Number(aiDay.cacheReadTokens) || 0} cached` : ""],
+    // Estimated spend today vs the cap, and how much of the input came from the prompt cache (cheap re-reads).
+    ["health_ai_cost_today", aiDay ? `≈ $${(Number(aiDay.usd) || 0).toFixed(3)} of $${config.ai.dailyUsdCap.toFixed(2)} cap · ${Math.round(cacheHitRate(aiDay) * 100)}% from cache` : ""],
     // WhatsApp lead alerts for ProHost: configured only in pro-host.tech/admin (the token never goes into this sheet).
     ["health_whatsapp_alerts", bid === LEGACY_BRAND ? waStatus(wa) : ""],
     ["health_effective_mode", config.mode === "live" && !config.killSwitch ? "LIVE" : "dry-run"],
@@ -234,6 +239,10 @@ async function knowledgeStep(sheets: sheets_v4.Sheets, sid: string, config: IgCo
     if (at >= 0) await mark(`working · ${isoTime(now)}`);
     const { sources, errors } = parseSources(await readTab(sheets, sid, T("Sources", "A1:D40")));
     const result = sources.length ? await buildKnowledgeDraft(config, sources, deps) : { sections: [], gathered: [], error: "add at least one source on the Sources tab" };
+    if ("usage" in result && result.usage) {
+      const day = new Date(now).toISOString().slice(0, 10).replace(/-/g, "");
+      await recordUsage(brandCol(config.brandId, "stats").doc("ai_" + day), "knowledge", { ...result.usage, calls: 1 }, day, 0).catch(() => undefined);
+    }
     if (result.gathered.length) {
       await sheets.spreadsheets.values.batchUpdate({ spreadsheetId: sid, requestBody: { valueInputOption: "RAW", data: result.gathered.map((g) => ({ range: T("Sources", `D${g.row}`), values: [[g.status]] })) } });
     }
@@ -244,6 +253,7 @@ async function knowledgeStep(sheets: sheets_v4.Sheets, sid: string, config: IgCo
     if (at >= 0) await mark(result.error ? `FAILED · ${result.error}${errors.length ? " · " + errors[0] : ""}` : `done · ${isoTime(now)} · ${result.sections.length} sections to review`);
     notes.push(result.error ? `knowledge build failed (${result.error.slice(0, 60)})` : `knowledge draft ${result.sections.length} sections`);
   }
+  if (/^request/i.test(status.get("learn_suggest") ?? "")) notes.push(...(await suggestStep(sheets, sid, config, now, deps)));
   const draft = await readTab(sheets, sid, T("KnowledgeDraft", "A1:D100")).catch(() => [] as string[][]);
   const { text, applied } = composeKnowledge(draft.slice(1));
   if (applied.length && text) {
@@ -257,6 +267,37 @@ async function knowledgeStep(sheets: sheets_v4.Sheets, sid: string, config: IgCo
     notes.push(`knowledge approved (${applied.length} sections)`);
   }
   return notes;
+}
+
+/** "Suggest answers": drafts for the open Learn questions, from the knowledge only, one cheap call (see learnSuggest.ts). */
+async function suggestStep(sheets: sheets_v4.Sheets, sid: string, config: IgConfig, now: number, deps: BuilderDeps): Promise<string[]> {
+  const T = (base: string, a1: string) => range(config.brand.tabPrefix, base, a1);
+  const statusRows = await readTab(sheets, sid, T("Status", "A2:B100"));
+  const at = statusRows.findIndex((r) => (r[0] ?? "").trim().toLowerCase() === "learn_suggest");
+  const mark = (text: string) => (at >= 0 ? sheets.spreadsheets.values.update({ spreadsheetId: sid, range: T("Status", `B${at + 2}`), valueInputOption: "RAW", requestBody: { values: [[text]] } }) : Promise.resolve());
+  await mark(`running · ${isoTime(now)}`);
+  const rows = await readTab(sheets, sid, T("Learn", "A1:G300")).catch(() => [] as string[][]);
+  const questions = openQuestions(rows);
+  if (!questions.length) { await mark(`done · ${isoTime(now)} · no open question without a suggestion`); return ["suggest: nothing open"]; }
+  if (!config.anthropicKey) { await mark("FAILED · no Anthropic key: paste it in the Secrets tab"); return ["suggest: no key"]; }
+  let items: KnowledgeItem[] = [];
+  try { const d = (await brandKnowledgeRef(config.brandId).get()).data(); items = Array.isArray(d?.items) ? (d.items as KnowledgeItem[]) : []; } catch { /* base only */ }
+  const knowledge = buildKnowledge(items, config.brand.knowledgeBase, config.brand.integrations.release ? undefined : "");
+  const { system, user } = suggestPrompt(config.brand.name, questions);
+  const cfg: AiConfig = { provider: "anthropic", model: config.ai.model, apiKey: config.anthropicKey, workspaceId: config.ai.workspaceId, effort: "low" };
+  try {
+    const res = await deps.complete(cfg, system, `KNOWLEDGE\n${knowledge}`, [{ role: "user", content: user }], 3000, deps.fetch, 60_000, "", { schema: SUGGEST_SCHEMA });
+    const day = new Date(now).toISOString().slice(0, 10).replace(/-/g, "");
+    await recordUsage(brandCol(config.brandId, "stats").doc("ai_" + day), "knowledge", { ...res, calls: 1 }, day, 0).catch(() => undefined);
+    const found = parseSuggestions(res.text, questions);
+    const data = [{ range: T("Learn", "G1"), values: [["suggested answer"]] }, ...found.map((f) => ({ range: T("Learn", `G${f.row}`), values: [[f.text]] }))];
+    await sheets.spreadsheets.values.batchUpdate({ spreadsheetId: sid, requestBody: { valueInputOption: "RAW", data } });
+    await mark(`done · ${isoTime(now)} · ${found.length} of ${questions.length} questions have a suggested answer to review`);
+    return [`suggest: ${found.length}/${questions.length}`];
+  } catch (e) {
+    await mark(`FAILED · ${(e as Error).message.slice(0, 120)}`);
+    return [`suggest failed (${(e as Error).message.slice(0, 60)})`];
+  }
 }
 
 export async function runSheetSync(now = Date.now()): Promise<string> {

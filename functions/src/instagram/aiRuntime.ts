@@ -4,14 +4,15 @@ import * as logger from "firebase-functions/logger";
 import "../lib/admin";
 import { AiConfig, LlmError } from "./aiLlm";
 import { formatInsight, insightTag, lookupInsight } from "./aiAccountInsight";
-import { AgentRun, ConvState, NEW_STATE, advance, runAgent, toStepButtons } from "./aiAgent";
+import { AgentRun, ConvState, NEW_STATE, addUsage, advance, runAgent, toStepButtons } from "./aiAgent";
+import { recordUsage, reserveCall } from "./aiSpend";
 import { NUDGE_AFTER_MS, closingThanks, detectLang, findEmail, isExitIntent, isNo } from "./aiFlow";
 import { liveOffersText, offersContext } from "./aiOffers";
 import { getProfile, listConversations, listMessages } from "./graph";
 import { commentModeContext, dmHook, publicSeeDm, publicThanks } from "./aiComment";
 import { classifyComment, commentLang } from "./commentClass";
 import { Step } from "./types";
-import { KnowledgeItem, buildKnowledge } from "./aiKnowledge";
+import { KnowledgeItem, buildKnowledge, ownerAnswersFitInline, relevantOwnerAnswers } from "./aiKnowledge";
 import { IgConfig } from "./config";
 import { alertAdmin } from "./notify";
 import { leadTags as officeLeadTags } from "../lib/officeLeadFields";
@@ -20,20 +21,45 @@ import { FLOW_TTL_MS, Turn, aliasId, appendTurns, importHistory } from "./aiMemo
 import { ListingRow, catalogOverview, cleanCriteria, formatMatches, listingButtons, listingsCatalog, searchListings } from "./aiListings";
 
 const HOUR = 3_600_000;
-const kCache = new Map<string, { text: string; at: number }>();
+interface Knowledge { text: string; items: KnowledgeItem[]; inline: boolean; at: number }
+const kCache = new Map<string, Knowledge>();
 
-/** The brand's knowledge: its business text (+ ProHost's release notes where that integration is on) and the owner-approved Q/A. */
-async function loadKnowledge(config: IgConfig, now: number): Promise<string> {
+/**
+ * The brand's knowledge: its business text (+ ProHost's release notes where that integration is on) and the owner-approved Q/A.
+ * Small Q/A sets travel inside the cached knowledge; a large set stays out of it and only the answers related to each message are
+ * sent ({@link knowledgeFor}).
+ */
+async function loadKnowledge(config: IgConfig, now: number): Promise<Knowledge> {
   const hit = kCache.get(config.brandId);
-  if (hit && now - hit.at < 60_000) return hit.text;
+  if (hit && now - hit.at < 60_000) return hit;
   let items: KnowledgeItem[] = [];
   try {
     const d = (await brandKnowledgeRef(config.brandId).get()).data();
     items = Array.isArray(d?.items) ? (d.items as KnowledgeItem[]) : [];
   } catch { /* base knowledge only */ }
-  const text = buildKnowledge(items, config.brand.knowledgeBase, config.brand.integrations.release ? undefined : "");
-  kCache.set(config.brandId, { text, at: now });
-  return text;
+  const inline = ownerAnswersFitInline(items);
+  const text = buildKnowledge(inline ? items : [], config.brand.knowledgeBase, config.brand.integrations.release ? undefined : "");
+  const k = { text, items, inline, at: now };
+  kCache.set(config.brandId, k);
+  return k;
+}
+
+/** The per-message owner answers when they are not inline (empty otherwise). */
+const knowledgeFor = (k: Knowledge, text: string) => (k.inline ? "" : relevantOwnerAnswers(k.items, text));
+
+/** The shared block cached after the knowledge: live offers and the listings overview (same for every person for minutes). */
+async function liveBlock(config: IgConfig, rows: ListingRow[] | null, now: number): Promise<string> {
+  const integ = config.brand.integrations;
+  return [
+    integ.offers ? offersContext(await liveOffersText(now).catch(() => "")) : "",
+    integ.listings ? (rows ? catalogOverview(rows) : "LIVE LISTINGS: unavailable right now; do not set searchReady, point them to Explore in the app.") : "",
+  ].filter(Boolean).join("\n");
+}
+
+/** Model settings for one route (comments may use their own model). */
+function aiCfg(config: IgConfig, apiKey: string, route: "dm" | "comment"): AiConfig {
+  const ai = config.ai;
+  return { provider: ai.provider, model: route === "comment" && ai.modelComment ? ai.modelComment : ai.model, apiKey, workspaceId: ai.workspaceId, effort: ai.effort, cacheTtl: ai.cacheTtl };
 }
 
 const ignored = (reason: string): Decision => ({ kind: "ignored", reason, steps: [], tags: [] });
@@ -89,7 +115,7 @@ async function catalog(now: number): Promise<ListingRow[] | null> {
  * The DM agent. Returns a Decision (replied / handoff / ignored with a reason) or null when the agent is off.
  * It reads the person's whole history with us (stored turns, the rolling memory, earlier Instagram messages) and, when
  * they look for a space, searches the live catalogue and sends listing buttons that open the app.
- * Per-person (6/h) and daily caps, provider errors and a missing key all end in "ignored" with a plain reason,
+ * Per-person (perPersonPerHour) and daily caps (calls and estimated USD, reserved atomically), provider errors and a missing key all end in "ignored" with a plain reason,
  * never in a message to the person.
  */
 export async function aiDecide(config: IgConfig, event: IgEvent, now: number, f?: typeof fetch): Promise<Decision | null> {
@@ -106,14 +132,12 @@ export async function aiDecide(config: IgConfig, event: IgEvent, now: number, f?
   const times = (Array.isArray(thread.aiTimes) ? (thread.aiTimes as number[]) : []).filter((t) => now - t < HOUR);
   if (times.length >= ai.perPersonPerHour) return ignored(`AI agent: limit of ${ai.perPersonPerHour} replies per person per hour reached`);
   const dayRef = brandCol(bid, "stats").doc("ai_" + dayKey(now));
-  if ((Number((await dayRef.get()).data()?.calls) || 0) >= ai.dailyCap) return ignored(`AI agent: daily cap of ${ai.dailyCap} replies reached`);
-
-  const cfg: AiConfig = { provider: ai.provider, model: ai.model, apiKey, workspaceId: ai.workspaceId };
+  const cfg = aiCfg(config, apiKey, "dm");
   const prior = priorState(thread, now);
   const lang0 = detectLang(event.text, String(thread.lang ?? "en"));
   const lastAt = Number(thread.lastUserAt ?? thread.at ?? 0) || (turns.length ? Number(turns[turns.length - 1].at ?? 0) : 0);
   const lastContactMs = lastAt ? now - lastAt : 0;
-  const userTurn: Turn = { r: "u", t: event.text.slice(0, 600), at: now };
+  const userTurn: Turn = { r: "u", t: event.text, at: now };
 
   // The person is wrapping up (thanks, bye): one warm goodbye, no model call, no more questions.
   if (turns.length && prior.awaiting !== "email" && isExitIntent(event.text, prior.awaiting)) {
@@ -130,11 +154,17 @@ export async function aiDecide(config: IgConfig, event: IgEvent, now: number, f?
     name = (profile?.name ?? "").trim().split(/\s+/)[0]?.replace(/[^\p{L}\p{M}'-]/gu, "").slice(0, 30) ?? "";
   }
 
+  // The day's budget (calls and estimated USD), reserved atomically before the model is asked.
+  const refusal = await reserveCall(dayRef, ai, dayKey(now));
+  if (refusal) return ignored(refusal);
+
   const integ = config.brand.integrations;
   const rows = integ.listings ? await catalog(now) : null;
-  let extra = `LANGUAGE OF THEIR LAST MESSAGE (from the server): ${/[\u0600-\u06FF]/.test(event.text) ? "Arabic script, reply in Arabic" : "Latin script, reply in the language of their words (English unless they clearly write French, Spanish or Arabic in Latin letters); never switch to Arabic because of the name or the country"}.\n` +
-    (integ.offers ? offersContext(await liveOffersText(now).catch(() => "")) + "\n" : "") +
-    (integ.listings ? (rows ? catalogOverview(rows) : "LIVE LISTINGS: unavailable right now; do not set searchReady, point them to Explore in the app.") : "");
+  const live = await liveBlock(config, rows, now);
+  const knowledge = await loadKnowledge(config, now);
+  const related = knowledgeFor(knowledge, event.text);
+  let extra = `LANGUAGE OF THEIR LAST MESSAGE (from the server): ${/[\u0600-\u06FF]/.test(event.text) ? "Arabic script, reply in Arabic" : "Latin script, reply in the language of their words (English unless they clearly write French, Spanish or Arabic in Latin letters); never switch to Arabic because of the name or the country"}.` +
+    (related ? `\n${related}` : "");
   let insightTagValue = String(thread.insight ?? "");
   if (insightTagValue) extra += `\nACCOUNT (coarse, from an earlier consented lookup; never recite it): ${insightTagValue}.`;
   const mail = prior.awaiting === "email" && integ.accountLookup ? findEmail(event.text) : null;
@@ -146,20 +176,20 @@ export async function aiDecide(config: IgConfig, event: IgEvent, now: number, f?
     extra = `ACCOUNT LOOKUP: the person said they are new (or declined). No lookup was made. Continue with download, the Premium offers and the steps.\n${extra}`;
   }
   const state0: ConvState = { ...prior, ...(name ? { name } : {}) };
-  const knowledge = await loadKnowledge(config, now);
   let run: AgentRun;
   let calls = 1;
   let search = prior.search;
   let matches: ReturnType<typeof searchListings> = [];
   try {
-    run = await runAgent(cfg, knowledge, turns, event.text, f, state0, extra, now, lastContactMs, config.brand);
+    run = await runAgent(cfg, knowledge.text, turns, event.text, f, state0, extra, now, lastContactMs, config.brand, live);
     if (run.out.search) search = cleanCriteria(run.out.search, prior.search);
     // Enough is known about the space they want: search the live catalogue, then let the agent present the results.
     if (run.out.searchReady && rows && search) {
       matches = searchListings(rows, { ...search, exclude: prior.sent }, now);
+      // Same prefix as the first call (system, knowledge, live block, history up to their message): only the results are new.
       const first = run.usage;
-      run = await runAgent(cfg, knowledge, turns, event.text, f, { ...state0, search }, `${extra}\n${formatMatches(matches, search)}`, now, lastContactMs, config.brand);
-      run.usage = { ...run.usage, inputTokens: run.usage.inputTokens + first.inputTokens, outputTokens: run.usage.outputTokens + first.outputTokens, cacheReadTokens: run.usage.cacheReadTokens + first.cacheReadTokens };
+      run = await runAgent(cfg, knowledge.text, turns, event.text, f, { ...state0, search }, `${extra}\n${formatMatches(matches, search)}`, now, lastContactMs, config.brand, live);
+      run.usage = addUsage(first, run.usage);
       calls = 2;
       if (!matches.length) {
         await brandCol(bid, "learn").doc(`${dayKey(now)}_nomatch_${event.id.slice(-10)}`).set({ question: `No listing for: ${JSON.stringify(search).slice(0, 300)}`, lang: run.out.lang, at: now, asked: 1, synced: false }).catch(() => undefined);
@@ -188,10 +218,10 @@ export async function aiDecide(config: IgConfig, event: IgEvent, now: number, f?
   const closing = out.stage === "close";
   const waiting = !closing && !out.handoff && (out.awaitReply || out.askEmail);
   await Promise.all([
-    threadRef.set({ at: now, lastAgentAt: now, turns: appendTurns(turns, [userTurn, { r: "a", t: out.reply.slice(0, 600), at: now }]), aiTimes: [...times, now], state, name, lang: out.lang.slice(0, 2), lastUserAt: now, nudges: 0, closed: closing, insight: insightTagValue,
+    threadRef.set({ at: now, lastAgentAt: now, turns: appendTurns(turns, [userTurn, { r: "a", t: out.reply, at: now }]), aiTimes: [...times, now], state, name, lang: out.lang.slice(0, 2), lastUserAt: now, nudges: 0, closed: closing, insight: insightTagValue,
       ...(event.username ? { username: event.username } : {}),
       dueAt: waiting ? now + NUDGE_AFTER_MS : FieldValue.delete() }, { merge: true }),
-    dayRef.set({ calls: FieldValue.increment(calls), inputTokens: FieldValue.increment(usage.inputTokens), outputTokens: FieldValue.increment(usage.outputTokens), cacheReadTokens: FieldValue.increment(usage.cacheReadTokens), day: dayKey(now) }, { merge: true }),
+    recordUsage(dayRef, calls === 2 ? "search" : "dm", usage, dayKey(now)),
   ]).catch(() => undefined);
 
   // A lead is stored only after the person said yes to the consent question (see advance()).
@@ -267,14 +297,18 @@ export async function commentDecide(config: IgConfig, event: IgEvent, now: numbe
   const times = (Array.isArray(thread.aiTimes) ? (thread.aiTimes as number[]) : []).filter((t) => now - t < HOUR);
   if (times.length >= ai.perPersonPerHour) return ignored(`AI agent: limit of ${ai.perPersonPerHour} replies per person per hour reached`);
   const dayRef = brandCol(bid, "stats").doc("ai_" + dayKey(now));
-  if ((Number((await dayRef.get()).data()?.calls) || 0) >= ai.dailyCap) return ignored(`AI agent: daily cap of ${ai.dailyCap} replies reached`);
-  const cfg: AiConfig = { provider: ai.provider, model: ai.model, apiKey, workspaceId: ai.workspaceId };
+  const refusal = await reserveCall(dayRef, ai, dayKey(now));
+  if (refusal) return ignored(refusal);
+  const cfg = aiCfg(config, apiKey, "comment");
   const integ = config.brand.integrations;
   const rows = integ.listings ? await catalog(now) : null;
-  const extra = `LANGUAGE OF THEIR COMMENT: ${lang === "ar" ? "Arabic, reply in Arabic" : lang === "fr" ? "French, reply in French" : lang === "es" ? "Spanish, reply in Spanish" : "English, reply in English"}.\n${commentModeContext(event.text)}\n${integ.offers ? offersContext(await liveOffersText(now).catch(() => "")) : ""}\n${rows ? catalogOverview(rows) : ""}\nDo not set searchReady in comment mode: ask what they need instead, the search happens in the DM chat.`;
+  const live = await liveBlock(config, rows, now);
+  const knowledge = await loadKnowledge(config, now);
+  const related = knowledgeFor(knowledge, event.text);
+  const extra = `LANGUAGE OF THEIR COMMENT: ${lang === "ar" ? "Arabic, reply in Arabic" : lang === "fr" ? "French, reply in French" : lang === "es" ? "Spanish, reply in Spanish" : "English, reply in English"}.\n${commentModeContext(event.text)}\nDo not set searchReady in comment mode: ask what they need instead, the search happens in the DM chat.${related ? `\n${related}` : ""}`;
   let run: AgentRun;
   try {
-    run = await runAgent(cfg, await loadKnowledge(config, now), turns, event.text, f, prior, extra, now, 0, config.brand);
+    run = await runAgent(cfg, knowledge.text, turns, event.text, f, prior, extra, now, 0, config.brand, live);
   } catch (e) {
     const status = e instanceof LlmError ? e.status : 0;
     logger.warn("ig comment agent failed", { status, message: (e as Error).message.slice(0, 200) });
@@ -287,7 +321,7 @@ export async function commentDecide(config: IgConfig, event: IgEvent, now: numbe
   const { state } = advance(prior, { ...out, listings: [] }, search);
   await Promise.all([
     threadRef.set({ at: now, lastAgentAt: now, turns: appendTurns(turns, [commentTurn, { r: "a", t: text, at: now }]), aiTimes: [...times, now], state: { ...state, awaiting: out.awaitReply ? "reply" : "" }, lang: out.lang.slice(0, 2), lastUserAt: 0, nudges: 0, closed: false, ...(user ? { username: user } : {}) }, { merge: true }),
-    dayRef.set({ calls: FieldValue.increment(1), inputTokens: FieldValue.increment(usage.inputTokens), outputTokens: FieldValue.increment(usage.outputTokens), cacheReadTokens: FieldValue.increment(usage.cacheReadTokens), day: dayKey(now) }, { merge: true }),
+    recordUsage(dayRef, "comment", usage, dayKey(now)),
   ]).catch(() => undefined);
   if (out.handoff) await alertAdmin(config, "Instagram: a commenter needs a human", `${user || event.senderId} commented: "${event.text.slice(0, 300)}".`).catch(() => undefined);
   const steps: Step[] = [

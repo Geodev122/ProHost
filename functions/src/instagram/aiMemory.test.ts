@@ -4,8 +4,9 @@ import { STORED_TURNS, ago, aliasId, appendTurns, cleanMemory, importHistory, in
 
 test("turns are kept for good up to 40, empty ones dropped, texts capped", () => {
   const many = Array.from({ length: 50 }, (_, i) => ({ r: "u" as const, t: `m${i}` }));
-  const t = appendTurns(many, [{ r: "a", t: "x".repeat(900) }, { r: "u", t: "  " }]);
-  assert.equal(t.length, STORED_TURNS); assert.equal(t[t.length - 1].t.length, 600); assert.equal(t[0].t, "m11");
+  const t = appendTurns(many, [{ r: "a", t: "x".repeat(2000) }, { r: "u", t: "  " }]);
+  assert.equal(t.length, STORED_TURNS); assert.equal(t[t.length - 1].t.length, 1400); assert.equal(t[0].t, "m11");
+  assert.equal(appendTurns([], [{ r: "u", t: "y".repeat(2000) }])[0].t.length, 1000);
 });
 
 test("memory is one capped paragraph; non-strings are ignored", () => {

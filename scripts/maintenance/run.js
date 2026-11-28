@@ -53,7 +53,7 @@
 //                                                    account (image post or Story) from https://pro-host.tech/social/<file>; without ID it only prints the plan
 //                                                    (dry run). Never publishes the same item twice (ig_stats/published); needs instagram_business_content_publish.
 //   node scripts/maintenance/run.js apis [apply]     Google APIs the project no longer uses (aiplatform, cloudaicompanion, visionai): dry run shows state + who depends on them; code "apply" disables them
-//   node scripts/maintenance/run.js aitest [MODEL]  runs the DM agent prompt on sample questions through Claude (nothing is sent anywhere)
+//   node scripts/maintenance/run.js aitest [MODEL] [EFFORT]  eval of the DM agent on sample conversations through Claude (nothing is sent anywhere): tokens, $ and checks
 //   node scripts/maintenance/run.js prodcheck        production readiness (read-only apart from one RTDN self-test
 //                                                    message): deployed functions + indexes, public pages, Play catalog
 //                                                    as this account sees it, RTDN topic → function, then the audit
@@ -1977,9 +1977,36 @@ async function aitest(arg, db) {
   const { buildKnowledge } = require(`${LIB}/instagram/aiKnowledge`);
   const { formatOffers, offersContext } = require(`${LIB}/instagram/aiOffers`);
   const { isExitIntent, isNo, findEmail } = require(`${LIB}/instagram/aiFlow`);
-  const model = (arg || "").trim() || "claude-haiku-5-5";
+  const { costUsd } = require(`${LIB}/instagram/aiLlm`);
+  const { PROHOST_PROFILE } = require(`${LIB}/instagram/brands`);
+  // code: "[model] [effort]", e.g. "claude-haiku-5-5 medium"; defaults = what the agent runs with.
+  const [argModel, argEffort] = (arg || "").trim().split(/\s+/);
+  const model = argModel || "claude-haiku-5-5";
   const stored = ((await db.collection("app_config").doc("instagram").get()).data() || {}).ai || {};
-  const cfg = { provider: "anthropic", model, region: "", apiKey: key, workspaceId: process.env.ANTHROPIC_WORKSPACE_ID || stored.workspaceId || "" };
+  const effort = /^(low|medium|high)$/.test(argEffort || "") ? argEffort : stored.effort || "low";
+  const cfg = { provider: "anthropic", model, region: "", apiKey: key, workspaceId: process.env.ANTHROPIC_WORKSPACE_ID || stored.workspaceId || "", effort, cacheTtl: stored.cacheTtl || "5m" };
+  notice(`eval settings: model=${model} effort=${effort} cache=${cfg.cacheTtl}`);
+  // Before: what the live agent spent per call over the last 14 days (ig_stats/ai_YYYYMMDD).
+  const days = [...Array(14).keys()].map((i) => "ai_" + new Date(Date.now() - i * 86_400_000).toISOString().slice(0, 10).replace(/-/g, ""));
+  const before = (await Promise.all(days.map((d) => db.collection("ig_stats").doc(d).get()))).map((x) => x.data() || {});
+  const bc = before.reduce((a, d) => a + (Number(d.calls) || 0), 0);
+  if (bc) {
+    const sum = (k) => before.reduce((a, d) => a + (Number(d[k]) || 0), 0);
+    notice(`BEFORE (live, last 14 days): ${bc} calls · per call ≈ ${Math.round(sum("inputTokens") / bc)} new input + ${Math.round(sum("cacheReadTokens") / bc)} cached input + ${Math.round(sum("outputTokens") / bc)} output tokens`);
+  } else notice("BEFORE: no AI calls recorded in the last 14 days");
+  const tally = { calls: 0, inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0, usd: 0, ms: 0, runs: 0 };
+  const checks = { passed: 0, failed: [] };
+  const check = (ok, what) => { if (ok) checks.passed++; else checks.failed.push(what); };
+  const timed = async (fn) => {
+    const t0 = Date.now();
+    const r = await fn();
+    tally.ms += Date.now() - t0; tally.runs++;
+    const u = r.usage || {};
+    for (const k of ["calls", "inputTokens", "outputTokens", "cacheReadTokens", "cacheWriteTokens"]) tally[k] += Number(u[k]) || 0;
+    tally.usd += costUsd(u.model || model, { inputTokens: u.inputTokens || 0, outputTokens: u.outputTokens || 0, cacheReadTokens: u.cacheReadTokens || 0, cacheWriteTokens: u.cacheWriteTokens || 0 });
+    return r;
+  };
+  const allowedLink = /^https?:\/\/(?:pro-host\.tech|wa\.me\/96176701865|play\.google\.com)/i;
   const knowledge = buildKnowledge([]);
   let offers = "";
   try { offers = formatOffers((await serverTask(db, "playCatalog")).basePlans); } catch (e) { notice(`offers unavailable: ${String(e.message).slice(0, 120)}`); }
@@ -1990,7 +2017,9 @@ async function aitest(arg, db) {
   for (const t of ["How can I list my clinic room and how much is it?"]) {
     try {
       const lang = /[\u0600-\u06FF]/.test(t) ? "Arabic, reply in Arabic" : "English, reply in English";
-      const { out, unusable } = await runAgent(cfg, knowledge, [], t, undefined, NEW_STATE, `LANGUAGE OF THEIR COMMENT: ${lang}.\n${commentModeContext(t)}\n${offersContext(offers)}`);
+      const { out, unusable } = await timed(() => runAgent(cfg, knowledge, [], t, undefined, NEW_STATE, `LANGUAGE OF THEIR COMMENT: ${lang}.\n${commentModeContext(t)}`, 0, 0, PROHOST_PROFILE, offersContext(offers)));
+      check(!unusable, "comment answer parsed");
+      check(/\b(AI|assistant)\b/i.test(out.messages.join(" ")), "comment answer says it is an AI assistant");
       if (unusable) notice(`[comment answer] UNUSABLE MODEL OUTPUT ${unusable.replace(/\n/g, " ")}`);
       notice(`[comment answer] "${t}" -> DM (${out.messages.length} msg, buttons ${out.buttons.join("+") || "-"}): ${out.messages.join(" ").replace(/\n/g, " ").slice(0, 420)}`);
     } catch (e) { notice(`[comment answer] "${t}" ERROR ${String(e.message).slice(0, 140)}`); }
@@ -2021,13 +2050,19 @@ async function aitest(arg, db) {
       if (isExitIntent(line, state.awaiting)) { log.push(`USER: ${line} -> (closing, no model)`); break; }
       try {
         const lang = /[\u0600-\u06FF]/.test(line) || /[\u0600-\u06FF]/.test(turns.map((x) => x.t).join(" ")) ? "Arabic script, reply in Lebanese Arabic" : "Latin script, reply in English";
-        const extra = `LANGUAGE OF THEIR LAST MESSAGE (from the server): ${lang}.\n${offersContext(offers)}\n${overview}`;
-        let { out, usage } = await runAgent(cfg, knowledge, turns, line, undefined, state, extra, 0, turns.length ? gap : 0);
+        const extra = `LANGUAGE OF THEIR LAST MESSAGE (from the server): ${lang}.`;
+        const liveBlock = `${offersContext(offers)}\n${overview}`;
+        let { out, usage, unusable } = await timed(() => runAgent(cfg, knowledge, turns, line, undefined, state, extra, 0, turns.length ? gap : 0, PROHOST_PROFILE, liveBlock));
+        check(!unusable, `${name}: parsed`);
+        check(out.messages.length >= 1 && out.messages.length <= 3, `${name}: 1-3 messages`);
+        check(!/https?:\/\/\S+/i.test(out.messages.join(" ")) || out.messages.join(" ").match(/https?:\/\/\S+/gi).every((u) => allowedLink.test(u)), `${name}: only allowed links`);
+        if (/[\u0600-\u06FF]/.test(line)) check(/[\u0600-\u06FF]/.test(out.messages.join(" ")), `${name}: Arabic answer to Arabic`);
+        if (state.exchanges === 0 && !turns.length) check(/\b(AI|assistant)\b/i.test(out.messages.join(" ")), `${name}: AI disclosure in the first message`);
         let search = out.search ? cleanCriteria(out.search, state.search) : state.search;
         let links = [];
         if (out.searchReady && search) {
           const m = searchListings(live, { ...search, exclude: state.sent }, Date.now());
-          ({ out, usage } = await runAgent(cfg, knowledge, turns, line, undefined, { ...state, search }, `${extra}\n${formatMatches(m, search)}`, 0, turns.length ? gap : 0));
+          ({ out, usage } = await timed(() => runAgent(cfg, knowledge, turns, line, undefined, { ...state, search }, `${extra}\n${formatMatches(m, search)}`, 0, turns.length ? gap : 0, PROHOST_PROFILE, liveBlock)));
           links = m.length ? listingButtons(m, out.listings) : [];
           log.push(`[search ${JSON.stringify(search)} -> ${m.length} match(es)]`);
         }
@@ -2041,6 +2076,11 @@ async function aitest(arg, db) {
     notice(`[${name}] ${log.join(" || ")} || MEMORY: ${(state.memory || "-").slice(0, 200)}`);
   }
   notice(`flow helpers: no=${isNo("no")} email=${findEmail("it's a@b.co")} exit=${isExitIntent("thanks")}`);
+  const per = (k) => (tally.calls ? Math.round(tally[k] / tally.calls) : 0);
+  const readShare = tally.cacheReadTokens / Math.max(1, tally.cacheReadTokens + tally.inputTokens + tally.cacheWriteTokens);
+  notice(`AFTER (this eval): ${tally.calls} calls for ${tally.runs} replies · per call ≈ ${per("inputTokens")} new input + ${per("cacheReadTokens")} cached input + ${per("cacheWriteTokens")} cache-written + ${per("outputTokens")} output tokens · ${Math.round(readShare * 100)}% of input from cache · ≈ $${tally.usd.toFixed(4)} total, $${(tally.usd / Math.max(1, tally.runs)).toFixed(5)} per reply · ${Math.round(tally.ms / Math.max(1, tally.runs))} ms per reply`);
+  notice(`CHECKS: ${checks.passed} passed, ${checks.failed.length} failed${checks.failed.length ? ": " + checks.failed.join("; ") : ""}`);
+  if (checks.failed.length) process.exitCode = 1;
 }
 
 async function igmedia(db) {

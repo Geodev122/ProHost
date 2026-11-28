@@ -42,16 +42,38 @@ email, a DM to @geo_elnajjat (Meta's 24 h window only) and WhatsApp once set up 
 4. Public (non-tester) accounts need Meta App Review (Advanced Access for `instagram_business_manage_messages` / `_manage_comments`).
 5. Tokens last 60 days; `igTokenRefresh` renews weekly and emails admin when it fails or < 14 days remain.
 
-## AI DM agent (Gemini / Claude)
-`functions/src/instagram/aiAgent.ts` (prompt, output schema, conversation state), `aiRuntime.ts` (thread memory, caps, leads), `aiLlm.ts`
-(providers: `gemini` AI Studio key, `anthropic` key, `vertex`), `aiKnowledge.ts` (site facts + feature value) and the generated
-`aiRelease.generated.ts` (current version + latest "What's new", produced from `docs/release` by `scripts/website/gen-agent-release.js` on every functions build).
+## AI DM agent (Claude)
+`functions/src/instagram/aiAgent.ts` (prompt, reply schema, conversation state), `aiRuntime.ts` (thread memory, caps, leads), `aiLlm.ts`
+(official Anthropic SDK; request layout and cost estimate), `aiSpend.ts` (daily caps, usage per route), `aiKnowledge.ts` (site facts + feature
+value, owner answers) and the generated `aiRelease.generated.ts` (current version + latest public "What's new", produced from `docs/release` by
+`scripts/website/gen-agent-release.js` on every functions build; internal-test notes are skipped).
 * Two modes per turn: a direct question gets one full answer with the right button; a vague opener starts a 2-3 exchange discovery (what brings them, their
   profession/space, the gap) before connecting ProHost to that need.
 * Name/email are saved to `ig_leads` (sheet tab `Leads`, admin email) ONLY after the person said yes to a consent question asked in an earlier turn
   (`advance()` in aiAgent.ts, unit-tested). A "no" is final. Threads (`ig_threads`) keep the person's whole history (see "Memory" below).
-* Settings (sheet Status): `ai_enabled`, `ai_provider`, `ai_model`, `ai_daily_cap`, `ai_per_person_per_hour`. Unanswered questions go to the sheet `Learn` tab; answers written in `Knowledge` override the built-in facts.
-* Maintenance: `aitest` (scripted conversations, nothing sent), (the Vertex tasks `aiprobe`/`aiquota` were removed).
+* Settings (sheet Status): `ai_enabled`, `ai_provider`, `ai_model` (DMs, default `claude-haiku-5-5`), `ai_model_comment` (blank = same),
+  `ai_model_knowledge` (knowledge drafting, default `claude-sonnet-5-5`), `ai_effort` (`low` default · medium · high), `ai_cache_ttl` (`5m` default · 1h),
+  `ai_daily_usd_cap` (default 2), `ai_daily_cap`, `ai_per_person_per_hour`. Unanswered questions go to the sheet `Learn` tab; answers written in
+  `Knowledge` override the built-in facts. `learn_suggest = request` drafts answers for the open Learn questions from the knowledge only (Learn
+  column G, `learnSuggest.ts`); the owner approves them in the console.
+* Maintenance: `aitest` (scripted conversations, nothing sent): replies, quality checks (AI disclosure, links, language, 1-3 messages), tokens, cache use
+  and an estimated $ per reply, next to the live average of the last 14 days. Code `[model] [effort]`.
+
+### Cost and token use (audit 28 Nov 2026)
+* No sampling parameters (current models reject `temperature`: every call used to be sent twice). Effort per route (`ai_effort`, low by default:
+  thinking is billed as output). The reply is a JSON schema (structured outputs): no more "unusable answer → full re-call"; a second call happens only
+  when an answer was cut off (`max_tokens`) or the model has no structured outputs, and its tokens are counted.
+* Request layout: `system` = locked prompt + KNOWLEDGE (cache point 1) + LIVE block (offers, listings overview; cache point 2), then the person's history
+  with a cache point on their new message, then the per-person context as a mid-conversation `system` message. The next message of the same person
+  re-reads the whole prefix from the cache; history texts are cut exactly like the stored turns (`TURN_MAX`) so the prefix matches byte for byte.
+  The listing-search turn's first answer is one short line; the second call re-reads the same cached prefix plus the results.
+* Owner answers travel inside the cached knowledge while they fit in 12,000 characters; beyond that only the 8 most related to each message are sent
+  (`rankOwnerAnswers`, model-free).
+* `memory` is returned only when the turn taught something new ("" keeps the previous summary).
+* Spend: one call reserved per reply in a transaction against `ai_daily_cap` and `ai_daily_usd_cap`; `ig_stats/ai_YYYYMMDD` keeps totals, estimated USD,
+  and the split per route (dm, search, comment, knowledge) and model; sheet rows `health_ai_tokens_today`, `health_ai_cost_today` (≈ $ of the cap, % of
+  input from the cache).
+* The comment poller calls Instagram every minute while people comment and every 5 minutes after 30 quiet minutes (`pollDue`).
 
 
 ## Conversation flow

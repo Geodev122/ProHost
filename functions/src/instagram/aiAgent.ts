@@ -1,5 +1,5 @@
 import { complete, AiConfig, LlmMsg, LlmResult } from "./aiLlm";
-import { MODEL_TURNS, Turn, ago, cleanMemory } from "./aiMemory";
+import { MODEL_TURNS, TURN_MAX, Turn, ago, cleanMemory } from "./aiMemory";
 import { SearchCriteria } from "./aiListings";
 import { normalizeWhatsApp, profession } from "../lib/officeLeadFields";
 import { BrandButton, BrandProfile, PROHOST_BUTTONS, PROHOST_PROFILE, Playbook } from "./brands";
@@ -32,7 +32,7 @@ CONTINUITY (the most important skill)
 - Never ask something they already told you (check WHAT WE KNOW and the history). If you need it confirmed, confirm it in passing instead of asking.
 - If the chat started from their comment, your first reply after they answer continues the topic of that comment and of our private reply.
 - Active listening: acknowledge what they just said in a few words, add value (an answer, an option, a tip), then move forward. End every turn with either ONE clear question or ONE clear next step (never both, never a quiz), unless they are wrapping up.
-- Keep "memory" up to date every turn: a factual summary (max 700 characters, English, third person) of EVERYTHING useful they told us so far across all chats: who they are (profession, kind of space), city/area, what they need, dates, people, budget, preferences, objections, what we sent them (listings, offers, links) and anything we promised. Merge with WHAT WE KNOW, drop nothing still true. Never put emails, phone numbers or account facts in it.`;
+- Keep "memory" up to date: when this turn taught us something new, return the full updated summary; when it added nothing, return "" (the server keeps the previous summary unchanged). The summary is a factual text (max 700 characters, English, third person) of EVERYTHING useful they told us so far across all chats: who they are (profession, kind of space), city/area, what they need, dates, people, budget, preferences, objections, what we sent them (listings, offers, links) and anything we promised. Merge with WHAT WE KNOW, drop nothing still true. Never put emails, phone numbers or account facts in it.`;
 }
 
 /** Wrapping up is part of the core: every brand ends chats the same warm way. */
@@ -136,6 +136,32 @@ export function parseAgentJson(raw: string, allowed: string[] = Object.keys(PROH
   };
 }
 
+const SEARCH_KINDS = ["clinic", "therapy", "office", "desk", "meeting", "training", "studio", "gym", "space"];
+const SEARCH_UNITS = ["hour", "shift", "day", "month", "person"];
+
+/**
+ * The reply object as a JSON schema (structured outputs): the API guarantees parseable JSON, so the old "unusable answer → full
+ * re-call" path only remains for models without structured outputs and for answers cut off by max_tokens.
+ */
+export function replySchema(buttonIds: string[]): Record<string, unknown> {
+  const str = { type: "string" }, bool = { type: "boolean" }, num = { type: "number" };
+  const obj = (properties: Record<string, unknown>, required: string[] = Object.keys(properties)) => ({ type: "object", additionalProperties: false, properties, required });
+  return obj({
+    messages: { type: "array", items: str },
+    lang: str,
+    stage: { type: "string", enum: STAGES },
+    awaitReply: bool, askEmail: bool,
+    buttons: { type: "array", items: buttonIds.length ? { type: "string", enum: buttonIds } : str },
+    handoff: bool, confidence: num, learn: bool, askConsent: bool,
+    consentGiven: { anyOf: [bool, { type: "null" }] },
+    lead: obj({ name: str, email: str, role: str, need: str, kind: { type: "string", enum: ["office_owner"] }, whatsapp: str, profession: str, city: str }, []),
+    memory: str,
+    search: { anyOf: [obj({ kind: { type: "string", enum: SEARCH_KINDS }, city: str, country: str, unit: { type: "string", enum: SEARCH_UNITS }, attendees: num, maxPrice: num, features: { type: "array", items: str } }, []), { type: "null" }] },
+    searchReady: bool,
+    listings: { type: "array", items: str },
+  });
+}
+
 /** Buttons for the LAST message of a multi-message answer. */
 export function toStepButtons(out: AgentOutput, buttons: Record<string, BrandButton> = PROHOST_BUTTONS): Array<{ label: string; url: string }> {
   return out.buttons.filter((id) => buttons[id]).map((id) => ({ label: buttonLabel(id, out.lang, buttons), url: buttons[id].url }));
@@ -146,6 +172,7 @@ export type { Turn } from "./aiMemory";
 /**
  * The last MODEL_TURNS turns as alternating chat messages starting with a user turn, ending with the new user text.
  * A gap of more than 6 h between turns is marked ("[2 days later]") so the model knows the chat was resumed.
+ * Texts are cut exactly like the stored turns (TURN_MAX), so the next call re-sends this prefix byte for byte and reads it from the cache.
  */
 export function buildMessages(turns: Turn[], userText: string, now = 0): LlmMsg[] {
   const msgs: LlmMsg[] = [];
@@ -158,12 +185,12 @@ export function buildMessages(turns: Turn[], userText: string, now = 0): LlmMsg[
   };
   for (const t of recent) {
     const role = t.r === "u" ? "user" : "assistant";
-    const text = mark(t.at) + t.t.slice(0, 600);
+    const text = mark(t.at) + t.t.slice(0, TURN_MAX[t.r]);
     if (msgs.length && msgs[msgs.length - 1].role === role) msgs[msgs.length - 1].content += "\n" + text;
     else msgs.push({ role, content: text });
   }
   while (msgs.length && msgs[0].role !== "user") msgs.shift();
-  const last = mark(now || undefined) + userText.slice(0, 1000);
+  const last = mark(now || undefined) + userText.slice(0, TURN_MAX.u);
   if (msgs.length && msgs[msgs.length - 1].role === "user") msgs[msgs.length - 1].content += "\n" + last;
   else msgs.push({ role: "user", content: last });
   return msgs;
@@ -225,7 +252,15 @@ export function advance(st: ConvState, out: AgentOutput, search?: SearchCriteria
   return { state, persist: consent && (lead.name || lead.email) ? lead : null };
 }
 
-export interface AgentRun { /** First 400 characters of the model's last answer when it was unusable (diagnostics only; never sent to a person). */ unusable?: string; out: AgentOutput; usage: Pick<LlmResult, "inputTokens" | "outputTokens" | "cacheReadTokens" | "model"> }
+export type Usage = Pick<LlmResult, "inputTokens" | "outputTokens" | "cacheReadTokens" | "cacheWriteTokens" | "model"> & { calls: number; stopReason?: string };
+export interface AgentRun { /** First 400 characters of the model's last answer when it was unusable (diagnostics only; never sent to a person). */ unusable?: string; out: AgentOutput; usage: Usage }
+
+/** Adds two usages (both calls of a search turn, or a retry). */
+export const addUsage = (a: Usage, b: Usage): Usage => ({
+  inputTokens: a.inputTokens + b.inputTokens, outputTokens: a.outputTokens + b.outputTokens, cacheReadTokens: a.cacheReadTokens + b.cacheReadTokens,
+  cacheWriteTokens: a.cacheWriteTokens + b.cacheWriteTokens, model: b.model || a.model, calls: a.calls + b.calls, stopReason: b.stopReason ?? a.stopReason,
+});
+const usageOf = (r: LlmResult): Usage => ({ inputTokens: r.inputTokens, outputTokens: r.outputTokens, cacheReadTokens: r.cacheReadTokens, cacheWriteTokens: r.cacheWriteTokens, model: r.model, calls: 1, stopReason: r.stopReason });
 
 /** The model sometimes returns text that is not the JSON we asked for (or truncated JSON): salvage plain prose, else give up. */
 export function salvage(raw: string): AgentOutput | null {
@@ -234,20 +269,29 @@ export function salvage(raw: string): AgentOutput | null {
   return { reply: sanitizeReply(t), messages: [sanitizeReply(t)], awaitReply: false, askEmail: false, lang: "en", buttons: [], handoff: false, confidence: 0.4, learn: true, stage: "answer", askConsent: false, consentGiven: null, lead: {}, memory: "", search: null, searchReady: false, listings: [] };
 }
 
-export async function runAgent(cfg: AiConfig, knowledge: string, turns: Turn[], userText: string, f?: typeof fetch, state: ConvState = NEW_STATE, extra = "", now = 0, lastContactMs = 0, brand: BrandProfile = PROHOST_PROFILE): Promise<AgentRun> {
+/**
+ * One agent turn. `live` is the shared block (offers, listings overview) cached after the knowledge; `extra` is per message.
+ * With structured outputs the JSON always parses; a second call happens only when the first answer was cut off (max_tokens) or the
+ * model has no structured outputs, and its tokens are counted (they used to be lost).
+ */
+export async function runAgent(cfg: AiConfig, knowledge: string, turns: Turn[], userText: string, f?: typeof fetch, state: ConvState = NEW_STATE, extra = "", now = 0, lastContactMs = 0, brand: BrandProfile = PROHOST_PROFILE, live = ""): Promise<AgentRun> {
   const system = brand === PROHOST_PROFILE ? SYSTEM_PROMPT : buildSystemPrompt(brand);
   const allowed = Object.keys(brand.buttons);
   const fallback = brand.id === PROHOST_PROFILE.id ? FALLBACK_REPLY : fallbackReply(brand);
   const msgs = buildMessages(turns, userText, now);
   const ctx = contextBlock(state, extra, lastContactMs);
-  let res = await complete(cfg, system, `KNOWLEDGE\n${knowledge}`, msgs, 1600, f, 28000, ctx);
+  const opts = { live, schema: replySchema(allowed) };
+  let res = await complete(cfg, system, `KNOWLEDGE\n${knowledge}`, msgs, 1600, f, 25000, ctx, opts);
+  let usage = usageOf(res);
   let out = parseAgentJson(res.text, allowed);
-  if (!out) {
-    // one retry before falling back (truncated or non-JSON answers are usually one-off)
-    res = await complete(cfg, system, `KNOWLEDGE\n${knowledge}`, msgs, 1600, f, 28000, ctx + "\nReturn ONLY the JSON object, complete and valid.");
+  if (!out && res.stopReason !== "refusal") {
+    // One retry: a cut-off answer gets more room; a model without structured outputs is reminded of the format.
+    const cutOff = res.stopReason === "max_tokens";
+    res = await complete(cfg, system, `KNOWLEDGE\n${knowledge}`, msgs, cutOff ? 2600 : 1600, f, 25000, cutOff ? ctx : ctx + "\nReturn ONLY the JSON object, complete and valid.", opts);
+    usage = addUsage(usage, usageOf(res));
     out = parseAgentJson(res.text, allowed) ?? salvage(res.text);
   }
   // A broken answer never pauses the person for a human (that silenced whole conversations): a polite reply, flagged to learn.
   const final = out ?? { reply: fallback, messages: [fallback], awaitReply: false, askEmail: false, lang: "en", buttons: (brand.buttons.whatsapp ? ["whatsapp"] : []) as ButtonId[], handoff: false, confidence: 0, learn: true, stage: "answer" as Stage, askConsent: false, consentGiven: null, lead: {}, memory: "", search: null, searchReady: false, listings: [] };
-  return { ...(out ? {} : { unusable: `[${res.stopReason ?? "?"}] ${res.text.slice(0, 400)}` }), out: final, usage: { inputTokens: res.inputTokens, outputTokens: res.outputTokens, cacheReadTokens: res.cacheReadTokens, model: res.model } };
+  return { ...(out ? {} : { unusable: `[${res.stopReason ?? "?"}] ${res.text.slice(0, 400)}` }), out: final, usage };
 }

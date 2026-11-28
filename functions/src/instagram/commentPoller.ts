@@ -13,10 +13,27 @@ import { runAs } from "../lib/runtimeIdentity";
  * (ig_events dedupes by comment id, so a comment seen by both is answered once). The first run only sets a
  * baseline: old comments are never answered. Returns how many comments were processed.
  */
+/** Comments are fetched every minute while people are active; after QUIET_MS without a new comment, every IDLE_EVERY_MS. */
+export const QUIET_MS = 30 * 60_000;
+export const IDLE_EVERY_MS = 5 * 60_000;
+
+/**
+ * Whether this minute's run should call Instagram (pure; unit-tested). Six Graph calls a minute per brand added up to ~8,600 a day
+ * even when nobody commented (audit 28 Nov 2026). A run that failed is always retried the next minute.
+ */
+export function pollDue(state: { lastRun?: unknown; lastActivityAt?: unknown; lastError?: unknown } | undefined, now: number): boolean {
+  if (!state || state.lastError) return true;
+  const lastRun = Number(state.lastRun) || 0;
+  const active = Number(state.lastActivityAt) || 0;
+  if (now - active < QUIET_MS) return true;
+  return now - lastRun >= IDLE_EVERY_MS - 5_000; // a few seconds of scheduler jitter
+}
+
 export async function pollComments(config: IgConfig, now: number, deps = { listRecentMedia, listComments, handleEvent }): Promise<number> {
   const ref = brandCol(config.brandId, "stats").doc("comment_poll");
   const state = (await ref.get()).data();
   if (!state?.since) { await ref.set({ since: now, lastRun: now, lastError: "", processed: 0 }); return 0; }
+  if (!pollDue(state, now)) return 0;
   const creds = { igUserId: config.igUserId, token: config.accessToken };
   let newest = Number(state.since);
   let processed = 0;
@@ -29,7 +46,7 @@ export async function pollComments(config: IgConfig, now: number, deps = { listR
         processed++;
       }
     }
-    await ref.set({ since: newest, lastRun: now, lastError: "", processed: Number(state.processed || 0) + processed }, { merge: true });
+    await ref.set({ since: newest, lastRun: now, lastError: "", processed: Number(state.processed || 0) + processed, ...(processed ? { lastActivityAt: now } : {}) }, { merge: true });
   } catch (e) {
     await ref.set({ lastRun: now, lastError: (e as Error).message.slice(0, 300) }, { merge: true });
     throw e;

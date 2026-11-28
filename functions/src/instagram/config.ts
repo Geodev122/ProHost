@@ -64,8 +64,21 @@ export interface AiSettings {
   comments: boolean;
   /** Positive comments also get ONE opening DM. */
   commentDm: boolean;
+  /** Model for public-comment answers (blank = `model`). */
+  modelComment: string;
+  /** Model for drafting the knowledge base from sources (rare, quality matters). */
+  modelKnowledge: string;
+  /** How hard the model thinks per reply: low keeps replies fast and cheap; thinking is billed as output. */
+  effort: "low" | "medium" | "high";
+  /** Lifetime of the cached prompt prefix (5m default; 1h only pays off with 3+ re-reads an hour). */
+  cacheTtl: "5m" | "1h";
+  /** Estimated spend per UTC day (USD) after which the agent stops calling the model until midnight. */
+  dailyUsdCap: number;
 }
-export const DEFAULT_AI: AiSettings = { enabled: false, provider: "anthropic", model: "claude-haiku-5-5", workspaceId: "", dailyCap: 300, perPersonPerHour: 12, comments: true, commentDm: true };
+export const DEFAULT_AI: AiSettings = {
+  enabled: false, provider: "anthropic", model: "claude-haiku-5-5", workspaceId: "", dailyCap: 300, perPersonPerHour: 12, comments: true, commentDm: true,
+  modelComment: "", modelKnowledge: "claude-sonnet-5-5", effort: "low", cacheTtl: "5m", dailyUsdCap: 2,
+};
 
 const TTL_MS = 60 * 1000;
 /** ProHost's engine defaults (its links, its wording); every other brand starts with no links and its own name in the hand-over line. */
