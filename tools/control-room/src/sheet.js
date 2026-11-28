@@ -2,9 +2,9 @@
 const SHEET_ID = '1cyZ03fpBArHF1_GeYZkK4k0XImccR4xfVnkyO3mSLA8';
 const SHEET_URL = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/edit';
 const LEGACY = 'prohost';
-const WEBHOOKS = { instagram: 'https://pro-host.tech/ig-webhook', whatsapp: 'https://pro-host.tech/wa-webhook' };
+const WEBHOOKS = { instagram: 'https://pro-host.tech/ig-webhook', whatsapp: 'https://pro-host.tech/wa-webhook', linkedin: 'https://pro-host.tech/li-webhook' };
 const BRAND_TABS = ['Rules', 'Log', 'Contacts', 'Status', 'Knowledge', 'Learn', 'Leads', 'Profile', 'Buttons', 'Playbooks', 'Sources', 'KnowledgeDraft'];
-const SECRET_KEYS = { instagram: ['access_token', 'app_secret', 'verify_token'], whatsapp: ['access_token', 'app_secret', 'verify_token'], ai: ['anthropic_key'] };
+const SECRET_KEYS = { instagram: ['access_token', 'app_secret', 'verify_token'], whatsapp: ['access_token', 'app_secret', 'verify_token'], linkedin: ['client_secret', 'access_token'], ai: ['anthropic_key'] };
 
 const emptyB = () => ({ ready: false, rules: [], ruleErrors: [], log: [], contacts: [], knowledge: [], learn: [], leads: [], status: {}, profile: {}, buttons: [], playbooks: [], sources: [], draft: [] });
 const S = {
@@ -55,7 +55,7 @@ async function loadBrand() {
   try {
     const [rv, lv, cv, sv, kv, nv, ldv, pv, bv, pbv, srv, dv] = await Promise.all([
       getVals(tabA1('Rules', 'A1:Q500')), getVals(tabA1('Log', 'A1:J2001')), getVals(tabA1('Contacts', 'A1:G501')), getVals(tabA1('Status', 'A1:B100')),
-      getVals(tabA1('Knowledge', 'A1:B200')).catch(() => []), getVals(tabA1('Learn', 'A1:F300')).catch(() => []), getVals(tabA1('Leads', 'A1:O500')).catch(() => []),
+      getVals(tabA1('Knowledge', 'A1:B200')).catch(() => []), getVals(tabA1('Learn', 'A1:G300')).catch(() => []), getVals(tabA1('Leads', 'A1:O500')).catch(() => []),
       getVals(tabA1('Profile', 'A1:B60')).catch(() => []), getVals(tabA1('Buttons', 'A1:K40')).catch(() => []), getVals(tabA1('Playbooks', 'A1:C40')).catch(() => []),
       getVals(tabA1('Sources', 'A1:D40')).catch(() => []), getVals(tabA1('KnowledgeDraft', 'A1:D100')).catch(() => []),
     ]);
@@ -63,7 +63,7 @@ async function loadBrand() {
     B.log = lv.slice(1).filter(r => r.some(c => c)).map(r => ({ t: parseTime(r[0]), kind: r[1] || '', person: r[2] || '', text: r[3] || '', rule: r[4] || '', status: r[5] || '', reason: r[6] || '', reply: r[7] || '', error: r[8] || '', id: r[9] || '' })).sort((a, b) => b.t - a.t);
     B.contacts = cv.slice(1).filter(r => r[0]).map(r => ({ id: r[0], username: r[1] || '', last: parseTime(r[2]), text: r[3] || '', tags: r[4] || '', opted: /^true$/i.test(r[5] || ''), handoff: r[6] || '' }));
     B.knowledge = kv.slice(1).map((r, i) => ({ row: i + 2, q: r[0] || '', a: r[1] || '' })).filter(r => r.q || r.a);
-    B.learn = nv.slice(1).map((r, i) => ({ row: i + 2, time: r[0] || '', lang: r[1] || '', q: r[2] || '', times: r[3] || '1', status: r[4] || 'open', id: r[5] || '' })).filter(r => r.q);
+    B.learn = nv.slice(1).map((r, i) => ({ row: i + 2, time: r[0] || '', lang: r[1] || '', q: r[2] || '', times: r[3] || '1', status: r[4] || 'open', id: r[5] || '', suggestion: r[6] || '' })).filter(r => r.q);
     const seen = {}; ldv.slice(1).filter(r => r[0] && r[9]).forEach(r => { seen[r[9]] = { time: r[0], ig: r[1] || '', name: r[2] || '', email: r[3] || '', role: r[4] || '', need: r[5] || '', lang: r[6] || '', consent: r[7] || '', id: r[9], whatsapp: r[10] || '', source: r[11] || '', profession: r[13] || '', city: r[14] || '' }; });
     B.leads = Object.values(seen).sort((a, b) => (a.time < b.time ? 1 : -1));
     sv.forEach(r => { const k = String(r[0] || '').trim().toLowerCase(); if (k && k !== 'key') B.status[k] = String(r[1] == null ? '' : r[1]); });
@@ -97,7 +97,10 @@ async function setKV(tab, obj, limit) {
   const sv = await getVals(tabA1(tab, 'A1:B100')), rows = {}; let used = 1;
   sv.forEach((r, i) => { const k = String(r[0] || '').trim().toLowerCase(); if (k) { rows[k] = i + 1; if (!limit || i + 1 < limit) used = Math.max(used, i + 1); } });
   for (const k of Object.keys(obj)) {
-    let n = rows[k]; if (!n) { n = ++used; rows[k] = n; if (limit && n >= limit) throw new Error(tab + ' tab is full'); }
+    let n = rows[k];
+    // An empty value for a key that has no row yet means "use the default": no row is created (the Status tab holds 38 settings).
+    if (!n && String(obj[k] == null ? '' : obj[k]).trim() === '') continue;
+    if (!n) { n = ++used; rows[k] = n; if (limit && n >= limit) throw new Error('The ' + tab + ' tab has no free settings row left (rows 2-39): clear unused rows in the sheet.'); }
     await putVals(tabA1(tab, 'A' + n + ':B' + n), [[k, safeCell(obj[k])]]);
   }
 }

@@ -1,5 +1,5 @@
 /* ---- Views ---- */
-const VIEWS = [['dash', 'Overview'], ['brand', 'Brand'], ['platforms', 'Platforms'], ['agent', 'Agent'], ['rules', 'Rules'], ['know', 'Knowledge'], ['inbox', 'Inbox'], ['sim', 'Simulator']];
+const VIEWS = [['guide', 'Start here'], ['dash', 'Overview'], ['brand', 'Brand'], ['platforms', 'Platforms'], ['agent', 'Agent'], ['rules', 'Rules'], ['know', 'Knowledge'], ['inbox', 'Inbox'], ['sim', 'Simulator']];
 const STATUS_CHIP = { sent: 'good', 'dry-run': 'warn', failed: 'bad', paused: 'bad', flagged: 'bad', ignored: 'mute' };
 const chip = (t, c) => '<span class="chip ' + (c || '') + '">' + esc(t) + '</span>';
 const statusChip = s => chip(s || '—', STATUS_CHIP[s] || 'mute');
@@ -13,7 +13,8 @@ const g = id => ($(id) ? $(id).value.trim() : '');
 
 function modePill() {
   const m = effectiveMode();
-  return m === 'live' ? '<span class="pill live">LIVE</span>' : m === 'kill' ? '<span class="pill kill">KILL SWITCH ON</span>' : '<span class="pill dry">DRY-RUN</span>';
+  const pending = m === 'live' && /dry/i.test(S.B.status.health_effective_mode || '') ? ' (applying…)' : '';
+  return m === 'live' ? '<span class="pill live" title="Replies are really sent">LIVE' + pending + '</span>' : m === 'kill' ? '<span class="pill kill" title="Nothing is sent">EMERGENCY STOP</span>' : '<span class="pill dry" title="Nothing is sent; the log shows what would be sent">PRACTICE MODE</span>';
 }
 function renderHeader() {
   return '<header class="brandbar"><div class="bb"><span class="tile">' + (S.brand === LEGACY ? '<img alt="" src="data:image/png;base64,__LOGO__">' : '<b class="mark">' + esc((cur().name || '?').charAt(0).toUpperCase()) + '</b>') + '</span><span class="word">Control<i>Room</i></span>' +
@@ -21,6 +22,39 @@ function renderHeader() {
     '<button class="btn sm" data-act="newbrand" style="background:transparent;color:#fff;border-color:var(--navy-line)">+ New brand</button>' +
     '<div class="pills">' + (S.loaded ? modePill() : '') + '<span class="pill">' + (S.busy ? 'syncing…' : S.syncedAt ? 'updated ' + ago(S.syncedAt) : 'not loaded') + '</span><button class="btn sm" data-act="refresh" style="background:transparent;color:#fff;border-color:var(--navy-line)">Refresh</button></div></div></header>' +
     '<nav class="nav" aria-label="Sections"><div class="nav-in">' + VIEWS.map(v => '<button data-view="' + v[0] + '"' + (S.view === v[0] ? ' aria-current="page"' : '') + '>' + v[1] + '</button>').join('') + '</div></nav>';
+}
+
+/* ---- Start here (guide) ---- */
+const HELP = {
+  dash: 'Is everything working, and what happened in the last 7 days. Red or orange lines say what to fix; “Do this now” takes you there.',
+  brand: 'Who the business is: name, what it does, the knowledge the assistant answers from, and its buttons. Build the knowledge from your website with Sources, then approve each section.',
+  platforms: 'Connect the accounts the assistant talks on: Instagram, WhatsApp, LinkedIn. Each card shows what is missing.',
+  agent: 'Switch the AI on, choose Practice or Live, the emergency stop, spending limits, opening hours and stop words.',
+  rules: 'Fixed answers for keywords (e.g. someone comments “price”). Rules answer first; the AI handles everything else. Start from a template.',
+  know: 'Questions the assistant could not answer. Press “Suggest answers” for drafts written from your knowledge, check each one, then Save: it is used from then on.',
+  inbox: 'Everything that came in and what was answered (Log), the people (People) and the leads who agreed to be contacted (Leads, export to CSV).',
+  sim: 'Try a message and see which rule would answer, without sending anything. “Ask the AI” shows the assistant\'s real answer (practice, nothing is sent).',
+};
+const helpStrip = v => HELP[v] ? '<details class="help"><summary>How to use this page</summary><p>' + esc(HELP[v]) + '</p></details>' : '';
+function guideView() {
+  const st = S.B.status || {}, m = S.loaded ? effectiveMode() : 'dry';
+  const step = (n, title, body, view, done) => '<li><span class="dot ' + (done ? 'ok' : 'no') + '">' + (done ? '✓' : n) + '</span><div><b>' + title + '</b><div class="mini">' + body + '</div>' + (view ? '<button class="btn sm" style="margin-top:6px" data-view="' + view + '">Take me there →</button>' : '') + '</div></li>';
+  const connected = ['instagram', 'whatsapp', 'linkedin'].some(p => platformState(p).ok);
+  return '<h2>Start here</h2><p class="mini">This page explains the console in five minutes. Nothing here changes a setting.</p>' +
+    '<div class="card"><h3>What the assistant does</h3><p class="mini" style="margin-top:6px">It answers people who write to ' + esc((cur() || {}).name || 'your brand') + ' on Instagram, WhatsApp and LinkedIn: comments under posts, story replies and direct messages. Fixed keyword <b>rules</b> answer first; the <b>AI assistant</b> answers the rest from your knowledge. It always says it is an AI, never invents prices, saves a contact only after the person says yes, and hands over to you when someone asks for a person.</p></div>' +
+    '<div class="card"><h3>Set up once</h3><ul class="steps" style="margin-top:8px">' +
+    step(1, 'Tell it who you are', 'Brand › name, what you do, contact. Add your website under Sources and press “Build knowledge”, then approve the sections.', 'brand', (S.B.profile && (S.B.profile.knowledge_base || '').length > 200)) +
+    step(2, 'Connect an account', 'Platforms › follow the numbered steps on the Instagram, WhatsApp or LinkedIn card. The card turns green when it works.', 'platforms', connected) +
+    step(3, 'Switch the AI on and set limits', 'Agent › AI on, daily spending limit (default $2), opening hours if you want them.', 'agent', aiOn()) +
+    step(4, 'Practise first', 'Leave the mode on Practice: messages are answered in the log only. Check the Inbox for a day or two; fix answers in Knowledge.', 'inbox', false) +
+    step(5, 'Go live', 'Agent › Mode › Live. Turn off any other auto-reply tool on the same account, or people get two answers.', 'agent', m === 'live') + '</ul></div>' +
+    '<div class="card"><h3>Your 5 minutes a day</h3><ul class="steps" style="margin-top:8px">' +
+    step('a', 'Overview', 'Green “Is it working?” card = all good. Red lines say what broke.', 'dash') +
+    step('b', 'Inbox › Leads', 'People who agreed to be contacted. Reply to them the same day.', 'inbox') +
+    step('c', 'Knowledge', 'Answer the new open questions (or press “Suggest answers” and check the drafts). Each answer makes the assistant smarter.', 'know') + '</ul></div>' +
+    '<div class="card"><h3>If something goes wrong</h3><p class="mini" style="margin-top:6px"><b>Emergency stop</b> (Agent) stops every reply on every platform within a minute. <b>Practice</b> mode keeps answering in the log only. A person who writes STOP never gets another automatic message. Spending stops by itself at the daily limit.</p></div>' +
+    '<div class="card"><h3>Words used here</h3><ul class="mini" style="margin:6px 0 0 18px"><li><b>Practice mode</b>: answers are written to the log, nothing is sent.</li><li><b>Live</b>: answers are really sent.</li><li><b>Rule</b>: a fixed answer for a keyword.</li><li><b>Knowledge</b>: what the assistant may say about your business.</li><li><b>Lead</b>: someone who agreed to be contacted.</li><li><b>Hand-over</b>: the assistant pauses for a person when someone asks for a human.</li></ul></div>' +
+    (st.health_synced_at ? '<p class="mini">Server last synced ' + esc(st.health_synced_at) + ' UTC.</p>' : '');
 }
 
 /* ---- Overview ---- */
@@ -43,28 +77,58 @@ function dashView() {
   const max = Math.max(1, ...days.map(d => d.n));
   const byRule = {}; S.B.log.filter(r => r.t >= Date.now() - 7 * 864e5 && r.rule).forEach(r => { byRule[r.rule] = (byRule[r.rule] || 0) + 1; });
   const top = Object.entries(byRule).sort((x, y) => y[1] - x[1]).slice(0, 6), topMax = top.length ? top[0][1] : 1;
-  const ig = platformState('instagram'), wa = platformState('whatsapp');
+  const ig = platformState('instagram'), wa = platformState('whatsapp'), li = platformState('linkedin');
   const kb = (S.B.profile.knowledge_base || '').length;
   const steps = [
     [true, 'Control-room sheet connected', 'Tabs for ' + cur().name + ' are readable.'],
     [!!(S.B.profile.name || '').trim() && kb > 200, 'Brand profile and knowledge filled in', kb > 200 ? (kb + ' characters of knowledge') : 'Add what the business does under Brand, or build it from your website under Brand › Sources.'],
-    [ig.ok || wa.ok, 'A platform is connected', 'Instagram: ' + ig.text + ' · WhatsApp: ' + wa.text],
-    [S.B.log.length > 0, 'Messages are arriving', S.B.log.length ? 'Last event ' + ago(lastEv) : 'Send a test message to the connected account, then press Refresh.'],
-    [enabled > 0 || aiOn(), 'A rule or the AI agent is switched on', enabled + ' of ' + S.B.rules.length + ' rules on · AI agent ' + (aiOn() ? 'on' : 'off')],
-    [daysLeft == null || daysLeft >= 14, 'Access token healthy', daysLeft == null ? 'No expiry known.' : daysLeft + ' days left'],
-    [m === 'live', 'Mode is LIVE', m === 'live' ? 'Replies are really sent.' : m === 'kill' ? 'Kill switch is on.' : 'Dry-run: replies are logged, not sent.'],
+    [ig.ok || wa.ok || li.ok, 'A platform is connected', 'Instagram: ' + ig.text + ' · WhatsApp: ' + wa.text + ' · LinkedIn: ' + li.text, 'platforms'],
+    [S.B.log.length > 0, 'Messages are arriving', S.B.log.length ? 'Last event ' + ago(lastEv) : 'Send a test message to the connected account, then press Refresh.', 'inbox'],
+    [enabled > 0 || aiOn(), 'A rule or the AI agent is switched on', enabled + ' of ' + S.B.rules.length + ' rules on · AI agent ' + (aiOn() ? 'on' : 'off'), 'agent'],
+    [daysLeft == null || daysLeft >= 14, 'Access token healthy', daysLeft == null ? 'No expiry known.' : daysLeft + ' days left', 'platforms'],
+    [m === 'live', 'Mode is LIVE', m === 'live' ? 'Replies are really sent.' : m === 'kill' ? 'Emergency stop is on: nothing is sent.' : 'Practice mode: replies are logged, not sent.', 'agent'],
   ];
   return (S.B.ruleErrors.length || st.health_rule_errors ? '<div class="banner warn"><b>Some rule rows are ignored:</b> ' + esc(S.B.ruleErrors.concat(st.health_rule_errors ? [st.health_rule_errors] : []).join(' • ')) + '</div>' : '') +
     (st.health_profile_errors ? '<div class="banner warn"><b>Profile tab:</b> ' + esc(st.health_profile_errors) + '</div>' : '') +
     (st.health_last_api_error ? '<div class="banner bad"><b>Last platform error:</b> ' + esc(explainError(st.health_last_api_error)) + '</div>' : '') +
-    (m === 'dry' ? '<div class="banner info"><b>Dry-run.</b> Nothing is sent yet. The log shows what would be sent. Switch to LIVE under Agent when you are happy.</div>' : '') +
+    (m === 'dry' ? '<div class="banner info"><b>Practice mode.</b> Nothing is sent yet: the Inbox shows what would be sent. Switch to Live under Agent when you are happy.</div>' : '') +
+    (m === 'kill' ? '<div class="banner bad"><b>Emergency stop is on.</b> Nothing is sent on any platform. Turn it off under Agent.</div>' : '') +
+    healthCard() + funnelCard() +
     '<div class="grid"><div class="stat"><b>' + a.total + '</b><span>events, last 24 h</span></div><div class="stat good"><b>' + a.sent + '</b><span>replies sent</span></div><div class="stat warn"><b>' + a['dry-run'] + '</b><span>would send (dry-run)</span></div><div class="stat ' + (a.failed + a.paused ? 'bad' : '') + '"><b>' + (a.failed + a.paused) + '</b><span>failed or paused</span></div><div class="stat"><b>' + a.people + '</b><span>people, 24 h</span></div><div class="stat"><b>' + w.total + '</b><span>events, 7 days</span></div></div>' +
     '<div class="card"><div class="row"><h3>Last 7 days</h3></div><div class="bars" role="img" aria-label="Events per day">' +
     days.map(d => '<div><div class="col" style="height:' + (d.n ? Math.max(6, Math.round(d.n / max * 82)) : 3) + 'px">' + [[d.sent, 'var(--good)'], [d.dry, 'var(--warn)'], [d.bad, 'var(--bad)'], [d.ign, 'var(--line2)']].map(([n, c]) => n ? '<span style="flex:' + n + ';background:' + c + '"></span>' : '').join('') + '</div><span>' + d.n + '</span><span>' + d.label + '</span></div>').join('') + '</div></div>' +
     '<div class="form"><div class="card"><h3>Top rules, 7 days</h3>' + (top.length ? top.map(([n, c]) => '<div style="margin-top:10px"><div class="row"><span>' + esc(n) + '</span><b class="sp num">' + c + '</b></div><div class="bar" style="width:' + Math.round(c / topMax * 100) + '%"></div></div>').join('') : '<p class="empty">No rule has replied yet.</p>') +
     '<div class="mini" style="margin-top:12px">AI replies today: <b>' + esc(st.health_ai_replies_today || '0') + '</b> · tokens ' + esc(st.health_ai_tokens_today || '-') + '</div></div>' +
-    '<div class="card"><h3>Go-live checklist</h3><ul class="steps" style="margin-top:10px">' + steps.map(s => '<li><span class="dot ' + (s[0] ? 'ok' : 'no') + '">' + (s[0] ? '✓' : '!') + '</span><div><b>' + esc(s[1]) + '</b><div class="mini">' + esc(s[2]) + '</div></div></li>').join('') + '</ul></div></div>' +
+    '<div class="card"><h3>Go-live checklist</h3><ul class="steps" style="margin-top:10px">' + steps.map(s => '<li><span class="dot ' + (s[0] ? 'ok' : 'no') + '">' + (s[0] ? '✓' : '!') + '</span><div><b>' + esc(s[1]) + '</b><div class="mini">' + esc(s[2]) + '</div>' + (!s[0] && s[3] ? '<button class="btn sm" style="margin-top:6px" data-view="' + s[3] + '">Do this now →</button>' : '') + '</div></li>').join('') + '</ul></div></div>' +
     '<div class="card mini">Backend sync ' + (st.health_synced_at ? esc(st.health_synced_at) + ' UTC' : 'has not run yet') + ' · sent this hour ' + esc(st.health_sent_this_hour || '0') + ' · hourly cap ' + esc(String(engineSettings().hourlyCap)) + ' · <a href="' + SHEET_URL + '" target="_blank" rel="noopener">open the sheet</a></div>';
+}
+/** "Is it working?": the server's own health lines in plain words (written every minute by the sheet sync). */
+function healthCard() {
+  const st = S.B.status, line = (ok, label, text) => '<li><span class="dot ' + (ok === null ? 'no' : ok ? 'ok' : 'bad') + '">' + (ok === null ? '·' : ok ? '✓' : '!') + '</span><div><b>' + label + '</b><div class="mini">' + esc(text || '—') + '</div></div></li>';
+  const fail = v => /^FAILING/i.test(v || '');
+  const plat = st.health_platforms || '';
+  const rows = [
+    line(/LIVE/.test(st.health_effective_mode || '') ? true : null, 'Mode the server applies', /LIVE/.test(st.health_effective_mode || '') ? 'Live: replies are sent' : 'Practice: nothing is sent'),
+    line(/connected/.test(plat) && !/^instagram: not/.test(plat) ? true : null, 'Accounts', plat.replace(/ · /g, ' · ')),
+    line(st.health_comment_poll ? !fail(st.health_comment_poll) : null, 'Instagram comments', st.health_comment_poll),
+    line(st.health_dm_poll ? !fail(st.health_dm_poll) : null, 'Instagram messages', st.health_dm_poll),
+    ...(st.health_linkedin_poll ? [line(!fail(st.health_linkedin_poll), 'LinkedIn comments', st.health_linkedin_poll)] : []),
+    ...(st.health_linkedin_token ? [line(!/^[0-6] days/.test(st.health_linkedin_token), 'LinkedIn connection', st.health_linkedin_token)] : []),
+    line(st.health_token_days_left ? Number(st.health_token_days_left) >= 14 : null, 'Instagram connection', st.health_token_days_left ? st.health_token_days_left + ' days left' : ''),
+    line(st.health_ai_cost_today ? true : null, 'AI spend today', st.health_ai_cost_today || (aiOn() ? 'no AI reply yet today' : 'AI is off')),
+    ...(st.health_whatsapp_alerts ? [line(/on|ready|ok/i.test(st.health_whatsapp_alerts), 'WhatsApp lead alerts', st.health_whatsapp_alerts)] : []),
+  ];
+  return '<div class="card"><h3>Is it working?</h3><ul class="steps" style="margin-top:8px">' + rows.join('') + '</ul><p class="mini" style="margin-top:8px">Checked by the server ' + (st.health_synced_at ? esc(ago(Date.parse(st.health_synced_at + 'Z') || Date.parse(st.health_synced_at))) : 'not yet') + '.</p></div>';
+}
+/** Results of the last 7 days: people → AI conversations → leads, and what people asked that it could not answer. */
+function funnelCard() {
+  const from = Date.now() - 7 * 864e5, rows = S.B.log.filter(r => r.t >= from);
+  const people = new Set(rows.map(r => r.person)).size, ai = new Set(rows.filter(r => /AI/.test(r.rule || '')).map(r => r.person)).size;
+  const leads = S.B.leads.filter(l => Date.parse(l.time) >= from).length;
+  const asked = S.B.learn.filter(l => l.status === 'open').sort((x, y) => Number(y.times) - Number(x.times)).slice(0, 3);
+  const box = (n, label) => '<div class="stat"><b>' + n + '</b><span>' + label + '</span></div>';
+  return '<div class="card"><h3>Results, last 7 days</h3><div class="grid" style="margin-top:8px">' + box(people, 'people wrote') + box(ai, 'talked with the AI') + box(leads, 'new leads') + '</div>' +
+    (asked.length ? '<p class="mini" style="margin-top:10px"><b>Most asked, not answered yet:</b> ' + asked.map(l => '“' + esc(l.q.slice(0, 80)) + '” (' + esc(l.times) + '×)').join(' · ') + ' <button class="btn sm" data-view="know">Answer them →</button></p>' : '') + '</div>';
 }
 function notReady() {
   return '<div class="card"><h3>Setting up ' + esc(cur().name) + '…</h3><p class="mini" style="margin-top:6px">The server creates this brand\'s tabs in the sheet within about a minute (it runs every minute). Press Refresh to check. Nothing else is needed.</p><div class="row" style="margin-top:10px"><button class="btn pri" data-act="refresh">Refresh</button></div></div>';
@@ -115,6 +179,7 @@ function buttonsCard() {
 const PLAT = {
   instagram: { name: 'Instagram', blurb: 'Comments, story replies and DMs of one Instagram professional account (Instagram login API).', idLabel: 'Instagram account id', idHint: 'filled in automatically when you save a valid access token' },
   whatsapp: { name: 'WhatsApp Business', blurb: 'Chats on one WhatsApp Business Cloud API number. Free-form replies work for 24 hours after the person last wrote.', idLabel: 'Phone number id', idHint: 'from Meta › WhatsApp › API setup (not the phone number itself)' },
+  linkedin: { name: 'LinkedIn Company Page', blurb: 'Comments under your Company Page\'s posts get a public answer, thanks, or are flagged to you; posts can be published from Maintenance (lipublish). Direct messages on LinkedIn are only for approved LinkedIn partners: prepared, switched off.', idLabel: 'Organization id', idHint: 'the number in your Page admin address: linkedin.com/company/<number>/admin' },
 };
 function secretLine(brand, platform, key, label) {
   const info = secretInfo(brand, platform, key), st = info ? info.status : '';
@@ -135,7 +200,28 @@ function platformCard(key) {
 }
 function platformsView() {
   if (!S.loaded) return '';
-  return '<h2>Platforms of ' + esc(cur().name) + '</h2><p class="mini">Each platform has its own account, app and credentials. A brand can use one or both; the same assistant and rules answer on both (a rule can be limited to one platform).</p>' + platformCard('instagram') + platformCard('whatsapp');
+  return '<h2>Platforms of ' + esc(cur().name) + '</h2><p class="mini">Each platform has its own account, app and credentials. A brand can use any of them; the same assistant and rules answer everywhere (a rule can be limited to one platform).</p>' + platformCard('instagram') + platformCard('whatsapp') + linkedinCard();
+}
+function linkedinCard() {
+  const key = 'linkedin', meta = PLAT[key], row = platformRow(S.brand, key) || { accountId: '', appId: '', enabled: true }, st = platformState(key), s = S.B.status;
+  const link = S.liLink && S.liLink.brand === S.brand ? S.liLink : null, ready = link && Date.now() >= link.readyAt;
+  const step = (n, t) => '<li><span class="dot no">' + n + '</span><div>' + t + '</div></li>';
+  return '<div class="card" data-plat="linkedin"><div class="row"><h3>' + meta.name + '</h3>' + chip(st.ok ? 'connected' : 'not connected', st.ok ? 'good' : 'warn') + '<span class="sp mini">' + esc(st.row ? st.row.status : '') + '</span></div><p class="mini" style="margin:4px 0 10px">' + meta.blurb + '</p>' +
+    '<h3>Set it up (once)</h3><ul class="steps" style="margin-top:8px">' +
+    step(1, 'Be an admin of the Company Page on LinkedIn.') +
+    step(2, 'Open <a href="https://developer.linkedin.com/" target="_blank" rel="noopener">developer.linkedin.com</a> › <b>Create app</b>, link it to the Page (the Page admin approves it).') +
+    step(3, 'In the app › <b>Products</b>, request <b>Community Management API</b> (LinkedIn reviews it).') +
+    step(4, 'In the app › <b>Auth</b>, add the redirect URL <span class="copy">https://pro-host.tech/li-oauth/callback</span> <button class="btn sm" data-act="copy" data-t="https://pro-host.tech/li-oauth/callback">Copy</button>, then copy the Client ID and Client Secret into the fields below.') +
+    step(5, 'In the app › <b>Webhooks</b> (after approval): endpoint <span class="copy">' + WEBHOOKS.linkedin + '</span> <button class="btn sm" data-act="copy" data-t="' + WEBHOOKS.linkedin + '">Copy</button>.') +
+    step(6, 'Save, then press <b>Connect LinkedIn</b> and sign in as the Page admin.') + '</ul>' +
+    '<div class="form" style="margin-top:10px">' + fld(meta.idLabel + ' <small>' + meta.idHint + '</small>', 'p_linkedin_acct', row.accountId) + fld('Client ID <small>from the app\'s Auth page</small>', 'p_linkedin_app', row.appId) + '</div>' +
+    '<div class="row" style="margin-top:10px">' + sw('platenabled', row.enabled, 'Enabled', 'data-p="linkedin"') + '<span class="sp"></span><button class="btn pri" data-act="saveplatform" data-p="linkedin">Save platform</button></div>' +
+    '<div class="form" style="margin-top:12px">' + secretLine(S.brand, key, 'client_secret', 'Client Secret (app\'s Auth page)') + secretLine(S.brand, key, 'access_token', 'Access token <small>optional: only if you made one with LinkedIn\'s token tool instead of Connect</small>') + '</div>' +
+    '<div class="row" style="margin-top:10px"><span class="mini sp">Stored server-side and erased from the sheet, like every secret.</span><button class="btn pri" data-act="savesecrets" data-p="linkedin">Save credentials</button></div>' +
+    '<h3 style="margin-top:18px">Connect</h3><p class="mini" style="margin:4px 0 8px">Creates a one-time link (valid 30 minutes). The server needs about a minute to prepare it.</p><div class="row">' +
+    (link ? (ready ? '<a class="btn cta" href="' + esc(link.url) + '" target="_blank" rel="noopener">Open LinkedIn sign-in →</a>' : '<span class="mini">Preparing the link… press Refresh in a minute.</span>') : '<button class="btn pri" data-act="liconnect">Connect LinkedIn</button>') +
+    '<span class="sp"></span><span class="mini">' + esc(s.health_linkedin_token || '') + '</span></div>' +
+    '<p class="mini" style="margin-top:10px">Direct messages: ' + esc(s.health_linkedin_dm || 'off (LinkedIn partner access needed)') + '.</p></div>';
 }
 
 /* ---- Agent ---- */
@@ -147,11 +233,16 @@ function agentView() {
   const keyNeeded = 'anthropic_key';
   return '<div class="row"><h2>Agent</h2><span class="sp"></span>' + sw('aitoggle', aiOn(), aiOn() ? 'AI agent on' : 'AI agent off') + '</div>' +
     '<p class="mini">Answers DMs no keyword rule handled, in the language the person writes, from this brand\'s knowledge. It always says it is an AI. Quiet while the kill switch is on; logs without sending in dry-run.</p>' +
-    '<div class="card"><h3>Mode</h3><p class="mini" style="margin:4px 0 10px">Dry-run records what would be sent. LIVE sends real replies to real people.</p><div class="row"><div class="seg" role="group" aria-label="Mode"><button data-act="mode" data-m="dry-run" aria-pressed="' + ((st.mode || '').toLowerCase() !== 'live') + '">Dry-run</button><button data-act="mode" data-m="live" aria-pressed="' + ((st.mode || '').toLowerCase() === 'live') + '">Live</button></div>' +
-    '<label class="row" style="margin-left:auto"><span><b>Kill switch</b><br><span class="mini">Stops all sending within a minute</span></span><span class="sw"><input type="checkbox" data-act="kill"' + (isOn('kill_switch') ? ' checked' : '') + ' aria-label="Kill switch"><i></i></span></label></div>' +
+    '<div class="card"><h3>Mode</h3><p class="mini" style="margin:4px 0 10px"><b>Practice</b> writes what would be sent to the log. <b>Live</b> sends real replies to real people.</p><div class="row"><div class="seg" role="group" aria-label="Mode"><button data-act="mode" data-m="dry-run" aria-pressed="' + ((st.mode || '').toLowerCase() !== 'live') + '">Dry-run</button><button data-act="mode" data-m="live" aria-pressed="' + ((st.mode || '').toLowerCase() === 'live') + '">Live</button></div>' +
+    '<label class="row" style="margin-left:auto"><span><b>Emergency stop</b><br><span class="mini">Stops all sending on every platform within a minute</span></span><span class="sw"><input type="checkbox" data-act="kill"' + (isOn('kill_switch') ? ' checked' : '') + ' aria-label="Emergency stop"><i></i></span></label></div>' +
     (S.confirmLive ? '<div class="banner warn" style="margin-top:12px"><b>Go LIVE for ' + esc(cur().name) + '?</b> Matching messages will get real replies. Turn off any other automation tool on the same account first or people get two answers.<div class="row" style="margin-top:8px"><button class="btn cta" data-act="golive">Yes, go live</button><button class="btn" data-act="cancellive">Not yet</button></div></div>' : '') + '</div>' +
     '<div class="card"><h3>AI settings</h3><div class="form" style="margin-top:10px">' +
     fld('Model', 'ai_model', st.ai_model || '', { ph: 'claude-haiku-5-5' }) + fld('Anthropic workspace id <small>wrkspc_… only if the key is not tied to one workspace</small>', 'ai_ws', st.ai_workspace_id || '', { ph: 'wrkspc_…' }) + fld('Max AI replies per day', 'ai_cap', st.ai_daily_cap || '', { type: 'number', ph: '300' }) + fld('Max AI replies per person per hour', 'ai_pp', st.ai_per_person_per_hour || '', { type: 'number', ph: '12' }) +
+    fld('How hard it thinks <small>low = fast and cheap (recommended); high = slower, for difficult questions</small>', 'ai_effort', st.ai_effort || '', { ph: 'low · medium · high' }) +
+    fld('Daily spending limit, USD <small>the AI pauses until midnight UTC when reached</small>', 'ai_usd', st.ai_daily_usd_cap || '', { type: 'number', ph: '2' }) +
+    fld('Model for comment answers <small>empty = same as above</small>', 'ai_mc', st.ai_model_comment || '', { ph: 'claude-haiku-5-5' }) +
+    fld('Model for building knowledge <small>rare; quality matters</small>', 'ai_mk', st.ai_model_knowledge || '', { ph: 'claude-sonnet-5-5' }) +
+    fld('Prompt cache <small>5m (default) or 1h when people write back after long pauses</small>', 'ai_ttl', st.ai_cache_ttl || '', { ph: '5m' }) +
     '<div class="f">Public comments<div class="row">' + sw('aicomments', !/^(false|no|0|off)$/i.test(st.ai_comments || 'TRUE'), 'Answer by intent') + sw('aicommentdm', !/^(false|no|0|off)$/i.test(st.ai_comment_dm || 'TRUE'), 'Thank + one opening DM') + '</div></div></div>' +
     (keyNeeded ? '<div class="form" style="margin-top:12px">' + secretLine(S.brand, 'ai', keyNeeded, 'Anthropic API key') + '</div><div class="row" style="margin-top:6px"><button class="btn" data-act="savesecrets" data-p="ai">Save key</button></div>' : '') +
     '<div class="row" style="margin-top:12px"><span class="mini sp">Saved to the Status tab; live within a minute.</span><button class="btn pri" data-act="aisave">Save AI settings</button></div></div>' +
@@ -236,8 +327,8 @@ function knowView() {
   if (!S.B.ready) return notReady();
   const open = S.B.learn.filter(l => l.status === 'open');
   return '<h2>Knowledge</h2><p class="mini">Answers you approve here win over the business knowledge when they differ. Questions the assistant could not answer are collected below.</p>' +
-    '<div class="card"><h3>Questions it could not answer' + (open.length ? ' (' + open.length + ')' : '') + '</h3><p class="mini" style="margin:4px 0 8px">Write the right answer once; from then on the assistant uses it.</p>' +
-    (open.length ? open.map(l => '<div class="logrow"><div><div class="mini">' + esc(l.time) + '</div>' + (l.lang ? chip(l.lang, 'mute') : '') + '</div><div class="what"><div>“' + esc(l.q) + '”</div><textarea data-learn="' + l.row + '" placeholder="Your answer, in English (the assistant translates when it replies)"></textarea><div class="row"><button class="btn sm pri" data-act="learnsave" data-row="' + l.row + '">Save answer</button><button class="btn sm" data-act="learnskip" data-row="' + l.row + '">Ignore</button></div></div></div>').join('') : '<p class="empty">Nothing waiting.</p>') + '</div>' +
+    '<div class="card"><div class="row"><h3>Questions it could not answer' + (open.length ? ' (' + open.length + ')' : '') + '</h3><span class="sp"></span>' + (open.length ? '<button class="btn sm pri" data-act="learnsuggest">Suggest answers</button>' : '') + '</div><p class="mini" style="margin:4px 0 8px">Write the right answer once; from then on the assistant uses it. <b>Suggest answers</b> drafts them from your knowledge (about a minute); check each draft before you save it.' + (S.B.status.learn_suggest && !/^request/i.test(S.B.status.learn_suggest) ? ' Last run: ' + esc(S.B.status.learn_suggest) + '.' : /^request/i.test(S.B.status.learn_suggest || '') ? ' Drafting…' : '') + '</p>' +
+    (open.length ? open.map(l => '<div class="logrow"><div><div class="mini">' + esc(l.time) + '</div>' + (l.lang ? chip(l.lang, 'mute') : '') + '</div><div class="what"><div>“' + esc(l.q) + '”</div><textarea data-learn="' + l.row + '" placeholder="Your answer, in English (the assistant translates when it replies)">' + esc(l.suggestion || '') + '</textarea><div class="row"><button class="btn sm pri" data-act="learnsave" data-row="' + l.row + '">Save answer</button><button class="btn sm" data-act="learnskip" data-row="' + l.row + '">Ignore</button></div></div></div>').join('') : '<p class="empty">Nothing waiting.</p>') + '</div>' +
     '<div class="card"><div class="row"><h3>Approved answers (' + S.B.knowledge.length + ')</h3><span class="sp"></span><button class="btn sm pri" data-act="kadd">+ Add</button></div>' +
     (S.B.knowledge.length ? S.B.knowledge.map(k => '<div class="logrow"><div class="row"><button class="btn sm" data-act="kedit" data-row="' + k.row + '">Edit</button></div><div class="what"><b>' + esc(k.q) + '</b><div class="mini">' + esc(k.a) + '</div></div></div>').join('') : '<p class="empty">No approved answers yet.</p>') + '</div>';
 }

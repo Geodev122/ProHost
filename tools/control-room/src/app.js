@@ -1,3 +1,5 @@
+/** Actions that remove something: first tap arms, second tap acts (label shown while armed). */
+const CONFIRM_ACTS = { kdel: 'Tap again to delete', pdel: 'Tap again to delete', learnskip: 'Tap again to ignore', reject: 'Tap again to reject' };
 /* ---- Shell, actions and boot ---- */
 /* Typing is never lost to a refresh: edited fields are remembered and put back after every re-render, until the section is saved. */
 const dirty = {};
@@ -14,7 +16,7 @@ function render() {
   const keep = document.activeElement && document.activeElement.id;
   const body = S.err && !S.loaded ? '<div class="card banner bad">' + esc(S.err) + '<div class="row" style="margin-top:8px"><button class="btn" data-act="refresh">Try again</button></div></div>' :
     !S.loaded ? '<div class="card empty">Loading from the sheet…</div>' :
-    (S.err ? '<div class="banner bad">' + esc(S.err) + '</div>' : '') + ({ dash: dashView, brand: brandView, platforms: platformsView, agent: agentView, rules: rulesView, know: knowView, inbox: inboxView, sim: simView }[S.view])();
+    (S.err ? '<div class="banner bad">' + esc(S.err) + '</div>' : '') + helpStrip(S.view) + ({ guide: guideView, dash: dashView, brand: brandView, platforms: platformsView, agent: agentView, rules: rulesView, know: knowView, inbox: inboxView, sim: simView }[S.view])();
   $('app').innerHTML = renderHeader() + '<main>' + body + '</main>' + (S.editor ? editorView() : '') + (S.tpl ? tplView() : '') + (S.kedit ? kEditor() : '') + (S.pedit ? pEditor() : '') + (S.newBrand ? newBrandView() : '');
   restoreDirty();
   if (S.view === 'sim' && S.loaded) $('simout').innerHTML = simOut();
@@ -39,9 +41,13 @@ const platformValues = p => ({ brandId: S.brand, platform: p, accountId: g('p_' 
 
 document.addEventListener('click', async ev => {
   const nav = ev.target.closest('[data-view]'); if (nav) { Object.keys(dirty).forEach(k => delete dirty[k]); S.view = nav.dataset.view; try { localStorage.setItem('croom.view', S.view); } catch (e) { /* ignore */ } render(); return; }
-  if (ev.target.matches('[data-overlay]')) { S.editor = null; S.tpl = false; S.kedit = null; S.pedit = null; S.newBrand = false; render(); return; }
+  // A click on the dark backdrop closes a dialog only when nothing was typed in it (Close always closes).
+  if (ev.target.matches('[data-overlay]')) { if (S.sheetDirty) { toast('You have unsaved changes: press Save, or Close to discard them.'); return; } S.editor = null; S.tpl = false; S.kedit = null; S.pedit = null; S.newBrand = false; render(); return; }
   const b = ev.target.closest('[data-act]'); if (!b || b.type === 'checkbox') return;
   const act = b.dataset.act, id = b.dataset.id;
+  // Actions that remove something ask for a second tap (dialogs from window.confirm are blocked in the artifact frame).
+  if (CONFIRM_ACTS[act] && b.dataset.sure !== '1') { b.dataset.sure = '1'; const was = b.textContent; b.textContent = CONFIRM_ACTS[act]; setTimeout(() => { if (b.isConnected) { b.dataset.sure = ''; b.textContent = was; } }, 4000); return; }
+  if (/close$/.test(act) || /^(ksave|psave|saverule|nbcreate)$/.test(act)) S.sheetDirty = false;
   const done = async (ok, msg) => { if (ok) { if (msg) toast(msg); Object.keys(dirty).forEach(k => delete dirty[k]); await refreshAll(true); } };
   if (act === 'refresh') return refreshAll();
   if (act === 'newbrand') { S.newBrand = true; return render(); }
@@ -101,7 +107,21 @@ document.addEventListener('click', async ev => {
   if (act === 'mode') { if (b.dataset.m === 'live') { S.confirmLive = true; return render(); } S.confirmLive = false; return done(await guard(() => setStatus({ mode: 'dry-run' }), 'Dry-run: nothing will be sent')); }
   if (act === 'cancellive') { S.confirmLive = false; return render(); }
   if (act === 'golive') { S.confirmLive = false; return done(await guard(() => setStatus({ mode: 'live' }), 'LIVE. Replies are really sent from now on')); }
-  if (act === 'aisave') { return done(await guard(() => setStatus({ ai_provider: 'anthropic', ai_model: g('ai_model'), ai_daily_cap: g('ai_cap'), ai_per_person_per_hour: g('ai_pp'), ai_workspace_id: g('ai_ws') }), 'AI settings saved')); }
+  if (act === 'aisave') {
+    const eff = g('ai_effort').toLowerCase(), ttl = g('ai_ttl').toLowerCase(), usd = g('ai_usd');
+    if (eff && !/^(low|medium|high)$/.test(eff)) return toast('“How hard it thinks” must be low, medium or high.');
+    if (ttl && !/^(5m|1h)$/.test(ttl)) return toast('Prompt cache must be 5m or 1h.');
+    if (usd && !(Number(usd) >= 0.1 && Number(usd) <= 500)) return toast('Daily spending limit must be between 0.1 and 500 USD.');
+    return done(await guard(() => setStatus({ ai_provider: 'anthropic', ai_model: g('ai_model'), ai_daily_cap: g('ai_cap'), ai_per_person_per_hour: g('ai_pp'), ai_workspace_id: g('ai_ws'), ai_effort: eff, ai_daily_usd_cap: usd, ai_model_comment: g('ai_mc'), ai_model_knowledge: g('ai_mk'), ai_cache_ttl: ttl }), 'AI settings saved. Live within a minute.'));
+  }
+  if (act === 'learnsuggest') return done(await guard(() => setStatus({ learn_suggest: 'request' }), 'Drafting answers from your knowledge. Press Refresh in about a minute.'));
+  if (act === 'liconnect') {
+    const a = new Uint8Array(24); crypto.getRandomValues(a);
+    const nonce = Array.from(a, x => 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'[x % 62]).join('');
+    const ok = await guard(() => setStatus({ li_connect: nonce }), 'Preparing your LinkedIn sign-in link (about a minute)…');
+    if (ok) { S.liLink = { brand: S.brand, url: 'https://pro-host.tech/li-oauth/start?brand=' + encodeURIComponent(S.brand) + '&nonce=' + nonce, readyAt: Date.now() + 65000 }; render(); setTimeout(render, 66000); }
+    return;
+  }
   if (act === 'savesettings') {
     const vars = {}; (($('k_vars') || {}).value || '').split('\n').forEach(line => { const m = /^\s*([a-z_]+)\s*=\s*(.+)$/.exec(line); if (m) vars[m[1]] = m[2].trim(); });
     const old = Object.keys(S.B.status).filter(k => k.startsWith('var_') && !vars[k.slice(4)]); const obj = { hourly_cap: g('k_cap'), handoff_hours: g('k_hh'), active_from: g('k_af'), active_to: g('k_at'), utc_offset_minutes: g('k_tz'), opt_out_words: g('k_oo'), opt_out_reply: g('k_oor'), handoff_words: g('k_hw'), handoff_reply: g('k_hr') };
@@ -185,7 +205,10 @@ async function boot() {
   try { S.mcp = window.claude ? await window.claude.use('mcp') : null; S.dl = window.claude ? await window.claude.use('downloads') : null; } catch (e) { S.mcp = null; }
   if (!S.mcp) { S.err = 'Google Sheets access is not available in this view. Open the page in claude.ai and allow the Google Sheets connector.'; return render(); }
   await refreshAll();
-  setInterval(() => { if (!document.hidden && !S.editor && !S.kedit && !S.pedit && !S.busy && !S.newBrand) refreshAll(true); }, 60000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - S.syncedAt > 30000 && !S.editor) refreshAll(true); });
+  // Refresh only when nobody is typing: an open dialog, or focus in a field, keeps the page as it is (it used to overwrite open editors).
+  const idle = () => !S.editor && !S.kedit && !S.pedit && !S.newBrand && !S.tpl && !S.busy && !(document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) && !Object.keys(dirty).length;
+  setInterval(() => { if (!document.hidden && idle()) refreshAll(true); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - S.syncedAt > 30000 && idle()) refreshAll(true); });
+  document.addEventListener('input', ev => { if (ev.target.closest && ev.target.closest('.sheet')) S.sheetDirty = true; });
 }
 boot();

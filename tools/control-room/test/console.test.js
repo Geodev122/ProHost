@@ -221,6 +221,36 @@ async function callTool(page, tool, input) {
   await nav("brand");
   assert.equal(await page.inputValue("#b_name"), "ProHost");
 
+  /* 28 Nov 2026: guide, health card, LinkedIn card, Suggest answers, two-tap delete, help strip */
+  await nav("guide");
+  assert.match(await text(), /Start here/); assert.match(await text(), /Your 5 minutes a day/);
+  await page.click("main [data-view=platforms]");
+  await page.waitForTimeout(60);
+  assert.match(await text(), /LinkedIn Company Page/); assert.match(await text(), /li-oauth\/callback/);
+  await page.click("[data-act=liconnect]");
+  await until(() => /^[A-Za-z0-9]{24}$/.test(Object.fromEntries(sheet.Status.slice(1)).li_connect || ""));
+  assert.match(Object.fromEntries(sheet.Status.slice(1)).li_connect, /^[A-Za-z0-9]{24}$/, "one-time connect code written to Status");
+  await nav("dash");
+  assert.match(await text(), /Is it working\?/); assert.match(await text(), /Results, last 7 days/);
+  assert.match(await text(), /How to use this page/);
+  sheet.Learn.push(["2026-11-28", "en", "Do you have parking?", "3", "open", "q1", "Some listings mention parking."]);
+  await page.click("[data-act=refresh]"); await page.waitForTimeout(300);
+  await nav("know");
+  assert.equal(await page.inputValue('[data-learn="' + (sheet.Learn.length) + '"]'), "Some listings mention parking.", "suggestion prefilled");
+  await page.click("[data-act=learnsuggest]");
+  await until(() => Object.fromEntries(sheet.Status.slice(1)).learn_suggest === "request");
+  assert.equal(Object.fromEntries(sheet.Status.slice(1)).learn_suggest, "request");
+  const skip = page.locator("[data-act=learnskip]").first();
+  await skip.click();
+  assert.match(await skip.innerText(), /Tap again/, "first tap only arms the ignore");
+  assert.equal(sheet.Learn[sheet.Learn.length - 1][4], "open");
+  await nav("agent");
+  await page.fill("#ai_effort", "turbo"); await page.click("[data-act=aisave]");
+  assert.notEqual(Object.fromEntries(sheet.Status.slice(1)).ai_effort, "turbo", "invalid effort refused");
+  await page.fill("#ai_effort", "low"); await page.fill("#ai_usd", "3"); await page.click("[data-act=aisave]");
+  await until(() => Object.fromEntries(sheet.Status.slice(1)).ai_daily_usd_cap === "3");
+  assert.equal(Object.fromEntries(sheet.Status.slice(1)).ai_effort, "low");
+
   assert.deepEqual(errors.filter((e) => !/fonts|ERR_|favicon/i.test(e)), []);
   await page.setViewportSize({ width: 390, height: 800 });
   await nav("platforms"); await shot("6-platforms-phone");

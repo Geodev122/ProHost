@@ -93,3 +93,12 @@ textarea{min-height:70px;resize:vertical}
 .row input[type=password],.row input[type=text]{min-width:0}
 @media(max-width:700px){.srcrow{grid-template-columns:1fr}.btnrow{grid-template-columns:1fr 1fr}.bsel select{max-width:130px}}
 .secret .row{flex-wrap:nowrap}.secret .row input{flex:1}
+
+/* Guide + help strip (28 Nov 2026) */
+details.help { margin: 0 0 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+details.help summary { cursor: pointer; font-weight: 600; color: var(--ink); min-height: 28px; display: flex; align-items: center; }
+details.help p { margin: 6px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.dot.bad { background: var(--bad); color: #fff; }
+/* Touch screens: 44 px targets, and a fade at the edge of the scrolling tab bar so more tabs are visibly there. */
+@media (pointer: coarse) { .btn.sm { min-height: 44px; padding-left: 14px; padding-right: 14px; } .nav button { min-height: 44px; } }
+.nav { -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
