@@ -2025,9 +2025,10 @@ async function aitest(arg, db) {
     } catch (e) { notice(`[comment answer] "${t}" ERROR ${String(e.message).slice(0, 140)}`); }
   }
   // Conversations that continue (comment-opened, returning after days) and the listing finder against the LIVE catalogue.
-  const { toListingRow, catalogOverview, cleanCriteria, searchListings, formatMatches, listingButtons } = require(`${LIB}/instagram/aiListings`);
-  const { isPublicListing } = require(`${LIB}/website/sitemapXml`);
-  const live = (await db.collection("workspace_listings").where("status", "==", "ACTIVE").limit(500).get()).docs.filter((d) => isPublicListing(d.data())).map((d) => toListingRow(d.id, d.data(), 0));
+  // The live catalogue exactly as the agent reads it (the ProHost adapter registers itself on import).
+  require(`${LIB}/adapter/prohostAdapter`);
+  const { listingsCatalog, catalogOverview, cleanCriteria, searchListings, formatMatches, listingButtons } = require(`${LIB}/instagram/aiListings`);
+  const live = await listingsCatalog(Date.now());
   const overview = catalogOverview(live);
   notice(`catalogue given to the agent: ${overview.slice(0, 400)}`);
   const hook = "Thanks for the love! 🙏 Are you looking for a space to work from, or do you have one to rent out?";
