@@ -5,7 +5,7 @@ import { google, sheets_v4 } from "googleapis";
 import * as logger from "firebase-functions/logger";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import "../lib/admin";
-import { IgConfig, clearConfigCache, loadAllConfigs, loadConfig } from "./config";
+import { IgConfig, clearConfigCache, isConnected, loadAllConfigs, loadConfig } from "./config";
 import { LEAD_COLUMNS, isoTime, leadRow, logRow, aiFromStatus, parseRulesSheet, settingsFromStatus } from "./rulesSheet";
 import { parseButtonsTab, parsePlaybooksTab, parseProfileTab } from "./registryTabs";
 import { BuilderDeps, buildKnowledgeDraft, composeKnowledge, parseSources } from "./knowledgeBuilder";
@@ -70,6 +70,14 @@ export async function syncBrand(sheets: sheets_v4.Sheets, sid: string, config: I
     await settingsRef.set({ hash: settingsHash, at: now });
     clearConfigCache(bid);
     notes.push(`mode=${wantMode} kill=${wantKill}${settingsChanged ? " settings" : ""}`);
+  }
+
+  // 1a. "Connect LinkedIn": the console put a one-time code in Status li_connect; keep it server-side for liOauth (30 minutes).
+  const liNonce = status.get("li_connect") ?? "";
+  if (/^[A-Za-z0-9]{20,64}$/.test(liNonce)) {
+    const ref = brandRef(bid);
+    const cur = (await ref.get()).data()?.linkedinConnect as { nonce?: string } | undefined;
+    if (cur?.nonce !== liNonce) { await ref.set({ linkedinConnect: { nonce: liNonce, at: now } }, { merge: true }); notes.push("linkedin connect link ready"); }
   }
 
   // 1b. Profile, Buttons, Playbooks (artifact → backend): who the brand is. Only fields present in the sheet overlay the defaults.
@@ -198,6 +206,7 @@ export async function syncBrand(sheets: sheets_v4.Sheets, sid: string, config: I
   const aiDay = (await stats.doc("ai_" + dayKey).get()).data();
   const poll = (await stats.doc("comment_poll").get()).data();
   const dmPoll = (await stats.doc("dm_poll").get()).data();
+  const liPoll = (await stats.doc("li_comment_poll").get()).data();
   const wa = bid === LEGACY_BRAND ? (await getFirestore().collection("app_config").doc("whatsapp").get()).data() : undefined;
   const pHealth = (await stats.doc("profile").get()).data();
   const health: string[][] = [
@@ -218,7 +227,11 @@ export async function syncBrand(sheets: sheets_v4.Sheets, sid: string, config: I
     ["health_whatsapp_alerts", bid === LEGACY_BRAND ? waStatus(wa) : ""],
     ["health_effective_mode", config.mode === "live" && !config.killSwitch ? "LIVE" : "dry-run"],
     ["health_profile_errors", String(pHealth?.errors ?? "")],
-    ["health_platforms", `instagram: ${config.accessToken && config.igUserId ? "connected" : "not connected"} · whatsapp: ${config.whatsapp.enabled && config.whatsapp.accessToken ? "connected" : "not connected"}`],
+    ["health_platforms", `instagram: ${isConnected(config, "instagram") ? "connected" : "not connected"} · whatsapp: ${isConnected(config, "whatsapp") ? "connected" : "not connected"} · linkedin: ${isConnected(config, "linkedin") ? "connected" : "not connected"}`],
+    // LinkedIn: token lifetime (60 days without a refresh token) and the comment poller.
+    ["health_linkedin_token", config.linkedin.accessToken ? (config.linkedin.tokenExpiresAt ? `${daysLeft(config.linkedin.tokenExpiresAt, now)} days left${config.linkedin.refreshToken ? " (renews itself)" : " (reconnect before it ends)"}` : "set (expiry unknown)") : ""],
+    ["health_linkedin_poll", liPoll ? (liPoll.lastError ? `FAILING: ${String(liPoll.lastError).slice(0, 200)}` : `ok, last run ${isoTime(Number(liPoll.lastRun))}, ${Number(liPoll.processed) || 0} comments handled`) : isConnected(config, "linkedin") ? "not run yet" : ""],
+    ["health_linkedin_dm", config.linkedin.dmEnabled ? "on" : "off (LinkedIn partner access needed)"],
   ];
   await sheets.spreadsheets.values.update({ spreadsheetId: sid, range: T("Status", "A40"), valueInputOption: "RAW", requestBody: { values: health } });
   return notes;

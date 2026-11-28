@@ -10,11 +10,13 @@ import { inConversation, seedFromComment } from "./aiMemory";
 import { GraphError } from "./graph";
 import { senderFor } from "./sender";
 import { WaError } from "./whatsapp";
+import { LiError } from "./linkedin";
+import { platformLabel, supportsStep } from "./platforms";
 import { alertAdmin } from "./notify";
 import { parseWebhook } from "./parse";
 import { brandForVerifyToken, routeEntries } from "./routing";
 import { verifySignature } from "./signature";
-import { ContactState, Decision, IgEvent, Rule } from "./types";
+import { Channel, ContactState, Decision, IgEvent, Rule } from "./types";
 import { runAs } from "../lib/runtimeIdentity";
 
 const HOUR = 3_600_000;
@@ -65,7 +67,7 @@ export async function handleEvent(config: IgConfig, event: IgEvent, now = Date.n
   const eventRef = brandCol(bid, "events").doc(event.id);
   // Dedupe: Meta retries; create() fails if we already stored this event.
   try {
-    await eventRef.create({ kind: event.kind, senderId: event.senderId, username: event.username ?? "", text: event.text.slice(0, 500), mediaId: event.mediaId ?? "", status: "processing", createdAt: now, synced: false });
+    await eventRef.create({ kind: event.kind, channel, senderId: event.senderId, username: event.username ?? "", text: event.text.slice(0, 500), mediaId: event.mediaId ?? "", status: "processing", createdAt: now, synced: false });
   } catch {
     return null;
   }
@@ -100,10 +102,15 @@ export async function handleEvent(config: IgConfig, event: IgEvent, now = Date.n
     if (ai && (ai.kind !== "ignored" || ai.flag)) decision = ai;
   }
 
+  // A step the platform cannot deliver (an Instagram private reply on LinkedIn, ...) is dropped instead of failing the whole reply.
+  const deliverable = decision.steps.filter((st) => supportsStep(channel, st, config.linkedin.dmEnabled));
+  if (deliverable.length !== decision.steps.length) {
+    decision = deliverable.length ? { ...decision, steps: deliverable } : { ...decision, kind: "ignored", steps: [], reason: `${decision.reason} · nothing ${platformLabel(channel)} can deliver` };
+  }
   let status: string = decision.flag ? "flagged" : decision.kind === "ignored" ? "ignored" : canSend(config, channel) ? "sent" : "dry-run";
   let error = "";
   if (decision.steps.length && status === "sent") {
-    if (await breakerOpen(bid, now)) {
+    if (await breakerOpen(bid, channel, now)) {
       status = "paused";
       error = "circuit breaker open: too many recent API errors";
     } else {
@@ -116,7 +123,7 @@ export async function handleEvent(config: IgConfig, event: IgEvent, now = Date.n
       } catch (e) {
         status = "failed";
         error = (e as Error).message.slice(0, 300);
-        await recordFailure(config, e, now);
+        await recordFailure(config, channel, e, now);
       }
     }
   }
@@ -135,7 +142,7 @@ export async function handleEvent(config: IgConfig, event: IgEvent, now = Date.n
   }
 
   if (decision.flag === "negative") {
-    await alertAdmin(config, "Negative Instagram comment", `@${event.username || event.senderId} wrote under a post: "${event.text.slice(0, 300)}". Nothing was sent or liked. Comment id ${event.commentId ?? ""}.`).catch(() => undefined);
+    await alertAdmin(config, `Negative ${platformLabel(channel)} comment`, `${event.username ? "@" + event.username : event.senderId} wrote under a post: "${event.text.slice(0, 300)}". Nothing was sent or liked. Comment id ${event.commentId ?? ""}.`).catch(() => undefined);
   }
   const sentOrWould = status === "sent" || status === "dry-run";
   const update: Record<string, unknown> = {
@@ -169,18 +176,21 @@ function flatten(update: Record<string, unknown>): Record<string, unknown> {
   return out;
 }
 
-async function breakerOpen(bid: string, now: number): Promise<boolean> {
-  const snap = await brandCol(bid, "stats").doc("errors").get();
+/** One breaker per platform: WhatsApp or LinkedIn errors no longer pause Instagram (Instagram keeps the original "errors" doc). */
+export const errorsDoc = (channel: Channel) => (channel === "instagram" ? "errors" : `errors_${channel}`);
+
+async function breakerOpen(bid: string, channel: Channel, now: number): Promise<boolean> {
+  const snap = await brandCol(bid, "stats").doc(errorsDoc(channel)).get();
   const d = snap.data();
   return !!d && Number(d.count) >= BREAKER_ERRORS && now - Number(d.lastAt) < HOUR;
 }
 
-async function recordFailure(config: IgConfig, e: unknown, now: number): Promise<void> {
-  const ref = brandCol(config.brandId, "stats").doc("errors");
+async function recordFailure(config: IgConfig, channel: Channel, e: unknown, now: number): Promise<void> {
+  const ref = brandCol(config.brandId, "stats").doc(errorsDoc(channel));
   const d = (await ref.get()).data();
   const fresh = d && now - Number(d.lastAt) < HOUR;
   const count = (fresh ? Number(d?.count) : 0) + 1;
   await ref.set({ count, lastAt: now, lastError: (e as Error).message.slice(0, 300) });
-  const permanent = (e instanceof GraphError || e instanceof WaError) && (e.code === 190 || e.status === 401);
-  if (count === BREAKER_ERRORS || permanent) await alertAdmin(config, permanent ? "Access token rejected" : "Replies paused", (e as Error).message);
+  const permanent = ((e instanceof GraphError || e instanceof WaError) && (e.code === 190 || e.status === 401)) || (e instanceof LiError && e.status === 401);
+  if (count === BREAKER_ERRORS || permanent) await alertAdmin(config, `${platformLabel(channel)}: ${permanent ? "access token rejected" : "replies paused"}`, (e as Error).message);
 }

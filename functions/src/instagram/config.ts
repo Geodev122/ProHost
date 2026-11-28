@@ -2,7 +2,7 @@ import "../lib/admin";
 import { DEFAULT_SETTINGS } from "./engine";
 import { BrandProfile, PROHOST_PROFILE, blankProfile, parseProfile } from "./brands";
 import { LEGACY_BRAND, brandConfigRef, brandRef, brandSecretsRef, isLegacyBrand, listBrandIds } from "./store";
-import { EngineSettings } from "./types";
+import { Channel, EngineSettings } from "./types";
 
 /**
  * app_config/instagram (server-only; written by Maintenance task `igsetup` and the sheet bridge):
@@ -26,6 +26,24 @@ export interface WhatsAppPlatform {
 }
 export const BLANK_WHATSAPP: WhatsAppPlatform = { phoneNumberId: "", wabaId: "", appId: "", appSecret: "", accessToken: "", verifyToken: "", templateName: "", templateLang: "en", enabled: false };
 
+/**
+ * LinkedIn Company Page (Community Management API). The organization id is the Page's number (urn:li:organization:<id>); the app's
+ * client id + secret sign the webhook and the OAuth exchange; tokens come from the console's "Connect LinkedIn" (liOauth) or a pasted
+ * token. `dmEnabled` stays false until LinkedIn grants member-messaging access (only approved partners have it).
+ */
+export interface LinkedInPlatform {
+  organizationId: string;
+  clientId: string;
+  clientSecret: string;
+  accessToken: string;
+  refreshToken: string;
+  tokenExpiresAt: number;
+  refreshExpiresAt: number;
+  enabled: boolean;
+  dmEnabled: boolean;
+}
+export const BLANK_LINKEDIN: LinkedInPlatform = { organizationId: "", clientId: "", clientSecret: "", accessToken: "", refreshToken: "", tokenExpiresAt: 0, refreshExpiresAt: 0, enabled: false, dmEnabled: false };
+
 export interface IgConfig {
   /** Which brand this configuration belongs to ("prohost" = the original single account). */
   brandId: string;
@@ -33,6 +51,7 @@ export interface IgConfig {
   enabled: boolean;
   brand: BrandProfile;
   whatsapp: WhatsAppPlatform;
+  linkedin: LinkedInPlatform;
   /** Instagram app id (informational; the shared Meta app by default). */
   appId: string;
   appSecret: string;
@@ -89,11 +108,11 @@ export function baseSettings(brand: BrandProfile): EngineSettings {
 
 const cache = new Map<string, { config: IgConfig; at: number }>();
 
-export function parseConfig(d: Record<string, unknown> | undefined, brand: BrandProfile = PROHOST_PROFILE, wa: Partial<WhatsAppPlatform> = {}): IgConfig {
+export function parseConfig(d: Record<string, unknown> | undefined, brand: BrandProfile = PROHOST_PROFILE, wa: Partial<WhatsAppPlatform> = {}, li: Partial<LinkedInPlatform> = {}): IgConfig {
   const s = (d?.settings ?? {}) as Partial<EngineSettings>;
   const str = (v: unknown) => (typeof v === "string" ? v : "");
   return {
-    brandId: brand.id, enabled: d?.enabled !== false, brand, whatsapp: { ...BLANK_WHATSAPP, ...wa }, appId: str(d?.appId),
+    brandId: brand.id, enabled: d?.enabled !== false, brand, whatsapp: { ...BLANK_WHATSAPP, ...wa }, linkedin: { ...BLANK_LINKEDIN, ...li }, appId: str(d?.appId),
     appSecret: str(d?.appSecret), verifyToken: str(d?.verifyToken), accessToken: str(d?.accessToken),
     igUserId: str(d?.igUserId), username: str(d?.username), tokenExpiresAt: Number(d?.tokenExpiresAt) || 0,
     mode: d?.mode === "live" ? "live" : "dry-run",
@@ -107,7 +126,7 @@ export function parseConfig(d: Record<string, unknown> | undefined, brand: Brand
  * A non-legacy brand keeps its settings in `ig_brands/{id}` (platforms.instagram / platforms.whatsapp for the account ids)
  * and its secrets in `ig_brands/{id}/private/secrets`; this flattens them into the shape `parseConfig` reads.
  */
-export function flattenBrand(doc: Record<string, unknown> | undefined, secrets: Record<string, unknown> | undefined): { flat: Record<string, unknown>; wa: Partial<WhatsAppPlatform> } {
+export function flattenBrand(doc: Record<string, unknown> | undefined, secrets: Record<string, unknown> | undefined): { flat: Record<string, unknown>; wa: Partial<WhatsAppPlatform>; li: Partial<LinkedInPlatform> } {
   const d = doc ?? {};
   const platforms = (d.platforms ?? {}) as Record<string, Record<string, unknown>>;
   const ig = platforms.instagram ?? {};
@@ -115,6 +134,8 @@ export function flattenBrand(doc: Record<string, unknown> | undefined, secrets: 
   const sec = (secrets ?? {}) as Record<string, Record<string, unknown> | string>;
   const sIg = (sec.instagram ?? {}) as Record<string, unknown>;
   const sWa = (sec.whatsapp ?? {}) as Record<string, unknown>;
+  const l = platforms.linkedin ?? {};
+  const sLi = (sec.linkedin ?? {}) as Record<string, unknown>;
   const str = (v: unknown) => (typeof v === "string" ? v : "");
   return {
     flat: {
@@ -125,6 +146,11 @@ export function flattenBrand(doc: Record<string, unknown> | undefined, secrets: 
     wa: {
       phoneNumberId: str(w.phoneNumberId), wabaId: str(w.wabaId), appId: str(w.appId), templateName: str(w.templateName), templateLang: str(w.templateLang) || "en", enabled: w.enabled === true,
       appSecret: str(sWa.appSecret), accessToken: str(sWa.accessToken), verifyToken: str(sWa.verifyToken),
+    },
+    li: {
+      organizationId: str(l.organizationId), clientId: str(l.clientId), enabled: l.enabled === true, dmEnabled: l.dmEnabled === true,
+      clientSecret: str(sLi.clientSecret), accessToken: str(sLi.accessToken), refreshToken: str(sLi.refreshToken),
+      tokenExpiresAt: Number(sLi.tokenExpiresAt) || 0, refreshExpiresAt: Number(sLi.refreshExpiresAt) || 0,
     },
   };
 }
@@ -137,13 +163,13 @@ export async function loadConfig(brandId: string = LEGACY_BRAND, force = false):
     const [snap, profile, wa] = await Promise.all([brandConfigRef(brandId).get(), brandRef(LEGACY_BRAND).get(), brandSecretsRef(LEGACY_BRAND).get()]);
     // ProHost: the original flat document for Instagram, plus the optional registry overlay for profile and WhatsApp.
     const platforms = ((profile.data()?.platforms ?? {}) as Record<string, Record<string, unknown>>);
-    const fl = flattenBrand({ platforms: { whatsapp: platforms.whatsapp } }, wa.data());
-    config = parseConfig(snap.data(), parseProfile(PROHOST_PROFILE, profile.data()), fl.wa);
+    const fl = flattenBrand({ platforms: { whatsapp: platforms.whatsapp, linkedin: platforms.linkedin } }, wa.data());
+    config = parseConfig(snap.data(), parseProfile(PROHOST_PROFILE, profile.data()), fl.wa, fl.li);
   } else {
     const [doc, secrets] = await Promise.all([brandRef(brandId).get(), brandSecretsRef(brandId).get()]);
-    const { flat, wa } = flattenBrand(doc.data(), secrets.data());
+    const { flat, wa, li } = flattenBrand(doc.data(), secrets.data());
     const name = typeof doc.data()?.name === "string" ? (doc.data()?.name as string) : brandId;
-    config = parseConfig(flat, parseProfile(blankProfile(brandId, name), doc.data()), wa);
+    config = parseConfig(flat, parseProfile(blankProfile(brandId, name), doc.data()), wa, li);
   }
   cache.set(brandId, { config, at: Date.now() });
   return config;
@@ -163,8 +189,17 @@ export async function loadAllConfigs(force = false): Promise<IgConfig[]> {
 
 export function clearConfigCache(brandId?: string): void { if (brandId) cache.delete(brandId); else cache.clear(); }
 
+/** Whether the brand's account on this platform is connected (credentials present and switched on). */
+export function isConnected(c: IgConfig, channel: Channel = "instagram"): boolean {
+  switch (channel) {
+    case "whatsapp": return c.whatsapp.enabled && !!c.whatsapp.accessToken && !!c.whatsapp.phoneNumberId;
+    case "linkedin": return c.linkedin.enabled && !!c.linkedin.accessToken && !!c.linkedin.organizationId;
+    default: return !!c.accessToken && !!c.igUserId;
+  }
+}
+
 /** Sends only when live, not killed, and fully configured. Everything else is a dry run. */
-export function canSend(c: IgConfig, channel: "instagram" | "whatsapp" = "instagram"): boolean {
+export function canSend(c: IgConfig, channel: Channel = "instagram"): boolean {
   if (c.mode !== "live" || c.killSwitch) return false;
-  return channel === "whatsapp" ? c.whatsapp.enabled && !!c.whatsapp.accessToken && !!c.whatsapp.phoneNumberId : !!c.accessToken && !!c.igUserId;
+  return isConnected(c, channel);
 }

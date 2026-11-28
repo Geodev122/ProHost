@@ -15,9 +15,12 @@ export const SOURCE_COLUMNS = ["type", "url_or_text", "note", "status"] as const
 export const SECRET_KEYS: Record<string, readonly string[]> = {
   instagram: ["access_token", "app_secret", "verify_token"],
   whatsapp: ["access_token", "app_secret", "verify_token"],
+  // LinkedIn: the app's client secret (signs the webhook and the OAuth exchange); a token can also be pasted (LinkedIn's token
+  // generator) instead of using "Connect LinkedIn".
+  linkedin: ["client_secret", "access_token"],
   ai: ["anthropic_key"],
 };
-export const PLATFORMS = ["instagram", "whatsapp"] as const;
+export const PLATFORMS = ["instagram", "whatsapp", "linkedin"] as const;
 
 const truthy = (v: string) => /^(true|yes|y|1|on|✓|✔)$/i.test(v.trim());
 const falsy = (v: string) => /^(false|no|n|0|off)$/i.test(v.trim());
@@ -42,7 +45,7 @@ export function parseBrands(values: string[][]): { brands: BrandRow[]; errors: s
   return { brands, errors };
 }
 
-export interface PlatformRow { brandId: string; platform: "instagram" | "whatsapp"; accountId: string; appId: string; wabaId: string; phoneNumberId: string; templateName: string; templateLang: string; enabled: boolean; row: number }
+export interface PlatformRow { brandId: string; platform: (typeof PLATFORMS)[number]; accountId: string; appId: string; wabaId: string; phoneNumberId: string; templateName: string; templateLang: string; enabled: boolean; row: number }
 export function parsePlatforms(values: string[][]): { platforms: PlatformRow[]; errors: string[] } {
   const h = header(values);
   const platforms: PlatformRow[] = [];
@@ -52,11 +55,11 @@ export function parsePlatforms(values: string[][]): { platforms: PlatformRow[]; 
     const brandId = cell(row, h, "brand_id").toLowerCase();
     const platform = cell(row, h, "platform").toLowerCase();
     if (!BRAND_ID.test(brandId)) { errors.push(`Platforms row ${i + 2}: brand_id "${brandId}" is not valid`); return; }
-    if (platform !== "instagram" && platform !== "whatsapp") { errors.push(`Platforms row ${i + 2}: platform must be instagram or whatsapp`); return; }
+    if (!(PLATFORMS as readonly string[]).includes(platform)) { errors.push(`Platforms row ${i + 2}: platform must be ${PLATFORMS.join(", ")}`); return; }
     const accountId = cell(row, h, "account_id").replace(/\s+/g, "");
     if (accountId && !/^\d{5,25}$/.test(accountId)) { errors.push(`Platforms row ${i + 2}: account_id must be digits only`); return; }
     platforms.push({
-      brandId, platform, accountId, appId: cell(row, h, "app_id").replace(/\s+/g, ""), wabaId: cell(row, h, "waba_id").replace(/\s+/g, ""),
+      brandId, platform: platform as PlatformRow["platform"], accountId, appId: cell(row, h, "app_id").replace(/\s+/g, ""), wabaId: cell(row, h, "waba_id").replace(/\s+/g, ""),
       phoneNumberId: cell(row, h, "phone_number_id").replace(/\s+/g, ""), templateName: cell(row, h, "template_name"), templateLang: cell(row, h, "template_lang") || "en",
       enabled: !falsy(cell(row, h, "enabled")), row: i + 2,
     });
@@ -78,7 +81,7 @@ export function parseSecrets(values: string[][]): { entries: SecretEntry[]; erro
     const platform = cell(r, h, "platform").toLowerCase();
     const key = cell(r, h, "key").toLowerCase();
     if (!BRAND_ID.test(brandId)) { errors.push({ row, message: "unknown brand_id" }); return; }
-    if (!SECRET_KEYS[platform]) { errors.push({ row, message: "platform must be instagram, whatsapp or ai" }); return; }
+    if (!SECRET_KEYS[platform]) { errors.push({ row, message: `platform must be ${Object.keys(SECRET_KEYS).join(", ")}` }); return; }
     if (!SECRET_KEYS[platform].includes(key)) { errors.push({ row, message: `key must be one of ${SECRET_KEYS[platform].join(", ")}` }); return; }
     if (value.length < 8 || value.length > 1000) { errors.push({ row, message: "value looks wrong (8-1000 characters)" }); return; }
     entries.push({ brandId, platform, key, value, row });

@@ -1,7 +1,8 @@
+import { adminOrganizations } from "./linkedin";
 import { createHash } from "node:crypto";
 import { DocumentReference } from "firebase-admin/firestore";
 import { sheets_v4 } from "googleapis";
-import { loadConfig, clearConfigCache } from "./config";
+import { IgConfig, loadConfig, clearConfigCache } from "./config";
 import { PROHOST_PROFILE, blankProfile } from "./brands";
 import { subscribeApp, whoAmI } from "./graph";
 import { PLATFORM_COLUMNS, SECRET_KEYS, SecretEntry, maskedTail, parseBrands, parsePlatforms, parseSecrets } from "./registryTabs";
@@ -46,7 +47,25 @@ export async function checkSecret(e: SecretEntry, accountId: string, deps: Regis
       return { ok: true, message: `valid, ${j.verified_name ?? ""} ${j.display_phone_number ?? ""}`.trim() };
     } catch (err) { return { ok: false, message: `could not reach Meta: ${(err as Error).message.slice(0, 80)}` }; }
   }
+  if (e.platform === "linkedin" && e.key === "access_token") {
+    try {
+      const orgs = await adminOrganizations(e.value, deps.fetch);
+      if (!orgs.length) return { ok: false, message: "this LinkedIn token administers no Company Page (sign in as a Page admin)" };
+      if (accountId && !orgs.includes(accountId)) return { ok: false, message: `token is not an admin of organization ${accountId} (admin of ${orgs.join(", ")})` };
+      // A pasted token from LinkedIn's token generator lives 60 days unless LinkedIn issued a refresh token (Connect LinkedIn).
+      return { ok: true, message: `valid, admin of ${accountId || orgs[0]}`, patch: { tokenExpiresAt: Date.now() + SIXTY_DAYS, ...(accountId ? {} : { organizationId: orgs[0] }) } };
+    } catch (err) { return { ok: false, message: `LinkedIn rejected the token: ${(err as Error).message.slice(0, 120)}` }; }
+  }
   return { ok: true, message: "stored" };
+}
+
+/** The Platforms tab status line for a LinkedIn row. Pure; unit-tested. */
+export function linkedinStatus(cfg: Pick<IgConfig, "linkedin">, now = Date.now()): string {
+  const l = cfg.linkedin;
+  const missing = [!l.organizationId && "account_id (organization id)", !l.clientId && "app_id (client id)", !l.clientSecret && "client_secret", !l.accessToken && "access token (Connect LinkedIn)"].filter(Boolean);
+  if (missing.length) return `missing: ${missing.join(", ")}`;
+  const days = l.tokenExpiresAt ? Math.floor((l.tokenExpiresAt - now) / 86_400_000) : -1;
+  return `connected ${l.organizationId}${days >= 0 ? ` · token ${days} days left${l.refreshToken ? " (renews)" : ""}` : ""}${l.enabled ? "" : " · switched off"}`;
 }
 
 /** Where a secret goes. ProHost's Instagram secrets stay in the original flat document; everything else in the brand's secrets document. */
@@ -62,6 +81,11 @@ async function storeSecret(e: SecretEntry, result: SecretResult): Promise<void> 
   const nested = e.platform === "ai" ? { [camel(e.key)]: e.value } : { [e.platform]: { [camel(e.key)]: e.value } };
   await brandSecretsRef(e.brandId).set(nested, { merge: true });
   if (e.platform === "instagram" && result.patch) await brandRef(e.brandId).set({ platforms: { instagram: result.patch } }, { merge: true });
+  if (e.platform === "linkedin" && result.patch) {
+    const { tokenExpiresAt, organizationId } = result.patch as { tokenExpiresAt?: number; organizationId?: string };
+    if (tokenExpiresAt) await brandSecretsRef(e.brandId).set({ linkedin: { tokenExpiresAt } }, { merge: true });
+    if (organizationId) await brandRef(e.brandId).set({ platforms: { linkedin: { organizationId } } }, { merge: true });
+  }
 }
 
 /**
@@ -81,6 +105,7 @@ export async function syncRegistry(sheets: sheets_v4.Sheets, sid: string, now: n
     await sheets.spreadsheets.values.update({ spreadsheetId: sid, range: "Platforms!A2", valueInputOption: "RAW", requestBody: { values: [
       ["prohost", "instagram", cfg.igUserId, cfg.appId, "", "", "", "", "TRUE", ""],
       ["prohost", "whatsapp", "", "", cfg.whatsapp.wabaId, cfg.whatsapp.phoneNumberId, cfg.whatsapp.templateName, cfg.whatsapp.templateLang, "FALSE", ""],
+      ["prohost", "linkedin", cfg.linkedin.organizationId, cfg.linkedin.clientId, "", "", "", "", "FALSE", ""],
     ] } });
     notes.push("registry seeded");
     return notes;
@@ -102,7 +127,10 @@ export async function syncRegistry(sheets: sheets_v4.Sheets, sid: string, now: n
       if (!known.has(p.brandId)) continue;
       const fields = p.platform === "instagram"
         ? { ...(p.accountId && p.brandId !== LEGACY_BRAND ? { igUserId: p.accountId } : {}), ...(p.appId ? { appId: p.appId } : {}) }
-        : { phoneNumberId: p.phoneNumberId || p.accountId, wabaId: p.wabaId, appId: p.appId, templateName: p.templateName, templateLang: p.templateLang, enabled: p.enabled };
+        : p.platform === "linkedin"
+          // LinkedIn row: account_id = the Company Page's organization id, app_id = the LinkedIn app's client id.
+          ? { ...(p.accountId ? { organizationId: p.accountId } : {}), ...(p.appId ? { clientId: p.appId } : {}), enabled: p.enabled }
+          : { phoneNumberId: p.phoneNumberId || p.accountId, wabaId: p.wabaId, appId: p.appId, templateName: p.templateName, templateLang: p.templateLang, enabled: p.enabled };
       if (p.brandId === LEGACY_BRAND && p.platform === "instagram") {
         if (p.appId) await putFields(brandConfigRef(LEGACY_BRAND), { appId: p.appId });
       } else {
@@ -143,6 +171,7 @@ export async function syncRegistry(sheets: sheets_v4.Sheets, sid: string, now: n
     const cfg = await loadConfig(p.brandId, true).catch(() => null);
     const text = !cfg ? "unknown brand"
       : p.platform === "instagram" ? (cfg.accessToken && cfg.igUserId ? `connected @${cfg.username}` : `missing: ${[!cfg.igUserId && "account", !cfg.accessToken && "access_token", !cfg.appSecret && "app_secret", !cfg.verifyToken && "verify_token"].filter(Boolean).join(", ")}`)
+      : p.platform === "linkedin" ? linkedinStatus(cfg)
       : (cfg.whatsapp.phoneNumberId && cfg.whatsapp.accessToken ? `connected ${cfg.whatsapp.phoneNumberId}` : `missing: ${[!cfg.whatsapp.phoneNumberId && "phone_number_id", !cfg.whatsapp.accessToken && "access_token", !cfg.whatsapp.appSecret && "app_secret", !cfg.whatsapp.verifyToken && "verify_token"].filter(Boolean).join(", ")}`);
     platformStatus.push({ range: `Platforms!${String.fromCharCode(65 + PLATFORM_COLUMNS.indexOf("status"))}${p.row}`, values: [[text]] });
   }

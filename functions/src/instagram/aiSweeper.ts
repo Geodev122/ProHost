@@ -1,3 +1,4 @@
+import { channelOfPerson, supportsStep } from "./platforms";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import * as logger from "firebase-functions/logger";
 import { onSchedule } from "firebase-functions/v2/scheduler";
@@ -33,11 +34,13 @@ export async function runFollowUps(config: IgConfig, now: number, send?: (creds:
     if (!claimed) continue;
     const contact = (await brandCol(config.brandId, "contacts").doc(doc.id).get()).data() ?? {};
     const blocked = contact.optedOut === true || Number(contact.handoffUntil ?? 0) > now;
-    const channel: Channel = doc.id.startsWith("wa:") ? "whatsapp" : "instagram";
+    const channel: Channel = channelOfPerson(doc.id);
+    // A platform without DMs (LinkedIn today) gets no silence nudge.
+    if (!supportsStep(channel, { type: "dm" }, config.linkedin.dmEnabled)) { done++; continue; }
     let status = blocked ? "ignored" : canSend(config, channel) ? "sent" : "dry-run";
     let error = "";
     if (status === "sent") {
-      try { const step: Step = { type: "dm", recipientId: doc.id, text: fu.text }; if (send) await send({ igUserId: config.igUserId, token: config.accessToken }, step); else await senderFor(config, channel)(step); } catch (e) { status = "failed"; error = (e as Error).message.slice(0, 300); }
+      try { const step: Step = { type: "dm", recipientId: doc.id, text: fu.text }; if (send && channel === "instagram") await send({ igUserId: config.igUserId, token: config.accessToken }, step); else await senderFor(config, channel)(step); } catch (e) { status = "failed"; error = (e as Error).message.slice(0, 300); }
     }
     await brandCol(config.brandId, "events").doc(`fu_${doc.id}_${now}`).set({
       kind: "dm", senderId: doc.id, username: String(contact.username ?? ""), text: "(silence: nudge)", status,

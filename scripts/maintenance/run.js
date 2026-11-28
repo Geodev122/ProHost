@@ -2164,6 +2164,42 @@ async function igpublish(db, id) {
   }
 }
 
+// LinkedIn Company Page posts from the same items as Instagram (marketing/social/captions.json + public/social images). Code = item id
+// publishes it (once: ig_stats/li_published); empty = dry-run plan. Stories are Instagram-only and skipped. The caption is the item's
+// `linkedin` text when present, else the Instagram caption with at most 3 hashtags (LinkedIn reads hashtag walls as spam).
+function linkedinCaption(it) {
+  if (it.linkedin) return it.linkedin;
+  const text = String(it.caption || "");
+  const tags = text.match(/#[\p{L}\p{N}_]+/gu) || [];
+  return (text.replace(/#[\p{L}\p{N}_]+/gu, "").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim() + (tags.length ? "\n\n" + tags.slice(0, 3).join(" ") : "")).slice(0, 3000);
+}
+async function lipublish(db, id) {
+  const { loadConfig } = require(`${LIB}/instagram/config`);
+  const { uploadImage, createPost } = require(`${LIB}/instagram/linkedin`);
+  const cfg = await loadConfig("prohost", true);
+  const l = cfg.linkedin;
+  const items = JSON.parse(require("fs").readFileSync(path.join(__dirname, "../../marketing/social/captions.json"), "utf8"));
+  const ref = db.collection("ig_stats").doc("li_published");
+  const done = (await ref.get()).data() || {};
+  notice(`LinkedIn: ${l.accessToken && l.organizationId ? `connected to organization ${l.organizationId}` : "NOT connected (Control Room › Platforms › LinkedIn › Connect LinkedIn)"}`);
+  const wanted = id ? [id] : Object.keys(items);
+  for (const key of wanted) {
+    const it = items[key];
+    if (!it) throw new Error(`unknown item ${key}`);
+    if (it.story) { notice(`${key}: Story, Instagram only (skipped)`); continue; }
+    const caption = linkedinCaption(it);
+    if (!id) { notice(`plan ${key}: IMAGE post public/social/${it.file} ${done[key] ? "(already on LinkedIn: " + done[key].urn + ")" : ""} caption=${JSON.stringify(caption.slice(0, 140))}`); continue; }
+    if (done[key]) { notice(`${key}: already published ${done[key].urn}, nothing to do`); continue; }
+    if (!l.accessToken || !l.organizationId) throw new Error("connect LinkedIn first");
+    const bytes = require("fs").readFileSync(path.join(__dirname, "../../public/social", it.file));
+    const creds = { token: l.accessToken, organizationId: l.organizationId };
+    const image = await uploadImage(creds, bytes);
+    const urn = await createPost(creds, caption, { urn: image, alt: it.alt || "ProHost" });
+    await ref.set({ [key]: { urn, at: Date.now() } }, { merge: true });
+    notice(`${key}: PUBLISHED on LinkedIn ${urn} (https://www.linkedin.com/feed/update/${urn})`);
+  }
+}
+
 const UNUSED_APIS = ["aiplatform.googleapis.com", "cloudaicompanion.googleapis.com", "visionai.googleapis.com"];
 // Disables the Google APIs the project no longer uses (the DM agent runs on the Anthropic API). Dry run reads state; "apply" disables each
 // (Service Usage refuses when another enabled API depends on it, and the failure is printed, nothing is forced).
@@ -2405,6 +2441,7 @@ async function smsauth(db, arg) {
   else if (task === "igtest") await igtest(db);
   else if (task === "igmedia") await igmedia(db);
   else if (task === "igpublish") await igpublish(db, (arg || "").trim());
+  else if (task === "lipublish") await lipublish(db, arg);
   else if (task === "aitest") await aitest(arg, db);
   else if (task === "apis") await apis(arg);
   else if (task === "playcatalog") await playcatalog(db);

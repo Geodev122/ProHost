@@ -1,7 +1,8 @@
 /** Shared shapes for the Instagram automation (webhook → engine → Graph API). See docs/INSTAGRAM.md. */
 
 export type EventKind = "comment" | "story_reply" | "story_mention" | "dm" | "postback";
-export type Channel = "instagram" | "whatsapp";
+import type { Channel } from "./platforms";
+export type { Channel } from "./platforms";
 
 /** One thing a person did to @prohost.app, normalized from Meta's webhook payload. */
 export interface IgEvent {

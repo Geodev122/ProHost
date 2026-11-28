@@ -144,3 +144,40 @@ Add a brand (IG Control Room › + New brand): the console appends a row to the 
   docs/PDFs shared with the service account, pasted text), the brand's AI drafts sections into `KnowledgeDraft`; rows set to `approved` become the
   live knowledge base. Nothing unreviewed reaches the agent.
 - Rules have a `platform` column (all / instagram / whatsapp).
+
+
+## LinkedIn (Company Page, added 28 Nov 2026)
+Code: `linkedin.ts` (client, signing, OAuth), `linkedinFunctions.ts` (`liCommentPoll`, `liWebhook` at `/li-webhook`, `liOauth` at
+`/li-oauth/start|callback`), `tokenRefresh.ts` (`liTokenCheck`, Mon + Thu), platform list `platforms.ts`. Tests: `linkedin.test.ts`.
+* What it does: reads comments under the ProHost Page's latest 5 posts (every minute while active, every 5 minutes when quiet; a signed
+  webhook push wakes it at once) and runs them through the same rules + comment agent as Instagram. LinkedIn has no private reply, so a
+  question gets a short PUBLIC answer (professional tone, links written in the text); positive comments get a thank-you; negative ones
+  are not answered and are flagged to the owner; interest in listing a space / partnering sends the owner an alert with the post link
+  ("LinkedIn: interested commenter"). No lead is stored from a comment: people register through pro-host.tech/list-your-office (consent).
+* Rules: the `platform` column accepts `linkedin`. Steps LinkedIn cannot deliver (Instagram private replies, DMs) are dropped from rules
+  marked `all`; the public comment reply still goes (`supportsStep`).
+* Publishing: Maintenance `lipublish` (dry run lists items; code = item id publishes once, `ig_stats/li_published`), same images and captions
+  as Instagram (`linkedin` caption field when present, else the Instagram caption with at most 3 hashtags); Stories are skipped.
+* DMs: prepared, OFF. LinkedIn's member Messages API is for approved partners only. Inbound messaging would route to the DM agent;
+  outbound uses the `LinkedInMessaging` transport, which refuses until `platforms.linkedin.dmEnabled` is set AND a real transport is
+  written for the access LinkedIn grants. Silence nudges skip LinkedIn people.
+* Data (server-only, existing rules): `ig_brands/{id}.platforms.linkedin` (organizationId, clientId, enabled, dmEnabled, connectedAt),
+  `ig_brands/{id}/private/secrets.linkedin` (clientSecret, accessToken, tokenExpiresAt, refreshToken, refreshExpiresAt),
+  `ig_brands/{id}.linkedinConnect` (one-time connect code, 30 min), `stats/li_comment_poll`, `stats/errors_linkedin` (own circuit breaker),
+  people `li:<member id>` in the usual threads/contacts. ProHost uses `ig_brands/prohost` for these like its WhatsApp settings.
+* Sheet: Platforms row `prohost | linkedin | <organization id> | <client id> | … | enabled`; Secrets `linkedin client_secret` (and optionally
+  a pasted `access_token`); Status `li_connect` = the console's one-time code; health rows `health_linkedin_token`, `health_linkedin_poll`,
+  `health_linkedin_dm`.
+
+### Setting LinkedIn up (owner, once)
+1. Be an admin of the ProHost Company Page on LinkedIn.
+2. developer.linkedin.com → Create app: name "ProHost Agent", LinkedIn Page = ProHost (the Page admin approves the link), logo.
+3. App › Products → request **Community Management API** (LinkedIn reviews it; business verification can be asked).
+4. App › Auth → add the redirect URL `https://pro-host.tech/li-oauth/callback`; copy the Client ID and Client Secret.
+5. App › Webhooks (once the product is approved) → endpoint `https://pro-host.tech/li-webhook` (LinkedIn checks it with a challenge
+   the function answers), subscribe to the Page's social-action notifications.
+6. Control Room › Platforms › LinkedIn: organization id (the number in the Page admin URL `linkedin.com/company/<id>/admin`), Client ID,
+   Client Secret, switch on → **Connect LinkedIn** → sign in as the Page admin. The status line shows "connected" within a minute.
+7. Stays in Practice mode like everything else until Status `mode` is live.
+Exact API fields (webhook payload, signature header) follow LinkedIn's docs as of Nov 2026; the poller is the source of truth, so a
+payload change in LinkedIn's webhook only slows replies to the next minute.

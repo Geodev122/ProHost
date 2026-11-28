@@ -113,6 +113,20 @@
         }
       },
       {
+        "source": "/li-webhook",
+        "function": {
+          "functionId": "liWebhook",
+          "region": "europe-west1"
+        }
+      },
+      {
+        "source": "/li-oauth/**",
+        "function": {
+          "functionId": "liOauth",
+          "region": "europe-west1"
+        }
+      },
+      {
         "source": "/privacy",
         "destination": "/privacy.html"
       },

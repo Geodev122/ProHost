@@ -9,7 +9,8 @@ import { recordUsage, reserveCall } from "./aiSpend";
 import { NUDGE_AFTER_MS, closingThanks, detectLang, findEmail, isExitIntent, isNo } from "./aiFlow";
 import { liveOffersText, offersContext } from "./aiOffers";
 import { getProfile, listConversations, listMessages } from "./graph";
-import { commentModeContext, dmHook, publicSeeDm, publicThanks } from "./aiComment";
+import { LINKEDIN_INTEREST, commentModeContext, dmHook, linkedinCommentContext, publicSeeDm, publicThanks } from "./aiComment";
+import { channelOf, platformLabel } from "./platforms";
 import { classifyComment, commentLang } from "./commentClass";
 import { Step } from "./types";
 import { KnowledgeItem, buildKnowledge, ownerAnswersFitInline, relevantOwnerAnswers } from "./aiKnowledge";
@@ -91,7 +92,7 @@ async function relinkAlias(bid: string, senderId: string, username: string | und
 
 /** Earlier messages of this person's Instagram conversation (team, ManyChat, older chats), for a thread we have no turns of. */
 async function instagramHistory(config: IgConfig, event: IgEvent): Promise<Turn[]> {
-  if (event.channel === "whatsapp" || !config.accessToken || !config.igUserId) return [];
+  if (channelOf(event) !== "instagram" || !config.accessToken || !config.igUserId) return [];
   try {
     const creds = { igUserId: config.igUserId, token: config.accessToken };
     const conv = (await listConversations(creds, 1, fetch, event.senderId))[0];
@@ -148,7 +149,7 @@ export async function aiDecide(config: IgConfig, event: IgEvent, now: number, f?
 
   // First name from their Instagram profile, once (also for chats a comment opened).
   let name = String(thread.name ?? prior.name ?? "");
-  if (!name && event.channel === "whatsapp") name = (event.username ?? "").trim().split(/\s+/)[0]?.replace(/[^\p{L}\p{M}'-]/gu, "").slice(0, 30) ?? "";
+  if (!name && channelOf(event) !== "instagram") name = (event.username ?? "").trim().split(/\s+/)[0]?.replace(/[^\p{L}\p{M}'-]/gu, "").slice(0, 30) ?? "";
   else if (!name && config.accessToken && config.igUserId) {
     const profile = await getProfile({ igUserId: config.igUserId, token: config.accessToken }, event.senderId).catch(() => null);
     name = (profile?.name ?? "").trim().split(/\s+/)[0]?.replace(/[^\p{L}\p{M}'-]/gu, "").slice(0, 30) ?? "";
@@ -230,9 +231,10 @@ export async function aiDecide(config: IgConfig, event: IgEvent, now: number, f?
     const before = (await leadRef.get()).data();
     // Office owners (intake mode F) are recorded in the contact book and alerted by website/officeLeadSync.ts (onOfficeLeadSaved).
     const office = persist.kind === "office_owner" ? { tags: officeLeadTags(persist.profession ?? "") } : {};
-    await leadRef.set({ ...persist, ...office, lang: out.lang, instagram: event.username ?? "", consentAt: before?.consentAt ?? now, source: "instagram_dm", updatedAt: now, synced: false }, { merge: true }).catch(() => undefined);
+    const ch = channelOf(event);
+    await leadRef.set({ ...persist, ...office, lang: out.lang, instagram: ch === "instagram" ? event.username ?? "" : "", channel: ch, consentAt: before?.consentAt ?? now, source: `${ch}_dm`, updatedAt: now, synced: false }, { merge: true }).catch(() => undefined);
     if (persist.kind !== "office_owner" && persist.email && before?.email !== persist.email) {
-      await alertAdmin(config, "New Instagram lead", `${persist.name ?? "(no name)"} <${persist.email}> — ${persist.role ?? "role unknown"}; need: ${persist.need ?? "unknown"}. They agreed to be contacted. @${event.username ?? event.senderId}`).catch(() => undefined);
+      await alertAdmin(config, `New ${platformLabel(ch)} lead`, `${persist.name ?? "(no name)"} <${persist.email}> — ${persist.role ?? "role unknown"}; need: ${persist.need ?? "unknown"}. They agreed to be contacted. ${event.username ? "@" + event.username : event.senderId}`).catch(() => undefined);
     }
   }
   if (out.learn || out.confidence < 0.5) {
@@ -240,7 +242,7 @@ export async function aiDecide(config: IgConfig, event: IgEvent, now: number, f?
     await brandCol(bid, "learn").doc(id).set({ question: event.text.slice(0, 400), lang: out.lang, at: now, asked: 1, synced: false }).catch(() => undefined);
   }
   if (out.handoff) {
-    await alertAdmin(config, "Instagram: someone needs a human", `${event.username || event.senderId} wrote: "${event.text.slice(0, 300)}". The agent answered and paused itself for this person for ${config.settings.handoffHours} h.`).catch(() => undefined);
+    await alertAdmin(config, `${platformLabel(channelOf(event))}: someone needs a human`, `${event.username || event.senderId} wrote: "${event.text.slice(0, 300)}". The agent answered and paused itself for this person for ${config.settings.handoffHours} h.`).catch(() => undefined);
   }
   // Listing buttons first (they are the answer), then the agent's own buttons; Instagram allows 3.
   const buttons = [...linkButtons, ...toStepButtons(out, config.brand.buttons)].slice(0, 3);
@@ -255,6 +257,12 @@ export async function aiDecide(config: IgConfig, event: IgEvent, now: number, f?
 }
 
 const DAY = 24 * HOUR;
+
+/** LinkedIn gives no private channel: interested commenters are flagged to the owner, who may follow up on LinkedIn personally. */
+async function alertInterest(config: IgConfig, event: IgEvent): Promise<void> {
+  const post = event.mediaId ? `https://www.linkedin.com/feed/update/${event.mediaId}` : "";
+  await alertAdmin(config, "LinkedIn: interested commenter", `Someone commented under the Page's post: "${event.text.slice(0, 300)}". ${post ? `Open the post: ${post}. ` : ""}The agent replied publicly with the next step (no lead is stored without their consent).`).catch(() => undefined);
+}
 
 /**
  * Public comments no keyword rule handled, answered by intent (see commentClass.ts):
@@ -282,7 +290,9 @@ export async function commentDecide(config: IgConfig, event: IgEvent, now: numbe
 
   if (kind === "positive") {
     const steps: Step[] = [{ type: "comment_reply", commentId: event.commentId, text: publicThanks(lang, user, seed) }];
-    const hookDue = ai.commentDm && !(thread.hookAt && now - Number(thread.hookAt) < DAY);
+    const linkedin = channelOf(event) === "linkedin";
+    if (linkedin && LINKEDIN_INTEREST.test(event.text)) await alertInterest(config, event);
+    const hookDue = !linkedin && ai.commentDm && !(thread.hookAt && now - Number(thread.hookAt) < DAY);
     if (hookDue) {
       const hook = dmHook(lang, user);
       steps.push({ type: "private_reply", commentId: event.commentId, text: hook });
@@ -305,7 +315,8 @@ export async function commentDecide(config: IgConfig, event: IgEvent, now: numbe
   const live = await liveBlock(config, rows, now);
   const knowledge = await loadKnowledge(config, now);
   const related = knowledgeFor(knowledge, event.text);
-  const extra = `LANGUAGE OF THEIR COMMENT: ${lang === "ar" ? "Arabic, reply in Arabic" : lang === "fr" ? "French, reply in French" : lang === "es" ? "Spanish, reply in Spanish" : "English, reply in English"}.\n${commentModeContext(event.text)}\nDo not set searchReady in comment mode: ask what they need instead, the search happens in the DM chat.${related ? `\n${related}` : ""}`;
+  const linkedin = channelOf(event) === "linkedin";
+  const extra = `LANGUAGE OF THEIR COMMENT: ${lang === "ar" ? "Arabic, reply in Arabic" : lang === "fr" ? "French, reply in French" : lang === "es" ? "Spanish, reply in Spanish" : "English, reply in English"}.\n${linkedin ? linkedinCommentContext(event.text) : commentModeContext(event.text)}\nDo not set searchReady in comment mode: ask what they need instead, the search happens in the DM chat.${related ? `\n${related}` : ""}`;
   let run: AgentRun;
   try {
     run = await runAgent(cfg, knowledge.text, turns, event.text, f, prior, extra, now, 0, config.brand, live);
@@ -323,7 +334,13 @@ export async function commentDecide(config: IgConfig, event: IgEvent, now: numbe
     threadRef.set({ at: now, lastAgentAt: now, turns: appendTurns(turns, [commentTurn, { r: "a", t: text, at: now }]), aiTimes: [...times, now], state: { ...state, awaiting: out.awaitReply ? "reply" : "" }, lang: out.lang.slice(0, 2), lastUserAt: 0, nudges: 0, closed: false, ...(user ? { username: user } : {}) }, { merge: true }),
     recordUsage(dayRef, "comment", usage, dayKey(now)),
   ]).catch(() => undefined);
-  if (out.handoff) await alertAdmin(config, "Instagram: a commenter needs a human", `${user || event.senderId} commented: "${event.text.slice(0, 300)}".`).catch(() => undefined);
+  if (out.handoff) await alertAdmin(config, `${platformLabel(channelOf(event))}: a commenter needs a human`, `${user || event.senderId} commented: "${event.text.slice(0, 300)}".`).catch(() => undefined);
+  if (linkedin) {
+    // LinkedIn: the answer itself is the public reply (no private message exists), links written in the text.
+    if (LINKEDIN_INTEREST.test(event.text)) await alertInterest(config, event);
+    return { kind: out.handoff ? "handoff" : "replied", reason: `AI comment · LinkedIn question · answered publicly (conf ${out.confidence.toFixed(2)}, ${out.lang}, ${usage.inputTokens}+${usage.outputTokens} tok)`, ruleName: "AI comment",
+      steps: [{ type: "comment_reply", commentId: event.commentId, text: text.slice(0, 1250) }], tags: out.handoff ? ["handoff", "ai"] : ["ai", "comment-question", "linkedin"] };
+  }
   const steps: Step[] = [
     { type: "comment_reply", commentId: event.commentId, text: publicSeeDm(lang, user, seed) },
     { type: "private_reply", commentId: event.commentId, text, ...(button ? { buttonLabel: button.label, buttonUrl: button.url } : {}) },

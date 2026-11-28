@@ -59,7 +59,11 @@ igdmpoll ig
 igfollowups ig
 igsheetsync ig
 igtokenrefresh ig
+litokencheck ig
 igwebhook ig
+licommentpoll ig
+lioauth ig
+liwebhook ig
 legaldocumentpage public
 listingsharelanding public
 sitesitemap public

@@ -485,6 +485,11 @@ plan + recurring price + date;
   brand's own app secret (`routing.ts`), WhatsApp channel (`whatsapp.ts`, `waWebhook`, people keyed `wa:`), registry/secrets sync (`registrySync.ts`,
   `registryTabs.ts`, `sheetTabs.ts`), `knowledgeBuilder.ts`. A new brand never inherits ProHost links or wording (`baseSettings`). The prompt's core
   (AI disclosure etc.) is code, not brand data: brands add persona and playbooks only. After changing the console, rebuild and republish the artifact.
+- Agent platforms (28 Nov 2026): Instagram, WhatsApp and **LinkedIn** (Company Page comments, `linkedin.ts` / `linkedinFunctions.ts`,
+  `docs/INSTAGRAM.md` "LinkedIn") are one list, `platforms.ts` (caps per platform, `supportsStep`, `channelOfPerson`): never branch
+  "instagram else whatsapp" again. LinkedIn DMs are prepared but off (partner-only API). Model calls go through the official
+  `@anthropic-ai/sdk` in `aiLlm.ts`: no sampling params, effort per route, JSON-schema replies, cached prefix (prompt + knowledge + live
+  block) and history; spend caps in `aiSpend.ts` (`ai_daily_usd_cap`). Maintenance `aitest` measures tokens/$ and checks quality.
 - No AI-presenter video: the Veo / Gemini-image avatar reel pipeline was removed (Oct 2026, Google Cloud Generative AI
   policy warning on prohost-f766f). Never bring back synthetic people, first-person testimonials by an AI character,
   or prompts that make generated media pass as real. Vertex AI is off (the DM agent runs on the Anthropic API; `aiplatform`, `cloudaicompanion`, `visionai` disabled via Maintenance `apis`). Never reintroduce a Vertex or Gemini text provider; the remaining Google use (Cloud Text-to-Speech) is listed in `docs/GEMINI_USE.md`; keep that file current.

@@ -2,7 +2,8 @@ import { getFirestore } from "firebase-admin/firestore";
 import * as logger from "firebase-functions/logger";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import "../lib/admin";
-import { clearConfigCache, loadAllConfigs } from "./config";
+import { IgConfig, clearConfigCache, loadAllConfigs } from "./config";
+import { exchangeToken } from "./linkedin";
 import { brandRef, brandSecretsRef, isLegacyBrand } from "./store";
 import { refreshToken } from "./graph";
 import { alertAdmin } from "./notify";
@@ -31,6 +32,38 @@ export const igTokenRefresh = onSchedule({ ...runAs("ig"), schedule: "0 6 * * 1"
       logger.error("igTokenRefresh failed", { brand: config.brandId, message: (e as Error).message });
       const left = config.tokenExpiresAt ? daysLeft(config.tokenExpiresAt) : null;
       if (left === null || left < 14) await alertAdmin(config, "Instagram token refresh failed", `${(e as Error).message} (${left ?? "?"} days left). Generate a new token and paste it in the console's Secrets tab.`);
+    }
+  }
+});
+
+/**
+ * Weekly, same run as Instagram: a LinkedIn token issued with a refresh token is renewed when it has under 14 days left; one without
+ * (a pasted token-generator token, or an app LinkedIn gives no refresh tokens) only warns the owner, 14 and 3 days ahead.
+ */
+export async function refreshLinkedIn(config: IgConfig, now = Date.now(), f: typeof fetch = fetch): Promise<"renewed" | "warned" | "ok" | "none"> {
+  const l = config.linkedin;
+  if (!l.accessToken || !l.tokenExpiresAt) return "none";
+  const left = daysLeft(l.tokenExpiresAt, now);
+  if (left >= 14) return "ok";
+  if (l.refreshToken && l.refreshExpiresAt > now && l.clientId && l.clientSecret) {
+    const t = await exchangeToken({ grant_type: "refresh_token", refresh_token: l.refreshToken, client_id: l.clientId, client_secret: l.clientSecret }, now, f);
+    await brandSecretsRef(config.brandId).set({ linkedin: { accessToken: t.accessToken, tokenExpiresAt: t.expiresAt, ...(t.refreshToken ? { refreshToken: t.refreshToken, refreshExpiresAt: t.refreshExpiresAt } : {}) } }, { merge: true });
+    clearConfigCache(config.brandId);
+    return "renewed";
+  }
+  await alertAdmin(config, "LinkedIn token ends soon", `The LinkedIn connection ends in ${left} days. Open the Control Room › Platforms › LinkedIn and press "Connect LinkedIn" again.`);
+  return "warned";
+}
+
+export const liTokenCheck = onSchedule({ ...runAs("ig"), schedule: "10 6 * * 1,4", timeoutSeconds: 120 }, async () => {
+  for (const config of await loadAllConfigs(true)) {
+    if (!config.linkedin.accessToken) continue;
+    try {
+      const r = await refreshLinkedIn(config);
+      if (r !== "ok" && r !== "none") logger.info(`liTokenCheck: ${config.brandId} ${r}`);
+    } catch (e) {
+      logger.error("liTokenCheck failed", { brand: config.brandId, message: (e as Error).message });
+      await alertAdmin(config, "LinkedIn token renewal failed", `${(e as Error).message}. Press "Connect LinkedIn" in the Control Room.`).catch(() => undefined);
     }
   }
 });

@@ -1,4 +1,5 @@
-import { MatchStyle, Rule, TRIGGERS, Trigger } from "./types";
+import { Channel, MatchStyle, Rule, TRIGGERS, Trigger } from "./types";
+import { isChannel } from "./platforms";
 
 /** Column order of the Rules tab in the "ProHost IG Automations" sheet (the artifact writes the same order). */
 export const RULE_COLUMNS = [
@@ -47,7 +48,7 @@ export function parseRulesSheet(values: string[][]): ParsedRules {
       quickReplies: split(col(row, "quick_replies"), /\s*,\s*/),
       cooldownHours: Number.isFinite(cd) && col(row, "cooldown_hours") !== "" ? Math.max(0, cd) : 24,
       tags: split(col(row, "tags"), /\s*,\s*/), priority: Number(col(row, "priority")) || 0,
-      ...(["instagram", "whatsapp"].includes(col(row, "platform").toLowerCase()) ? { platform: col(row, "platform").toLowerCase() as "instagram" | "whatsapp" } : {}),
+      ...(isChannel(col(row, "platform").toLowerCase()) ? { platform: col(row, "platform").toLowerCase() as Channel } : {}),
     });
   });
   return { rules, errors };
