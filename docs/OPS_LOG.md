@@ -353,3 +353,13 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   Suggestions, approve/dismiss; before, hosts' own items were silently denied), room display-code fix for duplicated rooms,
   strict Maintenance `prodcheck` (missing / inactive / wrong-runtime functions fail the run), shared vectors for per-attendee
   pricing and saved keys, DATA_MODEL.md section for the debug round. Live 1.0.54 internal; TestFlight 1.0.1 build 27.
+
+### 28 Nov 2026 (evening) — AI agent: cheaper calls, LinkedIn, Control Room guide
+- Agent model calls moved to the official `@anthropic-ai/sdk` (no sampling params: Haiku 5.5 rejected `temperature`, so every call was
+  sent twice; effort `low`; JSON-schema replies; cached prompt + knowledge + live block + history; daily USD cap `ai_daily_usd_cap`
+  default $2; usage per route in `ig_stats/ai_*`). Knowledge drafting on Sonnet 5.5; "Suggest answers" for open Learn questions.
+- LinkedIn Company Page channel: `liCommentPoll`, `liWebhook` (/li-webhook), `liOauth` (/li-oauth/*), `liTokenCheck`; Netlify
+  `_redirects` + firebase.json routes; services.map group `ig`. Not connected yet (owner steps in docs/INSTAGRAM.md "LinkedIn").
+- Control Room artifact republished (version 6, same URL): Start here guide, health card, funnel, LinkedIn card, plain wording.
+- main: room-code fix refined (unregistered codes are claimed, not replaced) after the e2e flow failed on 9b68b86's parent.
+- Agent changes are on the branch only until Maintenance `aitest` passes against the real API (owner OK needed: a few cents).
