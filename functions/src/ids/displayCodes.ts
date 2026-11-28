@@ -3,7 +3,7 @@ import { HttpsError } from "firebase-functions/v2/https";
 import { logger } from "firebase-functions/v2";
 import { getFirestore, DocumentReference } from "firebase-admin/firestore";
 import { onCall } from "../lib/callable";
-import { isCodeOwnedBy, mintDisplayCode, DisplayCodeKind } from "../lib/displayCode";
+import { claimDisplayCode, isCodeOwnedBy, mintDisplayCode, DisplayCodeKind } from "../lib/displayCode";
 import "../lib/admin";
 import { runAs } from "../lib/runtimeIdentity";
 
@@ -35,14 +35,15 @@ export function nextSubdivisionCode(current: unknown, checked: unknown, minted: 
  */
 async function ensureListingCodes(ref: DocumentReference, data: Data): Promise<boolean> {
   // Mint outside the transaction (minting reserves the code in its own transaction).
-  const listingCode = (await isCodeOwnedBy(data.displayCode, ref.path))
+  const listingCode = (await isCodeOwnedBy(data.displayCode, ref.path)) || (await claimDisplayCode(data.displayCode, ref.path))
     ? null
     : await mintDisplayCode("L", ref.path);
   const subs = Array.isArray(data.subdivisions) ? (data.subdivisions as Data[]) : [];
   const subCodes: Record<string, string> = {};
   for (const sub of subs) {
     const id = String(sub.id ?? "");
-    if (id && !(await isCodeOwnedBy(sub.displayCode, `${ref.path}#${id}`))) {
+    // Owned, or unregistered and now claimed: kept. Only a code registered to ANOTHER room (a duplicated room) is replaced.
+    if (id && !(await isCodeOwnedBy(sub.displayCode, `${ref.path}#${id}`)) && !(await claimDisplayCode(sub.displayCode, `${ref.path}#${id}`))) {
       subCodes[id] = await mintDisplayCode("D", `${ref.path}#${id}`);
     }
   }
