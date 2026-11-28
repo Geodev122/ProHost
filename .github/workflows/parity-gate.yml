@@ -119,6 +119,12 @@ jobs:
           keytool -genkey -v -keystore debug.keystore -storepass android \
             -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 \
             -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+      - name: Cache Robolectric's android-all jars (every shard downloaded them from Maven Central at once and got throttled)
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-android-all-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: robolectric-android-all-
       - name: Install libfaketime (renders run at the golden's capture date; see app/build.gradle.kts)
         run: sudo apt-get update -qq && sudo apt-get install -y -qq libfaketime && ls /usr/lib/x86_64-linux-gnu/faketime/libfaketime.so.1 && bash scripts/migration/fetch_design_photos.sh
       - name: Warm up Robolectric at the real time (downloads android-all; the frozen clock rejects newer TLS certificates)
@@ -131,7 +137,7 @@ jobs:
             if [ "$attempt" -lt 5 ]; then
               echo "::warning title=warm-up::warm-up failed (attempt $attempt): $(grep -m1 -E "status code|Could not|FAILED|Exception" gradle-warmup.log | cut -c1-150), retrying in $((attempt * 30)) s"; sleep $((attempt * 30)); continue
             fi
-            echo "::error title=warm-up::Robolectric warm-up failed"; tail -40 gradle-warmup.log; exit 1
+            echo "::error title=warm-up::Robolectric warm-up failed: $(grep -h -m1 -oE '(Exception|Error)[^<]{0,200}' app/build/test-results/testDebugUnitTest/TEST-*.xml 2>/dev/null | head -1)"; tail -40 gradle-warmup.log; exit 1
           done
           rm -rf app/build/design-shots
           # The frozen-clock render runs Robolectric offline from these jars, so it never opens a TLS connection.
@@ -215,6 +221,12 @@ jobs:
       # A real regression is deterministic; the harness still has a few timing-dependent inputs (network listing photos). So whatever
       # differed is rendered again, alone, up to 3 times, and the gate passes only when a re-render matches the golden EXACTLY: a real
       # regression can never match, a timing flake eventually does. No tolerance or mask is involved.
+      - name: Cache Robolectric's android-all jars (every shard downloaded them from Maven Central at once and got throttled)
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-android-all-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: robolectric-android-all-
       - name: Install libfaketime (renders run at the golden's capture date; see app/build.gradle.kts)
         run: sudo apt-get update -qq && sudo apt-get install -y -qq libfaketime && ls /usr/lib/x86_64-linux-gnu/faketime/libfaketime.so.1 && bash scripts/migration/fetch_design_photos.sh
       - name: Warm up Robolectric at the real time (downloads android-all; the frozen clock rejects newer TLS certificates)
@@ -226,7 +238,7 @@ jobs:
             if [ "$attempt" -lt 5 ]; then
               echo "::warning title=warm-up::warm-up failed (attempt $attempt): $(grep -m1 -E "status code|Could not|FAILED|Exception" gradle-warmup.log | cut -c1-150), retrying in $((attempt * 30)) s"; sleep $((attempt * 30)); continue
             fi
-            echo "::error title=warm-up::Robolectric warm-up failed"; tail -40 gradle-warmup.log; exit 1
+            echo "::error title=warm-up::Robolectric warm-up failed: $(grep -h -m1 -oE '(Exception|Error)[^<]{0,200}' app/build/test-results/testDebugUnitTest/TEST-*.xml 2>/dev/null | head -1)"; tail -40 gradle-warmup.log; exit 1
           done
           rm -rf app/build/design-shots
           # The frozen-clock render runs Robolectric offline from these jars, so it never opens a TLS connection.
