@@ -338,3 +338,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   - Deferred (tracker I6 notes): suggestSchemaItem callable for host amenity suggestions, displayCodes correction,
     vectors for attendeePricing/savedKeys/isPublicListing, strict prodcheck (SHA/runtime), room blackouts in DateSlots,
     view-model→repository refactor, DATA_MODEL.md refresh, `extensions` declared in firebase.json.
+  - Live (12:09 UTC): owner ticked the 4 subscriptions and submitted 1.0.1; Apple shows 1.0.1 (build 25) and all 4
+    subscriptions WAITING_FOR_REVIEW (ios-inspect run 46137389968). main = 46ed57e: build-and-deploy run 46142546585 green
+    (e2e incl. block + plan-switch flows; all functions deployed, new `expireStaleBookingRequests` every 6 h). Dispatched:
+    Maintenance `prodcheck`, Android 1.0.53 (53) to the internal track, TestFlight 1.0.1 next build (testing only).
