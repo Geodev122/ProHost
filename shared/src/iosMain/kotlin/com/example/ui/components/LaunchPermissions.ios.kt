@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.example.data.auth.BoolCallback
 import com.example.ios.IosPlatform
-import platform.UIKit.UIApplication
 import platform.UserNotifications.UNAuthorizationOptionAlert
 import platform.UserNotifications.UNAuthorizationOptionBadge
 import platform.UserNotifications.UNAuthorizationOptionSound
@@ -46,7 +45,6 @@ actual fun rememberPlatformPermissions(): PlatformPermissions = remember {
             ) { granted, _ ->
                 onMain {
                     com.example.analytics.AnalyticsTracker.notificationPermission(granted)
-                    if (granted) UIApplication.sharedApplication.registerForRemoteNotifications()
                     done(granted)
                 }
             }
