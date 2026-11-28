@@ -366,3 +366,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - aitest (run 46181147035, branch 4fb884d): 42 checks passed, 0 failed; 17 calls for 17 replies, per call ≈ 296 new + 6,544 cached +
   478 cache-written + 440 output tokens, 89 % of input from the cache, ≈ $0.00037 per reply, 3.2 s per reply (live baseline: 3 calls in
   14 days, ≈ 610 new + 3,657 cached + 380 output per call without counting cache writes or the rejected first request). Merged to main.
+- Deploys on main: run 405 (9b68b86, room-code fix) and run 406 (a19536e: I6 batch + agent SDK + LinkedIn) green incl. e2e.
+  Maintenance `prodcheck` (run 46183856622, now strict): 101 functions exported, all deployed and active, none missing, runtime
+  nodejs22 only (incl. liWebhook, liCommentPoll, liOauth, liTokenCheck); 7 indexes READY; RTDN self-test delivered; mail 24 h 7×SUCCESS.
+  Noted: 2 recent `sendPasswordResetLink` errors (to look at with `logerrors`); 35 Auth users without a profile (abandoned registrations).
