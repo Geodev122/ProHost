@@ -71,8 +71,13 @@ App uses **Billing Client v9.1.0** (`gradle/libs.versions.toml` → `billing`; P
 - RTDN (`playBillingRtdn.ts`, `retry: true`) and the daily `billingSyncJob` (also admin `runBillingSync`)
   both go through `syncSubscription`; `expirePackages` re-reads Play before demoting a Play subscriber. The
   sync job also migrates pre-refactor entitlements once (Play purchase ⇒ synced, otherwise ⇒ admin_forced).
-- Admin → Packages has one billing action: **Force Upgrade → ProHost** (`forceProHostUpgrade`, permanent,
-  `entitlementSource: admin_forced`). Undo = Users tab → Revoke Pro Host (`revokeProHostRole`).
+- Admin → Packages has one billing action: **Grant Premium for free** (`forceProHostUpgrade({targetUid, tier, sendEmail})` →
+  `admin/adminGrantPremium.ts`, permanent, `entitlementSource: admin_forced`; tier UNLIMITED = `ownerPackageId admin_forced`,
+  SINGLE = `admin_forced_single` with `ownerListingLimit 1`; `tierOf`/`isForcedUpgrade` know both, app and server). Every grant
+  pushes and, unless `sendEmail: false`, mails the branded EN+AR congratulation (`lib/premiumGrantEmail.ts`, from
+  `ProHost <admin@pro-host.tech>`, never quotes prices). Also allowed on a Pro Host (switch tier / replace a store plan); refused
+  for the same grant. Maintenance `grantpremium` (`<uid>` dry run · `<uid> unlimited|single apply` without email · `<uid> email`)
+  for owner-approved one-offs. Undo = Users tab → Revoke Pro Host (`revokeProHostRole`).
 - Premium screen follows Play's subscription UX guidance: a `SubscriptionStatusBanner` per lifecycle state
   (grace period / on hold → "Fix payment", paused → "Resume", canceled → "Resubscribe", pending), all deep-
   linking to the Play subscription center (`sku=package_pro_mrr`); compact gradient hero (Play's product

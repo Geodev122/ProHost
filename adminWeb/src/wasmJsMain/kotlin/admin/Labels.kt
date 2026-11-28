@@ -14,7 +14,8 @@ fun storeLabel(sourceOrPlatform: String?): String = when (sourceOrPlatform?.trim
 /** A plan id (Play base plan, App Store product, or the admin grant) as the console names it, with the tier. */
 fun planLabel(id: String?): String {
   val v = id?.trim()?.lowercase().orEmpty()
-  if (v == "admin_forced" || v == "admin_unlimited_grant") return "Pro Host (granted)"
+  if (v == "admin_forced_single") return "ProHost Premium · 1 listing (granted)"
+  if (v == "admin_forced" || v == "admin_unlimited_grant") return "ProHost Premium · Unlimited (granted)"
   val tier = if (PlayCatalog.tierOf(id) == PlayCatalog.PlanTier.SINGLE) "1 listing" else "Unlimited"
   val period = when { v.contains("year") -> " · Yearly"; v.contains("mon") -> " · Monthly"; else -> "" }
   return "ProHost Premium · $tier$period"

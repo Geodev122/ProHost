@@ -239,6 +239,40 @@ async function j8(db, auth) {
   }).then(() => "recorded"));
 }
 
+// Free ProHost Premium by an admin (owner, 28 Nov 2026), same server code as Admin › Packages › Grant Premium for free.
+// code: "<uid>" = dry run (account, role, current plan) · "<uid> unlimited|single apply" = grant WITHOUT the email ·
+// "<uid> email" = send the congratulation email for the account's current free grant. Addresses are masked in the log.
+async function grantpremium(db, auth, arg) {
+  const [uid, action, confirm] = String(arg || "").trim().split(/\s+/);
+  if (!uid) throw new Error("code = <uid> [unlimited|single apply | email]");
+  const mask = (e) => (e && e.includes("@") ? `${e[0]}***${e.slice(e.indexOf("@"))}` : "-");
+  const show = async (label) => {
+    const u = await auth.getUser(uid);
+    const p = (await db.collection("user_profiles").doc(uid).get()).data() || {};
+    notice(`${label}: ${p.displayCode || "?"} email=${mask(u.email)} claim=${(u.customClaims || {}).role || "-"} role=${p.role || "-"} ` +
+      `plan=${p.ownerPackageId || "-"} source=${p.entitlementSource || "-"} limit=${p.ownerListingLimit ?? "none"} ` +
+      `platform=${p.subscriptionPlatform || "-"} profile=${Object.keys(p).length > 0}`);
+    return p;
+  };
+  const before = await show("before");
+  const { adminGrantPremium, sendPremiumGrantEmail } = require(`${LIB}/admin/adminGrantPremium`);
+  if (action === "email") {
+    const tier = before.ownerPackageId === "admin_forced_single" ? "SINGLE" : "UNLIMITED";
+    if (before.entitlementSource !== "admin_forced") throw new Error("no free grant on this account: grant first");
+    await step(`email ${tier}`, async () => ((await sendPremiumGrantEmail(uid, tier)) ? "queued (mail collection)" : "NOT queued"));
+    return;
+  }
+  if ((action === "unlimited" || action === "single") && confirm === "apply") {
+    await step(`grant ${action}`, async () => {
+      const r = await adminGrantPremium(uid, action.toUpperCase(), { uid: "maintenance", email: "maintenance@prohost.app" }, { sendEmail: false });
+      return `plan=${r.planId} email=${r.emailQueued ? "queued" : "not sent"}`;
+    });
+    await show("after");
+    return;
+  }
+  notice("dry run: code '<uid> unlimited apply' or '<uid> single apply' grants (no email); '<uid> email' sends the email");
+}
+
 async function retiregrowth(db) {
   // Only package_pro_mrr exists now. Whoever still has Pro Host through a retired plan keeps it
   // as a permanent admin grant (owner's decision, Oct 2026); every open billing row for a
@@ -2303,6 +2337,7 @@ async function smsauth(db, arg) {
   else if (task === "keysecurity") await keysecurity(arg);
   else if (task === "authorphans") await authorphans(db, auth);
   else if (task === "authuser") await authuser(db, auth, arg);
+  else if (task === "grantpremium") await grantpremium(db, auth, arg);
   else if (task === "logerrors") await logerrors(arg);
   else if (task === "authconfig") await authconfig(db, auth, arg);
   else if (task === "passwordinvites") await passwordinvites(db, auth, arg);

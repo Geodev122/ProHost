@@ -342,3 +342,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
     subscriptions WAITING_FOR_REVIEW (ios-inspect run 46137389968). main = 46ed57e: build-and-deploy run 46142546585 green
     (e2e incl. block + plan-switch flows; all functions deployed, new `expireStaleBookingRequests` every 6 h). Dispatched:
     Maintenance `prodcheck`, Android 1.0.53 (53) to the internal track, TestFlight 1.0.1 next build (testing only).
+- 28 Nov 2026 (owner): free admin grants get a tier and an email. Admin › Packages "Grant Premium for free" (1 listing ·
+  Unlimited, optional congratulation email from admin@pro-host.tech, EN + AR); new grant id `admin_forced_single`
+  (ownerListingLimit 1); Maintenance `grantpremium`. First use: an iOS sign-up granted Unlimited for free on the owner's
+  request; the email was shown to the owner before sending.

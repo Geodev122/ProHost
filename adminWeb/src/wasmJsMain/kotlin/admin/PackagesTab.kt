@@ -33,7 +33,7 @@ import kotlinx.coroutines.launch
 
 /**
  * ADMIN_PARITY items 8-17 (Packages): billing health + self-test, payments needing attention with Retry / Activate for an account and the
- * reassignment confirmation, Force Upgrade → ProHost (lookup, verification, confirm), Sync with Google Play, governance tag, all-users CSV.
+ * reassignment confirmation, Grant Premium for free: 1 listing or Unlimited, optional congratulation email (lookup, verification, confirm), Sync with Google Play, governance tag, all-users CSV.
  * The CSV export is the same as the Users tab's. Google Play remains the only billing authority: nothing here sets prices or plans.
  */
 private const val PRODUCT_ID = "package_pro_mrr"
@@ -64,7 +64,7 @@ fun PackagesTab(gateway: AdminGateway) {
   var tag by remember { mutableStateOf("") }
   val scope = rememberCoroutineScope()
 
-  // Force Upgrade card
+  // Grant Premium for free card
   var grantEmail by remember { mutableStateOf("") }
   var target by remember { mutableStateOf<Json?>(null) }
   var grantError by remember { mutableStateOf<String?>(null) }
@@ -72,6 +72,9 @@ fun PackagesTab(gateway: AdminGateway) {
   var granting by remember { mutableStateOf(false) }
   var granted by remember { mutableStateOf(false) }
   var confirmGrant by remember { mutableStateOf(false) }
+  var grantTier by remember { mutableStateOf("UNLIMITED") }
+  var grantSendEmail by remember { mutableStateOf(true) }
+  var grantResult by remember { mutableStateOf<String?>(null) }
 
   suspend fun refresh() {
     checking = true
@@ -201,11 +204,11 @@ fun PackagesTab(gateway: AdminGateway) {
       }
     }
 
-    // --- Force Upgrade → ProHost (item 14)
+    // --- Grant Premium for free: 1 listing or Unlimited (item 14)
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
       Column(Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-        Text("Force Upgrade → ProHost", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        Text("VIP access, customer-service recovery or internal testing. Permanent until revoked in Users.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Grant Premium for free", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Text("ProHost Premium 1 listing or Unlimited at no cost: VIP access, partners, customer-service recovery or testing. Never expires; revoke it in Users. The person gets a push and, if ticked, a congratulation email from admin@pro-host.tech.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
           OutlinedTextField(grantEmail, { grantEmail = it }, label = { Text("Email or account code") }, singleLine = true, enabled = !lookingUp && !granting, modifier = Modifier.weight(1f))
           Button(enabled = grantEmail.isNotBlank() && !lookingUp && !granting, onClick = {
@@ -220,7 +223,10 @@ fun PackagesTab(gateway: AdminGateway) {
         val t = target
         if (t != null) {
           val role = t["role"].str().ifBlank { "SPECIALIST" }
-          val already = role == "PRO_HOST" || role == "ADMIN"
+          val currentPkg = t["ownerPackageId"].str()
+          val sameGrant = (grantTier == "SINGLE" && currentPkg == "admin_forced_single") ||
+            (grantTier == "UNLIMITED" && (currentPkg == "admin_forced" || currentPkg == "admin_unlimited_grant"))
+          val already = role == "ADMIN" || sameGrant
           val canUpgrade = t["hasProfile"].bool() && !t["isDisabled"].bool() && !already && !granting
           Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = MaterialTheme.shapes.medium) {
             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
@@ -238,12 +244,27 @@ fun PackagesTab(gateway: AdminGateway) {
           if (!t["hasProfile"].bool()) Text("This user hasn't completed registration, so they can't be upgraded yet.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
           if (t["isDisabled"].bool()) Text("This account is disabled in Firebase Auth.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
           if (t["isSuspended"].bool()) Text("This account is suspended. The upgrade will apply, but their listings stay hidden until the suspension is lifted.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-          if (already && !granted) Text("This account already has ${roleLabel(role)} access.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-          Button(enabled = canUpgrade, modifier = Modifier.fillMaxWidth(), onClick = { confirmGrant = true }) { Text(if (granting) "Upgrading…" else "Force Upgrade → ProHost", fontWeight = FontWeight.Bold) }
-          if (granted) Surface(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), shape = MaterialTheme.shapes.medium) {
-            Text("Upgraded to Pro Host (never expires). Their app updates immediately.", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(12.dp))
+          Text("Plan", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+          Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            listOf("SINGLE" to "1 listing", "UNLIMITED" to "Unlimited").forEach { (value, label) ->
+              if (grantTier == value) Button(onClick = {}, enabled = !granting) { Text(label, fontWeight = FontWeight.Bold) }
+              else OutlinedButton(onClick = { grantTier = value; granted = false }, enabled = !granting) { Text(label) }
+            }
           }
-          TextButton(onClick = { target = null; grantEmail = ""; granted = false; grantError = null }) { Text("Clear / find another user") }
+          Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            androidx.compose.material3.Checkbox(checked = grantSendEmail, onCheckedChange = { grantSendEmail = it }, enabled = !granting)
+            Text("Send the congratulation email", style = MaterialTheme.typography.bodyMedium)
+          }
+          if (role == "ADMIN" && !granted) Text("Admins already have full access.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+          if (sameGrant && !granted) Text("This account already has this free plan.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+          if (role == "PRO_HOST" && !sameGrant && !granted) Text("Already a Pro Host (${currentPkg.ifBlank { null }?.let { planLabel(it) } ?: "no plan"}). The free plan replaces it; a store subscription keeps billing until they cancel it in the store.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+          Button(enabled = canUpgrade, modifier = Modifier.fillMaxWidth(), onClick = { confirmGrant = true }) {
+            Text(if (granting) "Granting…" else "Grant ${if (grantTier == "SINGLE") "1 listing" else "Unlimited"} for free", fontWeight = FontWeight.Bold)
+          }
+          if (granted) Surface(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), shape = MaterialTheme.shapes.medium) {
+            Text(grantResult ?: "Granted (never expires). Their app updates immediately.", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(12.dp))
+          }
+          TextButton(onClick = { target = null; grantEmail = ""; granted = false; grantError = null; grantResult = null }) { Text("Clear / find another user") }
         }
       }
     }
@@ -330,12 +351,13 @@ fun PackagesTab(gateway: AdminGateway) {
   if (confirmGrant && target != null) {
     val t = target!!
     AlertDialog(
-      onDismissRequest = { confirmGrant = false }, title = { Text("Force upgrade to Pro Host?") },
+      onDismissRequest = { confirmGrant = false }, title = { Text("Grant ProHost Premium ${if (grantTier == "SINGLE") "1 listing" else "Unlimited"} for free?") },
       text = {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
           Text("${t["fullName"].str().ifBlank { "(no name)" }} · ${t["email"].str()}")
           Text("Account: ${t["displayCode"].str().ifBlank { t["uid"].str() }}", fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
-          Text("Role: ${roleLabel(t["role"].str().ifBlank { "SPECIALIST" })} → Pro Host, with no Google Play subscription and no expiry. Revoke it from the Users tab.")
+          Text("Role: ${roleLabel(t["role"].str().ifBlank { "SPECIALIST" })} → Pro Host, ${if (grantTier == "SINGLE") "1 published listing" else "unlimited listings"}, no store subscription and no expiry. Revoke it from the Users tab.")
+          Text(if (grantSendEmail) "A congratulation email goes to ${t["email"].str()} from admin@pro-host.tech." else "No email is sent (push notification only).", style = MaterialTheme.typography.bodySmall)
         }
       },
       confirmButton = {
@@ -343,15 +365,17 @@ fun PackagesTab(gateway: AdminGateway) {
           confirmGrant = false; granting = true; grantError = null
           scope.launch {
             try {
-              gateway.call("forceProHostUpgrade", """{"targetUid":${jsonQuote(t["uid"].str())}}""")
+              val res = Json.parse(gateway.call("forceProHostUpgrade", """{"targetUid":${jsonQuote(t["uid"].str())},"tier":${jsonQuote(grantTier)},"sendEmail":$grantSendEmail}"""))
+              grantResult = "Granted ${if (grantTier == "SINGLE") "1 listing" else "Unlimited"} for free (never expires). " +
+                if (res["emailQueued"].bool()) "Congratulation email queued." else if (grantSendEmail) "The email could not be queued (no address on the account?)." else "No email sent."
               // Re-read from the server so the card shows the persisted role.
               target = try { Json.parse(gateway.call("lookupUserForGrant", """{"email":${jsonQuote(t["email"].str())}}""")) } catch (_: Throwable) { t }
               granted = true
-              notice = "${t["fullName"].str().ifBlank { t["email"].str() }} is now a Pro Host"
+              notice = "${t["fullName"].str().ifBlank { t["email"].str() }} now has ProHost Premium ${if (grantTier == "SINGLE") "1 listing" else "Unlimited"} for free"
             } catch (e: Throwable) { grantError = "Upgrade failed: ${e.message}" }
             granting = false
           }
-        }) { Text("Force Upgrade") }
+        }) { Text("Grant for free") }
       },
       dismissButton = { TextButton(onClick = { confirmGrant = false }) { Text("Cancel") } },
     )

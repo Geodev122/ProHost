@@ -33,7 +33,7 @@ private val AR_LABELS: Map<String, String> = mapOf(
     "Monthly Subscription" to "اشتراك شهري",
     "Monthly" to "شهري",
     "ProHost Premium · Monthly" to "ProHost Premium · شهري", "ProHost Premium · Yearly" to "ProHost Premium · سنوي",
-    "Pro Host (granted)" to "Pro Host (ممنوح)", "Granted" to "ممنوح", "Premium" to "Premium",
+    "Pro Host (granted)" to "Pro Host (ممنوح)", "Pro Host 1 listing (granted)" to "Pro Host إعلان واحد (ممنوح)", "Granted" to "ممنوح", "Premium" to "Premium",
     "ADMIN" to "مشرف", "HOST" to "مضيف", "SPECIALIST" to "أخصائي",
     "Yearly" to "سنوي",
     "Morning" to "صباحية",

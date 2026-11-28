@@ -19,13 +19,12 @@ import { logger } from "firebase-functions/v2";
 import { recordAuditLog } from "../lib/auditLog";
 import { setClaimsThenFirestore } from "../lib/roles";
 import { PLAN_LIMIT_REASON, validateListingForPublish, WorkspaceListingDoc } from "../listings/publishValidation";
-import { listingLimitFor, listingsOverLimit } from "./playCatalog";
+import { isAdminGrantPlan, listingLimitFor, listingsOverLimit } from "./playCatalog";
 import { bestActiveSubscription, planIdOf, StoredSubscription } from "./bestSubscription";
 import {
   ADMIN_FORCED_PLAN_ID,
   BillingStatus,
   EntitlementSource,
-  LEGACY_UNLIMITED_GRANT_PLAN_ID,
   LIFETIME_EXPIRY_MILLIS,
   grantsAccess,
   planLabel,
@@ -53,9 +52,7 @@ async function authUserExists(auth: ReturnType<typeof getAuth>, uid: string): Pr
 }
 
 function isForced(data: FirebaseFirestore.DocumentData | undefined): boolean {
-  return data?.entitlementSource === "admin_forced" ||
-    data?.ownerPackageId === ADMIN_FORCED_PLAN_ID ||
-    data?.ownerPackageId === LEGACY_UNLIMITED_GRANT_PLAN_ID;
+  return data?.entitlementSource === "admin_forced" || isAdminGrantPlan(data?.ownerPackageId);
 }
 
 /** The account's store subscriptions as recorded by the syncs (`subscriptions/{id}`, server-only). */
@@ -106,7 +103,8 @@ export async function grantProHost(uid: string, p: GrantParams): Promise<void> {
   }
 
   // Listings the plan may publish at once: 1 for the single-listing tier, unlimited (field removed) otherwise.
-  const listingLimit = p.source === "admin_forced" ? null : listingLimitFor(p.planId);
+  // Admin grants too: admin_forced_single is the free 1 listing tier, admin_forced unlimited.
+  const listingLimit = listingLimitFor(p.planId);
   const billingMirror = p.source === "admin_forced"
     ? { entitlementSource: "admin_forced", billingStatus: "ACTIVE", subscriptionPlatform: "admin", subscriptionExpiry: LIFETIME_EXPIRY_MILLIS }
     : {

@@ -28,7 +28,7 @@ object PlayCatalog {
     /** The tier of a product id, base plan id or App Store product id (a stored ownerPackageId); grants are unlimited. */
     fun tierOf(id: String?): PlanTier {
         val v = id?.trim()?.lowercase().orEmpty()
-        return if (v == SINGLE_PRODUCT_ID || v.startsWith("single-") || v.startsWith("prohost.single.")) PlanTier.SINGLE else PlanTier.UNLIMITED
+        return if (v == SINGLE_PRODUCT_ID || v == ADMIN_FORCED_SINGLE_PLAN_ID || v.startsWith("single-") || v.startsWith("prohost.single.")) PlanTier.SINGLE else PlanTier.UNLIMITED
     }
 
     /** The Play product of [tier]. */
@@ -46,6 +46,8 @@ object PlayCatalog {
 
     /** ownerPackageId of an admin "Force Upgrade → ProHost" (permanent until revoked). */
     const val ADMIN_FORCED_PLAN_ID = "admin_forced"
+    /** ownerPackageId of a free admin grant of the 1 listing tier (permanent until revoked). */
+    const val ADMIN_FORCED_SINGLE_PLAN_ID = "admin_forced_single"
     private const val LEGACY_UNLIMITED_GRANT_PLAN_ID = "admin_unlimited_grant"
 
     /** 2100-01-01 UTC: the expiry written for entitlements that never lapse. */
@@ -55,7 +57,8 @@ object PlayCatalog {
         expiryMillis != null && expiryMillis >= LIFETIME_EXPIRY_MILLIS
 
     fun isForcedUpgrade(ownerPackageId: String?): Boolean =
-        ownerPackageId == ADMIN_FORCED_PLAN_ID || ownerPackageId == LEGACY_UNLIMITED_GRANT_PLAN_ID
+        ownerPackageId == ADMIN_FORCED_PLAN_ID || ownerPackageId == ADMIN_FORCED_SINGLE_PLAN_ID ||
+            ownerPackageId == LEGACY_UNLIMITED_GRANT_PLAN_ID
 
     /** Monthly / yearly for a stored base plan id; null for grants and unknown ids. */
     fun kindOf(basePlanId: String?): PlanKind? {
@@ -84,6 +87,7 @@ object PlayCatalog {
 
     /** Display name for an entitlement's ownerPackageId. */
     fun planLabel(ownerPackageId: String?): String = when {
+        ownerPackageId == ADMIN_FORCED_SINGLE_PLAN_ID -> "Pro Host 1 listing (granted)"
         isForcedUpgrade(ownerPackageId) -> "Pro Host (granted)"
         else -> kindOf(ownerPackageId)?.let { "ProHost Premium · ${badge(it)}" } ?: "ProHost Premium"
     }

@@ -41,7 +41,7 @@ export type PlanTier = "UNLIMITED" | "SINGLE";
 /** The tier of a product id, base plan id or App Store product id (stored ownerPackageId). Grants are unlimited. */
 export function tierOf(id: string | null | undefined): PlanTier {
   const v = id?.trim().toLowerCase() ?? "";
-  if (v === PLAY_SINGLE_PRODUCT_ID || v.startsWith("single-") || (APPLE_SINGLE_PRODUCT_IDS as readonly string[]).includes(v)) {
+  if (v === PLAY_SINGLE_PRODUCT_ID || v === ADMIN_FORCED_SINGLE_PLAN_ID || v.startsWith("single-") || (APPLE_SINGLE_PRODUCT_IDS as readonly string[]).includes(v)) {
     return "SINGLE";
   }
   return "UNLIMITED";
@@ -70,6 +70,13 @@ export function listingsOverLimit(
 
 /** ownerPackageId for an admin "Force Upgrade → ProHost": permanent until revoked. */
 export const ADMIN_FORCED_PLAN_ID = "admin_forced";
+/** ownerPackageId of a free admin grant of the 1 listing tier (Admin › Packages › Grant Premium for free): permanent until revoked. */
+export const ADMIN_FORCED_SINGLE_PLAN_ID = "admin_forced_single";
+
+/** Whether [id] is an admin grant (Unlimited, 1 listing or the legacy unlimited grant id). */
+export function isAdminGrantPlan(id: string | null | undefined): boolean {
+  return id === ADMIN_FORCED_PLAN_ID || id === ADMIN_FORCED_SINGLE_PLAN_ID || id === LEGACY_UNLIMITED_GRANT_PLAN_ID;
+}
 /** Legacy admin lifetime grant id; migrated to [ADMIN_FORCED_PLAN_ID]. */
 export const LEGACY_UNLIMITED_GRANT_PLAN_ID = "admin_unlimited_grant";
 
@@ -124,6 +131,7 @@ export function grantsAccess(status: BillingStatus, expiryMillis: number, now = 
 
 /** Display name for an entitlement's ownerPackageId (a base plan id or a forced upgrade). */
 export function planLabel(planId: string | null | undefined): string {
+  if (planId === ADMIN_FORCED_SINGLE_PLAN_ID) return "Pro Host 1 listing (granted)";
   if (planId === ADMIN_FORCED_PLAN_ID || planId === LEGACY_UNLIMITED_GRANT_PLAN_ID) return "Pro Host (granted)";
   const interval = planInterval(planId);
   const tier = tierOf(planId) === "SINGLE" ? " (1 listing)" : "";
@@ -138,7 +146,7 @@ export function planLabel(planId: string | null | undefined): string {
  */
 export function planInterval(basePlanId: string | null | undefined): "monthly" | "yearly" | null {
   const id = basePlanId?.trim().toLowerCase();
-  if (!id || id === ADMIN_FORCED_PLAN_ID || id === LEGACY_UNLIMITED_GRANT_PLAN_ID) return null;
+  if (!id || isAdminGrantPlan(id)) return null;
   if (MONTHLY_IDS.has(id)) return "monthly";
   if (YEARLY_IDS.has(id)) return "yearly";
   if (id.includes("year") || id.includes("annual")) return "yearly";

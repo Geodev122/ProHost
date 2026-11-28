@@ -326,6 +326,33 @@ test("plan switch Unlimited → 1 listing: the paid Unlimited period is kept, th
   assert.notEqual(await role(), "PRO_HOST");
 });
 
+test("admin free grant: 1 listing limits publishing, Unlimited lifts it, the email comes from admin@", async () => {
+  const { adminGrantPremium } = require("./lib/admin/adminGrantPremium");
+  const UID = "e2e-grant-host";
+  await auth.createUser({ uid: UID, email: "grant@e2e.test" }).catch(() => {});
+  await db.collection("user_profiles").doc(UID).set({ role: "SPECIALIST", fullName: "Grant Tester", email: "grant@e2e.test", phone: "" });
+  const actor = { uid: "e2e-admin", email: "admin@e2e.test" };
+  const profile = async () => (await db.collection("user_profiles").doc(UID).get()).data();
+
+  let r = await adminGrantPremium(UID, "SINGLE", actor, { sendEmail: true });
+  assert.equal(r.planId, "admin_forced_single");
+  let p = await profile();
+  assert.equal(p.ownerPackageId, "admin_forced_single");
+  assert.equal(p.entitlementSource, "admin_forced");
+  assert.equal(p.ownerListingLimit, 1);
+  assert.equal((await auth.getUser(UID)).customClaims?.role, "PRO_HOST");
+  assert.ok(r.emailQueued, "email queued");
+  const mail = (await db.collection("mail").where("to", "==", "grant@e2e.test").get()).docs.map((d) => d.data());
+  assert.ok(mail.some((m) => m.from === "ProHost <admin@pro-host.tech>" && /1 listing/.test(m.message.subject)), "grant email from admin@");
+  await assert.rejects(adminGrantPremium(UID, "SINGLE", actor, { sendEmail: false }), /already/);
+
+  r = await adminGrantPremium(UID, "UNLIMITED", actor, { sendEmail: false });
+  p = await profile();
+  assert.equal(p.ownerPackageId, "admin_forced");
+  assert.equal(p.ownerListingLimit, undefined, "Unlimited grant has no listing limit");
+  assert.equal(r.emailQueued, false);
+});
+
 test("blocking someone closes the pair's pending requests (neutral reason)", async () => {
   const SPEC3 = "e2e-spec3";
   await db.collection("user_profiles").doc(SPEC3).set({ role: "SPECIALIST", fullName: "spec3", email: "spec3@e2e.test", phone: "" });

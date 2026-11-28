@@ -28,6 +28,8 @@ export interface EmailPayload {
   html: string;
   text?: string;
   replyTo?: string;
+  /** Sender ("Name <address@pro-host.tech>"); the extension's default (noreply) when absent. */
+  from?: string;
   /** Extra mail headers (the Trigger Email extension's top-level `headers`), e.g. X-ProHost-Tags for inbox filters. */
   headers?: Record<string, string>;
 }
@@ -62,6 +64,7 @@ export async function sendEmail(payload: EmailPayload): Promise<boolean> {
   try {
     const ref = await getFirestore().collection(MAIL_COLLECTION).add({
       to: payload.to,
+      ...(payload.from ? { from: payload.from } : {}),
       ...(payload.replyTo ? { replyTo: payload.replyTo } : {}),
       ...(payload.headers && Object.keys(payload.headers).length ? { headers: payload.headers } : {}),
       message: {
