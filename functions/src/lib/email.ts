@@ -55,9 +55,14 @@ export function isUndeliverableAddress(email: string | null | undefined): boolea
   return /^example\.(com|net|org)$/.test(domain) || /(^|\.)(test|invalid|localhost|example)$/.test(domain);
 }
 
+/** Whether production skips mail to this address (reserved test domains). The emulator e2e suite signs up @example.com users and
+ * reads their queued mail, so only production skips them. */
+export function skipsDelivery(to: string | null | undefined): boolean {
+  return process.env.FUNCTIONS_EMULATOR !== "true" && !process.env.FIRESTORE_EMULATOR_HOST && isUndeliverableAddress(to);
+}
+
 export async function sendEmail(payload: EmailPayload): Promise<boolean> {
-  // The emulator e2e suite signs up @example.com users and reads their queued mail: only production skips them.
-  if (process.env.FUNCTIONS_EMULATOR !== "true" && !process.env.FIRESTORE_EMULATOR_HOST && isUndeliverableAddress(payload.to)) {
+  if (skipsDelivery(payload.to)) {
     logger.info("email_skipped_reserved_domain", { to: maskEmail(payload.to), subject: payload.subject });
     return false;
   }

@@ -12,7 +12,7 @@ import { onRequest, HttpsError } from "firebase-functions/v2/https";
 import { getAuth, UserRecord } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
 import { onCall } from "../lib/callable";
-import { maskEmail, sendEmail } from "../lib/email";
+import { maskEmail, sendEmail, skipsDelivery } from "../lib/email";
 import { esc, passwordResetTemplate, passwordSetupInviteTemplate } from "../lib/emailTemplates";
 import { isPlausibleEmail, takeEmailSendSlot } from "../lib/emailRateLimit";
 import { passwordResetLink } from "../lib/authLinks";
@@ -36,15 +36,20 @@ export const sendPasswordResetLink = onCall({ ...runAs("auth") }, async (request
   await takeEmailSendSlot("pwreset", email);
   const outcome = await mailPasswordReset(email);
   logger.info("password_reset_requested", { email: maskEmail(email), outcome });
-  if (outcome === "mail_failed") {
+  if (resetNeedsRetry(outcome)) {
     throw new HttpsError("unavailable", "We couldn't send the email right now. Please try again in a minute.");
   }
   return { ok: true };
 });
 
-export type ResetOutcome = "sent" | "no_account" | "mail_failed";
+/** "undeliverable" = a reserved test address (example.com, .test …) that production never mails: answered like a missing account. */
+export type ResetOutcome = "sent" | "no_account" | "undeliverable" | "mail_failed";
+
+/** Only a real queueing failure asks the person to try again; every other outcome gets the same neutral "if an account exists" answer. */
+export const resetNeedsRetry = (outcome: ResetOutcome): boolean => outcome === "mail_failed";
 
 export async function mailPasswordReset(email: string): Promise<ResetOutcome> {
+  if (skipsDelivery(email)) return "undeliverable";
   let link: string;
   try {
     link = await passwordResetLink(email);

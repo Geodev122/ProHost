@@ -370,3 +370,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   Maintenance `prodcheck` (run 46183856622, now strict): 101 functions exported, all deployed and active, none missing, runtime
   nodejs22 only (incl. liWebhook, liCommentPoll, liOauth, liTokenCheck); 7 indexes READY; RTDN self-test delivered; mail 24 h 7×SUCCESS.
   Noted: 2 recent `sendPasswordResetLink` errors (to look at with `logerrors`); 35 Auth users without a profile (abandoned registrations).
+- `logerrors 24`: the admin-callable errors at 04:01 are bots sending GET to callables (400, harmless); `igWebhook` 403 GETs = wrong verify
+  token probes. The 2 `sendPasswordResetLink` 503s (17:20) were reserved test addresses that production never mails: the callable then said
+  "couldn't send, try again". Fixed: such addresses now get the same neutral answer as a missing account (`resetNeedsRetry`, test).
