@@ -133,7 +133,7 @@ jobs:
           # warm-up failure is retried up to four times with a growing pause (2 of 6 shards still failed after 3 tries on 22 Nov).
           sleep $(( ${{ strategy.job-index }} * 8 ))
           for attempt in 1 2 3 4 5; do
-            if gradle :app:testDebugUnitTest -Proborazzi.test.record=true --tests "com.example.design.*" -PdesignOnly=splash -PdesignRealTime=1 --no-build-cache --no-daemon -q > gradle-warmup.log 2>&1; then break; fi
+            if gradle :app:testDebugUnitTest -Proborazzi.test.record=true --tests "com.example.design.*" -PdesignOnly=splash -PdesignRealTime=1 $([ "$attempt" -ge 3 ] && echo -ProbolectricMirror=1) --no-build-cache --no-daemon -q > gradle-warmup.log 2>&1; then break; fi
             if [ "$attempt" -lt 5 ]; then
               echo "::warning title=warm-up::warm-up failed (attempt $attempt): $(grep -m1 -E "status code|Could not|FAILED|Exception" gradle-warmup.log | cut -c1-150), retrying in $((attempt * 30)) s"; sleep $((attempt * 30)); continue
             fi
@@ -234,7 +234,7 @@ jobs:
         run: |
           # Maven Central 429s, Robolectric jar fetches: any warm-up failure is retried up to four times with a growing pause.
           for attempt in 1 2 3 4 5; do
-            if gradle :app:testDebugUnitTest -Proborazzi.test.record=true --tests "com.example.design.*" -PdesignOnly=splash -PdesignRealTime=1 --no-build-cache --no-daemon -q > gradle-warmup.log 2>&1; then break; fi
+            if gradle :app:testDebugUnitTest -Proborazzi.test.record=true --tests "com.example.design.*" -PdesignOnly=splash -PdesignRealTime=1 $([ "$attempt" -ge 3 ] && echo -ProbolectricMirror=1) --no-build-cache --no-daemon -q > gradle-warmup.log 2>&1; then break; fi
             if [ "$attempt" -lt 5 ]; then
               echo "::warning title=warm-up::warm-up failed (attempt $attempt): $(grep -m1 -E "status code|Could not|FAILED|Exception" gradle-warmup.log | cut -c1-150), retrying in $((attempt * 30)) s"; sleep $((attempt * 30)); continue
             fi

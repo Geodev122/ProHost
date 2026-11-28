@@ -234,6 +234,11 @@ tasks.withType<Test>().configureEach {
   // install it) the screenshot test JVM, and only it, runs at the golden's capture time; Gradle keeps the real clock.
   // Mock listing photos downloaded by CI before the render (scripts/migration/fetch_design_photos.sh); absent locally = network as before.
   layout.buildDirectory.dir("design-photos").get().asFile.takeIf { it.isDirectory }?.let { systemProperty("design.photoDir", it.path) }
+  // -ProbolectricMirror=1 (CI warm-up retries from attempt 3): Robolectric fetches android-all from Google's Maven Central mirror
+  // instead of repo1.maven.org, which throttles six shards downloading the same jar at once (28 Nov: shard 4 failed 5 tries).
+  if (providers.gradleProperty("robolectricMirror").isPresent) {
+    systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
+  }
   val faketimeLib = file("/usr/lib/x86_64-linux-gnu/faketime/libfaketime.so.1")
   // -PdesignRealTime=1 skips the frozen clock: CI uses it for a one-screen warm-up so Robolectric downloads its android-all jar
   // over TLS at the real time (under the frozen date a certificate issued after it is "not yet valid"); later runs read ~/.m2.
