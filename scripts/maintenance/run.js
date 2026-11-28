@@ -260,6 +260,14 @@ async function grantpremium(db, auth, arg) {
     const tier = before.ownerPackageId === "admin_forced_single" ? "SINGLE" : "UNLIMITED";
     if (before.entitlementSource !== "admin_forced") throw new Error("no free grant on this account: grant first");
     await step(`email ${tier}`, async () => ((await sendPremiumGrantEmail(uid, tier)) ? "queued (mail collection)" : "NOT queued"));
+    // One in-app notification with the email (stored in the notification centre; reaches the phone once push is allowed).
+    const { sendPushToUser } = require(`${LIB}/lib/push`);
+    await step("push", async () => {
+      await sendPushToUser(uid, `Welcome to ProHost Premium ${tier === "SINGLE" ? "(1 listing)" : "Unlimited"}`,
+        "Your guide to publishing your first listing is in your email. Open Listings › Create listing to start.",
+        { category: "PACKAGE_ACTIVATED", targetTab: "manage_listings" });
+      return "sent (in-app notification centre + device if allowed)";
+    });
     return;
   }
   if ((action === "unlimited" || action === "single") && confirm === "apply") {
