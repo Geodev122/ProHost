@@ -409,3 +409,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   subscriptions). E4 canary: `onMaintenanceRequest` temporarily runs as `run-admin` (guard `PLAY_CANARY`); after the deploy, Maintenance
   `playcatalog` (Play catalog + purchases) and `integrity` (Play Integrity) must pass under it before `assignInitialRole`,
   `deleteOwnAccount`, `forceProHostUpgrade` and `revokeProHostRole` move to `run-admin`.
+- E4 canary result (07:23 UTC): under `run-admin` the Play catalog read and the Play Integrity decode work; Play purchase lookups
+  (`subscriptionsv2.get`) answer 401 "insufficient permissions" (new Play Console permissions can take up to 24 h, or a tick is missing).
+  The prepared move was reverted on the branch (never reached main); re-check scheduled in ~6 h.
