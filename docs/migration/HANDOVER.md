@@ -1,6 +1,6 @@
 # ProHost: hand-over notes for the next session or model
 
-Read this, then CLAUDE.md's "KMP + Compose Multiplatform migration" section, then the open items in `OWNER_QUEUE.md` and `docs/OWNER_TODO.md`.
+Read this, then CLAUDE.md (hard rules) and the topic file in `docs/claude/` for the area you touch (KMP: `docs/claude/kmp-migration.md`), then the open items in `OWNER_QUEUE.md` and `docs/OWNER_TODO.md`.
 Detailed history: `PROGRESS.md` (newest at the bottom), operations: `docs/OPS_LOG.md`, decisions: `DECISIONS.md`.
 
 ## Where things stand (29 Nov 2026)

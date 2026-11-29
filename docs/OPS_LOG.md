@@ -390,3 +390,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - B3: `applesync` checked 0 Apple subscriptions, and `logerrors 96:verifyappletransaction` found no warnings: the sandbox purchases never
   reached the server (the iOS flow does call `verifyAppleTransaction`). Owner: no test purchase was made yet → B2 reopened with step-by-step
   instructions (TestFlight purchases are free and work while the subscriptions are In Review).
+- H1: CLAUDE.md slimmed from 796 lines / 94 KB to 134 lines / 11 KB (hard rules by area + a topic table); the full text moved verbatim
+  into 13 files under `docs/claude/`. `scripts/docs/check_claude_rules.py --against <old>` found 0 missing lines; `--check` runs in
+  Migration Checks (every topic linked, CLAUDE.md ≤ 250 lines). Skill/agent/hand-over pointers updated.

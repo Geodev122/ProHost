@@ -5,13 +5,13 @@ description: Rules and procedure for moving ProHost to Kotlin Multiplatform + Co
 
 # KMP + Compose Multiplatform migration
 
-Authority: `CLAUDE.md` section "KMP + Compose Multiplatform migration" → `docs/migration/MASTER_PLAN.md` (phases P0-P10) → `DECISIONS.md` → `PARITY.md`.
+Authority: `docs/claude/kmp-migration.md` (moved from CLAUDE.md) → `docs/migration/MASTER_PLAN.md` (phases P0-P10) → `DECISIONS.md` → `PARITY.md`.
 Owner rules: (1) no change to UI/UX/layout/behaviour — list and ask, never slip in; (2) learn → plan → execute → compare → confirm → next;
 (3) phase ends with a database ↔ backend ↔ frontend ↔ admin web audit (`integration-audit` skill); (4) the AI agent leaves this repo but stays linked
 (`agent-adapter`); (5) Admin Console is a web app, never in the mobile builds (`admin-web-parity`).
 
 ## Start of every task
-1. `git fetch origin`; read the CLAUDE.md section, `MASTER_PLAN.md` §5 for the phase, the unit's row in `PARITY.md`, `DECISIONS.md` open items, `docs/OWNER_TODO.md`.
+1. `git fetch origin`; read `docs/claude/kmp-migration.md`, `MASTER_PLAN.md` §5 for the phase, the unit's row in `PARITY.md`, `DECISIONS.md` open items, `docs/OWNER_TODO.md`.
 2. Say which phase and unit the task belongs to. If it needs a UI/behaviour change, stop and add it to `DECISIONS.md` for the owner.
 
 ## Unit procedure (one screen / sheet / component group / logic file at a time)
@@ -30,7 +30,7 @@ Owner rules: (1) no change to UI/UX/layout/behaviour — list and ask, never sli
   MapView, Google/Apple sign-in, Auth/Functions/Firestore/Storage gateways (keep `fromFirestoreMap`/`toFirestoreMap` payloads byte-identical), SubscriptionStore
   (Play | StoreKit 2), Push, DeepLinkRouter, Haptics, SoundPlayer, KeyValueStore, Logger, LegalPdf/HtmlView.
 - Pricing/date/rounding logic that exists in TypeScript too: change both and `node scripts/migration/export_vectors.js`; Kotlin runs `app/src/test/.../vectors/VectorsTest.kt`.
-- Keep every CLAUDE.md product rule (billing, auth, verification, IDs, per-attendee pricing, saves…): moving code does not change them.
+- Keep every product rule in CLAUDE.md and `docs/claude/*.md` (billing, auth, verification, IDs, per-attendee pricing, saves…): moving code does not change them.
 
 ## Build facts (verified 8 Nov 2026)
 AGP 9.4.1, Kotlin 2.3.20 (bumped for CMP 1.12.2), Compose Multiplatform 1.12.2, Gradle 9.7.1 (wrapper and CI), Compose BOM 2025.02.00 (will change with CMP), Billing 9.1.0, `android.newDsl=false` +

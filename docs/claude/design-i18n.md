@@ -1,0 +1,46 @@
+# Design system and languages
+
+<!-- Moved verbatim from CLAUDE.md on 29 Nov 2026 (tracker H1). CLAUDE.md keeps the hard rules and points here. -->
+
+## Design system and languages (1.0.43)
+
+- Follow `.claude/skills/prohost-design/` for any UI change; verify with the Design Screenshots workflow (light, dark,
+  small = 360 dp phone at the text cap, RTL, Arabic) via `.claude/skills/prohost-design/scripts/fetch_shots.py`. Plan:
+  `docs/design/UI_AUDIT.md`.
+- Text size follows the phone only up to Android's "Large" step: `FontScaleCap` (1.15, `MainActivity.attachBaseContext`,
+  owner's choice — text stays adequate and fits small phones). Never remove the cap or design for larger scales.
+- Tokens only: `MaterialTheme.colorScheme` (surface ladder defined), `Radius.Xs/Sm/Md/Lg/Full`, `Elevation.level0–3`,
+  `Spacing`, typography (Manrope headings, 12 sp floor). NIGHTHAWK "Design System Tokens" flags Toasts in UI, text under
+  12 sp and literal radii/elevations.
+- One of each: `ProCard(variant, onClick)` (ModernCard/ProSurfaceCard delegate to it), main action colours
+  `proPrimaryButtonColors()` / `ProPrimaryButton` (orange), `ProHostAlertBanner`, `ProHostCountBadge`/`ProHostDotBadge`,
+  `PhotoCarouselArrow` (48 dp), dialogs on 28 dp `surfaceContainerHigh`.
+- Feedback goes through `UiMessages.show(text, actionLabel?, onAction?)` (no `Context` since P2.2a/b; the Toast fallback is registered by `UiMessages.init(application)` in `ProHostApplication`; text comes from `uiText(...)`) → Snackbar above the nav pill
+  (`ProHostSnackbarHost`; Toast only when no shell is on screen). Reversible actions offer Undo.
+- Page changes fade/rise in the shell (`rememberReducedMotion()` snaps when animations are off).
+- Strings: user-facing text lives in `res/values/strings.xml` with Arabic in `res/values-ar/strings.xml` (keep keys and
+  placeholders identical). In composables use `stringResource`; elsewhere `uiText(R.string.x, args)` (`ui/util/UiText.kt`,
+  initialised in `ProHostApplication`). Fixed English labels from the data layer (enum `displayName`, Play badges, shift and
+  day names) are translated only at display sites with `localizedLabel()` — stored values, comparisons and analytics stay
+  English. New strings: add both languages; `scripts/i18n/` re-runs the extraction passes. Admin-only tools stay English.
+- Per-app language: `res/xml/locales_config.xml` (en, ar) + Profile › More › Language.
+- Counted sentences are `res/values*/plurals.xml` (Arabic needs zero/one/two/few/many/other): `pluralStringResource` in
+  composables, `uiPlural(R.plurals.x, count, args)` elsewhere. Resource strings that end or start with a space use
+  `\u0020` (aapt trims plain spaces, which glued joined sentences together: "AllowProHostto"). Never split a sentence into
+  two resources mid-word. One avatar: `ProAvatar(size)`. Phone numbers render LTR (`PhoneNumberField`).
+- Text fields are `InputField` (never a raw `OutlinedTextField` outside admin tools). The listing wizard
+  (`CreateListingDialog`, title "Create listing") is a full-screen page with `WizardStepBar`; Back steps back. Step 1:
+  category `SelectField` (single-choice dropdown, sibling of `MultiSelectDropdownField`), space name, ONE brand cover photo
+  (`imageUrls[0]`), the pin (`ListingLocationMapPicker` → `ResolvedAddress`: street/area/city in the app's language, the
+  country by its English name and `SpaceListing.cityEn`, which Explore search and the Instagram finder also match), address,
+  description. Step 2 has no visitor policy (kept on old listings). Step 3 = division cards (`DivisionCards`), each edited in
+  `DivisionSheet` (`SubdivisionForm`: live `DivisionCard` preview, type chips, `ChoiceGrid` for strategy and fixed vs
+  per-person, amenity chips, capacity, "More options" for hashtags and own hours); one division (not per-attendee, no own hours) is saved as the whole place
+  (`ui/util/ListingDivisions.kt`, unit-tested: its pricing becomes `pricing`, `subdivisions` stays empty) and an undivided
+  listing reopens as one card. One editor everywhere: new listing, Continue draft and Edit (My Listings card and the
+  Manage page's pencil, both `EditListingDialog`) are the same wizard; Edit saves from the header on any step and every step
+  is tappable; closing never loses work (new/draft → saved as a draft, edit → "Discard your changes?"); a division with
+  live bookings can't be deleted and a booked listing keeps its shape (`activeBookingsFor`, `keepDivided`). Terms: `docs/design/GLOSSARY.md` (sentence case, one helper line at most). Dark mode has its own splash art
+  (`drawable-night-*`, `values-night/colors.xml`).
+- The Design Screenshots harness covers screens and every sheet/dialog/form (`OVERLAYS`, `TAPS` in
+  `DesignScreenshotTest`); add a new overlay there when you add one.

@@ -1,0 +1,52 @@
+# Sign-in, accounts and verification
+
+<!-- Moved verbatim from CLAUDE.md on 29 Nov 2026 (tracker H1). CLAUDE.md keeps the hard rules and points here. -->
+
+- One completeness rule: `AppUser.isProfileComplete()` (blank `fullName` ⇒ registration form,
+  ADMIN exempt). Use it for cold start and every sign-in path; never re-introduce a
+  `phone.isBlank()` gate — email/Google users have no phone until KYC.
+- Sign-in is a staged, intent-first path (1.0.45): Welcome ("Create an account" / "I already have an account") → providers
+  (Google, Apple slot behind `AuthProviders.APPLE_ENABLED`, email) → email → password, one `AuthStepScaffold` per step
+  (`ui/screens/auth/AuthSteps.kt`, coordinator `LoginAuthScreen`); registration is three steps (profile, place, WhatsApp +
+  terms). Adding a provider = an `AuthProvider` entry + its gateway call.
+- Sign-in is **email + password or Google** (1.0.44). Email enumeration protection stays on: wrong email and wrong
+  password read the same (`AuthError.INVALID_CREDENTIALS`), and Forgot password always answers "if an account exists…".
+  `AuthViewModel` (`signIn`, `createAccount`, `requestPasswordReset`, `startGoogleSignIn`) runs over `AuthGateway`
+  (`FirebaseAuthService`) and `SessionFinisher` (integrity token → `assignInitialRole`), both faked in
+  `AuthViewModelTest`. Firebase error codes map through `AuthError` (`data/auth/AuthErrors.kt`) — never show Firebase's
+  English text or a raw `e.message`; callable errors go through `Throwable.toUserMessage()`. The password policy is
+  enforced by Firebase (Identity Platform `passwordPolicyConfig`: min 8, a lowercase letter, a number — Maintenance
+  `authconfig apply`) and mirrored by `util/PasswordRules.kt` for the sign-up checklist; keep both identical.
+  Credential Manager offers a saved password / authorized Google account once on the sign-in step and saves the password
+  after success. Decide registration from the stored profile (`isProfileComplete`), not `isNewUser`.
+- Forgot password: `sendPasswordResetLink` callable (`auth/passwordReset.ts`, `takeEmailSendSlot("pwreset")`, Admin
+  `generatePasswordResetLink` → branded EN+AR mail) with Firebase's own `sendPasswordResetEmail` as the client fallback
+  when the callable is unreachable. Links open Firebase's hosted action handler and continue to `pro-host.tech/get`
+  (`lib/authLinks.ts`). People who used the retired email code / magic link set a first password through the same reset
+  (it works for provider-less accounts); Maintenance `passwordinvites` (dry run · `send` · `resend`) mails them a 30-day
+  `passwordSetupLink` (token hash in server-only `auth_password_invites/{uid}`, GET confirm page, POST → fresh reset link,
+  because mail scanners open links; selection = `needsPasswordSetup`, unit-tested).
+- Legacy email sign-in (6-digit code `sendEmailOtp`/`verifyEmailOtp`/`clickEmailOtpLink`, magic link `sendSignInEmailLink`)
+  stays only for 1.0.43 apps and is switched off by `app_config/auth.legacyEmailSignIn = false` (Maintenance
+  `authconfig retire`, which also sets Identity Toolkit `passwordRequired`): the callables then throw
+  `failed-precondition` "Email codes were replaced by passwords. Update ProHost…" (`lib/authConfig.ts`). The app has no
+  email-link or `emailotp` deep link any more; never bring the code or link sign-in back.
+- Email verification never blocks (email is not a requirement): `assignInitialRole` mails the verification link to
+  password accounts; the app re-checks on resume (`ProHostViewModel.refreshEmailVerification`) and Profile shows
+  "Verify your email · Resend" (`needsEmailVerification`).
+- Google sign-in hardening (1.0.47): every Credential Manager request carries a per-attempt nonce (`GoogleNonce`, 3 call sites in `LoginAuthScreen`)
+  and the ID token's `nonce` claim is checked locally before Firebase sees it; sign-out also calls `GoogleCredentialState.clearInBackground()`.
+  Backups are off (`allowBackup=false`, every domain excluded in both XML files; with any `<include>` only that is backed up, which once leaked the
+  Firestore cache) and `network_security_config.xml` allows system CAs only; `BackupRulesTest` guards both. Never add an `<include>` back.
+- Session lock (biometric/PIN) was removed on purpose; `MainActivity` is a `ComponentActivity`.
+  Screenshots/screen recording are allowed on purpose (owner, Oct 2026): never re-add `FLAG_SECURE`.
+- Email verification is server-mirrored: `assignInitialRole` sets `emailVerified` on every sign-in when
+  `emailVerifiedByToken` (email_verified claim or Google provider, `auth/emailVerifiedRule.ts`); the email
+  code path marks the Auth user verified; `backfillEmailVerified` (admin) fixes existing profiles.
+- `FirebaseAuthService` has no phone methods. Legacy
+  phone-auth accounts keep their Firebase `phone_number` claim (rules still tie `isVerified` to it); maintenance `smsauth`
+  remains only as a diagnostic.
+- Diagnose auth mail delivery with the Maintenance task `emailauth` (Auth config, mail queue states, send limits) and the
+  password setup with `authconfig` (dry run prints the policy, authorized domains, email sign-in settings).
+- Auth steps draw `AuthBackdrop` (blurred `auth_background.webp` from `scripts/marketing/blur_background.py` + surface scrim)
+  inside `AuthStepScaffold`; don't put `proHostScreenBackground()` back there.

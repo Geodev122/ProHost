@@ -19,6 +19,9 @@ on:
       - "storage.rules"
       - "tests/rules/**"
       - ".github/workflows/migration-checks.yml"
+      - "CLAUDE.md"
+      - "docs/claude/**"
+      - "scripts/docs/**"
 
 permissions:
   contents: read
@@ -52,6 +55,9 @@ jobs:
 
       - name: Parity table lists every source file
         run: python3 scripts/migration/gen_parity_table.py --check
+
+      - name: CLAUDE.md index links every topic file and stays short
+        run: python3 scripts/docs/check_claude_rules.py --check
 
       - name: Screenshot tool tests
         run: |

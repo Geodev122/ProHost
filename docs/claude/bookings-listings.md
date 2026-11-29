@@ -1,0 +1,87 @@
+# Listings, bookings, pricing and saves
+
+<!-- Moved verbatim from CLAUDE.md on 29 Nov 2026 (tracker H1). CLAUDE.md keeps the hard rules and points here. -->
+
+- Price units: `SpaceCalculationUtils.strategyUnitLabel` / `rateUnitLabel` /
+  `lowestPriceFor`. Never hard-code "/mo" (WhatsApp texts used to).
+- Pro Hosts are landlord-only: firestore.rules blocks them from creating bookings. They keep
+  the My Rentals tab (read-only, for bookings made before upgrading; Re-book/Edit hidden)
+  and My Favorites.
+  Demo seeding is debug-build only; the purge is server-side (`admin/purgeDemoContent.ts`: every isDemo /
+  `demo-` user, listing and booking, their display codes and demo Auth users). `sendInquiryEmail` ("Email the Host") was retired on purpose.
+- Per-attendee pricing: a room configures WHEN it's offered (Hourly/Shift/Day, never Monthly),
+  then `Subdivision.attendeeTiers` price it: total = attendees × the matching tier's per-person
+  price, once for the whole booking. Offered slots carry `AttendeePricing.AVAILABILITY_MARKER_PRICE`
+  (1.0) so slot/availability/conflict code is untouched — never display or charge slot prices
+  for these rooms; go through `ui/util/AttendeePricing.kt` (mirrored in
+  `functions/src/lib/attendeePricing.ts`, unit-tested). `onBookingRequestCreated` re-prices
+  attendee bookings and auto-rejects mismatches (`rejectedBySystem`). Booking docs store the
+  total as `totalAmountUsd` (functions once read `totalAmount`/`totalUsd` → $0 emails).
+- Space details lists rooms as folder tabs (name + type) over the selected room's card. Every
+  room choice — tab (page or availability sheet), Explore deep link, card buttons — goes through
+  `selectRoom()` in `SpaceDetailsScreenContent`, so page, bottom strip and sheet share one active
+  room and the sheet is never a mixed view of all rooms. A space with rooms always has one selected.
+- Paged live lists: Explore's public listings load `FirestoreService.PUBLIC_LISTINGS_PAGE` (100) at a time;
+  "load more" grows the same snapshot listener's limit (`setPublicListingsLimit`, document-id order). Never
+  re-add a fixed `.limit(200)` cap. While a search/filter is active and fewer than 20 listings match,
+  `DiscoveryViewModel` auto-loads further pages (`shouldSearchMore`, cap 1,000) and shows "Searching more
+  listings…"; "No workspaces found" appears only once the catalog is exhausted.
+- Verification rules (the only two): `AppUser.canTransact()` = photo + WhatsApp number, checked in place when a
+  specialist sends a booking request; `AppUser.canHost()` = that + country and city, checked at Premium checkout and after
+  a plan activates. `hasWhatsAppNumber()` (profile `phone` in international form, `isPlausibleE164`) alone gates the Pro
+  Host workspaces. My Rentals, browsing and Saved are never gated; there is no `isKycComplete` and email is never a
+  requirement. **There is no SMS code anywhere** (owner, Oct 2026: Firebase phone verification never delivered, in any
+  country): the number is self-declared, entered on the registration form or in `WhatsAppNumberSection` (`KycScreen.kt`,
+  saved by `ProHostViewModel.saveWhatsAppNumber`; it always prefills from the profile's `phone`). The registration form
+  requires it and offers Android's Phone Number Hint (`ui/components/PhoneNumberHint.kt`: system SIM-number picker, no
+  permission; opened once when the form appears, and "Use this phone's number" in both places) — a Google account never
+  exposes a phone number. Never reintroduce `verifyPhoneNumber`/phone sign-in, and never use
+  `isVerified` (phone-auth claim, legacy accounts only) as the phone check. Missing steps are collected by the one shared
+  `RequirementsSheet` (photo, `WhatsAppNumberSection`, and the address step with `requireAddress`), opened over the booking
+  page, Premium or Profile's `KycCompletionBanner`.
+- Explore filters: country matching uses `effectiveCountry` (blank = Lebanon, legacy listings) and the
+  Country dropdown is always shown. "Pricing formula" options are `PricingFormulaFilter` (four strategies
+  + PER_ATTENDEE, priced per person from the cheapest tier); never list `RentalStrategyType.entries` there.
+- Booking timing on screen (owner, 22 Nov 2026): `ui/util/BookingTiming.kt` (`lines`/`duration`/`start`/`progress`). Hour, shift
+  and day bookings ARE their booked times (one bullet each, `BookingTimeBullets` in `MyBookingsScreen.kt`), their duration is the
+  hours/shifts/days and they start at the first time; only monthly bookings show months. `durationMonths` defaults to 1 on every
+  booking: never print it for non-monthly ones. Profile: no Welcome box and no role tag (the update line and Find space / View
+  rentals sit on `DrawerIdentityCard`), only pending/approved/active requests (`ProfileRequestRow`: WhatsApp host · View request →
+  My Rentals highlighted), the form is `ProfileDetailsPage` opened from Profile › More.
+- Bookings have a real term: `startDate` is always an ISO date (never a preset label like "Next Monday"), so
+  `SpaceCalculationUtils.bookingTerm/hasEnded/termsOverlap` (mirrored in `functions/src/bookings/bookingTerms.ts`,
+  unit-tested) stop ended bookings locking slots and bookings on different dates clashing. Legacy label start dates are
+  "unknown term" (ongoing). Specialists see slots other people hold through `booking_occupancy/{bookingId}` — a
+  person-free projection of ACCEPTED bookings kept by `onBookingOccupancySync` (readable by any signed-in user, server-
+  written; maintenance task `occupancy` rebuilds it); screens merge it with the viewer's own bookings
+  (`ProHostViewModel.watchOccupancy`). An accepted edit's original booking is released by the server in the conflict
+  guard's transaction (`supersededBy`), never by a second client write. Auto-rejected requests (`rejectedBySystem`) never
+  reach host lists/stats; withdrawn requests and admin cancels notify the host; edits read "Change request".
+- Pro Host **Change price** (`ui/components/ChangePriceSheet.kt`; Manage page card above Availability, request detail
+  sheet, Renting Progress card): listing → division → slots with prices → new price → per affected pending/accepted
+  booking Keep · Now (every remaining date/month from today) · Next term (1st of next month for monthly, next Monday for
+  dated bookings; undated hourly/tier units apply on renewal). Only the `changeSlotPrice` callable
+  (`listings/changeSlotPrice.ts`) writes it — listing price + booking `totalAmountUsd`, `lastPriceChange`, `priceChanges`
+  (rules deny clients) — and pushes each specialist `PRICE_CHANGE` → My Rentals. Slots are `SlotRef(scopeId, kind, key)`;
+  matching/re-pricing is `ui/util/PriceChange.kt` mirrored in `bookings/priceChange.ts` (shared test cases — keep identical).
+  Per-attendee rooms change their tiers, not slot markers.
+- Manage page occupancy (`ManageListingScreen.kt`) is date-aware: weekly strategies show the next 7 dates via
+  `isCalendarDateLocked` limited to bookings whose term covers the date; monthly uses the booking's months. Cells are
+  filled soft green (free) / soft red (booked) with no status words.
+- Per-attendee Shift rooms: shifts carry `AVAILABILITY_MARKER_PRICE` (`RentalPricingConfigEditor` in availability mode
+  and `AttendeePricing.markShifts` when the room is built) — otherwise `hasRealPrice()` fails and Save never enables.
+- Listing location (1.0.46): cards and texts print `SpaceListing.locationLine()` (`ui/util/ListingLocation.kt`, unit-tested) =
+  the listing's own city, country in the app language. The `governorate` enum defaults to BEIRUT, so it is only a fallback
+  for legacy Lebanese listings; never print `district, governorate` again.
+- Saves are per room since 23 Nov 2026 (owner): `savedSpaceIds` entries are `"<listingId>#<roomId>"` (`SavedKeys` ↔ `users/savedKeys.ts`),
+  a whole place keeps `"<listingId>"`; the listing page heart saves the selected room, Saved lists rooms; old listing saves were
+  cleared (Maintenance `clearsaves`), not converted. Listing page (same day): rooms first (`RoomPickerGrid`), host account photo as the
+  header, one-line requests summary → My Rentals, facility chips (`FacilityChipRow`, also in the wizard).
+- Saves (1.0.46): the heart is `FirestoreService.setSavedSpace` (arrayUnion/arrayRemove; rules cap `savedSpaceIds` at 300);
+  `users/favoritesSync.ts` (`retry: true`, unit-tested) applies each difference in a transaction: owner's own save ignored,
+  missing listing skipped, `lastFavoriteEvents` de-duplicates retries, `favoritesByMonth` / `unsavesByMonth` per UTC month
+  (server-only, rules + tests). Maintenance `favrecount` (dry run · `apply`) rebuilds `favoriteCount`. Pro Hosts see it in
+  existing slots only (`SaveStats`): My Listings "N saved", Owner Analytics "+N this month" and save / inquiry rates.
+  GA4 wishlist events and Undo fire only after the write succeeded.
+- Payment reminders go to the user's own calendar via `PaymentCalendar` (insert intent, monthly
+  RRULE) — no calendar permission, no Google Calendar API.
