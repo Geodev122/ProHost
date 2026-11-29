@@ -39,7 +39,8 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ✅ **C3** Integration audit (22 Nov). ✅ **C4** NIGHTHAWK + `prodcheck` clean.
 - ◐ 👤 **C5** Choose the next production release: 1.0.52 has been at 20 % since 24 Nov. Recommended: do not widen it; ship 1.0.54 after C6.
 - ☐ 👤 **C6** Test 1.0.54 (internal track): launch prompts, a dated booking, switch a free slot off on a booked listing, tap a push, Premium page.
-- ⛔ **C7** Release 1.0.54 to production: staged 20 %, 48 h of Play vitals and Crashlytics, then 100 %; bump `docs/release/published.txt`.
+- ⛔ **C7** Release 1.0.54 to production — **ready** (29 Nov: NIGHTHAWK 0 high, prodcheck green, notes cover 1.0.53 + 1.0.54): after C5/C6,
+  `release-bundle.yml` `play_track=promote` (same build 54, 20 %), 48 h of vitals, then 100 %; bump `docs/release/published.txt`.
 
 ### D. Admin console on the web (then out of the Android app)
 - ✅ **D1** Bookings + Diagnostics tabs. ✅ **D2** Change price. ✅ **D3** Payment reminder. ✅ **D5** Header (badges, notifications, online pill).
@@ -63,8 +64,8 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 ### G / J. AI agent
 - ✅ **J1** Better answers, fewer tokens (official SDK, one request per reply, cached prompt, $2/day cap; aitest 42/42, ≈ $0.0004 per reply).
 - ✅ **J2** One platform list (Instagram, WhatsApp, LinkedIn). ✅ **J4** Control Room "Start here" guide and easier screens.
-- ☐ 👤 **J3** LinkedIn: be a Page admin, create the developer app with the Community Management API, redirect URL
-  `https://pro-host.tech/li-oauth/callback`, Client ID + Secret in the Control Room, then "Connect LinkedIn" (steps in `docs/INSTAGRAM.md`).
+- ⛔ **J3** LinkedIn: app created and verified, IDs saved (29 Nov); waiting for LinkedIn to approve the Community Management API, then
+  👤 Connect LinkedIn in the Control Room. First 6 posts ready with LinkedIn captions (`lipublish` dry run lists them; nothing posts without the owner).
 - ✅ **J5** Shorter model replies (29 Nov): only the long fields optional; aitest 42/42, output 440 → 322 tokens per reply, $0.00032 per reply.
 - ☐ 👤 **G1** Decide D8 (new Google project + a quiet window for the Meta webhook switch); then Claude moves the agent.
 
