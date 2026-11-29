@@ -7,8 +7,7 @@ Update the status column and date when something changes. Never put secrets here
 Last updated: 29 Nov 2026
 
 ## Open now (29 Nov 2026) — same IDs as the live tracker and `docs/ROADMAP.md`
-- **B2** Install TestFlight build 27; buy each plan once with a sandbox Apple ID; Restore; cancel in Settings.
-- **B4** Device test on iPhone, build 27 (you, Rewa, Rony). Rewa still has to accept Apple's team invitation (then Claude adds her to TestFlight).
+- ~~B2 sandbox purchases, B4 iPhone device test~~ done (owner, 29 Nov).
 - **C5** Choose the next Android production release (recommended: ship 1.0.54 instead of widening 1.0.52 from 20 %).
 - **C6** Test Android 1.0.54 on your phone (internal track).
 - **D7** Walk the 70 console items at pro-host.tech/console (`docs/migration/ADMIN_PARITY.md`).

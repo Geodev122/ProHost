@@ -12,7 +12,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 | Track | State | What finishes it |
 |---|---|---|
 | Android | production: 1.0.52 at 20 % (since 24 Nov) · internal: 1.0.54 (28 Nov fixes + launch prompts) | 👤 test 1.0.54 (C6) → release 1.0.54 staged 20 % → 100 % (C7) |
-| iOS | 1.0 live; 1.0.1 (build 25) + the 4 subscriptions In Review (Apple started 29 Nov); TestFlight build 27 | Apple's approval (watched daily, B11) → phased release (B10); 👤 sandbox + device tests (B2, B4) |
+| iOS | 1.0 live; 1.0.1 (build 25) + the 4 subscriptions In Review (Apple started 29 Nov); TestFlight build 27 | Apple's approval (watched daily, B11) → phased release (B10); sandbox + device tests done 29 Nov |
 | Admin console (web) | live at pro-host.tech/console: all tabs, Bookings, Diagnostics, Change price, header, free Premium grants | 👤 walk-through (D7) → fixes (D8) → Android admin removal (D9) |
 | Backend | live (main ddb2588, 101 functions, strict prodcheck passes); deploy retries quota and IAM-invoker failures | App Check re-measure (E2, 48.5 % verified today), last service accounts (E4 after 👤 E6) |
 | AI agent | cheaper calls live (aitest 42/42); LinkedIn functions live, not connected | 👤 LinkedIn setup (J3); output-token trim (J5); 👤 D8 move (G1) |
@@ -29,11 +29,9 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ✅ **B6** Real iPhone screenshots (EN + AR) on version 1.0.1 (28 Nov). ✅ **B7** App Review package (demo accounts, notes).
 - ✅ **B8** Build 25 attached to 1.0.1. ✅ **B9** 👤 1.0.1 + the 4 subscriptions submitted (28 Nov, Waiting for Review).
 - ⏳ **B11** App Review watch: a daily read-only `ios-inspect` check (07:17 UTC); any Apple message answered the same day; removed on approval.
-- ☐ 👤 **B2** Install TestFlight build 27; buy each plan once with a sandbox Apple ID (1 listing monthly, Unlimited yearly); Restore; cancel in Settings.
-- ⛔ **B3** After B2: Maintenance `applesync` shows synced ≥ 1, failed 0, and App Store notifications arrive (the 1-listing limit is covered by e2e).
-- ☐ 👤 **B4** Device test on iPhone, build 27 (owner, Rewa, Rony): launch prompts (notifications, location), sign-in (email, Google, Apple),
-  map, dated booking, push opens the right screen, links, Arabic + dark mode, Premium switch, delete account.
-- ⛔ **B5** Fixes from B4, each in a new TestFlight build.
+- ✅ **B2** 👤 Sandbox purchases on TestFlight build 27 (owner, 29 Nov). ✅ **B4** 👤 Device test on iPhone, build 27 (owner, 29 Nov).
+- ⏳ **B3** Maintenance `applesync` after the sandbox purchases: synced ≥ 1, failed 0, App Store notifications logged.
+- ☐ **B5** Fixes from the device test (nothing reported yet), each in a new TestFlight build.
 - ⛔ **B10** After approval: phased release over 7 days; Crashlytics and the App Store daily check watched for a week.
 
 ### C. Android to production
@@ -79,9 +77,9 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ☐ **H1** CLAUDE.md slimmed to rules + pointers (topic files under `docs/`), no rule lost.
 
 ## Critical path
-1. **Now (owner):** 👤 B2 + B4 (iPhone, build 27) · 👤 C6 (Android 1.0.54) · 👤 C5 choice.
+1. **Now (owner):** 👤 C6 (Android 1.0.54) · 👤 C5 choice.
 2. **Now (Claude):** B11 daily review watch (1.0.1 In Review since 29 Nov) · H2 · H1 · J5.
-3. **After Apple approves 1.0.1:** B10 phased release; B3/B5 as the tests report.
+3. **After Apple approves 1.0.1:** B10 phased release; B3 sync proof now; B5 if the device test found anything.
 4. **Android production:** C7 after C5 + C6.
 5. **Console completion:** 👤 D7 → D8 → D9 (next Android release without admin).
 6. **Anytime (owner):** E5, E6, E7, J3, G1.
