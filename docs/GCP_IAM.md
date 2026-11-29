@@ -58,6 +58,10 @@ Done by Claude with a temporary admin account (`claude-remediation`, to be delet
 - **23 Nov 2026:** batch 4 → `run-admin`: `purgeDemoContent`, `backfillEmailVerified`, `configureGa4ApiSecret`, `getAdminAnalytics`,
   `backfillProHostUpgradeDates`, `migrateLegacyListingFields` (Firestore + Auth + Storage only). Still on the default account on purpose:
   `assignInitialRole` (Play Integrity decode needs Play Console access), `deleteOwnAccount`, `forceProHostUpgrade`, `revokeProHostRole` (Play).
+- **29 Nov 2026:** owner invited `run-admin` in Play Console (View app information, View financial data, Manage orders and subscriptions).
+  Canary `onMaintenanceRequest` under `run-admin`: Play catalog, Play Integrity decode and purchase lookups all pass (purchases needed ~8 h for
+  the new permissions to apply). `assignInitialRole`, `deleteOwnAccount`, `forceProHostUpgrade`, `revokeProHostRole` → `run-admin`;
+  `PLAY_INVITED_GROUPS` = billing, ig, admin. Every Play-reaching function now runs on a group account (none on the default compute account).
 
 ## Project IAM (Include Google-provided role grants was off) — snapshot of 1 Nov, partly superseded above
 

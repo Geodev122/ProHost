@@ -412,3 +412,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - E4 canary result (07:23 UTC): under `run-admin` the Play catalog read and the Play Integrity decode work; Play purchase lookups
   (`subscriptionsv2.get`) answer 401 "insufficient permissions" (new Play Console permissions can take up to 24 h, or a tick is missing).
   The prepared move was reverted on the branch (never reached main); re-check scheduled in ~6 h.
+- E4 re-check 16:00 UTC: purchase lookups now work under `run-admin` (the Play Console permissions took ~8 h). Re-applied the move:
+  `assignInitialRole`, `deleteOwnAccount`, `forceProHostUpgrade`, `revokeProHostRole` → `run-admin`; canary back to `run-billing`.
+  After the deploy: `logerrors 1` + `prodcheck` to catch any PERMISSION_DENIED.
