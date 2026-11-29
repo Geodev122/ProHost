@@ -376,3 +376,10 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - build-and-deploy 408 (76f679a): tests green, deploy step failed only on `Unable to set the invoker for the IAM policy` for
   `retryPendingPlayActivations` (scheduled function; deployed fine in 405/406, so a transient IAM write). Deploy job rerun. Workflow
   hardened: that error now continues to the redeploy step, which also retries every function firebase-tools lists as failed.
+
+### 29 Nov 2026 — launch tracker cleaned, work queued
+- Tracker: removed superseded B1 (TestFlight 22), C1/C2 (1.0.50 test), I1 (duplicate of B9); fixed two rows stored as `doing` (shown as
+  "To do"); blocked rows marked `blocked`; added B11 (daily App Review watch, scheduled task 07:17 UTC), C6/C7 (Android 1.0.54 test and
+  release), E6 (invite run-admin in Play Console), E7 (retired-plan Play subscription still ACTIVE), J5 (agent output trim).
+- ROADMAP.md, OWNER_TODO.md (open-now list; items 21-25, 44, 45, 48, 51, 53 marked done), PROGRESS.md updated to the same IDs.
+- Queued for Claude: B11 watch, E2 (`appcheck 7` dispatched), H2, H1, J5.

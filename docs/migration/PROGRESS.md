@@ -468,3 +468,12 @@ C1 step 4 — Storage on iOS: shared `BridgedStorageGateway` (Android paths, con
 - 22 Nov 2026 — Lesson (admin web): calling `kotlinx.datetime.LocalDate.toEpochDays()` directly from `:adminWeb` made Binaryen's
   `wasm-opt` reject the production build (`ref.cast ref must have ref type` on the returned Int). Keep date maths in `:shared`
   (e.g. `BookingTiming.progress`) and call that from the console.
+
+- 28-29 Nov 2026 — State (all on `main`, deployed): debug round I2-I6 live (slots off only if unused, listing creation, booking life
+  cycle, push routing, schema/security; strict `prodcheck` passes with 101 functions); admin "Grant Premium for free" (1 listing ·
+  Unlimited) with the branded email; launch permission prompts on every start (Android 1.0.54 internal, TestFlight build 27); AI agent on
+  the official Anthropic SDK (one request per reply, cached prefix, $2/day cap; aitest 42/42) and LinkedIn Company Page functions
+  (not connected yet); deploy step retries quota and IAM-invoker failures. iOS 1.0.1 + 4 subscriptions in App Review. Tracker cleaned
+  29 Nov (B1/C1/C2/I1 removed as superseded; B11, C6, C7, E6, E7, J5 added); open work by ID in `docs/ROADMAP.md`.
+- 29 Nov 2026 — Lesson (tracker): the progress page knows only `done · running · partial · todo · blocked`; any other status
+  (e.g. `doing`) silently shows as "To do".
