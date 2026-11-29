@@ -405,3 +405,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - Console sign-in (owner, 29 Nov): `authuser` (now accepts an email) shows the owner's account is Google-only (no password provider), role
   ADMIN, email verified; Firebase's hosted action page answers HTTP 200 (not "Site Not Found"). Console sign-in page gained "Forgot password?
   Email me a link" (existing `sendPasswordResetLink`, neutral answer); a reset adds a password to a Google-only account.
+- E6 done by the owner (29 Nov): `run-admin` invited in Play Console (View app information, View financial data, Manage orders and
+  subscriptions). E4 canary: `onMaintenanceRequest` temporarily runs as `run-admin` (guard `PLAY_CANARY`); after the deploy, Maintenance
+  `playcatalog` (Play catalog + purchases) and `integrity` (Play Integrity) must pass under it before `assignInitialRole`,
+  `deleteOwnAccount`, `forceProHostUpgrade` and `revokeProHostRole` move to `run-admin`.

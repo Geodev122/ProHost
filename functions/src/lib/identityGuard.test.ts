@@ -34,6 +34,9 @@ const PLAY_REACHING = [
 // 4 Nov 2026: run-billing and run-ig were invited in Play Console (all permissions). A function moves only after the
 // maintenance tasks `playcatalog` and `integrity` pass under that account (canary: onMaintenanceRequest; Play access proven for run-billing and run-ig on 4 Nov).
 const PLAY_INVITED_GROUPS: string[] = ["billing", "ig"];
+// 29 Nov 2026: run-admin invited in Play Console (View app information, View financial data, Manage orders and subscriptions).
+// Until playcatalog + integrity pass under it, only the canary may run as run-admin.
+const PLAY_CANARY: Record<string, string> = { onMaintenanceRequest: "admin" };
 
 process.env.GCLOUD_PROJECT = process.env.GCLOUD_PROJECT || "prohost-f766f";
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -57,6 +60,6 @@ test("functions that reach Google Play keep an account that is invited in Play C
     const sa = accountOf(name);
     if (!sa) continue; // default account: invited today
     const group = sa.split("@")[0].replace("run-", "");
-    assert.ok(PLAY_INVITED_GROUPS.includes(group), `${name} runs as ${sa}, which is not invited in Play Console`);
+    assert.ok(PLAY_INVITED_GROUPS.includes(group) || PLAY_CANARY[name] === group, `${name} runs as ${sa}, which is not invited in Play Console`);
   }
 });
