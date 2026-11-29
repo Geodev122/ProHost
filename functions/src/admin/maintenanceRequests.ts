@@ -71,9 +71,7 @@ async function playSubscriptions(): Promise<unknown> {
 }
 
 export const onMaintenanceRequest = onDocumentCreated(
-  // CANARY (29 Nov 2026, tracker E4): run as run-admin to prove its new Play Console access with Maintenance `playcatalog` + `integrity`;
-  // switch back to "billing" once the four Play-bound admin functions have moved.
-  { ...runAs("admin"), document: "maintenance_requests/{id}", timeoutSeconds: 300, memory: "512MiB" },
+  { ...runAs("billing"), document: "maintenance_requests/{id}", timeoutSeconds: 300, memory: "512MiB" },
   async (event) => {
     const ref = event.data?.ref;
     const task = event.data?.get("task");

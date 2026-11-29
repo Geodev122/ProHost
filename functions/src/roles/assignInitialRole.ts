@@ -1,5 +1,6 @@
 import { HttpsError } from "firebase-functions/v2/https";
 import { onCall } from "../lib/callable";
+import { runAs } from "../lib/runtimeIdentity";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
 import { DEFAULT_ROLE, isAppRole } from "../lib/roles";
@@ -107,7 +108,7 @@ async function validateRegistrationDraft(draft: RegistrationDraft, callerUid: st
 // No secret binding: sign-in must never depend on EMAIL_VERIFICATION_SECRET (only the legacy verifyEmailLink reads it);
 // a disabled or rotated secret used to stop this function from starting, i.e. nobody could sign in.
 export const assignInitialRole = onCall(
-  {},
+  { ...runAs("admin") },
   async (request) => {
     const auth = request.auth;
   if (!auth) {
