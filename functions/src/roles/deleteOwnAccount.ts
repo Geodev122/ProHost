@@ -1,6 +1,5 @@
 import { HttpsError } from "firebase-functions/v2/https";
 import { onCall } from "../lib/callable";
-import { runAs } from "../lib/runtimeIdentity";
 import { getAuth } from "firebase-admin/auth";
 import { cleanUpAccountData } from "../lib/accountCleanup";
 import { recordAuditLog } from "../lib/auditLog";
@@ -22,7 +21,7 @@ import "../lib/admin";
  * Idempotent and safe to retry. The Auth account is deleted last; a failed cleanup step is
  * logged and does not stop it (onAuthUserDeleted repeats the cleanup).
  */
-export const deleteOwnAccount = onCall({ ...runAs("admin"), timeoutSeconds: 300, memory: "512MiB" }, async (request) => {
+export const deleteOwnAccount = onCall({ timeoutSeconds: 300, memory: "512MiB" }, async (request) => {
   const auth = request.auth;
   if (!auth) {
     throw new HttpsError("unauthenticated", "Sign in required.");

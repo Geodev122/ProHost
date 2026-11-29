@@ -1,6 +1,5 @@
 import { HttpsError } from "firebase-functions/v2/https";
 import { onCall } from "../lib/callable";
-import { runAs } from "../lib/runtimeIdentity";
 import { adminGrantPremium, parseGrantTier } from "./adminGrantPremium";
 import "../lib/admin";
 
@@ -10,7 +9,7 @@ import "../lib/admin";
  * (entitlementSource "admin_forced"). Sends the congratulation email unless `sendEmail` is false. Older admin clients send
  * only `targetUid` and get the Unlimited grant with the email.
  */
-export const forceProHostUpgrade = onCall<{ targetUid?: string; tier?: string; sendEmail?: boolean }>({ ...runAs("admin") }, async (request) => {
+export const forceProHostUpgrade = onCall<{ targetUid?: string; tier?: string; sendEmail?: boolean }>(async (request) => {
   const auth = request.auth;
   if (!auth) throw new HttpsError("unauthenticated", "Sign in required.");
   if (auth.token.role !== "ADMIN") {
