@@ -843,7 +843,20 @@ async function logEntries(filter, pageSize = 200) {
 }
 
 async function authuser(db, auth, uid) {
-  if (!/^[A-Za-z0-9]{20,40}$/.test(String(uid || ""))) throw new Error("pass the Auth uid in the code input");
+  // An email address works too (owner support, 29 Nov 2026): it is looked up and only ever printed masked.
+  if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(uid || "").trim())) {
+    try { uid = (await auth.getUserByEmail(String(uid).trim().toLowerCase())).uid; }
+    catch (e) { if (e.code === "auth/user-not-found") { notice("auth: no Auth user with this email"); return; } throw e; }
+    const hasPassword = (await auth.getUser(uid)).providerData.some((p) => p.providerId === "password");
+    notice(`auth: found by email · password sign-in ${hasPassword ? "SET" : "NOT set (a password reset creates one)"}`);
+    // The reset / verify emails open Firebase's hosted action page; Firebase Hosting has been restricted since Nov 2026.
+    try {
+      const r = await fetch("https://prohost-f766f.firebaseapp.com/__/auth/action?mode=resetPassword&oobCode=probe&apiKey=probe&lang=en", { redirect: "manual" });
+      const body = (await r.text()).slice(0, 4000);
+      notice(`firebase action page: HTTP ${r.status} ${/Site Not Found/i.test(body) ? "SITE NOT FOUND (reset links cannot open)" : /firebase/i.test(body) ? "serves the Firebase auth handler (reset links open)" : "unexpected content"}`);
+    } catch (e) { notice(`firebase action page: unreachable (${e.message})`); }
+  }
+  if (!/^[A-Za-z0-9]{20,40}$/.test(String(uid || ""))) throw new Error("pass the Auth uid (or the email) in the code input");
   let u;
   try { u = await auth.getUser(uid); } catch (e) {
     if (e.code !== "auth/user-not-found") throw e;
