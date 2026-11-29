@@ -373,3 +373,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - `logerrors 24`: the admin-callable errors at 04:01 are bots sending GET to callables (400, harmless); `igWebhook` 403 GETs = wrong verify
   token probes. The 2 `sendPasswordResetLink` 503s (17:20) were reserved test addresses that production never mails: the callable then said
   "couldn't send, try again". Fixed: such addresses now get the same neutral answer as a missing account (`resetNeedsRetry`, test).
+- build-and-deploy 408 (76f679a): tests green, deploy step failed only on `Unable to set the invoker for the IAM policy` for
+  `retryPendingPlayActivations` (scheduled function; deployed fine in 405/406, so a transient IAM write). Deploy job rerun. Workflow
+  hardened: that error now continues to the redeploy step, which also retries every function firebase-tools lists as failed.

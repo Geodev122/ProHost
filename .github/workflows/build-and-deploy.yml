@@ -198,10 +198,11 @@ jobs:
             --project prohost-f766f \
             --only functions,firestore,storage,hosting \
             --non-interactive --force 2>&1 | tee "$RUNNER_TEMP/deploy.log" || {
-            # Quota failures only leave some functions on old code: the next step redeploys exactly those (and fails the
-            # job if any stay old). Any other failure stops here.
-            if grep -qiE 'quota exceeded|resource exhausted|429' "$RUNNER_TEMP/deploy.log"; then
-              echo "::warning title=firebase deploy hit the update quota::the next step redeploys the functions that did not update"
+            # Quota failures only leave some functions on old code, and a failed IAM invoker write (seen 28 Nov on a scheduled
+            # function) leaves one function half-deployed: the next step redeploys exactly those (and fails the job if any stay
+            # failed). Any other failure stops here.
+            if grep -qiE 'quota exceeded|resource exhausted|429|Unable to set the invoker' "$RUNNER_TEMP/deploy.log"; then
+              echo "::warning title=firebase deploy left functions to retry::the next step redeploys the functions that did not update"
             else
               echo "::error title=firebase deploy failed::$(grep -v '^\s*$' "$RUNNER_TEMP/deploy.log" | tail -n 30 | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"
               exit 1
@@ -219,7 +220,10 @@ jobs:
           # "Successful create/update operation" line (any other functions[...] line can be a failure).
           started=$(grep -oE '(updating|creating) Node\.js [0-9]+ (\((1st|2nd) Gen\) )?function [A-Za-z0-9_]+\(' "$RUNNER_TEMP/deploy.clean.log" | sed -E 's/.* function ([A-Za-z0-9_]+)\(/\1/' | sort -u || true)
           ok=$(grep -oE 'functions\[[A-Za-z0-9_]+\([^)]*\)\] Successful (create|update) operation' "$RUNNER_TEMP/deploy.clean.log" | sed -E 's/functions\[([A-Za-z0-9_]+)\(.*/\1/' | sort -u || true)
-          missing=$(comm -23 <(echo "$started") <(echo "$ok") | grep -v '^$' || true)
+          # Functions firebase-tools lists as failed (e.g. "Unable to set the invoker … on the following functions:"), even when
+          # their code update itself reported success.
+          errored=$(awk '/the following functions:/{f=1;next} f&&/^\t[A-Za-z0-9_]+\(/{sub(/^\t/,"");sub(/\(.*/,"");print;next} {f=0}' "$RUNNER_TEMP/deploy.clean.log" | sort -u || true)
+          missing=$( { comm -23 <(echo "$started") <(echo "$ok"); echo "$errored"; } | grep -v '^$' | sort -u || true)
           # No function changed (e.g. a docs or hosting-only push): grep finds nothing, which is fine.
           if [ -z "$missing" ]; then echo "every function updated"; exit 0; fi
           echo "::warning title=functions to redeploy::$(echo $missing | tr ' ' ',')"
