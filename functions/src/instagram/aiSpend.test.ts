@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cacheHitRate, spendRefusal, usageIncrements } from "./aiSpend";
-import { buildMessages, replySchema } from "./aiAgent";
+import { buildMessages, parseAgentJson, replySchema } from "./aiAgent";
 import { appendTurns, Turn } from "./aiMemory";
 import { rankOwnerAnswers, relevantOwnerAnswers, ownerAnswersFitInline, buildKnowledge } from "./aiKnowledge";
 
@@ -49,6 +49,15 @@ test("reply schema: every object closed, buttons limited to the brand's ids", ()
   walk(s);
   const props = (s as { properties: Record<string, { items?: { enum?: string[] } }> }).properties;
   assert.deepEqual(props.buttons.items?.enum, ["download", "whatsapp"]);
+  // Only the fields every turn needs are required; the rest may be left out (fewer output tokens).
+  assert.deepEqual((s as { required: string[] }).required, ["messages", "lang", "stage", "awaitReply", "buttons", "confidence"]);
+  for (const k of ["handoff", "learn", "askEmail", "askConsent", "consentGiven", "lead", "memory", "search", "searchReady", "listings"]) assert.ok(k in props, k);
+});
+
+test("a minimal reply (required fields only) parses to the same defaults as a full one with empty values", () => {
+  const minimal = parseAgentJson('{"messages":["Hi there"],"lang":"en","stage":"answer","awaitReply":true,"buttons":[],"confidence":0.8}')!;
+  const full = parseAgentJson('{"messages":["Hi there"],"lang":"en","stage":"answer","awaitReply":true,"buttons":[],"confidence":0.8,"askEmail":false,"handoff":false,"learn":false,"askConsent":false,"consentGiven":null,"lead":{},"memory":"","search":null,"searchReady":false,"listings":[]}')!;
+  assert.deepEqual(minimal, full);
 });
 
 test("owner answers: small sets inline, large sets ranked by relevance per message", () => {

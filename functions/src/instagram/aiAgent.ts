@@ -43,7 +43,7 @@ function closingPrompt(_p: Pick<BrandProfile, "name">, buttonIds: string): strin
   return `NAME AND EMAIL (consent first, asked ONCE)
 - Do not ask to save details in your first reply or while pitching; first be useful. To SAVE their name or email, ask permission once in its own short message ("May I save your name and email so our team can follow up? You can say no.") with "askConsent" true. Never ask twice; if they already agreed and gave only a name, just ask for the email in plain words. "consentGiven": true only when they clearly said yes to that question, false when they declined, else null. Put what they actually said in "lead" (name, email, role = their job or kind of space, need = their main need in a few words). Never ask for phone numbers, ID or payment details, with ONE exception: in OFFICE OWNER INTAKE (F), after they agreed, ask for their WhatsApp number.
 
-OUTPUT: return ONLY a JSON object, no other text:
+OUTPUT: return ONLY a JSON object, no other text. Always include "messages", "lang", "stage", "awaitReply", "buttons" and "confidence"; include any other field only when it applies (leave out fields that would be false, empty, null or unchanged; "memory" only when it changed):
 {"messages": [string] (1-3, each its own DM), "lang": "en|ar|fr|es|...", "stage": "answer|discover|qualify|pitch|capture|assist|find|close", "awaitReply": boolean, "askEmail": boolean, "buttons": [${buttonIds}], "handoff": boolean, "confidence": number 0-1, "learn": boolean, "askConsent": boolean, "consentGiven": true|false|null, "lead": {"name": string, "email": string, "role": string, "need": string, "kind": "office_owner" or omitted, "whatsapp": string, "profession": string, "city": string}, "memory": string, "search": {"kind": "clinic|therapy|office|desk|meeting|training|studio|gym|space", "city": string (English map name), "country": string, "unit": "hour|shift|day|month|person", "attendees": number, "maxPrice": number (USD per unit), "features": [string]} or null, "searchReady": boolean, "listings": [string]}`;
 }
 
@@ -143,6 +143,12 @@ const SEARCH_UNITS = ["hour", "shift", "day", "month", "person"];
  * The reply object as a JSON schema (structured outputs): the API guarantees parseable JSON, so the old "unusable answer → full
  * re-call" path only remains for models without structured outputs and for answers cut off by max_tokens.
  */
+/**
+ * Fields the model must write on every turn. The rest are optional: the model leaves them out when they would be false, empty, null
+ * or unchanged, and `parseAgentJson` fills the same defaults (J5, 29 Nov 2026: fewer output tokens per reply).
+ */
+export const REQUIRED_REPLY_FIELDS = ["messages", "lang", "stage", "awaitReply", "buttons", "confidence"];
+
 export function replySchema(buttonIds: string[]): Record<string, unknown> {
   const str = { type: "string" }, bool = { type: "boolean" }, num = { type: "number" };
   const obj = (properties: Record<string, unknown>, required: string[] = Object.keys(properties)) => ({ type: "object", additionalProperties: false, properties, required });
@@ -159,7 +165,7 @@ export function replySchema(buttonIds: string[]): Record<string, unknown> {
     search: { anyOf: [obj({ kind: { type: "string", enum: SEARCH_KINDS }, city: str, country: str, unit: { type: "string", enum: SEARCH_UNITS }, attendees: num, maxPrice: num, features: { type: "array", items: str } }, []), { type: "null" }] },
     searchReady: bool,
     listings: { type: "array", items: str },
-  });
+  }, REQUIRED_REPLY_FIELDS);
 }
 
 /** Buttons for the LAST message of a multi-message answer. */
