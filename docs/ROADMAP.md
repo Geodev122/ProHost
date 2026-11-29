@@ -29,9 +29,9 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ✅ **B6** Real iPhone screenshots (EN + AR) on version 1.0.1 (28 Nov). ✅ **B7** App Review package (demo accounts, notes).
 - ✅ **B8** Build 25 attached to 1.0.1. ✅ **B9** 👤 1.0.1 + the 4 subscriptions submitted (28 Nov, Waiting for Review).
 - ⏳ **B11** App Review watch: a daily read-only `ios-inspect` check (07:17 UTC); any Apple message answered the same day; removed on approval.
-- ✅ **B2** 👤 Sandbox purchases on TestFlight build 27 (owner, 29 Nov). ✅ **B4** 👤 Device test on iPhone, build 27 (owner, 29 Nov).
-- ⛔ **B3** `applesync` after the sandbox purchases (29 Nov): checked 0, and no failed `verifyAppleTransaction` calls in 4 days, so no purchase
-  reached the server. Needs from the owner: which account bought, and whether Apple's sheet ended with "You're all set".
+- ✅ **B4** 👤 Device test on iPhone, build 27 (owner, 29 Nov).
+- ☐ 👤 **B2** Test purchase on iPhone with TestFlight (free, works while Apple reviews): steps in `docs/OWNER_TODO.md` "B2".
+- ⛔ **B3** After B2: Maintenance `applesync` shows synced ≥ 1, failed 0 (29 Nov: checked 0, because no test purchase was made yet).
 - ☐ **B5** Fixes from the device test (nothing reported yet), each in a new TestFlight build.
 - ⛔ **B10** After approval: phased release over 7 days; Crashlytics and the App Store daily check watched for a week.
 
@@ -77,7 +77,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ☐ **H1** CLAUDE.md slimmed to rules + pointers (topic files under `docs/`), no rule lost.
 
 ## Critical path
-1. **Now (owner):** 👤 C6 (Android 1.0.54) · 👤 C5 choice.
+1. **Now (owner):** 👤 B2 (iPhone test purchase) · 👤 C6 (Android 1.0.54) · 👤 C5 choice.
 2. **Now (Claude):** B11 daily review watch (1.0.1 In Review since 29 Nov) · H2 · H1 · J5.
 3. **After Apple approves 1.0.1:** B10 phased release; B3 sync proof now; B5 if the device test found anything.
 4. **Android production:** C7 after C5 + C6.

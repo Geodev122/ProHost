@@ -388,4 +388,5 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   New Maintenance task `retiredsubcancel` (dry run · `apply`): Google's live state = SUBSCRIPTION_STATE_EXPIRED since 4 Nov, auto-renew off,
   so nothing was billed and nothing was cancelled (the stored ACTIVE was stale; the record now keeps `liveState`).
 - B3: `applesync` checked 0 Apple subscriptions, and `logerrors 96:verifyappletransaction` found no warnings: the sandbox purchases never
-  reached the server (the iOS flow does call `verifyAppleTransaction`). Asked the owner which account bought and how the Apple sheet ended.
+  reached the server (the iOS flow does call `verifyAppleTransaction`). Owner: no test purchase was made yet → B2 reopened with step-by-step
+  instructions (TestFlight purchases are free and work while the subscriptions are In Review).

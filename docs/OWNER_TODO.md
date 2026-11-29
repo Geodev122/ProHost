@@ -7,14 +7,21 @@ Update the status column and date when something changes. Never put secrets here
 Last updated: 29 Nov 2026
 
 ## Open now (29 Nov 2026) — same IDs as the live tracker and `docs/ROADMAP.md`
-- ~~B2 sandbox purchases, B4 iPhone device test~~ done (owner, 29 Nov).
+- ~~B4 iPhone device test~~ done (owner, 29 Nov).
+- **B2 Test purchase on iPhone (TestFlight, free, about 10 minutes).** Works now, while Apple reviews; TestFlight purchases are never charged.
+  1. iPhone › TestFlight › ProHost › install the latest build (27).
+  2. Open ProHost with an account that does NOT have free Premium (yours has it, so its Buy buttons are off): sign out, then
+     "Create an account" with another address, e.g. yourname+test@gmail.com, and finish the profile (photo, WhatsApp, country/city).
+  3. Profile › Premium › 1 listing › Monthly › Subscribe. Apple's sheet says you won't be charged; confirm with Face ID.
+     Wait for "You're all set" and the page showing your plan.
+  4. Same page: switch to Unlimited › Yearly; then tap Restore.
+  5. Tell Claude "purchase done". Claude then runs B3 (the server check). Cancelling is optional: TestFlight subscriptions stop by themselves.
 - **C5** Choose the next Android production release (recommended: ship 1.0.54 instead of widening 1.0.52 from 20 %).
 - **C6** Test Android 1.0.54 on your phone (internal track).
 - **D7** Walk the 70 console items at pro-host.tech/console (`docs/migration/ADMIN_PARITY.md`).
 - ~~E5 budget, key restrictions, Anthropic limit~~ removed from the tracker by the owner (29 Nov).
 - **E6** Play Console: invite `run-admin` with View app information, View financial data, Manage orders and subscriptions.
 - ~~E7 retired-plan Play subscription~~ checked 29 Nov: it expired on 4 Nov, nothing billed.
-- **B3 question** Which account made the iPhone sandbox purchases, and did Apple's sheet end with "You're all set"? (no purchase reached the server)
 - **J3** LinkedIn: Page admin, developer app with the Community Management API, redirect URL, then "Connect LinkedIn".
 - **G1** Decision D8: new Google project + a quiet window for moving the AI agent.
 - Standing items in the table below that are not marked done (Trust & Safety case, secret rotation, second owner, uptime URLs, App Check, temporary access).
