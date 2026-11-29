@@ -1,5 +1,6 @@
 import { HttpsError } from "firebase-functions/v2/https";
 import { onCall } from "../lib/callable";
+import { runAs } from "../lib/runtimeIdentity";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
 import { recordAuditLog } from "../lib/auditLog";
@@ -39,7 +40,7 @@ interface RevokeProHostRoleData {
  * (liveRole()), not the stale claim, so a new-listing attempt is rejected
  * immediately regardless of token staleness — same reasoning as isSuspended().
  */
-export const revokeProHostRole = onCall<RevokeProHostRoleData>(async (request) => {
+export const revokeProHostRole = onCall<RevokeProHostRoleData>({ ...runAs("admin") }, async (request) => {
   const auth = request.auth;
   if (!auth) {
     throw new HttpsError("unauthenticated", "Sign in required.");
