@@ -1,16 +1,25 @@
 {
-  "generatedAt": "2026-11-22T17:45:08.534Z",
+  "generatedAt": "2026-11-29T06:36:58.644Z",
   "trigger": "NIGHTHAWK",
   "summary": {
-    "total": 81,
+    "total": 90,
     "critical": 0,
     "high": 0,
-    "medium": 64,
+    "medium": 73,
     "low": 17,
     "info": 0,
-    "passes": 32
+    "passes": 31
   },
   "findings": [
+    {
+      "severity": "MEDIUM",
+      "category": "reliability",
+      "check": "Firestore Snapshot Safety",
+      "file": "functions/src/lib/push.ts",
+      "line": 130,
+      "message": "snap.data()! assumes document exists.",
+      "suggestion": "Guard with if (!snap.exists) check."
+    },
     {
       "severity": "MEDIUM",
       "category": "consistency",
@@ -27,6 +36,15 @@
       "file": "functions/src/adapter/listingRows.ts",
       "line": null,
       "message": "Module \"adapter/listingRows\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
+      "file": "functions/src/admin/adminGrantPremium.ts",
+      "line": null,
+      "message": "Module \"admin/adminGrantPremium\" has exports but is not imported from index.ts.",
       "suggestion": "Export or remove."
     },
     {
@@ -81,6 +99,15 @@
       "file": "functions/src/billing/appleSubscription.ts",
       "line": null,
       "message": "Module \"billing/appleSubscription\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
+      "file": "functions/src/billing/bestSubscription.ts",
+      "line": null,
+      "message": "Module \"billing/bestSubscription\" has exports but is not imported from index.ts.",
       "suggestion": "Export or remove."
     },
     {
@@ -162,6 +189,15 @@
       "file": "functions/src/billing/playSubscription.ts",
       "line": null,
       "message": "Module \"billing/playSubscription\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
+      "file": "functions/src/billing/playUnlimitedPrice.ts",
+      "line": null,
+      "message": "Module \"billing/playUnlimitedPrice\" has exports but is not imported from index.ts.",
       "suggestion": "Export or remove."
     },
     {
@@ -321,6 +357,15 @@
       "severity": "MEDIUM",
       "category": "consistency",
       "check": "Orphaned Module",
+      "file": "functions/src/instagram/aiSpend.ts",
+      "line": null,
+      "message": "Module \"instagram/aiSpend\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
       "file": "functions/src/instagram/appAdapter.ts",
       "line": null,
       "message": "Module \"instagram/appAdapter\" has exports but is not imported from index.ts.",
@@ -393,6 +438,15 @@
       "severity": "MEDIUM",
       "category": "consistency",
       "check": "Orphaned Module",
+      "file": "functions/src/instagram/learnSuggest.ts",
+      "line": null,
+      "message": "Module \"instagram/learnSuggest\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
       "file": "functions/src/instagram/notify.ts",
       "line": null,
       "message": "Module \"instagram/notify\" has exports but is not imported from index.ts.",
@@ -414,6 +468,15 @@
       "file": "functions/src/instagram/parse.ts",
       "line": null,
       "message": "Module \"instagram/parse\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
+      "file": "functions/src/instagram/platforms.ts",
+      "line": null,
+      "message": "Module \"instagram/platforms\" has exports but is not imported from index.ts.",
       "suggestion": "Export or remove."
     },
     {
@@ -546,6 +609,15 @@
       "severity": "MEDIUM",
       "category": "consistency",
       "check": "Orphaned Module",
+      "file": "functions/src/listings/slotUsage.ts",
+      "line": null,
+      "message": "Module \"listings/slotUsage\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
       "file": "functions/src/packages/expiryLogic.ts",
       "line": null,
       "message": "Module \"packages/expiryLogic\" has exports but is not imported from index.ts.",
@@ -558,6 +630,15 @@
       "file": "functions/src/reports/reportRules.ts",
       "line": null,
       "message": "Module \"reports/reportRules\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
+      "file": "functions/src/users/savedKeys.ts",
+      "line": null,
+      "message": "Module \"users/savedKeys\" has exports but is not imported from index.ts.",
       "suggestion": "Export or remove."
     },
     {
@@ -748,7 +829,7 @@
     },
     {
       "check": "Firestore Rules Coverage",
-      "message": "All 22 Firestore collections used in Cloud Functions are covered."
+      "message": "All 23 Firestore collections used in Cloud Functions are covered."
     },
     {
       "check": "Empty Catch Block",
@@ -785,10 +866,6 @@
     {
       "check": "AuthStep Completeness",
       "message": "All AuthStep values are referenced in UI."
-    },
-    {
-      "check": "TypeScript Safety",
-      "message": "No unsafe as any or unguarded snap.data()! found."
     },
     {
       "check": "Navigation Graph",

@@ -32,19 +32,28 @@
 <body>
 <header>
   <h1>🦅 NIGHTHAWK — ProHost Enhanced Debug Report</h1>
-  <p>81 issues found · 32 checks passed</p>
+  <p>90 issues found · 31 checks passed</p>
 </header>
 <div class="stats">
   <div class="stat crit"><div class="num">0</div><div class="lbl">Critical</div></div>
   <div class="stat high"><div class="num">0</div><div class="lbl">High</div></div>
-  <div class="stat med"><div class="num">64</div><div class="lbl">Medium</div></div>
+  <div class="stat med"><div class="num">73</div><div class="lbl">Medium</div></div>
   <div class="stat low"><div class="num">17</div><div class="lbl">Low</div></div>
-  <div class="stat pass"><div class="num">32</div><div class="lbl">Passing</div></div>
+  <div class="stat pass"><div class="num">31</div><div class="lbl">Passing</div></div>
 </div>
 <h2>Findings</h2>
 <table>
   <thead><tr><th>Severity</th><th>Category</th><th>Check</th><th>Location</th><th>Issue</th><th>Suggestion</th></tr></thead>
   <tbody>
+  <tr style="background:#FFF3E0">
+    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
+    <td><code class="tag">reliability</code></td>
+    <td><strong>Firestore Snapshot Safety</strong></td>
+    <td><code>functions/src/lib/push.ts:130</code></td>
+    <td>snap.data()! assumes document exists.</td>
+    <td class="suggestion">Guard with if (!snap.exists) check.</td>
+  </tr>
+
   <tr style="background:#FFF3E0">
     <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
     <td><code class="tag">consistency</code></td>
@@ -60,6 +69,15 @@
     <td><strong>Orphaned Module</strong></td>
     <td><code>functions/src/adapter/listingRows.ts</code></td>
     <td>Module &quot;adapter/listingRows&quot; has exports but is not imported from index.ts.</td>
+    <td class="suggestion">Export or remove.</td>
+  </tr>
+
+  <tr style="background:#FFF3E0">
+    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
+    <td><code class="tag">consistency</code></td>
+    <td><strong>Orphaned Module</strong></td>
+    <td><code>functions/src/admin/adminGrantPremium.ts</code></td>
+    <td>Module &quot;admin/adminGrantPremium&quot; has exports but is not imported from index.ts.</td>
     <td class="suggestion">Export or remove.</td>
   </tr>
 
@@ -114,6 +132,15 @@
     <td><strong>Orphaned Module</strong></td>
     <td><code>functions/src/billing/appleSubscription.ts</code></td>
     <td>Module &quot;billing/appleSubscription&quot; has exports but is not imported from index.ts.</td>
+    <td class="suggestion">Export or remove.</td>
+  </tr>
+
+  <tr style="background:#FFF3E0">
+    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
+    <td><code class="tag">consistency</code></td>
+    <td><strong>Orphaned Module</strong></td>
+    <td><code>functions/src/billing/bestSubscription.ts</code></td>
+    <td>Module &quot;billing/bestSubscription&quot; has exports but is not imported from index.ts.</td>
     <td class="suggestion">Export or remove.</td>
   </tr>
 
@@ -195,6 +222,15 @@
     <td><strong>Orphaned Module</strong></td>
     <td><code>functions/src/billing/playSubscription.ts</code></td>
     <td>Module &quot;billing/playSubscription&quot; has exports but is not imported from index.ts.</td>
+    <td class="suggestion">Export or remove.</td>
+  </tr>
+
+  <tr style="background:#FFF3E0">
+    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
+    <td><code class="tag">consistency</code></td>
+    <td><strong>Orphaned Module</strong></td>
+    <td><code>functions/src/billing/playUnlimitedPrice.ts</code></td>
+    <td>Module &quot;billing/playUnlimitedPrice&quot; has exports but is not imported from index.ts.</td>
     <td class="suggestion">Export or remove.</td>
   </tr>
 
@@ -355,6 +391,15 @@
     <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
     <td><code class="tag">consistency</code></td>
     <td><strong>Orphaned Module</strong></td>
+    <td><code>functions/src/instagram/aiSpend.ts</code></td>
+    <td>Module &quot;instagram/aiSpend&quot; has exports but is not imported from index.ts.</td>
+    <td class="suggestion">Export or remove.</td>
+  </tr>
+
+  <tr style="background:#FFF3E0">
+    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
+    <td><code class="tag">consistency</code></td>
+    <td><strong>Orphaned Module</strong></td>
     <td><code>functions/src/instagram/appAdapter.ts</code></td>
     <td>Module &quot;instagram/appAdapter&quot; has exports but is not imported from index.ts.</td>
     <td class="suggestion">Export or remove.</td>
@@ -427,6 +472,15 @@
     <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
     <td><code class="tag">consistency</code></td>
     <td><strong>Orphaned Module</strong></td>
+    <td><code>functions/src/instagram/learnSuggest.ts</code></td>
+    <td>Module &quot;instagram/learnSuggest&quot; has exports but is not imported from index.ts.</td>
+    <td class="suggestion">Export or remove.</td>
+  </tr>
+
+  <tr style="background:#FFF3E0">
+    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
+    <td><code class="tag">consistency</code></td>
+    <td><strong>Orphaned Module</strong></td>
     <td><code>functions/src/instagram/notify.ts</code></td>
     <td>Module &quot;instagram/notify&quot; has exports but is not imported from index.ts.</td>
     <td class="suggestion">Export or remove.</td>
@@ -447,6 +501,15 @@
     <td><strong>Orphaned Module</strong></td>
     <td><code>functions/src/instagram/parse.ts</code></td>
     <td>Module &quot;instagram/parse&quot; has exports but is not imported from index.ts.</td>
+    <td class="suggestion">Export or remove.</td>
+  </tr>
+
+  <tr style="background:#FFF3E0">
+    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
+    <td><code class="tag">consistency</code></td>
+    <td><strong>Orphaned Module</strong></td>
+    <td><code>functions/src/instagram/platforms.ts</code></td>
+    <td>Module &quot;instagram/platforms&quot; has exports but is not imported from index.ts.</td>
     <td class="suggestion">Export or remove.</td>
   </tr>
 
@@ -580,6 +643,15 @@
     <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
     <td><code class="tag">consistency</code></td>
     <td><strong>Orphaned Module</strong></td>
+    <td><code>functions/src/listings/slotUsage.ts</code></td>
+    <td>Module &quot;listings/slotUsage&quot; has exports but is not imported from index.ts.</td>
+    <td class="suggestion">Export or remove.</td>
+  </tr>
+
+  <tr style="background:#FFF3E0">
+    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
+    <td><code class="tag">consistency</code></td>
+    <td><strong>Orphaned Module</strong></td>
     <td><code>functions/src/packages/expiryLogic.ts</code></td>
     <td>Module &quot;packages/expiryLogic&quot; has exports but is not imported from index.ts.</td>
     <td class="suggestion">Export or remove.</td>
@@ -591,6 +663,15 @@
     <td><strong>Orphaned Module</strong></td>
     <td><code>functions/src/reports/reportRules.ts</code></td>
     <td>Module &quot;reports/reportRules&quot; has exports but is not imported from index.ts.</td>
+    <td class="suggestion">Export or remove.</td>
+  </tr>
+
+  <tr style="background:#FFF3E0">
+    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
+    <td><code class="tag">consistency</code></td>
+    <td><strong>Orphaned Module</strong></td>
+    <td><code>functions/src/users/savedKeys.ts</code></td>
+    <td>Module &quot;users/savedKeys&quot; has exports but is not imported from index.ts.</td>
     <td class="suggestion">Export or remove.</td>
   </tr>
 
@@ -787,7 +868,7 @@
 
   <tr>
     <td><span class="badge" style="background:#388E3C">PASS</span></td>
-    <td colspan="4">All 22 Firestore collections used in Cloud Functions are covered.</td>
+    <td colspan="4">All 23 Firestore collections used in Cloud Functions are covered.</td>
     <td>—</td>
   </tr>
 
@@ -842,12 +923,6 @@
   <tr>
     <td><span class="badge" style="background:#388E3C">PASS</span></td>
     <td colspan="4">All AuthStep values are referenced in UI.</td>
-    <td>—</td>
-  </tr>
-
-  <tr>
-    <td><span class="badge" style="background:#388E3C">PASS</span></td>
-    <td colspan="4">No unsafe as any or unguarded snap.data()! found.</td>
     <td>—</td>
   </tr>
 
