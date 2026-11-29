@@ -80,6 +80,23 @@ async function probe() {
   }
 }
 
+/** Release notes for every language of the store listing (Play rejects others); a language without its exact note takes its base language's. */
+async function releaseNotesFor(c, editId, notes) {
+  const listings = (await call(c, { url: `${API}/edits/${editId}/listings` })).listings || [];
+  const details = await call(c, { url: `${API}/edits/${editId}/details` });
+  const langs = new Set([details.defaultLanguage, ...listings.map((l) => l.language)]);
+  const byLang = new Map(notes.map((n) => [n.language, n]));
+  const releaseNotes = [...langs].map((lang) => {
+    const exact = byLang.get(lang);
+    const base = notes.find((n) => n.language.split("-")[0] === lang.split("-")[0]);
+    return exact || base ? { language: lang, text: (exact || base).text } : null;
+  }).filter(Boolean);
+  const used = new Set(releaseNotes.map((n) => n.language.split("-")[0]));
+  const skipped = notes.filter((n) => !used.has(n.language.split("-")[0])).map((n) => n.language);
+  if (!releaseNotes.length) throw new Error(`none of the notes' languages (${notes.map((n) => n.language)}) is in the listing (${[...langs]})`);
+  return { releaseNotes, skipped };
+}
+
 async function publish(track, aab, notesFile, fraction, mapping, symbols) {
   const userFraction = Number(fraction || "1");
   if (!(userFraction > 0 && userFraction <= 1)) throw new Error(`userFraction must be in (0, 1], got ${fraction}`);
@@ -88,20 +105,7 @@ async function publish(track, aab, notesFile, fraction, mapping, symbols) {
   const edit = await call(c, { url: `${API}/edits`, method: "POST", data: {} });
   let committed = false;
   try {
-    // Notes only for languages the store listing has (Play rejects the others); the default language always.
-    const listings = (await call(c, { url: `${API}/edits/${edit.id}/listings` })).listings || [];
-    const details = await call(c, { url: `${API}/edits/${edit.id}/details` });
-    const langs = new Set([details.defaultLanguage, ...listings.map((l) => l.language)]);
-    // A listing language without its exact note takes the note of the same base language (en-GB ← en-US).
-    const byLang = new Map(notes.map((n) => [n.language, n]));
-    const releaseNotes = [...langs].map((lang) => {
-      const exact = byLang.get(lang);
-      const base = notes.find((n) => n.language.split("-")[0] === lang.split("-")[0]);
-      return exact || base ? { language: lang, text: (exact || base).text } : null;
-    }).filter(Boolean);
-    const used = new Set(releaseNotes.map((n) => n.language.split("-")[0]));
-    const skipped = notes.filter((n) => !used.has(n.language.split("-")[0])).map((n) => n.language);
-    if (!releaseNotes.length) throw new Error(`none of the notes' languages (${notes.map((n) => n.language)}) is in the listing (${[...langs]})`);
+    const { releaseNotes, skipped } = await releaseNotesFor(c, edit.id, notes);
 
     // Play refuses a version code it has seen before ("already been used"): bump versionCode for a new upload.
     const bundle = await call(c, {
@@ -137,12 +141,46 @@ async function publish(track, aab, notesFile, fraction, mapping, symbols) {
   }
 }
 
+/**
+ * Releases a version code Play already has (e.g. the internal-track build) on `track` with new notes, without uploading again:
+ * Play refuses a second upload of the same version code, so production gets exactly the build testers used.
+ */
+async function promote(track, versionCode, notesFile, fraction = "0.2") {
+  const userFraction = Number(fraction);
+  if (!(userFraction > 0 && userFraction <= 1)) throw new Error(`userFraction must be in (0, 1], got ${fraction}`);
+  if (!/^\d+$/.test(String(versionCode))) throw new Error(`versionCode must be a number, got ${versionCode}`);
+  const notes = parseNotes(notesFile);
+  const c = await client();
+  const edit = await call(c, { url: `${API}/edits`, method: "POST", data: {} });
+  let committed = false;
+  try {
+    const bundles = (await call(c, { url: `${API}/edits/${edit.id}/bundles` })).bundles || [];
+    if (!bundles.some((b) => String(b.versionCode) === String(versionCode))) {
+      throw new Error(`Play has no uploaded bundle with versionCode ${versionCode} (uploaded: ${bundles.map((b) => b.versionCode).slice(-5).join(", ")})`);
+    }
+    const { releaseNotes, skipped } = await releaseNotesFor(c, edit.id, notes);
+    const name = `${path.basename(notesFile).replace("-notes.txt", "")} (${versionCode})`;
+    const release = {
+      name, versionCodes: [String(versionCode)], releaseNotes,
+      status: userFraction < 1 ? "inProgress" : "completed",
+      ...(userFraction < 1 ? { userFraction } : {}),
+    };
+    await call(c, { url: `${API}/edits/${edit.id}/tracks/${track}`, method: "PUT", data: { track, releases: [release] } });
+    await call(c, { url: `${API}/edits/${edit.id}:commit`, method: "POST" });
+    committed = true;
+    notice(`promoted ${name} to ${track} at ${Math.round(userFraction * 100)}% without a new upload (notes: ${releaseNotes.map((n) => n.language).join(", ")}${skipped.length ? `; not in listing: ${skipped.join(", ")}` : ""})`);
+  } finally {
+    if (!committed) await call(c, { url: `${API}/edits/${edit.id}`, method: "DELETE" }).catch(() => {});
+  }
+}
+
 (async () => {
   const [cmd, ...args] = process.argv.slice(2);
   try {
     if (cmd === "probe") await probe();
     else if (cmd === "publish") await publish(...args);
-    else fail("usage: play-publish.js probe | publish <track> <aab> <notes> [fraction] [mapping] [symbols]");
+    else if (cmd === "promote") await promote(...args);
+    else fail("usage: play-publish.js probe | publish <track> <aab> <notes> [fraction] [mapping] [symbols] | promote <track> <versionCode> <notes> [fraction]");
   } catch (e) {
     fail(e.message);
   }

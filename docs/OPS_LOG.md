@@ -396,3 +396,9 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - J5: first aitest (c6a0afc) refused by the API on every call: "Schemas contains too many optional parameters (25)". Fix ac00747: booleans
   required, only lead/memory/search/listings/consentGiven optional (20 optional parameters, test-guarded). aitest (run 46231629389):
   42/42 checks, 15 calls for 15 replies, output 440 → 322 tokens per reply, 89 % cache, $0.00032 per reply, 3.5 s per reply. Merged with H1.
+- LinkedIn (J3): new app created and verified by the owner; Community Management API awaiting LinkedIn's approval, so Connect LinkedIn cannot
+  get a token yet (status "missing: access token"). Prepared meanwhile: professional `linkedin` captions for the 6 feed posts in
+  `marketing/social/captions.json` (no prices, no country names, CTA = comment, link pro-host.tech); Stories stay Instagram-only.
+- Android production prep (C7): NIGHTHAWK on the branch 0 critical / 0 high; `docs/release/1.0.54-notes.txt` now describes 1.0.53 + 1.0.54
+  for production users (358 chars); new `release-bundle.yml` option **promote** (+ `play-publish.js promote`) releases the already uploaded
+  versionCode 54 on production with those notes and the rollout share, without a rebuild (Play refuses a second upload of code 54).
