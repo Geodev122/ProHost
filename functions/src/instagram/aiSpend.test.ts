@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cacheHitRate, spendRefusal, usageIncrements } from "./aiSpend";
-import { buildMessages, parseAgentJson, replySchema } from "./aiAgent";
+import { buildMessages, MAX_OPTIONAL_PARAMS, parseAgentJson, replySchema } from "./aiAgent";
 import { appendTurns, Turn } from "./aiMemory";
 import { rankOwnerAnswers, relevantOwnerAnswers, ownerAnswersFitInline, buildKnowledge } from "./aiKnowledge";
 
@@ -50,8 +50,19 @@ test("reply schema: every object closed, buttons limited to the brand's ids", ()
   const props = (s as { properties: Record<string, { items?: { enum?: string[] } }> }).properties;
   assert.deepEqual(props.buttons.items?.enum, ["download", "whatsapp"]);
   // Only the fields every turn needs are required; the rest may be left out (fewer output tokens).
-  assert.deepEqual((s as { required: string[] }).required, ["messages", "lang", "stage", "awaitReply", "buttons", "confidence"]);
-  for (const k of ["handoff", "learn", "askEmail", "askConsent", "consentGiven", "lead", "memory", "search", "searchReady", "listings"]) assert.ok(k in props, k);
+  const required = (s as { required: string[] }).required;
+  assert.deepEqual(required.slice(0, 6), ["messages", "lang", "stage", "awaitReply", "buttons", "confidence"]);
+  for (const k of ["consentGiven", "lead", "memory", "search", "listings"]) assert.ok(k in props && !required.includes(k), `${k} optional`);
+  // The API refuses schemas with too many optional parameters (25 was refused on 29 Nov 2026).
+  let optional = 0;
+  const count = (n: unknown): void => {
+    if (!n || typeof n !== "object") return;
+    const o = n as { properties?: Record<string, unknown>; required?: string[] };
+    if (o.properties) optional += Object.keys(o.properties).filter((k) => !(o.required ?? []).includes(k)).length;
+    Object.values(o).forEach((v) => (Array.isArray(v) ? v.forEach(count) : count(v)));
+  };
+  count(s);
+  assert.ok(optional <= MAX_OPTIONAL_PARAMS, `optional parameters ${optional} > ${MAX_OPTIONAL_PARAMS}`);
 });
 
 test("a minimal reply (required fields only) parses to the same defaults as a full one with empty values", () => {
