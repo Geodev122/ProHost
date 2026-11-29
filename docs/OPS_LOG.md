@@ -384,3 +384,8 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - ROADMAP.md, OWNER_TODO.md (open-now list; items 21-25, 44, 45, 48, 51, 53 marked done), PROGRESS.md updated to the same IDs.
 - Queued for Claude: B11 watch, E2, H2, H1, J5. Results: 1.0.1 and the 4 subscriptions are IN_REVIEW (05:27 UTC); App Check 48.5 % verified
   in 7 days → stay unenforced, re-measure after 1.0.54 + iOS 1.0.1 (docs/APP_CHECK.md).
+- Owner 29 Nov: B2 (sandbox purchases) and B4 (iPhone device test) done; E5 removed; E7 "cancel the retired-plan Play subscription".
+  New Maintenance task `retiredsubcancel` (dry run · `apply`): Google's live state = SUBSCRIPTION_STATE_EXPIRED since 4 Nov, auto-renew off,
+  so nothing was billed and nothing was cancelled (the stored ACTIVE was stale; the record now keeps `liveState`).
+- B3: `applesync` checked 0 Apple subscriptions, and `logerrors 96:verifyappletransaction` found no warnings: the sandbox purchases never
+  reached the server (the iOS flow does call `verifyAppleTransaction`). Asked the owner which account bought and how the Apple sheet ended.

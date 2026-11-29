@@ -11,9 +11,10 @@ Last updated: 29 Nov 2026
 - **C5** Choose the next Android production release (recommended: ship 1.0.54 instead of widening 1.0.52 from 20 %).
 - **C6** Test Android 1.0.54 on your phone (internal track).
 - **D7** Walk the 70 console items at pro-host.tech/console (`docs/migration/ADMIN_PARITY.md`).
-- **E5** $50 monthly budget + billing export; API key restrictions (items 6, 18 below); Anthropic spending limit.
+- ~~E5 budget, key restrictions, Anthropic limit~~ removed from the tracker by the owner (29 Nov).
 - **E6** Play Console: invite `run-admin` with View app information, View financial data, Manage orders and subscriptions.
-- **E7** Cancel the one Google Play subscription still active on the retired plan (its holder already has free Premium).
+- ~~E7 retired-plan Play subscription~~ checked 29 Nov: it expired on 4 Nov, nothing billed.
+- **B3 question** Which account made the iPhone sandbox purchases, and did Apple's sheet end with "You're all set"? (no purchase reached the server)
 - **J3** LinkedIn: Page admin, developer app with the Community Management API, redirect URL, then "Connect LinkedIn".
 - **G1** Decision D8: new Google project + a quiet window for moving the AI agent.
 - Standing items in the table below that are not marked done (Trust & Safety case, secret rotation, second owner, uptime URLs, App Check, temporary access).

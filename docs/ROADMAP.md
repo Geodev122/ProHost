@@ -30,7 +30,8 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ✅ **B8** Build 25 attached to 1.0.1. ✅ **B9** 👤 1.0.1 + the 4 subscriptions submitted (28 Nov, Waiting for Review).
 - ⏳ **B11** App Review watch: a daily read-only `ios-inspect` check (07:17 UTC); any Apple message answered the same day; removed on approval.
 - ✅ **B2** 👤 Sandbox purchases on TestFlight build 27 (owner, 29 Nov). ✅ **B4** 👤 Device test on iPhone, build 27 (owner, 29 Nov).
-- ⏳ **B3** Maintenance `applesync` after the sandbox purchases: synced ≥ 1, failed 0, App Store notifications logged.
+- ⛔ **B3** `applesync` after the sandbox purchases (29 Nov): checked 0, and no failed `verifyAppleTransaction` calls in 4 days, so no purchase
+  reached the server. Needs from the owner: which account bought, and whether Apple's sheet ended with "You're all set".
 - ☐ **B5** Fixes from the device test (nothing reported yet), each in a new TestFlight build.
 - ⛔ **B10** After approval: phased release over 7 days; Crashlytics and the App Store daily check watched for a week.
 
@@ -52,10 +53,9 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ✅ **E1** TTL policies ACTIVE; old pruner retired. ✅ **E3** Error alerts by email (3 alerts).
 - ⛔ **E2** App Check (29 Nov: 48.5 % of 165 calls verified in 7 days → stay unenforced); re-measure 2 weeks after 1.0.54 + iOS 1.0.1; enforce only at ≥ 99 %.
 - ◐ **E4** Own service account per server area: 73 functions moved (23 Nov); the Play-bound ones wait for E6.
-- ☐ 👤 **E5** $50 monthly budget + billing export; API key restrictions (web, Android, Maps); Anthropic spending limit.
 - ☐ 👤 **E6** Play Console › Users and permissions: invite `run-admin` with View app information, View financial data, Manage orders and subscriptions.
-- ☐ 👤 **E7** One ACTIVE Google Play subscription is still on the retired plan, and its holder already has free Premium: cancel it (refund
-  optional) in Play Console › Order management, or tell Claude to cancel it through the API.
+- ✅ **E7** Retired-plan Play subscription: Google's live state (29 Nov, Maintenance `retiredsubcancel`) = expired 4 Nov, not renewing;
+  nothing billed, nothing to cancel (the stored ACTIVE was stale). ~~E5~~ removed by the owner (29 Nov).
 
 ### F. Legal and store compliance — ✅ done
 - ✅ **F1** Retention sentence approved and published (22 Nov). ✅ **F2** Apple and Play privacy declarations match the app.
@@ -82,7 +82,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 3. **After Apple approves 1.0.1:** B10 phased release; B3 sync proof now; B5 if the device test found anything.
 4. **Android production:** C7 after C5 + C6.
 5. **Console completion:** 👤 D7 → D8 → D9 (next Android release without admin).
-6. **Anytime (owner):** E5, E6, E7, J3, G1.
+6. **Anytime (owner):** E6, J3, G1.
 
 **Definition of done (100 %):** Android production on the shared code at 100 % rollout; iOS approved and released; every admin
 task done from pro-host.tech/console and the admin screens removed from both apps; NIGHTHAWK 0 high; integration audit clean.
