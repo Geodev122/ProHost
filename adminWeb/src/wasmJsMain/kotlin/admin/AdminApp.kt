@@ -57,6 +57,7 @@ private fun SignInPage(gateway: AdminGateway, onSession: (AdminSession) -> Unit)
   var email by remember { mutableStateOf("") }
   var password by remember { mutableStateOf("") }
   var error by remember { mutableStateOf<String?>(null) }
+  var info by remember { mutableStateOf<String?>(null) }
   var busy by remember { mutableStateOf(false) }
   val scope = rememberCoroutineScope()
   Box(Modifier.fillMaxSize().padding(16.dp), Alignment.Center) {
@@ -78,6 +79,23 @@ private fun SignInPage(gateway: AdminGateway, onSession: (AdminSession) -> Unit)
         enabled = !busy && email.isNotBlank() && password.isNotEmpty(),
         modifier = Modifier.fillMaxWidth(),
       ) { Text(if (busy) "Signing in…" else "Sign in") }
+      // Forgot password (29 Nov 2026): the same neutral answer as the app (email enumeration protection); a reset also sets a first
+      // password for an account that only used Google.
+      TextButton(
+        onClick = {
+          busy = true; error = null; info = null
+          scope.launch {
+            try {
+              gateway.call("sendPasswordResetLink", "{\"email\":${jsonQuote(email.trim())}}")
+              info = "If an account exists for this email, we've sent a link to set a new password."
+            } catch (e: Throwable) {
+              error = "Couldn't send the email right now. Please try again in a minute."
+            } finally { busy = false }
+          }
+        },
+        enabled = !busy && email.contains("@"),
+      ) { Text("Forgot password? Email me a link") }
+      info?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
   }
 }

@@ -402,3 +402,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - Android production prep (C7): NIGHTHAWK on the branch 0 critical / 0 high; `docs/release/1.0.54-notes.txt` now describes 1.0.53 + 1.0.54
   for production users (358 chars); new `release-bundle.yml` option **promote** (+ `play-publish.js promote`) releases the already uploaded
   versionCode 54 on production with those notes and the rollout share, without a rebuild (Play refuses a second upload of code 54).
+- Console sign-in (owner, 29 Nov): `authuser` (now accepts an email) shows the owner's account is Google-only (no password provider), role
+  ADMIN, email verified; Firebase's hosted action page answers HTTP 200 (not "Site Not Found"). Console sign-in page gained "Forgot password?
+  Email me a link" (existing `sendPasswordResetLink`, neutral answer); a reset adds a password to a Google-only account.
