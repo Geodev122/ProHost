@@ -1,5 +1,9 @@
 # Releases, build and CI
 
+**Owner rule (29 Nov 2026): every Android release goes straight to production at 100 %. The internal/testing track is closed:
+`release-bundle.yml` has no `internal` option any more and the rollout default is 1. Text below that mentions the internal track or
+staged rollouts is history.**
+
 <!-- Moved verbatim from CLAUDE.md on 29 Nov 2026 (tracker H1). CLAUDE.md keeps the hard rules and points here. -->
 
 ## Google Play releases

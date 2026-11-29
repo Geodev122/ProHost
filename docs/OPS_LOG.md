@@ -415,3 +415,10 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - E4 re-check 16:00 UTC: purchase lookups now work under `run-admin` (the Play Console permissions took ~8 h). Re-applied the move:
   `assignInitialRole`, `deleteOwnAccount`, `forceProHostUpgrade`, `revokeProHostRole` → `run-admin`; canary back to `run-billing`.
   After the deploy: `logerrors 1` + `prodcheck` to catch any PERMISSION_DENIED.
+
+### 29 Nov 2026 (evening) — Android 1.0.54 to everyone; testing track closed; E4 done
+- Owner rule: Android releases go straight to production at 100 %, no testing track. 1.0.54 (54) promoted to production at 100 %
+  (`release-bundle.yml` `promote`, run 46290363806: "promoted 1.0.54 (54) to production at 100% without a new upload"); it replaces
+  1.0.52's 20 % release. `published.txt` = 1.0.54. `release-bundle.yml`: `internal` option removed, rollout default 1.
+- The owner's Play account still shows "internal testing" until it leaves the test program (Play's API cannot edit tester email lists).
+- E4: after the move, `logerrors 1` = 0 errors, 0 warnings. Every function now runs on a group service account.

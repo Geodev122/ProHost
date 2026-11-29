@@ -11,7 +11,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 
 | Track | State | What finishes it |
 |---|---|---|
-| Android | production: 1.0.52 at 20 % (since 24 Nov) · internal: 1.0.54 (28 Nov fixes + launch prompts) | 👤 test 1.0.54 (C6) → release 1.0.54 staged 20 % → 100 % (C7) |
+| Android | production: **1.0.54 at 100 %** (29 Nov); testing track closed, every release goes straight to production at 100 % (owner) | 👤 leave the internal test program on your phone |
 | iOS | 1.0 live; 1.0.1 (build 25) + the 4 subscriptions In Review (Apple started 29 Nov); TestFlight build 27 | Apple's approval (watched daily, B11) → phased release (B10); sandbox + device tests done 29 Nov |
 | Admin console (web) | live at pro-host.tech/console: all tabs, Bookings, Diagnostics, Change price, header, free Premium grants | 👤 walk-through (D7) → fixes (D8) → Android admin removal (D9) |
 | Backend | live (main ddb2588, 101 functions, strict prodcheck passes); deploy retries quota and IAM-invoker failures | App Check re-measure (E2, 48.5 % verified today), last service accounts (E4 after 👤 E6) |
@@ -37,10 +37,9 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 
 ### C. Android to production
 - ✅ **C3** Integration audit (22 Nov). ✅ **C4** NIGHTHAWK + `prodcheck` clean.
-- ◐ 👤 **C5** Choose the next production release: 1.0.52 has been at 20 % since 24 Nov. Recommended: do not widen it; ship 1.0.54 after C6.
-- ☐ 👤 **C6** Test 1.0.54 (internal track): launch prompts, a dated booking, switch a free slot off on a booked listing, tap a push, Premium page.
-- ⛔ **C7** Release 1.0.54 to production — **ready** (29 Nov: NIGHTHAWK 0 high, prodcheck green, notes cover 1.0.53 + 1.0.54): after C5/C6,
-  `release-bundle.yml` `play_track=promote` (same build 54, 20 %), 48 h of vitals, then 100 %; bump `docs/release/published.txt`.
+- ✅ **C5** 👤 Owner chose 1.0.54 for production at 100 % (29 Nov). ~~C6 phone test~~ dropped by the owner.
+- ✅ **C7** 1.0.54 (54) promoted to production at 100 % (29 Nov 17:34 UTC, `release-bundle` `promote`), `published.txt` = 1.0.54.
+- ☐ 👤 **C8** Leave the internal test program on your phone (opt-in link › Leave), and remove the tester list in Play Console.
 
 ### D. Admin console on the web (then out of the Android app)
 - ✅ **D1** Bookings + Diagnostics tabs. ✅ **D2** Change price. ✅ **D3** Payment reminder. ✅ **D5** Header (badges, notifications, online pill).
@@ -53,8 +52,9 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 ### E. Backend and operations
 - ✅ **E1** TTL policies ACTIVE; old pruner retired. ✅ **E3** Error alerts by email (3 alerts).
 - ⛔ **E2** App Check (29 Nov: 48.5 % of 165 calls verified in 7 days → stay unenforced); re-measure 2 weeks after 1.0.54 + iOS 1.0.1; enforce only at ≥ 99 %.
-- ◐ **E4** Own service account per server area: 73 functions moved (23 Nov); the Play-bound ones wait for E6.
-- ☐ 👤 **E6** Play Console › Users and permissions: invite `run-admin` with View app information, View financial data, Manage orders and subscriptions.
+- ✅ **E4** Own service account per server area: all functions on group accounts; the last four Play-bound ones on `run-admin` (29 Nov,
+  after E6; Play catalog, purchases and Integrity proven under it; no errors after the deploy).
+- ✅ **E6** 👤 `run-admin` invited in Play Console (29 Nov).
 - ✅ **E7** Retired-plan Play subscription: Google's live state (29 Nov, Maintenance `retiredsubcancel`) = expired 4 Nov, not renewing;
   nothing billed, nothing to cancel (the stored ACTIVE was stale). ~~E5~~ removed by the owner (29 Nov).
 

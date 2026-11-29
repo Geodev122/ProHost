@@ -112,7 +112,8 @@ Hard rules first; the full detail (every rule, path and lesson, moved verbatim o
 
 ### Releases, build and CI — `docs/claude/build-release.md`
 - Release builds keep `isMinifyEnabled`, `isShrinkResources`, `ndk.debugSymbolLevel = "FULL"` and the Crashlytics Gradle plugin.
-- Bump `versionCode` for every upload; bump `docs/release/published.txt` only when a release reaches production.
+- Android releases go straight to production at 100 % (owner, 29 Nov 2026): no internal/testing track, no staged rollout
+  (`release-bundle.yml` `play_track=production`, rollout 1). Bump `versionCode` for every upload and `docs/release/published.txt` with each release.
 - Unit tests stay hermetic (`hermeticRepository()`); never `ProHostRepository()` in tests.
 - CI Gradle version equals the wrapper; keep `android.newDsl=false` while `kotlin.android` is applied.
 - Run NIGHTHAWK (`node scripts/prohost-debugger.js`) before tagging a release.

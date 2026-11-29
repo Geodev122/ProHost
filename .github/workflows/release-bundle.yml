@@ -4,15 +4,15 @@ on:
   workflow_dispatch:
     inputs:
       play_track:
-        description: "none = build only | probe = read Play tracks (no build, no change) | internal | production (uploads and releases) | promote = release the already uploaded versionCode (app/build.gradle.kts) on production, no build"
+        description: "none = build only | probe = read Play tracks (no build, no change) | production (uploads and releases to everyone) | promote = release the already uploaded versionCode (app/build.gradle.kts) on production, no build. No testing track: Android releases go straight to production at 100 % (owner, 29 Nov 2026)."
         required: true
         default: none
         type: choice
-        options: [none, probe, internal, production, promote]
+        options: [none, probe, production, promote]
       rollout:
-        description: "Share of users for a production release (0.2 = 20 % staged rollout, 1 = everyone)"
+        description: "Share of users for a production release (1 = everyone, the default by owner decision; a smaller share only for an emergency staged rollout)"
         required: false
-        default: "0.2"
+        default: "1"
   push:
     tags: ["v*"]
 
@@ -38,7 +38,7 @@ jobs:
             node scripts/release/play-publish.js probe
           rm -f "$RUNNER_TEMP/sa.json"
 
-  # Production gets exactly the build testers used: the versionCode in app/build.gradle.kts, already uploaded to the internal track
+  # Releases an already uploaded build on production: the versionCode in app/build.gradle.kts (e.g. one uploaded before the testing track closed)
   # (Play refuses a second upload of the same code). Notes: docs/release/<versionName>-notes.txt. No build, no new upload.
   play-promote:
     name: Promote the uploaded build to production
@@ -62,7 +62,7 @@ jobs:
           [ -f "$notes" ] || { echo "::error title=play::$notes is missing"; exit 1; }
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
           GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json" NODE_PATH="$RUNNER_TEMP/play/node_modules" \
-            node scripts/release/play-publish.js promote production "$code" "$notes" "${ROLLOUT:-0.2}"
+            node scripts/release/play-publish.js promote production "$code" "$notes" "${ROLLOUT:-1}"
           rm -f "$RUNNER_TEMP/sa.json"
 
   bundle-release:
@@ -162,7 +162,7 @@ jobs:
   play-publish:
     name: Release on Google Play (${{ inputs.play_track }})
     needs: bundle-release
-    if: github.event_name == 'workflow_dispatch' && (inputs.play_track == 'internal' || inputs.play_track == 'production')
+    if: github.event_name == 'workflow_dispatch' && inputs.play_track == 'production'
     runs-on: ubuntu-latest
     concurrency: play-publish
     steps:
