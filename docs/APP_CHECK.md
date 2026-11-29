@@ -38,3 +38,10 @@ Separate from App Check: `assignInitialRole` sends the app's Play Integrity toke
 - Check it any time with Maintenance **`integrity`**: API state, then a dummy-token decode with the functions' own
   credentials — **400 = OK** (credentials and Play Console link fine, the token is just fake), 403 = the project
   isn't linked in Play Console (step 2 above) or the API is off (`code=enable` turns it on).
+
+## Measurement 29 Nov 2026 (Maintenance `appcheck 7`, run 46229173310) — decision: stay unenforced
+- 165 callable calls in 7 days, **48.5 % verified** (target ≥ 99 % before enforcing). Lowest: `changeSlotPrice` 0 % of 8 and
+  `sendPasswordResetLink` 0 % of 4 (the web console and web fallbacks carry no App Check token), `assignInitialRole` 53 % of 76,
+  `recordClientAuditLog` 53 % of 75 (debug / TestFlight builds and older app versions).
+- Enforcing now would refuse about half of all calls. Re-measure two weeks after Android 1.0.54 and iOS 1.0.1 are out (tracker E2).
+  Any future enforcement needs an exception (or a web App Check provider) for the console's callables.

@@ -382,4 +382,5 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   "To do"); blocked rows marked `blocked`; added B11 (daily App Review watch, scheduled task 07:17 UTC), C6/C7 (Android 1.0.54 test and
   release), E6 (invite run-admin in Play Console), E7 (retired-plan Play subscription still ACTIVE), J5 (agent output trim).
 - ROADMAP.md, OWNER_TODO.md (open-now list; items 21-25, 44, 45, 48, 51, 53 marked done), PROGRESS.md updated to the same IDs.
-- Queued for Claude: B11 watch, E2 (`appcheck 7` dispatched), H2, H1, J5.
+- Queued for Claude: B11 watch, E2, H2, H1, J5. Results: 1.0.1 and the 4 subscriptions are IN_REVIEW (05:27 UTC); App Check 48.5 % verified
+  in 7 days → stay unenforced, re-measure after 1.0.54 + iOS 1.0.1 (docs/APP_CHECK.md).

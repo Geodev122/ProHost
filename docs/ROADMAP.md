@@ -12,9 +12,9 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 | Track | State | What finishes it |
 |---|---|---|
 | Android | production: 1.0.52 at 20 % (since 24 Nov) · internal: 1.0.54 (28 Nov fixes + launch prompts) | 👤 test 1.0.54 (C6) → release 1.0.54 staged 20 % → 100 % (C7) |
-| iOS | 1.0 live; 1.0.1 (build 25) + the 4 subscriptions in App Review since 28 Nov; TestFlight build 27 | Apple's approval (watched daily, B11) → phased release (B10); 👤 sandbox + device tests (B2, B4) |
+| iOS | 1.0 live; 1.0.1 (build 25) + the 4 subscriptions In Review (Apple started 29 Nov); TestFlight build 27 | Apple's approval (watched daily, B11) → phased release (B10); 👤 sandbox + device tests (B2, B4) |
 | Admin console (web) | live at pro-host.tech/console: all tabs, Bookings, Diagnostics, Change price, header, free Premium grants | 👤 walk-through (D7) → fixes (D8) → Android admin removal (D9) |
-| Backend | live (main ddb2588, 101 functions, strict prodcheck passes); deploy retries quota and IAM-invoker failures | App Check decision (E2), last service accounts (E4 after 👤 E6) |
+| Backend | live (main ddb2588, 101 functions, strict prodcheck passes); deploy retries quota and IAM-invoker failures | App Check re-measure (E2, 48.5 % verified today), last service accounts (E4 after 👤 E6) |
 | AI agent | cheaper calls live (aitest 42/42); LinkedIn functions live, not connected | 👤 LinkedIn setup (J3); output-token trim (J5); 👤 D8 move (G1) |
 
 ---
@@ -52,7 +52,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 
 ### E. Backend and operations
 - ✅ **E1** TTL policies ACTIVE; old pruner retired. ✅ **E3** Error alerts by email (3 alerts).
-- ⏳ **E2** App Check: verified-traffic data since 23 Nov read with Maintenance `appcheck 7`; enforce only at ≥ 99 % per service.
+- ⛔ **E2** App Check (29 Nov: 48.5 % of 165 calls verified in 7 days → stay unenforced); re-measure 2 weeks after 1.0.54 + iOS 1.0.1; enforce only at ≥ 99 %.
 - ◐ **E4** Own service account per server area: 73 functions moved (23 Nov); the Play-bound ones wait for E6.
 - ☐ 👤 **E5** $50 monthly budget + billing export; API key restrictions (web, Android, Maps); Anthropic spending limit.
 - ☐ 👤 **E6** Play Console › Users and permissions: invite `run-admin` with View app information, View financial data, Manage orders and subscriptions.
@@ -80,7 +80,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 
 ## Critical path
 1. **Now (owner):** 👤 B2 + B4 (iPhone, build 27) · 👤 C6 (Android 1.0.54) · 👤 C5 choice.
-2. **Now (Claude):** B11 daily review watch · E2 App Check numbers · H2 · H1 · J5.
+2. **Now (Claude):** B11 daily review watch (1.0.1 In Review since 29 Nov) · H2 · H1 · J5.
 3. **After Apple approves 1.0.1:** B10 phased release; B3/B5 as the tests report.
 4. **Android production:** C7 after C5 + C6.
 5. **Console completion:** 👤 D7 → D8 → D9 (next Android release without admin).
