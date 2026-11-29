@@ -393,3 +393,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - H1: CLAUDE.md slimmed from 796 lines / 94 KB to 134 lines / 11 KB (hard rules by area + a topic table); the full text moved verbatim
   into 13 files under `docs/claude/`. `scripts/docs/check_claude_rules.py --against <old>` found 0 missing lines; `--check` runs in
   Migration Checks (every topic linked, CLAUDE.md ≤ 250 lines). Skill/agent/hand-over pointers updated.
+- J5: first aitest (c6a0afc) refused by the API on every call: "Schemas contains too many optional parameters (25)". Fix ac00747: booleans
+  required, only lead/memory/search/listings/consentGiven optional (20 optional parameters, test-guarded). aitest (run 46231629389):
+  42/42 checks, 15 calls for 15 replies, output 440 → 322 tokens per reply, 89 % cache, $0.00032 per reply, 3.5 s per reply. Merged with H1.

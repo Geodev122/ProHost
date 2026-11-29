@@ -65,7 +65,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ✅ **J2** One platform list (Instagram, WhatsApp, LinkedIn). ✅ **J4** Control Room "Start here" guide and easier screens.
 - ☐ 👤 **J3** LinkedIn: be a Page admin, create the developer app with the Community Management API, redirect URL
   `https://pro-host.tech/li-oauth/callback`, Client ID + Secret in the Control Room, then "Connect LinkedIn" (steps in `docs/INSTAGRAM.md`).
-- ☐ **J5** Shorter model replies (≈ 440 output tokens per call today), proven with `aitest` before/after.
+- ✅ **J5** Shorter model replies (29 Nov): only the long fields optional; aitest 42/42, output 440 → 322 tokens per reply, $0.00032 per reply.
 - ☐ 👤 **G1** Decide D8 (new Google project + a quiet window for the Meta webhook switch); then Claude moves the agent.
 
 ### I. Debug round 28 Nov — ✅ all live
@@ -73,12 +73,12 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
   ✅ **I6** schema, security, architecture, deploy (strict `prodcheck` passes: 101 functions, none missing or inactive, Node 22).
 
 ### H. Hand-over hygiene (Claude)
-- ☐ **H2** `docs/migration/HANDOVER.md` to the 28-29 Nov state (agent and LinkedIn, deploy hardening, tracker IDs, owner waits).
-- ☐ **H1** CLAUDE.md slimmed to rules + pointers (topic files under `docs/`), no rule lost.
+- ✅ **H2** `docs/migration/HANDOVER.md` at the 29 Nov state.
+- ✅ **H1** CLAUDE.md slimmed (29 Nov): 134 lines of hard rules + topic table; full text verbatim in `docs/claude/` (CI-checked).
 
 ## Critical path
 1. **Now (owner):** 👤 B2 (iPhone test purchase) · 👤 C6 (Android 1.0.54) · 👤 C5 choice.
-2. **Now (Claude):** B11 daily review watch (1.0.1 In Review since 29 Nov) · H2 · H1 · J5.
+2. **Now (Claude):** B11 daily review watch (1.0.1 In Review since 29 Nov); every other Claude task is done or waits on the rows above.
 3. **After Apple approves 1.0.1:** B10 phased release; B3 sync proof now; B5 if the device test found anything.
 4. **Android production:** C7 after C5 + C6.
 5. **Console completion:** 👤 D7 → D8 → D9 (next Android release without admin).
