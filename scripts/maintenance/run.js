@@ -282,6 +282,43 @@ async function grantpremium(db, auth, arg) {
   notice("dry run: code '<uid> unlimited apply' or '<uid> single apply' grants (no email); '<uid> email' sends the email");
 }
 
+// Retired-plan Google Play subscriptions (owner, 29 Nov 2026): the sync ignores retired products, so a stored ACTIVE status can be
+// stale. Dry run reads the live state of every retired-plan purchase; `apply` cancels the ones still renewing (Play v1
+// purchases.subscriptions.cancel: no refund, the subscription runs to its expiry and stops). Holders keep their admin grant.
+// Tokens are never printed.
+async function retiredsubcancel(db, arg) {
+  const SUPPORTED = new Set(["package_pro_mrr", "package_single_mrr"]);
+  const apply = String(arg || "").trim() === "apply";
+  const { GoogleAuth } = require(path.join(__dirname, "../../functions/node_modules/google-auth-library"));
+  const client = await new GoogleAuth({ scopes: ["https://www.googleapis.com/auth/androidpublisher"] }).getClient();
+  const base = "https://androidpublisher.googleapis.com/androidpublisher/v3/applications/app.geonajjar.prohost/purchases";
+  const live = async (token) => (await client.request({ url: `${base}/subscriptionsv2/tokens/${encodeURIComponent(token)}` })).data;
+  const retired = (await db.collection("subscriptions").get()).docs.filter((d) => d.data().productId && !SUPPORTED.has(d.data().productId) && d.data().purchaseToken);
+  if (!retired.length) { notice("retiredsubcancel: no retired-plan Play purchases on record"); return; }
+  for (const d of retired) {
+    const x = d.data();
+    const p = x.userId ? (await db.collection("user_profiles").doc(x.userId).get()).data() || {} : {};
+    const who = `${p.displayCode || "?"} (${x.productId}/${x.basePlanId || "-"}, grant=${p.entitlementSource || "-"})`;
+    let st;
+    try { st = await live(x.purchaseToken); } catch (e) { fail(`${who}: Play lookup failed ${e.response?.status || ""} ${e.message}`); continue; }
+    const auto = (st.lineItems || []).some((li) => li.autoRenewingPlan?.autoRenewEnabled);
+    const expiry = (st.lineItems || []).map((li) => li.expiryTime).filter(Boolean).sort().pop() || "-";
+    notice(`${who}: live=${st.subscriptionState} autoRenew=${auto} expiry=${expiry}`);
+    const renewing = auto && ["SUBSCRIPTION_STATE_ACTIVE", "SUBSCRIPTION_STATE_IN_GRACE_PERIOD", "SUBSCRIPTION_STATE_ON_HOLD", "SUBSCRIPTION_STATE_PAUSED"].includes(st.subscriptionState);
+    if (!renewing) { await d.ref.update({ liveState: st.subscriptionState || "", liveCheckedAt: Date.now() }).catch(() => undefined); continue; }
+    if (!apply) { notice(`${who}: would cancel (run again with code apply)`); continue; }
+    await step(`cancel ${p.displayCode || "?"}`, async () => {
+      await client.request({ url: `${base}/subscriptions/${encodeURIComponent(x.productId)}/tokens/${encodeURIComponent(x.purchaseToken)}:cancel`, method: "POST" });
+      const after = await live(x.purchaseToken);
+      const stillAuto = (after.lineItems || []).some((li) => li.autoRenewingPlan?.autoRenewEnabled);
+      await d.ref.update({ liveState: after.subscriptionState || "", retiredCancelledAt: Date.now(), liveCheckedAt: Date.now() });
+      const { recordAuditLog } = require(`${LIB}/lib/auditLog`);
+      await recordAuditLog({ actionType: "RETIRED_PLAN_CANCELLED", actorEmail: "maintenance@pro-host.tech", severity: "WARN", details: `${p.displayCode || "?"} ${x.productId}: Play subscription stopped renewing (owner request 29 Nov 2026)` }).catch(() => undefined);
+      return `live=${after.subscriptionState} autoRenew=${stillAuto}`;
+    });
+  }
+}
+
 async function retiregrowth(db) {
   // Only package_pro_mrr exists now. Whoever still has Pro Host through a retired plan keeps it
   // as a permanent admin grant (owner's decision, Oct 2026); every open billing row for a
@@ -2417,6 +2454,7 @@ async function smsauth(db, arg) {
   else if (task === "ttl") await ttl(db, (arg || "").trim());
   else if (task === "lifecycle") await lifecycle((arg || "").trim());
   else if (task === "retiregrowth") { await retiregrowth(db); await audit(db, auth); }
+  else if (task === "retiredsubcancel") await retiredsubcancel(db, arg);
   else if (task === "emailauth") await emailauth(db);
   else if (task === "enableemaillink") { await enableemaillink(); await emailauth(db); }
   else if (task === "mailtest") { await mailtest(db); await emailauth(db); }
