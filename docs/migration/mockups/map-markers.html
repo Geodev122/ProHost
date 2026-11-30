@@ -1,0 +1,279 @@
+<title>ProHost Map Markers</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Roboto:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,500,1,0&display=block">
+<style>
+/* Layout: a choosing sheet. Palette first, today's marker as a reference, then one band per design (A–F):
+   a light map scene, a dark map scene, and all 16 space types on a map strip. */
+:root{
+  --bg:#f5f7fa; --fg:#1b242f; --muted:#5b6777; --line:#dde3ea; --panel:#ffffff; --brand:#2B5A8C; --brand-soft:#e3ecf6;
+  --display:"Manrope",system-ui,sans-serif; --body:"Roboto",system-ui,sans-serif;
+  /* Map pictures: fixed colours, they depict a light and a dark Google map whatever the page theme is. */
+  --land:#f1eee8; --sea:#a9d3e2; --road:#ffffff; --road-edge:#e2ddd3; --park:#cfe8c6;
+  --dland:#1d242e; --dsea:#0f2232; --droad:#2d3846; --dpark:#1f3326;
+  --ink:#1b242f; --white:#ffffff;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11161f;--fg:#e8edf4;--muted:#9aa7b8;--line:#2f3a4c;--panel:#18202c;--brand:#93B8E0;--brand-soft:#1f2c3f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#11161f;--fg:#e8edf4;--muted:#9aa7b8;--line:#2f3a4c;--panel:#18202c;--brand:#93B8E0;--brand-soft:#1f2c3f;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+h1{font-family:var(--display);font-weight:800;font-size:30px;line-height:1.15;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-weight:800;font-size:21px;margin:0;text-wrap:balance}
+h3{font-family:var(--display);font-weight:700;font-size:15px;margin:0}
+p{margin:0}
+.lede{color:var(--muted);max-width:68ch}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.intro{display:flex;flex-direction:column;gap:10px}
+.howto{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px;font-size:13px}
+.chip b{font-family:var(--display)}
+.ms{font-family:"Material Symbols Rounded";font-weight:500;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;direction:ltr;-webkit-font-feature-settings:"liga";font-feature-settings:"liga";font-variation-settings:"FILL" 1,"wght" 500,"opsz" 24;user-select:none}
+
+/* Palette */
+.palette{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.ptype{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}
+.ptype .sw{flex:none;width:30px;height:30px;border-radius:9px;background:var(--c);display:grid;place-items:center;color:var(--white)}
+.ptype .sw .ms{font-size:18px}
+.ptype div{min-width:0}
+.ptype b{display:block;font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ptype small{color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+.fam{display:flex;flex-direction:column;gap:6px}
+
+/* Design bands */
+.design{display:flex;flex-direction:column;gap:14px;padding-top:26px;border-top:1px solid var(--line)}
+.dhead{display:flex;gap:14px;align-items:flex-start}
+.letter{flex:none;width:44px;height:44px;border-radius:12px;background:var(--brand);color:var(--bg);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:22px}
+.dhead p{color:var(--muted);max-width:70ch}
+.scenes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0;padding:0;list-style:none}
+.notes li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
+.notes b{display:block;font-family:var(--display);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+figure{margin:0;display:flex;flex-direction:column;gap:6px;min-width:0}
+figcaption{font-size:12px;color:var(--muted)}
+
+/* Map pictures */
+.map{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.map.light{background:
+  radial-gradient(ellipse 70px 46px at 72% 30%,var(--park) 98%,transparent 100%),
+  radial-gradient(ellipse 50px 34px at 38% 78%,var(--park) 98%,transparent 100%),
+  linear-gradient(101deg,var(--sea) 0 11%,transparent 11.2%),
+  repeating-linear-gradient(28deg,transparent 0 54px,var(--road-edge) 54px 55px,var(--road) 55px 60px,var(--road-edge) 60px 61px),
+  repeating-linear-gradient(-62deg,transparent 0 84px,var(--road-edge) 84px 85px,var(--road) 85px 90px,var(--road-edge) 90px 91px),
+  var(--land)}
+.map.dark{background:
+  radial-gradient(ellipse 70px 46px at 72% 30%,var(--dpark) 98%,transparent 100%),
+  radial-gradient(ellipse 50px 34px at 38% 78%,var(--dpark) 98%,transparent 100%),
+  linear-gradient(101deg,var(--dsea) 0 11%,transparent 11.2%),
+  repeating-linear-gradient(28deg,transparent 0 54px,var(--droad) 54px 60px),
+  repeating-linear-gradient(-62deg,transparent 0 84px,var(--droad) 84px 90px),
+  var(--dland)}
+.scene{height:270px}
+.at{position:absolute;transform:translate(-50%,-100%)}
+.at.c{transform:translate(-50%,-50%)}
+.strip{display:grid;grid-template-columns:repeat(8,1fr);gap:4px 6px;padding:14px 10px 10px}
+.cell{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:0;min-height:96px}
+.cell span.lbl{font-size:10.5px;line-height:1.2;text-align:center;color:var(--ink);background:rgba(255,255,255,.82);border-radius:6px;padding:1px 5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Shared marker bits */
+.mk{position:relative;display:inline-flex;align-items:center;justify-content:center;color:var(--white)}
+.shadow{filter:drop-shadow(0 2px 3px rgba(0,0,0,.28))}
+
+/* TODAY: gradient teardrop, white outline, white centre with a dot */
+.today{width:36px;height:54px}
+.today svg{width:100%;height:100%;overflow:visible}
+.todaycl{width:46px;height:46px;border-radius:50%;background:color-mix(in srgb,#2B5A8C 25%,transparent);display:grid;place-items:center}
+.todaycl i{width:34px;height:34px;border-radius:50%;background:linear-gradient(#4A7DB3,#2B5A8C);border:2.5px solid #fff;color:#fff;font:700 14px/29px var(--body);text-align:center;font-style:normal}
+
+/* A: glyph pin */
+.pinA{width:calc(34px*var(--s,1));height:calc(45px*var(--s,1))}
+.pinA svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pinA .ms{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:calc(17px*var(--s,1))}
+.pinA.sel::before{content:"";position:absolute;left:50%;top:38%;width:64px;height:64px;transform:translate(-50%,-50%);border-radius:50%;background:color-mix(in srgb,var(--c) 28%,transparent)}
+.clA{width:40px;height:40px;border-radius:50%;background:#2B5A8C;border:2.5px solid #fff;font:700 14px var(--body)}
+.clA.big{width:48px;height:48px;font-size:15px}
+
+/* B: round badge with pointer; selected grows into a named pill */
+.badge{flex-direction:column}
+.badge .dot{width:32px;height:32px;border-radius:50%;background:var(--c);border:2.5px solid #fff;display:grid;place-items:center}
+.badge .dot .ms{font-size:17px}
+.badge::after,.pill::after{content:"";width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:7px solid #fff;margin-top:-1px}
+.badge .pill{display:inline-flex;align-items:center;gap:6px;background:var(--c);border:2.5px solid #fff;border-radius:999px;padding:5px 12px 5px 7px;font:700 13px var(--display);white-space:nowrap}
+.badge .pill .ms{font-size:18px}
+.badge.sel::after{border-top-color:#fff}
+.clB{flex-direction:column;align-items:center}
+.clB .num{width:38px;height:38px;border-radius:50%;background:#fff;color:#2B5A8C;border:2.5px solid #2B5A8C;display:grid;place-items:center;font:800 14px var(--display)}
+.clB .dots{display:flex;margin-top:-7px}
+.clB .dots i{width:12px;height:12px;border-radius:50%;border:2px solid #fff;margin-left:-3px}
+
+/* C: price pill */
+.price{flex-direction:column}
+.price .tag{display:inline-flex;align-items:center;gap:6px;background:#fff;color:var(--ink);border-radius:999px;padding:4px 10px 4px 5px;font:700 13px var(--body);white-space:nowrap;font-variant-numeric:tabular-nums}
+.price .tag i{width:20px;height:20px;border-radius:50%;background:var(--c);display:grid;place-items:center;color:#fff;font-style:normal}
+.price .tag i .ms{font-size:13px}
+.price::after{content:"";border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid #fff;margin-top:-1px}
+.price.sel .tag{background:var(--c);color:#fff;transform:scale(1.12)}
+.price.sel .tag i{background:#fff;color:var(--c)}
+.price.sel::after{border-top-color:var(--c);margin-top:1px}
+.clC{background:#1b242f;color:#fff;border:2px solid #fff;border-radius:999px;padding:4px 11px;font:700 13px var(--body);white-space:nowrap}
+
+/* D: squircle tile */
+.sq{flex-direction:column}
+.sq .tile{width:32px;height:32px;border-radius:10px;background:var(--c);display:grid;place-items:center;border:2px solid #fff}
+.sq .tile .ms{font-size:18px}
+.sq::after{content:"";width:9px;height:9px;background:var(--c);transform:rotate(45deg);margin-top:-6px;border-right:2px solid #fff;border-bottom:2px solid #fff}
+.sq.sel .tile{width:40px;height:40px;border-radius:12px;box-shadow:0 0 0 3px #2B5A8C}
+.sq.sel .tile .ms{font-size:22px}
+.clD{width:38px;height:38px;border-radius:11px;background:#2B5A8C;border:2px solid #fff;font:800 14px var(--display);box-shadow:4px -4px 0 -1px #6E97C4,8px -8px 0 -2px #b8cde3}
+
+/* E: quiet dot; the selected one becomes a full pin */
+.qdot{width:16px;height:16px;border-radius:50%;background:var(--c);border:3px solid #fff}
+.qwrap{display:grid;place-items:center;height:16px}
+.pulse{position:absolute;left:50%;bottom:-6px;width:26px;height:10px;border-radius:50%;transform:translateX(-50%);background:color-mix(in srgb,var(--c) 45%,transparent)}
+.clE{width:46px;height:46px;border-radius:50%;background:color-mix(in srgb,#2B5A8C 22%,transparent);display:grid;place-items:center}
+.clE b{width:28px;height:28px;border-radius:50%;background:#2B5A8C;border:2px solid #fff;display:grid;place-items:center;font:700 12px var(--body)}
+
+/* F: rooms ring */
+.ring{flex-direction:column}
+.ring .rg{width:36px;height:36px;border-radius:50%;background:var(--g);display:grid;place-items:center;border:2px solid #fff}
+.ring .rg .in{width:24px;height:24px;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--c)}
+.ring .rg .ms{font-size:16px}
+.ring::after{content:"";border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid #fff;margin-top:-1px}
+.ring.sel .rg{width:46px;height:46px}
+.ring.sel .rg .in{width:30px;height:30px}
+.ring.sel .rg .ms{font-size:20px}
+.clF{width:44px;height:44px;border-radius:50%;background:var(--g);display:grid;place-items:center;border:2px solid #fff}
+.clF b{width:30px;height:30px;border-radius:50%;background:#fff;color:#1b242f;display:grid;place-items:center;font:800 12px var(--display)}
+.rooms{display:flex;flex-wrap:wrap;gap:6px}
+.rooms .chip i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+
+.ref{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.ref .map{width:260px;height:120px;display:flex;align-items:center;justify-content:center;gap:18px}
+.footer{color:var(--muted);font-size:13px}
+
+@media (max-width:760px){
+  .scenes,.notes{grid-template-columns:1fr}
+  .strip{grid-template-columns:repeat(4,1fr)}
+  .ref{grid-template-columns:1fr}
+  .ref .map{width:100%}
+  h1{font-size:25px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="intro">
+    <span class="eyebrow">Explore map · choose one design</span>
+    <h1>ProHost Map Markers</h1>
+    <p class="lede">Six marker designs, A to F. Each one is shown for all 16 space types, with the selected marker and clusters, on the
+      light map and the dark map. Pins carry the colour and icon of the listing's space type. If an admin sets a colour for a type in
+      Schema, that colour still wins.</p>
+    <div class="howto">
+      <span class="chip">Reply with one letter, e.g. <b>B</b></span>
+      <span class="chip">or a mix, e.g. <b>B pins + F clusters</b></span>
+      <span class="chip">Colours can change after you pick</span>
+    </div>
+  </header>
+
+  <section class="fam" aria-labelledby="pal-h">
+    <h2 id="pal-h">One colour and icon per space type</h2>
+    <p class="lede">Today 16 types share only 6 colours, so different types look the same. Proposed: 16 colours in families
+      (work in blues, medical in greens and teals, hospitality and events in violet and coral, education in gold, wellness and sport in
+      pink and lime). The icon is the one the type already has in Schema.</p>
+    <div class="palette" id="palette"></div>
+  </section>
+
+  <section class="fam" aria-labelledby="today-h">
+    <h2 id="today-h">Today, for reference</h2>
+    <div class="ref">
+      <div class="map light" id="today"></div>
+      <p class="lede">Gradient teardrop with a white centre dot; colour picked from 6 shades; selected = gold pin with a halo; clusters =
+        blue bubble with a count.</p>
+    </div>
+  </section>
+
+  <div id="designs" class="wrap" style="gap:40px"></div>
+
+  <p class="footer">Sample places and prices for illustration. Prices on the real map come from each listing's lowest configured price,
+    with its own unit (per hour, shift, day, month or person).</p>
+</div>
+
+<script>
+const T=[
+ {id:"ST-01",n:"Private Office",i:"apartment",c:"#2B5A8C",f:"Work"},
+ {id:"ST-02",n:"Center",i:"domain",c:"#1F6F5C",f:"Medical"},
+ {id:"ST-03",n:"Polyclinic",i:"local_hospital",c:"#119C9A",f:"Medical"},
+ {id:"ST-04",n:"Co-working Space",i:"groups",c:"#E0961A",f:"Work"},
+ {id:"ST-05",n:"Executive Boardroom",i:"meeting_room",c:"#4A4FC2",f:"Work"},
+ {id:"ST-06",n:"Consultation Suite",i:"psychology",c:"#7B55C4",f:"Medical"},
+ {id:"ST-07",n:"Hotel & Serviced Apartments",i:"hotel",c:"#9B3FA8",f:"Hospitality"},
+ {id:"ST-08",n:"Hospital / Medical Center",i:"local_hospital",c:"#C62F35",f:"Medical"},
+ {id:"ST-09",n:"School / Academy",i:"school",c:"#B88700",f:"Education"},
+ {id:"ST-10",n:"Corporate Campus",i:"account_balance",c:"#1E7DB8",f:"Work"},
+ {id:"ST-11",n:"Event Venue / Banquet Hall",i:"celebration",c:"#EE6136",f:"Hospitality"},
+ {id:"ST-12",n:"Sports Complex",i:"sports_soccer",c:"#5A9A1B",f:"Wellness & sport"},
+ {id:"ST-13",n:"Beauty / Wellness Center",i:"spa",c:"#D23F88",f:"Wellness & sport"},
+ {id:"ST-14",n:"Pharmacy / Diagnostic Lab",i:"biotech",c:"#33A04B",f:"Medical"},
+ {id:"ST-15",n:"Legal & Professional Office",i:"gavel",c:"#4A5568",f:"Work"},
+ {id:"ST-16",n:"Hybrid Work Hub",i:"hub",c:"#8A6A35",f:"Work"}];
+const PRICE=["$320/mo","$15/h","$12/h","$8/day","$25/h","$10/h","$60/day","$30/shift","$18/h","$400/mo","$250/day","$20/h","$14/h","$350/mo","$11/h","$9/day"];
+// F: room (division) types inside a listing
+const R={office:"#2B5A8C",meeting:"#4A4FC2",clinic:"#119C9A",desk:"#E0961A",hall:"#EE6136",studio:"#D23F88"};
+const ROOMS=[["office","meeting"],["clinic","office"],["clinic"],["desk","meeting","office"],["meeting"],["clinic","office"],["hall","meeting"],["clinic"],["office","studio"],["office","meeting","hall"],["hall"],["studio","desk"],["studio","clinic"],["clinic"],["office","meeting"],["desk","office","meeting"]];
+const conic=cols=>{const n=cols.length,step=100/n;return "conic-gradient("+cols.map((c,k)=>`${c} ${k*step}% ${(k+1)*step}%`).join(",")+")"};
+const ms=i=>`<span class="ms" aria-hidden="true">${i}</span>`;
+const PIN="M20 50C20 50 4 31.5 4 19A16 16 0 1 1 36 19C36 31.5 20 50 20 50Z";
+
+const D={
+ A:{name:"Glyph pin",line:"The classic map pin, filled with the type colour, the type icon in white and a white outline. Selected grows with a soft halo.",
+   good:"Instantly reads as a place on a map; the icon tells the type without a legend.",watch:"Pins stand tall, so a busy street hides more of the map than round markers.",
+   pin:(t,sel)=>`<div class="mk pinA shadow${sel?" sel":""}" style="--c:${t.c};--s:${sel?1.3:1}"><svg viewBox="0 0 40 52" aria-hidden="true"><path d="${PIN}" fill="${t.c}" stroke="#fff" stroke-width="2.6"/></svg>${ms(t.i)}</div>`,
+   cl:(n,big)=>`<div class="mk clA shadow${big?" big":""}">${n}</div>`},
+ B:{name:"Round badge",line:"A white-ringed circle with the type icon and a small pointer. The selected badge opens into a pill with the place's name.",
+   good:"Compact and friendly; the name on the selected one saves a tap.",watch:"Two badges at the same spot need the cluster to separate them.",
+   pin:(t,sel,k)=>sel?`<div class="mk badge shadow sel" style="--c:${t.c}"><span class="pill">${ms(t.i)}${NAMES[k%NAMES.length]}</span></div>`:`<div class="mk badge shadow" style="--c:${t.c}"><span class="dot">${ms(t.i)}</span></div>`,
+   cl:(n,big,cols)=>`<div class="mk clB shadow"><span class="num">${n}</span><span class="dots">${cols.slice(0,3).map(c=>`<i style="background:${c}"></i>`).join("")}</span></div>`},
+ C:{name:"Price pill",line:"A white chip with the lowest price and unit, and a small type-coloured icon. The selected chip fills with the type colour.",
+   good:"People compare prices straight from the map, like the big booking apps.",watch:"Wider than an icon, so more overlap; units must stay short (/h, /day, /mo).",
+   pin:(t,sel,k)=>`<div class="mk price shadow${sel?" sel":""}" style="--c:${t.c}"><span class="tag"><i>${ms(t.i)}</i>${PRICE[k]}</span></div>`,
+   cl:(n)=>`<div class="mk clC shadow">${n} places</div>`},
+ D:{name:"Squircle tile",line:"An app-icon style rounded square with the type icon and a short tail. The selected tile grows with a brand-blue ring.",
+   good:"Modern and tidy; matches ProHost's rounded cards and chips.",watch:"Square shapes read a little less like a map pin at first glance.",
+   pin:(t,sel)=>`<div class="mk sq shadow${sel?" sel":""}" style="--c:${t.c}"><span class="tile">${ms(t.i)}</span></div>`,
+   cl:(n)=>`<div class="mk clD shadow">${n}</div>`},
+ E:{name:"Quiet dot",line:"A small type-coloured dot with a white ring keeps the map calm. Only the selected place becomes a full icon pin.",
+   good:"Least clutter; the map and street names stay readable in busy areas.",watch:"The type shows only by colour until a dot is tapped.",
+   pin:(t,sel)=>sel?`<div class="mk pinA shadow sel" style="--c:${t.c};--s:1.3"><svg viewBox="0 0 40 52" aria-hidden="true"><path d="${PIN}" fill="${t.c}" stroke="#fff" stroke-width="2.6"/></svg>${ms(t.i)}</div>`:`<div class="qwrap"><div class="mk qdot shadow" style="--c:${t.c}"></div></div>`,
+   cl:(n)=>`<div class="mk clE"><b>${n}</b></div>`},
+ F:{name:"Rooms ring",line:"A round marker with the type icon in the centre and a ring split by the kinds of rooms inside the place (office, meeting room, clinic room, desk, hall, studio). Clusters show the mix of types as a ring.",
+   good:"Shows what you can book inside before you tap; strongest use of the multi-type data.",watch:"Busiest look; needs a short legend of room colours on the map.",
+   pin:(t,sel,k)=>`<div class="mk ring shadow${sel?" sel":""}" style="--c:${t.c};--g:${conic(ROOMS[k].map(r=>R[r]))}"><span class="rg"><span class="in">${ms(t.i)}</span></span></div>`,
+   cl:(n,big,cols)=>`<div class="mk clF shadow" style="--g:${conic(cols)}"><b>${n}</b></div>`}
+};
+const NAMES=["Hamra Clinic Suites","Verdun Offices","Achrafieh Hub","Jounieh Studio","Saida Medical","Byblos Desk Hub"];
+// Scene: [x%, y%, type index | cluster, selected]
+const SCENE=[[24,30,0],[40,22,2],[57,44,3],[78,62,6],[33,70,12],[65,24,4,true],[88,30,9],[50,78,13],[16,52,"c",7,[0,2,3]],[82,86,"c",24,[6,10,11,4]],[70,82,"c","99+",[0,3,2,12,14]]];
+
+function scene(d,dark){
+  const el=[];
+  for(const s of SCENE){
+    if(s[2]==="c"){el.push(`<div class="at c" style="left:${s[0]}%;top:${s[1]}%">${d.cl(s[3],s[3]==="99+",s[4].map(k=>T[k].c))}</div>`);continue}
+    el.push(`<div class="at" style="left:${s[0]}%;top:${s[1]}%;z-index:${s[3]?3:1}">${d.pin(T[s[2]],!!s[3],s[2])}</div>`);
+  }
+  return `<figure><div class="map ${dark?"dark":"light"} scene" role="img" aria-label="${d.name} on a ${dark?"dark":"light"} map">${el.join("")}</div><figcaption>${dark?"Dark map":"Light map"} · one selected, clusters of 7, 24 and 99+</figcaption></figure>`;
+}
+function strip(d){
+  return `<figure><div class="map light strip">${T.map((t,k)=>`<div class="cell">${d.pin(t,false,k)}<span class="lbl" title="${t.n}">${t.n}</span></div>`).join("")}</div><figcaption>All 16 space types</figcaption></figure>`;
+}
+document.getElementById("palette").innerHTML=T.map(t=>`<div class="ptype" style="--c:${t.c}"><span class="sw">${ms(t.i)}</span><div><b title="${t.n}">${t.n}</b><small>${t.f} · ${t.c}</small></div></div>`).join("");
+const old=["#6E97C4,#2B5A8C","#FF8F73,#F25F4C","#7DD9A0,#4CAF72"];
+document.getElementById("today").innerHTML=old.map((p,k)=>{const [a,b]=p.split(",");return `<div class="mk today shadow"><svg viewBox="0 0 200 300" aria-hidden="true"><defs><linearGradient id="g${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><path d="M30.7 135A80 80 0 1 1 169.3 135L100 255Z" fill="url(#g${k})" stroke="#fff" stroke-width="10" stroke-linejoin="round"/><circle cx="100" cy="95" r="34" fill="#fff"/><circle cx="100" cy="95" r="12" fill="${b}"/></svg></div>`}).join("")+`<div class="todaycl"><i>24</i></div>`;
+document.getElementById("designs").innerHTML=Object.entries(D).map(([L,d])=>`
+  <section class="design" id="design-${L.toLowerCase()}" aria-labelledby="h-${L}">
+    <div class="dhead"><span class="letter" aria-hidden="true">${L}</span><div><h2 id="h-${L}">${L} · ${d.name}</h2><p>${d.line}</p></div></div>
+    ${L==="F"?`<div class="rooms">${Object.entries({Office:R.office,"Meeting room":R.meeting,"Clinic room":R.clinic,Desk:R.desk,Hall:R.hall,Studio:R.studio}).map(([n,c])=>`<span class="chip"><i style="--c:${c}"></i>${n}</span>`).join("")}</div>`:""}
+    <div class="scenes">${scene(d,false)}${scene(d,true)}</div>
+    ${strip(d)}
+    <ul class="notes"><li><b>Good for</b>${d.good}</li><li><b>Watch out</b>${d.watch}</li></ul>
+  </section>`).join("");
+</script>
