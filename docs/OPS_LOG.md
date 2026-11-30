@@ -442,3 +442,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   HTTPS `agentAdapter` (ID token + caller allow-list), website leads hand-over (off until the switch), Maintenance `agentquiet`,
   `agentbootstrap`, `agentcopy`, `agentcutover`, `agentcleanup`. Found and fixed: `boundary.test.ts` read the compiled `lib/` (no `.ts`
   files there), so both of its checks passed without checking anything; it now reads `src/` and also catches bare `import "…"`.
+- 30 Nov 2026 — G1: ProHost side live (build-and-deploy 46452883874 green: e2e, rules, deploy; `agentAdapter` deployed, switch
+  missing = active, so the agent runs as before). Maintenance `agentquiet` (46453813424): 15 agent events in 30 days, none between
+  00:00 and 09:00 Beirut → switch window 03:00 Beirut (01:00 UTC). New repo prepared locally (agent code, 151 tests green, Control Room
+  test green), waiting for the owner's project + repository (OWNER_TODO G1).

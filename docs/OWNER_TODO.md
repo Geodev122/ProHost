@@ -32,7 +32,10 @@ Last updated: 29 Nov 2026
 - ~~E6~~ done (owner, 29 Nov).
 - ~~E7 retired-plan Play subscription~~ checked 29 Nov: it expired on 4 Nov, nothing billed.
 - **J3** LinkedIn: Page admin, developer app with the Community Management API, redirect URL, then "Connect LinkedIn".
-- **G1** Decision D8: new Google project + a quiet window for moving the AI agent.
+- **G1** AI agent move (decided 30 Nov): (1) console.cloud.google.com › New project "social-agent" (no organization), note the ID;
+  (2) Billing › link the same billing account as ProHost; (3) IAM › Grant access › `firebase-adminsdk-fbsvc@prohost-f766f.iam.gserviceaccount.com`
+  › Owner (temporary: Claude removes it after the switch); (4) github.com/new › `social-agent`, Private, empty, and give the Claude GitHub
+  App access to it; (5) send Claude the project ID.
 - Standing items in the table below that are not marked done (Trust & Safety case, secret rotation, second owner, uptime URLs, App Check, temporary access).
 
 | # | Open item | Why it matters | How to do it |
