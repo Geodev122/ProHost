@@ -136,3 +136,5 @@ Done by Claude with a temporary admin account (`claude-remediation`, to be delet
 - New project accounts (created by `agentbootstrap`): `run-agent@` (runtime: logWriter, metricWriter, cloudtrace.agent, datastore.user,
   serviceUsageConsumer, run.invoker, eventarc.eventReceiver), `deploy@` (GitHub Actions via Workload Identity for geodev122/social-agent,
   no key), default compute account without Editor (build roles only).
+- 30 Nov 2026: `agentbootstrap` also enables `texttospeech.googleapis.com` in social-agent (the console's voice operator speaks with
+  Google Text-to-Speech). No new role: `run-agent@` and `deploy@` already hold serviceUsageConsumer.

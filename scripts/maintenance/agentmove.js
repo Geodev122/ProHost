@@ -29,6 +29,8 @@ const APIS = [
   "firebaseextensions.googleapis.com", "secretmanager.googleapis.com",
   // The console app (owner, 30 Nov 2026): Firebase Auth and Hosting.
   "identitytoolkit.googleapis.com", "firebasehosting.googleapis.com",
+  // The console's voice operator speaks with Google Cloud Text-to-Speech (owner, 30 Nov 2026); both accounts already consume services.
+  "texttospeech.googleapis.com",
 ];
 const RUNTIME_ROLES = ["roles/logging.logWriter", "roles/monitoring.metricWriter", "roles/cloudtrace.agent", "roles/datastore.user",
   "roles/serviceusage.serviceUsageConsumer", "roles/run.invoker", "roles/eventarc.eventReceiver"];
