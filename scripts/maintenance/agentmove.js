@@ -319,6 +319,11 @@ module.exports = function agentMove({ admin, notice, fail, step }) {
     } else if (action !== "status") throw new Error("action must be status, pause, resume or rollback");
     // Instances cache the switch for 15 s.
     notice(`agentcutover ${action}: ${await flags(db, project)}`);
+    if (action === "status") {
+      const urls = [];
+      for (const svc of ["igwebhook", "wawebhook", "liwebhook", "lioauth", "leadintake"]) urls.push(`${svc}=${(await serviceUrl(project, svc)) || "missing"}`);
+      notice(`agentcutover status: ${project} services ${urls.join(" ")}`);
+    }
   }
 
   async function agentcleanup(db, arg) {
