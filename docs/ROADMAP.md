@@ -11,7 +11,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 
 | Track | State | What finishes it |
 |---|---|---|
-| Android | production: **1.0.55 at 100 %** submitted 30 Nov (new map markers; live after Google's review; 1.0.54 live since 29 Nov); testing track closed, every release goes straight to production at 100 % (owner) | 👤 leave the internal test program on your phone (C8) |
+| Android | production: **1.0.55 at 100 %, live 30 Nov** (new map markers); testing track closed, every release goes straight to production at 100 % (owner) | 👤 leave the internal test program on your phone (C8) |
 | iOS | 1.0 live; 1.0.1 (build 25) + the 4 subscriptions In Review (Apple started 29 Nov); TestFlight build 28 (new map markers) | Apple's approval (watched daily, B11) → phased release (B10); sandbox + device tests done 29 Nov |
 | Admin console (web) | live at pro-host.tech/console: all tabs, Bookings, Diagnostics, Change price, header, free Premium grants | 👤 walk-through (D7) → fixes (D8) → Android admin removal (D9) |
 | Backend | live (main ddb2588, 101 functions, strict prodcheck passes); deploy retries quota and IAM-invoker failures | App Check re-measure (E2, 54.1 % verified on 30 Nov; next ~13 Dec), last service accounts (E4 after 👤 E6) |
@@ -72,10 +72,10 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 
 ### K. Agent console app (owner, 30 Nov)
 - ✅ **K1** Claude environment "social-agent" with the agent's memory and skills.
-- ◐ **K2** Console first batch (Flutter web, social-agent-999.web.app): overview, live inbox, leads, voice/chat operator.
-- ☐ 👤 **K3** Turn on Google sign-in for the console (Firebase › Authentication › Sign-in method › Google).
-- ☐ **K4** Next batches: agent settings, rules, knowledge, brand, platforms, simulator, posts.
-- ⛔ **K5** App becomes the main console, Sheet a read-only copy, old Control Room retired (after the owner uses the app).
+- ✅ **K2** Console first batch (Flutter web, social-agent-999.web.app): overview, live inbox, leads, voice/chat operator.
+- ✅ 👤 **K3** Google sign-in switched on for the console (30 Nov).
+- ☐ 👤 **K4** Next batches (owner took over the app, 30 Nov): agent settings, rules, knowledge, brand, platforms, simulator, posts.
+- ⛔ 👤 **K5** App becomes the main console, Sheet a read-only copy, old Control Room retired.
 
 ### I. Debug round 28 Nov — ✅ all live
 - ✅ **I2** Slots off only if unused · ✅ **I3** listing creation · ✅ **I4** booking life cycle · ✅ **I5** push cycle ·

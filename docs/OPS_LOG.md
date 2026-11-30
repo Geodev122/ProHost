@@ -459,3 +459,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   the console's Firebase web app and enables Auth + Hosting; new task `agentoperator` keeps the console's sign-in list (owner added).
   Console first batch (Flutter web, social-agent-999.web.app): Overview, live Inbox (all three platforms, manual reply, Take over),
   Leads + CSV, Operator (voice/text in any language, drafts confirmed by the owner). Owner step: enable Google sign-in (tracker K3).
+- 30 Nov 2026 — Android 1.0.55 (new map markers) is live: probe run 46486487526 shows production 1.0.55 [55] completed and the public
+  store page version 1.0.55, updated 30 Nov; `published.txt` = 1.0.55. App Store (ios-inspect 46486492871): 1.0.1 and the 4
+  subscriptions still In Review. Owner switched on Google sign-in for the agent console (K3) and took over the Flutter app (K4/K5).
