@@ -3,6 +3,8 @@
 // Functions code (functions/lib) so every step is the same logic as the admin buttons.
 //
 //   node scripts/maintenance/run.js audit            read-only integrity + billing health report
+//   node scripts/maintenance/run.js agentquiet|agentbootstrap|agentcopy|agentcutover|agentcleanup  the AI agent's move to its own
+//                                                    project (plan G1): see scripts/maintenance/agentmove.js
 //   node scripts/maintenance/run.js activityaudit [days]  read-only: Admin Activity log by method/principal (IAM, keys, APIs, VMs flagged), Cloud Run warnings, VMs
 //   node scripts/maintenance/run.js j8               production data hygiene (backup → cleanup)
 //   node scripts/maintenance/run.js retiregrowth     retired plans (growth/enterprise): holders → permanent grant, rows closed
@@ -2460,7 +2462,13 @@ async function smsauth(db, arg) {
   const db = admin.firestore();
   const auth = admin.auth();
   const [task, arg] = process.argv.slice(2);
+  const agent = require("./agentmove")({ admin, notice, fail, step }); // plan G1: the agent's move to its own project
   if (task === "audit") await audit(db, auth);
+  else if (task === "agentquiet") await agent.agentquiet(db, arg);
+  else if (task === "agentbootstrap") await agent.agentbootstrap(db, arg);
+  else if (task === "agentcopy") await agent.agentcopy(db, arg);
+  else if (task === "agentcutover") await agent.agentcutover(db, arg);
+  else if (task === "agentcleanup") await agent.agentcleanup(db, arg);
   else if (task === "j8") { await j8(db, auth); await audit(db, auth); }
   else if (task === "occupancy") await occupancy(db);
   else if (task === "favrecount") await favrecount(db, (arg || "").trim());

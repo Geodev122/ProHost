@@ -20,6 +20,7 @@ import { handleEvent } from "./webhook";
 import { pollDue } from "./commentPoller";
 import { adminOrganizations, authorizeUrl, challengeResponse, exchangeToken, freshLiComments, liCommentEvent, listComments, recentPosts, verifyLiSignature } from "./linkedin";
 import { runAs } from "../lib/runtimeIdentity";
+import { PAUSED_STATUS, agentActive } from "./runtimeSwitch";
 
 export const LI_REDIRECT = "https://pro-host.tech/li-oauth/callback";
 export const CONNECT_TTL_MS = 30 * 60_000;
@@ -53,6 +54,7 @@ export async function pollLinkedIn(config: IgConfig, now: number, force = false,
 }
 
 export const liCommentPoll = onSchedule({ ...runAs("ig"), schedule: "every 1 minutes", timeoutSeconds: 120, memory: "256MiB" }, async () => {
+  if (!(await agentActive())) return;
   for (const config of await loadAllConfigs()) {
     if (!isConnected(config, "linkedin")) continue;
     try {
@@ -65,6 +67,7 @@ export const liCommentPoll = onSchedule({ ...runAs("ig"), schedule: "every 1 min
 });
 
 export const liWebhook = onRequest({ ...runAs("ig"), cors: false, timeoutSeconds: 60, memory: "256MiB" }, async (req, res) => {
+  if (req.method === "POST" && !(await agentActive())) { res.status(PAUSED_STATUS).set("Retry-After", "120").send("paused"); return; }
   const configs = (await loadAllConfigs()).filter((c) => c.linkedin.clientSecret);
   if (req.method === "GET") {
     // Validation: answer the challenge with the app's client secret (the app id, when sent, picks the brand).
@@ -94,6 +97,7 @@ const page = (title: string, body: string) => `<!doctype html><meta charset="utf
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 export const liOauth = onRequest({ ...runAs("ig"), cors: false, timeoutSeconds: 60, memory: "256MiB" }, async (req, res) => {
+  if (!(await agentActive())) { res.status(PAUSED_STATUS).set("Retry-After", "600").send(page("Paused for a few minutes", "The assistant is moving to its new home. Please try again in 10 minutes.")); return; }
   const now = Date.now();
   res.set("Cache-Control", "no-store");
   try {

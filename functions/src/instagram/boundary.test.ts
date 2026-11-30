@@ -11,7 +11,8 @@ import { join, relative } from "node:path";
  *  2. The agent may import only this list of ProHost modules. Each entry is a seam still to be replaced by the AppAdapter interface
  *     (searchListings, accountInsight, offers, leadSink, adminNotify, knowledge, health). The list may shrink, never grow.
  */
-const SRC = join(__dirname, "..");
+// The TypeScript sources (this test runs from lib/, which holds only compiled .js: reading lib made both checks pass vacuously, fixed 30 Nov 2026).
+const SRC = join(__dirname, "..", "..", "src");
 const AGENT = join(SRC, "instagram");
 
 function walk(dir: string): string[] {
@@ -21,17 +22,20 @@ function walk(dir: string): string[] {
   });
 }
 
-const IMPORT = /from\s+"([^"]+)"/g;
+// Both `import x from "m"` and a bare side-effect `import "m"`.
+const IMPORT = /(?:from|import)\s+"([^"]+)"/g;
 const importsOf = (file: string) => [...readFileSync(file, "utf8").matchAll(IMPORT)].map((m) => m[1]).filter((s) => s.startsWith("."));
 
-const ALLOWED_PROHOST_IMPORTERS = new Set(["index.ts", join("website", "officeLeadSync.ts"), join("adapter", "prohostAdapter.ts")]);
+const ALLOWED_PROHOST_IMPORTERS = new Set(["index.ts", join("website", "officeLeadSync.ts")]);
+// adapter/ is ProHost's implementation of the agent's AppAdapter (in-process and, since G1, the HTTPS agentAdapter): it may use the agent's types.
+const ADAPTER_DIR = "adapter";
 
 test("ProHost modules do not import the agent (except the composition root)", () => {
   const offenders: string[] = [];
   for (const file of walk(SRC)) {
     if (file.startsWith(AGENT)) continue;
     const rel = relative(SRC, file);
-    if (ALLOWED_PROHOST_IMPORTERS.has(rel)) continue;
+    if (ALLOWED_PROHOST_IMPORTERS.has(rel) || rel.startsWith(ADAPTER_DIR + "/") || rel.startsWith(ADAPTER_DIR + "\\")) continue;
     for (const spec of importsOf(file)) {
       if (/(^|\/)instagram(\/|$)/.test(spec)) offenders.push(`${rel} imports ${spec}`);
     }
@@ -44,6 +48,7 @@ const AGENT_SEAMS = new Set([
   "lib/officeLeadFields", // aiAgent.ts / aiRuntime.ts -> adapter.leadSink
   "lib/whatsappAlerts", // sheetsBridge.ts -> adapter.health
   "lib/runtimeIdentity", // runAs(): deployment identity, stays as a deployment concern
+  "lib/admin", // Admin SDK init (side-effect import, uncaught until 30 Nov 2026): the agent project has its own
 ]);
 
 test("the agent imports only the listed ProHost seams", () => {

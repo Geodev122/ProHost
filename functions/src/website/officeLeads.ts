@@ -16,6 +16,7 @@ import { createHash } from "crypto";
 import * as logger from "firebase-functions/logger";
 import { HttpsError } from "firebase-functions/v2/https";
 import { getFirestore } from "firebase-admin/firestore";
+import { google } from "googleapis";
 import { onCall } from "../lib/callable";
 import { sendEmail, maskEmail } from "../lib/email";
 import { isPlausibleEmail, takeEmailSendSlot } from "../lib/emailRateLimit";
@@ -142,12 +143,33 @@ export const websiteOfficeLead = onCall({ ...runAs("auth"), cors: true }, async 
   await takeEmailSendSlot("web_office_ip", clientIp(request.rawRequest), 8);
   await takeEmailSendSlot("web_office_email", lead.email, 5);
   const now = Date.now();
-  await getFirestore().collection("ig_leads").doc(leadDocId(lead.email)).set({
+  const docId = leadDocId(lead.email);
+  const data = {
     kind: "office_owner", name: lead.name, email: lead.email, whatsapp: lead.whatsapp, profession: lead.profession, city: lead.city,
     role: lead.profession || "Office owner", need: `list my office${lead.city ? ` (${lead.city})` : ""}`, message: lead.message,
     lang: lead.lang, instagram: "", consentAt: now, source: "insta_story_form", tags: leadTags(lead.profession), utm: lead.utm,
     updatedAt: now, synced: false,
-  }, { merge: true });
-  logger.info("website_office_lead", { email: maskEmail(lead.email), profession: lead.profession });
+  };
+  // Once the agent runs in its own project (plan G1), its lead queue lives there: hand the lead over, so the sheet, the owner's
+  // DM and the recording back into ProHost (agentAdapter recordLead) work as before. Until then, or if the hand-over fails, queue here.
+  const intake = await leadIntakeUrl();
+  const forwarded = intake ? await forwardLead(intake, docId, data).then(() => true, (e: Error) => {
+    logger.error("website_office_lead_forward_failed", { message: e.message.slice(0, 200) });
+    return false;
+  }) : false;
+  if (!forwarded) await getFirestore().collection("ig_leads").doc(docId).set(data, { merge: true });
+  logger.info("website_office_lead", { email: maskEmail(lead.email), profession: lead.profession, forwarded });
   return { ok: true };
 });
+
+/** The agent project's lead intake URL (`app_config/agent_adapter.leadIntakeUrl`), set at the switch; empty before it. */
+async function leadIntakeUrl(): Promise<string> {
+  const v = (await getFirestore().collection("app_config").doc("agent_adapter").get().catch(() => undefined))?.get("leadIntakeUrl");
+  return typeof v === "string" && v.startsWith("https://") ? v : "";
+}
+
+/** POSTs { docId, data } with this function's Google ID token (the agent allows ProHost's run-auth account). */
+async function forwardLead(url: string, docId: string, data: Record<string, unknown>): Promise<void> {
+  const client = await new google.auth.GoogleAuth().getIdTokenClient(url);
+  await client.request({ url, method: "POST", data: { docId, data }, timeout: 20_000 });
+}

@@ -483,3 +483,6 @@ C1 step 4 — Storage on iOS: shared `BridgedStorageGateway` (Android paths, con
   `ImageBitmap`; Android → `BitmapDescriptor`, iOS → PNG `NSData` → `UIImage`), colours and rings in `MarkerColors.kt` (unit-tested);
   the Swift `MarkerImages` drawing and the Android `createCustomMarker`/`createClusterMarker` copies are gone. Shipped in Android 1.0.55
   and TestFlight build 28.
+- 30 Nov 2026 — G1 (agent move) ProHost side: `instagram/runtimeSwitch.ts`, `adapter/agentAdapter.ts` (+ tests), lead hand-over in
+  `website/officeLeads.ts`, `scripts/maintenance/agentmove.js`. Lesson: a source-scanning test must read `src/` (tests run from `lib/`,
+  which has only `.js`); check such a test fails on a planted violation before trusting it.

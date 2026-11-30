@@ -13,3 +13,15 @@ The agent project owns channels (Meta/WhatsApp), brands, conversation state, the
 | health | → versions/status | `igsmoke` additions |
 
 Migration order: (1) replace `officeLeads.ts → instagram/config+graph` import; (2) in-process `AppAdapter` interface with a ProHost implementation; (3) move hard-coded ProHost strings into `BrandProfile`; (4) leads for every brand; (5) shared contract tests and a contract-level read-only guard; (6) new repo + Google project, HTTPS adapter, one reversible webhook cutover.
+
+## HTTPS adapter (plan G1, 30 Nov 2026)
+ProHost function `agentAdapter` (`functions/src/adapter/agentAdapter.ts`, runs as `run-ig`, which has Play, Firestore and FCM access).
+POST `{ op, args }` with `Authorization: Bearer <Google ID token>`; the token's audience must be the function URL and its email one of
+`app_config/agent_adapter.callers` (server-only; written by Maintenance `agentbootstrap`). Ops: `version`, `readOffers`, `loadListings`,
+`lookupInsight {email}`, `sendAdminMail {to, subject, html, headers}` (only to `mailTo`, default admin@pro-host.tech), `recordLead {lead}`
+(today's `recordOfficeLead` without the Instagram DM; returns `alert` so the agent DMs the owner), `health` (WhatsApp-alerts line),
+`knowledge` (release-notes text). Website leads: `websiteOfficeLead` hands the lead to the agent's `leadIntake` once
+`app_config/agent_adapter.leadIntakeUrl` is set (at the switch), else queues `ig_leads` here as before.
+Which copy runs: `app_config/instagram_runtime.active` (ProHost: missing = active; social-agent: bootstrap writes false). A paused copy
+answers webhook POSTs with 503 (Meta/LinkedIn retry) and its schedules do nothing. Tasks: `agentquiet`, `agentbootstrap`, `agentcopy`,
+`agentcutover status|pause|resume|rollback`, `agentcleanup` (`scripts/maintenance/agentmove.js`).

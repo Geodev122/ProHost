@@ -1,0 +1,144 @@
+/**
+ * agentAdapter: the HTTPS side of the AI agent's AppAdapter (plan G1, 30 Nov 2026). After the agent moves to its own Google project
+ * ("social-agent"), this is the only way it reaches ProHost: POST { op, args } with a Google ID token in `Authorization: Bearer`.
+ * The token must be issued for this function's URL (`audience`) to a caller on the allow-list (the agent's runtime account), both
+ * kept in `app_config/agent_adapter` (server-only). Runs as run-ig, which already has the Play catalogue, Firestore and FCM access
+ * these operations need. Read-only on ProHost data apart from the mail queue and the lead recording ProHost already does today.
+ */
+import * as logger from "firebase-functions/logger";
+import { onRequest } from "firebase-functions/v2/https";
+import { getFirestore } from "firebase-admin/firestore";
+import { google } from "googleapis";
+import "../lib/admin";
+import { runAs } from "../lib/runtimeIdentity";
+import { readPlayCatalog } from "../billing/playCatalogLive";
+import { sendEmail } from "../lib/email";
+import { whatsAppStatusLine, WA_DOC } from "../lib/whatsappAlerts";
+import { lookupAccountInsight } from "./accountInsight";
+import { loadListingRows } from "./listingRows";
+import { leadFromDoc, needsRecording } from "../website/officeLeadSync";
+import { ownerAlertText, recordOfficeLead } from "../website/officeLeads";
+import { RELEASE_KNOWLEDGE } from "../instagram/aiRelease.generated";
+
+export const ADAPTER_DOC = "agent_adapter";
+export const ADAPTER_VERSION = 1;
+
+export interface AdapterSettings {
+  /** The URL the agent asks Google to issue its ID token for (this function's Cloud Run URL). */
+  audience: string;
+  /** Service-account emails allowed to call (the agent project's runtime account). */
+  callers: string[];
+  /** Addresses sendAdminMail may write to (ProHost's admin inbox). */
+  mailTo: string[];
+}
+
+export function settingsFrom(d: Record<string, unknown> | undefined): AdapterSettings {
+  const list = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && !!x.trim()).map((x) => x.trim().toLowerCase()) : []);
+  const mailTo = list(d?.mailTo);
+  return { audience: typeof d?.audience === "string" ? d.audience.trim() : "", callers: list(d?.callers), mailTo: mailTo.length ? mailTo : ["admin@pro-host.tech"] };
+}
+
+/** Why a verified token's claims may not call, or null when they may (pure; unit-tested). */
+export function refusal(claims: { email?: unknown; email_verified?: unknown } | undefined, s: AdapterSettings): string | null {
+  if (!s.audience || !s.callers.length) return "adapter not configured";
+  if (!claims) return "no token";
+  const email = typeof claims.email === "string" ? claims.email.toLowerCase() : "";
+  if (!email || claims.email_verified !== true) return "token has no verified email";
+  if (!s.callers.includes(email)) return "caller not allowed";
+  return null;
+}
+
+export interface AdapterDeps {
+  readOffers: () => Promise<unknown>;
+  loadListings: () => Promise<unknown>;
+  lookupInsight: (email: string, now: number) => Promise<unknown>;
+  sendMail: (mail: { to: string; subject: string; html: string; headers?: Record<string, string> }) => Promise<unknown>;
+  recordLead: (doc: Record<string, unknown>, now: number) => Promise<unknown>;
+  health: () => Promise<unknown>;
+  knowledge: () => Promise<unknown>;
+}
+
+export class AdapterError extends Error {
+  constructor(public status: number, message: string) { super(message); }
+}
+
+const obj = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
+
+/** Runs one operation (pure dispatch; unit-tested with fakes). */
+export async function runOp(op: unknown, rawArgs: unknown, s: AdapterSettings, deps: AdapterDeps, now: number): Promise<unknown> {
+  const args = obj(rawArgs);
+  switch (op) {
+    case "version": return { version: ADAPTER_VERSION };
+    case "readOffers": return deps.readOffers();
+    case "loadListings": return deps.loadListings();
+    case "lookupInsight": {
+      const email = typeof args.email === "string" ? args.email.trim().slice(0, 254) : "";
+      if (!email) throw new AdapterError(400, "email required");
+      return deps.lookupInsight(email, now);
+    }
+    case "sendAdminMail": {
+      const to = typeof args.to === "string" ? args.to.trim().toLowerCase() : "";
+      if (!s.mailTo.includes(to)) throw new AdapterError(403, "recipient not allowed");
+      const subject = typeof args.subject === "string" ? args.subject.slice(0, 300) : "";
+      const html = typeof args.html === "string" ? args.html.slice(0, 200_000) : "";
+      if (!subject || !html) throw new AdapterError(400, "subject and html required");
+      const headers = Object.fromEntries(Object.entries(obj(args.headers)).filter(([, v]) => typeof v === "string").slice(0, 10)) as Record<string, string>;
+      await deps.sendMail({ to, subject, html, ...(Object.keys(headers).length ? { headers } : {}) });
+      return { queued: true };
+    }
+    case "recordLead": {
+      const doc = obj(args.lead);
+      if (!needsRecording({ ...doc, recordedFor: undefined })) throw new AdapterError(400, "lead incomplete");
+      return deps.recordLead(doc, now);
+    }
+    case "health": return deps.health();
+    case "knowledge": return deps.knowledge();
+    default: throw new AdapterError(400, "unknown op");
+  }
+}
+
+const LIVE_DEPS: AdapterDeps = {
+  readOffers: async () => ({ basePlans: (await readPlayCatalog()).basePlans }),
+  loadListings: loadListingRows,
+  lookupInsight: lookupAccountInsight,
+  sendMail: (mail) => sendEmail(mail),
+  // The agent claims the lead in its own project and sends the owner's Instagram DM itself with `alert`.
+  recordLead: async (doc, now) => {
+    const lead = leadFromDoc(doc);
+    return { ...(await recordOfficeLead(lead, now)), alert: ownerAlertText(lead) };
+  },
+  health: async () => ({ whatsappAlerts: whatsAppStatusLine((await getFirestore().collection("app_config").doc(WA_DOC).get()).data()) }),
+  knowledge: async () => ({ release: RELEASE_KNOWLEDGE }),
+};
+
+let cached: { at: number; s: AdapterSettings } | null = null;
+async function settings(now: number): Promise<AdapterSettings> {
+  if (cached && now - cached.at < 60_000) return cached.s;
+  const s = settingsFrom((await getFirestore().collection("app_config").doc(ADAPTER_DOC).get()).data());
+  cached = { at: now, s };
+  return s;
+}
+
+const oauth = new google.auth.OAuth2();
+
+export const agentAdapter = onRequest({ ...runAs("ig"), cors: false, memory: "512MiB", timeoutSeconds: 120 }, async (req, res) => {
+  const now = Date.now();
+  res.set("Cache-Control", "no-store");
+  if (req.method !== "POST") { res.status(405).json({ error: "method not allowed" }); return; }
+  const s = await settings(now);
+  const bearer = String(req.get("authorization") ?? "").match(/^Bearer\s+(.+)$/i)?.[1] ?? "";
+  let claims: { email?: unknown; email_verified?: unknown } | undefined;
+  if (bearer && s.audience) {
+    try { claims = (await oauth.verifyIdToken({ idToken: bearer, audience: s.audience })).getPayload(); } catch { claims = undefined; }
+  }
+  const why = refusal(claims, s);
+  if (why) { logger.warn("agent_adapter_refused", { why }); res.status(why === "adapter not configured" ? 503 : 401).json({ error: why }); return; }
+  const body = obj(req.body);
+  try {
+    res.status(200).json({ ok: true, result: await runOp(body.op, body.args, s, LIVE_DEPS, now) });
+  } catch (e) {
+    const status = e instanceof AdapterError ? e.status : 500;
+    logger[status >= 500 ? "error" : "warn"]("agent_adapter_op_failed", { op: String(body.op).slice(0, 40), status, message: (e as Error).message.slice(0, 200) });
+    res.status(status).json({ error: status >= 500 ? "failed" : (e as Error).message });
+  }
+});

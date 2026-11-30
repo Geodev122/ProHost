@@ -10,6 +10,7 @@ import { senderFor } from "./sender";
 import { Channel, Step } from "./types";
 import { liveOffersText } from "./aiOffers";
 import { runAs } from "../lib/runtimeIdentity";
+import { agentActive } from "./runtimeSwitch";
 
 /**
  * Silence handling for the DM agent: when the person went quiet after a question, send ONE nudge 3 h later about what they were
@@ -52,6 +53,7 @@ export async function runFollowUps(config: IgConfig, now: number, send?: (creds:
 }
 
 export const igFollowUps = onSchedule({ ...runAs("ig"), schedule: "every 1 minutes", timeoutSeconds: 60, memory: "256MiB" }, async () => {
+  if (!(await agentActive())) return;
   for (const config of await loadAllConfigs()) {
     if (!config.ai.enabled) continue;
     try {

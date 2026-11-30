@@ -8,12 +8,14 @@ import { brandRef, brandSecretsRef, isLegacyBrand } from "./store";
 import { refreshToken } from "./graph";
 import { alertAdmin } from "./notify";
 import { runAs } from "../lib/runtimeIdentity";
+import { agentActive } from "./runtimeSwitch";
 
 const DAY = 86_400_000;
 export const daysLeft = (expiresAt: number, now = Date.now()): number => Math.max(0, Math.floor((expiresAt - now) / DAY));
 
 /** Weekly: long-lived Instagram tokens live 60 days and may be refreshed once they are a day old. */
 export const igTokenRefresh = onSchedule({ ...runAs("ig"), schedule: "0 6 * * 1", timeoutSeconds: 120 }, async () => {
+  if (!(await agentActive())) return;
   for (const config of await loadAllConfigs(true)) {
     if (!config.accessToken) continue;
     try {
@@ -56,6 +58,7 @@ export async function refreshLinkedIn(config: IgConfig, now = Date.now(), f: typ
 }
 
 export const liTokenCheck = onSchedule({ ...runAs("ig"), schedule: "10 6 * * 1,4", timeoutSeconds: 120 }, async () => {
+  if (!(await agentActive())) return;
   for (const config of await loadAllConfigs(true)) {
     if (!config.linkedin.accessToken) continue;
     try {

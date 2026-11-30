@@ -18,12 +18,14 @@ import { brandForVerifyToken, routeEntries } from "./routing";
 import { verifySignature } from "./signature";
 import { Channel, ContactState, Decision, IgEvent, Rule } from "./types";
 import { runAs } from "../lib/runtimeIdentity";
+import { PAUSED_STATUS, agentActive } from "./runtimeSwitch";
 
 const HOUR = 3_600_000;
 const BREAKER_ERRORS = 5;
 
 /** pro-host.tech/ig-webhook (hosting rewrite). GET = Meta's handshake, POST = events. */
 export const igWebhook = onRequest({ ...runAs("ig"), cors: false, memory: "256MiB", timeoutSeconds: 60 }, async (req, res) => {
+  if (req.method === "POST" && !(await agentActive())) { res.status(PAUSED_STATUS).set("Retry-After", "120").send("paused"); return; }
   const configs = await loadAllConfigs();
   if (req.method === "GET") {
     // Meta's handshake carries no account id: the verify token tells which brand is being connected.

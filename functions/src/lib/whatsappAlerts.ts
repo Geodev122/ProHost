@@ -76,3 +76,10 @@ export async function sendAdminWhatsApp(text: string, cfg?: WhatsAppConfig): Pro
     return `failed: ${(e as Error).message.slice(0, 160)}`;
   }
 }
+
+/** The admin's WhatsApp alerts line for the agent's sheet: off until set up at pro-host.tech/admin › WhatsApp alerts. */
+export function whatsAppStatusLine(d: Record<string, unknown> | undefined): string {
+  const missing = whatsAppMissing(parseWhatsAppConfig(d));
+  const last = typeof d?.lastResult === "string" && d.lastResult ? ` · last alert: ${d.lastResult.slice(0, 120)}` : "";
+  return (missing.length ? `OFF (missing: ${missing.join(", ")}) · set up at pro-host.tech/admin › WhatsApp alerts` : "ON") + last;
+}

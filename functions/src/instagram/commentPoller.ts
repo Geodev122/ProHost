@@ -7,6 +7,7 @@ import { listComments, listRecentMedia } from "./graph";
 import { freshComments, toEvent } from "./commentFeed";
 import { handleEvent } from "./webhook";
 import { runAs } from "../lib/runtimeIdentity";
+import { agentActive } from "./runtimeSwitch";
 
 /**
  * Fetches new comments straight from Instagram and runs them through the same pipeline as webhook comments
@@ -55,6 +56,7 @@ export async function pollComments(config: IgConfig, now: number, deps = { listR
 }
 
 export const igCommentPoll = onSchedule({ ...runAs("ig"), schedule: "every 1 minutes", timeoutSeconds: 120, memory: "256MiB" }, async () => {
+  if (!(await agentActive())) return;
   for (const config of await loadAllConfigs()) {
     if (!config.accessToken || !config.igUserId) continue;
     try {

@@ -69,6 +69,7 @@ export { igFollowUps } from "./instagram/aiSweeper";
 export { igCommentPoll } from "./instagram/commentPoller";
 export { igDmPoll } from "./instagram/dmPoller";
 export { igTokenRefresh } from "./instagram/tokenRefresh";
+export { agentAdapter } from "./adapter/agentAdapter"; // the agent project's only way into ProHost (plan G1)
 export {
   mailingAdminLogin,
   mailingAdminData,

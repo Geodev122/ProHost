@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { parseWhatsAppConfig, whatsAppMissing } from "../lib/whatsappAlerts";
+import { whatsAppStatusLine } from "../lib/whatsappAlerts";
 import { DocumentReference, getFirestore } from "firebase-admin/firestore";
 import { google, sheets_v4 } from "googleapis";
 import * as logger from "firebase-functions/logger";
@@ -18,6 +18,7 @@ import { range, readTab, ensureTabs, q } from "./sheetTabs";
 import { brandCol, brandConfigRef, brandKnowledgeRef, brandRef, LEGACY_BRAND } from "./store";
 import { daysLeft } from "./tokenRefresh";
 import { runAs } from "../lib/runtimeIdentity";
+import { agentActive } from "./runtimeSwitch";
 
 /**
  * The artifact can't call Cloud Functions, so it edits a Google Sheet ("ProHost IG Automations") through the
@@ -333,12 +334,8 @@ export async function runSheetSync(now = Date.now()): Promise<string> {
   return notes.join(" ") || "no changes";
 }
 
-/** The WhatsApp alerts line: off until set up at pro-host.tech/admin › WhatsApp alerts (lib/whatsappAlerts.ts). */
-export function waStatus(d: Record<string, unknown> | undefined): string {
-  const missing = whatsAppMissing(parseWhatsAppConfig(d));
-  const last = typeof d?.lastResult === "string" && d.lastResult ? ` · last alert: ${d.lastResult.slice(0, 120)}` : "";
-  return (missing.length ? `OFF (missing: ${missing.join(", ")}) · set up at pro-host.tech/admin › WhatsApp alerts` : "ON") + last;
-}
+/** The WhatsApp alerts line (lib/whatsappAlerts.ts; after the move the agent asks the app through AppAdapter health). */
+export const waStatus = whatsAppStatusLine;
 
 async function trimLog(sheets: sheets_v4.Sheets, sheetId: string, title: string): Promise<void> {
   const meta = await sheets.spreadsheets.get({ spreadsheetId: sheetId, fields: "sheets.properties" });
@@ -349,6 +346,7 @@ async function trimLog(sheets: sheets_v4.Sheets, sheetId: string, title: string)
 }
 
 export const igSheetSync = onSchedule({ ...runAs("ig"), schedule: "every 1 minutes", timeoutSeconds: 300, memory: "512MiB" }, async () => {
+  if (!(await agentActive())) return;
   const stats = brandCol(LEGACY_BRAND, "stats").doc("sync");
   try {
     const out = await runSheetSync();

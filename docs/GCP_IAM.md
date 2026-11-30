@@ -128,3 +128,11 @@ Done by Claude with a temporary admin account (`claude-remediation`, to be delet
 - `cloudaicompanion.googleapis.com` stays enabled because `geminicloudassist.googleapis.com` (Gemini Cloud Assist) depends on it: disable `geminicloudassist` first, then re-run `apis apply`.
 - CI can't list service-account keys (`keysecurity` is read-only and showed none): key review and disabling (App Engine account key `e5b6952d…`, the unused `firebase-adminsdk` key) is done in the console.
 - Play Data safety deletion URL while Hosting is down: `https://europe-west1-prohost-f766f.cloudfunctions.net/legalDocumentPage/delete-account` (served by the function, verified 200).
+
+## 30 Nov 2026 — AI agent move (plan G1)
+- `agentAdapter` (new function) runs as `run-ig` (group `ig`, `services.map`); no new role.
+- Planned, owner-granted: ProHost's CI account `firebase-adminsdk-fbsvc@prohost-f766f` gets **Owner on the new project only**
+  (social-agent) for the bootstrap, data copy and switch; Maintenance `agentcleanup` removes it afterwards and checks that access is gone.
+- New project accounts (created by `agentbootstrap`): `run-agent@` (runtime: logWriter, metricWriter, cloudtrace.agent, datastore.user,
+  serviceUsageConsumer, run.invoker, eventarc.eventReceiver), `deploy@` (GitHub Actions via Workload Identity for geodev122/social-agent,
+  no key), default compute account without Editor (build roles only).

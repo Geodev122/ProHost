@@ -437,3 +437,8 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   production 1.0.55 [55] completed), TestFlight 1.0.1 build 28 (46422985271), backend deploy on main 825725f (46422981810) green.
   The probe hit a Google HTTP 503 on the optional store-listing read after the track lines; that read is now a warning, not a failure.
   `published.txt` stays 1.0.54 until the public store page shows 1.0.55 (live only after Google's review).
+- 30 Nov 2026 — G1 started (owner: project "social-agent", repo geodev122/social-agent, copy all history, Claude picks the quietest hour).
+  ProHost side built: pause switch `app_config/instagram_runtime` in all 11 agent functions (missing = active, so nothing changes now),
+  HTTPS `agentAdapter` (ID token + caller allow-list), website leads hand-over (off until the switch), Maintenance `agentquiet`,
+  `agentbootstrap`, `agentcopy`, `agentcutover`, `agentcleanup`. Found and fixed: `boundary.test.ts` read the compiled `lib/` (no `.ts`
+  files there), so both of its checks passed without checking anything; it now reads `src/` and also catches bare `import "…"`.
