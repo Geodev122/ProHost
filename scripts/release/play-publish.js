@@ -87,6 +87,29 @@ async function probe() {
   await publicListing();
 }
 
+/** Owner rule (29 Nov 2026): no testing tracks. Removes every Google Group tester from the testing tracks (email lists are
+ *  Play Console-only), then prints the probe again. */
+async function closeTesters() {
+  const c = await client();
+  const edit = await call(c, { url: `${API}/edits`, method: "POST", data: {} });
+  let changed = 0;
+  try {
+    const tracks = (await call(c, { url: `${API}/edits/${edit.id}/tracks` })).tracks || [];
+    for (const t of tracks.filter((x) => x.track !== "production")) {
+      const groups = (await call(c, { url: `${API}/edits/${edit.id}/testers/${t.track}` })).googleGroups || [];
+      if (!groups.length) continue;
+      await call(c, { url: `${API}/edits/${edit.id}/testers/${t.track}`, method: "PUT", data: { googleGroups: [] } });
+      notice(`testers ${t.track}: removed ${groups.length} Google Group(s)`);
+      changed++;
+    }
+    if (changed) await call(c, { url: `${API}/edits/${edit.id}:commit`, method: "POST" });
+    else notice("no Google Group testers on any testing track");
+  } finally {
+    if (!changed) await call(c, { url: `${API}/edits/${edit.id}`, method: "DELETE" }).catch(() => {});
+  }
+  await probe();
+}
+
 /**
  * What the public is served right now. The tracks above are what was submitted; a production change is live only after
  * Google's review (and the "Publish" click when Managed publishing is on). The anonymous store page shows the live state.
@@ -203,7 +226,8 @@ async function promote(track, versionCode, notesFile, fraction = "0.2") {
     if (cmd === "probe") await probe();
     else if (cmd === "publish") await publish(...args);
     else if (cmd === "promote") await promote(...args);
-    else fail("usage: play-publish.js probe | publish <track> <aab> <notes> [fraction] [mapping] [symbols] | promote <track> <versionCode> <notes> [fraction]");
+    else if (cmd === "closetesters") await closeTesters();
+    else fail("usage: play-publish.js probe | publish <track> <aab> <notes> [fraction] [mapping] [symbols] | promote <track> <versionCode> <notes> [fraction] | closetesters");
   } catch (e) {
     fail(e.message);
   }

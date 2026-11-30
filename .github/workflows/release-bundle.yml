@@ -4,11 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       play_track:
-        description: "none = build only | probe = read Play tracks (no build, no change) | production (uploads and releases to everyone) | promote = release the already uploaded versionCode (app/build.gradle.kts) on production, no build. No testing track: Android releases go straight to production at 100 % (owner, 29 Nov 2026)."
+        description: "none = build only | probe = read Play tracks (no build, no change) | production (uploads and releases to everyone) | promote = release the already uploaded versionCode (app/build.gradle.kts) on production, no build | close-testers = remove Google Group testers from every testing track. No testing track: Android releases go straight to production at 100 % (owner, 29 Nov 2026)."
         required: true
         default: none
         type: choice
-        options: [none, probe, production, promote]
+        options: [none, probe, production, promote, close-testers]
       rollout:
         description: "Share of users for a production release (1 = everyone, the default by owner decision; a smaller share only for an emergency staged rollout)"
         required: false
@@ -20,7 +20,7 @@ jobs:
   # Read-only look at Play (tracks, uploaded version codes, listing languages) with the CI service account.
   play-probe:
     name: Read Play tracks
-    if: github.event_name == 'workflow_dispatch' && inputs.play_track == 'probe'
+    if: github.event_name == 'workflow_dispatch' && (inputs.play_track == 'probe' || inputs.play_track == 'close-testers')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -35,7 +35,7 @@ jobs:
         run: |
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
           GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json" NODE_PATH="$RUNNER_TEMP/play/node_modules" \
-            node scripts/release/play-publish.js probe
+            node scripts/release/play-publish.js ${{ inputs.play_track == 'close-testers' && 'closetesters' || 'probe' }}
           rm -f "$RUNNER_TEMP/sa.json"
 
   # Releases an already uploaded build on production: the versionCode in app/build.gradle.kts (e.g. one uploaded before the testing track closed)
@@ -67,7 +67,7 @@ jobs:
 
   bundle-release:
     name: Build Signed Bundle & Upload Symbols
-    if: github.event_name != 'workflow_dispatch' || (inputs.play_track != 'probe' && inputs.play_track != 'promote')
+    if: github.event_name != 'workflow_dispatch' || (inputs.play_track != 'probe' && inputs.play_track != 'promote' && inputs.play_track != 'close-testers')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
