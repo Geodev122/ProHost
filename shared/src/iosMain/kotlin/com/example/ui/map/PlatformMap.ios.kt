@@ -12,16 +12,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asSkiaBitmap
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.viewinterop.UIKitView
 import com.example.ios.IosPlatform
 import com.example.ios.NativeMapCamera
 import com.example.ios.NativeMapEvents
 import com.example.ios.NativeMapMarker
 import com.example.ios.NativeMapView
+import com.example.ios.toNSData
 import com.example.util.GeoPoint
 import com.example.util.MapCamera
 import kotlinx.cinterop.ExperimentalForeignApi
+import org.jetbrains.skia.EncodedImageFormat
+import org.jetbrains.skia.Image
+import platform.Foundation.NSData
 
 /**
  * iOS map state: the Google Maps SDK view (Swift `GoogleMapViewBridge`) reports camera moves and idles here; [animateTo]
@@ -118,20 +126,27 @@ actual fun PlatformMap(
     }
     LaunchedEffect(native, myLocationEnabled) { native.mapSetMyLocationEnabled(myLocationEnabled) }
     LaunchedEffect(native, mapToolbarEnabled) { native.mapSetToolbarEnabled(mapToolbarEnabled) }
-    LaunchedEffect(native, markers) { native.mapSetMarkers(markers.map { it.toNative() }) }
+    val density = LocalDensity.current.density
+    val measurer = rememberTextMeasurer()
+    // One PNG per distinct look (MapIcon is a data class), drawn by the shared MarkerArt like on Android.
+    val images = remember(density) { HashMap<MapIcon, NSData>() }
+    LaunchedEffect(native, markers, density) {
+        native.mapSetMarkers(markers.map { it.toNative(images.getOrPut(it.icon) { it.icon.png(density, measurer) }) })
+    }
 
     UIKitView(factory = { native.mapUIView() }, modifier = modifier)
 }
 
-private fun MapMarkerSpec.toNative(): NativeMapMarker = when (val i = icon) {
-    is MapIcon.Pin -> NativeMapMarker(
-        id = key.toString(), latitude = position.latitude, longitude = position.longitude, title = title, snippet = snippet,
-        kind = 0, topArgb = i.topArgb, baseArgb = i.baseArgb, selected = i.selected, label = 0,
-        anchorX = anchorX, anchorY = anchorY, zIndex = zIndex
-    )
-    is MapIcon.Cluster -> NativeMapMarker(
-        id = key.toString(), latitude = position.latitude, longitude = position.longitude, title = title, snippet = snippet,
-        kind = 1, topArgb = 0, baseArgb = 0, selected = i.hasSelected, label = i.label,
-        anchorX = anchorX, anchorY = anchorY, zIndex = zIndex
-    )
+private fun MapMarkerSpec.toNative(image: NSData): NativeMapMarker = NativeMapMarker(
+    id = key.toString(), latitude = position.latitude, longitude = position.longitude, title = title, snippet = snippet,
+    image = image, style = icon.toString(), anchorX = anchorX, anchorY = anchorY, zIndex = zIndex
+)
+
+private fun MapIcon.png(density: Float, measurer: TextMeasurer): NSData {
+    val bitmap = when (this) {
+        is MapIcon.Pin -> MarkerArt.pin(this, density)
+        is MapIcon.Cluster -> MarkerArt.cluster(this, density, measurer)
+    }
+    val bytes = Image.makeFromBitmap(bitmap.asSkiaBitmap()).encodeToData(EncodedImageFormat.PNG)?.bytes ?: ByteArray(0)
+    return bytes.toNSData()
 }

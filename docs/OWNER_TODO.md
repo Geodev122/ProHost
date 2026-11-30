@@ -21,7 +21,9 @@ Last updated: 29 Nov 2026
   Play Store shows "You're a tester" and a stale version (46) instead of production 1.0.54. Claude removed the Google Group testers
   from every track (30 Nov); email lists can only be removed in Play Console.
   1. Play Console › ProHost › Test and release › Testing › **Internal testing** › Testers tab › untick every email list › Save.
-     Do the same under **Closed testing** (tracks "close" and "Alpha").
+     Do the same under **Closed testing** (tracks "close" and "Alpha"). Only untick them inside ProHost: never delete a list under
+     Settings › Email lists and never touch the Espy testers group, because those are shared with your other app (Espy). The Google
+     Group Claude removed on 30 Nov was detached from ProHost's Alpha track only; the group itself and its use for Espy are unchanged.
   2. On the phone, signed in with your Google account, open https://play.google.com/apps/testing/app.geonajjar.prohost › **Leave the program**.
   3. Android Settings › Apps › Google Play Store › Storage › **Clear cache**; then open ProHost in the Play Store: no tester note, version 1.0.54.
      If it still offers 46, uninstall ProHost and install it again from the Play Store (your data is on the server).

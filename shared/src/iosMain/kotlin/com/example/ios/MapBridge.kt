@@ -1,19 +1,20 @@
 package com.example.ios
 
+import platform.Foundation.NSData
 import platform.UIKit.UIView
 
-/** One marker as the Swift map draws it. [kind]: 0 = teardrop pin (colours, [selected]), 1 = count bubble ([label], [selected] = gold). */
+/**
+ * One marker for the Swift map. [image] is the PNG drawn by the shared `MarkerArt` at the screen's scale (the same drawing as
+ * Android); [style] names the look, so Swift rebuilds a marker's icon only when it changes.
+ */
 class NativeMapMarker(
     val id: String,
     val latitude: Double,
     val longitude: Double,
     val title: String,
     val snippet: String,
-    val kind: Int,
-    val topArgb: Int,
-    val baseArgb: Int,
-    val selected: Boolean,
-    val label: Int,
+    val image: NSData,
+    val style: String,
     val anchorX: Float,
     val anchorY: Float,
     val zIndex: Float

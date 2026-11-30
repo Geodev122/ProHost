@@ -64,3 +64,8 @@
   READ_MEDIA_IMAGES/VIDEO and READ_EXTERNAL_STORAGE (`tools:node="remove"`); photos come from `PickVisualMedia` /
   `GetContent`, "Take Photo" hands off via `TakePicture` (needs no permission when CAMERA isn't declared — declaring it
   makes the intent throw for users who denied it). Launch asks only for notifications; location is asked on the map.
+- Map markers are design F "Rooms ring" (owner, 30 Nov 2026; mockup `docs/migration/mockups/map-markers.html`): the space-type icon
+  in the type colour on a white centre, a ring split by the room types inside, clusters ringed by space-type share, and the room badge
+  on the cards under the map in the same room colour. Colours live in `shared/.../ui/map/MarkerColors.kt` (an admin's Schema
+  `markerColor` still wins); the drawing is done once in `shared/.../ui/map/MarkerArt.kt` and used by both Android and iOS. Never add a
+  second, platform-specific marker drawing.

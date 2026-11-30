@@ -51,15 +51,11 @@ import com.example.util.GeoPoint
 import com.example.util.CountryLookup
 import com.example.ui.map.GeoBounds
 import com.example.ui.map.MapIcon
+import com.example.ui.map.MarkerColors
 import com.example.ui.map.MapMarkerSpec
 import com.example.ui.map.PlatformMap
 import com.example.ui.map.rememberPlatformMapState
 import com.example.ui.map.parseColorOrNull
-import com.example.ui.map.parseHexColorOrNull
-import com.example.ui.map.argb
-import com.example.ui.map.redOf
-import com.example.ui.map.greenOf
-import com.example.ui.map.blueOf
 import com.example.util.MapCamera
 import com.example.util.LocationProvider
 import com.example.util.locate
@@ -75,11 +71,6 @@ import com.example.shared.resources.select_choices_and_request
 import com.example.ui.util.appString
 import com.example.ui.util.sharedText
 
-private data class MarkerPalette(val topColor: Int, val baseColor: Int)
-
-/** ARGB of a constant "#RRGGBB" (what Color.parseColor returned for these). */
-private fun hexArgb(hex: String): Int = parseHexColorOrNull(hex) ?: error("bad colour constant $hex")
-
 // Hard cap on pins drawn at once; each marker is a native Maps SDK object.
 private const val MAX_MAP_PINS = 200
 private const val MAX_CLUSTER_LABEL = 99
@@ -87,56 +78,30 @@ private const val MAX_CLUSTER_LABEL = 99
 // Math.toRadians(x) = x * (PI / 180), the same double.
 private const val DEG_TO_RAD = kotlin.math.PI / 180.0
 
-// A fixed rotation of palettes assigned deterministically by spaceCategoryId (via a
-// stable hash) so every admin-defined category — old or new, without the app ever
-// needing a code change when an admin adds one — gets a consistent, distinct marker
-// color. The legacy SpaceType-keyed palette below is kept only as a fallback for
-// listings saved before spaceCategoryId existed (spaceCategoryId == null).
-private val SCHEMA_MARKER_PALETTES = listOf(
-    MarkerPalette(hexArgb("#6E97C4"), hexArgb("#2B5A8C")), // Blue
-    MarkerPalette(hexArgb("#FF8F73"), hexArgb("#F25F4C")), // Orange
-    MarkerPalette(hexArgb("#7DD9A0"), hexArgb("#4CAF72")), // Green
-    MarkerPalette(hexArgb("#B197FC"), hexArgb("#8B5CF6")), // Violet
-    MarkerPalette(hexArgb("#E8C468"), hexArgb("#C99A2E")), // Gold
-    MarkerPalette(hexArgb("#6FE3E3"), hexArgb("#2FB6B6")), // Teal
-)
-
-private fun legacyMarkerPalette(spaceType: SpaceType): MarkerPalette = when (spaceType) {
-    SpaceType.PRIVATE_OFFICE -> SCHEMA_MARKER_PALETTES[0]
-    SpaceType.CENTER -> SCHEMA_MARKER_PALETTES[1]
-    SpaceType.POLYCLINIC -> SCHEMA_MARKER_PALETTES[2]
-    SpaceType.COWORKING_SPACE -> SCHEMA_MARKER_PALETTES[4]
+// Icons of the default space types by schema id, for listings drawn before the schema has loaded.
+private val DEFAULT_TYPE_ICONS: Map<String, String> by lazy {
+    com.example.data.repository.createDefaultSchema().spaceTypes.associate { it.id to it.iconName }
 }
 
-private fun getMarkerPaletteFallback(space: SpaceListing): MarkerPalette {
-    val categoryId = space.spaceCategoryId
-    if (!categoryId.isNullOrBlank()) {
-        val index = (categoryId.hashCode() and Int.MAX_VALUE) % SCHEMA_MARKER_PALETTES.size
-        return SCHEMA_MARKER_PALETTES[index]
-    }
-    return legacyMarkerPalette(space.spaceType)
-}
-
-private fun getMarkerPalette(space: SpaceListing, isSelected: Boolean, schema: List<SchemaItem> = emptyList()): MarkerPalette {
-    if (isSelected) {
-        return MarkerPalette(hexArgb("#FFE082"), hexArgb("#FFB300"))
-    }
-    val schemaItem = schema.firstOrNull { item ->
-        (!space.spaceCategoryId.isNullOrBlank() && item.id == space.spaceCategoryId) ||
+/** The schema item of a listing's space type: by category id, else by the legacy type's name. */
+private fun schemaItemFor(space: SpaceListing, schema: List<SchemaItem>): SchemaItem? = schema.firstOrNull { item ->
+    (!space.spaceCategoryId.isNullOrBlank() && item.id == space.spaceCategoryId) ||
         item.name.equals(space.spaceType.displayName, ignoreCase = true)
-    }
-    val hexColor = schemaItem?.markerColor
-    if (!hexColor.isNullOrBlank()) {
-        val color = parseColorOrNull(hexColor) ?: return getMarkerPaletteFallback(space)
-        val darkened = argb(
-            255,
-            (redOf(color) * 0.72).toInt(),
-            (greenOf(color) * 0.72).toInt(),
-            (blueOf(color) * 0.72).toInt()
-        )
-        return MarkerPalette(color, darkened)
-    }
-    return getMarkerPaletteFallback(space)
+}
+
+/** The listing's space-type colour (marker design F): the admin's Schema colour when set, else [MarkerColors]. */
+private fun typeColorOf(space: SpaceListing, schema: List<SchemaItem>): Int {
+    val admin = schemaItemFor(space, schema)?.markerColor?.takeIf { it.isNotBlank() }?.let { parseColorOrNull(it) }
+    return MarkerColors.spaceTypeColor(space.spaceCategoryId, space.spaceType, admin)
+}
+
+/** The pin of design F: type colour and icon in the centre, the room types inside as the ring. */
+private fun pinIconOf(space: SpaceListing, schema: List<SchemaItem>, selected: Boolean): MapIcon.Pin {
+    val typeColor = typeColorOf(space, schema)
+    val glyph = schemaItemFor(space, schema)?.iconName
+        ?: space.spaceCategoryId?.let { DEFAULT_TYPE_ICONS[it] }
+        ?: space.spaceType.iconName
+    return MapIcon.Pin(typeColor, glyph, MarkerColors.ringFor(space.subdivisions.map { it.type }, typeColor), selected)
 }
 
 @Composable
@@ -302,13 +267,12 @@ fun LebanonMapCanvas(
         if (group.size == 1) {
             val space = group.first()
             val isSelected = activePinSpace?.id == space.id
-            val palette = getMarkerPalette(space, isSelected, spaceTypeSchema)
             MapMarkerSpec(
                 key = space.id,
                 position = GeoPoint(space.lat, space.lng),
                 title = space.title,
                 snippet = localizedLabel(space.spaceType.displayName),
-                icon = MapIcon.Pin(palette.topColor, palette.baseColor, isSelected),
+                icon = pinIconOf(space, spaceTypeSchema, isSelected),
                 anchorX = 0.5f,
                 anchorY = 1.0f,
                 zIndex = if (isSelected) 2f else 1f,
@@ -332,7 +296,11 @@ fun LebanonMapCanvas(
                 position = GeoPoint(centLat, centLng),
                 title = appString(Res.string.x_workspaces_here, group.size),
                 snippet = group.take(3).joinToString(", ") { it.title },
-                icon = MapIcon.Cluster(group.size.coerceAtMost(MAX_CLUSTER_LABEL + 1), hasSelected),
+                icon = MapIcon.Cluster(
+                    group.size.coerceAtMost(MAX_CLUSTER_LABEL + 1),
+                    hasSelected,
+                    MarkerColors.clusterRing(group.map { typeColorOf(it, spaceTypeSchema) })
+                ),
                 anchorX = 0.5f,
                 anchorY = 0.5f,
                 zIndex = if (hasSelected) 3f else 1.5f,
@@ -490,7 +458,9 @@ fun LebanonMapCanvas(
                             animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
                             label = "card_scale"
                         )
-                        val typePalette = getMarkerPalette(space, false, spaceTypeSchema)
+                        val typeColor = Color(typeColorOf(space, spaceTypeSchema))
+                        // The badge matches the pin's ring segment for this room (marker design F, owner 30 Nov 2026).
+                        val badgeColor = sub?.let { Color(MarkerColors.roomColor(it.type)) } ?: typeColor
                         val displayName = sub?.name ?: space.title
                         val typeBadge = sub?.type?.displayName ?: localizedLabel(space.spaceType.displayName)
                         val lowestPrice = if (sub != null) {
@@ -523,7 +493,7 @@ fun LebanonMapCanvas(
                                     Color.White.copy(alpha = 0.90f)
                                 }
                             ),
-                            border = if (isSelected) BorderStroke(2.dp, Color(typePalette.baseColor)) else null
+                            border = if (isSelected) BorderStroke(2.dp, typeColor) else null
                         ) {
                             Row(
                                 modifier = Modifier.padding(10.dp),
@@ -556,14 +526,14 @@ fun LebanonMapCanvas(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Surface(
-                                            color = MaterialTheme.colorScheme.primary,
+                                            color = badgeColor,
                                             shape = MaterialTheme.shapes.extraSmall
                                         ) {
                                             Text(
                                                 text = typeBadge,
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold,
-                                                color = MaterialTheme.colorScheme.onPrimary,
+                                                color = Color.White,
                                                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
                                             )
                                         }

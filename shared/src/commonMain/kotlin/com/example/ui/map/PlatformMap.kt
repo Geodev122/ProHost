@@ -40,13 +40,15 @@ data class GeoBounds(val southwest: GeoPoint, val northeast: GeoPoint) {
     }
 }
 
-/** What a marker looks like; each platform draws it (Android: the teardrop pin and count bubble bitmaps). */
+/** What a marker looks like (design F "Rooms ring", owner 30 Nov 2026). [MarkerArt] draws both kinds for every platform. */
 sealed interface MapIcon {
-    /** The teardrop pin in a gradient from [topArgb] to [baseArgb]; [selected] draws it 1.25× larger. */
-    data class Pin(val topArgb: Int, val baseArgb: Int, val selected: Boolean) : MapIcon
+    /** A round marker with a pointer: the space-type icon [glyph] (a schema icon name) in [typeArgb] on a white centre, and a ring
+     *  split into [ring] colours (the room types inside). [selected] draws it larger. */
+    data class Pin(val typeArgb: Int, val glyph: String, val ring: List<Int>, val selected: Boolean) : MapIcon
 
-    /** A count bubble; [label] above 99 prints "99+". [hasSelected] turns it gold. */
-    data class Cluster(val label: Int, val hasSelected: Boolean) : MapIcon
+    /** A count bubble whose ring is split into [ring] colours (the space types inside); [label] above 99 prints "99+".
+     *  [hasSelected] adds a brand-blue outline. */
+    data class Cluster(val label: Int, val hasSelected: Boolean, val ring: List<Int>) : MapIcon
 }
 
 /** One marker. [key] keeps its identity across recompositions; [onClick] returns true when it consumed the tap. */
