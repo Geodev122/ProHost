@@ -176,7 +176,7 @@ module.exports = function agentMove({ admin, notice, fail, step }) {
       const compute = `serviceAccount:${number}-compute@developer.gserviceaccount.com`;
       // Google's own service agents exist only once asked for; firebase-tools then wants the bindings below on every functions
       // deploy (deploy/functions/checkIam.js) and fails if it has to add them itself (the deploy account can't set project IAM).
-      for (const api of ["pubsub.googleapis.com", "eventarc.googleapis.com"]) {
+      for (const api of ["pubsub.googleapis.com", "eventarc.googleapis.com", "cloudscheduler.googleapis.com"]) {
         const r = await gapi(`https://serviceusage.googleapis.com/v1beta1/projects/${number}/services/${api}:generateServiceIdentity`, { method: "POST", body: {} });
         if (!r.ok) throw new Error(`service identity ${api} ${r.short}`);
         await waitOp("https://serviceusage.googleapis.com/v1beta1", r.json, project, `service identity ${api}`);
@@ -187,6 +187,9 @@ module.exports = function agentMove({ admin, notice, fail, step }) {
         ...BUILD_ROLES.map((r) => [r, compute]),
         ["roles/run.invoker", compute], ["roles/eventarc.eventReceiver", compute],
         ["roles/iam.serviceAccountTokenCreator", `serviceAccount:service-${number}@gcp-sa-pubsub.iam.gserviceaccount.com`],
+        // Normally granted when the API is switched on; explicit so a Firestore trigger never waits on it (first deploy, 30 Nov 2026).
+        ["roles/eventarc.serviceAgent", `serviceAccount:service-${number}@gcp-sa-eventarc.iam.gserviceaccount.com`],
+        ["roles/cloudscheduler.serviceAgent", `serviceAccount:service-${number}@gcp-sa-cloudscheduler.iam.gserviceaccount.com`],
       ]);
       return `${added} bindings added`;
     });
