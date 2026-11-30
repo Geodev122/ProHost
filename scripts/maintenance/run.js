@@ -2469,6 +2469,7 @@ async function smsauth(db, arg) {
   else if (task === "agentcopy") await agent.agentcopy(db, arg);
   else if (task === "agentcutover") await agent.agentcutover(db, arg);
   else if (task === "agentcleanup") await agent.agentcleanup(db, arg);
+  else if (task === "agentoperator") await agent.agentoperator(db, arg);
   else if (task === "j8") { await j8(db, auth); await audit(db, auth); }
   else if (task === "occupancy") await occupancy(db);
   else if (task === "favrecount") await favrecount(db, (arg || "").trim());

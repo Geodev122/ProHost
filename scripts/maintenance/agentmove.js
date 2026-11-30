@@ -8,6 +8,7 @@
 //   agentcopy <project>                    copies every agent document (ig_*, ig_brands/**, app_config/instagram*) to the project
 //   agentcutover <project> status|pause|resume|rollback
 //   agentcleanup <project>                 removes the CI account's temporary access to the project (last step)
+//   agentoperator <project> add|remove <email> | list   who may sign in to the console app (emails printed masked)
 "use strict";
 
 // Exactly as GitHub writes it in its OIDC token (the owner login is "Geodev122"): Workload Identity compares it case-sensitively.
@@ -26,13 +27,15 @@ const APIS = [
   "storage.googleapis.com",
   // firebase-tools checks extensions on every functions deploy, and secrets when a function binds one (first deploy, 30 Nov 2026).
   "firebaseextensions.googleapis.com", "secretmanager.googleapis.com",
+  // The console app (owner, 30 Nov 2026): Firebase Auth and Hosting.
+  "identitytoolkit.googleapis.com", "firebasehosting.googleapis.com",
 ];
 const RUNTIME_ROLES = ["roles/logging.logWriter", "roles/monitoring.metricWriter", "roles/cloudtrace.agent", "roles/datastore.user",
   "roles/serviceusage.serviceUsageConsumer", "roles/run.invoker", "roles/eventarc.eventReceiver"];
 const DEPLOY_ROLES = ["roles/cloudfunctions.admin", "roles/run.admin", "roles/iam.serviceAccountUser", "roles/artifactregistry.admin",
   "roles/cloudbuild.builds.editor", "roles/cloudscheduler.admin", "roles/pubsub.admin", "roles/eventarc.admin", "roles/firebaserules.admin",
   "roles/datastore.owner", "roles/firebase.viewer", "roles/serviceusage.serviceUsageConsumer", "roles/storage.admin", "roles/logging.viewer",
-  "roles/firebaseextensions.viewer"];
+  "roles/firebaseextensions.viewer", "roles/firebasehosting.admin"];
 // New projects give the default compute account Editor; it only builds the functions here (they run as run-agent).
 const BUILD_ROLES = ["roles/cloudbuild.builds.builder", "roles/logging.logWriter", "roles/artifactregistry.writer", "roles/storage.objectUser"];
 
@@ -237,6 +240,22 @@ module.exports = function agentMove({ admin, notice, fail, step }) {
       if (!set.ok) throw new Error(`deploy account binding ${set.short}`);
       return `provider ${provider}, deploy account ${sa(project, "deploy")}`;
     });
+    await step("console web app", async () => {
+      // The console's Firebase web app; its config (apiKey, appId…) is public and goes into the app's code.
+      const list = await gapi(`https://firebase.googleapis.com/v1beta1/projects/${project}/webApps`);
+      if (!list.ok) throw new Error(list.short);
+      let app = (list.json.apps || [])[0];
+      if (!app) {
+        const r = await gapi(`https://firebase.googleapis.com/v1beta1/projects/${project}/webApps`, { method: "POST", body: { displayName: "Agent console" } });
+        if (!r.ok) throw new Error(r.short);
+        const done = await waitOp("https://firebase.googleapis.com/v1beta1", r.json, project, "create web app");
+        app = done && done.response;
+      }
+      const cfg = await gapi(`https://firebase.googleapis.com/v1beta1/${app.name}/config`);
+      if (!cfg.ok) throw new Error(cfg.short);
+      const c = cfg.json;
+      return `appId=${c.appId} apiKey=${c.apiKey} authDomain=${c.authDomain} projectId=${c.projectId} messagingSenderId=${c.messagingSenderId} storageBucket=${c.storageBucket || ""}`;
+    });
     await step("agent paused in the new project", async () => {
       const tdb = targetDb(project);
       await tdb.collection("app_config").doc(RUNTIME_DOC).set({ active: false, changedAt: Date.now(), by: "agentbootstrap" }, { merge: true });
@@ -340,5 +359,21 @@ module.exports = function agentMove({ admin, notice, fail, step }) {
     notice(`agentcleanup: removed ${roles.join(", ") || "no roles"} from the CI account on ${project}; re-check ${check.ok ? "STILL HAS ACCESS (IAM may take a few minutes)" : `refused (${check.status}) = access gone`}`);
   }
 
-  return { agentquiet, agentbootstrap, agentcopy, agentcutover, agentcleanup };
+  /** Who may use the console: `agentoperator <project> add|remove <email>` (the email is printed masked only). */
+  async function agentoperator(db, arg) {
+    const project = needProject(arg);
+    const [, action, email] = String(arg || "").trim().split(/\s+/);
+    if (!["add", "remove", "list"].includes(action || "")) throw new Error("code: <project> add|remove <email> | <project> list");
+    const ref = targetDb(project).collection("app_config").doc("instagram_console");
+    const mask = (e) => e.replace(/^(.).*(@.*)$/, "$1***$2");
+    if (action !== "list") {
+      const e = String(email || "").trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) throw new Error("a valid email is needed");
+      await ref.set({ operators: action === "add" ? admin.firestore.FieldValue.arrayUnion(e) : admin.firestore.FieldValue.arrayRemove(e), updatedAt: Date.now() }, { merge: true });
+    }
+    const ops = ((await ref.get()).data() || {}).operators || [];
+    notice(`agentoperator: ${ops.length} operator(s): ${ops.map(mask).join(", ") || "none"}`);
+  }
+
+  return { agentquiet, agentbootstrap, agentcopy, agentcutover, agentcleanup, agentoperator };
 };
