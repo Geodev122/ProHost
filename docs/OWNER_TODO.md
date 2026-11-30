@@ -32,6 +32,8 @@ Last updated: 29 Nov 2026
 - ~~E6~~ done (owner, 29 Nov).
 - ~~E7 retired-plan Play subscription~~ checked 29 Nov: it expired on 4 Nov, nothing billed.
 - **J3** LinkedIn: Page admin, developer app with the Community Management API, redirect URL, then "Connect LinkedIn".
+- **K3** Turn on Google sign-in for the agent console: console.firebase.google.com › project social-agent › Authentication › Get started ›
+  Sign-in method › Google › Enable › support email › Save; then open social-agent-999.web.app and sign in.
 - ~~**G1** AI agent move setup~~ done 30 Nov (project social-agent-999, repo, temporary Owner grant; Claude removes the grant after the switch).
 - Standing items in the table below that are not marked done (Trust & Safety case, secret rotation, second owner, uptime URLs, App Check, temporary access).
 

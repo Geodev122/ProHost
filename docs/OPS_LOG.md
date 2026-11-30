@@ -454,3 +454,8 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   `run-agent@social-agent-999…` address: Cloud Scheduler rejects the short "name@" as invalid argument. Results: 13 functions deployed
   paused; `agentcopy` 153 documents, 0 failed; Sheet shared with run-agent@ (Editor); new project `health` = adapter answers (3 plans,
   2 listings, insight, WhatsApp line, release notes) and counts match; `aitest` 42/42, $0.00030 per reply. Switch: 1 Dec 01:00 UTC.
+- 30 Nov 2026 — K (owner: agent environment + console app). Cloud environment "social-agent" created (repo Geodev122/social-agent,
+  Flutter 3.50.1 + Node, skills agent-ops/agent-rules/console-app/operator; no keys in sessions). `agentbootstrap` now also registers
+  the console's Firebase web app and enables Auth + Hosting; new task `agentoperator` keeps the console's sign-in list (owner added).
+  Console first batch (Flutter web, social-agent-999.web.app): Overview, live Inbox (all three platforms, manual reply, Take over),
+  Leads + CSV, Operator (voice/text in any language, drafts confirmed by the owner). Owner step: enable Google sign-in (tracker K3).

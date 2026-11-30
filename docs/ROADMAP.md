@@ -70,6 +70,13 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ✅ **J5** Shorter model replies (29 Nov): only the long fields optional; aitest 42/42, output 440 → 322 tokens per reply, $0.00032 per reply.
 - ◐ **G1** Agent move: project social-agent-999 + repo Geodev122/social-agent set up (30 Nov), 13 functions deployed paused, data copied, health + aitest 42/42 green. Switch 1 Dec 03:00 Beirut (G3), clean-up 7 days later (G4).
 
+### K. Agent console app (owner, 30 Nov)
+- ✅ **K1** Claude environment "social-agent" with the agent's memory and skills.
+- ◐ **K2** Console first batch (Flutter web, social-agent-999.web.app): overview, live inbox, leads, voice/chat operator.
+- ☐ 👤 **K3** Turn on Google sign-in for the console (Firebase › Authentication › Sign-in method › Google).
+- ☐ **K4** Next batches: agent settings, rules, knowledge, brand, platforms, simulator, posts.
+- ⛔ **K5** App becomes the main console, Sheet a read-only copy, old Control Room retired (after the owner uses the app).
+
 ### I. Debug round 28 Nov — ✅ all live
 - ✅ **I2** Slots off only if unused · ✅ **I3** listing creation · ✅ **I4** booking life cycle · ✅ **I5** push cycle ·
   ✅ **I6** schema, security, architecture, deploy (strict `prodcheck` passes: 101 functions, none missing or inactive, Node 22).
