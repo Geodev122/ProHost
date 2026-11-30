@@ -34,10 +34,13 @@ const BUILD_ROLES = ["roles/cloudbuild.builds.builder", "roles/logging.logWriter
 
 module.exports = function agentMove({ admin, notice, fail, step }) {
   async function token() { return (await admin.app().options.credential.getAccessToken()).access_token; }
-  async function gapi(url, { method = "GET", body, project = PROHOST } = {}) {
+  // Quota and billing of these management calls go to ProHost, where the APIs are on: a new project has them off until the
+  // bootstrap enables them, and using it as the quota project fails with "Caller does not have required permission to use project"
+  // (first run, 30 Nov 2026). Permissions are still checked on the project named in the URL.
+  async function gapi(url, { method = "GET", body } = {}) {
     const res = await fetch(url, {
       method, body: body === undefined ? undefined : JSON.stringify(body),
-      headers: { Authorization: `Bearer ${await token()}`, "x-goog-user-project": project, "Content-Type": "application/json" },
+      headers: { Authorization: `Bearer ${await token()}`, "x-goog-user-project": PROHOST, "Content-Type": "application/json" },
     });
     const text = await res.text();
     let json = {};
