@@ -5,7 +5,8 @@
  * Console › Users and permissions; a 401/403 says so.
  *
  *   node scripts/release/play-publish.js probe
- *       Read-only: what each track currently holds, the uploaded version codes, the listing languages. The edit is
+ *       Read-only: what each track currently holds (+ its Google Group testers), the uploaded version codes, the listing
+ *       languages, and the public store page (the live version: a production change is live only after Google's review). The edit is
  *       deleted, nothing changes.
  *   node scripts/release/play-publish.js publish <track> <aab> <notes.txt> [userFraction] [mapping.txt] [native-symbols.zip]
  *       Uploads the bundle (+ R8 mapping and native symbols), puts it on <track> with the notes, and commits.
@@ -68,6 +69,11 @@ async function probe() {
     for (const t of tracks) {
       const rel = (t.releases || []).map((r) => `${r.name || "?"}[${(r.versionCodes || []).join(",")}] ${r.status}${r.userFraction ? ` ${r.userFraction * 100}%` : ""}`);
       notice(`track ${t.track}: ${rel.join(" | ") || "empty"}`);
+      if (t.track !== "production") {
+        // Google Groups only: Play's API has no access to the email tester lists (Play Console › Testers tab).
+        const groups = await call(c, { url: `${API}/edits/${edit.id}/testers/${t.track}` }).then((r) => r.googleGroups || [], (e) => e);
+        notice(`testers ${t.track}: ${Array.isArray(groups) ? `${groups.length} Google Group(s)` : `not readable (${String(groups.message).slice(0, 120)})`}`);
+      }
     }
     const bundles = (await call(c, { url: `${API}/edits/${edit.id}/bundles` })).bundles || [];
     notice(`uploaded bundle version codes: ${bundles.map((b) => b.versionCode).sort((a, b) => a - b).slice(-8).join(", ") || "none"}`);
@@ -77,6 +83,23 @@ async function probe() {
     notice(`default language: ${details.defaultLanguage}`);
   } finally {
     await call(c, { url: `${API}/edits/${edit.id}`, method: "DELETE" }).catch(() => {});
+  }
+  await publicListing();
+}
+
+/**
+ * What the public is served right now. The tracks above are what was submitted; a production change is live only after
+ * Google's review (and the "Publish" click when Managed publishing is on). The anonymous store page shows the live state.
+ */
+async function publicListing() {
+  try {
+    const res = await fetch(`https://play.google.com/store/apps/details?id=${PACKAGE}&hl=en&gl=US`, { headers: { "User-Agent": "Mozilla/5.0" } });
+    const html = await res.text();
+    const versions = [...new Set([...html.matchAll(/"(1\.0\.\d+)"/g)].map((m) => m[1]))];
+    const updated = html.match(/Updated on<\/div>\s*<div[^>]*>([^<]+)</)?.[1] || "not found";
+    notice(`public store page (HTTP ${res.status}): version ${versions.join(", ") || "not shown"} · updated on ${updated}`);
+  } catch (e) {
+    notice(`public store page not readable: ${String(e.message).slice(0, 160)}`);
   }
 }
 
