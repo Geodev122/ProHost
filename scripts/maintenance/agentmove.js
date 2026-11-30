@@ -10,7 +10,8 @@
 //   agentcleanup <project>                 removes the CI account's temporary access to the project (last step)
 "use strict";
 
-const REPO = "geodev122/social-agent";
+// Exactly as GitHub writes it in its OIDC token (the owner login is "Geodev122"): Workload Identity compares it case-sensitively.
+const REPO = "Geodev122/social-agent";
 const REGION = "europe-west1";
 const PROHOST = "prohost-f766f";
 const CI_ACCOUNT = `firebase-adminsdk-fbsvc@${PROHOST}.iam.gserviceaccount.com`;
@@ -194,12 +195,20 @@ module.exports = function agentMove({ admin, notice, fail, step }) {
       if (!pool.ok && pool.status !== 409) throw new Error(`pool ${pool.short}`);
       await new Promise((r) => setTimeout(r, 5000));
       const prov = await gapi(`${base}/github/providers?workloadIdentityPoolProviderId=social-agent`, { method: "POST", project, body: {
-        displayName: "geodev122/social-agent",
+        displayName: "Geodev122/social-agent",
         attributeMapping: { "google.subject": "assertion.sub", "attribute.repository": "assertion.repository" },
         attributeCondition: `assertion.repository == '${REPO}'`,
         oidc: { issuerUri: "https://token.actions.githubusercontent.com" },
       } });
       if (!prov.ok && prov.status !== 409) throw new Error(`provider ${prov.short}`);
+      if (prov.status === 409) {
+        // Already there: keep its condition and mapping current (a rerun after a fix must not leave the old rule in place).
+        const upd = await gapi(`${base}/github/providers/social-agent?updateMask=attributeCondition,attributeMapping`, { method: "PATCH", body: {
+          attributeMapping: { "google.subject": "assertion.sub", "attribute.repository": "assertion.repository" },
+          attributeCondition: `assertion.repository == '${REPO}'`,
+        } });
+        if (!upd.ok) throw new Error(`provider update ${upd.short}`);
+      }
       const member = `principalSet://iam.googleapis.com/projects/${number}/locations/global/workloadIdentityPools/github/attribute.repository/${REPO}`;
       const saUrl = `https://iam.googleapis.com/v1/projects/${project}/serviceAccounts/${sa(project, "deploy")}`;
       const pol = await gapi(`${saUrl}:getIamPolicy`, { method: "POST", body: {}, project });
