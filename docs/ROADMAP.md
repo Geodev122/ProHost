@@ -68,7 +68,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ⛔ **J3** LinkedIn: app created and verified, IDs saved (29 Nov); waiting for LinkedIn to approve the Community Management API, then
   👤 Connect LinkedIn in the Control Room. First 6 posts ready with LinkedIn captions (`lipublish` dry run lists them; nothing posts without the owner).
 - ✅ **J5** Shorter model replies (29 Nov): only the long fields optional; aitest 42/42, output 440 → 322 tokens per reply, $0.00032 per reply.
-- ◐ **G1** Agent move (owner decided 30 Nov: project "social-agent", repo geodev122/social-agent, all history copied, switch 03:00 Beirut). ProHost side live (pause switch, `agentAdapter`, lead hand-over, move tasks); new repo ready. 👤 Next: create the project + billing, grant the CI account Owner there (temporary), create the repo, send the project ID (`docs/OWNER_TODO.md` G1).
+- ◐ **G1** Agent move: project social-agent-999 + repo Geodev122/social-agent set up (30 Nov), 13 functions deployed paused, data copied, health + aitest 42/42 green. Switch 1 Dec 03:00 Beirut (G3), clean-up 7 days later (G4).
 
 ### I. Debug round 28 Nov — ✅ all live
 - ✅ **I2** Slots off only if unused · ✅ **I3** listing creation · ✅ **I4** booking life cycle · ✅ **I5** push cycle ·

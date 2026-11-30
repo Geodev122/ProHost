@@ -446,3 +446,11 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   missing = active, so the agent runs as before). Maintenance `agentquiet` (46453813424): 15 agent events in 30 days, none between
   00:00 and 09:00 Beirut → switch window 03:00 Beirut (01:00 UTC). New repo prepared locally (agent code, 151 tests green, Control Room
   test green), waiting for the owner's project + repository (OWNER_TODO G1).
+- 30 Nov 2026 — G2/G3 preparation done. Owner: project social-agent-999 (number 1037322341314), CI account Owner (temporary), repo
+  Geodev122/social-agent. `agentbootstrap` needed four fixes on the way, all now in `agentmove.js`: management calls billed to ProHost
+  (the new project's APIs start off); GitHub's OIDC token says "Geodev122/social-agent" and Workload Identity compares case-sensitively;
+  firebase-tools needs the Firebase Extensions + Secret Manager APIs and the Pub/Sub/Eventarc/Scheduler service agents with their
+  bindings (it can't add them itself with a deploy account that can't set project IAM). In the new repo the functions use the full
+  `run-agent@social-agent-999…` address: Cloud Scheduler rejects the short "name@" as invalid argument. Results: 13 functions deployed
+  paused; `agentcopy` 153 documents, 0 failed; Sheet shared with run-agent@ (Editor); new project `health` = adapter answers (3 plans,
+  2 listings, insight, WhatsApp line, release notes) and counts match; `aitest` 42/42, $0.00030 per reply. Switch: 1 Dec 01:00 UTC.
