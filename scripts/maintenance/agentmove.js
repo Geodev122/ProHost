@@ -201,21 +201,30 @@ module.exports = function agentMove({ admin, notice, fail, step }) {
       const saUrl = `https://iam.googleapis.com/v1/projects/${project}/serviceAccounts/${sa(project, "deploy")}`;
       const pol = await gapi(`${saUrl}:getIamPolicy`, { method: "POST", body: {}, project });
       const policy = pol.ok ? pol.json : {};
-      policy.bindings = (policy.bindings || []).filter((b) => b.role !== "roles/iam.workloadIdentityUser").concat([{ role: "roles/iam.workloadIdentityUser", members: [member] }]);
+      // workloadIdentityUser: deploy as this account; openIdTokenCreator: its maintenance runs ask for an ID token to call ProHost's adapter.
+      const roles = ["roles/iam.workloadIdentityUser", "roles/iam.serviceAccountOpenIdTokenCreator"];
+      policy.bindings = (policy.bindings || []).filter((b) => !roles.includes(b.role)).concat(roles.map((role) => ({ role, members: [member] })));
       const set = await gapi(`${saUrl}:setIamPolicy`, { method: "POST", body: { policy }, project });
       if (!set.ok) throw new Error(`deploy account binding ${set.short}`);
       return `provider ${provider}, deploy account ${sa(project, "deploy")}`;
     });
     await step("agent paused in the new project", async () => {
-      await targetDb(project).collection("app_config").doc(RUNTIME_DOC).set({ active: false, changedAt: Date.now(), by: "agentbootstrap" }, { merge: true });
-      return "active=false";
+      const tdb = targetDb(project);
+      await tdb.collection("app_config").doc(RUNTIME_DOC).set({ active: false, changedAt: Date.now(), by: "agentbootstrap" }, { merge: true });
+      // Where the agent reaches ProHost (HttpAppAdapter) and who may hand it website leads (leadIntake).
+      const audience = await serviceUrl(PROHOST, "agentadapter");
+      await tdb.collection("app_config").doc("instagram_adapter").set({
+        ...(audience ? { url: audience } : {}), leadCallers: [`run-auth@${PROHOST}.iam.gserviceaccount.com`], updatedAt: Date.now(),
+      }, { merge: true });
+      return `active=false, adapter ${audience || "not deployed yet"}`;
     });
     await step("ProHost adapter settings", async () => {
       const audience = await serviceUrl(PROHOST, "agentadapter");
       await db.collection("app_config").doc("agent_adapter").set({
-        callers: [sa(project, "run-agent")], ...(audience ? { audience } : {}), agentProject: project, updatedAt: Date.now(),
+        // run-agent: the agent's functions; deploy: its Maintenance workflow (aitest, health).
+        callers: [sa(project, "run-agent"), sa(project, "deploy")], ...(audience ? { audience } : {}), agentProject: project, updatedAt: Date.now(),
       }, { merge: true });
-      return audience ? `audience ${audience}, caller ${sa(project, "run-agent")}` : "agentAdapter not deployed yet: run agentbootstrap again after the deploy";
+      return audience ? `audience ${audience}, callers run-agent + deploy` : "agentAdapter not deployed yet: run agentbootstrap again after the deploy";
     });
     notice(`agentbootstrap: done for ${project} (number ${number}). Workflow settings for ${REPO}: workload_identity_provider=${provider} service_account=${sa(project, "deploy")}`);
   }
