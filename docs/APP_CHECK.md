@@ -45,3 +45,9 @@ Separate from App Check: `assignInitialRole` sends the app's Play Integrity toke
   `recordClientAuditLog` 53 % of 75 (debug / TestFlight builds and older app versions).
 - Enforcing now would refuse about half of all calls. Re-measure two weeks after Android 1.0.54 and iOS 1.0.1 are out (tracker E2).
   Any future enforcement needs an exception (or a web App Check provider) for the console's callables.
+
+## Measurement 30 Nov 2026 (Maintenance `appcheck 7`, run 46397390689) — decision: stay unenforced
+- 148 callable calls in 7 days, **54.1 % verified** (up from 48.5 % on 29 Nov; target ≥ 99 %). Lowest: `sendPasswordResetLink` 0 % of 4,
+  `changeSlotPrice` 0 % of 8, `reportContent` 0 % of 1, `sendVerificationEmailLink` 0 % of 1 (web console / web fallbacks send no
+  token), `assignInitialRole` 58 % of 64, `recordClientAuditLog` 61 % of 70 (debug / TestFlight builds, app versions before
+  Android 1.0.54 and iOS 1.0.1). Re-measure around 13 Dec, once 1.0.54 and 1.0.1 have replaced the older versions.

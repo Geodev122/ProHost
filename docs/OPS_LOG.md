@@ -422,3 +422,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   1.0.52's 20 % release. `published.txt` = 1.0.54. `release-bundle.yml`: `internal` option removed, rollout default 1.
 - The owner's Play account still shows "internal testing" until it leaves the test program (Play's API cannot edit tester email lists).
 - E4: after the move, `logerrors 1` = 0 errors, 0 warnings. Every function now runs on a group service account.
+
+## 30 Nov 2026 — App Check re-measure (E2)
+- Maintenance `appcheck 7` (run 46397390689): 148 calls, 54.1 % verified (29 Nov: 48.5 %). Below the 99 % bar → enforcement stays off.
+  Unverified: the web console's callables (no App Check token on the web) and older / debug app builds. Next measurement ~13 Dec.

@@ -14,7 +14,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 | Android | production: **1.0.54 at 100 %** (29 Nov); testing track closed, every release goes straight to production at 100 % (owner) | 👤 leave the internal test program on your phone |
 | iOS | 1.0 live; 1.0.1 (build 25) + the 4 subscriptions In Review (Apple started 29 Nov); TestFlight build 27 | Apple's approval (watched daily, B11) → phased release (B10); sandbox + device tests done 29 Nov |
 | Admin console (web) | live at pro-host.tech/console: all tabs, Bookings, Diagnostics, Change price, header, free Premium grants | 👤 walk-through (D7) → fixes (D8) → Android admin removal (D9) |
-| Backend | live (main ddb2588, 101 functions, strict prodcheck passes); deploy retries quota and IAM-invoker failures | App Check re-measure (E2, 48.5 % verified today), last service accounts (E4 after 👤 E6) |
+| Backend | live (main ddb2588, 101 functions, strict prodcheck passes); deploy retries quota and IAM-invoker failures | App Check re-measure (E2, 54.1 % verified on 30 Nov; next ~13 Dec), last service accounts (E4 after 👤 E6) |
 | AI agent | cheaper calls live (aitest 42/42); LinkedIn functions live, not connected | 👤 LinkedIn setup (J3); output-token trim (J5); 👤 D8 move (G1) |
 
 ---
@@ -51,7 +51,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 
 ### E. Backend and operations
 - ✅ **E1** TTL policies ACTIVE; old pruner retired. ✅ **E3** Error alerts by email (3 alerts).
-- ⛔ **E2** App Check (29 Nov: 48.5 % of 165 calls verified in 7 days → stay unenforced); re-measure 2 weeks after 1.0.54 + iOS 1.0.1; enforce only at ≥ 99 %.
+- ⛔ **E2** App Check (29 Nov: 48.5 % of 165 calls; 30 Nov: 54.1 % of 148 verified in 7 days → stay unenforced); re-measure 2 weeks after 1.0.54 + iOS 1.0.1; enforce only at ≥ 99 %.
 - ✅ **E4** Own service account per server area: all functions on group accounts; the last four Play-bound ones on `run-admin` (29 Nov,
   after E6; Play catalog, purchases and Integrity proven under it; no errors after the deploy).
 - ✅ **E6** 👤 `run-admin` invited in Play Console (29 Nov).
