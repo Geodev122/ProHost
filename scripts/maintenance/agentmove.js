@@ -24,12 +24,15 @@ const APIS = [
   "iamcredentials.googleapis.com", "sts.googleapis.com", "serviceusage.googleapis.com", "cloudresourcemanager.googleapis.com",
   "logging.googleapis.com", "sheets.googleapis.com", "drive.googleapis.com", "firebaserules.googleapis.com", "cloudbilling.googleapis.com",
   "storage.googleapis.com",
+  // firebase-tools checks extensions on every functions deploy, and secrets when a function binds one (first deploy, 30 Nov 2026).
+  "firebaseextensions.googleapis.com", "secretmanager.googleapis.com",
 ];
 const RUNTIME_ROLES = ["roles/logging.logWriter", "roles/monitoring.metricWriter", "roles/cloudtrace.agent", "roles/datastore.user",
   "roles/serviceusage.serviceUsageConsumer", "roles/run.invoker", "roles/eventarc.eventReceiver"];
 const DEPLOY_ROLES = ["roles/cloudfunctions.admin", "roles/run.admin", "roles/iam.serviceAccountUser", "roles/artifactregistry.admin",
   "roles/cloudbuild.builds.editor", "roles/cloudscheduler.admin", "roles/pubsub.admin", "roles/eventarc.admin", "roles/firebaserules.admin",
-  "roles/datastore.owner", "roles/firebase.viewer", "roles/serviceusage.serviceUsageConsumer", "roles/storage.admin", "roles/logging.viewer"];
+  "roles/datastore.owner", "roles/firebase.viewer", "roles/serviceusage.serviceUsageConsumer", "roles/storage.admin", "roles/logging.viewer",
+  "roles/firebaseextensions.viewer"];
 // New projects give the default compute account Editor; it only builds the functions here (they run as run-agent).
 const BUILD_ROLES = ["roles/cloudbuild.builds.builder", "roles/logging.logWriter", "roles/artifactregistry.writer", "roles/storage.objectUser"];
 
@@ -137,9 +140,11 @@ module.exports = function agentMove({ admin, notice, fail, step }) {
     if (!info) return;
     const number = info.number;
     await step("apis", async () => {
-      const r = await gapi(`https://serviceusage.googleapis.com/v1/projects/${number}/services:batchEnable`, { method: "POST", body: { serviceIds: APIS }, project });
-      if (!r.ok) throw new Error(r.short);
-      await waitOp("https://serviceusage.googleapis.com/v1", r.json, project, "enable APIs");
+      for (let i = 0; i < APIS.length; i += 20) { // batchEnable takes at most 20 services
+        const r = await gapi(`https://serviceusage.googleapis.com/v1/projects/${number}/services:batchEnable`, { method: "POST", body: { serviceIds: APIS.slice(i, i + 20) }, project });
+        if (!r.ok) throw new Error(r.short);
+        await waitOp("https://serviceusage.googleapis.com/v1", r.json, project, "enable APIs");
+      }
       return `${APIS.length} enabled`;
     });
     await step("firebase", async () => {
