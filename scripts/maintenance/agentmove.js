@@ -174,10 +174,19 @@ module.exports = function agentMove({ admin, notice, fail, step }) {
     });
     await step("roles", async () => {
       const compute = `serviceAccount:${number}-compute@developer.gserviceaccount.com`;
+      // Google's own service agents exist only once asked for; firebase-tools then wants the bindings below on every functions
+      // deploy (deploy/functions/checkIam.js) and fails if it has to add them itself (the deploy account can't set project IAM).
+      for (const api of ["pubsub.googleapis.com", "eventarc.googleapis.com"]) {
+        const r = await gapi(`https://serviceusage.googleapis.com/v1beta1/projects/${number}/services/${api}:generateServiceIdentity`, { method: "POST", body: {} });
+        if (!r.ok) throw new Error(`service identity ${api} ${r.short}`);
+        await waitOp("https://serviceusage.googleapis.com/v1beta1", r.json, project, `service identity ${api}`);
+      }
       const added = await addBindings(project, [
         ...RUNTIME_ROLES.map((r) => [r, `serviceAccount:${sa(project, "run-agent")}`]),
         ...DEPLOY_ROLES.map((r) => [r, `serviceAccount:${sa(project, "deploy")}`]),
         ...BUILD_ROLES.map((r) => [r, compute]),
+        ["roles/run.invoker", compute], ["roles/eventarc.eventReceiver", compute],
+        ["roles/iam.serviceAccountTokenCreator", `serviceAccount:service-${number}@gcp-sa-pubsub.iam.gserviceaccount.com`],
       ]);
       return `${added} bindings added`;
     });
