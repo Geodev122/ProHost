@@ -11,8 +11,8 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 
 | Track | State | What finishes it |
 |---|---|---|
-| Android | production: **1.0.54 at 100 %** (29 Nov); testing track closed, every release goes straight to production at 100 % (owner) | 👤 leave the internal test program on your phone |
-| iOS | 1.0 live; 1.0.1 (build 25) + the 4 subscriptions In Review (Apple started 29 Nov); TestFlight build 27 | Apple's approval (watched daily, B11) → phased release (B10); sandbox + device tests done 29 Nov |
+| Android | production: **1.0.55 at 100 %** submitted 30 Nov (new map markers; live after Google's review; 1.0.54 live since 29 Nov); testing track closed, every release goes straight to production at 100 % (owner) | 👤 leave the internal test program on your phone (C8) |
+| iOS | 1.0 live; 1.0.1 (build 25) + the 4 subscriptions In Review (Apple started 29 Nov); TestFlight build 28 (new map markers) | Apple's approval (watched daily, B11) → phased release (B10); sandbox + device tests done 29 Nov |
 | Admin console (web) | live at pro-host.tech/console: all tabs, Bookings, Diagnostics, Change price, header, free Premium grants | 👤 walk-through (D7) → fixes (D8) → Android admin removal (D9) |
 | Backend | live (main ddb2588, 101 functions, strict prodcheck passes); deploy retries quota and IAM-invoker failures | App Check re-measure (E2, 54.1 % verified on 30 Nov; next ~13 Dec), last service accounts (E4 after 👤 E6) |
 | AI agent | cheaper calls live (aitest 42/42); LinkedIn functions live, not connected | 👤 LinkedIn setup (J3); output-token trim (J5); 👤 D8 move (G1) |
@@ -39,6 +39,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ✅ **C3** Integration audit (22 Nov). ✅ **C4** NIGHTHAWK + `prodcheck` clean.
 - ✅ **C5** 👤 Owner chose 1.0.54 for production at 100 % (29 Nov). ~~C6 phone test~~ dropped by the owner.
 - ✅ **C7** 1.0.54 (54) promoted to production at 100 % (29 Nov 17:34 UTC, `release-bundle` `promote`), `published.txt` = 1.0.54.
+- ✅ **C9** Map markers design F "Rooms ring" (owner, 30 Nov): Android 1.0.55 to production at 100 %, TestFlight build 28.
 - ☐ 👤 **C8** Leave the test program on your phone (opt-in link › Leave the program), untick the email tester lists in Play Console, clear the Play Store cache (30 Nov: Claude removed the alpha track's Google Group; production 1.0.54 is live).
 
 ### D. Admin console on the web (then out of the Android app)

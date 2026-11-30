@@ -479,3 +479,7 @@ C1 step 4 — Storage on iOS: shared `BridgedStorageGateway` (Android paths, con
   (e.g. `doing`) silently shows as "To do".
 - 29 Nov 2026 — H1: CLAUDE.md is an index (hard rules + topic table); detail in `docs/claude/*.md` (moved verbatim, proven with
   `scripts/docs/check_claude_rules.py --against`). Add new detail to the topic file; add a one-line rule to CLAUDE.md only for a hard "never/always".
+- 30 Nov 2026 — Map markers design F (owner): one shared renderer (`shared/.../ui/map/MarkerArt.kt`, `CanvasDrawScope` on an
+  `ImageBitmap`; Android → `BitmapDescriptor`, iOS → PNG `NSData` → `UIImage`), colours and rings in `MarkerColors.kt` (unit-tested);
+  the Swift `MarkerImages` drawing and the Android `createCustomMarker`/`createClusterMarker` copies are gone. Shipped in Android 1.0.55
+  and TestFlight build 28.

@@ -430,3 +430,10 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   100 %, internal [54], alpha [38], close [3]; no track holds 46; public store page = 1.0.54, updated 29 Nov (live). Alpha still had
   1 Google Group of testers → removed with the new `close-testers` action (run 46413377486); every testing track now has 0 groups.
   The rest is on the account: email tester lists (Play Console only), "Leave the program", clear the Play Store cache (OWNER_TODO C8).
+- 30 Nov 2026 — Map markers design F "Rooms ring" (owner's choice from the A–F gallery): space-type icon on a white centre, ring split
+  by the room types inside, clusters split by space type; room badges on the map cards use the ring colours. Drawn once in common Kotlin
+  (`MarkerArt.kt`, colours in `MarkerColors.kt`) for Android and iOS. CI on 5483010 green (Parity Gate: only the approved `explore_`/
+  `saved_` renders changed). Released: Android 1.0.55 (55) to production at 100 % (release-bundle 46422981091; probe 46434126272:
+  production 1.0.55 [55] completed), TestFlight 1.0.1 build 28 (46422985271), backend deploy on main 825725f (46422981810) green.
+  The probe hit a Google HTTP 503 on the optional store-listing read after the track lines; that read is now a warning, not a failure.
+  `published.txt` stays 1.0.54 until the public store page shows 1.0.55 (live only after Google's review).

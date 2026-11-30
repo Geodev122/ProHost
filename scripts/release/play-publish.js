@@ -22,6 +22,7 @@ const API = `https://androidpublisher.googleapis.com/androidpublisher/v3/applica
 const UPLOAD = `https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/${PACKAGE}`;
 
 function notice(msg) { console.log(`::notice title=play::${msg.replace(/\n/g, " ")}`); }
+function warning(msg) { console.log(`::warning title=play::${msg.replace(/\n/g, " ")}`); }
 function fail(msg) { console.log(`::error title=play::${msg.replace(/\n/g, " ")}`); process.exit(1); }
 
 /** The account's email (not a secret) — the one to invite in Play Console. */
@@ -77,10 +78,15 @@ async function probe() {
     }
     const bundles = (await call(c, { url: `${API}/edits/${edit.id}/bundles` })).bundles || [];
     notice(`uploaded bundle version codes: ${bundles.map((b) => b.versionCode).sort((a, b) => a - b).slice(-8).join(", ") || "none"}`);
-    const listings = (await call(c, { url: `${API}/edits/${edit.id}/listings` })).listings || [];
-    notice(`listing languages: ${listings.map((l) => l.language).join(", ")}`);
-    const details = await call(c, { url: `${API}/edits/${edit.id}/details` });
-    notice(`default language: ${details.defaultLanguage}`);
+    // Store-listing details are informational: a Google 5xx here must not hide the track result above (30 Nov 2026, HTTP 503).
+    try {
+      const listings = (await call(c, { url: `${API}/edits/${edit.id}/listings` })).listings || [];
+      notice(`listing languages: ${listings.map((l) => l.language).join(", ")}`);
+      const details = await call(c, { url: `${API}/edits/${edit.id}/details` });
+      notice(`default language: ${details.defaultLanguage}`);
+    } catch (e) {
+      warning(`store listing details not readable now: ${String(e.message || e).slice(0, 160)}`);
+    }
   } finally {
     await call(c, { url: `${API}/edits/${edit.id}`, method: "DELETE" }).catch(() => {});
   }
