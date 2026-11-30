@@ -39,7 +39,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ✅ **C3** Integration audit (22 Nov). ✅ **C4** NIGHTHAWK + `prodcheck` clean.
 - ✅ **C5** 👤 Owner chose 1.0.54 for production at 100 % (29 Nov). ~~C6 phone test~~ dropped by the owner.
 - ✅ **C7** 1.0.54 (54) promoted to production at 100 % (29 Nov 17:34 UTC, `release-bundle` `promote`), `published.txt` = 1.0.54.
-- ☐ 👤 **C8** Leave the internal test program on your phone (opt-in link › Leave), and remove the tester list in Play Console.
+- ☐ 👤 **C8** Leave the test program on your phone (opt-in link › Leave the program), untick the email tester lists in Play Console, clear the Play Store cache (30 Nov: Claude removed the alpha track's Google Group; production 1.0.54 is live).
 
 ### D. Admin console on the web (then out of the Android app)
 - ✅ **D1** Bookings + Diagnostics tabs. ✅ **D2** Change price. ✅ **D3** Payment reminder. ✅ **D5** Header (badges, notifications, online pill).

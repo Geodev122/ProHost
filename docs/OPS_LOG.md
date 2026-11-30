@@ -426,3 +426,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 ## 30 Nov 2026 — App Check re-measure (E2)
 - Maintenance `appcheck 7` (run 46397390689): 148 calls, 54.1 % verified (29 Nov: 48.5 %). Below the 99 % bar → enforcement stays off.
   Unverified: the web console's callables (no App Check token on the web) and older / debug app builds. Next measurement ~13 Dec.
+- Play tester audit (owner: own account still "internal tester", offered version 46). Probe run 46413191232: production 1.0.54 [54]
+  100 %, internal [54], alpha [38], close [3]; no track holds 46; public store page = 1.0.54, updated 29 Nov (live). Alpha still had
+  1 Google Group of testers → removed with the new `close-testers` action (run 46413377486); every testing track now has 0 groups.
+  The rest is on the account: email tester lists (Play Console only), "Leave the program", clear the Play Store cache (OWNER_TODO C8).

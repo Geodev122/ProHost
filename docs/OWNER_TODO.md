@@ -6,7 +6,7 @@ Update the status column and date when something changes. Never put secrets here
 
 Last updated: 29 Nov 2026
 
-## Open now (29 Nov 2026) — same IDs as the live tracker and `docs/ROADMAP.md`
+## Open now (30 Nov 2026) — same IDs as the live tracker and `docs/ROADMAP.md`
 - ~~B4 iPhone device test~~ done (owner, 29 Nov).
 - **B2 Test purchase on iPhone (TestFlight, free, about 10 minutes).** Works now, while Apple reviews; TestFlight purchases are never charged.
   1. iPhone › TestFlight › ProHost › install the latest build (27).
@@ -16,11 +16,18 @@ Last updated: 29 Nov 2026
      Wait for "You're all set" and the page showing your plan.
   4. Same page: switch to Unlimited › Yearly; then tap Restore.
   5. Tell Claude "purchase done". Claude then runs B3 (the server check). Cancelling is optional: TestFlight subscriptions stop by themselves.
-- **C5** Choose the next Android production release (recommended: ship 1.0.54 instead of widening 1.0.52 from 20 %).
-- **C6** Test Android 1.0.54 on your phone (internal track).
+- ~~C5 / C6~~ done: 1.0.54 is on production at 100 % (29 Nov; public store page shows 1.0.54, updated 29 Nov).
+- **C8 Stop being a tester on your own Play account (3 minutes).** Your account is still opted in to ProHost's test program, so the
+  Play Store shows "You're a tester" and a stale version (46) instead of production 1.0.54. Claude removed the Google Group testers
+  from every track (30 Nov); email lists can only be removed in Play Console.
+  1. Play Console › ProHost › Test and release › Testing › **Internal testing** › Testers tab › untick every email list › Save.
+     Do the same under **Closed testing** (tracks "close" and "Alpha").
+  2. On the phone, signed in with your Google account, open https://play.google.com/apps/testing/app.geonajjar.prohost › **Leave the program**.
+  3. Android Settings › Apps › Google Play Store › Storage › **Clear cache**; then open ProHost in the Play Store: no tester note, version 1.0.54.
+     If it still offers 46, uninstall ProHost and install it again from the Play Store (your data is on the server).
 - **D7** Walk the 70 console items at pro-host.tech/console (`docs/migration/ADMIN_PARITY.md`).
 - ~~E5 budget, key restrictions, Anthropic limit~~ removed from the tracker by the owner (29 Nov).
-- **E6** Play Console: invite `run-admin` with View app information, View financial data, Manage orders and subscriptions.
+- ~~E6~~ done (owner, 29 Nov).
 - ~~E7 retired-plan Play subscription~~ checked 29 Nov: it expired on 4 Nov, nothing billed.
 - **J3** LinkedIn: Page admin, developer app with the Community Management API, redirect URL, then "Connect LinkedIn".
 - **G1** Decision D8: new Google project + a quiet window for moving the AI agent.

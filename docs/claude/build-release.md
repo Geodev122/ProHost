@@ -10,7 +10,9 @@ staged rollouts is history.**
 
 - `docs/release/published.txt` = the version live on Play production. The Instagram agent's release knowledge
   (`gen-agent-release.js`) only describes notes up to it, so bump it when a release reaches production, never before.
-- `release-bundle.yml` (manual): `play_track` none = build only; probe = read Play tracks (no build, no change);
+- `release-bundle.yml` (manual): `play_track` none = build only; probe = read Play tracks, their Google Group testers and the
+  public store page (no build, no change; the tracks are what was submitted, the public page is what is live);
+  close-testers = remove Google Group testers from every testing track (email lists are Play Console-only);
   internal / production = build, upload the `.aab` + R8 mapping + native symbols, release with
   `docs/release/<version>-notes.txt` (a listing language without its exact note takes the same base language, e.g.
   en-GB ← en-US; the store listing currently has only en-GB) — production as a staged rollout
@@ -112,3 +114,7 @@ staged rollouts is history.**
   feature branch, `git fetch origin main` and check `git merge-base --is-ancestor <branch-tip>
   origin/main` to see if your branch is already behind. If so, merge/fast-forward first so you
   aren't duplicating check numbers or fixes already on `main`.
+- Lesson (30 Nov 2026): an account still opted in to a test program keeps a "You're a tester" note and can be offered a stale
+  version from the Play Store cache even after production moved on. Check `probe` first (public page = live version); the fix is on
+  the account: leave the program (https://play.google.com/apps/testing/app.geonajjar.prohost), untick the email lists, clear the
+  Play Store cache.
