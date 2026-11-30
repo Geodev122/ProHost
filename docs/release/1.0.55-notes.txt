@@ -1,0 +1,3 @@
+<en-US>
+New map markers: each place shows its type icon and a coloured ring for the kinds of rooms inside it, so you can see offices, meeting rooms, desks or studios before you tap. Groups of places show their mix of types, and the room labels on the cards match the ring colours.
+</en-US>
