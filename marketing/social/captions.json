@@ -44,39 +44,5 @@
  "story": {
   "file": "story_dm_agent.mp4",
   "story": true
- },
- "post17_rd": {
-  "file": "post17_red_december.jpg",
-  "caption": "Red December 🎁 Our Christmas gift to new hosts.\n\nYour first year of ProHost Premium (1 listing) is free: publish your space, receive booking requests and manage availability, free for 12 months.\n\nCode REDDECEMBER · until 31 December · link in bio (pro-host.tech/rd)\nOn Google Play and the App Store. After the free year it renews yearly unless you cancel; your store shows the price and the date before you confirm.\n\n#ProHost #RedDecember #ListYourSpace",
-  "linkedin": "Red December: our Christmas gift to new hosts.\n\nThe first year of ProHost Premium for one listing is free for space owners who join by 31 December: publish your space, receive booking requests and manage availability, free for 12 months.\n\nCode REDDECEMBER, on Google Play and the App Store: https://pro-host.tech/reddecember\n\nAfter the free year the plan renews yearly unless cancelled; the store shows the price and the date before you confirm.\n\n#ProHost #RedDecember #SpaceOwners"
- },
- "post17_rd_ar": {
-  "file": "post17_red_december_ar.jpg",
-  "caption": "ديسمبر الأحمر 🎁 هديتنا لأصحاب المساحات الجدد.\n\nسنتك الأولى من ProHost Premium (مساحة واحدة) مجانًا: انشر مساحتك واستقبل طلبات الحجز وأدِر المواعيد، مجانًا لمدة 12 شهرًا.\n\nالرمز REDDECEMBER · حتى 31 ديسمبر · الرابط في البايو (pro-host.tech/rd)\nعلى Google Play و App Store. بعد السنة المجانية تتجدد الخطة سنويًا ما لم تُلغِها؛ يعرض متجرك السعر والتاريخ قبل التأكيد.\n\n#ProHost #RedDecember #اعرض_مساحتك"
- },
- "post18_stores": {
-  "file": "post18_both_stores.jpg",
-  "caption": "ProHost is now on the App Store 📱\n\nBook a room or list your space from your iPhone too: same app, same account, on Google Play and the App Store.\n\nDownload free: link in bio (pro-host.tech/get)\n\n#ProHost #iPhone #AppStore",
-  "linkedin": "ProHost is now on the App Store.\n\nProfessionals can book rooms and space owners can list and manage their spaces from an iPhone too: the same app and the same account, on Google Play and the App Store.\n\nDownload: https://pro-host.tech/get\n\n#ProHost #iPhone #FlexibleWorkspace"
- },
- "story_stores": {
-  "file": "story_both_stores.jpg",
-  "story": true,
-  "link": "https://pro-host.tech/get?utm_source=instagram&utm_medium=story&utm_campaign=both_stores"
- },
- "story_stores_ar": {
-  "file": "story_both_stores_ar.jpg",
-  "story": true,
-  "link": "https://pro-host.tech/get?utm_source=instagram&utm_medium=story&utm_campaign=both_stores"
- },
- "story_rd": {
-  "file": "story_red_december.jpg",
-  "story": true,
-  "link": "https://pro-host.tech/rd"
- },
- "story_rd_ar": {
-  "file": "story_red_december_ar.jpg",
-  "story": true,
-  "link": "https://pro-host.tech/rd"
  }
 }
