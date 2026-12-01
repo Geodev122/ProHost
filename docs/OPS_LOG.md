@@ -501,3 +501,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   subscription, tags promo/code-reddecember/ends-20261231); free-4-months, prohost2026, launch-50-first-year INACTIVE. Lint left one
   stale warning about the retired PROHOST2026 on the old inactive plan (now silenced: only the campaign code is checked there).
   Releases dispatched: Android 1.0.56 production 100 % (release-bundle), iOS 1.0.2 TestFlight build. NIGHTHAWK 0 critical / 0 high.
+- 07:05 UTC Instagram (social-agent igpublish): stories story_stores, story_stores_ar, story_rd, story_rd_ar and posts post18_stores
+  (instagram.com/p/DgZXzvKFhAJ), post17_rd (DgZX_GIkbgm), post17_rd_ar (DgZYKHEFXn4) published; two stories needed one retry
+  (Instagram 24 / 9007 = container not ready). Android 1.0.56 released to production 100 % (awaits Google review). Follow-up at 09:48
+  UTC: Play live check, iOS 1.0.2 newversion + build + submit, campaignpush.
