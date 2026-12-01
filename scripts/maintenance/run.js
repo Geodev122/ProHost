@@ -1502,14 +1502,24 @@ async function officeleadsmoke(db) {
     return `tags ${tags.filter((t) => t !== "partner" && t !== "strategic-sponsor" && t !== "usd-24000").join(", ")}`;
   });
   await step("officeleadsmoke leads tab queue", async () => {
-    let d = await db.collection("ig_leads").doc(leadDocId(email)).get();
+    // Since the agent moved (G3), website leads are handed to the agent project's leadIntake and recorded there (leadRecorder.ts).
+    const handover = (await db.collection("app_config").doc("agent_adapter").get()).data() || {};
+    let ldb = db;
+    let where = "ProHost";
+    if (handover.leadIntakeUrl && handover.agentProject) {
+      const name = "agent-" + handover.agentProject;
+      const app = admin.apps.find((a) => a && a.name === name) || admin.initializeApp({ projectId: handover.agentProject }, name);
+      ldb = app.firestore();
+      where = handover.agentProject;
+    }
+    let d = await ldb.collection("ig_leads").doc(leadDocId(email)).get();
     if (!d.exists) throw new Error("ig_leads row missing");
     for (let i = 0; i < 20 && !(Number(d.get("recordedAt")) >= start); i++) {
       await new Promise((res) => setTimeout(res, 3000));
-      d = await db.collection("ig_leads").doc(leadDocId(email)).get();
+      d = await ldb.collection("ig_leads").doc(leadDocId(email)).get();
     }
-    if (!(Number(d.get("recordedAt")) >= start)) throw new Error("not recorded by onOfficeLeadSaved within 60 s");
-    return `source ${d.get("source")}, synced ${d.get("synced")}, recorded ${d.get("recordedFor")}`;
+    if (!(Number(d.get("recordedAt")) >= start)) throw new Error(`not recorded in ${where} within 60 s`);
+    return `in ${where}: source ${d.get("source")}, synced ${d.get("synced")}, recorded ${d.get("recordedFor")}`;
   });
   // The DM agent's intake writes the same kind of doc after consent (instagram/aiRuntime.ts): simulate one.
   await step("officeleadsmoke dm intake", async () => {
