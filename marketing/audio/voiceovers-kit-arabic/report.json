@@ -1,599 +1,689 @@
 [
   {
     "post": "k1_reel",
-    "voice": "Achird",
+    "voice": "Zubenelgenubi",
     "gender": "male",
     "lines": [
       {
         "line": 1,
         "engine": "chirp3-hd/ar-XA",
-        "start": 0.2,
-        "end": 2.25,
-        "sceneEnd": 3.4,
-        "spoken": 2.05,
+        "start": 0.3,
+        "end": 2.1,
+        "sceneEnd": 2.096458333333333,
+        "spoken": 1.8,
         "tempo": 1.0,
-        "text": "غُرْفْتَك فاضْيِة أَغْلَب الجِمْعَة."
+        "text": "مكتبك فاضي أغلب الجِمعة."
       },
       {
         "line": 2,
         "engine": "chirp3-hd/ar-XA",
-        "start": 3.8,
-        "end": 6.27,
-        "sceneEnd": 7.4,
-        "spoken": 2.47,
+        "start": 2.52,
+        "end": 5.34,
+        "sceneEnd": 5.33975,
+        "spoken": 2.82,
         "tempo": 1.0,
-        "text": "وكِلّ ساعَة فاضْيِة… دَخْل عَم يْروح عَلَيك."
+        "text": "وكلّ ساعة ما حدا فيها، يعني مصاري عم تروح عليك."
       },
       {
         "line": 3,
         "engine": "chirp3-hd/ar-XA",
-        "start": 7.8,
-        "end": 13.17,
-        "sceneEnd": 13.4,
-        "spoken": 5.38,
+        "start": 5.76,
+        "end": 11.69,
+        "sceneEnd": 11.6945,
+        "spoken": 5.94,
         "tempo": 1.0,
-        "text": "عَ Pro-Host، الـ professionals بْيِحْجْزوها بِالساعَة، بِالـ shift، بِاليوم أو بِالشَّهِر."
+        "text": "عَ Pro-Host، دكاترة ومعالجين ومدرّبين بيحجزوه بالساعة، بالشيفت، باليوم أو بالشهر."
       },
       {
         "line": 4,
         "engine": "chirp3-hd/ar-XA",
-        "start": 13.8,
-        "end": 17.36,
-        "sceneEnd": 18.0,
-        "spoken": 3.56,
+        "start": 12.11,
+        "end": 16.5,
+        "sceneEnd": 16.495958333333334,
+        "spoken": 4.4,
         "tempo": 1.0,
-        "text": "إنْتَ بِتْحُطّ السِّعِر، وإنْتَ بْتِقْبَل الـ requests. وبْلا commission."
+        "text": "إنت بتحطّ السعر، وإنت بتِأبَل الطلبات، وما في عمولي عالحجوزات."
       },
       {
         "line": 5,
         "engine": "chirp3-hd/ar-XA",
-        "start": 18.4,
-        "end": 22.81,
-        "sceneEnd": 23.7,
-        "spoken": 4.41,
+        "start": 16.92,
+        "end": 22.42,
+        "sceneEnd": 22.418041666666667,
+        "spoken": 5.5,
         "tempo": 1.0,
-        "text": "مَع الكود رِد ديسِمْبِر، أَوَّل سِنِة Premium بِبَلاش… لَآخِر كانون الأَوَّل."
+        "text": "مع الكود رِد ديسِمبِر، أوّل سِني Premium ببلاش لآخر كانون الأوّل. الرابط بالبايو."
       }
     ],
-    "trackSeconds": 24.0
+    "trackSeconds": 23.54,
+    "flow": {
+      "lead": 0.3,
+      "gap": 0.42,
+      "tail": 1.2
+    }
   },
   {
     "post": "k1_post",
-    "voice": "Achird",
+    "voice": "Zubenelgenubi",
     "gender": "male",
     "lines": [
       {
         "line": 1,
         "engine": "chirp3-hd/ar-XA",
-        "start": 0.2,
-        "end": 1.93,
-        "sceneEnd": 3.3,
-        "spoken": 1.74,
+        "start": 0.3,
+        "end": 1.96,
+        "sceneEnd": 1.9570416666666668,
+        "spoken": 1.66,
         "tempo": 1.0,
-        "text": "غُرْفْتَك فاضْيِة أَغْلَب الجِمْعَة."
+        "text": "مكتبك فاضي أغلب الجِمعة."
       },
       {
         "line": 2,
         "engine": "chirp3-hd/ar-XA",
-        "start": 3.6,
-        "end": 8.49,
-        "sceneEnd": 8.5,
-        "spoken": 5.61,
-        "tempo": 1.146,
-        "text": "عَ Pro-Host، الـ professionals بْيِحْجْزوها بِالساعَة، بِالـ shift، بِاليوم أو بِالشَّهِر."
+        "start": 2.38,
+        "end": 7.9,
+        "sceneEnd": 7.904708333333334,
+        "spoken": 5.53,
+        "tempo": 1.0,
+        "text": "عَ Pro-Host، دكاترة ومعالجين ومدرّبين بيحجزوه بالساعة، بالشيفت، باليوم أو بالشهر."
       },
       {
         "line": 3,
         "engine": "chirp3-hd/ar-XA",
-        "start": 8.8,
-        "end": 11.49,
-        "sceneEnd": 11.8,
-        "spoken": 2.69,
+        "start": 8.32,
+        "end": 10.8,
+        "sceneEnd": 10.800291666666666,
+        "spoken": 2.48,
         "tempo": 1.0,
-        "text": "إنْتَ بِتْحُطّ السِّعِر، وإنْتَ بْتِقْبَل الـ requests."
+        "text": "إنت بتحطّ السعر، وإنت بتِأبَل الطلبات."
       },
       {
         "line": 4,
         "engine": "chirp3-hd/ar-XA",
-        "start": 12.3,
-        "end": 16.54,
-        "sceneEnd": 17.6,
-        "spoken": 4.24,
+        "start": 11.22,
+        "end": 15.47,
+        "sceneEnd": 15.474333333333334,
+        "spoken": 4.26,
         "tempo": 1.0,
-        "text": "مَع الكود رِد ديسِمْبِر، أَوَّل سِنِة Premium بِبَلاش… لَآخِر كانون الأَوَّل."
+        "text": "مع الكود رِد ديسِمبِر، أوّل سِني Premium ببلاش. الرابط بالبايو."
       }
     ],
-    "trackSeconds": 18.0
+    "trackSeconds": 16.64,
+    "flow": {
+      "lead": 0.3,
+      "gap": 0.42,
+      "tail": 1.2
+    }
   },
   {
     "post": "k1_story",
-    "voice": "Achird",
+    "voice": "Zubenelgenubi",
     "gender": "male",
     "lines": [
       {
         "line": 1,
         "engine": "chirp3-hd/ar-XA",
-        "start": 0.2,
-        "end": 2.25,
-        "sceneEnd": 3.4,
-        "spoken": 2.05,
+        "start": 0.3,
+        "end": 1.96,
+        "sceneEnd": 1.9570416666666668,
+        "spoken": 1.66,
         "tempo": 1.0,
-        "text": "غُرْفْتَك فاضْيِة أَغْلَب الجِمْعَة."
+        "text": "مكتبك فاضي أغلب الجِمعة."
       },
       {
         "line": 2,
         "engine": "chirp3-hd/ar-XA",
-        "start": 3.8,
-        "end": 7.46,
-        "sceneEnd": 7.6,
-        "spoken": 3.67,
+        "start": 2.38,
+        "end": 7.25,
+        "sceneEnd": 7.248833333333333,
+        "spoken": 4.87,
         "tempo": 1.0,
-        "text": "حُطّا عَ Pro-Host، والـ professionals بْيِحْجْزوا ساعاتا الفاضْيِة."
+        "text": "حطّو عَ Pro-Host، والدكاترة والمعالجين والمدرّبين بيحجزوا الوأت الفاضي فيه."
       },
       {
         "line": 3,
         "engine": "chirp3-hd/ar-XA",
-        "start": 8.0,
-        "end": 11.75,
-        "sceneEnd": 13.6,
-        "spoken": 3.75,
+        "start": 7.67,
+        "end": 14.75,
+        "sceneEnd": 14.751249999999999,
+        "spoken": 7.08,
         "tempo": 1.0,
-        "text": "أَوَّل سِنِة Premium بِبَلاش مَع الكود رِد ديسِمْبِر. كْبوس عَ الرّابِط."
+        "text": "أوّل سِني Premium ببلاش لأصحاب المساحات الجداد، مع الكود رِد ديسِمبِر، لآخر كانون الأوّل. كبوس عالرابط."
       }
     ],
-    "trackSeconds": 14.0
+    "trackSeconds": 15.9,
+    "flow": {
+      "lead": 0.3,
+      "gap": 0.42,
+      "tail": 1.2
+    }
   },
   {
     "post": "k2_reel",
-    "voice": "Sulafat",
-    "gender": "female",
-    "lines": [
-      {
-        "line": 1,
-        "engine": "chirp3-hd/ar-XA",
-        "start": 0.15,
-        "end": 3.85,
-        "sceneEnd": 3.85,
-        "spoken": 4.12,
-        "tempo": 1.113,
-        "text": "عَم تِدْفَع شَهِر كامِل… عَ غُرْفِة بْتِسْتَعْمِلا سِتّ ساعات بِالجِمْعَة؟"
-      },
-      {
-        "line": 2,
-        "engine": "chirp3-hd/ar-XA",
-        "start": 4.2,
-        "end": 6.11,
-        "sceneEnd": 7.0,
-        "spoken": 1.91,
-        "tempo": 1.0,
-        "text": "احْجُز بَسّ الساعات اللي بَدَّك ياها."
-      },
-      {
-        "line": 3,
-        "engine": "chirp3-hd/ar-XA",
-        "start": 7.4,
-        "end": 12.21,
-        "sceneEnd": 12.2,
-        "spoken": 5.17,
-        "tempo": 1.076,
-        "text": "عَ Pro-Host، بِتْلاقي clinics، therapy rooms، studios و meeting rooms عَ الـ map."
-      },
-      {
-        "line": 4,
-        "engine": "chirp3-hd/ar-XA",
-        "start": 12.6,
-        "end": 16.3,
-        "sceneEnd": 17.4,
-        "spoken": 3.71,
-        "tempo": 1.0,
-        "text": "نَقّي ساعاتَك، بَعِّت request، وِحْكي الـ host عَ WhatsApp."
-      },
-      {
-        "line": 5,
-        "engine": "chirp3-hd/ar-XA",
-        "start": 17.9,
-        "end": 22.47,
-        "sceneEnd": 23.5,
-        "spoken": 4.57,
-        "tempo": 1.0,
-        "text": "الـ search والـ booking بِبَلاش لِلـ professionals. نَزِّل Pro-Host."
-      }
-    ],
-    "trackSeconds": 24.0
-  },
-  {
-    "post": "k2_post",
-    "voice": "Sulafat",
-    "gender": "female",
-    "lines": [
-      {
-        "line": 1,
-        "engine": "chirp3-hd/ar-XA",
-        "start": 0.15,
-        "end": 3.33,
-        "sceneEnd": 3.85,
-        "spoken": 3.19,
-        "tempo": 1.0,
-        "text": "عَم تِدْفَع شَهِر كامِل… عَ غُرْفِة بْتِسْتَعْمِلا سِتّ ساعات بِالجِمْعَة؟"
-      },
-      {
-        "line": 2,
-        "engine": "chirp3-hd/ar-XA",
-        "start": 4.2,
-        "end": 6.11,
-        "sceneEnd": 6.8,
-        "spoken": 1.91,
-        "tempo": 1.0,
-        "text": "احْجُز بَسّ الساعات اللي بَدَّك ياها."
-      },
-      {
-        "line": 3,
-        "engine": "chirp3-hd/ar-XA",
-        "start": 7.2,
-        "end": 10.77,
-        "sceneEnd": 11.8,
-        "spoken": 3.57,
-        "tempo": 1.0,
-        "text": "لاقي غُرْفِة عَ الـ map، نَقّي ساعاتَك، وبَعِّت request."
-      },
-      {
-        "line": 4,
-        "engine": "chirp3-hd/ar-XA",
-        "start": 12.3,
-        "end": 14.89,
-        "sceneEnd": 17.5,
-        "spoken": 2.59,
-        "tempo": 1.0,
-        "text": "بِبَلاش لِلـ professionals. نَزِّل Pro-Host."
-      }
-    ],
-    "trackSeconds": 18.0
-  },
-  {
-    "post": "k2_story",
-    "voice": "Sulafat",
-    "gender": "female",
-    "lines": [
-      {
-        "line": 1,
-        "engine": "chirp3-hd/ar-XA",
-        "start": 0.15,
-        "end": 3.62,
-        "sceneEnd": 3.85,
-        "spoken": 3.47,
-        "tempo": 1.0,
-        "text": "عَم تِدْفَع شَهِر كامِل… عَ غُرْفِة بْتِسْتَعْمِلا سِتّ ساعات بِالجِمْعَة؟"
-      },
-      {
-        "line": 2,
-        "engine": "chirp3-hd/ar-XA",
-        "start": 4.2,
-        "end": 7.16,
-        "sceneEnd": 8.0,
-        "spoken": 2.96,
-        "tempo": 1.0,
-        "text": "عَ Pro-Host، بْتِحْجُز بَسّ الساعات اللي بَدَّك ياها."
-      },
-      {
-        "line": 3,
-        "engine": "chirp3-hd/ar-XA",
-        "start": 8.5,
-        "end": 11.45,
-        "sceneEnd": 13.6,
-        "spoken": 2.95,
-        "tempo": 1.0,
-        "text": "بِبَلاش لِلـ professionals. كْبوس عَ الرّابِط."
-      }
-    ],
-    "trackSeconds": 14.0
-  },
-  {
-    "post": "k3_reel",
-    "voice": "Iapetus",
+    "voice": "Zubenelgenubi",
     "gender": "male",
     "lines": [
       {
         "line": 1,
         "engine": "chirp3-hd/ar-XA",
-        "start": 0.15,
-        "end": 4.41,
-        "sceneEnd": 4.4,
-        "spoken": 4.46,
-        "tempo": 1.051,
-        "text": "الفَنادِق بِتْأَجِّر الغُرَف بِاللَّيلِة. شو رَأْيَك غُرَف الشُّغُل تِتْأَجَّر بِالساعَة؟"
+        "start": 0.3,
+        "end": 3.85,
+        "sceneEnd": 3.852958333333333,
+        "spoken": 3.56,
+        "tempo": 1.0,
+        "text": "عم تدفع شهر كامل، عَ مكتب بتستعملو ستّ ساعات بالجِمعة؟"
       },
       {
         "line": 2,
         "engine": "chirp3-hd/ar-XA",
-        "start": 4.75,
-        "end": 5.93,
-        "sceneEnd": 6.4,
-        "spoken": 1.18,
+        "start": 4.27,
+        "end": 6.86,
+        "sceneEnd": 6.855874999999999,
+        "spoken": 2.59,
         "tempo": 1.0,
-        "text": "هَيدا هُوِّي Pro-Host."
+        "text": "خلص. احجز بس الساعات اللي بدّك ياها."
       },
       {
         "line": 3,
         "engine": "chirp3-hd/ar-XA",
-        "start": 6.8,
-        "end": 8.72,
-        "sceneEnd": 9.4,
-        "spoken": 1.92,
+        "start": 7.28,
+        "end": 12.28,
+        "sceneEnd": 12.278958333333334,
+        "spoken": 5.01,
         "tempo": 1.0,
-        "text": "صاحِب المَساحَة بْيِعْرُض غُرْفْتو."
+        "text": "عَ Pro-Host، العيادات والمكاتب والاستوديوهات كلّا عالخريطة، وبتشوف شو فاضي هلّأ."
       },
       {
         "line": 4,
         "engine": "chirp3-hd/ar-XA",
-        "start": 9.8,
-        "end": 12.4,
-        "sceneEnd": 12.4,
-        "spoken": 2.62,
-        "tempo": 1.009,
-        "text": "الـ professionals بْيْلاقوها عَ الـ map."
+        "start": 12.7,
+        "end": 17.34,
+        "sceneEnd": 17.337541666666667,
+        "spoken": 4.64,
+        "tempo": 1.0,
+        "text": "بتنأّي النهار والساعات، بتبعت طلب، وبتحكي صاحب المكان عَ WhatsApp."
       },
       {
         "line": 5,
         "engine": "chirp3-hd/ar-XA",
-        "start": 12.8,
-        "end": 15.42,
-        "sceneEnd": 15.4,
-        "spoken": 2.71,
-        "tempo": 1.04,
-        "text": "request، قُبول، وبَلِّش شُغُل."
+        "start": 17.76,
+        "end": 21.51,
+        "sceneEnd": 21.509375000000002,
+        "spoken": 3.75,
+        "tempo": 1.0,
+        "text": "البحث والحجز ببلاش. نزّل Pro-Host، والرابط بالبايو."
+      }
+    ],
+    "trackSeconds": 22.62,
+    "flow": {
+      "lead": 0.3,
+      "gap": 0.42,
+      "tail": 1.2
+    }
+  },
+  {
+    "post": "k2_post",
+    "voice": "Zubenelgenubi",
+    "gender": "male",
+    "lines": [
+      {
+        "line": 1,
+        "engine": "chirp3-hd/ar-XA",
+        "start": 0.3,
+        "end": 3.89,
+        "sceneEnd": 3.8875416666666665,
+        "spoken": 3.59,
+        "tempo": 1.0,
+        "text": "عم تدفع شهر كامل، عَ مكتب بتستعملو ستّ ساعات بالجِمعة؟"
+      },
+      {
+        "line": 2,
+        "engine": "chirp3-hd/ar-XA",
+        "start": 4.31,
+        "end": 8.74,
+        "sceneEnd": 8.74425,
+        "spoken": 4.44,
+        "tempo": 1.0,
+        "text": "خلص تدفع عَ أيّام ما بتشتغل فيها. احجز بس الساعات اللي بدّك ياها."
+      },
+      {
+        "line": 3,
+        "engine": "chirp3-hd/ar-XA",
+        "start": 9.16,
+        "end": 13.71,
+        "sceneEnd": 13.713166666666666,
+        "spoken": 4.56,
+        "tempo": 1.0,
+        "text": "لاأي عيادي أو مكتب عالخريطة، نأّي ساعاتك، وبعات طلب."
+      },
+      {
+        "line": 4,
+        "engine": "chirp3-hd/ar-XA",
+        "start": 14.13,
+        "end": 18.4,
+        "sceneEnd": 18.403833333333335,
+        "spoken": 4.28,
+        "tempo": 1.0,
+        "text": "البحث والحجز ببلاش. نزّل Pro-Host، والرابط بالبايو."
+      }
+    ],
+    "trackSeconds": 19.6,
+    "flow": {
+      "lead": 0.3,
+      "gap": 0.42,
+      "tail": 1.2
+    }
+  },
+  {
+    "post": "k2_story",
+    "voice": "Zubenelgenubi",
+    "gender": "male",
+    "lines": [
+      {
+        "line": 1,
+        "engine": "chirp3-hd/ar-XA",
+        "start": 0.3,
+        "end": 3.91,
+        "sceneEnd": 3.9147499999999997,
+        "spoken": 3.62,
+        "tempo": 1.0,
+        "text": "عم تدفع شهر كامل، عَ مكتب بتستعملو ستّ ساعات بالجِمعة؟"
+      },
+      {
+        "line": 2,
+        "engine": "chirp3-hd/ar-XA",
+        "start": 4.33,
+        "end": 9.94,
+        "sceneEnd": 9.942625,
+        "spoken": 5.61,
+        "tempo": 1.0,
+        "text": "عَ Pro-Host بتحجز بس اللي بدّك ياه: ساعة، شيفت، أو نهار."
+      },
+      {
+        "line": 3,
+        "engine": "chirp3-hd/ar-XA",
+        "start": 10.36,
+        "end": 14.04,
+        "sceneEnd": 14.036999999999999,
+        "spoken": 3.68,
+        "tempo": 1.0,
+        "text": "البحث والحجز ببلاش. كبوس عالرابط ونزّل Pro-Host."
+      }
+    ],
+    "trackSeconds": 15.18,
+    "flow": {
+      "lead": 0.3,
+      "gap": 0.42,
+      "tail": 1.2
+    }
+  },
+  {
+    "post": "k3_reel",
+    "voice": "Zubenelgenubi",
+    "gender": "male",
+    "lines": [
+      {
+        "line": 1,
+        "engine": "chirp3-hd/ar-XA",
+        "start": 0.3,
+        "end": 1.83,
+        "sceneEnd": 1.8276666666666668,
+        "spoken": 1.53,
+        "tempo": 1.0,
+        "text": "الفنادئ بتأجّر بالليلي."
+      },
+      {
+        "line": 2,
+        "engine": "chirp3-hd/ar-XA",
+        "start": 2.25,
+        "end": 4.87,
+        "sceneEnd": 4.871791666666667,
+        "spoken": 2.63,
+        "tempo": 1.0,
+        "text": "وإذا المكاتب والعيادات صارت تتأجّر بالساعة؟"
+      },
+      {
+        "line": 3,
+        "engine": "chirp3-hd/ar-XA",
+        "start": 5.29,
+        "end": 6.32,
+        "sceneEnd": 6.323958333333334,
+        "spoken": 1.04,
+        "tempo": 1.0,
+        "text": "هيدا هوّي Pro-Host."
+      },
+      {
+        "line": 4,
+        "engine": "chirp3-hd/ar-XA",
+        "start": 6.74,
+        "end": 9.87,
+        "sceneEnd": 9.865166666666667,
+        "spoken": 3.13,
+        "tempo": 1.0,
+        "text": "صاحب المكان بيعرض مساحتو، وبيحطّ أسعارو."
+      },
+      {
+        "line": 5,
+        "engine": "chirp3-hd/ar-XA",
+        "start": 10.29,
+        "end": 12.51,
+        "sceneEnd": 12.509458333333333,
+        "spoken": 2.22,
+        "tempo": 1.0,
+        "text": "واللي بدّو مكان، بيلاأيه عالخريطة."
       },
       {
         "line": 6,
         "engine": "chirp3-hd/ar-XA",
-        "start": 15.8,
-        "end": 19.2,
-        "sceneEnd": 19.2,
-        "spoken": 3.7,
-        "tempo": 1.087,
-        "text": "عِنْدَك مَساحَة؟ اعْرُضا. بَدَّك وِحْدِة؟ احْجُزا."
+        "start": 12.93,
+        "end": 16.77,
+        "sceneEnd": 16.77145833333333,
+        "spoken": 3.85,
+        "tempo": 1.0,
+        "text": "بيبعت طلب، صاحب المكان بيِأبَل، وبيبلّش الشغل."
       },
       {
         "line": 7,
         "engine": "chirp3-hd/ar-XA",
-        "start": 19.6,
-        "end": 22.24,
-        "sceneEnd": 23.7,
-        "spoken": 2.64,
+        "start": 17.19,
+        "end": 20.98,
+        "sceneEnd": 20.976125000000003,
+        "spoken": 3.79,
         "tempo": 1.0,
-        "text": "نَزِّل Pro-Host، عَ Google Play و App Store."
+        "text": "عندك مساحة؟ اعرضا. بدّك وحدي؟ احجزا."
+      },
+      {
+        "line": 8,
+        "engine": "chirp3-hd/ar-XA",
+        "start": 21.4,
+        "end": 25.4,
+        "sceneEnd": 25.395333333333333,
+        "spoken": 4.0,
+        "tempo": 1.0,
+        "text": "نزّل Pro-Host من Google Play أو App Store، والرابط بالبايو."
       }
     ],
-    "trackSeconds": 24.0
+    "trackSeconds": 26.6,
+    "flow": {
+      "lead": 0.3,
+      "gap": 0.42,
+      "tail": 1.2
+    }
   },
   {
     "post": "k3_post",
-    "voice": "Iapetus",
+    "voice": "Zubenelgenubi",
     "gender": "male",
     "lines": [
       {
         "line": 1,
         "engine": "chirp3-hd/ar-XA",
-        "start": 0.15,
-        "end": 4.41,
-        "sceneEnd": 4.4,
-        "spoken": 4.68,
-        "tempo": 1.102,
-        "text": "الفَنادِق بِتْأَجِّر الغُرَف بِاللَّيلِة. شو رَأْيَك غُرَف الشُّغُل تِتْأَجَّر بِالساعَة؟"
+        "start": 0.3,
+        "end": 2.18,
+        "sceneEnd": 2.1772916666666666,
+        "spoken": 1.88,
+        "tempo": 1.0,
+        "text": "الفنادئ بتأجّر بالليلي."
       },
       {
         "line": 2,
         "engine": "chirp3-hd/ar-XA",
-        "start": 4.75,
-        "end": 6.19,
-        "sceneEnd": 6.2,
-        "spoken": 1.44,
+        "start": 2.6,
+        "end": 5.15,
+        "sceneEnd": 5.150875,
+        "spoken": 2.56,
         "tempo": 1.0,
-        "text": "هَيدا هُوِّي Pro-Host."
+        "text": "وإذا المكاتب والعيادات صارت تتأجّر بالساعة؟"
       },
       {
         "line": 3,
         "engine": "chirp3-hd/ar-XA",
-        "start": 6.6,
-        "end": 11.89,
-        "sceneEnd": 12.2,
-        "spoken": 5.29,
+        "start": 5.57,
+        "end": 11.87,
+        "sceneEnd": 11.87125,
+        "spoken": 6.3,
         "tempo": 1.0,
-        "text": "صاحِب المَساحَة بْيِعْرُضا، الـ professional بْيْلاقيها عَ الـ map… request، قُبول، وشُغُل."
+        "text": "هيدا هوّي Pro-Host: صاحب المكان بيعرض مساحتو، واللي بدّو مكان بيلاأيه عالخريطة وبيحجز."
       },
       {
         "line": 4,
         "engine": "chirp3-hd/ar-XA",
-        "start": 12.6,
-        "end": 17.61,
-        "sceneEnd": 17.6,
-        "spoken": 5.21,
-        "tempo": 1.043,
-        "text": "عِنْدَك مَساحَة؟ اعْرُضا. بَدَّك وِحْدِة؟ احْجُزا. نَزِّل Pro-Host."
+        "start": 12.29,
+        "end": 17.42,
+        "sceneEnd": 17.419125,
+        "spoken": 5.13,
+        "tempo": 1.0,
+        "text": "عندك مساحة؟ اعرضا. بدّك وحدي؟ احجزا. والرابط بالبايو."
       }
     ],
-    "trackSeconds": 18.0
+    "trackSeconds": 18.54,
+    "flow": {
+      "lead": 0.3,
+      "gap": 0.42,
+      "tail": 1.2
+    }
   },
   {
     "post": "k3_story",
-    "voice": "Iapetus",
+    "voice": "Zubenelgenubi",
     "gender": "male",
     "lines": [
       {
         "line": 1,
         "engine": "chirp3-hd/ar-XA",
-        "start": 0.15,
-        "end": 4.41,
-        "sceneEnd": 4.4,
-        "spoken": 4.98,
-        "tempo": 1.172,
-        "text": "الفَنادِق بِتْأَجِّر الغُرَف بِاللَّيلِة. شو رَأْيَك غُرَف الشُّغُل تِتْأَجَّر بِالساعَة؟"
+        "start": 0.3,
+        "end": 1.98,
+        "sceneEnd": 1.97525,
+        "spoken": 1.68,
+        "tempo": 1.0,
+        "text": "الفنادئ بتأجّر بالليلي."
       },
       {
         "line": 2,
         "engine": "chirp3-hd/ar-XA",
-        "start": 4.75,
-        "end": 7.74,
-        "sceneEnd": 8.4,
-        "spoken": 3.0,
+        "start": 2.4,
+        "end": 4.95,
+        "sceneEnd": 4.950875,
+        "spoken": 2.56,
         "tempo": 1.0,
-        "text": "هَيدا Pro-Host: غُرَف شُغُل بْتِنْحِجِز بِالساعَة."
+        "text": "وإذا المكاتب والعيادات صارت تتأجّر بالساعة؟"
       },
       {
         "line": 3,
         "engine": "chirp3-hd/ar-XA",
-        "start": 8.8,
-        "end": 13.61,
-        "sceneEnd": 13.6,
-        "spoken": 5.12,
-        "tempo": 1.067,
-        "text": "عِنْدَك مَساحَة؟ اعْرُضا. بَدَّك وِحْدِة؟ احْجُزا. كْبوس عَ الرّابِط."
-      }
-    ],
-    "trackSeconds": 14.0
-  },
-  {
-    "post": "k4_reel",
-    "voice": "Callirrhoe",
-    "gender": "female",
-    "lines": [
-      {
-        "line": 1,
-        "engine": "chirp3-hd/ar-XA",
-        "start": 0.2,
-        "end": 3.41,
-        "sceneEnd": 3.4,
-        "spoken": 3.59,
-        "tempo": 1.121,
-        "text": "هالعِيادِة عَم تْجيب مَصاري… وصاحِبْها قاعِد بِالبَيت."
-      },
-      {
-        "line": 2,
-        "engine": "chirp3-hd/ar-XA",
-        "start": 3.8,
-        "end": 8.32,
-        "sceneEnd": 8.4,
-        "spoken": 4.53,
+        "start": 5.37,
+        "end": 9.5,
+        "sceneEnd": 9.499083333333333,
+        "spoken": 4.13,
         "tempo": 1.0,
-        "text": "صاحِبْها عِنْدو بَعْد الضُّهُر فاضي، وفي therapist بَدّو بِالزَّبْط هَالوَقْت."
-      },
-      {
-        "line": 3,
-        "engine": "chirp3-hd/ar-XA",
-        "start": 8.8,
-        "end": 12.68,
-        "sceneEnd": 13.4,
-        "spoken": 3.89,
-        "tempo": 1.0,
-        "text": "Pro-Host بْيِجْمَعُن: request، كَبْسِة accept، وخِلْصِت."
+        "text": "هيدا Pro-Host: مكاتب وعيادات بالساعة، بالشيفت أو باليوم."
       },
       {
         "line": 4,
         "engine": "chirp3-hd/ar-XA",
-        "start": 13.8,
-        "end": 18.2,
-        "sceneEnd": 18.2,
-        "spoken": 4.56,
-        "tempo": 1.035,
-        "text": "صاحِب المَكان بْيِرْبَح، الـ therapist بْيِشْتِغِل، وما حَدا بْيِدْفَع عَ الفاضي."
+        "start": 9.92,
+        "end": 14.59,
+        "sceneEnd": 14.589875,
+        "spoken": 4.68,
+        "tempo": 1.0,
+        "text": "عندك مساحة؟ اعرضا. بدّك وحدي؟ احجزا. كبوس عالرابط."
+      }
+    ],
+    "trackSeconds": 15.78,
+    "flow": {
+      "lead": 0.3,
+      "gap": 0.42,
+      "tail": 1.2
+    }
+  },
+  {
+    "post": "k4_reel",
+    "voice": "Zubenelgenubi",
+    "gender": "male",
+    "lines": [
+      {
+        "line": 1,
+        "engine": "chirp3-hd/ar-XA",
+        "start": 0.3,
+        "end": 3.27,
+        "sceneEnd": 3.266583333333333,
+        "spoken": 2.97,
+        "tempo": 1.0,
+        "text": "هالعيادي عم تجيب مصاري، وصاحبها أاعد بالبيت."
+      },
+      {
+        "line": 2,
+        "engine": "chirp3-hd/ar-XA",
+        "start": 3.69,
+        "end": 5.44,
+        "sceneEnd": 5.436333333333334,
+        "spoken": 1.75,
+        "tempo": 1.0,
+        "text": "صاحبها عندو بعد الضهر فاضي."
+      },
+      {
+        "line": 3,
+        "engine": "chirp3-hd/ar-XA",
+        "start": 5.86,
+        "end": 8.77,
+        "sceneEnd": 8.766333333333334,
+        "spoken": 2.91,
+        "tempo": 1.0,
+        "text": "وفي معالج نفسي بدّو بالزبط هالوأت."
+      },
+      {
+        "line": 4,
+        "engine": "chirp3-hd/ar-XA",
+        "start": 9.19,
+        "end": 12.68,
+        "sceneEnd": 12.675708333333333,
+        "spoken": 3.49,
+        "tempo": 1.0,
+        "text": "Pro-Host بيجمعن: طلب، كبسي وحدي، وخلصت."
       },
       {
         "line": 5,
         "engine": "chirp3-hd/ar-XA",
-        "start": 18.5,
-        "end": 23.86,
-        "sceneEnd": 23.85,
-        "spoken": 6.25,
-        "tempo": 1.168,
-        "text": "لِأَصْحاب المَساحات: أَوَّل سِنِة Premium بِبَلاش مَع رِد ديسِمْبِر. ولِلـ professionals: بِبَلاش."
+        "start": 13.1,
+        "end": 17.13,
+        "sceneEnd": 17.130166666666668,
+        "spoken": 4.04,
+        "tempo": 1.0,
+        "text": "صاحب المكان بيربح، المعالج بيشتغل، وما حدا بيدفع عالفاضي."
+      },
+      {
+        "line": 6,
+        "engine": "chirp3-hd/ar-XA",
+        "start": 17.55,
+        "end": 26.92,
+        "sceneEnd": 26.916125,
+        "spoken": 9.37,
+        "tempo": 1.0,
+        "text": "لأصحاب المساحات: أوّل سِني Premium ببلاش مع رِد ديسِمبِر. وإذا بدّك مكان، البحث والحجز ببلاش. الرابط بالبايو."
       }
     ],
-    "trackSeconds": 24.0
+    "trackSeconds": 28.04,
+    "flow": {
+      "lead": 0.3,
+      "gap": 0.42,
+      "tail": 1.2
+    }
   },
   {
     "post": "k4_post",
-    "voice": "Callirrhoe",
-    "gender": "female",
+    "voice": "Zubenelgenubi",
+    "gender": "male",
     "lines": [
       {
         "line": 1,
         "engine": "chirp3-hd/ar-XA",
-        "start": 0.2,
-        "end": 3.41,
-        "sceneEnd": 3.4,
-        "spoken": 3.63,
-        "tempo": 1.136,
-        "text": "هالعِيادِة عَم تْجيب مَصاري… وصاحِبْها قاعِد بِالبَيت."
+        "start": 0.3,
+        "end": 3.36,
+        "sceneEnd": 3.364708333333333,
+        "spoken": 3.07,
+        "tempo": 1.0,
+        "text": "هالعيادي عم تجيب مصاري، وصاحبها أاعد بالبيت."
       },
       {
         "line": 2,
         "engine": "chirp3-hd/ar-XA",
-        "start": 3.8,
-        "end": 7.51,
-        "sceneEnd": 7.8,
-        "spoken": 3.72,
+        "start": 3.78,
+        "end": 7.39,
+        "sceneEnd": 7.386125,
+        "spoken": 3.61,
         "tempo": 1.0,
-        "text": "Pro-Host بْيوَصِّل وَقْتا الفاضي لـ therapist بِحاجْتو."
+        "text": "Pro-Host بيوصّل بعد الضهر الفاضي لمعالج نفسي بحاجتو."
       },
       {
         "line": 3,
         "engine": "chirp3-hd/ar-XA",
-        "start": 8.1,
-        "end": 12.36,
-        "sceneEnd": 12.35,
-        "spoken": 4.71,
-        "tempo": 1.108,
-        "text": "صاحِب المَكان بْيِرْبَح، الـ therapist بْيِشْتِغِل، وما حَدا بْيِدْفَع عَ الفاضي."
+        "start": 7.81,
+        "end": 11.89,
+        "sceneEnd": 11.890416666666667,
+        "spoken": 4.08,
+        "tempo": 1.0,
+        "text": "صاحب المكان بيربح، المعالج بيشتغل، وما حدا بيدفع عالفاضي."
       },
       {
         "line": 4,
         "engine": "chirp3-hd/ar-XA",
-        "start": 12.55,
-        "end": 17.86,
-        "sceneEnd": 17.85,
-        "spoken": 6.34,
-        "tempo": 1.196,
-        "text": "لِأَصْحاب المَساحات: أَوَّل سِنِة Premium بِبَلاش مَع رِد ديسِمْبِر. ولِلـ professionals: بِبَلاش."
+        "start": 12.31,
+        "end": 19.0,
+        "sceneEnd": 19.002625000000002,
+        "spoken": 6.7,
+        "tempo": 1.0,
+        "text": "لأصحاب المساحات: أوّل سِني Premium ببلاش مع رِد ديسِمبِر، والحجز ببلاش. الرابط بالبايو."
       }
     ],
-    "trackSeconds": 18.0
+    "trackSeconds": 20.2,
+    "flow": {
+      "lead": 0.3,
+      "gap": 0.42,
+      "tail": 1.2
+    }
   },
   {
     "post": "k4_story",
-    "voice": "Callirrhoe",
-    "gender": "female",
+    "voice": "Zubenelgenubi",
+    "gender": "male",
     "lines": [
       {
         "line": 1,
         "engine": "chirp3-hd/ar-XA",
-        "start": 0.2,
-        "end": 3.41,
-        "sceneEnd": 3.4,
-        "spoken": 3.32,
-        "tempo": 1.038,
-        "text": "هالعِيادِة عَم تْجيب مَصاري… وصاحِبْها قاعِد بِالبَيت."
+        "start": 0.3,
+        "end": 3.21,
+        "sceneEnd": 3.211875,
+        "spoken": 2.92,
+        "tempo": 1.0,
+        "text": "هالعيادي عم تجيب مصاري، وصاحبها أاعد بالبيت."
       },
       {
         "line": 2,
         "engine": "chirp3-hd/ar-XA",
-        "start": 3.8,
-        "end": 6.95,
-        "sceneEnd": 7.8,
-        "spoken": 3.15,
+        "start": 3.63,
+        "end": 7.24,
+        "sceneEnd": 7.239458333333333,
+        "spoken": 3.61,
         "tempo": 1.0,
-        "text": "Pro-Host بِيْعَبّي ساعاتا الفاضْيِة بـ professionals بِحاجِتْها."
+        "text": "Pro-Host بيعبّي الوأت الفاضي بدكاترة ومعالجين بحاجتو."
       },
       {
         "line": 3,
         "engine": "chirp3-hd/ar-XA",
-        "start": 8.1,
-        "end": 13.91,
-        "sceneEnd": 13.9,
-        "spoken": 6.26,
-        "tempo": 1.08,
-        "text": "أَوَّل سِنِة Premium بِبَلاش لِأَصْحاب المَساحات، والـ booking بِبَلاش. كْبوس عَ الرّابِط."
+        "start": 7.66,
+        "end": 12.9,
+        "sceneEnd": 12.901375,
+        "spoken": 5.24,
+        "tempo": 1.0,
+        "text": "أوّل سِني Premium ببلاش لأصحاب المساحات، والحجز ببلاش. كبوس عالرابط."
       }
     ],
-    "trackSeconds": 14.0
+    "trackSeconds": 14.1,
+    "flow": {
+      "lead": 0.3,
+      "gap": 0.42,
+      "tail": 1.2
+    }
   },
   {
     "post": "voicetest_achird",
