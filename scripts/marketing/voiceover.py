@@ -95,11 +95,14 @@ def tts_models():
     return TTS_MODELS
 
 
+CHIRP_ONLY = CFG.get("engine") == "chirp3-hd"  # skip Gemini-TTS (needs the Vertex API, which stays disabled; docs/GCP_IAM.md)
+
+
 def synth(p, line):
     """Returns (pcm bytes, engine). Tries the newest Gemini-TTS model, then older ones, then Chirp 3 HD."""
     prompt = f"{CFG['dialect']} Character: {p['persona']} Delivery: {line['style']}"
     attempts = []
-    for model in [m for m in tts_models() if m not in DEAD_MODELS]:
+    for model in ([] if CHIRP_ONLY else [m for m in tts_models() if m not in DEAD_MODELS]):
         for lang in (CFG.get("language", "ar-EG"),):  # Gemini-TTS has no ar-LB; the prompt asks for Lebanese
             attempts.append((f"{model}/{lang}", {
                 "input": {"text": line["text"], "prompt": prompt},
@@ -110,7 +113,7 @@ def synth(p, line):
         "voice": {"languageCode": chirp, "name": f"{chirp}-Chirp3-HD-{p['voice']}"}}))
     errors = []
     # Gemini TTS models the Text-to-Speech API doesn't serve yet: call Vertex generateContent with an audio response.
-    for model in [m for m in tts_models() if m not in DEAD_MODELS]:
+    for model in ([] if CHIRP_ONLY else [m for m in tts_models() if m not in DEAD_MODELS]):
         engine = f"vertex:{model}"
         if engine in DEAD_MODELS:
             continue

@@ -1,8 +1,9 @@
 {
- "_about": "Narration for the December 2026 Instagram video ad kit (marketing/kit-december/): 4 concepts x reel/post/story. Each line starts at `at` seconds and must end before `end` (the scene change); each post has its own `length` (reel 24 s, feed post 18 s, story 14 s). The animation is marketing/source/kit.html?v=<concept>&fmt=<format>&lang=en.",
+ "_about": "Narration for the December 2026 Instagram video ad kit (marketing/kit-december/): 4 concepts x reel/post/story. Each line starts at `at` seconds and must end before `end` (the scene change); each post has its own `length` (reel 24 s, feed post 18 s, story 14 s). engine chirp3-hd: Cloud Text-to-Speech Chirp 3 HD only (Gemini-TTS needs the Vertex API, which stays disabled). The animation is marketing/source/kit.html?v=<concept>&fmt=<format>&lang=en.",
  "dialect": "You are a native British English speaker with a natural, smooth, contemporary London accent (soft Received Pronunciation). You are narrating a short Instagram reel in the second person, talking to one viewer like a friend: relaxed and warm but with a brisk, flowing social-media pace, natural breaths and a smile in your voice; no long pauses. Never theatrical, never a TV advert announcer, never American. Say 'ProHost' as 'Pro-Host'. The promo code REDDECEMBER is said as two words, 'Red December'.",
  "output": "marketing/audio/voiceovers-kit-english",
  "length": 24.0,
+ "engine": "chirp3-hd",
  "posts": [
   {
    "id": "k1_reel",
@@ -241,13 +242,13 @@
     },
     {
      "at": 15.8,
-     "end": 18.8,
+     "end": 19.2,
      "style": "Snappy and playful, two quick question-and-answer pairs.",
      "text": "Have a space? List it. Need one? Book it."
     },
     {
-     "at": 19.2,
-     "end": 23.6,
+     "at": 19.6,
+     "end": 23.7,
      "style": "Warm, smiling invitation straight to the viewer; a little lift on the offer; clear and not rushed.",
      "text": "Download Pro-Host, on Google Play and the App Store."
     }
