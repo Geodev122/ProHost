@@ -9,6 +9,9 @@ dimmed and ducks further under the voice (smooth sidechain envelope), the UI sou
 
 usage: VIDEOS=<silent renders> OUT_DIR=<staging> [VOICE=audio/voiceovers-english] python mix.py [post ids...]
        → <OUT_DIR>/<post>.mp4; then export.py copies them into the numbered delivery folders.
+kit mode (kit.py): MUSIC_MAP=<json {post: music track}> picks a track per post (default: the post's own),
+       EVENTS_DIR=<dir of <post>_events.json> (default events/), SCORE_DIR=<dir for the score wav> (default out/),
+       LENGTH=<seconds> per call.
 """
 import json, pathlib, subprocess, sys, wave
 
@@ -23,6 +26,9 @@ _env = __import__("os").environ
 VIDEOS = pathlib.Path(_env.get("VIDEOS", HERE / "out"))  # silent renders from render.py
 VOICE = _env.get("VOICE")                                # e.g. "voice_en" or "voice" (Lebanese Arabic)
 OUT_DIR = _env.get("OUT_DIR", str(HERE / "out" / "mixed"))  # staging; export.py copies into the numbered folders
+MUSIC_MAP = json.loads(pathlib.Path(_env["MUSIC_MAP"]).read_text()) if _env.get("MUSIC_MAP") else {}
+EVENTS_DIR = pathlib.Path(_env.get("EVENTS_DIR", HERE / "events"))
+SCORE_DIR = pathlib.Path(_env.get("SCORE_DIR", HERE / "out"))
 FF = imageio_ffmpeg.get_ffmpeg_exe()
 rng = np.random.default_rng(7)
 
@@ -113,8 +119,8 @@ def sfx(kind):
 
 
 def score(post):
-    music = load(ROOT / "audio" / "music" / f"{post}.wav")
-    events = json.loads((HERE / "events" / f"{post}_events.json").read_text())
+    music = load(ROOT / "audio" / "music" / f"{MUSIC_MAP.get(post, post)}.wav")
+    events = json.loads((EVENTS_DIR / f"{post}_events.json").read_text())
     d, s = best_offset(music, events)
     n = int(LENGTH * SR)
     m = music[int(d * SR): int(d * SR) + n].copy()
@@ -156,7 +162,8 @@ def score(post):
     if voice is not None:
         mix = mix + voice
     mix /= max(1.0, np.abs(mix).max() / 0.95)
-    tmp = HERE / "out" / f"{post}_score.wav"
+    SCORE_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = SCORE_DIR / f"{post}_score.wav"
     with wave.open(str(tmp), "wb") as w:
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
         w.writeframes((mix * 32767).astype("<i2").tobytes())
