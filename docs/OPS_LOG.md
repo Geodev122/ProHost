@@ -513,3 +513,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   Lessons: the Arabic narration is Chirp 3 HD (standard Arabic voice reading Lebanese wording) because Gemini-TTS needs the Vertex
   API, which stays disabled (GCP_IAM.md); the first two kit voiceover runs tried Vertex and got 403 before falling back (possible
   Vertex-use alert, expected, nothing enabled). Chirp spells REDDECEMBER letter by letter in Arabic: the script says "رِد ديسِمْبِر".
+- 10:05 UTC §109: Play probe — public page shows 1.0.56 (live). iOS: ios-inspect newversion+build+submit → version 1.0.2 created
+  (What's New EN/AR), build 29 attached, submitted for App Review (API submit works for a non-first version). campaignpush: 74
+  profiles, 1 admin, 4 live plans, 69 eligible (27 with a device) → sent to 69 of 69 once (marker app_config/campaign_red_december_push).
+  Xcode warned: from April 2027 apps must be built with the iOS 27 SDK (OWNER_TODO).

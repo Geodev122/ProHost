@@ -179,3 +179,5 @@ Last updated: 29 Nov 2026
   Add role **Logs Configuration Writer** › Save. Then Claude re-runs `alerts apply` (function errors, App Store and Play sync
   failures emailed to you, max one per hour each).
 
+
+- (Claude, by Apr 2027) Build iOS with the iOS 27 SDK: Apple requires it for uploads from April 2027 (Xcode warning on build 29, 1 Dec 2026). Needs a runner image with Xcode 27.
