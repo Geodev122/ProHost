@@ -489,3 +489,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   Maintenance `textfix` for live rules still saying "iPhone coming soon").
 - Materials: marketing/social red.css + story/post/square templates (EN/AR), "now on the App Store" story/post; JPEGs in
   public/social; captions in both captions.json files. Old videos/voiceovers still carry the retired offer (re-render before reuse).
+- 06:05 UTC App Store (ios-inspect apply, offers + offercode): intro offers removed from prohost.premium.monthly/yearly (175/175
+  countries each), PROHOST2026 switched off, offer code REDDECEMBER on prohost.single.yearly (175 countries, FREE_TRIAL ONE_YEAR,
+  NEW+EXPIRED) + custom code REDDECEMBER (10,000, until 2026-12-31). social-agent textfix applied: play-link + story-reply rules no
+  longer say "iPhone coming soon" (0 left). Daily App Review watch scheduled task deleted (1.0.1 approved); tracker B10/B11 done, L1-L6 added.
