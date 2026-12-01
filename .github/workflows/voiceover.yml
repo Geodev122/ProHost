@@ -10,11 +10,11 @@ on:
         required: false
         default: ""
       config:
-        description: "Script set: voiceover.json (Lebanese Arabic), voiceover_en.json (British English)"
+        description: "Script set: voiceover.json (Lebanese Arabic), voiceover_en.json (British English), kit_ar.json / kit_en.json (December video ad kit)"
         required: false
         default: voiceover.json
         type: choice
-        options: [voiceover.json, voiceover_en.json]
+        options: [voiceover.json, voiceover_en.json, kit_ar.json, kit_en.json]
 
 permissions:
   contents: write
@@ -50,7 +50,7 @@ jobs:
           set -o pipefail
           python -u scripts/marketing/voiceover.py "$RUNNER_TEMP/vo" "$POSTS" 2>&1 | tee "$RUNNER_TEMP/vo.log" || {
             echo "::error::$(tail -c 1500 "$RUNNER_TEMP/vo.log" | tr '\n' ' ')"; exit 1; }
-          while read -r l; do echo "::notice::$l"; done < <(grep -E '^post' "$RUNNER_TEMP/vo.log")
+          while read -r l; do echo "::notice::$l"; done < <(grep -E '^(post|k[0-9]_)' "$RUNNER_TEMP/vo.log")
 
       - name: Commit
         run: |

@@ -3,7 +3,7 @@
 Runs in CI (.github/workflows/voiceover.yml) with the CI service account (GOOGLE_APPLICATION_CREDENTIALS).
 For every post in voiceover.json it synthesizes each line with that post's voice, fits it into its scene
 (speeds it up a little if needed), places it at its start time and writes:
-  marketing/audio/voiceovers-arabic/<post>_voice.mp3   the full 15.0 s track, ready to merge with the video
+  marketing/audio/voiceovers-arabic/<post>_voice.mp3   the full track (the post's "length", else the config's), ready to merge
   marketing/audio/voiceovers-arabic/<post>_voice.wav   the same track, lossless
   marketing/audio/voiceovers-arabic/lines/<post>_NN.wav each line on its own (to re-time by hand)
   marketing/audio/voiceovers-arabic/report.json        engine, voice, durations and tempo per line
@@ -26,7 +26,7 @@ OUT = ROOT / CFG.get("output", "marketing/audio/voiceovers-arabic")
 LINES = OUT / "lines"
 TMP = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/voiceover")
 FF = imageio_ffmpeg.get_ffmpeg_exe()
-LENGTH = float(CFG.get("length", 15.0))
+LENGTH = float(CFG.get("length", 15.0))  # default track length; a post's own "length" overrides it (kit_*.json)
 RATE = 24000
 MAX_TEMPO = 1.3
 WARNED = []
@@ -244,7 +244,8 @@ def main():
             rows.append({"line": i, "engine": engine, "start": start, "end": round(start + fdur, 2),
                          "sceneEnd": line["end"], "spoken": round(dur, 2), "tempo": round(tempo, 3),
                          "text": line["text"]})
-        # mix every line at its start time into one 15.0 s track
+        # mix every line at its start time into one track of the post's length (its "length", else the config's)
+        length = float(p.get("length", LENGTH))
         inputs, chains = [], []
         for k, (f, at) in enumerate(placed):
             inputs += ["-i", str(f)]
@@ -252,8 +253,8 @@ def main():
             chains.append(f"[{k}:a]adelay={ms}|{ms}[d{k}]")
         mix = "".join(f"[d{k}]" for k in range(len(placed)))
         # apad with whole_dur: a bounded pad (a bare apad is endless, which hung the 30 s Reel's mix)
-        graph = ";".join(chains) + f";{mix}amix=inputs={len(placed)}:normalize=0:duration=longest,apad=whole_dur={p.get('length', LENGTH)}," \
-                f"atrim=0:{p.get('length', LENGTH)},loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,atrim=0:{p.get('length', LENGTH)}[out]"
+        graph = ";".join(chains) + f";{mix}amix=inputs={len(placed)}:normalize=0:duration=longest,apad=whole_dur={length}," \
+                f"atrim=0:{length},loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,atrim=0:{length}[out]"
         wav_out = OUT / f"{p['id']}_voice.wav"
         ff(*inputs, "-filter_complex", graph, "-map", "[out]", "-ac", "2", "-ar", "48000", str(wav_out))
         ff("-i", str(wav_out), "-c:a", "libmp3lame", "-b:a", "192k", str(OUT / f"{p['id']}_voice.mp3"))

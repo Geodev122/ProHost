@@ -1,0 +1,419 @@
+{
+ "_about": "Narration for the December 2026 Instagram video ad kit (marketing/kit-december/): 4 concepts x reel/post/story. Each line starts at `at` seconds and must end before `end` (the scene change); each post has its own `length` (reel 24 s, feed post 18 s, story 14 s). The animation is marketing/source/kit.html?v=<concept>&fmt=<format>&lang=en.",
+ "dialect": "You are a native British English speaker with a natural, smooth, contemporary London accent (soft Received Pronunciation). You are narrating a short Instagram reel in the second person, talking to one viewer like a friend: relaxed and warm but with a brisk, flowing social-media pace, natural breaths and a smile in your voice; no long pauses. Never theatrical, never a TV advert announcer, never American. Say 'ProHost' as 'Pro-Host'. The promo code REDDECEMBER is said as two words, 'Red December'.",
+ "output": "marketing/audio/voiceovers-kit-english",
+ "length": 24.0,
+ "posts": [
+  {
+   "id": "k1_reel",
+   "voice": "Achird",
+   "gender": "male",
+   "persona": "Friendly, confident narrator in his 30s talking to owners of clinics, offices and studios.",
+   "length": 24.0,
+   "lines": [
+    {
+     "at": 0.2,
+     "end": 3.4,
+     "style": "Punchy, curious and a little provocative, like pointing out something the viewer never noticed; straight to the point, natural pace.",
+     "text": "Your room is empty most of the week."
+    },
+    {
+     "at": 3.8,
+     "end": 7.4,
+     "style": "Gently serious, making the loss felt without drama.",
+     "text": "And every empty hour is income you never see."
+    },
+    {
+     "at": 7.8,
+     "end": 13.4,
+     "style": "Relaxed, confident and upbeat, explaining something genuinely useful to a friend; short and clear.",
+     "text": "On Pro-Host, professionals book it by the hour, the shift, the day or the month."
+    },
+    {
+     "at": 13.8,
+     "end": 18.0,
+     "style": "Relaxed, confident and upbeat, explaining something genuinely useful to a friend; short and clear.",
+     "text": "You set the price. You accept the requests. No commission."
+    },
+    {
+     "at": 18.4,
+     "end": 23.7,
+     "style": "Warm, smiling invitation straight to the viewer; a little lift on the offer; clear and not rushed.",
+     "text": "Use code Red December: your first year of Premium is free, until December thirty-first."
+    }
+   ]
+  },
+  {
+   "id": "k1_post",
+   "voice": "Achird",
+   "gender": "male",
+   "persona": "Friendly, confident narrator in his 30s talking to owners of clinics, offices and studios.",
+   "length": 18.0,
+   "lines": [
+    {
+     "at": 0.2,
+     "end": 3.3,
+     "style": "Punchy, curious and a little provocative, like pointing out something the viewer never noticed; straight to the point, natural pace.",
+     "text": "Your room is empty most of the week."
+    },
+    {
+     "at": 3.7,
+     "end": 8.4,
+     "style": "Relaxed, confident and upbeat, explaining something genuinely useful to a friend; short and clear.",
+     "text": "On Pro-Host, professionals book it by the hour, the shift, the day or the month."
+    },
+    {
+     "at": 8.8,
+     "end": 11.8,
+     "style": "Relaxed, confident and upbeat, explaining something genuinely useful to a friend; short and clear.",
+     "text": "You set the price. You accept the requests."
+    },
+    {
+     "at": 12.3,
+     "end": 17.6,
+     "style": "Warm, smiling invitation straight to the viewer; a little lift on the offer; clear and not rushed.",
+     "text": "Use code Red December: your first year of Premium is free, until December thirty-first."
+    }
+   ]
+  },
+  {
+   "id": "k1_story",
+   "voice": "Achird",
+   "gender": "male",
+   "persona": "Friendly, confident narrator in his 30s talking to owners of clinics, offices and studios.",
+   "length": 14.0,
+   "lines": [
+    {
+     "at": 0.2,
+     "end": 3.4,
+     "style": "Punchy, curious and a little provocative, like pointing out something the viewer never noticed; straight to the point, natural pace.",
+     "text": "Your room is empty most of the week."
+    },
+    {
+     "at": 3.8,
+     "end": 7.6,
+     "style": "Relaxed, confident and upbeat, explaining something genuinely useful to a friend; short and clear.",
+     "text": "List it on Pro-Host, and professionals book its empty hours."
+    },
+    {
+     "at": 8.0,
+     "end": 13.6,
+     "style": "Warm, smiling invitation straight to the viewer; a little lift on the offer; clear and not rushed.",
+     "text": "Your first year of Premium is free with code Red December. Tap the link."
+    }
+   ]
+  },
+  {
+   "id": "k2_reel",
+   "voice": "Sulafat",
+   "gender": "female",
+   "persona": "Warm narrator in her late 20s talking to a fellow professional who rents a room.",
+   "length": 24.0,
+   "lines": [
+    {
+     "at": 0.15,
+     "end": 3.85,
+     "style": "Punchy, curious and a little provocative, like pointing out something the viewer never noticed; straight to the point, natural pace.",
+     "text": "Paying a whole month for a room you use six hours a week?"
+    },
+    {
+     "at": 4.2,
+     "end": 7.0,
+     "style": "Firm and freeing, like good news: a clear, simple instruction.",
+     "text": "Book only the hours you need."
+    },
+    {
+     "at": 7.4,
+     "end": 12.2,
+     "style": "Brisk, clear and upbeat, a quick list said naturally without pauses.",
+     "text": "On Pro-Host, find clinics, therapy rooms, studios and meeting rooms on the map."
+    },
+    {
+     "at": 12.6,
+     "end": 17.4,
+     "style": "Relaxed, confident and upbeat, explaining something genuinely useful to a friend; short and clear.",
+     "text": "Pick your hours, send a request, then chat with the host on WhatsApp."
+    },
+    {
+     "at": 17.9,
+     "end": 23.5,
+     "style": "Warm, smiling invitation straight to the viewer; a little lift on the offer; clear and not rushed.",
+     "text": "Searching and booking is free for professionals. Download Pro-Host."
+    }
+   ]
+  },
+  {
+   "id": "k2_post",
+   "voice": "Sulafat",
+   "gender": "female",
+   "persona": "Warm narrator in her late 20s talking to a fellow professional who rents a room.",
+   "length": 18.0,
+   "lines": [
+    {
+     "at": 0.15,
+     "end": 3.85,
+     "style": "Punchy, curious and a little provocative, like pointing out something the viewer never noticed; straight to the point, natural pace.",
+     "text": "Paying a whole month for a room you use six hours a week?"
+    },
+    {
+     "at": 4.2,
+     "end": 6.8,
+     "style": "Firm and freeing, like good news: a clear, simple instruction.",
+     "text": "Book only the hours you need."
+    },
+    {
+     "at": 7.2,
+     "end": 11.8,
+     "style": "Relaxed, confident and upbeat, explaining something genuinely useful to a friend; short and clear.",
+     "text": "Find a room on the map, pick your hours, and send a request."
+    },
+    {
+     "at": 12.3,
+     "end": 17.5,
+     "style": "Warm, smiling invitation straight to the viewer; a little lift on the offer; clear and not rushed.",
+     "text": "It's free for professionals. Download Pro-Host."
+    }
+   ]
+  },
+  {
+   "id": "k2_story",
+   "voice": "Sulafat",
+   "gender": "female",
+   "persona": "Warm narrator in her late 20s talking to a fellow professional who rents a room.",
+   "length": 14.0,
+   "lines": [
+    {
+     "at": 0.15,
+     "end": 3.85,
+     "style": "Punchy, curious and a little provocative, like pointing out something the viewer never noticed; straight to the point, natural pace.",
+     "text": "Paying a whole month for a room you use six hours a week?"
+    },
+    {
+     "at": 4.2,
+     "end": 8.0,
+     "style": "Relaxed, confident and upbeat, explaining something genuinely useful to a friend; short and clear.",
+     "text": "On Pro-Host, you book only the hours you need."
+    },
+    {
+     "at": 8.5,
+     "end": 13.6,
+     "style": "Warm, smiling invitation straight to the viewer; a little lift on the offer; clear and not rushed.",
+     "text": "It's free for professionals. Tap the link."
+    }
+   ]
+  },
+  {
+   "id": "k3_reel",
+   "voice": "Iapetus",
+   "gender": "male",
+   "persona": "Upbeat, clear narrator in his 30s with a curious, intriguing tone, explaining a new idea.",
+   "length": 24.0,
+   "lines": [
+    {
+     "at": 0.15,
+     "end": 4.4,
+     "style": "Punchy, curious and a little provocative, like pointing out something the viewer never noticed; straight to the point, natural pace.",
+     "text": "Hotels rent rooms by the night. What if work rooms rented by the hour?"
+    },
+    {
+     "at": 4.75,
+     "end": 6.4,
+     "style": "A short confident reveal with a smile, like the answer to a riddle.",
+     "text": "That's Pro-Host."
+    },
+    {
+     "at": 6.8,
+     "end": 9.4,
+     "style": "Relaxed, confident and upbeat, explaining something genuinely useful to a friend; short and clear.",
+     "text": "Owners list their rooms."
+    },
+    {
+     "at": 9.8,
+     "end": 12.4,
+     "style": "Relaxed, confident and upbeat, explaining something genuinely useful to a friend; short and clear.",
+     "text": "Professionals find them on the map."
+    },
+    {
+     "at": 12.8,
+     "end": 15.4,
+     "style": "Relaxed, confident and upbeat, explaining something genuinely useful to a friend; short and clear.",
+     "text": "Request, accept, and get to work."
+    },
+    {
+     "at": 15.8,
+     "end": 18.8,
+     "style": "Snappy and playful, two quick question-and-answer pairs.",
+     "text": "Have a space? List it. Need one? Book it."
+    },
+    {
+     "at": 19.2,
+     "end": 23.6,
+     "style": "Warm, smiling invitation straight to the viewer; a little lift on the offer; clear and not rushed.",
+     "text": "Download Pro-Host, on Google Play and the App Store."
+    }
+   ]
+  },
+  {
+   "id": "k3_post",
+   "voice": "Iapetus",
+   "gender": "male",
+   "persona": "Upbeat, clear narrator in his 30s with a curious, intriguing tone, explaining a new idea.",
+   "length": 18.0,
+   "lines": [
+    {
+     "at": 0.15,
+     "end": 4.4,
+     "style": "Punchy, curious and a little provocative, like pointing out something the viewer never noticed; straight to the point, natural pace.",
+     "text": "Hotels rent rooms by the night. What if work rooms rented by the hour?"
+    },
+    {
+     "at": 4.75,
+     "end": 6.2,
+     "style": "A short confident reveal with a smile, like the answer to a riddle.",
+     "text": "That's Pro-Host."
+    },
+    {
+     "at": 6.6,
+     "end": 12.2,
+     "style": "Relaxed, confident and upbeat, explaining something genuinely useful to a friend; short and clear.",
+     "text": "Owners list rooms. Professionals find them on the map. Request, accept, work."
+    },
+    {
+     "at": 12.6,
+     "end": 17.6,
+     "style": "Warm, smiling invitation straight to the viewer; a little lift on the offer; clear and not rushed.",
+     "text": "Have a space? List it. Need one? Book it. Download Pro-Host."
+    }
+   ]
+  },
+  {
+   "id": "k3_story",
+   "voice": "Iapetus",
+   "gender": "male",
+   "persona": "Upbeat, clear narrator in his 30s with a curious, intriguing tone, explaining a new idea.",
+   "length": 14.0,
+   "lines": [
+    {
+     "at": 0.15,
+     "end": 4.4,
+     "style": "Punchy, curious and a little provocative, like pointing out something the viewer never noticed; straight to the point, natural pace.",
+     "text": "Hotels rent rooms by the night. What if work rooms rented by the hour?"
+    },
+    {
+     "at": 4.75,
+     "end": 8.4,
+     "style": "A short confident reveal with a smile, like the answer to a riddle.",
+     "text": "That's Pro-Host. Work rooms, booked by the hour."
+    },
+    {
+     "at": 8.8,
+     "end": 13.6,
+     "style": "Warm, smiling invitation straight to the viewer; a little lift on the offer; clear and not rushed.",
+     "text": "Have a space? List it. Need one? Book it. Tap the link."
+    }
+   ]
+  },
+  {
+   "id": "k4_reel",
+   "voice": "Callirrhoe",
+   "gender": "female",
+   "persona": "Warm, encouraging narrator in her 30s telling a short, happy story.",
+   "length": 24.0,
+   "lines": [
+    {
+     "at": 0.2,
+     "end": 3.4,
+     "style": "Punchy, curious and a little provocative, like pointing out something the viewer never noticed; straight to the point, natural pace.",
+     "text": "This clinic earns while its owner is at home."
+    },
+    {
+     "at": 3.8,
+     "end": 8.4,
+     "style": "Relaxed, confident and upbeat, explaining something genuinely useful to a friend; short and clear.",
+     "text": "The owner has empty afternoons. A therapist needs exactly those afternoons."
+    },
+    {
+     "at": 8.8,
+     "end": 13.4,
+     "style": "Relaxed, confident and upbeat, explaining something genuinely useful to a friend; short and clear.",
+     "text": "Pro-Host connects them: a request, one tap to accept, done."
+    },
+    {
+     "at": 13.8,
+     "end": 18.2,
+     "style": "Warm and satisfied, a little smile, each short sentence landing with a light rhythm.",
+     "text": "The owner earns. The therapist works. No one pays for empty hours."
+    },
+    {
+     "at": 18.6,
+     "end": 23.7,
+     "style": "Warm, smiling invitation straight to the viewer; a little lift on the offer; clear and not rushed.",
+     "text": "Hosts: your first year of Premium is free with code Red December. Professionals: it's free."
+    }
+   ]
+  },
+  {
+   "id": "k4_post",
+   "voice": "Callirrhoe",
+   "gender": "female",
+   "persona": "Warm, encouraging narrator in her 30s telling a short, happy story.",
+   "length": 18.0,
+   "lines": [
+    {
+     "at": 0.2,
+     "end": 3.4,
+     "style": "Punchy, curious and a little provocative, like pointing out something the viewer never noticed; straight to the point, natural pace.",
+     "text": "This clinic earns while its owner is at home."
+    },
+    {
+     "at": 3.8,
+     "end": 7.8,
+     "style": "Relaxed, confident and upbeat, explaining something genuinely useful to a friend; short and clear.",
+     "text": "Pro-Host matches its empty afternoons with a therapist who needs them."
+    },
+    {
+     "at": 8.2,
+     "end": 12.2,
+     "style": "Warm and satisfied, a little smile, each short sentence landing with a light rhythm.",
+     "text": "The owner earns. The therapist works. No one pays for empty hours."
+    },
+    {
+     "at": 12.6,
+     "end": 17.7,
+     "style": "Warm, smiling invitation straight to the viewer; a little lift on the offer; clear and not rushed.",
+     "text": "Hosts: your first year of Premium is free with code Red December. Professionals: it's free."
+    }
+   ]
+  },
+  {
+   "id": "k4_story",
+   "voice": "Callirrhoe",
+   "gender": "female",
+   "persona": "Warm, encouraging narrator in her 30s telling a short, happy story.",
+   "length": 14.0,
+   "lines": [
+    {
+     "at": 0.2,
+     "end": 3.4,
+     "style": "Punchy, curious and a little provocative, like pointing out something the viewer never noticed; straight to the point, natural pace.",
+     "text": "This clinic earns while its owner is at home."
+    },
+    {
+     "at": 3.8,
+     "end": 7.8,
+     "style": "Relaxed, confident and upbeat, explaining something genuinely useful to a friend; short and clear.",
+     "text": "Pro-Host fills its empty hours with professionals who need them."
+    },
+    {
+     "at": 8.2,
+     "end": 13.7,
+     "style": "Warm, smiling invitation straight to the viewer; a little lift on the offer; clear and not rushed.",
+     "text": "Hosts get their first year of Premium free. Professionals book free. Tap the link."
+    }
+   ]
+  }
+ ],
+ "language": "en-GB",
+ "chirpLanguage": "en-GB",
+ "say": "Say exactly this, in natural British English:"
+}
