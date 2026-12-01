@@ -42,7 +42,7 @@
 /sitemap.xml https://sitesitemap-t4c7d7bhka-ew.a.run.app/sitemap.xml 200
 /listing/* https://listingsharelanding-t4c7d7bhka-ew.a.run.app/listing/:splat 200
 /unsubscribe https://mailingunsubscribe-t4c7d7bhka-ew.a.run.app/unsubscribe 200
-/ig-webhook https://igwebhook-t4c7d7bhka-ew.a.run.app/ig-webhook 200
-/wa-webhook https://wawebhook-t4c7d7bhka-ew.a.run.app/wa-webhook 200
-/li-webhook https://liwebhook-t4c7d7bhka-ew.a.run.app/li-webhook 200
-/li-oauth/* https://lioauth-t4c7d7bhka-ew.a.run.app/li-oauth/:splat 200
+/ig-webhook https://igwebhook-sb5avc7bxa-ew.a.run.app/ig-webhook 200
+/wa-webhook https://wawebhook-sb5avc7bxa-ew.a.run.app/wa-webhook 200
+/li-webhook https://liwebhook-sb5avc7bxa-ew.a.run.app/li-webhook 200
+/li-oauth/* https://lioauth-sb5avc7bxa-ew.a.run.app/li-oauth/:splat 200
