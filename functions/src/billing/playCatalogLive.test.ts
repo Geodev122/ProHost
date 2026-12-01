@@ -126,7 +126,10 @@ test("lintOffers flags a promo stranded on an inactive base plan and an offer li
     plan("pro-monthly1", "P1M", [{ ...offer("free-4-months", [], FREE1), eligibility: "new customers: never had any subscription in this app" }]),
     plan("pro-yearly", "P1Y", [{ ...offer("launch-50-first-year", [], HALF_YEAR), eligibility: "new customers: never had this subscription" }]),
   ], NOW).join("\n");
-  assert.match(all, /pro-monthly\/prohost2026: promo offer on a INACTIVE base plan can't be resumed/);
+  // PROHOST2026 is retired (1 Dec 2026): left off on an inactive plan, it is no longer flagged; the campaign's own code is.
+  assert.doesNotMatch(all, /prohost2026: promo offer on a INACTIVE base plan/);
+  const stranded = lintOffers([{ ...plan("single-old", "P1Y", [{ ...offer("red-december", ["promo", "code-reddecember", "ends-20261231"], FREE1), state: "INACTIVE" }]), state: "INACTIVE" }], NOW).join("\n");
+  assert.match(stranded, /single-old\/red-december: promo offer on a INACTIVE base plan can't be resumed/);
   assert.match(all, /pro-monthly1\/free-4-months: only for accounts that never had any subscription in this app/);
   assert.doesNotMatch(all, /launch-50-first-year: only for/);
 });

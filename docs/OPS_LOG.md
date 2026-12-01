@@ -496,3 +496,8 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 06:30 UTC G3 1-hour check clean: social-agent health active=true, adapter answers (offers, listings, insight, release notes),
   last lead recorded 89 min before in the agent project. ProHost logerrors 1h: only the 05:44 GET probes on ProHost's paused old
   routes (lioauth 503 while paused, webhook GETs 400/403 without tokens, share 404) — no real traffic error, nothing about the move.
+- 06:55 UTC main c6275c8 deployed (backend + site green). Maintenance reddecember apply: Play offer red-december ACTIVE on
+  package_single_mrr/single-yearly (P1Y free, 174 regions + new regions, ET dropped as not billable, new customers of this
+  subscription, tags promo/code-reddecember/ends-20261231); free-4-months, prohost2026, launch-50-first-year INACTIVE. Lint left one
+  stale warning about the retired PROHOST2026 on the old inactive plan (now silenced: only the campaign code is checked there).
+  Releases dispatched: Android 1.0.56 production 100 % (release-bundle), iOS 1.0.2 TestFlight build. NIGHTHAWK 0 critical / 0 high.

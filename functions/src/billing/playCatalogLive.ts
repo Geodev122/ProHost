@@ -190,7 +190,9 @@ export function lintOffers(basePlans: LiveBasePlan[], nowMillis: number, product
         // Play Console can't activate an offer whose base plan is inactive ("An unexpected error has occurred").
         const code = tags.find((t) => t.startsWith("code-"));
         const liveTwin = basePlans.some((b2) => b2.state === "ACTIVE" && b2.offers.some((x) => x.state === "ACTIVE" && !!code && x.tags.map((t) => t.toLowerCase()).includes(code)));
-        if (bp.state !== "ACTIVE" && !liveTwin && tags.includes(PROMO_TAG)) {
+        // Only the current campaign's promo matters; retired promos (PROHOST2026) stay off on purpose.
+        const isCurrent = code === `code-${RED_DECEMBER.code.toLowerCase()}`;
+        if (bp.state !== "ACTIVE" && !liveTwin && isCurrent && tags.includes(PROMO_TAG)) {
           out.push(`${where}: promo offer on a ${bp.state} base plan can't be resumed — recreate it on the live plan (maintenance task playofferfix)`);
         }
         continue;
