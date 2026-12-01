@@ -66,20 +66,20 @@
         "line": 1,
         "engine": "chirp3-hd/ar-XA",
         "start": 0.2,
-        "end": 2.25,
+        "end": 1.93,
         "sceneEnd": 3.3,
-        "spoken": 2.05,
+        "spoken": 1.74,
         "tempo": 1.0,
         "text": "غُرْفْتَك فاضْيِة أَغْلَب الجِمْعَة."
       },
       {
         "line": 2,
         "engine": "chirp3-hd/ar-XA",
-        "start": 3.7,
-        "end": 8.41,
-        "sceneEnd": 8.4,
-        "spoken": 5.97,
-        "tempo": 1.27,
+        "start": 3.6,
+        "end": 8.49,
+        "sceneEnd": 8.5,
+        "spoken": 5.61,
+        "tempo": 1.146,
         "text": "عَ Pro-Host، الـ professionals بْيِحْجْزوها بِالساعَة، بِالـ shift، بِاليوم أو بِالشَّهِر."
       },
       {
@@ -96,9 +96,9 @@
         "line": 4,
         "engine": "chirp3-hd/ar-XA",
         "start": 12.3,
-        "end": 16.51,
+        "end": 16.54,
         "sceneEnd": 17.6,
-        "spoken": 4.21,
+        "spoken": 4.24,
         "tempo": 1.0,
         "text": "مَع الكود رِد ديسِمْبِر، أَوَّل سِنِة Premium بِبَلاش… لَآخِر كانون الأَوَّل."
       }
@@ -462,8 +462,8 @@
         "start": 0.2,
         "end": 3.41,
         "sceneEnd": 3.4,
-        "spoken": 3.63,
-        "tempo": 1.136,
+        "spoken": 3.59,
+        "tempo": 1.121,
         "text": "هالعِيادِة عَم تْجيب مَصاري… وصاحِبْها قاعِد بِالبَيت."
       },
       {
@@ -480,9 +480,9 @@
         "line": 3,
         "engine": "chirp3-hd/ar-XA",
         "start": 8.8,
-        "end": 12.7,
+        "end": 12.68,
         "sceneEnd": 13.4,
-        "spoken": 3.9,
+        "spoken": 3.89,
         "tempo": 1.0,
         "text": "Pro-Host بْيِجْمَعُن: request، كَبْسِة accept، وخِلْصِت."
       },
@@ -490,21 +490,21 @@
         "line": 4,
         "engine": "chirp3-hd/ar-XA",
         "start": 13.8,
-        "end": 18.18,
+        "end": 18.2,
         "sceneEnd": 18.2,
-        "spoken": 4.38,
-        "tempo": 1.0,
+        "spoken": 4.56,
+        "tempo": 1.035,
         "text": "صاحِب المَكان بْيِرْبَح، الـ therapist بْيِشْتِغِل، وما حَدا بْيِدْفَع عَ الفاضي."
       },
       {
         "line": 5,
         "engine": "chirp3-hd/ar-XA",
-        "start": 18.6,
-        "end": 23.71,
-        "sceneEnd": 23.7,
-        "spoken": 6.11,
-        "tempo": 1.199,
-        "text": "لِأَصْحاب المَساحات: أَوَّل سِنِة Premium بِبَلاش مَع الكود رِد ديسِمْبِر. ولِلـ professionals: بِبَلاش."
+        "start": 18.5,
+        "end": 23.86,
+        "sceneEnd": 23.85,
+        "spoken": 6.25,
+        "tempo": 1.168,
+        "text": "لِأَصْحاب المَساحات: أَوَّل سِنِة Premium بِبَلاش مَع رِد ديسِمْبِر. ولِلـ professionals: بِبَلاش."
       }
     ],
     "trackSeconds": 24.0
@@ -518,10 +518,10 @@
         "line": 1,
         "engine": "chirp3-hd/ar-XA",
         "start": 0.2,
-        "end": 3.29,
+        "end": 3.41,
         "sceneEnd": 3.4,
-        "spoken": 3.09,
-        "tempo": 1.0,
+        "spoken": 3.63,
+        "tempo": 1.136,
         "text": "هالعِيادِة عَم تْجيب مَصاري… وصاحِبْها قاعِد بِالبَيت."
       },
       {
@@ -537,22 +537,22 @@
       {
         "line": 3,
         "engine": "chirp3-hd/ar-XA",
-        "start": 8.2,
-        "end": 12.2,
-        "sceneEnd": 12.2,
-        "spoken": 4.9,
-        "tempo": 1.225,
+        "start": 8.1,
+        "end": 12.36,
+        "sceneEnd": 12.35,
+        "spoken": 4.71,
+        "tempo": 1.108,
         "text": "صاحِب المَكان بْيِرْبَح، الـ therapist بْيِشْتِغِل، وما حَدا بْيِدْفَع عَ الفاضي."
       },
       {
         "line": 4,
         "engine": "chirp3-hd/ar-XA",
-        "start": 12.6,
-        "end": 17.71,
-        "sceneEnd": 17.7,
-        "spoken": 6.37,
-        "tempo": 1.25,
-        "text": "لِأَصْحاب المَساحات: أَوَّل سِنِة Premium بِبَلاش مَع الكود رِد ديسِمْبِر. ولِلـ professionals: بِبَلاش."
+        "start": 12.55,
+        "end": 17.86,
+        "sceneEnd": 17.85,
+        "spoken": 6.34,
+        "tempo": 1.196,
+        "text": "لِأَصْحاب المَساحات: أَوَّل سِنِة Premium بِبَلاش مَع رِد ديسِمْبِر. ولِلـ professionals: بِبَلاش."
       }
     ],
     "trackSeconds": 18.0
@@ -566,31 +566,31 @@
         "line": 1,
         "engine": "chirp3-hd/ar-XA",
         "start": 0.2,
-        "end": 3.12,
+        "end": 3.41,
         "sceneEnd": 3.4,
-        "spoken": 2.92,
-        "tempo": 1.0,
+        "spoken": 3.32,
+        "tempo": 1.038,
         "text": "هالعِيادِة عَم تْجيب مَصاري… وصاحِبْها قاعِد بِالبَيت."
       },
       {
         "line": 2,
         "engine": "chirp3-hd/ar-XA",
         "start": 3.8,
-        "end": 7.8,
+        "end": 6.95,
         "sceneEnd": 7.8,
-        "spoken": 4.04,
-        "tempo": 1.009,
+        "spoken": 3.15,
+        "tempo": 1.0,
         "text": "Pro-Host بِيْعَبّي ساعاتا الفاضْيِة بـ professionals بِحاجِتْها."
       },
       {
         "line": 3,
         "engine": "chirp3-hd/ar-XA",
-        "start": 8.2,
-        "end": 13.78,
-        "sceneEnd": 13.7,
-        "spoken": 7.24,
-        "tempo": 1.3,
-        "text": "أَوَّل سِنِة Premium بِبَلاش لِأَصْحاب المَساحات، والـ booking بِبَلاش لِلـ professionals. كْبوس عَ الرّابِط."
+        "start": 8.1,
+        "end": 13.91,
+        "sceneEnd": 13.9,
+        "spoken": 6.26,
+        "tempo": 1.08,
+        "text": "أَوَّل سِنِة Premium بِبَلاش لِأَصْحاب المَساحات، والـ booking بِبَلاش. كْبوس عَ الرّابِط."
       }
     ],
     "trackSeconds": 14.0
