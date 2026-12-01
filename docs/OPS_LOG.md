@@ -493,3 +493,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   countries each), PROHOST2026 switched off, offer code REDDECEMBER on prohost.single.yearly (175 countries, FREE_TRIAL ONE_YEAR,
   NEW+EXPIRED) + custom code REDDECEMBER (10,000, until 2026-12-31). social-agent textfix applied: play-link + story-reply rules no
   longer say "iPhone coming soon" (0 left). Daily App Review watch scheduled task deleted (1.0.1 approved); tracker B10/B11 done, L1-L6 added.
+- 06:30 UTC G3 1-hour check clean: social-agent health active=true, adapter answers (offers, listings, insight, release notes),
+  last lead recorded 89 min before in the agent project. ProHost logerrors 1h: only the 05:44 GET probes on ProHost's paused old
+  routes (lioauth 503 while paused, webhook GETs 400/403 without tokens, share 404) — no real traffic error, nothing about the move.
