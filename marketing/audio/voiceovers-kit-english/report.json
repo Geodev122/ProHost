@@ -1,0 +1,598 @@
+[
+  {
+    "post": "k1_reel",
+    "voice": "Achird",
+    "gender": "male",
+    "lines": [
+      {
+        "line": 1,
+        "engine": "chirp3-hd/en-GB",
+        "start": 0.2,
+        "end": 1.75,
+        "sceneEnd": 3.4,
+        "spoken": 1.55,
+        "tempo": 1.0,
+        "text": "Your room is empty most of the week."
+      },
+      {
+        "line": 2,
+        "engine": "chirp3-hd/en-GB",
+        "start": 3.8,
+        "end": 5.94,
+        "sceneEnd": 7.4,
+        "spoken": 2.14,
+        "tempo": 1.0,
+        "text": "And every empty hour is income you never see."
+      },
+      {
+        "line": 3,
+        "engine": "chirp3-hd/en-GB",
+        "start": 7.8,
+        "end": 11.67,
+        "sceneEnd": 13.4,
+        "spoken": 3.87,
+        "tempo": 1.0,
+        "text": "On Pro-Host, professionals book it by the hour, the shift, the day or the month."
+      },
+      {
+        "line": 4,
+        "engine": "chirp3-hd/en-GB",
+        "start": 13.8,
+        "end": 16.92,
+        "sceneEnd": 18.0,
+        "spoken": 3.13,
+        "tempo": 1.0,
+        "text": "You set the price. You accept the requests. No commission."
+      },
+      {
+        "line": 5,
+        "engine": "chirp3-hd/en-GB",
+        "start": 18.4,
+        "end": 22.84,
+        "sceneEnd": 23.7,
+        "spoken": 4.45,
+        "tempo": 1.0,
+        "text": "Use code Red December: your first year of Premium is free, until December thirty-first."
+      }
+    ],
+    "trackSeconds": 24.0
+  },
+  {
+    "post": "k1_post",
+    "voice": "Achird",
+    "gender": "male",
+    "lines": [
+      {
+        "line": 1,
+        "engine": "chirp3-hd/en-GB",
+        "start": 0.2,
+        "end": 1.79,
+        "sceneEnd": 3.3,
+        "spoken": 1.59,
+        "tempo": 1.0,
+        "text": "Your room is empty most of the week."
+      },
+      {
+        "line": 2,
+        "engine": "chirp3-hd/en-GB",
+        "start": 3.7,
+        "end": 7.66,
+        "sceneEnd": 8.4,
+        "spoken": 3.97,
+        "tempo": 1.0,
+        "text": "On Pro-Host, professionals book it by the hour, the shift, the day or the month."
+      },
+      {
+        "line": 3,
+        "engine": "chirp3-hd/en-GB",
+        "start": 8.8,
+        "end": 11.08,
+        "sceneEnd": 11.8,
+        "spoken": 2.28,
+        "tempo": 1.0,
+        "text": "You set the price. You accept the requests."
+      },
+      {
+        "line": 4,
+        "engine": "chirp3-hd/en-GB",
+        "start": 12.3,
+        "end": 16.9,
+        "sceneEnd": 17.6,
+        "spoken": 4.6,
+        "tempo": 1.0,
+        "text": "Use code Red December: your first year of Premium is free, until December thirty-first."
+      }
+    ],
+    "trackSeconds": 18.0
+  },
+  {
+    "post": "k1_story",
+    "voice": "Achird",
+    "gender": "male",
+    "lines": [
+      {
+        "line": 1,
+        "engine": "chirp3-hd/en-GB",
+        "start": 0.2,
+        "end": 1.79,
+        "sceneEnd": 3.4,
+        "spoken": 1.59,
+        "tempo": 1.0,
+        "text": "Your room is empty most of the week."
+      },
+      {
+        "line": 2,
+        "engine": "chirp3-hd/en-GB",
+        "start": 3.8,
+        "end": 6.75,
+        "sceneEnd": 7.6,
+        "spoken": 2.95,
+        "tempo": 1.0,
+        "text": "List it on Pro-Host, and professionals book its empty hours."
+      },
+      {
+        "line": 3,
+        "engine": "chirp3-hd/en-GB",
+        "start": 8.0,
+        "end": 11.78,
+        "sceneEnd": 13.6,
+        "spoken": 3.79,
+        "tempo": 1.0,
+        "text": "Your first year of Premium is free with code Red December. Tap the link."
+      }
+    ],
+    "trackSeconds": 14.0
+  },
+  {
+    "post": "k2_reel",
+    "voice": "Sulafat",
+    "gender": "female",
+    "lines": [
+      {
+        "line": 1,
+        "engine": "chirp3-hd/en-GB",
+        "start": 0.15,
+        "end": 2.76,
+        "sceneEnd": 3.85,
+        "spoken": 2.61,
+        "tempo": 1.0,
+        "text": "Paying a whole month for a room you use six hours a week?"
+      },
+      {
+        "line": 2,
+        "engine": "chirp3-hd/en-GB",
+        "start": 4.2,
+        "end": 5.56,
+        "sceneEnd": 7.0,
+        "spoken": 1.37,
+        "tempo": 1.0,
+        "text": "Book only the hours you need."
+      },
+      {
+        "line": 3,
+        "engine": "chirp3-hd/en-GB",
+        "start": 7.4,
+        "end": 11.26,
+        "sceneEnd": 12.2,
+        "spoken": 3.87,
+        "tempo": 1.0,
+        "text": "On Pro-Host, find clinics, therapy rooms, studios and meeting rooms on the map."
+      },
+      {
+        "line": 4,
+        "engine": "chirp3-hd/en-GB",
+        "start": 12.6,
+        "end": 16.06,
+        "sceneEnd": 17.4,
+        "spoken": 3.47,
+        "tempo": 1.0,
+        "text": "Pick your hours, send a request, then chat with the host on WhatsApp."
+      },
+      {
+        "line": 5,
+        "engine": "chirp3-hd/en-GB",
+        "start": 17.9,
+        "end": 21.1,
+        "sceneEnd": 23.5,
+        "spoken": 3.2,
+        "tempo": 1.0,
+        "text": "Searching and booking is free for professionals. Download Pro-Host."
+      }
+    ],
+    "trackSeconds": 24.0
+  },
+  {
+    "post": "k2_post",
+    "voice": "Sulafat",
+    "gender": "female",
+    "lines": [
+      {
+        "line": 1,
+        "engine": "chirp3-hd/en-GB",
+        "start": 0.15,
+        "end": 2.71,
+        "sceneEnd": 3.85,
+        "spoken": 2.56,
+        "tempo": 1.0,
+        "text": "Paying a whole month for a room you use six hours a week?"
+      },
+      {
+        "line": 2,
+        "engine": "chirp3-hd/en-GB",
+        "start": 4.2,
+        "end": 5.42,
+        "sceneEnd": 6.8,
+        "spoken": 1.22,
+        "tempo": 1.0,
+        "text": "Book only the hours you need."
+      },
+      {
+        "line": 3,
+        "engine": "chirp3-hd/en-GB",
+        "start": 7.2,
+        "end": 10.55,
+        "sceneEnd": 11.8,
+        "spoken": 3.36,
+        "tempo": 1.0,
+        "text": "Find a room on the map, pick your hours, and send a request."
+      },
+      {
+        "line": 4,
+        "engine": "chirp3-hd/en-GB",
+        "start": 12.3,
+        "end": 14.93,
+        "sceneEnd": 17.5,
+        "spoken": 2.64,
+        "tempo": 1.0,
+        "text": "It's free for professionals. Download Pro-Host."
+      }
+    ],
+    "trackSeconds": 18.0
+  },
+  {
+    "post": "k2_story",
+    "voice": "Sulafat",
+    "gender": "female",
+    "lines": [
+      {
+        "line": 1,
+        "engine": "chirp3-hd/en-GB",
+        "start": 0.15,
+        "end": 2.64,
+        "sceneEnd": 3.85,
+        "spoken": 2.49,
+        "tempo": 1.0,
+        "text": "Paying a whole month for a room you use six hours a week?"
+      },
+      {
+        "line": 2,
+        "engine": "chirp3-hd/en-GB",
+        "start": 4.2,
+        "end": 6.37,
+        "sceneEnd": 8.0,
+        "spoken": 2.18,
+        "tempo": 1.0,
+        "text": "On Pro-Host, you book only the hours you need."
+      },
+      {
+        "line": 3,
+        "engine": "chirp3-hd/en-GB",
+        "start": 8.5,
+        "end": 10.93,
+        "sceneEnd": 13.6,
+        "spoken": 2.44,
+        "tempo": 1.0,
+        "text": "It's free for professionals. Tap the link."
+      }
+    ],
+    "trackSeconds": 14.0
+  },
+  {
+    "post": "k3_reel",
+    "voice": "Iapetus",
+    "gender": "male",
+    "lines": [
+      {
+        "line": 1,
+        "engine": "chirp3-hd/en-GB",
+        "start": 0.15,
+        "end": 3.99,
+        "sceneEnd": 4.4,
+        "spoken": 3.84,
+        "tempo": 1.0,
+        "text": "Hotels rent rooms by the night. What if work rooms rented by the hour?"
+      },
+      {
+        "line": 2,
+        "engine": "chirp3-hd/en-GB",
+        "start": 4.75,
+        "end": 5.53,
+        "sceneEnd": 6.4,
+        "spoken": 0.78,
+        "tempo": 1.0,
+        "text": "That's Pro-Host."
+      },
+      {
+        "line": 3,
+        "engine": "chirp3-hd/en-GB",
+        "start": 6.8,
+        "end": 7.85,
+        "sceneEnd": 9.4,
+        "spoken": 1.06,
+        "tempo": 1.0,
+        "text": "Owners list their rooms."
+      },
+      {
+        "line": 4,
+        "engine": "chirp3-hd/en-GB",
+        "start": 9.8,
+        "end": 10.97,
+        "sceneEnd": 12.4,
+        "spoken": 1.17,
+        "tempo": 1.0,
+        "text": "Professionals find them on the map."
+      },
+      {
+        "line": 5,
+        "engine": "chirp3-hd/en-GB",
+        "start": 12.8,
+        "end": 14.95,
+        "sceneEnd": 15.4,
+        "spoken": 2.15,
+        "tempo": 1.0,
+        "text": "Request, accept, and get to work."
+      },
+      {
+        "line": 6,
+        "engine": "chirp3-hd/en-GB",
+        "start": 15.8,
+        "end": 18.6,
+        "sceneEnd": 18.8,
+        "spoken": 2.81,
+        "tempo": 1.0,
+        "text": "Have a space? List it. Need one? Book it."
+      },
+      {
+        "line": 7,
+        "engine": "chirp3-hd/en-GB",
+        "start": 19.2,
+        "end": 21.68,
+        "sceneEnd": 23.6,
+        "spoken": 2.48,
+        "tempo": 1.0,
+        "text": "Download Pro-Host, on Google Play and the App Store."
+      }
+    ],
+    "trackSeconds": 24.0
+  },
+  {
+    "post": "k3_post",
+    "voice": "Iapetus",
+    "gender": "male",
+    "lines": [
+      {
+        "line": 1,
+        "engine": "chirp3-hd/en-GB",
+        "start": 0.15,
+        "end": 3.96,
+        "sceneEnd": 4.4,
+        "spoken": 3.82,
+        "tempo": 1.0,
+        "text": "Hotels rent rooms by the night. What if work rooms rented by the hour?"
+      },
+      {
+        "line": 2,
+        "engine": "chirp3-hd/en-GB",
+        "start": 4.75,
+        "end": 5.53,
+        "sceneEnd": 6.2,
+        "spoken": 0.78,
+        "tempo": 1.0,
+        "text": "That's Pro-Host."
+      },
+      {
+        "line": 3,
+        "engine": "chirp3-hd/en-GB",
+        "start": 6.6,
+        "end": 11.43,
+        "sceneEnd": 12.2,
+        "spoken": 4.84,
+        "tempo": 1.0,
+        "text": "Owners list rooms. Professionals find them on the map. Request, accept, work."
+      },
+      {
+        "line": 4,
+        "engine": "chirp3-hd/en-GB",
+        "start": 12.6,
+        "end": 16.56,
+        "sceneEnd": 17.6,
+        "spoken": 3.96,
+        "tempo": 1.0,
+        "text": "Have a space? List it. Need one? Book it. Download Pro-Host."
+      }
+    ],
+    "trackSeconds": 18.0
+  },
+  {
+    "post": "k3_story",
+    "voice": "Iapetus",
+    "gender": "male",
+    "lines": [
+      {
+        "line": 1,
+        "engine": "chirp3-hd/en-GB",
+        "start": 0.15,
+        "end": 4.0,
+        "sceneEnd": 4.4,
+        "spoken": 3.86,
+        "tempo": 1.0,
+        "text": "Hotels rent rooms by the night. What if work rooms rented by the hour?"
+      },
+      {
+        "line": 2,
+        "engine": "chirp3-hd/en-GB",
+        "start": 4.75,
+        "end": 7.34,
+        "sceneEnd": 8.4,
+        "spoken": 2.6,
+        "tempo": 1.0,
+        "text": "That's Pro-Host. Work rooms, booked by the hour."
+      },
+      {
+        "line": 3,
+        "engine": "chirp3-hd/en-GB",
+        "start": 8.8,
+        "end": 12.03,
+        "sceneEnd": 13.6,
+        "spoken": 3.23,
+        "tempo": 1.0,
+        "text": "Have a space? List it. Need one? Book it. Tap the link."
+      }
+    ],
+    "trackSeconds": 14.0
+  },
+  {
+    "post": "k4_reel",
+    "voice": "Callirrhoe",
+    "gender": "female",
+    "lines": [
+      {
+        "line": 1,
+        "engine": "chirp3-hd/en-GB",
+        "start": 0.2,
+        "end": 2.14,
+        "sceneEnd": 3.4,
+        "spoken": 1.95,
+        "tempo": 1.0,
+        "text": "This clinic earns while its owner is at home."
+      },
+      {
+        "line": 2,
+        "engine": "chirp3-hd/en-GB",
+        "start": 3.8,
+        "end": 7.79,
+        "sceneEnd": 8.4,
+        "spoken": 4.0,
+        "tempo": 1.0,
+        "text": "The owner has empty afternoons. A therapist needs exactly those afternoons."
+      },
+      {
+        "line": 3,
+        "engine": "chirp3-hd/en-GB",
+        "start": 8.8,
+        "end": 12.59,
+        "sceneEnd": 13.4,
+        "spoken": 3.8,
+        "tempo": 1.0,
+        "text": "Pro-Host connects them: a request, one tap to accept, done."
+      },
+      {
+        "line": 4,
+        "engine": "chirp3-hd/en-GB",
+        "start": 13.8,
+        "end": 17.88,
+        "sceneEnd": 18.2,
+        "spoken": 4.09,
+        "tempo": 1.0,
+        "text": "The owner earns. The therapist works. No one pays for empty hours."
+      },
+      {
+        "line": 5,
+        "engine": "chirp3-hd/en-GB",
+        "start": 18.6,
+        "end": 23.7,
+        "sceneEnd": 23.7,
+        "spoken": 5.24,
+        "tempo": 1.028,
+        "text": "Hosts: your first year of Premium is free with code Red December. Professionals: it's free."
+      }
+    ],
+    "trackSeconds": 24.0
+  },
+  {
+    "post": "k4_post",
+    "voice": "Callirrhoe",
+    "gender": "female",
+    "lines": [
+      {
+        "line": 1,
+        "engine": "chirp3-hd/en-GB",
+        "start": 0.2,
+        "end": 2.14,
+        "sceneEnd": 3.4,
+        "spoken": 1.95,
+        "tempo": 1.0,
+        "text": "This clinic earns while its owner is at home."
+      },
+      {
+        "line": 2,
+        "engine": "chirp3-hd/en-GB",
+        "start": 3.8,
+        "end": 6.62,
+        "sceneEnd": 7.8,
+        "spoken": 2.82,
+        "tempo": 1.0,
+        "text": "Pro-Host matches its empty afternoons with a therapist who needs them."
+      },
+      {
+        "line": 3,
+        "engine": "chirp3-hd/en-GB",
+        "start": 8.2,
+        "end": 12.21,
+        "sceneEnd": 12.2,
+        "spoken": 4.09,
+        "tempo": 1.022,
+        "text": "The owner earns. The therapist works. No one pays for empty hours."
+      },
+      {
+        "line": 4,
+        "engine": "chirp3-hd/en-GB",
+        "start": 12.6,
+        "end": 17.7,
+        "sceneEnd": 17.7,
+        "spoken": 5.66,
+        "tempo": 1.109,
+        "text": "Hosts: your first year of Premium is free with code Red December. Professionals: it's free."
+      }
+    ],
+    "trackSeconds": 18.0
+  },
+  {
+    "post": "k4_story",
+    "voice": "Callirrhoe",
+    "gender": "female",
+    "lines": [
+      {
+        "line": 1,
+        "engine": "chirp3-hd/en-GB",
+        "start": 0.2,
+        "end": 2.14,
+        "sceneEnd": 3.4,
+        "spoken": 1.95,
+        "tempo": 1.0,
+        "text": "This clinic earns while its owner is at home."
+      },
+      {
+        "line": 2,
+        "engine": "chirp3-hd/en-GB",
+        "start": 3.8,
+        "end": 6.5,
+        "sceneEnd": 7.8,
+        "spoken": 2.71,
+        "tempo": 1.0,
+        "text": "Pro-Host fills its empty hours with professionals who need them."
+      },
+      {
+        "line": 3,
+        "engine": "chirp3-hd/en-GB",
+        "start": 8.2,
+        "end": 12.73,
+        "sceneEnd": 13.7,
+        "spoken": 4.54,
+        "tempo": 1.0,
+        "text": "Hosts get their first year of Premium free. Professionals book free. Tap the link."
+      }
+    ],
+    "trackSeconds": 14.0
+  }
+]
