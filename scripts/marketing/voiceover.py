@@ -210,7 +210,13 @@ def main():
         if only and p["id"] not in only:
             continue
         placed, rows = [], []
+        # flow mode (kit_*.json): no slots. Each line is placed right after the previous one (lead, gap), never
+        # stretched; the track (and the video timeline built from report.json) is as long as the speech + tail.
+        flow = {"lead": 0.3, "gap": 0.42, "tail": 1.2, **CFG.get("flow", {}), **p.get("flow", {})} \
+            if (CFG.get("flow") or p.get("flow")) else None
         for i, line in enumerate(p["lines"], 1):
+            if flow:
+                line = {"at": 0.0, "end": 999.0, **line}
             slot = line["end"] - line["at"]
             best = None
             for take in range(1, 4):  # Gemini varies take to take: keep the shortest that fits
@@ -237,7 +243,10 @@ def main():
             ff("-i", str(trimmed), "-af", f"atempo={tempo:.3f}", "-ar", "48000", "-ac", "1", str(final))
             fdur = wav_seconds(final)
             start = line["at"]
-            if placed:  # never talk over the previous line
+            if flow:
+                start = flow["lead"] if not placed else round(placed[-1][1] + wav_seconds(placed[-1][0]) + line.get("gap", flow["gap"]), 2)
+                line = {**line, "end": start + fdur}
+            elif placed:  # never talk over the previous line
                 prev_f, prev_at = placed[-1]
                 start = max(start, round(prev_at + wav_seconds(prev_f) + 0.12, 2))
             overflow = round(start + fdur - line["end"], 2)
@@ -249,6 +258,8 @@ def main():
                          "text": line["text"]})
         # mix every line at its start time into one track of the post's length (its "length", else the config's)
         length = float(p.get("length", LENGTH))
+        if flow:
+            length = round(placed[-1][1] + wav_seconds(placed[-1][0]) + flow["tail"], 2)
         inputs, chains = [], []
         for k, (f, at) in enumerate(placed):
             inputs += ["-i", str(f)]
@@ -262,7 +273,7 @@ def main():
         ff(*inputs, "-filter_complex", graph, "-map", "[out]", "-ac", "2", "-ar", "48000", str(wav_out))
         ff("-i", str(wav_out), "-c:a", "libmp3lame", "-b:a", "192k", str(OUT / f"{p['id']}_voice.mp3"))
         report.append({"post": p["id"], "voice": p["voice"], "gender": p["gender"], "lines": rows,
-                       "trackSeconds": round(wav_seconds(wav_out), 2)})
+                       "trackSeconds": round(wav_seconds(wav_out), 2), **({"flow": flow} if flow else {})})
         print(f"{p['id']}: {p['voice']} · " + ", ".join(f"{r['engine']} {r['start']}–{r['end']}s x{r['tempo']}" for r in rows))
     old = {}
     rp = OUT / "report.json"

@@ -1,46 +1,41 @@
 {
- "_about": "Narration for the December 2026 Instagram video ad kit (marketing/kit-december/): 4 concepts x reel/post/story. Each line starts at `at` seconds and must end before `end` (the scene change); each post has its own `length` (reel 24 s, feed post 18 s, story 14 s). engine chirp3-hd: Cloud Text-to-Speech Chirp 3 HD only (Gemini-TTS needs the Vertex API, which stays disabled). The animation is marketing/source/kit.html?v=<concept>&fmt=<format>&lang=ar.",
- "dialect": "You are a native Lebanese Arabic speaker from Beirut, narrating an Instagram reel in the second person to the viewer. Speak natural, everyday Lebanese dialect (Levantine), never Egyptian and never Modern Standard Arabic; say ق as a glottal stop like Beirutis do. Sound like a real person talking to a friend: relaxed, warm, conversational rhythm, natural breaths and small pauses, a smile in the voice. Never theatrical, never a TV announcer. English words (ProHost, Premium, app, booking, request, shift, clinic, studio, meeting room, monthly, yearly) are said naturally in English, the way Lebanese professionals say them. Say 'Pro-Host' as 'Pro-Host' in English. Words like professionals, therapist, therapy rooms, Premium, request, booking, search, map, WhatsApp, Google Play, App Store and commission are said naturally in English. The promo code REDDECEMBER is said in English as two words, 'Red December'. Numbers like 31 are said in Lebanese Arabic.",
+ "_about": "December 2026 Instagram video ad kit (marketing/kit-december/), v2: 9:16 only. flow: the lines are placed one after the other from their real durations (lead / gap / tail, never stretched); marketing/source/kit.py builds the video timeline from report.json. engine chirp3-hd: Cloud Text-to-Speech Chirp 3 HD (Gemini-TTS needs the Vertex API, which stays disabled). Arabic text is the SPOKEN text, spelled the Lebanese way (ق → أ, final ة → ي except after ح خ ع غ ق ر ص ض ط ظ and alef); the on-screen Arabic in kit.js keeps normal spelling.",
+ "dialect": "You are a native Lebanese Arabic speaker from Beirut, narrating an Instagram reel in the second person to the viewer. Speak natural, everyday Lebanese dialect (Levantine), never Egyptian and never Modern Standard Arabic; say ق as a glottal stop like Beirutis do. Sound like a real person talking to a friend: relaxed, warm, conversational rhythm, natural breaths and small pauses, a smile in the voice. Never theatrical, never a TV announcer. English words (ProHost, Premium, app, booking, request, shift, clinic, studio, meeting room, monthly, yearly) are said naturally in English, the way Lebanese professionals say them.",
  "output": "marketing/audio/voiceovers-kit-arabic",
  "length": 24.0,
  "engine": "chirp3-hd",
+ "flow": {
+  "lead": 0.3,
+  "gap": 0.42,
+  "tail": 1.2
+ },
  "posts": [
   {
    "id": "k1_reel",
    "voice": "Achird",
    "gender": "male",
-   "persona": "Friendly, confident narrator in his 30s talking to owners of clinics, offices and studios.",
-   "length": 24.0,
+   "persona": "Friendly, confident narrator talking to owners of offices, clinics and studios.",
+   "rate": 1.0,
    "lines": [
     {
-     "at": 0.2,
-     "end": 3.4,
-     "style": "Punchy, curious and a little provocative, like pointing out something the viewer never noticed; straight to the point, natural Lebanese pace.",
-     "text": "غُرْفْتَك فاضْيِة أَغْلَب الجِمْعَة."
+     "style": "Punchy and curious, a little provocative, straight to the point; natural, not announcer-like.",
+     "text": "مكتبك فاضي أغلب الجِمعة."
     },
     {
-     "at": 3.8,
-     "end": 7.4,
-     "style": "Gently serious, making the loss felt without drama.",
-     "text": "وكِلّ ساعَة فاضْيِة… دَخْل عَم يْروح عَلَيك."
+     "style": "Relaxed, confident and warm, explaining something useful to a friend.",
+     "text": "وكلّ ساعة ما حدا فيها، يعني مصاري عم تروح عليك."
     },
     {
-     "at": 7.8,
-     "end": 13.4,
-     "style": "Relaxed, confident and upbeat, explaining something genuinely useful to a friend; short and clear.",
-     "text": "عَ Pro-Host، الـ professionals بْيِحْجْزوها بِالساعَة، بِالـ shift، بِاليوم أو بِالشَّهِر."
+     "style": "Relaxed, confident and warm, explaining something useful to a friend.",
+     "text": "عَ Pro-Host، دكاترة ومعالجين ومدرّبين بيحجزوه بالساعة، بالشيفت، باليوم أو بالشهر."
     },
     {
-     "at": 13.8,
-     "end": 18.0,
-     "style": "Relaxed, confident and upbeat, explaining something genuinely useful to a friend; short and clear.",
-     "text": "إنْتَ بِتْحُطّ السِّعِر، وإنْتَ بْتِقْبَل الـ requests. وبْلا commission."
+     "style": "Relaxed, confident and warm, explaining something useful to a friend.",
+     "text": "إنت بتحطّ السعر، وإنت بتِأبَل الطلبات، وما في عمولي عالحجوزات."
     },
     {
-     "at": 18.4,
-     "end": 23.7,
-     "style": "Warm, smiling invitation straight to the viewer; a little lift on the offer; clear and not rushed.",
-     "text": "مَع الكود رِد ديسِمْبِر، أَوَّل سِنِة Premium بِبَلاش… لَآخِر كانون الأَوَّل."
+     "style": "Warm, smiling invitation; clear and unhurried.",
+     "text": "مع الكود رِد ديسِمبِر، أوّل سِني Premium ببلاش لآخر كانون الأوّل. الرابط بالبايو."
     }
    ]
   },
@@ -48,32 +43,24 @@
    "id": "k1_post",
    "voice": "Achird",
    "gender": "male",
-   "persona": "Friendly, confident narrator in his 30s talking to owners of clinics, offices and studios.",
-   "length": 18.0,
+   "persona": "Friendly, confident narrator talking to owners of offices, clinics and studios.",
+   "rate": 1.0,
    "lines": [
     {
-     "at": 0.2,
-     "end": 3.3,
-     "style": "Punchy, curious and a little provocative, like pointing out something the viewer never noticed; straight to the point, natural Lebanese pace.",
-     "text": "غُرْفْتَك فاضْيِة أَغْلَب الجِمْعَة."
+     "style": "Punchy and curious, a little provocative, straight to the point; natural, not announcer-like.",
+     "text": "مكتبك فاضي أغلب الجِمعة."
     },
     {
-     "at": 3.6,
-     "end": 8.5,
-     "style": "Relaxed, confident and upbeat, explaining something genuinely useful to a friend; short and clear.",
-     "text": "عَ Pro-Host، الـ professionals بْيِحْجْزوها بِالساعَة، بِالـ shift، بِاليوم أو بِالشَّهِر."
+     "style": "Relaxed, confident and warm, explaining something useful to a friend.",
+     "text": "عَ Pro-Host، دكاترة ومعالجين ومدرّبين بيحجزوه بالساعة، بالشيفت، باليوم أو بالشهر."
     },
     {
-     "at": 8.8,
-     "end": 11.8,
-     "style": "Relaxed, confident and upbeat, explaining something genuinely useful to a friend; short and clear.",
-     "text": "إنْتَ بِتْحُطّ السِّعِر، وإنْتَ بْتِقْبَل الـ requests."
+     "style": "Relaxed, confident and warm, explaining something useful to a friend.",
+     "text": "إنت بتحطّ السعر، وإنت بتِأبَل الطلبات."
     },
     {
-     "at": 12.3,
-     "end": 17.6,
-     "style": "Warm, smiling invitation straight to the viewer; a little lift on the offer; clear and not rushed.",
-     "text": "مَع الكود رِد ديسِمْبِر، أَوَّل سِنِة Premium بِبَلاش… لَآخِر كانون الأَوَّل."
+     "style": "Warm, smiling invitation; clear and unhurried.",
+     "text": "مع الكود رِد ديسِمبِر، أوّل سِني Premium ببلاش. الرابط بالبايو."
     }
    ]
   },
@@ -81,335 +68,304 @@
    "id": "k1_story",
    "voice": "Achird",
    "gender": "male",
-   "persona": "Friendly, confident narrator in his 30s talking to owners of clinics, offices and studios.",
-   "length": 14.0,
+   "persona": "Friendly, confident narrator talking to owners of offices, clinics and studios.",
+   "rate": 1.0,
    "lines": [
     {
-     "at": 0.2,
-     "end": 3.4,
-     "style": "Punchy, curious and a little provocative, like pointing out something the viewer never noticed; straight to the point, natural Lebanese pace.",
-     "text": "غُرْفْتَك فاضْيِة أَغْلَب الجِمْعَة."
+     "style": "Punchy and curious, a little provocative, straight to the point; natural, not announcer-like.",
+     "text": "مكتبك فاضي أغلب الجِمعة."
     },
     {
-     "at": 3.8,
-     "end": 7.6,
-     "style": "Relaxed, confident and upbeat, explaining something genuinely useful to a friend; short and clear.",
-     "text": "حُطّا عَ Pro-Host، والـ professionals بْيِحْجْزوا ساعاتا الفاضْيِة."
+     "style": "Relaxed, confident and warm, explaining something useful to a friend.",
+     "text": "حطّو عَ Pro-Host، والدكاترة والمعالجين والمدرّبين بيحجزوا الوأت الفاضي فيه."
     },
     {
-     "at": 8.0,
-     "end": 13.6,
-     "style": "Warm, smiling invitation straight to the viewer; a little lift on the offer; clear and not rushed.",
-     "text": "أَوَّل سِنِة Premium بِبَلاش مَع الكود رِد ديسِمْبِر. كْبوس عَ الرّابِط."
+     "style": "Warm, smiling invitation; clear and unhurried.",
+     "text": "أوّل سِني Premium ببلاش لأصحاب المساحات الجداد، مع الكود رِد ديسِمبِر، لآخر كانون الأوّل. كبوس عالرابط."
     }
    ]
   },
   {
    "id": "k2_reel",
-   "voice": "Sulafat",
-   "gender": "female",
-   "persona": "Warm narrator in her late 20s talking to a fellow professional who rents a room.",
-   "length": 24.0,
+   "voice": "Achird",
+   "gender": "male",
+   "persona": "Warm narrator talking to a fellow professional.",
+   "rate": 1.0,
    "lines": [
     {
-     "at": 0.15,
-     "end": 3.85,
-     "style": "Punchy, curious and a little provocative, like pointing out something the viewer never noticed; straight to the point, natural Lebanese pace.",
-     "text": "عَم تِدْفَع شَهِر كامِل… عَ غُرْفِة بْتِسْتَعْمِلا سِتّ ساعات بِالجِمْعَة؟"
+     "style": "Punchy and curious, a little provocative, straight to the point; natural, not announcer-like.",
+     "text": "عم تدفع شهر كامل، عَ مكتب بتستعملو ستّ ساعات بالجِمعة؟"
     },
     {
-     "at": 4.2,
-     "end": 7.0,
-     "style": "Firm and freeing, like good news: a clear, simple instruction.",
-     "text": "احْجُز بَسّ الساعات اللي بَدَّك ياها."
+     "style": "Relaxed, confident and warm, explaining something useful to a friend.",
+     "text": "خلص. احجز بس الساعات اللي بدّك ياها."
     },
     {
-     "at": 7.4,
-     "end": 12.2,
-     "style": "Brisk, clear and upbeat, a quick list said naturally without pauses.",
-     "text": "عَ Pro-Host، بِتْلاقي clinics، therapy rooms، studios و meeting rooms عَ الـ map."
+     "style": "Relaxed, confident and warm, explaining something useful to a friend.",
+     "text": "عَ Pro-Host، العيادات والمكاتب والاستوديوهات كلّا عالخريطة، وبتشوف شو فاضي هلّأ."
     },
     {
-     "at": 12.6,
-     "end": 17.4,
-     "style": "Relaxed, confident and upbeat, explaining something genuinely useful to a friend; short and clear.",
-     "text": "نَقّي ساعاتَك، بَعِّت request، وِحْكي الـ host عَ WhatsApp."
+     "style": "Relaxed, confident and warm, explaining something useful to a friend.",
+     "text": "بتنأّي النهار والساعات، بتبعت طلب، وبتحكي صاحب المكان عَ WhatsApp."
     },
     {
-     "at": 17.9,
-     "end": 23.5,
-     "style": "Warm, smiling invitation straight to the viewer; a little lift on the offer; clear and not rushed.",
-     "text": "الـ search والـ booking بِبَلاش لِلـ professionals. نَزِّل Pro-Host."
+     "style": "Warm, smiling invitation; clear and unhurried.",
+     "text": "البحث والحجز ببلاش. نزّل Pro-Host، والرابط بالبايو."
     }
    ]
   },
   {
    "id": "k2_post",
-   "voice": "Sulafat",
-   "gender": "female",
-   "persona": "Warm narrator in her late 20s talking to a fellow professional who rents a room.",
-   "length": 18.0,
+   "voice": "Achird",
+   "gender": "male",
+   "persona": "Warm narrator talking to a fellow professional.",
+   "rate": 1.0,
    "lines": [
     {
-     "at": 0.15,
-     "end": 3.85,
-     "style": "Punchy, curious and a little provocative, like pointing out something the viewer never noticed; straight to the point, natural Lebanese pace.",
-     "text": "عَم تِدْفَع شَهِر كامِل… عَ غُرْفِة بْتِسْتَعْمِلا سِتّ ساعات بِالجِمْعَة؟"
+     "style": "Punchy and curious, a little provocative, straight to the point; natural, not announcer-like.",
+     "text": "عم تدفع شهر كامل، عَ مكتب بتستعملو ستّ ساعات بالجِمعة؟"
     },
     {
-     "at": 4.2,
-     "end": 6.8,
-     "style": "Firm and freeing, like good news: a clear, simple instruction.",
-     "text": "احْجُز بَسّ الساعات اللي بَدَّك ياها."
+     "style": "Relaxed, confident and warm, explaining something useful to a friend.",
+     "text": "خلص تدفع عَ أيّام ما بتشتغل فيها. احجز بس الساعات اللي بدّك ياها."
     },
     {
-     "at": 7.2,
-     "end": 11.8,
-     "style": "Relaxed, confident and upbeat, explaining something genuinely useful to a friend; short and clear.",
-     "text": "لاقي غُرْفِة عَ الـ map، نَقّي ساعاتَك، وبَعِّت request."
+     "style": "Relaxed, confident and warm, explaining something useful to a friend.",
+     "text": "لاأي عيادي أو مكتب عالخريطة، نأّي ساعاتك، وبعات طلب."
     },
     {
-     "at": 12.3,
-     "end": 17.5,
-     "style": "Warm, smiling invitation straight to the viewer; a little lift on the offer; clear and not rushed.",
-     "text": "بِبَلاش لِلـ professionals. نَزِّل Pro-Host."
+     "style": "Warm, smiling invitation; clear and unhurried.",
+     "text": "البحث والحجز ببلاش. نزّل Pro-Host، والرابط بالبايو."
     }
    ]
   },
   {
    "id": "k2_story",
-   "voice": "Sulafat",
-   "gender": "female",
-   "persona": "Warm narrator in her late 20s talking to a fellow professional who rents a room.",
-   "length": 14.0,
+   "voice": "Achird",
+   "gender": "male",
+   "persona": "Warm narrator talking to a fellow professional.",
+   "rate": 1.0,
    "lines": [
     {
-     "at": 0.15,
-     "end": 3.85,
-     "style": "Punchy, curious and a little provocative, like pointing out something the viewer never noticed; straight to the point, natural Lebanese pace.",
-     "text": "عَم تِدْفَع شَهِر كامِل… عَ غُرْفِة بْتِسْتَعْمِلا سِتّ ساعات بِالجِمْعَة؟"
+     "style": "Punchy and curious, a little provocative, straight to the point; natural, not announcer-like.",
+     "text": "عم تدفع شهر كامل، عَ مكتب بتستعملو ستّ ساعات بالجِمعة؟"
     },
     {
-     "at": 4.2,
-     "end": 8.0,
-     "style": "Relaxed, confident and upbeat, explaining something genuinely useful to a friend; short and clear.",
-     "text": "عَ Pro-Host، بْتِحْجُز بَسّ الساعات اللي بَدَّك ياها."
+     "style": "Relaxed, confident and warm, explaining something useful to a friend.",
+     "text": "عَ Pro-Host بتحجز بس اللي بدّك ياه: ساعة، شيفت، أو نهار."
     },
     {
-     "at": 8.5,
-     "end": 13.6,
-     "style": "Warm, smiling invitation straight to the viewer; a little lift on the offer; clear and not rushed.",
-     "text": "بِبَلاش لِلـ professionals. كْبوس عَ الرّابِط."
+     "style": "Warm, smiling invitation; clear and unhurried.",
+     "text": "البحث والحجز ببلاش. كبوس عالرابط ونزّل Pro-Host."
     }
    ]
   },
   {
    "id": "k3_reel",
-   "voice": "Iapetus",
+   "voice": "Achird",
    "gender": "male",
-   "persona": "Upbeat, clear narrator in his 30s with a curious, intriguing tone, explaining a new idea.",
-   "length": 24.0,
+   "persona": "Upbeat, clear narrator explaining a new idea with curiosity.",
+   "rate": 1.0,
    "lines": [
     {
-     "at": 0.15,
-     "end": 4.4,
-     "style": "Punchy, curious and a little provocative, like pointing out something the viewer never noticed; straight to the point, natural Lebanese pace.",
-     "text": "الفَنادِق بِتْأَجِّر الغُرَف بِاللَّيلِة. شو رَأْيَك غُرَف الشُّغُل تِتْأَجَّر بِالساعَة؟"
+     "style": "Punchy and curious, a little provocative, straight to the point; natural, not announcer-like.",
+     "text": "الفنادئ بتأجّر بالليلي."
     },
     {
-     "at": 4.75,
-     "end": 6.4,
-     "style": "A short confident reveal with a smile, like the answer to a riddle.",
-     "text": "هَيدا هُوِّي Pro-Host."
+     "style": "Punchy and curious, a little provocative, straight to the point; natural, not announcer-like.",
+     "text": "وإذا المكاتب والعيادات صارت تتأجّر بالساعة؟"
     },
     {
-     "at": 6.8,
-     "end": 9.4,
-     "style": "Relaxed, confident and upbeat, explaining something genuinely useful to a friend; short and clear.",
-     "text": "صاحِب المَساحَة بْيِعْرُض غُرْفْتو."
+     "style": "Relaxed, confident and warm, explaining something useful to a friend.",
+     "text": "هيدا هوّي Pro-Host."
     },
     {
-     "at": 9.8,
-     "end": 12.4,
-     "style": "Relaxed, confident and upbeat, explaining something genuinely useful to a friend; short and clear.",
-     "text": "الـ professionals بْيْلاقوها عَ الـ map."
+     "style": "Relaxed, confident and warm, explaining something useful to a friend.",
+     "text": "صاحب المكان بيعرض مساحتو، وبيحطّ أسعارو."
     },
     {
-     "at": 12.8,
-     "end": 15.4,
-     "style": "Relaxed, confident and upbeat, explaining something genuinely useful to a friend; short and clear.",
-     "text": "request، قُبول، وبَلِّش شُغُل."
+     "style": "Relaxed, confident and warm, explaining something useful to a friend.",
+     "text": "واللي بدّو مكان، بيلاأيه عالخريطة."
     },
     {
-     "at": 15.8,
-     "end": 19.2,
-     "style": "Snappy and playful, two quick question-and-answer pairs.",
-     "text": "عِنْدَك مَساحَة؟ اعْرُضا. بَدَّك وِحْدِة؟ احْجُزا."
+     "style": "Relaxed, confident and warm, explaining something useful to a friend.",
+     "text": "بيبعت طلب، صاحب المكان بيِأبَل، وبيبلّش الشغل."
     },
     {
-     "at": 19.6,
-     "end": 23.7,
-     "style": "Warm, smiling invitation straight to the viewer; a little lift on the offer; clear and not rushed.",
-     "text": "نَزِّل Pro-Host، عَ Google Play و App Store."
+     "style": "Relaxed, confident and warm, explaining something useful to a friend.",
+     "text": "عندك مساحة؟ اعرضا. بدّك وحدي؟ احجزا."
+    },
+    {
+     "style": "Warm, smiling invitation; clear and unhurried.",
+     "text": "نزّل Pro-Host من Google Play أو App Store، والرابط بالبايو."
     }
    ]
   },
   {
    "id": "k3_post",
-   "voice": "Iapetus",
+   "voice": "Achird",
    "gender": "male",
-   "persona": "Upbeat, clear narrator in his 30s with a curious, intriguing tone, explaining a new idea.",
-   "length": 18.0,
+   "persona": "Upbeat, clear narrator explaining a new idea with curiosity.",
+   "rate": 1.0,
    "lines": [
     {
-     "at": 0.15,
-     "end": 4.4,
-     "style": "Punchy, curious and a little provocative, like pointing out something the viewer never noticed; straight to the point, natural Lebanese pace.",
-     "text": "الفَنادِق بِتْأَجِّر الغُرَف بِاللَّيلِة. شو رَأْيَك غُرَف الشُّغُل تِتْأَجَّر بِالساعَة؟"
+     "style": "Punchy and curious, a little provocative, straight to the point; natural, not announcer-like.",
+     "text": "الفنادئ بتأجّر بالليلي."
     },
     {
-     "at": 4.75,
-     "end": 6.2,
-     "style": "A short confident reveal with a smile, like the answer to a riddle.",
-     "text": "هَيدا هُوِّي Pro-Host."
+     "style": "Punchy and curious, a little provocative, straight to the point; natural, not announcer-like.",
+     "text": "وإذا المكاتب والعيادات صارت تتأجّر بالساعة؟"
     },
     {
-     "at": 6.6,
-     "end": 12.2,
-     "style": "Relaxed, confident and upbeat, explaining something genuinely useful to a friend; short and clear.",
-     "text": "صاحِب المَساحَة بْيِعْرُضا، الـ professional بْيْلاقيها عَ الـ map… request، قُبول، وشُغُل."
+     "style": "Relaxed, confident and warm, explaining something useful to a friend.",
+     "text": "هيدا هوّي Pro-Host: صاحب المكان بيعرض مساحتو، واللي بدّو مكان بيلاأيه عالخريطة وبيحجز."
     },
     {
-     "at": 12.6,
-     "end": 17.6,
-     "style": "Warm, smiling invitation straight to the viewer; a little lift on the offer; clear and not rushed.",
-     "text": "عِنْدَك مَساحَة؟ اعْرُضا. بَدَّك وِحْدِة؟ احْجُزا. نَزِّل Pro-Host."
+     "style": "Warm, smiling invitation; clear and unhurried.",
+     "text": "عندك مساحة؟ اعرضا. بدّك وحدي؟ احجزا. والرابط بالبايو."
     }
    ]
   },
   {
    "id": "k3_story",
-   "voice": "Iapetus",
+   "voice": "Achird",
    "gender": "male",
-   "persona": "Upbeat, clear narrator in his 30s with a curious, intriguing tone, explaining a new idea.",
-   "length": 14.0,
+   "persona": "Upbeat, clear narrator explaining a new idea with curiosity.",
+   "rate": 1.0,
    "lines": [
     {
-     "at": 0.15,
-     "end": 4.4,
-     "style": "Punchy, curious and a little provocative, like pointing out something the viewer never noticed; straight to the point, natural Lebanese pace.",
-     "text": "الفَنادِق بِتْأَجِّر الغُرَف بِاللَّيلِة. شو رَأْيَك غُرَف الشُّغُل تِتْأَجَّر بِالساعَة؟"
+     "style": "Punchy and curious, a little provocative, straight to the point; natural, not announcer-like.",
+     "text": "الفنادئ بتأجّر بالليلي."
     },
     {
-     "at": 4.75,
-     "end": 8.4,
-     "style": "A short confident reveal with a smile, like the answer to a riddle.",
-     "text": "هَيدا Pro-Host: غُرَف شُغُل بْتِنْحِجِز بِالساعَة."
+     "style": "Punchy and curious, a little provocative, straight to the point; natural, not announcer-like.",
+     "text": "وإذا المكاتب والعيادات صارت تتأجّر بالساعة؟"
     },
     {
-     "at": 8.8,
-     "end": 13.6,
-     "style": "Warm, smiling invitation straight to the viewer; a little lift on the offer; clear and not rushed.",
-     "text": "عِنْدَك مَساحَة؟ اعْرُضا. بَدَّك وِحْدِة؟ احْجُزا. كْبوس عَ الرّابِط."
+     "style": "Relaxed, confident and warm, explaining something useful to a friend.",
+     "text": "هيدا Pro-Host: مكاتب وعيادات بالساعة، بالشيفت أو باليوم."
+    },
+    {
+     "style": "Warm, smiling invitation; clear and unhurried.",
+     "text": "عندك مساحة؟ اعرضا. بدّك وحدي؟ احجزا. كبوس عالرابط."
     }
    ]
   },
   {
    "id": "k4_reel",
-   "voice": "Callirrhoe",
-   "gender": "female",
-   "persona": "Warm, encouraging narrator in her 30s telling a short, happy story.",
-   "length": 24.0,
+   "voice": "Achird",
+   "gender": "male",
+   "persona": "Warm, encouraging narrator telling a short, happy story.",
+   "rate": 1.0,
    "lines": [
     {
-     "at": 0.2,
-     "end": 3.4,
-     "style": "Punchy, curious and a little provocative, like pointing out something the viewer never noticed; straight to the point, natural Lebanese pace.",
-     "text": "هالعِيادِة عَم تْجيب مَصاري… وصاحِبْها قاعِد بِالبَيت."
+     "style": "Punchy and curious, a little provocative, straight to the point; natural, not announcer-like.",
+     "text": "هالعيادي عم تجيب مصاري، وصاحبها أاعد بالبيت."
     },
     {
-     "at": 3.8,
-     "end": 8.4,
-     "style": "Relaxed, confident and upbeat, explaining something genuinely useful to a friend; short and clear.",
-     "text": "صاحِبْها عِنْدو بَعْد الضُّهُر فاضي، وفي therapist بَدّو بِالزَّبْط هَالوَقْت."
+     "style": "Relaxed, confident and warm, explaining something useful to a friend.",
+     "text": "صاحبها عندو بعد الضهر فاضي."
     },
     {
-     "at": 8.8,
-     "end": 13.4,
-     "style": "Relaxed, confident and upbeat, explaining something genuinely useful to a friend; short and clear.",
-     "text": "Pro-Host بْيِجْمَعُن: request، كَبْسِة accept، وخِلْصِت."
+     "style": "Relaxed, confident and warm, explaining something useful to a friend.",
+     "text": "وفي معالج نفسي بدّو بالزبط هالوأت."
     },
     {
-     "at": 13.8,
-     "end": 18.2,
-     "style": "Warm and satisfied, a little smile, each short sentence landing with a light rhythm.",
-     "text": "صاحِب المَكان بْيِرْبَح، الـ therapist بْيِشْتِغِل، وما حَدا بْيِدْفَع عَ الفاضي."
+     "style": "Relaxed, confident and warm, explaining something useful to a friend.",
+     "text": "Pro-Host بيجمعن: طلب، كبسي وحدي، وخلصت."
     },
     {
-     "at": 18.5,
-     "end": 23.85,
-     "style": "Warm, smiling invitation straight to the viewer; a little lift on the offer; clear and not rushed.",
-     "text": "لِأَصْحاب المَساحات: أَوَّل سِنِة Premium بِبَلاش مَع رِد ديسِمْبِر. ولِلـ professionals: بِبَلاش."
+     "style": "Warm and satisfied, a light rhythm.",
+     "text": "صاحب المكان بيربح، المعالج بيشتغل، وما حدا بيدفع عالفاضي."
+    },
+    {
+     "style": "Warm, smiling invitation; clear and unhurried.",
+     "text": "لأصحاب المساحات: أوّل سِني Premium ببلاش مع رِد ديسِمبِر. وإذا بدّك مكان، البحث والحجز ببلاش. الرابط بالبايو."
     }
    ]
   },
   {
    "id": "k4_post",
-   "voice": "Callirrhoe",
-   "gender": "female",
-   "persona": "Warm, encouraging narrator in her 30s telling a short, happy story.",
-   "length": 18.0,
+   "voice": "Achird",
+   "gender": "male",
+   "persona": "Warm, encouraging narrator telling a short, happy story.",
+   "rate": 1.0,
    "lines": [
     {
-     "at": 0.2,
-     "end": 3.4,
-     "style": "Punchy, curious and a little provocative, like pointing out something the viewer never noticed; straight to the point, natural Lebanese pace.",
-     "text": "هالعِيادِة عَم تْجيب مَصاري… وصاحِبْها قاعِد بِالبَيت."
+     "style": "Punchy and curious, a little provocative, straight to the point; natural, not announcer-like.",
+     "text": "هالعيادي عم تجيب مصاري، وصاحبها أاعد بالبيت."
     },
     {
-     "at": 3.8,
-     "end": 7.8,
-     "style": "Relaxed, confident and upbeat, explaining something genuinely useful to a friend; short and clear.",
-     "text": "Pro-Host بْيوَصِّل وَقْتا الفاضي لـ therapist بِحاجْتو."
+     "style": "Relaxed, confident and warm, explaining something useful to a friend.",
+     "text": "Pro-Host بيوصّل بعد الضهر الفاضي لمعالج نفسي بحاجتو."
     },
     {
-     "at": 8.1,
-     "end": 12.35,
-     "style": "Warm and satisfied, a little smile, each short sentence landing with a light rhythm.",
-     "text": "صاحِب المَكان بْيِرْبَح، الـ therapist بْيِشْتِغِل، وما حَدا بْيِدْفَع عَ الفاضي."
+     "style": "Warm and satisfied, a light rhythm.",
+     "text": "صاحب المكان بيربح، المعالج بيشتغل، وما حدا بيدفع عالفاضي."
     },
     {
-     "at": 12.55,
-     "end": 17.85,
-     "style": "Warm, smiling invitation straight to the viewer; a little lift on the offer; clear and not rushed.",
-     "text": "لِأَصْحاب المَساحات: أَوَّل سِنِة Premium بِبَلاش مَع رِد ديسِمْبِر. ولِلـ professionals: بِبَلاش."
+     "style": "Warm, smiling invitation; clear and unhurried.",
+     "text": "لأصحاب المساحات: أوّل سِني Premium ببلاش مع رِد ديسِمبِر، والحجز ببلاش. الرابط بالبايو."
     }
    ]
   },
   {
    "id": "k4_story",
-   "voice": "Callirrhoe",
-   "gender": "female",
-   "persona": "Warm, encouraging narrator in her 30s telling a short, happy story.",
-   "length": 14.0,
+   "voice": "Achird",
+   "gender": "male",
+   "persona": "Warm, encouraging narrator telling a short, happy story.",
+   "rate": 1.0,
    "lines": [
     {
-     "at": 0.2,
-     "end": 3.4,
-     "style": "Punchy, curious and a little provocative, like pointing out something the viewer never noticed; straight to the point, natural Lebanese pace.",
-     "text": "هالعِيادِة عَم تْجيب مَصاري… وصاحِبْها قاعِد بِالبَيت."
+     "style": "Punchy and curious, a little provocative, straight to the point; natural, not announcer-like.",
+     "text": "هالعيادي عم تجيب مصاري، وصاحبها أاعد بالبيت."
     },
     {
-     "at": 3.8,
-     "end": 7.8,
-     "style": "Relaxed, confident and upbeat, explaining something genuinely useful to a friend; short and clear.",
-     "text": "Pro-Host بِيْعَبّي ساعاتا الفاضْيِة بـ professionals بِحاجِتْها."
+     "style": "Relaxed, confident and warm, explaining something useful to a friend.",
+     "text": "Pro-Host بيعبّي الوأت الفاضي بدكاترة ومعالجين بحاجتو."
     },
     {
-     "at": 8.1,
-     "end": 13.9,
-     "style": "Warm, smiling invitation straight to the viewer; a little lift on the offer; clear and not rushed.",
-     "text": "أَوَّل سِنِة Premium بِبَلاش لِأَصْحاب المَساحات، والـ booking بِبَلاش. كْبوس عَ الرّابِط."
+     "style": "Warm, smiling invitation; clear and unhurried.",
+     "text": "أوّل سِني Premium ببلاش لأصحاب المساحات، والحجز ببلاش. كبوس عالرابط."
+    }
+   ]
+  },
+  {
+   "id": "voicetest_achird",
+   "voice": "Achird",
+   "gender": "male",
+   "persona": "Friendly, confident narrator talking to owners of offices, clinics and studios.",
+   "rate": 1.0,
+   "lines": [
+    {
+     "style": "Punchy and curious, a little provocative, straight to the point; natural, not announcer-like.",
+     "text": "مكتبك فاضي أغلب الجِمعة. وكلّ ساعة ما حدا فيها، يعني مصاري عم تروح عليك. عَ Pro-Host، الدكاترة والمعالجين بيحجزوه بالساعة أو بالشيفت."
+    }
+   ]
+  },
+  {
+   "id": "voicetest_zubenelgenubi",
+   "voice": "Zubenelgenubi",
+   "gender": "male",
+   "persona": "Friendly, confident narrator talking to owners of offices, clinics and studios.",
+   "rate": 1.0,
+   "lines": [
+    {
+     "style": "Punchy and curious, a little provocative, straight to the point; natural, not announcer-like.",
+     "text": "مكتبك فاضي أغلب الجِمعة. وكلّ ساعة ما حدا فيها، يعني مصاري عم تروح عليك. عَ Pro-Host، الدكاترة والمعالجين بيحجزوه بالساعة أو بالشيفت."
+    }
+   ]
+  },
+  {
+   "id": "voicetest_aoede",
+   "voice": "Aoede",
+   "gender": "female",
+   "persona": "Friendly, confident narrator talking to owners of offices, clinics and studios.",
+   "rate": 1.0,
+   "lines": [
+    {
+     "style": "Punchy and curious, a little provocative, straight to the point; natural, not announcer-like.",
+     "text": "مكتبك فاضي أغلب الجِمعة. وكلّ ساعة ما حدا فيها، يعني مصاري عم تروح عليك. عَ Pro-Host، الدكاترة والمعالجين بيحجزوه بالساعة أو بالشيفت."
     }
    ]
   }
