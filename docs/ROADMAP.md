@@ -68,7 +68,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ⛔ **J3** LinkedIn: app created and verified, IDs saved (29 Nov); waiting for LinkedIn to approve the Community Management API, then
   👤 Connect LinkedIn in the Control Room. First 6 posts ready with LinkedIn captions (`lipublish` dry run lists them; nothing posts without the owner).
 - ✅ **J5** Shorter model replies (29 Nov): only the long fields optional; aitest 42/42, output 440 → 322 tokens per reply, $0.00032 per reply.
-- ◐ **G1** Agent move: project social-agent-999 + repo Geodev122/social-agent set up (30 Nov), 13 functions deployed paused, data copied, health + aitest 42/42 green. Switch 1 Dec 03:00 Beirut (G3), clean-up 7 days later (G4).
+- ✓ **G1/G3** Agent move done 1 Dec 2026 (04:42–05:00 UTC): ProHost's agent paused, 153 documents copied (0 failed), pro-host.tech/ig-webhook, /wa-webhook, /li-webhook and /li-oauth point to social-agent-999, agent active there with lead hand-over; igsmoke and officeleadsmoke green. G4 clean-up (remove agent code from ProHost, agentcleanup) on 8 Dec.
 
 ### K. Agent console app (owner, 30 Nov)
 - ✅ **K1** Claude environment "social-agent" with the agent's memory and skills.

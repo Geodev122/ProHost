@@ -463,3 +463,9 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   store page version 1.0.55, updated 30 Nov; `published.txt` = 1.0.55. App Store (ios-inspect 46486492871): 1.0.1 and the 4
   subscriptions still In Review. Owner switched on Google sign-in for the agent console (K3) and took over the Flutter app (K4/K5).
 - 30 Nov 2026 — Social agent: bootstrap enables Google Text-to-Speech in social-agent-999 for the console's voice operator (no new role).
+- 1 Dec 2026 04:42–05:00 UTC — G3 agent switch (later than the planned 01:00 UTC because this session's worker restarted; Meta retries
+  webhooks, nothing lost): agentcutover pause (ProHost active=false) → agentcopy 153 documents, 0 failed → public/_redirects lines 45-48
+  to the social-agent-999 Cloud Run URLs (3390133, site-deploy green incl. the 403 live check) → agentcutover resume (social-agent
+  active=true, lead hand-over on). Checks: social-agent igsmoke all ✓ through pro-host.tech (handshake, signatures, pollers running in
+  the new project, sheet sync ok, mode live); officeleadsmoke ✓ with the lead recorded in social-agent-999 (the check now follows the
+  hand-over); ProHost logerrors 1h: 0 errors. Rollback if needed: agentcutover "social-agent-999 rollback" + revert 3390133.
