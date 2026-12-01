@@ -486,3 +486,5 @@ C1 step 4 — Storage on iOS: shared `BridgedStorageGateway` (Android paths, con
 - 30 Nov 2026 — G1 (agent move) ProHost side: `instagram/runtimeSwitch.ts`, `adapter/agentAdapter.ts` (+ tests), lead hand-over in
   `website/officeLeads.ts`, `scripts/maintenance/agentmove.js`. Lesson: a source-scanning test must read `src/` (tests run from `lib/`,
   which has only `.js`); check such a test fails on a planted violation before trusting it.
+
+- 2026-12-01: Red December (the only promo) live in both stores, website, agent; app 1.0.56 / iOS 1.0.2 carry the gift card + banner (no golden change: shown only 1-31 Dec). Instagram: 1 Dec media retired by the owner; manual video kit marketing/kit-december (24 videos, EN/AR) delivered.

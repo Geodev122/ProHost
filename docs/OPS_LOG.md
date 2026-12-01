@@ -505,3 +505,11 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   (instagram.com/p/DgZXzvKFhAJ), post17_rd (DgZX_GIkbgm), post17_rd_ar (DgZYKHEFXn4) published; two stories needed one retry
   (Instagram 24 / 9007 = container not ready). Android 1.0.56 released to production 100 % (awaits Google review). Follow-up at 09:48
   UTC: Play live check, iOS 1.0.2 newversion + build + submit, campaignpush.
+- 08:00 UTC Owner: the 1 Dec Instagram posts/stories are retired. Instagram's API refuses deletes for this login type (code 100
+  "Unsupported delete request", social-agent Maintenance igdelete) → the owner deletes the 3 posts + 4 stories in the app; the items
+  are removed from both captions.json files. New manual video kit `marketing/kit-december/` (8c90577): 4 concepts × Reel 24 s /
+  feed post 18 s / Story 14 s × EN/AR = 24 MP4 + covers + README (caption EN/AR, UTM link, posting order per video). Template
+  marketing/source/kit.{html,js,css} + kit.py; voiceover.py per-video length + engine "chirp3-hd"; configs kit_en/kit_ar.json.
+  Lessons: the Arabic narration is Chirp 3 HD (standard Arabic voice reading Lebanese wording) because Gemini-TTS needs the Vertex
+  API, which stays disabled (GCP_IAM.md); the first two kit voiceover runs tried Vertex and got 403 before falling back (possible
+  Vertex-use alert, expected, nothing enabled). Chirp spells REDDECEMBER letter by letter in Arabic: the script says "رِد ديسِمْبِر".
