@@ -473,7 +473,7 @@ function K3() {
     `<div class="burst">${Array.from({ length: 12 }, (_, i) => `<i style="transform:rotate(${i * 30}deg)"></i>`).join("")}</div>` +
     `<img src="assets/mark.png" alt="" style="width:${TALL ? 230 : 180}px;position:relative"></div>` +
     `<div class="hook" style="text-align:center">${W(T("k3_that"))}</div><div class="sub tsub" style="text-align:center;max-width:860px">${T("k3_that_sub")}</div>` +
-    (story ? `<div class="row msteps" style="justify-content:center;gap:16px">${mini.map((m, i) => `<span class="chip w1">${ic(mi[i], 36, "#fd631d")}${m}</span>`).join(`<span class="arr" style="display:inline-grid;transform:rotate(${AR ? 90 : -90}deg)">${ic("down", 40, "#fd631d")}</span>`)}</div>` : "") + `</div>`);
+    (story ? `<div class="row msteps" style="justify-content:center;gap:16px">${mini.map((m, i) => `<span class="chip w1">${ic(mi[i], 36, "#fd631d")}${m}</span>`).join(`<span class="arr" style="display:inline-grid"><span style="display:inline-grid;transform:rotate(${AR ? 90 : -90}deg)">${ic("down", 40, "#fd631d")}</span></span>`)}</div>` : "") + `</div>`);
   ev(t0, "whoosh", true);
   A(`${tid} .bigic`, t0 + 0.05, 0.6, (e) => ({ opacity: Math.min(1, e * 2), transform: `scale(${lerp(0.2, 1, e)}) rotate(${lerp(-30, 0, e)}deg)` }), "back");
   A(`${tid} .burst i`, t0 + 0.3, 0.6, (e, i) => ({ opacity: Math.sin(e * Math.PI), transform: `rotate(${i * 30}deg) translateY(${lerp(0, -80, e)}px)` }), "out");
