@@ -594,5 +594,74 @@
       }
     ],
     "trackSeconds": 14.0
+  },
+  {
+    "post": "voicetest_achird",
+    "voice": "Achird",
+    "gender": "male",
+    "lines": [
+      {
+        "line": 1,
+        "engine": "chirp3-hd/ar-XA",
+        "start": 0.3,
+        "end": 9.18,
+        "sceneEnd": 9.180458333333334,
+        "spoken": 8.88,
+        "tempo": 1.0,
+        "text": "مكتبك فاضي أغلب الجِمعة. وكلّ ساعة ما حدا فيها، يعني مصاري عم تروح عليك. عَ Pro-Host، الدكاترة والمعالجين بيحجزوه بالساعة أو بالشيفت."
+      }
+    ],
+    "trackSeconds": 10.36,
+    "flow": {
+      "lead": 0.3,
+      "gap": 0.42,
+      "tail": 1.2
+    }
+  },
+  {
+    "post": "voicetest_zubenelgenubi",
+    "voice": "Zubenelgenubi",
+    "gender": "male",
+    "lines": [
+      {
+        "line": 1,
+        "engine": "chirp3-hd/ar-XA",
+        "start": 0.3,
+        "end": 9.78,
+        "sceneEnd": 9.779416666666668,
+        "spoken": 9.48,
+        "tempo": 1.0,
+        "text": "مكتبك فاضي أغلب الجِمعة. وكلّ ساعة ما حدا فيها، يعني مصاري عم تروح عليك. عَ Pro-Host، الدكاترة والمعالجين بيحجزوه بالساعة أو بالشيفت."
+      }
+    ],
+    "trackSeconds": 10.96,
+    "flow": {
+      "lead": 0.3,
+      "gap": 0.42,
+      "tail": 1.2
+    }
+  },
+  {
+    "post": "voicetest_aoede",
+    "voice": "Aoede",
+    "gender": "female",
+    "lines": [
+      {
+        "line": 1,
+        "engine": "chirp3-hd/ar-XA",
+        "start": 0.3,
+        "end": 10.3,
+        "sceneEnd": 10.296208333333334,
+        "spoken": 10.0,
+        "tempo": 1.0,
+        "text": "مكتبك فاضي أغلب الجِمعة. وكلّ ساعة ما حدا فيها، يعني مصاري عم تروح عليك. عَ Pro-Host، الدكاترة والمعالجين بيحجزوه بالساعة أو بالشيفت."
+      }
+    ],
+    "trackSeconds": 11.5,
+    "flow": {
+      "lead": 0.3,
+      "gap": 0.42,
+      "tail": 1.2
+    }
   }
 ]
