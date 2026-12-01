@@ -3,7 +3,7 @@
 <!-- Moved verbatim from CLAUDE.md on 29 Nov 2026 (tracker H1). CLAUDE.md keeps the hard rules and points here. -->
 
 - Website (pro-host.tech, `public/`): `index.html` is the Premium-conversion landing page (every CTA goes to the smart link
-  `/get?utm_*`; `/ig /fb /wa /li /qr /app` are tagged redirects in firebase.json). Contact + newsletter forms call the
+  `/get?utm_*`, which sends iPhones to the App Store and Android to Google Play; Red December CTAs go to `/reddecember` until 31 Dec 2026; `/ig /fb /wa /li /qr /app` are tagged redirects in firebase.json). Contact + newsletter forms call the
   `websiteContact` / `websiteSubscribe` callables (`functions/src/website/`, plain fetch, honeypot + per-IP/address limits)
   → address book `mailing_list/{sha256(email)[0:32]}` + `mailing_messages`; contact requests are emailed to
   admin@pro-host.tech (reply-to the visitor). `/admin` (footer link) is the code-locked console: the code is checked only

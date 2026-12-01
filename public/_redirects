@@ -9,6 +9,9 @@
 /wa /get?utm_source=whatsapp&utm_medium=social&utm_campaign=launch 302
 /li /get?utm_source=linkedin&utm_medium=social&utm_campaign=launch 302
 /qr /get?utm_source=qr&utm_medium=print&utm_campaign=launch 302
+# Red December (owner, 1 Dec 2026): one link for every device; /rd is the short form for stories and print
+/rd /reddecember?utm_source=short&utm_medium=social&utm_campaign=red_december 302
+/red-december /reddecember 301
 /clinic-room-rental-lebanon /clinic-room-rental 301
 /therapy-room-rental-beirut /therapy-room-rental 301
 /meeting-room-rental-beirut /meeting-room-rental 301
@@ -33,6 +36,7 @@
 /partner /partner.html 200
 /privacy /privacy.html 200
 /redeem /redeem.html 200
+/reddecember /reddecember.html 200
 /studio-rental /studio-rental.html 200
 /terms /terms.html 200
 /therapy-room-rental /therapy-room-rental.html 200

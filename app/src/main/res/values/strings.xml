@@ -1343,4 +1343,11 @@
     <string name="notifications_blocked_message">Notifications are turned off for ProHost. Open Settings and allow notifications so you don\'t miss booking requests.</string>
     <string name="launch_location_prompt_message">Used to show spaces near you and to centre the map on where you are. ProHost never tracks your location.</string>
     <string name="device_location_off_message">Location is turned off on this device. Turn it on in Settings › Privacy &amp; Security › Location Services to see spaces near you.</string>
+    <!-- Red December (owner, 1 Dec 2026): the only promotion -->
+    <string name="red_december_title">Red December 🎁 Christmas gift</string>
+    <string name="red_december_benefit">Your first year of Premium (1 listing) free</string>
+    <string name="red_december_app_store_terms">The App Store shows the free year and the renewal date before you confirm. Cancel any time in Settings › Apple Account › Subscriptions.</string>
+    <string name="red_december_redeem_app_store">Redeem on the App Store</string>
+    <string name="red_december_banner">Red December 🎁 Your first year of Premium free</string>
+    <string name="red_december_banner_action">See</string>
 </resources>

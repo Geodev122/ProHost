@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Get ProHost</title>
   <meta name="robots" content="noindex">
-  <meta name="description" content="ProHost: rent and book clinics, offices, studios and meeting rooms by the hour, shift, day or month. Get it on Google Play.">
-  <meta property="og:title" content="Get ProHost on Google Play">
+  <meta name="description" content="ProHost: rent and book clinics, offices, studios and meeting rooms by the hour, shift, day or month. Get it on Google Play or the App Store.">
+  <meta property="og:title" content="Get ProHost on Google Play and the App Store">
   <meta property="og:description" content="Rent and book clinics, offices, studios and meeting rooms by the hour, shift, day or month.">
   <meta property="og:image" content="https://pro-host.tech/logo.png">
   <meta property="og:url" content="https://pro-host.tech/get">
@@ -19,9 +19,10 @@
     .qr { display: none; margin: 1.2rem auto 0.2rem; width: 180px; height: 180px; padding: 8px; background: #fff; border-radius: 12px; border: 1px solid var(--border); }
     .desktop .qr { display: block; }
     .note { display: none; font-size: 0.92rem; margin-top: 0.8rem; }
-    .desktop .note.desk, .ios .note.ios { display: block; }
+    .desktop .note.desk { display: block; }
     #open { display: none; }
     .android #open { display: block; }
+    .android #appstore, .ios #play { display: none; }
   </style>
 </head>
 <body class="center-page">
@@ -38,18 +39,19 @@
     <p>Free to book. Own a space? List it and manage every request in one app.</p>
 
     <img class="qr" src="/get-qr.svg" alt="QR code to get ProHost on your phone">
-    <p class="note desk">Scan with your Android phone's camera to install ProHost.</p>
-    <p class="note ios">ProHost is on Android for now. The iPhone app is coming soon.</p>
+    <p class="note desk">Scan with your phone's camera to install ProHost on Android or iPhone.</p>
 
     <a class="btn btn-primary" id="play" href="https://play.google.com/store/apps/details?id=app.geonajjar.prohost">Get it on Google Play</a>
+    <a class="btn btn-primary" id="appstore" href="https://apps.apple.com/app/id6831983164">Download on the App Store</a>
     <a class="btn btn-secondary" id="open" href="https://play.google.com/store/apps/details?id=app.geonajjar.prohost">Already installed? Open ProHost</a>
 
-    <p class="fine">After installing, open ProHost and sign in with Google, email or your phone number. See our <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</p>
+    <p class="fine">After installing, open ProHost and sign in with Google, Apple or your email. See our <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</p>
    </div>
   </main>
   <script>
     (function () {
       var PKG = "app.geonajjar.prohost";
+      var APP_STORE = "https://apps.apple.com/app/id6831983164";
       var q = new URLSearchParams(location.search);
       var clean = function (v, d) { return (v || d).toLowerCase().replace(/[^a-z0-9_\-.]/g, "").slice(0, 40) || d; };
       // Campaign tags travel to Google Play as the install referrer (Play Console › Acquisition shows them).
@@ -67,7 +69,11 @@
       var android = /android/i.test(ua);
       var ios = /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && "ontouchend" in document);
       document.body.classList.add(android ? "android" : ios ? "ios" : "desktop");
-      if (!android || q.get("stay") === "1") return;
+      if (q.get("stay") === "1") return;
+      // iPhone / iPad: straight to the App Store (it shows "Open" when ProHost is already installed).
+      if (ios) { location.replace(APP_STORE); return; }
+      // Desktop: stay here and show both stores and the QR code.
+      if (!android) return;
 
       // Android: open the app if it's installed, otherwise go straight to Google Play.
       // In-app browsers (Instagram, Facebook) may ignore intent:// links, so fall back to Play after a moment.

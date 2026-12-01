@@ -1,8 +1,13 @@
 # ProHost marketing kit
 
 Ten Instagram videos telling one story in the second person: *You're a… / You run a…* → the problem → *With ProHost /
-Now you can / Finally…* → the solution in the app → **Download ProHost** + **the first month of ProHost Premium free
-(monthly plan; 50% off the first year on the yearly plan)**. Videos aimed at professionals add "Booking is free · Premium is for listing your space".
+Now you can / Finally…* → the solution in the app → **Download ProHost** + **Red December: the first year of ProHost Premium
+(1 listing, yearly plan) free with code REDDECEMBER** (new subscribers, until 31 December 2026; one link for every device:
+`pro-host.tech/reddecember`). Videos aimed at professionals add "Booking is free · Premium is for listing your space".
+
+**Re-render before posting again (1 Dec 2026):** Red December is the only promotion (`functions/src/billing/offerClaims.ts`).
+The scripts, captions and templates below say Red December, but the rendered videos in `01`–`06` and the recorded
+voiceovers still carry the retired offer: re-record the voiceovers and re-render the videos (`source/README.md`) first.
 
 ## Folders
 
@@ -23,9 +28,10 @@ Every file is numbered the same way in every folder: `01-space-owners`, `02-the-
 
 **Audio mix:** voiceover on top; the post's own Lyria music is dimmed and dips a further ~4 dB whenever the voice speaks;
 UI sounds (whoosh on scene changes, pop on cards, click on taps, chime for a new request, sparkle on send/accept, impact
-on the "1 month free" badge) follow the animation. Everything is levelled to -14 LUFS.
+on the offer badge) follow the animation. Everything is levelled to -14 LUFS.
 
-**Before posting:** the monthly `free-4-months` offer must be live in Play Console (the videos say "1 month free"; the yearly 50% offer is only the caption/pill). The download
+**Before posting:** the Red December offer must be live in both stores (Play offer `red-december` on the 1-listing yearly plan, App
+Store offer code REDDECEMBER) and the videos re-rendered with the Red December end card (see above). The download
 link goes in your bio: **pro-host.tech/ig** (tagged for Instagram; `/fb`, `/wa`, `/li`, `/qr` for other channels).
 
 ## Captions, hashtags and scripts
@@ -33,7 +39,7 @@ link goes in your bio: **pro-host.tech/ig** (tagged for Instagram; `/fb`, `/wa`,
 ### 01-space-owners · Space owners (general)
 **Caption:**
 Your space, earning even on its quiet days. 🗝️ Rent it by the hour, shift, day or month with ProHost.
-🎉 Your first month of Premium is free. Link in bio.
+🎁 Red December: your first year of ProHost Premium (1 listing) free with code REDDECEMBER, until 31 December. pro-host.tech/reddecember
 
 **Hashtags:** #ProHost #OfficeForRent #ClinicForRent #LebanonBusiness #PassiveIncome
 
@@ -41,13 +47,13 @@ Your space, earning even on its quiet days. 🗝️ Rent it by the hour, shift, 
 > Got an office, a clinic or a studio… sitting empty half the week?  
 > With ProHost, rent it by the hour, the shift, the day or the month.  
 > Requests, bookings and prices, all in one app.  
-> Download ProHost today. Your first month of Premium is free.  
+> Download ProHost today. This Red December, your first year of Premium is free.  
 
 **Arabic voiceover** (Achird, male):
 > عِنْدَك office، clinic أو studio… وقاعِد فاضي نُصّ الجِمْعَة؟  
 > مع ProHost، أَجّْرو بِالساعَة، بِالـ shift، بِاليوم أو بِالشَّهِر.  
 > الـ requests، الـ bookings والأَسْعار… بِـ app واحِد.  
-> نَزِّل ProHost، وأَوَّل اشْتِراك Premium بْنُصّ السِّعِر، monthly أو yearly.  
+> نَزِّل ProHost، وبِـ Red December أَوَّل سِنِة Premium بِبَلاش.  
 
 ### 02-the-app · The app (general)
 **Caption:**
@@ -61,14 +67,14 @@ Download ProHost, it's free to book.
 > Clinics, offices and studios, all on one map.  
 > Book by the hour, and chat to the host on WhatsApp.  
 > Got a space? Rent it out from the same app.  
-> Download ProHost today. Your first month of Premium is free.  
+> Download ProHost today. This Red December, your first year of Premium is free.  
 
 **Arabic voiceover** (Sulafat, female):
 > بَدَّك مَحَل تِشْتِغِل فيه… مِش عَقْد؟  
 > مع ProHost، الـ clinics والـ offices كِلُّن عَ الـ map.  
 > احْجُز بِالساعَة، وِحْكي الـ host عَ WhatsApp.  
 > وإذا عِنْدَك space، أَجّْرا مِن نَفْس الـ app.  
-> نَزِّل ProHost، وأَوَّل اشْتِراك Premium بْنُصّ السِّعِر، monthly أو yearly.  
+> نَزِّل ProHost، وبِـ Red December أَوَّل سِنِة Premium بِبَلاش.  
 
 ### 03-psychologist · Psychologist (by the shift)
 **Caption:**
@@ -80,12 +86,12 @@ Download ProHost, free to book.
 **English voiceover** (Algieba, male):
 > You're a psychologist. You don't need a clinic all week, just two mornings?  
 > Now you can book the morning shift on Tuesdays and Thursdays with ProHost, and only pay for your time.  
-> Download ProHost, booking's free. Got a space? Premium's first month is free.  
+> Download ProHost, booking's free. Got a space? This Red December, Premium's first year is free.  
 
 **Arabic voiceover** (Algieba, male):
 > إنتَ psychologist، وما بْتِحْتاج clinic كِل الجِمْعَة… بَس يومين؟  
 > هَلَّأ فيك، مع ProHost، تِحْجُز الـ morning shift التَّلاتا والخَميس، وتِدْفَع بَس عَ وَئْتَك.  
-> نَزِّل ProHost، الـ booking بِبَلاش… وإذا عِنْدَك space، أَوَّل Premium بْنُصّ السِّعِر.  
+> نَزِّل ProHost، الـ booking بِبَلاش… وإذا عِنْدَك space، بِـ Red December أَوَّل سِنِة Premium بِبَلاش.  
 
 ### 04-corporate-trainer · Corporate trainer (per attendee)
 **Caption:**
@@ -97,12 +103,12 @@ Download ProHost and book in a minute.
 **English voiceover** (Despina, female):
 > You're a trainer with eighteen people on Saturday… and no proper room?  
 > With ProHost, conference rooms are priced per seat. Set the headcount, add a coffee break, and send your request.  
-> Download ProHost, booking's free. Got a space? Premium's first month is free.  
+> Download ProHost, booking's free. Got a space? This Red December, Premium's first year is free.  
 
 **Arabic voiceover** (Despina, female):
 > إنتَ trainer، وعِنْدَك workshop لَتْمَنْطَعْش شَخْص… وما في قاعَة؟  
 > مع ProHost، الـ conference room بِسِعْر عَ الشَّخْص: بِتْحُط العَدَد، بْتْزيد coffee break، وبْتِبْعَت الـ request.  
-> نَزِّل ProHost، الـ booking بِبَلاش… وإذا عِنْدَك space، أَوَّل Premium بْنُصّ السِّعِر.  
+> نَزِّل ProHost، الـ booking بِبَلاش… وإذا عِنْدَك space، بِـ Red December أَوَّل سِنِة Premium بِبَلاش.  
 
 ### 05-life-coach · Life coach (by the hour)
 **Caption:**
@@ -114,12 +120,12 @@ Download ProHost, free to book.
 **English voiceover** (Umbriel, male):
 > You're a life coach with two sessions today. Why pay a whole month's rent?  
 > Finally, you can book a room by the hour. See what's free, pick your time, and you're done.  
-> Download ProHost, booking's free. Got a space? Premium's first month is free.  
+> Download ProHost, booking's free. Got a space? This Red December, Premium's first year is free.  
 
 **Arabic voiceover** (Umbriel, male):
 > إنتَ life coach، وعِنْدَك جَلْسْتَيْن اليوم… ليش تِدْفَع إيجار شَهِر؟  
 > أَخيراً فيك تِحْجُز room بِالساعَة: بْتْشوف شو فاضي، بِتْنَقّي الساعَة، وخَلْصِت.  
-> نَزِّل ProHost، الـ booking بِبَلاش… وإذا عِنْدَك space، أَوَّل Premium بْنُصّ السِّعِر.  
+> نَزِّل ProHost، الـ booking بِبَلاش… وإذا عِنْدَك space، بِـ Red December أَوَّل سِنِة Premium بِبَلاش.  
 
 ### 06-dietitian · Dietitian (monthly)
 **Caption:**
@@ -131,87 +137,87 @@ Download ProHost.
 **English voiceover** (Callirrhoe, female):
 > You're a dietitian, ready for your own clinic… but not a long lease?  
 > With ProHost, rent a ready-made clinic month to month, and grow whenever you like.  
-> Download ProHost, booking's free. Got a space? Premium's first month is free.  
+> Download ProHost, booking's free. Got a space? This Red December, Premium's first year is free.  
 
 **Arabic voiceover** (Callirrhoe, female):
 > إنتَ dietitian وجاهِز لَـ clinic إِلَك… بَس بلا عَقْد طَويل؟  
 > مع ProHost بْتِسْتَأْجِر clinic جاهْزِة شَهِر بِشَهِر، وبْتْكَبِّر وَئْت ما بَدَّك.  
-> نَزِّل ProHost، الـ booking بِبَلاش… وإذا عِنْدَك space، أَوَّل Premium بْنُصّ السِّعِر.  
+> نَزِّل ProHost، الـ booking بِبَلاش… وإذا عِنْدَك space، بِـ Red December أَوَّل سِنِة Premium بِبَلاش.  
 
 ### 07-hotel · Hotel (meeting rooms, per attendee)
 **Caption:**
 Empty meeting rooms on weekdays? Fill them. 🏨 Rent by the day or per attendee and accept requests in a tap.
-🎉 First month of Premium free (or 50% off year one on the yearly plan).
+🎁 Red December: your first year of ProHost Premium (1 listing) free with code REDDECEMBER, until 31 December. pro-host.tech/reddecember
 
 **Hashtags:** #HotelLebanon #MeetingRooms #ConferenceVenue #HospitalityBusiness #ProHost
 
 **English voiceover** (Charon, male):
 > You run a hotel, and your meeting rooms sit empty most weekdays?  
 > With ProHost, rent them by the day or per attendee, and accept requests in a single tap.  
-> Download ProHost today. Your first month of Premium is free.  
+> Download ProHost today. This Red December, your first year of Premium is free.  
 
 **Arabic voiceover** (Charon, male):
 > عِنْدَك hotel، والـ meeting rooms فاضْيِة أَغْلَب أيّام الجِمْعَة؟  
 > مع ProHost، بْتْأَجِّرُن بِاليوم أو عَ الشَّخْص، وبْتِقْبَل الـ requests بِكَبْسِة.  
-> نَزِّل ProHost، وأَوَّل اشْتِراك Premium بْنُصّ السِّعِر، monthly أو yearly.  
+> نَزِّل ProHost، وبِـ Red December أَوَّل سِنِة Premium بِبَلاش.  
 
 ### 08-medical-center · Medical center (by the shift)
 **Caption:**
 Free clinic rooms every afternoon = lost income. 🩺 Rent them by the shift to doctors and specialists.
-🎉 First month of Premium free (or 50% off year one on the yearly plan).
+🎁 Red December: your first year of ProHost Premium (1 listing) free with code REDDECEMBER, until 31 December. pro-host.tech/reddecember
 
 **Hashtags:** #MedicalCenter #ClinicForRent #HealthcareLebanon #DoctorsLebanon #ProHost
 
 **English voiceover** (Achernar, female):
 > You run a medical centre, and your clinic rooms are free every afternoon?  
 > Now you can rent them by the shift to doctors and specialists, and approve every request yourself.  
-> Download ProHost today. Your first month of Premium is free.  
+> Download ProHost today. This Red December, your first year of Premium is free.  
 
 **Arabic voiceover** (Achernar, female):
 > عِنْدَك medical center، والـ clinics فاضْيِة كِل بَعْد الضُّهِر؟  
 > هَلَّأ فيك تْأَجِّرُن بِالـ shift لَدَكاتْرِة وأَخِصّائِيّين، وإنتَ بْتْوافِق عَ كِل request.  
-> نَزِّل ProHost، وأَوَّل اشْتِراك Premium بْنُصّ السِّعِر، monthly أو yearly.  
+> نَزِّل ProHost، وبِـ Red December أَوَّل سِنِة Premium بِبَلاش.  
 
 ### 09-training-center · Training center (per attendee)
 **Caption:**
 Empty classrooms every evening and weekend? Let them earn. 🎓 Rent by the hour or per attendee.
-🎉 First month of Premium free (or 50% off year one on the yearly plan).
+🎁 Red December: your first year of ProHost Premium (1 listing) free with code REDDECEMBER, until 31 December. pro-host.tech/reddecember
 
 **Hashtags:** #TrainingCenter #ClassroomRental #EducationLebanon #WorkshopSpace #ProHost
 
 **English voiceover** (Iapetus, male):
 > You run a training centre, and your classrooms are empty every evening and weekend?  
 > Finally, they can earn. Rent them by the hour or per attendee, with every request in the app.  
-> Download ProHost today. Your first month of Premium is free.  
+> Download ProHost today. This Red December, your first year of Premium is free.  
 
 **Arabic voiceover** (Iapetus, male):
 > عِنْدَك training center، والصُّفوف فاضْيِة كِل مَسا وكِل weekend؟  
 > مع ProHost، بْتْأَجِّرُن بِالساعَة أو عَ الشَّخْص، والـ requests بْتوصَلَك عَ الـ app.  
-> نَزِّل ProHost، وأَوَّل اشْتِراك Premium بْنُصّ السِّعِر، monthly أو yearly.  
+> نَزِّل ProHost، وبِـ Red December أَوَّل سِنِة Premium بِبَلاش.  
 
 ### 10-yoga-studio · Yoga studio (by the hour)
 **Caption:**
 Quiet until 6 PM? Your free hours can pay. 🧘 Instructors book them every week.
-🎉 First month of Premium free (or 50% off year one on the yearly plan).
+🎁 Red December: your first year of ProHost Premium (1 listing) free with code REDDECEMBER, until 31 December. pro-host.tech/reddecember
 
 **Hashtags:** #YogaStudio #StudioRental #PilatesLebanon #FitnessBusiness #ProHost
 
 **English voiceover** (Vindemiatrix, female):
 > You run a yoga studio, and it's quiet until six?  
 > Now your free hours can pay. Instructors book them every week, right in ProHost.  
-> Download ProHost today. Your first month of Premium is free.  
+> Download ProHost today. This Red December, your first year of Premium is free.  
 
 **Arabic voiceover** (Vindemiatrix, female):
 > عِنْدَك yoga studio، وما بْيِمْتِلي قَبِل السِّتّة؟  
 > أَخيراً فيك تْأَجِّر الساعات الفاضْيِة لَـ instructors كِل جِمْعَة، مع ProHost.  
-> نَزِّل ProHost، وأَوَّل اشْتِراك Premium بْنُصّ السِّعِر، monthly أو yearly.  
+> نَزِّل ProHost، وبِـ Red December أَوَّل سِنِة Premium بِبَلاش.  
 
 ## Posting plan
 1. **Week 1, space owners:** 01-space-owners, then 07-hotel, 08-medical-center, 09-training-center, 10-yoga-studio. Boost to
    business and property owners in Lebanon.
 2. **Week 2, professionals:** 02-the-app, then 03-psychologist, 04-corporate-trainer, 05-life-coach, 06-dietitian.
 3. Post the Reels from `01`/`02`, and the matching 4:5 version from `04` to the feed if you want both. Pin 01 and 02.
-4. Bio link: `pro-host.tech/ig`. Promo campaigns: `pro-host.tech/redeem?code=YOURCODE`.
+4. Bio link: `pro-host.tech/ig`. Red December (the only promotion, until 31 December 2026): `pro-host.tech/reddecember`, code REDDECEMBER.
 
 ## Regenerating
 - **Voiceovers:** edit `scripts/marketing/voiceover_en.json` (English) or `voiceover.json` (Arabic), then run Actions ›

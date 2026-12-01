@@ -45,7 +45,15 @@ App uses **Billing Client v9.1.0** (`gradle/libs.versions.toml` → `billing`; P
   eligibility: Play returns "new customers" offers only to accounts that never had the subscription — check the live
   catalog with Maintenance task `playcatalog` or Admin › Packages › Billing health (offers listed per base plan).
   Only the selected plan card is orange (ribbon, price); the other card and the explainer use steel.
-  Promo card (e.g. PROHOST2026) is **Play config only**: an offer tagged `promo` + `code-…` (+ `ends-YYYYMMDD`,
+  **Red December (owner, 1 Dec 2026) is the only promotion**: offerClaims.ts `RED_DECEMBER` (mirrored by Kotlin `RedDecember`) is the
+  single statement of it. Play: offer `red-december` on `package_single_mrr`/`single-yearly`, 1 year free, new customers, tags
+  `promo code-reddecember ends-20261231` (Maintenance `reddecember`, which also deactivates every other offer). Play promo codes can't
+  do it (3-90 days, backwards-compatible plan only), so REDDECEMBER is the app's own code: typed in Redeem code it opens the promo
+  how-to → checkout on the offer. App Store: offer code REDDECEMBER on `prohost.single.yearly` (FREE_TRIAL ONE_YEAR, NEW+EXPIRED;
+  `asc_prepare.py` section `offercode`, section `offers` now REMOVES intro offers). iPhone card/banner come from `RedDecember` dates
+  (StoreKit can't see offer codes); the redeem button opens `apps.apple.com/redeem?ctx=offercodes&id=6831983164&code=…`. Web:
+  pro-host.tech/reddecember (+ /rd). lintOffers flags any other ACTIVE offer; lintCampaign checks the campaign offer in December.
+  Promo card (e.g. PROHOST2026, retired) is **Play config only**: an offer tagged `promo` + `code-…` (+ `ends-YYYYMMDD`,
   `early-launch`) — `data/billing/PlayPromo.kt` (unit-tested) reads it from ProductDetails; no Firestore doc, no server counter
   (`promo_campaigns` is retired, rules deny all; `playcatalog` deletes the old doc). "Redeem code" (red dot while live) opens a
   sheet with `PromoCountdownCard` + the one-time-code field. A promo offer must sit on an ACTIVE base plan: Play Console

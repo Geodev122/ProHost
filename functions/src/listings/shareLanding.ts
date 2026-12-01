@@ -14,6 +14,8 @@ import { listingPlace } from "./listingLocation";
 const CANONICAL_HOST = "https://pro-host.tech";
 const FALLBACK_IMAGE = `${CANONICAL_HOST}/logo.png`;
 const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=app.geonajjar.prohost";
+/** The smart link: iPhone/iPad → App Store, Android → Google Play, desktop → both badges (public/get.html). */
+const GET_APP_URL = `${CANONICAL_HOST}/get?utm_source=share&utm_medium=listing&utm_campaign=share`;
 
 function escapeHtml(text: string): string {
   return text
@@ -131,12 +133,12 @@ function renderPage(opts: {
         <p class="subtext">${escapeHtml(bodySubtext)}</p>
         <div class="cta-row">
           <a class="btn btn-primary" id="open-app" href="${escapeHtml(url)}">Open in ProHost App</a>
-          <a class="btn btn-secondary" href="${escapeHtml(PLAY_STORE_URL)}">Get the App</a>
+          <a class="btn btn-secondary" href="${escapeHtml(GET_APP_URL)}" aria-label="Get the App on Google Play or the App Store">Get the App</a>
         </div>
       </div>
     </div>${extraHtml}
   </main>
-  <footer><a href="${CANONICAL_HOST}/" style="color:inherit">ProHost</a> &mdash; rent clinics, offices, studios and meeting rooms by the hour, shift, day or month</footer>${appHandoff ? `
+  <footer><a href="${CANONICAL_HOST}/" style="color:inherit">ProHost</a> &mdash; rent clinics, offices, studios and meeting rooms by the hour, shift, day or month &middot; on Google Play and the App Store</footer>${appHandoff ? `
   ${appHandoffScript(PLAY_STORE_URL)}` : ""}
 </body>
 </html>`;

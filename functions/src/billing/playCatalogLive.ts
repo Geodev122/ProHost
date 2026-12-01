@@ -11,7 +11,7 @@
 import type { androidpublisher_v3 } from "googleapis";
 import { PACKAGE_NAME, getPlayPublisher } from "./billingHelpers";
 import { PLAY_PRODUCT_ID, PLAY_SINGLE_PRODUCT_ID } from "./playCatalog";
-import { WEBSITE_OFFER_CLAIMS } from "./offerClaims";
+import { RED_DECEMBER, RED_DECEMBER_TAGS } from "./offerClaims";
 
 type Money = androidpublisher_v3.Schema$Money;
 
@@ -168,35 +168,48 @@ export function phaseDiscountPercent(pricing: string, basePrice: string): number
 /** The Play offer tags that configure the app's promo card (see the app's PlayPromo). */
 export const PROMO_TAG = "promo";
 
+/** A free phase longer than this is a slip, unless it is the campaign's own promo offer. */
+const MAX_PLAIN_FREE_MONTHS = 1;
+
 /**
- * Pure: strict-Play sanity checks on the live catalog, so a mistake in Play Console (the source of truth
+ * Pure: strict-Play sanity checks on the live catalog of one product, so a mistake in Play Console (the source of truth
  * for every price, offer and promo) is caught by the Maintenance task `playcatalog` instead of by buyers.
+ * Owner, 1 Dec 2026: Red December (offerClaims.ts) is the only promotion — any other ACTIVE offer is flagged.
  */
-export function lintOffers(basePlans: LiveBasePlan[], nowMillis: number): string[] {
+export function lintOffers(basePlans: LiveBasePlan[], nowMillis: number, productId: string = PLAY_PRODUCT_ID): string[] {
   const out: string[] = [];
   const promos: string[] = [];
+  const isCampaign = (bpId: string, o: LiveOffer) =>
+    productId === RED_DECEMBER.playProductId && bpId === RED_DECEMBER.playBasePlanId && o.offerId === RED_DECEMBER.playOfferId;
   for (const bp of basePlans) {
     if (bp.state === "ACTIVE" && bp.prices.LB === "n/a") out.push(`${bp.basePlanId}: ACTIVE but has no Lebanon (LB) price`);
     for (const o of bp.offers) {
       const where = `${bp.basePlanId}/${o.offerId}`;
+      const tags = o.tags.map((t) => t.toLowerCase());
       if (o.state !== "ACTIVE") {
         // Play Console can't activate an offer whose base plan is inactive ("An unexpected error has occurred").
-        const code = o.tags.map((t) => t.toLowerCase()).find((t) => t.startsWith("code-"));
+        const code = tags.find((t) => t.startsWith("code-"));
         const liveTwin = basePlans.some((b2) => b2.state === "ACTIVE" && b2.offers.some((x) => x.state === "ACTIVE" && !!code && x.tags.map((t) => t.toLowerCase()).includes(code)));
-        if (bp.state !== "ACTIVE" && !liveTwin && o.tags.map((t) => t.toLowerCase()).includes(PROMO_TAG)) {
+        if (bp.state !== "ACTIVE" && !liveTwin && tags.includes(PROMO_TAG)) {
           out.push(`${where}: promo offer on a ${bp.state} base plan can't be resumed — recreate it on the live plan (maintenance task playofferfix)`);
         }
         continue;
       }
+      if (!isCampaign(bp.basePlanId, o)) {
+        out.push(`${where}: ACTIVE, but the only promotion now is ${RED_DECEMBER.name} — deactivate it (maintenance task reddecember)`);
+      }
+      const maxFree = tags.includes(PROMO_TAG) ? RED_DECEMBER.freeMonths : MAX_PLAIN_FREE_MONTHS;
       o.phases.forEach((p, i) => {
         for (const region of AUDIT_REGIONS) {
           const pct = phaseDiscountPercent(p.pricing[region], bp.prices[region]);
           const months = periodMonths(p.duration) * p.recurrenceCount;
-          if (pct === 100 && months > WEBSITE_OFFER_CLAIMS.monthlyFreeMonths) out.push(`${where}: phase ${i + 1} is free for ${months.toFixed(1)} months in ${region}`);
+          if (pct === 100 && months > maxFree + 0.01) out.push(`${where}: phase ${i + 1} is free for ${months.toFixed(1)} months in ${region}`);
           else if (pct !== null && pct >= 90 && pct < 100) out.push(`${where}: phase ${i + 1} is ${pct}% off for ${p.recurrenceCount}x${p.duration} in ${region} — check the discount`);
         }
       });
-      const tags = o.tags.map((t) => t.toLowerCase());
+      if (o.eligibility.includes("any subscription in this app")) {
+        out.push(`${where}: only for accounts that never had any subscription in this app — anyone who ever subscribed never sees it (use "never had this subscription")`);
+      }
       if (!tags.includes(PROMO_TAG)) continue;
       promos.push(where);
       if (!tags.some((t) => /^code-[a-z0-9]+$/.test(t))) out.push(`${where}: promo offer without a code-… tag (the app hides it)`);
@@ -206,7 +219,7 @@ export function lintOffers(basePlans: LiveBasePlan[], nowMillis: number): string
       else if (!m) out.push(`${where}: malformed ${ends} (use ends-YYYYMMDD)`);
       // End of that day in Beirut; +02:00 never ends it early.
       else if (Date.parse(`${m[1]}-${m[2]}-${m[3]}T23:59:59+02:00`) < nowMillis) {
-        out.push(`${where}: promo ended (${ends}) but the offer is still ACTIVE — deactivate it in Play Console`);
+        out.push(`${where}: promo ended (${ends}) but the offer is still ACTIVE — deactivate it (maintenance task reddecember)`);
       }
       if (!o.phases.some((p) => AUDIT_REGIONS.some((r) => (phaseDiscountPercent(p.pricing[r], bp.prices[r]) ?? 0) > 0))) {
         out.push(`${where}: promo offer has no free or discounted phase`);
@@ -222,27 +235,29 @@ export function lintOffers(basePlans: LiveBasePlan[], nowMillis: number): string
     if (ids.length > 1) out.push(`${ids.length} ACTIVE base plans bill every ${period} (${ids.join(", ")}): deactivate the retired one so buyers see one plan`);
   }
   if (promos.length > 1) out.push(`more than one ACTIVE promo offer (${promos.join(", ")}): the app shows only the first`);
-  // The website, email templates and media (offerClaims.ts) promise: monthly = first N months free, yearly = X% off year one.
-  for (const bp of basePlans.filter((b) => b.state === "ACTIVE")) {
-    const kind = periodMonths(bp.period) >= 12 ? "yearly" : "monthly";
-    const live = bp.offers.filter((o) => o.state === "ACTIVE" && !o.tags.map((t) => t.toLowerCase()).includes(PROMO_TAG) && o.phases.length > 0);
-    const kept = live.some((o) => {
-      const p = o.phases[0];
-      const pct = phaseDiscountPercent(p.pricing.LB, bp.prices.LB);
-      const months = periodMonths(p.duration) * p.recurrenceCount;
-      return kind === "monthly"
-        ? pct === 100 && months >= WEBSITE_OFFER_CLAIMS.monthlyFreeMonths
-        : pct === WEBSITE_OFFER_CLAIMS.yearlyDiscountPercent && months >= 12;
-    });
-    for (const o of live.filter((x) => x.eligibility.includes("any subscription in this app"))) {
-      out.push(`${bp.basePlanId}/${o.offerId}: only for accounts that never had any subscription in this app — anyone who ever subscribed never sees it (use "never had this subscription"; maintenance task playofferfix)`);
-    }
-    if (!kept) {
-      out.push(kind === "monthly"
-        ? `website promises the first ${WEBSITE_OFFER_CLAIMS.monthlyFreeMonths === 1 ? "month" : `${WEBSITE_OFFER_CLAIMS.monthlyFreeMonths} months`} free on the monthly plan, but ${bp.basePlanId} has no ACTIVE offer with that free phase in LB`
-        : `website promises ${WEBSITE_OFFER_CLAIMS.yearlyDiscountPercent}% off the first year on the yearly plan, but ${bp.basePlanId} has no ACTIVE offer with that discount in LB`);
-    }
+  if (productId === RED_DECEMBER.playProductId) out.push(...lintCampaign(basePlans, nowMillis));
+  return out;
+}
+
+/** Pure: while the campaign runs, its Play offer must be live exactly as offerClaims.ts states it. */
+export function lintCampaign(basePlans: LiveBasePlan[], nowMillis: number): string[] {
+  const m = /^(\d{4})(\d{2})(\d{2})$/.exec(RED_DECEMBER.ends);
+  if (!m || Date.parse(`${m[1]}-${m[2]}-${m[3]}T23:59:59+02:00`) < nowMillis) return [];
+  const where = `${RED_DECEMBER.playBasePlanId}/${RED_DECEMBER.playOfferId}`;
+  const bp = basePlans.find((b) => b.basePlanId === RED_DECEMBER.playBasePlanId);
+  if (!bp || bp.state !== "ACTIVE") return [`${RED_DECEMBER.name}: base plan ${RED_DECEMBER.playBasePlanId} is not ACTIVE`];
+  const o = bp.offers.find((x) => x.offerId === RED_DECEMBER.playOfferId);
+  if (!o) return [`${RED_DECEMBER.name}: offer ${where} is missing — create it (maintenance task reddecember apply)`];
+  const out: string[] = [];
+  if (o.state !== "ACTIVE") out.push(`${RED_DECEMBER.name}: offer ${where} is ${o.state} — activate it (maintenance task reddecember apply)`);
+  const tags = o.tags.map((t) => t.toLowerCase());
+  for (const t of RED_DECEMBER_TAGS) if (!tags.includes(t)) out.push(`${RED_DECEMBER.name}: offer ${where} lacks the tag ${t}`);
+  const p = o.phases[0];
+  const freeMonths = p ? periodMonths(p.duration) * p.recurrenceCount : 0;
+  if (!p || phaseDiscountPercent(p.pricing.LB, bp.prices.LB) !== 100 || Math.abs(freeMonths - RED_DECEMBER.freeMonths) > 0.01) {
+    out.push(`${RED_DECEMBER.name}: offer ${where} is not ${RED_DECEMBER.freeMonths} months free in LB (website and app say it is)`);
   }
+  if (!o.eligibility.startsWith("new customers")) out.push(`${RED_DECEMBER.name}: offer ${where} should be for new customers (${o.eligibility})`);
   return out;
 }
 

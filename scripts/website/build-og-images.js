@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Renders the 1200x630 social preview images (public/img/og/<slug>.jpg and public/img/og-hero.jpg) in the look of the
- * home-page hero: navy gradient over a room photo, headline, Google Play badge, app phone and floating cards.
+ * home-page hero: navy gradient over a room photo, headline, Google Play and App Store badges, app phone and floating cards.
  *
  *   OG_FONT_DIR=<dir with plus-jakarta-sans-latin-700/800-normal.woff2> node scripts/website/build-og-images.js
  *
@@ -46,7 +46,8 @@ body{width:1200px;height:630px;position:relative;overflow:hidden;background:#1C2
 .pill b{background:#F25F4C;color:#fff;border-radius:99px;padding:5px 14px;font:800 18px PJS,Inter,sans-serif}
 h1{position:absolute;left:64px;top:190px;width:700px;font-weight:800;font-size:${fs}px;line-height:1.08;letter-spacing:-.035em}h1 em{font-style:normal;color:#F25F4C}
 .lead{position:absolute;left:64px;top:356px;width:540px;font:500 24px/1.45 Inter,sans-serif;color:rgba(255,255,255,.86)}
-.play{position:absolute;left:64px;top:508px;display:flex;align-items:center;gap:14px;background:#0D1117;border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:11px 24px 11px 18px}
+.stores{position:absolute;left:64px;top:508px;display:flex;gap:16px}
+.play{display:flex;align-items:center;gap:14px;background:#0D1117;border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:11px 24px 11px 18px}
 .play small{display:block;font:600 11px Inter;letter-spacing:.08em;opacity:.8}.play b{display:block;font:700 24px/1.1 PJS,Inter,sans-serif}
 .phone{position:absolute;left:800px;top:52px;width:262px;border-radius:38px;background:#0F1520;padding:9px;box-shadow:0 40px 80px -20px rgba(0,0,0,.75),inset 0 0 0 2px #2A3446}
 .phone div{border-radius:30px;height:640px;background:url("${file("/img/app-explore.jpg")}") top/cover}
@@ -57,7 +58,8 @@ h1{position:absolute;left:64px;top:190px;width:700px;font-weight:800;font-size:$
 <div class="pill">${pill}</div>
 <h1>${h1}</h1>
 ${lead ? `<p class="lead">${esc(lead)}</p>` : ""}
-<div class="play"><svg width="30" height="32" viewBox="0 0 26 28"><path d="M1.2.5 14.6 14 1.2 27.5c-.5-.3-.8-.9-.8-1.6V2.1c0-.7.3-1.3.8-1.6z" fill="#00D7FE"/><path d="M19.1 9.5 14.6 14 1.2.5c.2-.1.4-.2.7-.2.3 0 .6.1.9.2l16.3 9z" fill="#00F076"/><path d="M19.1 18.5 2.8 27.7c-.3.2-.6.2-.9.2-.3 0-.5-.1-.7-.2L14.6 14l4.5 4.5z" fill="#FF3A44"/><path d="M24.6 14c0 .6-.3 1.2-.9 1.5l-4.6 3L14.6 14l4.5-4.5 4.6 3c.6.3.9.9.9 1.5z" fill="#FFD500"/></svg><span><small>GET IT ON</small><b>Google Play</b></span></div>
+<div class="stores"><div class="play"><svg width="30" height="32" viewBox="0 0 26 28"><path d="M1.2.5 14.6 14 1.2 27.5c-.5-.3-.8-.9-.8-1.6V2.1c0-.7.3-1.3.8-1.6z" fill="#00D7FE"/><path d="M19.1 9.5 14.6 14 1.2.5c.2-.1.4-.2.7-.2.3 0 .6.1.9.2l16.3 9z" fill="#00F076"/><path d="M19.1 18.5 2.8 27.7c-.3.2-.6.2-.9.2-.3 0-.5-.1-.7-.2L14.6 14l4.5 4.5z" fill="#FF3A44"/><path d="M24.6 14c0 .6-.3 1.2-.9 1.5l-4.6 3L14.6 14l4.5-4.5 4.6 3c.6.3.9.9.9 1.5z" fill="#FFD500"/></svg><span><small>GET IT ON</small><b>Google Play</b></span></div>
+<div class="play"><svg width="28" height="32" viewBox="0 0 24 24"><path fill="#fff" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span><small>DOWNLOAD ON THE</small><b>App Store</b></span></div></div>
 <div class="phone"><div></div></div>
 <div class="f" style="left:762px;top:206px"><span class="ic" style="background:#FFECE9;color:#F25F4C">!</span><span><b>New request · $625</b><small>Workshop · 25 attendees</small></span></div>
 <div class="f" style="left:1010px;top:300px"><span class="ic" style="background:#E5EDF6;color:#2B5A8C">✓</span><span><b>Accepted</b><small>Calendar updated</small></span></div>
@@ -65,7 +67,7 @@ ${lead ? `<p class="lead">${esc(lead)}</p>` : ""}
 </body></html>`;
 }
 
-const jobs = [{ out: "img/og-hero.jpg", pill: "<b>1 MONTH FREE</b> or 50% off your first year", h1: "Turn empty rooms<br>into <em>steady income.</em>",
+const jobs = [{ out: "img/og-hero.jpg", pill: "<b>RED DECEMBER</b> First year of Premium free · code REDDECEMBER", h1: "Turn empty rooms<br>into <em>steady income.</em>",
   lead: "List your clinic, therapy room, office, studio or meeting room and rent it to verified professionals.", photo: "hotel" }];
 jobs.push({ out: "img/og/partner.jpg", pill: "Strategic partnership", h1: "Become ProHost's<br><em>strategic partner</em>", lead: "One partner. A share of app revenue and your logo in the app.", photo: "meeting" });
 for (const p of PAGES) {

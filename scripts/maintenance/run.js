@@ -1636,6 +1636,19 @@ async function unlimitedprice(db, arg) {
   });
 }
 
+// Owner, 1 Dec 2026: Red December is the only promo. Creates + activates the Play offer red-december (1-listing yearly plan,
+// first year free, new customers) and deactivates every other ACTIVE offer on both products. Dry run unless code "apply".
+async function reddecember(db, arg) {
+  const apply = String(arg || "") === "apply";
+  await step("playRedDecember", async () => {
+    const res = await serverTask(db, "playRedDecember", apply ? "apply" : null);
+    if (!Array.isArray(res.steps)) throw new Error(`server answered: ${JSON.stringify(res).slice(0, 300)}`);
+    res.steps.forEach((s) => notice(`playRedDecember ${s.step}: ${s.action} → ${s.result}`));
+    return `${apply ? "applied" : "dry run (code: apply to change Play)"}: ${res.steps.length} step(s)`;
+  });
+  if (apply) await playcatalog(db);
+}
+
 // Stores the App Store In-App Purchase key (GitHub secrets APPLE_IAP_KEY_ID / APPLE_IAP_KEY_P8 / ASC_ISSUER_ID) in the
 // server-only doc app_config/apple_iap, which appleSyncJob reads. Prints only the key id's last 4 characters. Then runs
 // one App Store re-sync through the server so the key is proven against Apple.
@@ -2336,7 +2349,9 @@ async function playcatalog(db) {
     const single = cat?.single;
     if (!single) return "package_single_mrr NOT readable on Play (missing product, or an older server build)";
     const lines = single.basePlans.map((bp) =>
-      `BASE ${bp.basePlanId} ${bp.state} ${bp.period} LB=${bp.prices.LB} US=${bp.prices.US} regions=${bp.regionCount} offers=${bp.offers.length}`);
+      `BASE ${bp.basePlanId} ${bp.state} ${bp.period} LB=${bp.prices.LB} US=${bp.prices.US} regions=${bp.regionCount} offers=${bp.offers.length}` +
+      bp.offers.map((o) => ` | OFFER ${o.offerId} ${o.state} ${o.eligibility} tags=[${o.tags.join(",")}] regions=${o.regionCount}${o.otherRegions ? "+other" : ""} ` +
+        o.phases.map((p) => `${p.recurrenceCount}x${p.duration} LB=${p.pricing.LB}`).join(" ")).join(""));
     notice(`playSinglePlanDetail: ${lines.join(" ; ") || "no base plans"}`);
     return `${single.basePlans.length} base plans (${single.basePlans.filter((b) => b.state === "ACTIVE").length} active)`;
   });
@@ -2518,6 +2533,7 @@ async function smsauth(db, arg) {
   else if (task === "playcatalog") await playcatalog(db);
   else if (task === "singleplan") await singleplan(db, arg);
   else if (task === "unlimitedprice") await unlimitedprice(db, arg);
+  else if (task === "reddecember") await reddecember(db, arg);
   else if (task === "clearsaves") await clearsaves(db, arg);
   else if (task === "smsauth") await smsauth(db, arg);
   else if (task === "playofferfix") await playofferfix(db, arg);

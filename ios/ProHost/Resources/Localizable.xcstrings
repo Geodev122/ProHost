@@ -14968,6 +14968,108 @@
         }
       }
     },
+    "red_december_app_store_terms": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The App Store shows the free year and the renewal date before you confirm. Cancel any time in Settings › Apple Account › Subscriptions."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يعرض App Store السنة المجانية وتاريخ التجديد قبل التأكيد. يمكنك الإلغاء في أي وقت من الإعدادات › حساب Apple › الاشتراكات."
+          }
+        }
+      }
+    },
+    "red_december_banner": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Red December 🎁 Your first year of Premium free"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ديسمبر الأحمر 🎁 سنتك الأولى من Premium مجانًا"
+          }
+        }
+      }
+    },
+    "red_december_banner_action": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اعرف أكثر"
+          }
+        }
+      }
+    },
+    "red_december_benefit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your first year of Premium (1 listing) free"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سنتك الأولى من Premium (مساحة واحدة) مجانًا"
+          }
+        }
+      }
+    },
+    "red_december_redeem_app_store": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redeem on the App Store"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استرداد في App Store"
+          }
+        }
+      }
+    },
+    "red_december_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Red December 🎁 Christmas gift"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ديسمبر الأحمر 🎁 هدية الميلاد"
+          }
+        }
+      }
+    },
     "redeem_a_code": {
       "extractionState": "manual",
       "localizations": {

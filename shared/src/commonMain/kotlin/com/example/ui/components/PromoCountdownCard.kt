@@ -47,6 +47,7 @@ import com.example.shared.resources.copy_code
 import com.example.shared.resources.for_new_subscribers
 import com.example.shared.resources.google_play_s_checkout_shows_the_offer_bef
 import com.example.shared.resources.offer_ends_in
+import com.example.shared.resources.red_december_title
 import com.example.shared.resources.use_promo_code
 import com.example.shared.resources.x_x_unless_you_cancel_in_google_play_befor
 import com.example.ui.util.appString
@@ -65,8 +66,42 @@ fun PromoCountdownCard(
     onUse: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    PromoCardContent(
+        title = if (com.example.data.billing.RedDecember.isCampaignCode(promo.code)) appString(Res.string.red_december_title) else promo.title,
+        benefit = promo.benefit,
+        code = promo.code,
+        endsAtMillis = promo.endsAtMillis,
+        nowMillis = nowMillis,
+        enabled = enabled,
+        useLabel = appString(Res.string.use_promo_code),
+        terms = appString(Res.string.google_play_s_checkout_shows_the_offer_bef) +
+            appString(Res.string.x_x_unless_you_cancel_in_google_play_befor, promo.summary.recurring, promo.summary.recurringPeriod),
+        onCopy = onCopy,
+        onUse = onUse,
+        modifier = modifier
+    )
+}
+
+/**
+ * The same card for a campaign the store's SDK can't describe: App Store offer codes (iPhone). The App Store shows the
+ * real terms before the person confirms; [terms] says so.
+ */
+@Composable
+fun PromoCardContent(
+    title: String,
+    benefit: String,
+    code: String,
+    endsAtMillis: Long?,
+    nowMillis: Long,
+    enabled: Boolean,
+    useLabel: String,
+    terms: String,
+    onCopy: () -> Unit,
+    onUse: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val on = MaterialTheme.proColors.onBrandHeader
-    val left = promo.endsAtMillis?.let { PlayPromo.countdown(nowMillis, it) }
+    val left = endsAtMillis?.let { PlayPromo.countdown(nowMillis, it) }
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = Radius.Md,
@@ -82,7 +117,7 @@ fun PromoCountdownCard(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 Icon(Icons.Default.Bolt, contentDescription = null, tint = MaterialTheme.proColors.headerWarning, modifier = Modifier.size(18.dp))
                 Text(
-                    promo.title.uppercase(),
+                    title.uppercase(),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.ExtraBold,
                     letterSpacing = 1.sp,
@@ -90,7 +125,7 @@ fun PromoCountdownCard(
                     modifier = Modifier.weight(1f)
                 )
             }
-            Text(promo.benefit, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, color = on)
+            Text(benefit, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, color = on)
 
             // The code, copyable.
             Surface(
@@ -102,7 +137,7 @@ fun PromoCountdownCard(
                     Icon(Icons.Default.Redeem, contentDescription = null, tint = on, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(Spacing.sm))
                     Text(
-                        promo.code,
+                        code,
                         style = MaterialTheme.typography.titleMedium,
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.ExtraBold,
@@ -141,11 +176,10 @@ fun PromoCountdownCard(
             ) {
                 Icon(Icons.Default.Redeem, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(Spacing.sm))
-                Text(if (enabled) appString(Res.string.use_promo_code) else appString(Res.string.for_new_subscribers), fontWeight = FontWeight.Bold)
+                Text(if (enabled) useLabel else appString(Res.string.for_new_subscribers), fontWeight = FontWeight.Bold)
             }
             Text(
-                appString(Res.string.google_play_s_checkout_shows_the_offer_bef) +
-                    appString(Res.string.x_x_unless_you_cancel_in_google_play_befor, promo.summary.recurring, promo.summary.recurringPeriod),
+                terms,
                 style = MaterialTheme.typography.labelSmall,
                 color = on.copy(alpha = 0.75f),
                 textAlign = TextAlign.Center,

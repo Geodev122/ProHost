@@ -1,4 +1,4 @@
-// Second-person Reel template ("You're a … / problem / Now you can … / Download ProHost, 4 months free").
+// Second-person Reel template ("You're a … / problem / Now you can … / Download ProHost, Red December: first year free").
 // window.P = { mode:"renter"|"host", bg, kicker, role, problem:[lines], lead, badgeIcon,
 //   listing:{title,type,place,price,unit,icon},
 //   renter: optTitle, chips:[{label,on}], stepper|null, summary:{label,total,t}, sent, after
@@ -93,13 +93,13 @@ document.body.innerHTML = `
   <div class="h1 abs" id="dl" style="left:0;right:0;top:40px;text-align:center;color:#fff;font-size:92px">Download <span class="orange">ProHost</span></div>
   <div class="abs" id="ob" style="left:390px;top:200px;width:300px;height:300px;border-radius:50%;display:grid;place-items:center;text-align:center;color:#fff;
     background:radial-gradient(circle at 35% 30%,#ff8a75,var(--orange) 55%,var(--orange-d));box-shadow:0 30px 70px rgba(242,95,76,.5)">
-    <div><div style="font-weight:800;font-size:104px;line-height:.9;letter-spacing:-4px">4</div><div style="font-weight:800;font-size:36px;line-height:1.05;letter-spacing:2px">MONTHS<br>FREE</div></div></div>
-  <div class="h3 abs" id="oS" style="left:0;right:0;top:545px;text-align:center;font-size:48px;color:#fff">of <span class="orange">ProHost Premium</span><br>on the monthly plan</div>
-  <div class="abs" id="my" style="left:0;right:0;top:690px;text-align:center"><span class="pill" style="font-size:30px;padding:14px 30px">Or 50% off year one</span></div>
+    <div><div style="font-weight:800;font-size:104px;line-height:.9;letter-spacing:-4px">1st</div><div style="font-weight:800;font-size:36px;line-height:1.05;letter-spacing:2px">YEAR<br>FREE</div></div></div>
+  <div class="h3 abs" id="oS" style="left:0;right:0;top:545px;text-align:center;font-size:48px;color:#fff">of <span class="orange">ProHost Premium</span><br>1 listing · yearly plan</div>
+  <div class="abs" id="my" style="left:0;right:0;top:690px;text-align:center"><span class="pill" style="font-size:30px;padding:14px 30px">Red December · code REDDECEMBER</span></div>
   <div class="brandbar" id="bb" style="top:820px"></div>
   <div class="abs" id="gp" style="left:0;right:0;top:955px;text-align:center"><span class="gp"></span></div>
   <div class="abs small" id="ff" style="left:0;right:0;top:1110px;text-align:center;color:rgba(255,255,255,.75);font-weight:500;font-size:23px;line-height:1.5">
-    ${host ? "New subscribers · billed securely by Google Play<br>Prices and earnings shown are examples"
+    ${host ? "New subscribers until 31 December · renews yearly unless cancelled<br>Prices and earnings shown are examples"
            : "Booking is free · Premium is for listing your space<br>Prices shown are examples"}</div>
 </div></div>`;
 document.body.className = "";

@@ -35,6 +35,16 @@
         "type": 302
       },
       {
+        "source": "/rd",
+        "destination": "/reddecember?utm_source=short&utm_medium=social&utm_campaign=red_december",
+        "type": 302
+      },
+      {
+        "source": "/red-december",
+        "destination": "/reddecember",
+        "type": 301
+      },
+      {
         "source": "/ig",
         "destination": "/get?utm_source=instagram&utm_medium=social&utm_campaign=launch",
         "type": 302

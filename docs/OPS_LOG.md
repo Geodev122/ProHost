@@ -469,3 +469,23 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   active=true, lead hand-over on). Checks: social-agent igsmoke all ✓ through pro-host.tech (handshake, signatures, pollers running in
   the new project, sheet sync ok, mode live); officeleadsmoke ✓ with the lead recorded in social-agent-999 (the check now follows the
   hand-over); ProHost logerrors 1h: 0 errors. Rollback if needed: agentcutover "social-agent-999 rollback" + revert 3390133.
+
+## 2026-12-01 — Audit + Red December (the only promo) + both stores everywhere (plan §108)
+- Audit (read-only): iOS 1.0.1 READY_FOR_SALE with all 4 subscriptions APPROVED; Android 1.0.55 production 100 %; prodcheck green
+  (103 functions, indexes READY, RTDN self-test ok). Open: 1 Play subscription still ACTIVE on retired package_growth_mrr (E7, owner),
+  35 auth users without a profile, 0 paying Pro Hosts (all admin grants), old testing tracks still hold builds.
+- Red December: offerClaims.ts RED_DECEMBER + Kotlin RedDecember. Play task `reddecember` (playRedDecember.ts: offer red-december on
+  single-yearly, 1 year free, new customers, promo tags; deactivates every other offer). Play promo codes give 3-90 days only, so the
+  code is the app's own (Redeem code → checkout on the offer). Apple: asc_prepare `offercode` creates REDDECEMBER on
+  prohost.single.yearly (FREE_TRIAL ONE_YEAR, NEW+EXPIRED, custom code to 31 Dec) and switches PROHOST2026 off; `offers` removes the
+  intro offers. lintOffers flags any other ACTIVE offer; lintCampaign checks the campaign offer in December.
+- Web: pro-host.tech/reddecember (EN/AR, per-device store, QR on desktop) + /rd; every page states Red December, App Store badges,
+  get.html sends iPhones to the App Store, JSON-LD Android+iOS, smart app banner, OG images regenerated; share/legal "Get the app" → /get.
+- App 1.0.56: Red December gift card on Premium (Android from Play's promo offer on either product; iPhone from RedDecember dates,
+  button opens the App Store redeem URL with the code), a dismissible banner under the top bar (Dec 1-31, people without a plan),
+  typed REDDECEMBER opens the promo checkout. EN/AR strings in all three sources. Hidden before 1 Dec, so no golden render changes.
+- Agent: ProHost adapter readOffers returns both products' plans + `promos` (campaign line from Play data); social-agent 3ac71ce
+  (offers text names plans + campaign, knowledge: Android and iPhone, office campaign without the retired free month, templates,
+  Maintenance `textfix` for live rules still saying "iPhone coming soon").
+- Materials: marketing/social red.css + story/post/square templates (EN/AR), "now on the App Store" story/post; JPEGs in
+  public/social; captions in both captions.json files. Old videos/voiceovers still carry the retired offer (re-render before reuse).

@@ -5,13 +5,13 @@
  * kept in `app_config/agent_adapter` (server-only). Runs as run-ig, which already has the Play catalogue, Firestore and FCM access
  * these operations need. Read-only on ProHost data apart from the mail queue and the lead recording ProHost already does today.
  */
+import { readAgentOffers } from "./agentOffers";
 import * as logger from "firebase-functions/logger";
 import { onRequest } from "firebase-functions/v2/https";
 import { getFirestore } from "firebase-admin/firestore";
 import { google } from "googleapis";
 import "../lib/admin";
 import { runAs } from "../lib/runtimeIdentity";
-import { readPlayCatalog } from "../billing/playCatalogLive";
 import { sendEmail } from "../lib/email";
 import { whatsAppStatusLine, WA_DOC } from "../lib/whatsappAlerts";
 import { lookupAccountInsight } from "./accountInsight";
@@ -98,7 +98,7 @@ export async function runOp(op: unknown, rawArgs: unknown, s: AdapterSettings, d
 }
 
 const LIVE_DEPS: AdapterDeps = {
-  readOffers: async () => ({ basePlans: (await readPlayCatalog()).basePlans }),
+  readOffers: () => readAgentOffers(),
   loadListings: loadListingRows,
   lookupInsight: lookupAccountInsight,
   sendMail: (mail) => sendEmail(mail),

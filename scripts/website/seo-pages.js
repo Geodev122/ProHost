@@ -1,7 +1,8 @@
 // Content for the pro-host.tech search landing pages. Each page targets one search intent (who is searching, for
 // which room) with its own copy, FAQ (also emitted as FAQPage structured data) and related links.
 // Build: node scripts/website/build-seo-pages.js  →  public/<slug>.html (served at /<slug> via cleanUrls).
-// Rules: no rankings/"best/#1", no invented listings or prices, offer wording matches the Premium terms.
+// Rules: no rankings/"best/#1", no invented listings or prices, offer wording matches the Premium terms and
+// functions/src/billing/offerClaims.ts (Red December is the only promotion; offerClaims.test.ts checks the pages).
 // Positioning: ProHost is open to every market, so slugs, copy and structured data name no country or city.
 // (The pre-2026-10-18 slugs ending in -lebanon / -beirut are 301-redirected in firebase.json, see LEGACY_SLUGS.)
 
@@ -191,7 +192,7 @@ const PAGES = [
     who: ["Hotels", "Medical centers & polyclinics", "Private clinics", "Training centers & institutes", "Yoga & dance studios", "Coworking spaces", "Business centers", "Office owners"],
     modes: ["Hourly", "Shift", "Daily", "Monthly", "Per attendee"],
     faq: [
-      ["How much does it cost to list my space?", "Publishing and managing listings is part of ProHost Premium, a monthly or yearly subscription billed by Google Play. New subscribers get their first month free on the monthly plan, or 50% off their first year on the yearly plan, and the exact price and billing start date are shown in Google Play before you confirm."],
+      ["How much does it cost to list my space?", "Publishing and managing listings is part of ProHost Premium, a monthly or yearly subscription billed by Google Play or the App Store. Red December: with the code REDDECEMBER, new subscribers get their first year of ProHost Premium (1 listing, yearly plan) free until 31 December 2026; it then renews at the yearly price unless they cancel. Your store shows the price and the date before you confirm."],
       ["Does ProHost take a commission on bookings?", "No. ProHost doesn't charge booking fees or process payments between you and the professional. You agree and settle payment directly."],
       ["Can I list several rooms with different prices?", "Yes. Add every room in your space, each with its own pricing method, schedule and photos."],
       ["Can I decline a request?", "Yes. You see every request before it is confirmed and you accept or decline it, optionally with a reason."],

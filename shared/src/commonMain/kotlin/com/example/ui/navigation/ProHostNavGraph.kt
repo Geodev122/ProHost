@@ -655,6 +655,27 @@ fun ProHostAppRoot(
                             isOffline = isOfflineMode,
                             syncStatusMessage = syncStatusMessage
                         )
+                        // Red December (owner, 1 Dec 2026): one line for people without a plan, on the main pages only.
+                        var redDecemberHidden by remember { mutableStateOf(false) }
+                        val showRedDecember = !redDecemberHidden && detailedSpace == null && managingSpace == null &&
+                            safeFullScreenDrawerTab != AppNavTab.OwnerSubscriptions.id &&
+                            currentUser?.role in setOf(UserRole.SPECIALIST, UserRole.PRO_HOST) &&
+                            com.example.ui.components.RedDecemberBannerState.shouldShow(
+                                nowMillis = com.example.util.nowMillis(),
+                                signedIn = currentUser != null,
+                                ownerPackageId = currentUser?.ownerPackageId,
+                                expiryMillis = currentUser?.ownerPackageExpiryMillis,
+                                forced = com.example.data.billing.PlayCatalog.isForcedUpgrade(currentUser?.ownerPackageId)
+                            )
+                        if (showRedDecember) {
+                            com.example.ui.components.RedDecemberBanner(
+                                onOpen = { navigateTo(AppNavTab.OwnerSubscriptions.id) },
+                                onDismiss = {
+                                    com.example.ui.components.RedDecemberBannerState.dismiss(com.example.util.nowMillis())
+                                    redDecemberHidden = true
+                                }
+                            )
+                        }
 
                         // Page change: a short fade + rise of the new page (snaps when the system has animations off).
                         // Animates one composition only — the old page is never kept alive alongside (the map is heavy).

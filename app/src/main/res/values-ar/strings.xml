@@ -1344,4 +1344,11 @@
     <string name="notifications_blocked_message">الإشعارات متوقفة لتطبيق ProHost. افتح الإعدادات واسمح بالإشعارات كي لا تفوتك طلبات الحجز.</string>
     <string name="launch_location_prompt_message">يُستخدم لعرض المساحات القريبة منك وتوسيط الخريطة على مكانك. لا يتتبّع ProHost موقعك أبداً.</string>
     <string name="device_location_off_message">الموقع متوقف على هذا الجهاز. فعّله من الإعدادات › الخصوصية والأمن › خدمات الموقع لترى المساحات القريبة منك.</string>
+    <!-- Red December (owner, 1 Dec 2026): the only promotion -->
+    <string name="red_december_title">ديسمبر الأحمر 🎁 هدية الميلاد</string>
+    <string name="red_december_benefit">سنتك الأولى من Premium (مساحة واحدة) مجانًا</string>
+    <string name="red_december_app_store_terms">يعرض App Store السنة المجانية وتاريخ التجديد قبل التأكيد. يمكنك الإلغاء في أي وقت من الإعدادات › حساب Apple › الاشتراكات.</string>
+    <string name="red_december_redeem_app_store">استرداد في App Store</string>
+    <string name="red_december_banner">ديسمبر الأحمر 🎁 سنتك الأولى من Premium مجانًا</string>
+    <string name="red_december_banner_action">اعرف أكثر</string>
 </resources>

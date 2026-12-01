@@ -454,71 +454,30 @@ if want("tester"):
                 "relationships": {"visibleApps": {"data": [{"type": "apps", "id": APP}]}}}},
                 "team invitation sent (role Developer, this app only); after she accepts, run this again to add her to TestFlight")
 
-# ---- launch offers for new subscribers, mirroring Google Play: monthly = 1 month free; yearly = first year at half price
+# ---- introductory offers: none (owner, 1 Dec 2026: Red December, an offer code, is the only promotion). The launch
+# offers (monthly 1 month free, yearly first year at half price) are removed from every subscription; people who already
+# started one keep it. Never re-create them here: offers come from offerClaims.ts (RED_DECEMBER) only.
 if want("offers"):
     group = next((g for g in get_all(f"/v1/apps/{APP}/subscriptionGroups?limit=20") if g["attributes"].get("referenceName") == META["subscriptions"]["groupReferenceName"]), None)
     subs = {x["attributes"]["productId"]: x for x in (get_all(f'/v1/subscriptionGroups/{group["id"]}/subscriptions?limit=50') if group else [])}
-    plans = [("prohost.premium.monthly", {"offerMode": "FREE_TRIAL", "duration": "ONE_MONTH", "numberOfPeriods": 1}, None),
-             ("prohost.premium.yearly", {"offerMode": "PAY_UP_FRONT", "duration": "ONE_YEAR", "numberOfPeriods": 1}, os.environ.get("YEARLY_INTRO_USD", "").strip())]
-    for product, attrs, intro_usd in plans:
-        s = subs.get(product)
-        if not s:
-            print(f"SKIP    {product} offer (subscription missing)")
+    for product, s in sorted(subs.items()):
+        existing_offers = get_all(f'/v1/subscriptions/{s["id"]}/introductoryOffers?limit=200')
+        if not existing_offers:
+            same(f"{product}: no introductory offer")
             continue
-        existing_offers = get_all(f'/v1/subscriptions/{s["id"]}/introductoryOffers?include=subscriptionPricePoint,territory&limit=200')
-        if existing_offers:
-            usa_price = None
-            if intro_usd:
-                _, raw = api.request("GET", f'/v1/subscriptions/{s["id"]}/introductoryOffers?filter[territory]=USA&include=subscriptionPricePoint&limit=5')
-                pts = {x["id"]: x["attributes"].get("customerPrice") for x in (raw or {}).get("included", []) if x.get("type") == "subscriptionPricePoints"}
-                usa = next(iter((raw or {}).get("data", [])), None)
-                usa_price = pts.get((((usa or {}).get("relationships", {}).get("subscriptionPricePoint", {}).get("data")) or {}).get("id"))
-            if not intro_usd or usa_price is None or abs(float(usa_price) - float(intro_usd)) < 0.001:
-                same(f"{product} introductory offer")
-                continue
-            if not args.apply:
-                print(f"PLAN    {product} introductory offer: USA {usa_price} -> {intro_usd} ({len(existing_offers)} countries replaced)")
-                continue
-            for o in existing_offers:
-                api.request("DELETE", f'/v1/subscriptionIntroductoryOffers/{o["id"]}')
-            print(f"DONE    {product} introductory offer: removed {len(existing_offers)} at {usa_price}, creating at {intro_usd}")
-        targets = []
-        if attrs["offerMode"] == "FREE_TRIAL":
-            targets = [(t["id"], None) for t in get_all("/v1/territories?limit=200")]
-        elif not intro_usd:
-            print(f"SKIP    {product} offer (needs YEARLY_INTRO_USD)")
-            continue
-        else:
-            points = get_all(f'/v1/subscriptions/{s["id"]}/pricePoints?filter[territory]=USA&limit=200')
-            base = next((x for x in points if abs(float(x["attributes"].get("customerPrice") or 0) - float(intro_usd)) < 0.001), None)
-            if not base:
-                print(f"FAILED  {product}: Apple has no ${intro_usd} price point"); failures.append(product + " offer")
-                continue
-            targets = [("USA", base["id"])]
-            for eq in get_all(f'/v1/subscriptionPricePoints/{base["id"]}/equalizations?include=territory&limit=200'):
-                terr = ((eq.get("relationships", {}).get("territory", {}).get("data")) or {}).get("id")
-                if terr and terr != "USA":
-                    targets.append((terr, eq["id"]))
-        label = "1 month free" if attrs["offerMode"] == "FREE_TRIAL" else f"first year ${intro_usd}"
         if not args.apply:
-            print(f"PLAN    {product} offer for new subscribers: {label} in {len(targets)} countries")
+            print(f"PLAN    {product}: remove the introductory offer ({len(existing_offers)} countries)")
             continue
-        ok, first_error = 0, ""
-        for terr, point in targets:
-            relationships = {"subscription": rel("subscriptions", s["id"]), "territory": rel("territories", terr)}
-            if point:
-                relationships["subscriptionPricePoint"] = rel("subscriptionPricePoints", point)
-            status, data = api.request("POST", "/v1/subscriptionIntroductoryOffers", {"data": {"type": "subscriptionIntroductoryOffers", "attributes": attrs, "relationships": relationships}})
-            if status in (200, 201):
-                ok += 1
+        gone, first_error = 0, ""
+        for o in existing_offers:
+            status, data = api.request("DELETE", f'/v1/subscriptionIntroductoryOffers/{o["id"]}')
+            if status in (200, 204):
+                gone += 1
             elif not first_error:
-                first_error = f"{terr} HTTP {status} " + "; ".join(str(e.get("detail")) for e in (data or {}).get("errors", []))[:300]
-                if ok == 0:
-                    break
-        print(f'{"DONE   " if ok else "FAILED "} {product} offer ({label}): {ok} of {len(targets)} countries' + (f" · first error: {first_error}" if first_error else ""))
-        if not ok:
-            failures.append(product + " offer")
-
+                first_error = f"HTTP {status} " + "; ".join(str(e.get("detail")) for e in (data or {}).get("errors", []))[:300]
+        print(f'{"DONE   " if gone == len(existing_offers) else "FAILED "} {product}: introductory offer removed in {gone} of {len(existing_offers)} countries' + (f" · first error: {first_error}" if first_error else ""))
+        if gone < len(existing_offers):
+            failures.append(product + " intro offer removal")
 
 # --- media: App Store screenshots and the subscriptions' review screenshot -------------------------------------------------------------
 # Files: ios/store/screenshots/<locale>/*.jpg (scripts/ios/render_store_screenshots.js) and review/premium-plans.png.
@@ -632,42 +591,55 @@ if version and want("phased"):
               "attributes": {"phasedReleaseState": "INACTIVE"}, "relationships": {"appStoreVersion": rel("appStoreVersions", version["id"])}}},
               "phased release over 7 days (starts when the version is released)")
 
-# ---- offer code PROHOST2026 (= Play's promo offer: Unlimited monthly, 1 month free, new customers, until 31 Dec 2026)
+# ---- offer code REDDECEMBER (owner, 1 Dec 2026: the only promotion, offerClaims.ts RED_DECEMBER): the 1-listing yearly
+# plan, first year free, for new and lapsed subscribers, custom code valid until 31 Dec 2026. Every other offer code
+# (PROHOST2026) is switched off; codes people already redeemed keep working for them.
+RD_NAME, RD_PRODUCT, RD_END = "REDDECEMBER", "prohost.single.yearly", "2026-12-31"
 if want("offercode"):
     group = next((g for g in get_all(f"/v1/apps/{APP}/subscriptionGroups?limit=20") if g["attributes"].get("referenceName") == META["subscriptions"]["groupReferenceName"]), None)
     subs = {x["attributes"]["productId"]: x for x in (get_all(f'/v1/subscriptionGroups/{group["id"]}/subscriptions?limit=50') if group else [])}
-    monthly = subs.get("prohost.premium.monthly")
-    if not monthly:
-        print("SKIP    offer code (prohost.premium.monthly missing)")
-    else:
-        codes = get_all(f'/v1/subscriptions/{monthly["id"]}/offerCodes?limit=50')
-        existing = next((c for c in codes if c["attributes"].get("name") == "PROHOST2026"), None)
-        if existing:
-            if get_all(f'/v1/subscriptionOfferCodes/{existing["id"]}/customCodes?limit=5'):
-                same("offer code PROHOST2026 and its custom code")
+    rd = None
+    for product, s in sorted(subs.items()):
+        for c in get_all(f'/v1/subscriptions/{s["id"]}/offerCodes?limit=50'):
+            name, active = c["attributes"].get("name"), c["attributes"].get("active")
+            if name == RD_NAME and product == RD_PRODUCT:
+                rd = c
+            elif active:
+                write("PATCH", f'/v1/subscriptionOfferCodes/{c["id"]}', {"data": {"type": "subscriptionOfferCodes", "id": c["id"], "attributes": {"active": False}}},
+                      f"offer code {name} on {product} switched off (only Red December now)")
             else:
-                # Apple accepts custom codes only once the app and the subscription are approved (409 OFFER_CODE_APP_STATE_INVALID).
-                write("POST", "/v1/subscriptionOfferCodeCustomCodes", {"data": {"type": "subscriptionOfferCodeCustomCodes",
-                      "attributes": {"customCode": "PROHOST2026", "numberOfCodes": 10000, "expirationDate": "2026-12-31"},
-                      "relationships": {"offerCode": rel("subscriptionOfferCodes", existing["id"])}}},
-                      "custom code PROHOST2026 (needs the app approved; re-run after approval)")
-        elif not args.apply:
-            print("PLAN    offer code PROHOST2026 (1 month free, new customers, all countries) + custom code valid until 2026-12-31")
+                same(f"offer code {name} on {product} is off")
+    single = subs.get(RD_PRODUCT)
+    if not single:
+        print(f"SKIP    offer code {RD_NAME} ({RD_PRODUCT} missing)")
+    elif rd:
+        if not rd["attributes"].get("active"):
+            write("PATCH", f'/v1/subscriptionOfferCodes/{rd["id"]}', {"data": {"type": "subscriptionOfferCodes", "id": rd["id"], "attributes": {"active": True}}},
+                  f"offer code {RD_NAME} switched on")
+        if get_all(f'/v1/subscriptionOfferCodes/{rd["id"]}/customCodes?limit=5'):
+            same(f"offer code {RD_NAME} ({RD_PRODUCT}, {rd['attributes'].get('duration')} {rd['attributes'].get('offerMode')}) and its custom code")
         else:
-            terrs = [t["id"] for t in get_all("/v1/territories?limit=200")]
-            body = {"data": {"type": "subscriptionOfferCodes",
-                             "attributes": {"name": "PROHOST2026", "customerEligibilities": ["NEW"], "offerEligibility": "REPLACE_INTRO_OFFERS",
-                                            "offerMode": "FREE_TRIAL", "duration": "ONE_MONTH", "numberOfPeriods": 1},
-                             "relationships": {"subscription": rel("subscriptions", monthly["id"]),
-                                               "prices": {"data": [{"type": "subscriptionOfferCodePrices", "id": "${p%s}" % t} for t in terrs]}}},
-                    "included": [{"type": "subscriptionOfferCodePrices", "id": "${p%s}" % t,
-                                  "relationships": {"territory": rel("territories", t)}} for t in terrs]}
-            created = write("POST", "/v1/subscriptionOfferCodes", body, f"offer code PROHOST2026 ({len(terrs)} countries)")
-            if created:
-                write("POST", "/v1/subscriptionOfferCodeCustomCodes", {"data": {"type": "subscriptionOfferCodeCustomCodes",
-                      "attributes": {"customCode": "PROHOST2026", "numberOfCodes": 10000, "expirationDate": "2026-12-31"},
-                      "relationships": {"offerCode": rel("subscriptionOfferCodes", created["data"]["id"])}}},
-                      "custom code PROHOST2026 (10,000 redemptions, valid until 2026-12-31)")
+            write("POST", "/v1/subscriptionOfferCodeCustomCodes", {"data": {"type": "subscriptionOfferCodeCustomCodes",
+                  "attributes": {"customCode": RD_NAME, "numberOfCodes": 10000, "expirationDate": RD_END},
+                  "relationships": {"offerCode": rel("subscriptionOfferCodes", rd["id"])}}},
+                  f"custom code {RD_NAME} (10,000 redemptions, valid until {RD_END})")
+    elif not args.apply:
+        print(f"PLAN    offer code {RD_NAME} on {RD_PRODUCT} (1 year free, new + lapsed subscribers, all countries) + custom code valid until {RD_END}")
+    else:
+        terrs = [t["id"] for t in get_all("/v1/territories?limit=200")]
+        body = {"data": {"type": "subscriptionOfferCodes",
+                         "attributes": {"name": RD_NAME, "customerEligibilities": ["NEW", "EXPIRED"], "offerEligibility": "REPLACE_INTRO_OFFERS",
+                                        "offerMode": "FREE_TRIAL", "duration": "ONE_YEAR", "numberOfPeriods": 1},
+                         "relationships": {"subscription": rel("subscriptions", single["id"]),
+                                           "prices": {"data": [{"type": "subscriptionOfferCodePrices", "id": "${p%s}" % t} for t in terrs]}}},
+                "included": [{"type": "subscriptionOfferCodePrices", "id": "${p%s}" % t,
+                              "relationships": {"territory": rel("territories", t)}} for t in terrs]}
+        created = write("POST", "/v1/subscriptionOfferCodes", body, f"offer code {RD_NAME} on {RD_PRODUCT} ({len(terrs)} countries, 1 year free)")
+        if created:
+            write("POST", "/v1/subscriptionOfferCodeCustomCodes", {"data": {"type": "subscriptionOfferCodeCustomCodes",
+                  "attributes": {"customCode": RD_NAME, "numberOfCodes": 10000, "expirationDate": RD_END},
+                  "relationships": {"offerCode": rel("subscriptionOfferCodes", created["data"]["id"])}}},
+                  f"custom code {RD_NAME} (10,000 redemptions, valid until {RD_END})")
 
 # ---- promotional images (1024x1024) for the subscriptions, ios/store/promo/<product>.png
 if want("promoimages"):

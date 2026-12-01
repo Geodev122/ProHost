@@ -22,6 +22,7 @@ import { lintOffers, readPlayCatalog, readSinglePlanCatalog } from "../billing/p
 import { playOfferFix } from "../billing/playOfferFix";
 import { playSinglePlan } from "../billing/playSinglePlan";
 import { playUnlimitedPrice } from "../billing/playUnlimitedPrice";
+import { playRedDecember } from "../billing/playRedDecember";
 import { runAppleSync } from "../billing/appleServerApi";
 import { PACKAGE_NAME, getPlayPublisher } from "../billing/billingHelpers";
 import { classifyPlayError } from "../billing/playSubscription";
@@ -77,7 +78,11 @@ export const onMaintenanceRequest = onDocumentCreated(
     const task = event.data?.get("task");
     if (!ref) return;
     try {
-      const result = task === "playCatalog" ? await readPlayCatalog().then(async (c) => ({ ...c, lint: lintOffers(c.basePlans, Date.now()), single: await readSinglePlanCatalog() }))
+      const result = task === "playCatalog" ? await readPlayCatalog().then(async (c) => {
+          const single = await readSinglePlanCatalog();
+          const now = Date.now();
+          return { ...c, single, lint: [...lintOffers(c.basePlans, now), ...(single ? lintOffers(single.basePlans, now, single.productId).map((w) => `${single.productId}: ${w}`) : [])] };
+        })
         : task === "playSubscriptions" ? await playSubscriptions()
         : task === "integrityProbe" ? await callDecodeIntegrityToken("maintenance-probe-not-a-real-token").then((r) => ({ status: r.status, body: r.body }))
         : task === "playOfferFix" ? await playOfferFix(event.data?.get("arg") === "apply")
@@ -86,6 +91,7 @@ export const onMaintenanceRequest = onDocumentCreated(
           String(event.data?.get("arg") ?? "").split(":")[1] || undefined
         )
         : task === "playUnlimitedPrice" ? await playUnlimitedPrice(event.data?.get("arg") === "apply")
+        : task === "playRedDecember" ? await playRedDecember(event.data?.get("arg") === "apply")
         : task === "appleSync" ? await runAppleSync("maintenance_apple_sync")
         : { error: `unknown task ${String(task)}` };
       await ref.update({ status: "done", result: JSON.stringify(result), finishedAt: Date.now() });

@@ -80,6 +80,10 @@ import com.example.shared.resources.prohost_premium
 import com.example.shared.resources.prohost_premium_plans_will_appear_here_onc
 import com.example.shared.resources.promo_code
 import com.example.shared.resources.redeem_a_code
+import com.example.shared.resources.red_december_app_store_terms
+import com.example.shared.resources.red_december_benefit
+import com.example.shared.resources.red_december_redeem_app_store
+import com.example.shared.resources.red_december_title
 import com.example.shared.resources.redeem_it_with_the_same_google_account_as
 import com.example.shared.resources.redeem_on_google_play
 import com.example.shared.resources.retry
@@ -137,13 +141,18 @@ fun OwnerSubscriptionsScreen(
     val billingConnected by viewModel.platformBilling.playBillingConnected.collectAsState()
     val playActivePurchases by viewModel.platformBilling.activePurchases.collectAsState()
     // The promo comes only from Play: the offer tagged `promo` that Play returned for this account (PlayPromo).
+    // Red December (1 Dec 2026) sits on the 1-listing product: every product Play returned is searched.
     val promoOffer = remember(playBillingProducts) {
-        com.example.data.billing.PlayPromo.find(playBillingProducts.firstOrNull { it.productId == PlayCatalog.PRODUCT_ID })
+        playBillingProducts.filter { PlayCatalog.isSupportedProduct(it.productId) }
+            .firstNotNullOfOrNull { com.example.data.billing.PlayPromo.find(it) }
     }
-    // Ticks once a second only while the promo has a live countdown.
+    // iPhone: App Store offer codes are invisible to StoreKit, so the campaign's own dates say when its card shows.
+    val onAppStore = com.example.data.billing.StoreBrand.current == com.example.data.billing.AppStoreKind.APP_STORE
+    val countdownEnd = promoOffer?.endsAtMillis ?: if (onAppStore) com.example.data.billing.RedDecember.endsAtMillis else null
+    // Ticks once a second only while a promo has a live countdown.
     var promoNow by remember { mutableLongStateOf(com.example.util.nowMillis()) }
-    LaunchedEffect(promoOffer) {
-        while (promoOffer?.endsAtMillis != null && promoOffer.isLive(com.example.util.nowMillis())) {
+    LaunchedEffect(countdownEnd) {
+        while (countdownEnd != null && com.example.util.nowMillis() < countdownEnd) {
             promoNow = com.example.util.nowMillis()
             kotlinx.coroutines.delay(1_000L)
         }
@@ -249,6 +258,10 @@ fun OwnerSubscriptionsScreen(
     val isPlayMember = currentUser?.entitlementSource == "google_play" && !isForcedUpgrade && !isSubscriptionExpired
     val livePromo = promoOffer?.takeIf { it.isLive(promoNow) }
     val canUsePromo = livePromo != null && !isPlayMember && !isForcedUpgrade
+    // The Red December gift card at the top, for people without a plan (owner, 1 Dec 2026).
+    val giftEligible = !isForcedUpgrade && com.example.data.billing.RedDecember.isEligible(currentPlanId, isSubscriptionExpired)
+    val showPlayGift = giftEligible && canUsePromo && com.example.data.billing.RedDecember.isCampaignCode(livePromo?.code)
+    val showAppStoreGift = giftEligible && onAppStore && com.example.data.billing.RedDecember.isLive(promoNow)
 
     LazyColumn(
         modifier = Modifier
@@ -256,6 +269,41 @@ fun OwnerSubscriptionsScreen(
             .padding(Spacing.lg),
         verticalArrangement = Arrangement.spacedBy(Spacing.lg)
     ) {
+        if (showPlayGift && livePromo != null) {
+            item {
+                PromoCountdownCard(
+                    promo = livePromo,
+                    nowMillis = promoNow,
+                    enabled = true,
+                    onCopy = {
+                        com.example.ui.util.PlatformActions.require().copyText("ProHost promo code", livePromo.code)
+                        UiMessages.show(sharedText("code_x_copied", livePromo.code))
+                    },
+                    onUse = { showPromoHowTo = true }
+                )
+            }
+        } else if (showAppStoreGift) {
+            item {
+                com.example.ui.components.PromoCardContent(
+                    title = appString(Res.string.red_december_title),
+                    benefit = appString(Res.string.red_december_benefit),
+                    code = com.example.data.billing.RedDecember.CODE,
+                    endsAtMillis = com.example.data.billing.RedDecember.endsAtMillis,
+                    nowMillis = promoNow,
+                    enabled = true,
+                    useLabel = appString(Res.string.red_december_redeem_app_store),
+                    terms = appString(Res.string.red_december_app_store_terms),
+                    onCopy = {
+                        com.example.ui.util.PlatformActions.require().copyText("ProHost promo code", com.example.data.billing.RedDecember.CODE)
+                        UiMessages.show(sharedText("code_x_copied", com.example.data.billing.RedDecember.CODE))
+                    },
+                    onUse = {
+                        com.example.analytics.AnalyticsTracker.premiumPromoCheckout(com.example.data.billing.RedDecember.CODE)
+                        if (purchaseHost != null) viewModel.platformBilling.openRedeemPromoCode(purchaseHost, com.example.data.billing.RedDecember.CODE)
+                    }
+                )
+            }
+        }
         if (pendingAutoPublishDraftId != null) {
             item {
                 ProHostAlertBanner(
@@ -679,7 +727,10 @@ fun OwnerSubscriptionsScreen(
                         val code = redeemCodeInput.trim()
                         showRedeemDialog = false
                         redeemCodeInput = ""
-                        if (purchaseHost != null) {
+                        if (livePromo != null && canUsePromo && code.equals(livePromo.code, ignoreCase = true)) {
+                            // The campaign code is a Play offer, not a Play promo code: checkout opens on the offer.
+                            showPromoHowTo = true
+                        } else if (purchaseHost != null) {
                             viewModel.platformBilling.openRedeemPromoCode(purchaseHost, code.ifBlank { null })
                         }
                     },

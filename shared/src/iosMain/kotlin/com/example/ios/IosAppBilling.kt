@@ -145,7 +145,18 @@ class IosAppBilling(
         PlatformActions.current?.openUrl(if (playPlan) StoreBrand.PLAY_ORDER_HISTORY_URL else ORDER_HISTORY_URL)
     }
 
-    override fun openRedeemPromoCode(host: PurchaseHost, code: String?) = store.presentOfferCodeRedemption()
+    /**
+     * A known code (Red December) opens the App Store's redemption page with the code filled in (StoreKit's own sheet
+     * can't be pre-filled); anything else opens StoreKit's offer-code sheet, where the person types it.
+     */
+    override fun openRedeemPromoCode(host: PurchaseHost, code: String?) {
+        AnalyticsTracker.redeemCodeOpen()
+        if (com.example.data.billing.RedDecember.isCampaignCode(code)) {
+            PlatformActions.current?.openUrl(com.example.data.billing.RedDecember.APPLE_REDEEM_URL)
+        } else {
+            store.presentOfferCodeRedemption()
+        }
+    }
 
     override fun refreshPurchases(host: PurchaseHost?, userInitiated: Boolean, forceServerSync: Boolean) {
         if (userInitiated) {
