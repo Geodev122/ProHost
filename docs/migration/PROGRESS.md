@@ -488,3 +488,4 @@ C1 step 4 — Storage on iOS: shared `BridgedStorageGateway` (Android paths, con
   which has only `.js`); check such a test fails on a planted violation before trusting it.
 
 - 2026-12-01: Red December (the only promo) live in both stores, website, agent; app 1.0.56 / iOS 1.0.2 carry the gift card + banner (no golden change: shown only 1-31 Dec). Instagram: 1 Dec media retired by the owner; manual video kit marketing/kit-december (24 videos, EN/AR) delivered.
+- 2026-12-01: December video kit v2 (owner feedback): all 9:16, office/clinic wording (no room / غرفة), Lebanese-spelled Arabic narration, no URLs in videos, narration-driven timing (tempo 1.0, no silence > 0.8 s).

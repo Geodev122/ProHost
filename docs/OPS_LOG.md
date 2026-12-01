@@ -517,3 +517,10 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   (What's New EN/AR), build 29 attached, submitted for App Review (API submit works for a non-first version). campaignpush: 74
   profiles, 1 admin, 4 live plans, 69 eligible (27 with a device) → sent to 69 of 69 once (marker app_config/campaign_red_december_push).
   Xcode warned: from April 2027 apps must be built with the iOS 27 SDK (OWNER_TODO).
+- Kit v2 (owner feedback, b7394b4): `marketing/kit-december` regenerated, 24 videos all 9:16 (reels 21-28 s, posts 15-20 s, stories
+  13-16 s), old 4:5 posts removed. English never says "room" (office, clinic, workspace…); Arabic never غرفة (مكتب، عيادة…) and the
+  spoken text is written the Lebanese way (ق → أ, final ة → ي except after ح خ ع غ ق ر ص ض ط ظ and alef: «عيادي»), on-screen text in
+  normal spelling. No URL in any video ("Link in bio" / "Tap the link"; the README keeps the links to embed). Timing built from the
+  measured narration: every line at tempo 1.0, first word at 0.3 s, no silence > 0.8 s inside a video (silencedetect on all 24),
+  end-card tail ≤ 1.24 s. Arabic voice: Chirp 3 HD Zubenelgenubi (samples of Achird / Aoede kept in
+  marketing/audio/voiceovers-kit-arabic/voicetest_*). CI voiceover runs 46684843879, 46684863309, 46686271465.
