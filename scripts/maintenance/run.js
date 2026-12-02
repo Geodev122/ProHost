@@ -1640,6 +1640,62 @@ async function unlimitedprice(db, arg) {
 // grants and paying members are skipped). Bilingual text (profiles hold no language). Stored in each in-app notification centre and
 // pushed to every signed-in device; a tap opens Premium. Dry run (counts) unless code "apply"; the marker doc
 // app_config/campaign_red_december_push makes a second "apply" refuse. Prints counts only.
+// E11 (owner, 2 Dec 2026): one reminder email to people who signed in but never finished signing up (Auth account, no
+// profile). Skips disabled accounts, no email, Play test robots, accounts younger than 24 h, an email that already has a
+// profile under another account, and addresses sendEmail never delivers to. Counts only. Dry run unless code "apply";
+// a marker doc blocks a second send. After sending, one copy goes to admin@ so the owner sees what went out.
+async function profilereminder(db, auth, arg) {
+  const apply = String(arg || "").trim() === "apply";
+  const marker = db.collection("app_config").doc("profile_reminder_2026_12");
+  const sent = (await marker.get()).data();
+  if (sent && sent.sentAt) { notice(`profilereminder: already sent ${new Date(sent.sentAt).toISOString()} to ${sent.count}; nothing to do`); return; }
+  const { profileReminderTemplate, signInMethodOf } = require(`${LIB}/lib/profileReminderEmail`);
+  const { sendEmail, isUndeliverableAddress } = require(`${LIB}/lib/email`);
+  const { ADMIN_FROM, ADMIN_REPLY_TO } = require(`${LIB}/lib/premiumGrantEmail`);
+  const profiles = (await db.collection("user_profiles").select("email").get()).docs;
+  const ids = new Set(profiles.map((d) => d.id));
+  const profileEmails = new Set(profiles.map((d) => String(d.get("email") || "").trim().toLowerCase()).filter(Boolean));
+  const counts = { noProfile: 0, disabled: 0, noEmail: 0, testRobot: 0, newerThan24h: 0, emailHasProfile: 0, undeliverable: 0, eligible: 0 };
+  const byMethod = {};
+  const targets = [];
+  const dayAgo = Date.now() - 24 * 3600 * 1000;
+  let page;
+  do {
+    const r = await auth.listUsers(1000, page);
+    for (const u of r.users) {
+      if (ids.has(u.uid)) continue;
+      counts.noProfile++;
+      const email = String(u.email || "").trim();
+      if (u.disabled) { counts.disabled++; continue; }
+      if (!email) { counts.noEmail++; continue; }
+      if (/cloudtestlabaccounts\.com$/i.test(email)) { counts.testRobot++; continue; }
+      if (new Date(u.metadata.creationTime).getTime() > dayAgo) { counts.newerThan24h++; continue; }
+      if (profileEmails.has(email.toLowerCase())) { counts.emailHasProfile++; continue; }
+      if (isUndeliverableAddress(email)) { counts.undeliverable++; continue; }
+      const method = signInMethodOf((u.providerData || []).map((p) => p.providerId));
+      byMethod[method] = (byMethod[method] || 0) + 1;
+      counts.eligible++;
+      targets.push({ email, name: u.displayName || "", method });
+    }
+    page = r.pageToken;
+  } while (page);
+  notice(`profilereminder: ${JSON.stringify(counts)} byMethod=${JSON.stringify(byMethod)}`);
+  if (!apply) { notice("profilereminder: dry run (code: apply sends once)"); return; }
+  const now = Date.now();
+  await marker.set({ startedAt: now, count: targets.length });
+  let ok = 0;
+  for (const t of targets) {
+    const { subject, html } = profileReminderTemplate(t.name, t.method);
+    try {
+      if (await sendEmail({ to: t.email, subject, html, from: ADMIN_FROM, replyTo: ADMIN_REPLY_TO, headers: { "X-ProHost-Tags": "profile-reminder" } })) ok++;
+    } catch (_) { /* counted below */ }
+  }
+  const copy = profileReminderTemplate("", "google");
+  await sendEmail({ to: ADMIN_REPLY_TO, subject: `[Copy · sent to ${ok}] ${copy.subject}`, html: copy.html, from: ADMIN_FROM });
+  await marker.set({ startedAt: now, sentAt: Date.now(), count: ok, failed: targets.length - ok });
+  notice(`profilereminder: queued ${ok} of ${targets.length} (mail collection); a copy went to admin@`);
+}
+
 async function campaignpush(db, arg) {
   const apply = String(arg || "").trim() === "apply";
   const marker = db.collection("app_config").doc("campaign_red_december_push");
@@ -2573,6 +2629,7 @@ async function smsauth(db, arg) {
   else if (task === "unlimitedprice") await unlimitedprice(db, arg);
   else if (task === "reddecember") await reddecember(db, arg);
   else if (task === "campaignpush") await campaignpush(db, arg);
+  else if (task === "profilereminder") await profilereminder(db, auth, arg);
   else if (task === "clearsaves") await clearsaves(db, arg);
   else if (task === "smsauth") await smsauth(db, arg);
   else if (task === "playofferfix") await playofferfix(db, arg);
