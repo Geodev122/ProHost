@@ -46,8 +46,9 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ✅ **C9** Map markers design F "Rooms ring" (owner, 30 Nov): Android 1.0.55 to production at 100 %, TestFlight build 28.
 - ✅ 1.0.56 (56, Red December) released to production at 100 % on 1 Dec, live the same day; `published.txt` = 1.0.56.
 - ☐ 👤 **C8** Leave the test program on your phone (opt-in link › Leave the program), untick the email tester lists in Play Console, clear the Play Store cache (30 Nov: Claude removed the alpha track's Google Group). The old internal/alpha/close tracks still hold old builds.
-- ◐ **C10** Android 17 location button (Play requirement for API 37), in a release before 27 Jan 2027: researched 2 Dec, plan in
-  `docs/PLAY_DECLARATIONS.md` §2; 👤 OK needed (visible on Android 17 phones, DECISIONS.md item 10), then built.
+- ⏳ **C10** Android 17 location button (Play requirement for API 37): built and released in **1.0.57** (production 100 %, 2 Dec
+  23:10 UTC, waiting for Google's review); then 👤 the precise-location declaration in Play Console (C11) uses the text in
+  `docs/PLAY_DECLARATIONS.md` §2.
 - ☐ 👤 **C11** Play Console: domain verification and listing deep links (failed while the site was down), fine-location declaration.
 - ☐ **C12** Baseline Profile (faster start), generated on an emulator in CI.
 

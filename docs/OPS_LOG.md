@@ -566,3 +566,8 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   1.12.0-alpha03, Material 3 1.5.0-alpha21 and activity-compose 1.13.0, which upgraded those libraries for the whole app. Switched to the
   View widget `androidx.core.locationbutton:locationbutton` (needs only appcompat 1.7.1, lifecycle-runtime 2.8.2, annotation; minSdk 24)
   inside an AndroidView. The system button's own rules: at least 48 dp (else taps are ignored), 4-8 dp touch padding, must not be covered.
+- 2026-12-02 23:15 UTC: C10 gates green on 48425f0 (Parity Gate 280 compared, 0 not identical; Migration Checks, iOS CI, Admin Web
+  success); NIGHTHAWK 0 critical / 0 high / 31 passed. main → 48425f0 (build-and-deploy + site deploy success). **Android 1.0.57 (57)
+  released to production at 100 %** (release-bundle 46990681264: bundle, mapping and native symbols uploaded; notes en-GB). Live after
+  Google's review; `published.txt` is bumped only when the public page shows it (check scheduled 3 Dec 02:14 UTC). iOS: nothing to ship,
+  the only app change since build 29 (live 1.0.2) is Android-only.

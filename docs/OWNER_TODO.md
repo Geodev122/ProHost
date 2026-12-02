@@ -14,7 +14,7 @@ Last updated: 2 Dec 2026
 - **C11** Play Console: domain verification and listing deep links (item 2; the site is up on Netlify now), fine-location declaration (item 17).
 - **E8** Security clean-up: items 7, 12, 19, 31, 32, 34 below; approve deleting the disabled appspot key; optional Android Firebase key restriction.
 - **E9** Trust & Safety appeal (item 1) → quota increases (item 10); decide on the drafts in `docs/drafts/` (item 28).
-- **E10** Send 2-4 uptime URLs (item 9). ~~**E11**~~ reminder sent 2 Dec (33 people). **C10** OK to switch "Locate me" to Android 17's system location button (DECISIONS.md item 10; Play rule, due 27 Jan)?
+- **E10** Send 2-4 uptime URLs (item 9). ~~**E11**~~ reminder sent 2 Dec (33 people). ~~**C10**~~ built and released in 1.0.57 (2 Dec); for C11 use the declaration text in `docs/PLAY_DECLARATIONS.md` §2.
 - **F3** Read the rewritten legal pages; lawyer review (item 46). **F4** Notice to existing users (item 47): say if it was sent.
 - **J7** WhatsApp lead alerts: set up at /admin › WhatsApp alerts, or keep off (item 20). **K7** Try the voice operator; then say when
   the old Control Room retires (K5).
