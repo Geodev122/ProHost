@@ -571,3 +571,10 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   released to production at 100 %** (release-bundle 46990681264: bundle, mapping and native symbols uploaded; notes en-GB). Live after
   Google's review; `published.txt` is bumped only when the public page shows it (check scheduled 3 Dec 02:14 UTC). iOS: nothing to ship,
   the only app change since build 29 (live 1.0.2) is Android-only.
+
+## 2026-12-02 — E13 "Download my data" (server side)
+- New callable `exportMyData` (`functions/src/roles/exportMyData.ts`, runs as `run-admin` like `deleteOwnAccount`): returns the
+  caller's own profile, notifications, listings and booking records as JSON; the other party's contact details and notes are left out;
+  one export per hour (`data_export_limits/{uid}`, server-only); audit action `DATA_EXPORTED`. Pure helpers + 3 tests in
+  `roles/dataExport.ts` / `dataExport.test.ts` (functions tests 361/361). No app screen yet: the "Download my data" row waits for the
+  owner's OK (DECISIONS item 11).

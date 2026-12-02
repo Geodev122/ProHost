@@ -88,7 +88,7 @@ own config documents (`app_config/instagram`, `instagram_knowledge`, `instagram_
 ## Other collections
 
 - Server-only (rules deny clients): `mail`, `mailing_*`, `mail_campaigns`, `email_otps`, `email_send_limits`,
-  `auth_password_invites`, `audit_security_logs`, `inquiry_rate_limits`, `maintenance_requests`, all of `app_config/*`
+  `auth_password_invites`, `audit_security_logs`, `inquiry_rate_limits`, `data_export_limits`, `maintenance_requests`, all of `app_config/*`
   (`ga4`, `auth`, `billing_health`, `apple_iap` = App Store In-App Purchase key for `appleSyncJob`, `app_review` = App Review demo-account passwords (Maintenance `reviewaccounts`; the two profiles carry `isAppReviewAccount: true`), `mailing_admin`, `whatsapp`, `instagram*`).
 - Public read, admin write: `schema_architecture` (categories, division types, amenities), `legal_documents` (+ immutable
   `versions`). Public read, server write: `system_metadata`. Signed-in read, server write: `hashtag_usage`.
@@ -130,3 +130,11 @@ the original `ig_*` collections and `app_config/instagram*`, plus an optional `i
   (`ids/displayCodes.ts` `nextSubdivisionCode`).
 - Shared vectors now also cover per-attendee pricing (`tests/vectors/attendee-pricing.json`) and saved keys
   (`tests/vectors/saved-keys.json`).
+
+## Data export (added 2 Dec 2026, tracker E13)
+
+- Callable `exportMyData` (no parameters, always the caller): profile (without push tokens or secret-like keys), up to 500
+  in-app notifications, owned listings, and booking records as specialist and as host. A specialist's copy leaves out
+  `ownerName`/`ownerPhone`; a host's copy leaves out `practitionerName/Email/Phone/Specialty` and `clinicalNotes`;
+  `agreementUrl` is left out of both. Timestamps are ISO strings (`functions/src/roles/dataExport.ts`, schema version 1).
+- `data_export_limits/{uid}` (`lastAt` epoch ms): server-only, one export per hour. Audit log action `DATA_EXPORTED`.

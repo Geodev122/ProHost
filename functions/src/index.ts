@@ -11,6 +11,7 @@ export { reportContent, blockUser, unblockUser, adminResolveReport } from "./rep
 export { suggestSchemaItem, adminSchemaSuggestions, resolveSchemaSuggestion } from "./admin/schemaSuggestions";
 export { revokeProHostRole } from "./roles/revokeProHostRole";
 export { deleteOwnAccount } from "./roles/deleteOwnAccount";
+export { exportMyData } from "./roles/exportMyData";
 export { onAuthUserDeleted } from "./auth/onAuthUserDeleted";
 
 export { updatePricing } from "./admin/pricing";

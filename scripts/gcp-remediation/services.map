@@ -10,6 +10,7 @@ backfillprohostupgradedates admin
 backfillsearchnames admin
 configurega4apisecret admin
 deleteownaccount admin
+exportmydata admin
 forceprohostupgrade admin
 getadminanalytics admin
 grantadminrole admin

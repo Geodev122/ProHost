@@ -78,7 +78,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ☐ 👤 **E10** Send 2–4 addresses for uptime checks. ✅ **E11** Reminder email sent 2 Dec to 33 of the 34 unfinished sign-ups (1 undeliverable address; Maintenance `profilereminder`).
 - ◐ **E12** (2 Dec: cache headers already in place: listing share pages 5 min browser / 15 min CDN, sitemap 1 h CDN, images and media 7 days, CSS 1 day) Cost and resilience backlog (`docs/migration/BACKLOG_BACKEND_COST.md`): cache headers, instance limits, CI cost, logs,
   images/CDN, Firestore efficiency, audit-log retention, restore drill, SLOs, DR runbook, Terraform.
-- ☐ **E13** "Download my data" callable (GDPR, Apple).
+- ◐ **E13** "Download my data": server callable `exportMyData` live (2 Dec); the Profile › Privacy row waits for the owner's OK (DECISIONS 11).
 
 ### F. Legal and store compliance
 - ✅ **F1** Retention sentence approved and published (22 Nov). ✅ **F2** Apple and Play privacy declarations match the app.

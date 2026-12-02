@@ -25,6 +25,11 @@ Moving Pro Host drawer items into tabs, removing Explore's menu button, iOS-styl
 10. Android 17 location button (Play rule for apps targeting API 37, due 27 Jan 2027; `docs/PLAY_DECLARATIONS.md` §2): on Android 17+ the
     two "Locate me" controls become the system location button and the launch prompt asks for approximate location only; older Android
     and iPhone unchanged. **Owner OK 2 Dec 2026: built in 1.0.57** (tracker C10).
+11. "Download my data" (tracker E13, GDPR right of access): the server callable `exportMyData` is built and deployed (2 Dec 2026);
+    it returns the caller's profile, in-app notifications, listings and booking records as JSON, leaves out the other party's contact
+    details and notes, allows one export per hour and writes `DATA_EXPORTED` to the audit log. **Needs the owner's OK:** a
+    "Download my data" row in Profile › Privacy (next to Delete account) that saves the JSON file on Android and iPhone. Not built
+    until the owner says yes (visible change).
 
 ## Baseline and findings (P0, 8 Nov 2026)
 - **Golden baseline:** the git proxy refuses tag pushes, so there is no `kmp-golden-v1047` tag on GitHub (a local tag at `d30c331` was not pushed; creating the tag in the GitHub UI is optional).
