@@ -12,7 +12,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 | Track | State | What finishes it |
 |---|---|---|
 | Android | production: **1.0.56 at 100 %, live 1 Dec** (Red December card and banner); testing track closed, every release goes straight to production at 100 % (owner) | 👤 leave the test program on your phone (C8); Android 17 location button before 27 Jan 2027 (C10) |
-| iOS | **1.0.1 live** (approved 1 Dec with the 4 subscriptions); **1.0.2 (build 29, Red December) in App Review** since 1 Dec | Apple's approval of 1.0.2 (B12); 👤 test purchase (B2) → sync proof (B3); 👤 real-iPhone check (B13) |
+| iOS | **1.0.1 live** (approved 1 Dec with the 4 subscriptions); **1.0.2 (build 29, Red December) approved and live** (2 Dec) | 👤 test purchase (B2) → sync proof (B3); 👤 real-iPhone check (B13) |
 | Admin console (web) | live at pro-host.tech/console: all tabs, Bookings, Diagnostics, Change price, header, free Premium grants | 👤 walk-through (D7) → fixes (D8, D10) → Android admin removal (D9) |
 | Backend | live (main, strict prodcheck passes); Red December offers in both stores; deploy retries quota and IAM-invoker failures | App Check re-measure (E2, ~13 Dec); 👤 security clean-up (E8); cost and resilience backlog (E12) |
 | AI agent | own project social-agent-999 since 1 Dec (1-hour check clean); console app is the main console | G4 clean-up 8 Dec; 👤 LinkedIn approval (J3); 👤 voice operator try (K7) |
@@ -30,7 +30,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ✅ **B6** Real iPhone screenshots (EN + AR) on version 1.0.1 (28 Nov). ✅ **B7** App Review package (demo accounts, notes).
 - ✅ **B8** Build 25 attached to 1.0.1. ✅ **B9** 👤 1.0.1 + the 4 subscriptions submitted (28 Nov, Waiting for Review).
 - ✅ **B11** App Review watch: 1.0.1 and the 4 subscriptions approved (READY_FOR_SALE, 1 Dec); the daily check was deleted.
-- ⏳ **B12** iOS 1.0.2 (build 29, Red December, What's New EN/AR) in App Review since 1 Dec ~10:00 UTC.
+- ✅ **B12** iOS 1.0.2 (build 29, Red December, What's New EN/AR) approved and READY_FOR_SALE (read 2 Dec 21:30 UTC).
 - ☐ 👤 **B13** Use the iPhone app for a day (Arabic, dark mode, small phone, VoiceOver) with the testers; report differences → B5.
 - ☐ **B14** Build with the iOS 27 SDK before April 2027 (Xcode warning on build 29).
 - ✅ **B4** 👤 Device test on iPhone, build 27 (owner, 29 Nov).
@@ -46,7 +46,8 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ✅ **C9** Map markers design F "Rooms ring" (owner, 30 Nov): Android 1.0.55 to production at 100 %, TestFlight build 28.
 - ✅ 1.0.56 (56, Red December) released to production at 100 % on 1 Dec, live the same day; `published.txt` = 1.0.56.
 - ☐ 👤 **C8** Leave the test program on your phone (opt-in link › Leave the program), untick the email tester lists in Play Console, clear the Play Store cache (30 Nov: Claude removed the alpha track's Google Group). The old internal/alpha/close tracks still hold old builds.
-- ☐ **C10** Android 17 location button (Play requirement for API 37), in a release before 27 Jan 2027 (`docs/PLAY_DECLARATIONS.md`).
+- ◐ **C10** Android 17 location button (Play requirement for API 37), in a release before 27 Jan 2027: researched 2 Dec, plan in
+  `docs/PLAY_DECLARATIONS.md` §2; 👤 OK needed (visible on Android 17 phones, DECISIONS.md item 10), then built.
 - ☐ 👤 **C11** Play Console: domain verification and listing deep links (failed while the site was down), fine-location declaration.
 - ☐ **C12** Baseline Profile (faster start), generated on an emulator in CI.
 
@@ -73,8 +74,8 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
   deleting the disabled old key; Essential Contacts, billing profile details, OAuth "secure flows" warning; optional Android Firebase key
   restriction; at the very end remove the temporary remediation access and the read-only audit key (`docs/OWNER_TODO.md`).
 - ⛔ 👤 **E9** Google Trust & Safety appeal (no answer recorded) → quota increases; decide on the drafts in `docs/drafts/`.
-- ☐ 👤 **E10** Send 2–4 addresses for uptime checks. ☐ 👤 **E11** Reminder email to the 35 unfinished sign-ups?
-- ☐ **E12** Cost and resilience backlog (`docs/migration/BACKLOG_BACKEND_COST.md`): cache headers, instance limits, CI cost, logs,
+- ☐ 👤 **E10** Send 2–4 addresses for uptime checks. ✅ **E11** Reminder email sent 2 Dec to 33 of the 34 unfinished sign-ups (1 undeliverable address; Maintenance `profilereminder`).
+- ◐ **E12** (2 Dec: cache headers already in place: listing share pages 5 min browser / 15 min CDN, sitemap 1 h CDN, images and media 7 days, CSS 1 day) Cost and resilience backlog (`docs/migration/BACKLOG_BACKEND_COST.md`): cache headers, instance limits, CI cost, logs,
   images/CDN, Firestore efficiency, audit-log retention, restore drill, SLOs, DR runbook, Terraform.
 - ☐ **E13** "Download my data" callable (GDPR, Apple).
 
@@ -92,7 +93,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ✓ **G1/G3** Agent move done 1 Dec 2026 (04:42–05:00 UTC): ProHost's agent paused, 153 documents copied (0 failed), pro-host.tech/ig-webhook, /wa-webhook, /li-webhook and /li-oauth point to social-agent-999, agent active there with lead hand-over; igsmoke and officeleadsmoke green; 1-hour check clean.
 - ⏳ **G4** Clean-up on 8 Dec (scheduled): remove the agent code from ProHost, `agentcleanup` (temporary Owner grant); 👤 asked before ProHost's old `ig_*` data is deleted.
 - ☐ **J6** Check the Instagram token renewed (expires ~29 Dec; weekly job on Mondays). ☐ 👤 **J7** WhatsApp lead alerts: set up or keep off.
-- ☐ **J8** Agent upkeep: social-agent docs and hand-over refresh, Android/iPhone builds of the console, optional WhatsApp templates; 👤 Meta App Review for public accounts when ready.
+- ◐ **J8** Agent upkeep: docs and alert texts refreshed 2 Dec (social-agent d4afcbd); left: Android/iPhone builds of the console, optional WhatsApp templates; 👤 Meta App Review for public accounts when ready.
 
 ### K. Agent console app (owner, 30 Nov)
 - ✅ **K1** Claude environment "social-agent" with the agent's memory and skills.
@@ -107,10 +108,10 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
   REDDECEMBER (1 year free, new + lapsed, until 31 Dec); one link pro-host.tech/reddecember (/rd).
 - ✅ **L2** Every other promo off (Play offers, Apple intro offers, PROHOST2026; website and email texts). ✅ **L3** Both stores
   everywhere (website, /get routing, agent texts). ✅ **L6** One push sent 1 Dec (69 accounts, 27 with a device).
-- ◐ **L5** Android 1.0.56 live; iOS 1.0.2 in review (B12). ◐ 👤 **L4** Instagram: the API can't delete the 1 Dec items → delete them in the
+- ✅ **L5** Android 1.0.56 and iOS 1.0.2 live (Red December card and banner). ◐ 👤 **L4** Instagram: the API can't delete the 1 Dec items → delete them in the
   app; post the December video kit (`marketing/kit-december`, 24 videos 9:16) by hand.
-- ☐ **L7** End the campaign after 31 Dec (Play offer, Apple code, /reddecember page, website texts, agent; the app card/banner stop by themselves).
-- ☐ **L8** Older videos and voiceovers in `marketing/` still promise retired offers: re-render or retire before reuse.
+- ⏳ **L7** (scheduled 1 Jan 07:13 UTC) End the campaign after 31 Dec (Play offer, Apple code, /reddecember page, website texts, agent; the app card/banner stop by themselves).
+- ✅ **L8** Older videos and voiceovers in `marketing/` (folders 01-06, old voiceovers) marked RETIRED (README + RETIRED.txt); post from `kit-december/`.
 
 ### M. Your decisions (defaults apply when unanswered)
 - ☐ 👤 **M1** Website hero and link-preview images show a country and city: replace?
@@ -133,9 +134,9 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 ## Critical path
 1. **Dated:** G4 clean-up 8 Dec · E2 App Check ~13 Dec · J6 Instagram token ~29 Dec · L7 end Red December 1 Jan · C10 Android 17 button before 27 Jan 2027 · B14 iOS 27 SDK before April 2027.
 2. **Now (owner):** 👤 L4 Instagram (delete 1 Dec items, post the kit) · 👤 B2 iPhone test purchase · 👤 D7 console walk-through · 👤 C8 · 👤 E8 security clean-up · 👤 M1–M5.
-3. **Now (Claude):** B12 watch iOS 1.0.2 review; D10, E12, E13, H3 as capacity allows (nothing user-visible without your OK).
+3. **Now (Claude):** D10, E12, E13, H3 as capacity allows (nothing user-visible without your OK).
 4. **After D7:** D8 → D9 (next Android release without admin).
-5. **Waiting on others:** Apple (B12), LinkedIn (J3), Google Trust & Safety (E9).
+5. **Waiting on others:** LinkedIn (J3), Google Trust & Safety (E9).
 
 **Definition of done (100 %):** Android production on the shared code at 100 % rollout; iOS approved and released; every admin
 task done from pro-host.tech/console and the admin screens removed from both apps; NIGHTHAWK 0 high; integration audit clean.
@@ -205,7 +206,7 @@ To do (code, Claude):
 - ☐ Integration audit + iOS-on-device pass (Arabic, dark mode, small phone, VoiceOver basics)
 - ✅ Real iOS screenshots (EN + AR), review notes + demo accounts, build attached (B6-B8)
 - ☐ 👤 Testers on TestFlight (owner, Rewa, Rony) report what differs from Android
-- ✅ 1.0 approved; 1.0.1 + the 4 subscriptions approved 1 Dec (B9, B11, B10); 1.0.2 in review (B12)
+- ✅ 1.0 approved; 1.0.1 + the 4 subscriptions approved 1 Dec (B9, B11, B10); 1.0.2 approved and live 2 Dec (B12)
 
 ### 6. Admin console on the web
 - ✅ `pro-host.tech/console` live (email + password, ADMIN claim, own page on the main site)

@@ -537,3 +537,15 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   HANDOVER.md (2 Dec state), MONETIZATION.md (GA4 secret item done), APP_STORE_PREP.md ("Still open — Claude": nothing),
   ADMIN_PARITY.md (#2 header and #7 notification centre built: Web ☑, `ConsoleHeader.kt`), PARITY.md header (64 files left in
   `:app`: 48 units + 16 admin).
+
+- 2026-12-02 21:30-22:05 UTC: **E11 reminder email sent** (owner: "send the reminder email to the 35 sign-ups"). New Maintenance task
+  `profilereminder` (b508516; template `functions/src/lib/profileReminderEmail.ts` + test, English then Arabic, names the sign-in method,
+  Red December line only until 31 Dec, no prices, from admin@pro-host.tech). Dry run (46974878054): 34 Auth accounts without a profile,
+  0 disabled / no email / test robots / newer than 24 h / email with a profile elsewhere, 1 undeliverable address, 33 eligible (31 Google,
+  2 password). Apply (46975134046): queued 33 of 33 + one copy to admin@; marker `app_config/profile_reminder_2026_12` blocks a repeat.
+  emailauth (46975347042): last 72 h 39 mails, all SUCCESS. **iOS 1.0.2 approved** (ios-inspect 46974893902: version 1.0.2
+  READY_FOR_SALE, 4 subscriptions APPROVED) → B12/L5 done. **L8:** old reels/voiceovers in `marketing/01-06` and `audio/voiceovers-*`
+  marked RETIRED (README + RETIRED.txt), post from `kit-december/`. **L7** scheduled for 1 Jan 07:13 UTC (trig_01FTPkrvr7m9b6uRMVcnm5Xj).
+  **C10** researched: Play rule for API 37 apps with session-based location only → system location button (Jetpack
+  `locationbutton-compose`), due 27 Jan 2027; plan in PLAY_DECLARATIONS.md §2, owner OK asked (DECISIONS.md item 10). **J8** docs and
+  alert texts in social-agent (d4afcbd). `aiRelease.generated.ts` regenerated for 1.0.56 (ProHost's old agent copy, paused).

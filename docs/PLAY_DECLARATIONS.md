@@ -14,6 +14,27 @@ Google's form wording changes; if a question below does not match, answer by the
 Open the policy notice of 29 Oct (Policy status, Inbox, or Policy and programs > App content) and follow its link. Suggested answers:
 - **Why precise location:** the user taps "Locate me" to place a workspace pin exactly (a clinic, office or studio entrance) or to find spaces around their position. A city-level fix is not enough for placing a pin.
 - **How it is requested:** at runtime, on the map, only after the user taps "Locate me"; never at launch; one-time (no background or continuous collection); Android 17 location button on API 37+ (developer task, due before 27 Jan 2027).
+
+### Android 17 location button (tracker C10, researched 2 Dec 2026)
+- Rule (Android developers guide "Request session-based location access with the location button" and Play Console Help
+  "Minimum Scope: Foreground Location Access and the Location Button"): an app that **targets API 37 or later** and whose location
+  features are only **session-based** (one-time "where am I" moments) must get precise location through the **system location button**,
+  not the runtime permission dialog. Compliance date **27 Jan 2027** (a 30-day extension can be requested in Play Console). The
+  ACCESS_FINE_LOCATION declaration itself applies to every app that requests fine location, whatever its target.
+- ProHost targets API 37 (`app/build.gradle.kts`) and its precise-location uses are session-based: "Locate me" on the Explore map
+  (`LebanonMapCanvas.kt`) and on the host's pin picker (`ListingLocationMapPicker.kt`). Country detection at sign-up and the launch
+  prompt (owner, 28 Nov) need only approximate location.
+- Library: Jetpack `androidx.core:core-locationbutton` with the Compose artifact `locationbutton-compose` (first release 1.0.0-alpha01,
+  17 Jun 2026; a `LocationButton` composable; the library draws the secure system button on Android 17+ and falls back to the normal
+  permission flow on Android 16 and lower). Manifest: ACCESS_FINE_LOCATION marked for the location button only (`onlyForLocationButton`;
+  confirm the exact attribute and any extra permission against the official guide when building; CI resolves the artifact).
+- Plan (needs the owner's OK, DECISIONS.md item 10, because it is visible on Android 17 phones): (1) on Android 17+ the two "Locate me"
+  controls become the system location button (system look, our placement); Android 16 and lower and iPhone unchanged; (2) the launch
+  prompt and sign-up country detection ask for approximate location only on Android 17+; (3) the declaration's "How it is requested"
+  line then reads: "precise location only through the Android location button when the user taps it (Android 17+), or the one-time
+  runtime prompt after tapping Locate me (older Android); approximate location is requested when the app opens to centre the map";
+  (4) ship in the first release after the OK, before 27 Jan 2027. Until it ships, the line above about "never at launch" is not
+  accurate (the launch prompt asks for location since 28 Nov): correct it when submitting the declaration (C11).
 - **Storage:** the position is used once for that action. A host's saved pin is the host's own listing content.
 - **Alternatives:** the user can decline, grant approximate location only, or place the pin by hand; the app still works.
 - **Approximate location:** used while the app is open to centre the map and to detect the country at sign-up (coarse only).

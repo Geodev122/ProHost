@@ -22,6 +22,9 @@ Moving Pro Host drawer items into tabs, removing Explore's menu button, iOS-styl
 7. Roboto bundled on iOS for text parity (default: yes).
 8. Agent: new Google project/billing account; Meta webhook cutover window.
 9. Housekeeping: untrack `hs_err_pid32984.log` (1.9 MB); keystore stays by owner choice.
+10. Android 17 location button (Play rule for apps targeting API 37, due 27 Jan 2027; `docs/PLAY_DECLARATIONS.md` §2): on Android 17+ the
+    two "Locate me" controls become the system location button and the launch prompt asks for approximate location only; older Android
+    and iPhone unchanged. (Default: build it into the next release after the owner's OK; tracker C10.)
 
 ## Baseline and findings (P0, 8 Nov 2026)
 - **Golden baseline:** the git proxy refuses tag pushes, so there is no `kmp-golden-v1047` tag on GitHub (a local tag at `d30c331` was not pushed; creating the tag in the GitHub UI is optional).

@@ -5,9 +5,14 @@ Now you can / Finally…* → the solution in the app → **Download ProHost** +
 (1 listing, yearly plan) free with code REDDECEMBER** (new subscribers, until 31 December 2026; one link for every device:
 `pro-host.tech/reddecember`). Videos aimed at professionals add "Booking is free · Premium is for listing your space".
 
-**Re-render before posting again (1 Dec 2026):** Red December is the only promotion (`functions/src/billing/offerClaims.ts`).
-The scripts, captions and templates below say Red December, but the rendered videos in `01`–`06` and the recorded
-voiceovers still carry the retired offer: re-record the voiceovers and re-render the videos (`source/README.md`) first.
+> **RETIRED, do not post (2 Dec 2026, tracker L8).** The rendered videos in `01`–`06` and the recorded voiceovers in
+> `audio/voiceovers-english/` and `audio/voiceovers-arabic/` still promise offers that ended (first month free, 4 months free,
+> 50 % off). **Post from `kit-december/` instead** (24 videos with captions and links, `kit-december/README.md`).
+> These files stay only as source material: to reuse one, re-record its voiceover and re-render it first (`source/README.md`),
+> with the offer text from `functions/src/billing/offerClaims.ts` (after 31 December 2026: no offer line at all).
+
+Red December is the only promotion (`functions/src/billing/offerClaims.ts`). The scripts, captions and templates below
+already say Red December; the rendered files in `01`–`06` do not.
 
 ## Folders
 

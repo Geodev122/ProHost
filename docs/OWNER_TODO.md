@@ -14,13 +14,13 @@ Last updated: 2 Dec 2026
 - **C11** Play Console: domain verification and listing deep links (item 2; the site is up on Netlify now), fine-location declaration (item 17).
 - **E8** Security clean-up: items 7, 12, 19, 31, 32, 34 below; approve deleting the disabled appspot key; optional Android Firebase key restriction.
 - **E9** Trust & Safety appeal (item 1) → quota increases (item 10); decide on the drafts in `docs/drafts/` (item 28).
-- **E10** Send 2-4 uptime URLs (item 9). **E11** Reminder email to the 35 people who never finished signing up: yes or no?
+- **E10** Send 2-4 uptime URLs (item 9). ~~**E11**~~ reminder sent 2 Dec (33 people). **C10** OK to switch "Locate me" to Android 17's system location button (DECISIONS.md item 10; Play rule, due 27 Jan)?
 - **F3** Read the rewritten legal pages; lawyer review (item 46). **F4** Notice to existing users (item 47): say if it was sent.
 - **J7** WhatsApp lead alerts: set up at /admin › WhatsApp alerts, or keep off (item 20). **K7** Try the voice operator; then say when
   the old Control Room retires (K5).
 - **M1-M5 decisions:** M1 website map image with a country/city; M2 pull request #27 "Lead engine" (merge or close); M3 three old
   scheduled routines from October (keep or delete); M4 drop the "iOS sheet" column in PARITY.md (default: drop); M5 minor defaults.
-- ~~B4 iPhone device test~~ done (owner, 29 Nov). ~~B11 / B10~~ 1.0.1 approved and live (1 Dec). iOS 1.0.2 in review (B12, Claude watches).
+- ~~B4 iPhone device test~~ done (owner, 29 Nov). ~~B11 / B10~~ 1.0.1 approved and live (1 Dec). iOS 1.0.2 approved and live (2 Dec).
 - Android 1.0.56 live at 100 % (1 Dec). ~~E7~~ re-checked live 2 Dec: expired 4 Nov, not renewing, nothing billed.
 - **B2 Test purchase on iPhone (TestFlight, free, about 10 minutes).** Works now, while Apple reviews; TestFlight purchases are never charged.
   1. iPhone › TestFlight › ProHost › install the latest build (27).
