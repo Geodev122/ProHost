@@ -6,8 +6,7 @@ Now you can / Finally…* → the solution in the app → **Download ProHost** +
 `pro-host.tech/reddecember`). Videos aimed at professionals add "Booking is free · Premium is for listing your space".
 
 > **RETIRED, do not post (2 Dec 2026, tracker L8).** The rendered videos in `01`–`06` and the recorded voiceovers in
-> `audio/voiceovers-english/` and `audio/voiceovers-arabic/` still promise offers that ended (first month free, 4 months free,
-> 50 % off). **Post from `kit-december/` instead** (24 videos with captions and links, `kit-december/README.md`).
+> `audio/voiceovers-english/` and `audio/voiceovers-arabic/` still promise launch offers that have ended. **Post from `kit-december/` instead** (24 videos with captions and links, `kit-december/README.md`).
 > These files stay only as source material: to reuse one, re-record its voiceover and re-render it first (`source/README.md`),
 > with the offer text from `functions/src/billing/offerClaims.ts` (after 31 December 2026: no offer line at all).
 

@@ -549,3 +549,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   **C10** researched: Play rule for API 37 apps with session-based location only → system location button (Jetpack
   `locationbutton-compose`), due 27 Jan 2027; plan in PLAY_DECLARATIONS.md §2, owner OK asked (DECISIONS.md item 10). **J8** docs and
   alert texts in social-agent (d4afcbd). `aiRelease.generated.ts` regenerated for 1.0.56 (ProHost's old agent copy, paused).
+- 2026-12-02 22:20 UTC: build-and-deploy on main c37629b failed in "Compile Cloud Functions": offerClaims.test.ts caught the new RETIRED
+  note in marketing/README.md quoting a retired offer ("4 months free"). Reworded without quoting it; 358 functions tests green. Lesson:
+  run `npm test` after editing marketing text too, not only code.
