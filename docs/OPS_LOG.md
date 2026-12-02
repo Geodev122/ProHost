@@ -552,3 +552,12 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 2026-12-02 22:20 UTC: build-and-deploy on main c37629b failed in "Compile Cloud Functions": offerClaims.test.ts caught the new RETIRED
   note in marketing/README.md quoting a retired offer ("4 months free"). Reworded without quoting it; 358 functions tests green. Lesson:
   run `npm test` after editing marketing text too, not only code.
+
+- 2026-12-02 22:40 UTC: **C10 Android 17 location button built** (owner: "ok, build the Android 17 location button"). Official guide read
+  (developer.android.com "Request session-based location access with the location button"; Jetpack release notes): library
+  `androidx.core.locationbutton:locationbutton-compose:1.0.0-alpha01` (the only release, 17 Jun 2026, experimental), composable
+  `LocationButton(..., textType, onError, onPermissionResult)`, remote-rendered on Android 17+. Changes: shared `LocateMeButton` (expect;
+  Android = system button icon-only in our colours on API 37+, old FAB otherwise / while locating / on render error; iOS and web = old FAB),
+  used by the Explore map and the host pin picker; `runtimeLocationPermissions()` asks approximate only on API 37+ (map prompt, launch prompt,
+  sign-up); manifest `onlyForLocationButton` flag on ACCESS_FINE_LOCATION + `USE_LOCATION_BUTTON`; unit test; version 1.0.57 (57) with notes.
+  Screens rendered at SDK 34 by the Parity Gate are unchanged by design.

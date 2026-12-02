@@ -136,21 +136,30 @@ fun ListingLocationMapPicker(
             }
         }
 
-        // GPS Locate FAB (Bottom Right inside bounds)
-        FloatingActionButton(
-            onClick = { requestLocation() },
+        // GPS Locate FAB (Bottom Right inside bounds); Android 17+: the system location button (LocateMeButton)
+        LocateMeButton(
+            onLocate = { requestLocation() },
+            busy = isLocating,
             containerColor = MaterialTheme.colorScheme.secondaryContainer,
             contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-            shape = CircleShape,
+            diameter = 40.dp,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(10.dp)
-                .size(40.dp)
-        ) {
-            if (isLocating) {
-                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-            } else {
-                Icon(Icons.Default.MyLocation, contentDescription = appString(Res.string.locate_me), modifier = Modifier.size(20.dp))
+        ) { fabModifier ->
+            FloatingActionButton(
+                onClick = { requestLocation() },
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                shape = CircleShape,
+                modifier = fabModifier
+                    .size(40.dp)
+            ) {
+                if (isLocating) {
+                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                } else {
+                    Icon(Icons.Default.MyLocation, contentDescription = appString(Res.string.locate_me), modifier = Modifier.size(20.dp))
+                }
             }
         }
     }

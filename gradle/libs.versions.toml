@@ -28,6 +28,7 @@ jetbrainsLifecycle = "2.9.6"
 jetbrainsBackhandler = "1.12.2"
 desugarJdkLibs = "2.1.5"
 playServicesLocation = "21.3.0"
+locationButton = "1.0.0-alpha01"
 mapsCompose = "6.1.1"
 playServicesMaps = "19.0.0"
 robolectric = "4.14.1"
@@ -81,6 +82,7 @@ jetbrains-lifecycle-runtime-compose = { group = "org.jetbrains.androidx.lifecycl
 jetbrains-ui-backhandler = { group = "org.jetbrains.compose.ui", name = "ui-backhandler", version.ref = "jetbrainsBackhandler" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
 play-services-location = { group = "com.google.android.gms", name = "play-services-location", version.ref = "playServicesLocation" }
+androidx-locationbutton-compose = { group = "androidx.core.locationbutton", name = "locationbutton-compose", version.ref = "locationButton" }
 maps-compose = { group = "com.google.maps.android", name = "maps-compose", version.ref = "mapsCompose" }
 play-services-maps = { group = "com.google.android.gms", name = "play-services-maps", version.ref = "playServicesMaps" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }

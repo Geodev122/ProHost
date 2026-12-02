@@ -125,6 +125,7 @@ Hard rules first; the full detail (every rule, path and lesson, moved verbatim o
 ### Play policy, Google Cloud, signing — `docs/claude/policy-gcp-signing.md`
 - Never re-grant Editor to the functions' service account; update `docs/GCP_IAM.md` with any IAM change.
 - Re-adding photo, contacts, SMS or similar permissions needs a Play Console declaration first.
+- Android 17+: precise location only through the system location button (`LocateMeButton`); never request fine location at runtime on API 37+.
 - The upload keystore is in this private repo by the owner's choice: never copy its values anywhere.
 
 ## Branch policy

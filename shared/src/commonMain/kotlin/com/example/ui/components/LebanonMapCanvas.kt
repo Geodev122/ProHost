@@ -376,21 +376,30 @@ fun LebanonMapCanvas(
             }
         }
 
-        // FLOATING HIGH-ACCURACY GPS CONTROLLER (Bottom Right)
-        FloatingActionButton(
-            onClick = { requestLocation() },
+        // FLOATING HIGH-ACCURACY GPS CONTROLLER (Bottom Right); Android 17+: the system location button (LocateMeButton)
+        LocateMeButton(
+            onLocate = { requestLocation() },
+            busy = isLocating,
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            diameter = 56.dp,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(end = 16.dp, bottom = (if (!isStripCollapsed) 135.dp else 24.dp) + bottomInset)
-                .shadow(8.dp, CircleShape),
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            shape = CircleShape
-        ) {
-            if (isLocating) {
-                CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp, color = SteelBlue)
-            } else {
-                Icon(Icons.Default.MyLocation, contentDescription = appString(Res.string.high_accuracy_gps_locate))
+        ) { fabModifier ->
+            FloatingActionButton(
+                onClick = { requestLocation() },
+                modifier = fabModifier
+                    .shadow(8.dp, CircleShape),
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                shape = CircleShape
+            ) {
+                if (isLocating) {
+                    CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp, color = SteelBlue)
+                } else {
+                    Icon(Icons.Default.MyLocation, contentDescription = appString(Res.string.high_accuracy_gps_locate))
+                }
             }
         }
 

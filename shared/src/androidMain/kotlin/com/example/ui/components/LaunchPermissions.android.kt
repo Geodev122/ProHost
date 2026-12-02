@@ -27,6 +27,8 @@ import com.google.android.gms.location.Priority
 
 private const val PREFS = "launch_permission_prompts"
 private val LOCATION_PERMISSIONS = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+/** What the launch prompt asks for: approximate only on Android 17+ (precise comes through the location button). */
+private val REQUESTED_LOCATION_PERMISSIONS get() = runtimeLocationPermissions()
 
 private fun Context.findActivity(): Activity? {
     var ctx: Context = this
@@ -108,7 +110,7 @@ actual fun rememberPlatformPermissions(): PlatformPermissions {
                         if (lm == null || LocationManagerCompat.isLocationEnabled(lm)) AccessState.GRANTED else AccessState.SERVICES_OFF
                     }
                     !prefs.getBoolean("loc_asked", false) -> AccessState.ASKABLE
-                    activity != null && LOCATION_PERMISSIONS.any { activity.shouldShowRequestPermissionRationale(it) } -> AccessState.ASKABLE
+                    activity != null && REQUESTED_LOCATION_PERMISSIONS.any { activity.shouldShowRequestPermissionRationale(it) } -> AccessState.ASKABLE
                     else -> AccessState.BLOCKED
                 }
                 done(state)
@@ -117,7 +119,7 @@ actual fun rememberPlatformPermissions(): PlatformPermissions {
             override fun requestLocation(done: (Boolean) -> Unit) {
                 prefs.edit().putBoolean("loc_asked", true).apply()
                 pending.loc = done
-                runCatching { locLauncher.launch(LOCATION_PERMISSIONS) }.onFailure { pending.loc = null; done(false) }
+                runCatching { locLauncher.launch(REQUESTED_LOCATION_PERMISSIONS) }.onFailure { pending.loc = null; done(false) }
             }
 
             override fun turnOnLocation(done: (Boolean) -> Unit) {
