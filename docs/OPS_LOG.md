@@ -524,3 +524,16 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   measured narration: every line at tempo 1.0, first word at 0.3 s, no silence > 0.8 s inside a video (silencedetect on all 24),
   end-card tail ≤ 1.24 s. Arabic voice: Chirp 3 HD Zubenelgenubi (samples of Achird / Aoede kept in
   marketing/audio/voiceovers-kit-arabic/voicetest_*). CI voiceover runs 46684843879, 46684863309, 46686271465.
+
+## 2026-12-02 — Records brought up to date (owner: "add them to the tracker and fix the records")
+- Inventory across the live tracker, both repos (docs, code markers: 0 TODO/FIXME), GitHub (0 open issues; open PR #27 "Lead
+  engine" since 1 Nov) and scheduled tasks. Tracker: 27 rows added (B12-B14, C10-C12, D10, E8-E13, F3-F4, H3, J6-J8, K7, L7-L8,
+  M1-M5); the page derives its areas from the rows, so the new area M "Your decisions" shows by itself.
+- Correction: the 1 Dec audit line "1 Play subscription on retired package_growth_mrr still ACTIVE" read a stale stored state.
+  Maintenance `retiredsubcancel` (dry run, 2 Dec 20:55 UTC) shows Google's live state: SUBSCRIPTION_STATE_EXPIRED since 4 Nov,
+  autoRenew false; nothing billed (E7 stays done).
+- Fixed: ROADMAP.md (state table, B10/B11 done, B12-B14, C10-C12, D10, E8-E13, F3-F4, H3, J6-J8, K5/K7, new sections L and M,
+  critical path with dates), published.txt 1.0.56, OWNER_TODO.md (open-now list with the new IDs, items 2/C8 updated),
+  HANDOVER.md (2 Dec state), MONETIZATION.md (GA4 secret item done), APP_STORE_PREP.md ("Still open — Claude": nothing),
+  ADMIN_PARITY.md (#2 header and #7 notification centre built: Web ☑, `ConsoleHeader.kt`), PARITY.md header (64 files left in
+  `:app`: 48 units + 16 admin).

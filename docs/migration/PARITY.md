@@ -5,8 +5,8 @@ One row per unit (screen, sheet/dialog, component group, logic file). A unit is 
 Protocol: **Learn** (read source, list states/strings/callables) → **Plan** (5-line card) → **Execute** (Android first) → **Compare** (unit tests, golden diff vs `kmp-golden-v1047`, string/plural count, behaviour tests, Android | iOS sheet) → **Confirm** (deviations listed in DECISIONS.md) → **Proceed**.
 
 The table below is generated from the source tree (`python3 scripts/migration/gen_parity_table.py --write`; `--check` runs in CI and fails when a
-Kotlin file is missing from it). It lists all 147 files: 130 in-scope units (A1/A2/B/C) and 17 admin files (class X, owned by `ADMIN_PARITY.md` and the
-adminWeb track). Class is an automatic first guess; the unit's *learn* step confirms or edits it (edits are preserved). Columns: **Goldens** = the file-name
+Kotlin file is missing from it). It listed 147 files on 8 Nov (130 in-scope units, 17 admin files); on 2 Dec 2026 it lists the 64 still in `:app`:
+48 in-scope units (mostly the Android side of shared code) and 16 admin files (class X, owned by `ADMIN_PARITY.md`, removed at D9). Class is an automatic first guess; the unit's *learn* step confirms or edits it (edits are preserved). Columns: **Goldens** = the file-name
 prefixes in `refs/design-shots/golden-v1047` that must stay pixel-identical (`diff_shots.py --only`), **Tests** = unit tests that prove the logic,
 **Android diff = 0** / **iOS sheet** = ticked when verified, **Status** = todo → learn → planned → ported → compared → done (or `adminWeb`).
 

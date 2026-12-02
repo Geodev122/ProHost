@@ -4,10 +4,24 @@
 (newest additions included) until the owner marks them done or decides otherwise. Add new items the moment they arise.
 Update the status column and date when something changes. Never put secrets here.
 
-Last updated: 29 Nov 2026
+Last updated: 2 Dec 2026
 
-## Open now (30 Nov 2026) — same IDs as the live tracker and `docs/ROADMAP.md`
-- ~~B4 iPhone device test~~ done (owner, 29 Nov).
+## Open now (2 Dec 2026) — same IDs as the live tracker and `docs/ROADMAP.md`
+- **L4 Instagram (you post by hand):** delete the three 1 Dec posts (instagram.com/p/DgZXzvKFhAJ, /p/DgZX_GIkbgm, /p/DgZYKHEFXn4) and
+  the 4 stories of 1 Dec in the Instagram app (the API can't delete them); post the December video kit (`marketing/kit-december`,
+  README has the caption and link per video); bio link `pro-host.tech/rd` until 31 Dec; say if the Arabic voice needs a human recording.
+- **B13** Use the iPhone app for a day with the testers (Arabic, dark mode, small phone, VoiceOver) and report differences.
+- **C11** Play Console: domain verification and listing deep links (item 2; the site is up on Netlify now), fine-location declaration (item 17).
+- **E8** Security clean-up: items 7, 12, 19, 31, 32, 34 below; approve deleting the disabled appspot key; optional Android Firebase key restriction.
+- **E9** Trust & Safety appeal (item 1) → quota increases (item 10); decide on the drafts in `docs/drafts/` (item 28).
+- **E10** Send 2-4 uptime URLs (item 9). **E11** Reminder email to the 35 people who never finished signing up: yes or no?
+- **F3** Read the rewritten legal pages; lawyer review (item 46). **F4** Notice to existing users (item 47): say if it was sent.
+- **J7** WhatsApp lead alerts: set up at /admin › WhatsApp alerts, or keep off (item 20). **K7** Try the voice operator; then say when
+  the old Control Room retires (K5).
+- **M1-M5 decisions:** M1 website map image with a country/city; M2 pull request #27 "Lead engine" (merge or close); M3 three old
+  scheduled routines from October (keep or delete); M4 drop the "iOS sheet" column in PARITY.md (default: drop); M5 minor defaults.
+- ~~B4 iPhone device test~~ done (owner, 29 Nov). ~~B11 / B10~~ 1.0.1 approved and live (1 Dec). iOS 1.0.2 in review (B12, Claude watches).
+- Android 1.0.56 live at 100 % (1 Dec). ~~E7~~ re-checked live 2 Dec: expired 4 Nov, not renewing, nothing billed.
 - **B2 Test purchase on iPhone (TestFlight, free, about 10 minutes).** Works now, while Apple reviews; TestFlight purchases are never charged.
   1. iPhone › TestFlight › ProHost › install the latest build (27).
   2. Open ProHost with an account that does NOT have free Premium (yours has it, so its Buy buttons are off): sign out, then
@@ -18,14 +32,14 @@ Last updated: 29 Nov 2026
   5. Tell Claude "purchase done". Claude then runs B3 (the server check). Cancelling is optional: TestFlight subscriptions stop by themselves.
 - ~~C5 / C6~~ done: 1.0.54 is on production at 100 % (29 Nov; public store page shows 1.0.54, updated 29 Nov).
 - **C8 Stop being a tester on your own Play account (3 minutes).** Your account is still opted in to ProHost's test program, so the
-  Play Store shows "You're a tester" and a stale version (46) instead of production 1.0.54. Claude removed the Google Group testers
+  Play Store shows "You're a tester" and a stale version (46) instead of production (now 1.0.56). Claude removed the Google Group testers
   from every track (30 Nov); email lists can only be removed in Play Console.
   1. Play Console › ProHost › Test and release › Testing › **Internal testing** › Testers tab › untick every email list › Save.
      Do the same under **Closed testing** (tracks "close" and "Alpha"). Only untick them inside ProHost: never delete a list under
      Settings › Email lists and never touch the Espy testers group, because those are shared with your other app (Espy). The Google
      Group Claude removed on 30 Nov was detached from ProHost's Alpha track only; the group itself and its use for Espy are unchanged.
   2. On the phone, signed in with your Google account, open https://play.google.com/apps/testing/app.geonajjar.prohost › **Leave the program**.
-  3. Android Settings › Apps › Google Play Store › Storage › **Clear cache**; then open ProHost in the Play Store: no tester note, version 1.0.54.
+  3. Android Settings › Apps › Google Play Store › Storage › **Clear cache**; then open ProHost in the Play Store: no tester note, version 1.0.56.
      If it still offers 46, uninstall ProHost and install it again from the Play Store (your data is on the server).
 - **D7** Walk the 70 console items at pro-host.tech/console (`docs/migration/ADMIN_PARITY.md`).
 - ~~E5 budget, key restrictions, Anthropic limit~~ removed from the tracker by the owner (29 Nov).
@@ -39,7 +53,7 @@ Last updated: 29 Nov 2026
 | # | Open item | Why it matters | How to do it |
 |---|---|---|---|
 | 1 | **Resolve the Google Trust & Safety case** (appeal ticket **35DQMHFCOIBXT6BBR6KMUFHCXI**, "Appeal Received" email of 31 Oct promising an answer in about two business days; no decision email as of 6 Nov, still restricted: quota requests refused, Hosting "Site Not Found") (warning of 29 Oct, appeal already submitted) | Google confirmed on 5 Nov that the project has an **active policy restriction** (a quota increase was refused with that reason). It explains Hosting being down ("Site Not Found" even on prohost-f766f.web.app), so pro-host.tech, legal pages, Play domain checks, credential sharing and /listing deep links all fail | (a) Console > IAM & Admin > **Essential Contacts**: the notification with the appeal/remediation steps went to those contacts; check those inboxes incl. Spam. (b) Reply on the 29 Oct compliance thread: the 5 Vertex GPU jobs on 25 Oct were yours, stopped; Vertex disabled; moved provider; lip-sync pipeline removed; no Lyria/Imagen claims (they run on Vertex). (c) Console ribbon > Read more shows appeal status. Claude can draft the text. |
-| 2 | **Play Console: finish domain verification, credential sharing and /listing deep links** | All three fail only because https://pro-host.tech/.well-known/assetlinks.json returns "Site Not Found". The repo file already contains Play's 3 fingerprints (49:E8..A3:2D, 5B:A6..14:15, 7D:BC..85:AA), so nothing needs changing | After item 1 lifts the restriction and the URL opens in a browser: Play Console > Turn on credential sharing; Verify again on the /listing domain; then publish/update the app so users get verified links. |
+| 2 | **Play Console: finish domain verification, credential sharing and /listing deep links** (tracker C11; 2 Dec: pro-host.tech is served by Netlify again, so this can be done now) | All three failed only because https://pro-host.tech/.well-known/assetlinks.json returned "Site Not Found" while Hosting was down. The repo file already contains Play's 3 fingerprints (49:E8..A3:2D, 5B:A6..14:15, 7D:BC..85:AA), so nothing needs changing | After item 1 lifts the restriction and the URL opens in a browser: Play Console > Turn on credential sharing; Verify again on the /listing domain; then publish/update the app so users get verified links. |
 | 3 | ~~Disable the appspot key e5b6952d...~~ **Owner decision 5 Nov: keep it enabled** (accepted risk) | Key was used 29 Oct to 2 Nov from two outside IPs (23.95.170.108, 185.121.179.67); unused since 2 Nov 05:21; the account still has Editor | No action. Claude will not raise it again unless asked. Option if ever wanted: disable (reversible) or narrow the Editor role. |
 | 4 | ~~Delete/rotate firebase-adminsdk keys~~ **Owner decision 5 Nov: leave as is** | `02f9b0a5...` has 0 uses in 30 days; `16b78225...` is the live CI key | No action. |
 | 5 | **Trim Play Console permissions** of run-billing and run-ig after everything is moved | They were invited with all permissions | Play Console > Users and permissions: keep View app information, View financial data, Manage orders and subscriptions; remove the rest. |

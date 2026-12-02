@@ -3,7 +3,17 @@
 Read this, then CLAUDE.md (hard rules) and the topic file in `docs/claude/` for the area you touch (KMP: `docs/claude/kmp-migration.md`), then the open items in `OWNER_QUEUE.md` and `docs/OWNER_TODO.md`.
 Detailed history: `PROGRESS.md` (newest at the bottom), operations: `docs/OPS_LOG.md`, decisions: `DECISIONS.md`.
 
-## Where things stand (29 Nov 2026)
+## Where things stand (2 Dec 2026) — read this block first; the 29 Nov lines below are history where they differ
+- Android 1.0.56 live at 100 % (1 Dec, Red December card/banner); `published.txt` = 1.0.56.
+- iOS 1.0.1 approved and live with the 4 subscriptions (1 Dec; the daily App Review watch was deleted). iOS 1.0.2 (build 29) in App
+  Review since 1 Dec (tracker B12). A non-first version can be submitted through the API (`ios-inspect` `newversion,build,submit`).
+- Red December (only promotion, `offerClaims.ts` RED_DECEMBER, Kotlin `RedDecember`): Play offer + Apple code live, push sent once;
+  end it after 31 Dec (tracker L7). Instagram: the owner posts by hand from `marketing/kit-december`; the API cannot delete media.
+- AI agent: runs in its own project social-agent-999 since 1 Dec (repo geodev122/social-agent); G4 clean-up here on 8 Dec (scheduled).
+- Tracker rows added 2 Dec: B12-B14, C10-C12, D10, E8-E13, F3-F4, H3, J6-J8, K7, L7-L8, M1-M5 (area M = owner decisions).
+- Scheduled in this session: G4 clean-up 8 Dec 07:17 UTC; App Check re-measure 13 Dec 10:07 UTC.
+
+## Where things stood (29 Nov 2026)
 - Branch for this work: `claude/sharp-clarke-w4rlh2`. After green checks, fast-forward `main` (`git push origin HEAD:main`, never force, no PR). Every push to `main` deploys functions, rules, indexes (incl. TTL `fieldOverrides`) and hosting (`build-and-deploy.yml`, gated on unit, rules and e2e tests; the deploy step retries functions that hit the update quota or an "Unable to set the invoker" IAM error) and the site + `/console` (`site-deploy.yml`).
 - Live tracker: artifact https://claude.ai/artifact/EKxcJsvvHzHkxZLV4hQyx3 (db `tasks` rows by ID, `meta/state.now` = one-line "now"), mirrored in `docs/ROADMAP.md`. Update rows with ArtifactData + `if_version`; the page knows only the statuses `done · running · partial · todo · blocked`.
 - Android: production 1.0.54 at 100 % (29 Nov). Owner rule: every Android release goes straight to production at 100 % (`release-bundle.yml` `play_track=production`, rollout 1; no testing track). Bump `versionCode` for every upload.

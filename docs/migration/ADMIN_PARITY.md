@@ -11,12 +11,12 @@ Columns: **Web** = built in adminWeb · **Proof** = emulator test + screenshot v
 | # | Feature | Android source | Backend | Web | Proof | Owner |
 |---|---|---|---|---|---|---|
 | 1 | Admin-only gate: sign-in, `assignInitialRole`, token refresh, `claims.role == "ADMIN"` | `FirebaseFunctionsClient.kt` (`readRoleClaim`), `AuthFlow.kt` | Firebase Auth, C `assignInitialRole` | ☑ | ☐ | ☐ |
-| 2 | Console header: admin email · "Central Node", online/offline pill, offline banner | `AdminConsoleScreen.kt` | repository offline state | ☐ | ☐ | ☐ |
+| 2 | Console header: admin email · "Central Node", online/offline pill, offline banner | `AdminConsoleScreen.kt` | repository offline state | ☑ | ☐ | ☐ |
 | 3 | Seven scrollable tabs with count badges (Users, Listings & Bookings), 900 dp content width; filter FAB on the Users tab (All, Active 30d, Expired, Verified, Pending review) sharing state with the chips | `AdminConsoleScreen.kt` (FAB at 280-317) | C `adminCounts` | ◐ | ☐ | ☐ |
 | 4 | Admin profile "Security ID": identity card with the gold ADMIN tag, governance tiles (spaces, regions), super-admin identity form (photo, name, clearance text, phone, country/city) | `SpecialistProfileScreen.kt` (admin variant) | FS own profile, ST `profile_pictures` | ☐ | ☐ | ☐ |
 | 5 | Toast / event system and friendly error mapping (`toUserMessage`) | `AdminViewModel.kt` | n/a | ☐ | ☐ | ☐ |
 | 6 | Per-tab analytics events `admin_<tab>`, `admin_action {action,result}` | `ScreenNames.kt`, `AnalyticsTracker` | GA4 | ☐ | ☐ | ☐ |
-| 7 | Admin notification centre (`ADMIN_SUBSCRIPTION`, `ADMIN_LEAD`, `LISTING_VERIFICATION_REQUEST`) opens the console | `DrawerDialogsHandler.kt`, `ProHostMessagingService.kt` | FS `user_profiles/{uid}/notifications` (L), FCM (no web push today) | ☐ | ☐ | ☐ |
+| 7 | Admin notification centre (`ADMIN_SUBSCRIPTION`, `ADMIN_LEAD`, `LISTING_VERIFICATION_REQUEST`) opens the console | `DrawerDialogsHandler.kt`, `ProHostMessagingService.kt` | FS `user_profiles/{uid}/notifications` (L), FCM (no web push today) | ☑ | ☐ | ☐ |
 
 ## Tab 0 — Packages
 | # | Feature | Android source | Backend | Web | Proof | Owner |

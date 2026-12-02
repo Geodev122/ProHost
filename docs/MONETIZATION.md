@@ -79,7 +79,7 @@ What changed:
 2. **Plan switches.** Monthly → yearly uses `CHARGE_FULL_PRICE`: the yearly price is charged now and Google Play turns the
    unused part of the paid month into extra days on the year (renews ≈ 1 year + those days). Yearly → monthly uses
    `DEFERRED` (takes effect at the yearly renewal date).
-3. **Remove the hard-coded GA4 secret** from `functions/src/admin/ga4Config.ts` and `scripts/seed-ga4-config.mjs` (it now lives in `app_config/ga4`).
+3. ~~**Remove the hard-coded GA4 secret**~~ Done: the code reads it from `app_config/ga4` / the environment (checked 2 Dec 2026).
 
 ## 2. How to check billing & monetization health
 

@@ -14,13 +14,9 @@ Apple, Push, In-App Purchase, App Attest) · TestFlight test information and bet
 both languages, launch offers for new subscribers (monthly: 1 month free; yearly: first year $79.99, was $39.99), as on Google Play.
 
 ## Still open — Claude
-| Item | Needs |
-|---|---|
-| Screenshots, iPhone 6.9" (English, Arabic) and the subscription review screenshot | version 1.0 submitted 23 Nov with the mock-ups; real iOS captures (`ios/store/screenshots-real`) go up with the next version (`--only screenshots`) |
-| Review notes + two demo accounts (Specialist, Pro Host) | notes now; accounts when the iOS build exists |
-| App Store Server Notifications URLs | the Apple billing backend (milestone D) |
-| Build attached to the version | the Compose iOS app (milestone C) |
-| Privacy manifest, purpose strings, `apple-app-site-association` | repository work, in progress |
+Nothing (checked 2 Dec 2026): real iOS screenshots uploaded (28 Nov), review notes and both demo accounts set (22 Nov), App Store
+Server Notifications URLs set, builds attached (1.0.1 build 25 approved 1 Dec; 1.0.2 build 29 in review), privacy manifest, purpose
+strings and `apple-app-site-association` live. Next Apple items are on the tracker: B12 (1.0.2 review), B14 (iOS 27 SDK by April 2027).
 
 ## Still open — owner (Apple offers no API for these, or they are personal details)
 1. ~~Paid Apps Agreement~~ Active (owner, 14 Nov 2026).
