@@ -45,8 +45,9 @@
   as sensitive; don't copy those values into code, logs, artifacts or other repos.
 
 ## Android 17 location button (Play rule for apps targeting API 37; built 2 Dec 2026, 1.0.57)
-- Precise location on Android 17+ comes only through the system location button: `LocateMeButton` (shared expect; Android actual wraps
-  Jetpack `androidx.core.locationbutton:locationbutton-compose`), manifest `ACCESS_FINE_LOCATION` with `usesPermissionFlags="onlyForLocationButton"`
+- Precise location on Android 17+ comes only through the system location button: `LocateMeButton` (shared expect; Android actual wraps the View
+  widget `androidx.core.locationbutton:locationbutton` in an AndroidView; never the `locationbutton-compose` artifact: it forces alpha
+  Compose / Material 3 versions on the whole app; the system button needs ≥ 48 dp and must stay unobscured), manifest `ACCESS_FINE_LOCATION` with `usesPermissionFlags="onlyForLocationButton"`
   and `USE_LOCATION_BUTTON`. Runtime prompts use `runtimeLocationPermissions()` (approximate only on API 37+). Never request
   ACCESS_FINE_LOCATION at runtime on API 37+, and add any new "where am I" control through `LocateMeButton`.
 - Below Android 17, while locating, and if the system cannot render it, `LocateMeButton` draws the old button unchanged (Parity Gate renders

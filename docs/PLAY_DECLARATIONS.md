@@ -28,7 +28,9 @@ Open the policy notice of 29 Oct (Policy status, Inbox, or Policy and programs >
   17 Jun 2026; a `LocationButton` composable; the library draws the secure system button on Android 17+ and falls back to the normal
   permission flow on Android 16 and lower). Manifest: ACCESS_FINE_LOCATION marked for the location button only (`onlyForLocationButton`;
   confirm the exact attribute and any extra permission against the official guide when building; CI resolves the artifact).
-- **Built in 1.0.57 (owner OK 2 Dec 2026):** `LocateMeButton` (shared; Android actual = Jetpack `LocationButton`, icon only, our colours;
+- **Built in 1.0.57 (owner OK 2 Dec 2026):** `LocateMeButton` (shared; Android actual = Jetpack's View `LocationButton` from `androidx.core.locationbutton:locationbutton` in an
+  AndroidView, icon only, our colours, at least 48 dp (the pin picker's 40 dp button is 48 dp on Android 17); not the Compose artifact,
+  which forces alpha Compose 1.12.0-alpha03 / Material 3 1.5.0-alpha on the whole app and changed two renders;
   falls back to today's button below Android 17, while locating, or if the system cannot render it), `runtimeLocationPermissions()` (approximate
   only on API 37+), manifest `usesPermissionFlags="onlyForLocationButton"` + `USE_LOCATION_BUTTON`. Original plan: (1) on Android 17+ the two "Locate me"
   controls become the system location button (system look, our placement); Android 16 and lower and iPhone unchanged; (2) the launch

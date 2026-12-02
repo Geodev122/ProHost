@@ -82,7 +82,8 @@ jetbrains-lifecycle-runtime-compose = { group = "org.jetbrains.androidx.lifecycl
 jetbrains-ui-backhandler = { group = "org.jetbrains.compose.ui", name = "ui-backhandler", version.ref = "jetbrainsBackhandler" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
 play-services-location = { group = "com.google.android.gms", name = "play-services-location", version.ref = "playServicesLocation" }
-androidx-locationbutton-compose = { group = "androidx.core.locationbutton", name = "locationbutton-compose", version.ref = "locationButton" }
+# The View widget, not locationbutton-compose: the Compose artifact forces Compose 1.12.0-alpha03 and Material 3 1.5.0-alpha (it changed renders).
+androidx-locationbutton = { group = "androidx.core.locationbutton", name = "locationbutton", version.ref = "locationButton" }
 maps-compose = { group = "com.google.maps.android", name = "maps-compose", version.ref = "mapsCompose" }
 play-services-maps = { group = "com.google.android.gms", name = "play-services-maps", version.ref = "playServicesMaps" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }

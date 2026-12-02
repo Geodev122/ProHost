@@ -561,3 +561,8 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   used by the Explore map and the host pin picker; `runtimeLocationPermissions()` asks approximate only on API 37+ (map prompt, launch prompt,
   sign-up); manifest `onlyForLocationButton` flag on ACCESS_FINE_LOCATION + `USE_LOCATION_BUTTON`; unit test; version 1.0.57 (57) with notes.
   Screens rendered at SDK 34 by the Parity Gate are unchanged by design.
+- 2026-12-02 23:20 UTC: C10 Parity Gate (46979348952) failed on 2 renders (`delete_listing_ar/rtl`, a dialog with no map). Cause, read from
+  Google Maven by the diagnostics workflow: `locationbutton-compose:1.0.0-alpha01` declares Compose foundation/ui/runtime
+  1.12.0-alpha03, Material 3 1.5.0-alpha21 and activity-compose 1.13.0, which upgraded those libraries for the whole app. Switched to the
+  View widget `androidx.core.locationbutton:locationbutton` (needs only appcompat 1.7.1, lifecycle-runtime 2.8.2, annotation; minSdk 24)
+  inside an AndroidView. The system button's own rules: at least 48 dp (else taps are ignored), 4-8 dp touch padding, must not be covered.

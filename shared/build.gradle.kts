@@ -60,7 +60,7 @@ kotlin {
       implementation(libs.play.services.auth)
       implementation(libs.androidx.core.ktx) // FileProvider for the camera capture file
       implementation(libs.play.services.location) // "turn on location" settings dialog (rememberLocationAccess)
-      implementation(libs.androidx.locationbutton.compose) // Android 17+ system location button (Play rule for API 37, tracker C10)
+      implementation(libs.androidx.locationbutton) // Android 17+ system location button (Play rule for API 37, tracker C10); View widget in AndroidView
       implementation(libs.maps.compose) // PlatformMap (Google Maps Compose), same versions as the app
       implementation(libs.play.services.maps)
       implementation(libs.androidx.credentials) // AuthCredentials (Google sign-in, saved passwords), same versions as the app
