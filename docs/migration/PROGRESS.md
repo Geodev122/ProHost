@@ -539,3 +539,6 @@ C1 step 4 — Storage on iOS: shared `BridgedStorageGateway` (Android paths, con
 ### 3 Dec 2026 — owner short list and decisions
 Owner list rewritten as numbered steps with direct links (`docs/OWNER_TODO.md` "Your list"); M1/M3/M4/M5 decided (`DECISIONS.md`);
 tracker row M6 holds the "remind me later" items (reminder 10 Dec). No app code changed.
+
+### 3 Dec 2026 — legal name in the website footer (owner request, Meta business verification)
+Footer copyright on every page names the operator's legal name in Arabic and English (`build-seo-pages.js` footer(), `index.html`).

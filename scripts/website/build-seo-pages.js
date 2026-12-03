@@ -88,7 +88,7 @@ function footer(ar) {
     <nav aria-label="Popular searches" class="fcol"><b>${ar ? "مساحات" : "Find a space"}</b>${links}<a href="/ar" lang="ar">العربية</a></nav>
     <nav aria-label="Company" class="fcol"><b>ProHost</b><a href="/">Home</a><a href="/#premium">Premium</a><a href="/#contact">Contact</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Use</a><a href="/delete-account">Delete account</a></nav>
   </div>
-  <div class="copy"><span>© 2026 ProHost · admin@pro-host.tech</span></div>
+  <div class="copy"><span>© 2026 ProHost, operated by <span lang="ar" dir="rtl">جورج خليل النجار</span> (Georges Khalil El Najjar) · admin@pro-host.tech</span></div>
 </div></footer>`;
 }
 

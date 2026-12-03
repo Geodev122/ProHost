@@ -771,3 +771,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   behind settings, practice basics written, owner alert number stored. The front-desk session waits on the owner: Meta webhook Verify and
   save + field subscriptions, the correct WABA ID in the console ("WABA fixed"), Approve of the crisis text, the shared line. Tracker K8/J7
   → blocked (owner). E8 not reported done, so no iamtrim run.
+- 3 Dec 2026 (front-desk session, owner request): Meta business verification refused "جورج خليل النجار" because the legal name was
+  not on the website. Footer of every page now reads "© 2026 ProHost, operated by جورج خليل النجار (Georges Khalil El Najjar) ·
+  admin@pro-host.tech": `scripts/website/build-seo-pages.js` footer() + rebuilt pages, and `public/index.html` by hand. Only the
+  footer line changed (12 files, 1 line each). Legal pages (`<!--OPERATOR-->` "Georges El Najjar") untouched.
