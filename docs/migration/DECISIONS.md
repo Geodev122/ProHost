@@ -69,3 +69,10 @@ The three repositories mix the Android admin tools (schema, legal documents, dem
 `updatePricing` / `setListingVerification` / `setListingSubscriptionActive` on `FunctionsGateway`) are compiled into the iOS framework until
 the P1.F cutover deletes the Android admin. No iOS screen reaches them, and rules + callables still enforce the ADMIN claim. Chosen
 over splitting the admin parts out now because the owner's rule forbids touching Android admin code before the web console passes its 70 items.
+
+## Gate baseline golden-v1058 (3 Dec 2026)
+The Parity Gate now diffs against `refs/design-shots/golden-v1058` (run 47018092039: the app as of 1.0.58, rendered with the frozen
+harness clock and local photos). Every change the owner approved since golden-v1047 (dated booking, report/block, map markers F,
+dark-mode contrast, Red December card, Download my data, …) is in it, so `docs/migration/approved-changes.json` is empty again
+(prefixes, files and the `_dark` suffix). Proof: gate run 47021359196 on 23ccba7, 285 compared, 0 not identical, 0 approved.
+golden-v1047 is kept as the record of the untouched app. A new owner-approved change goes on the approved list until the next golden.

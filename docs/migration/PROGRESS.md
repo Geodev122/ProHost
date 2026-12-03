@@ -495,3 +495,5 @@ C1 step 4 — Storage on iOS: shared `BridgedStorageGateway` (Android paths, con
   iPhone; the Android file and the iOS copy `IosPaymentReminders` are gone. Per platform only: `formatUsdCurrency` (Android
   `NumberFormat(Locale.US)`, iOS `NSNumberFormatter` en_US) and which failure means "no calendar app" (Android
   `ActivityNotFoundException`, iOS any). Date reading proved equal to the old `SimpleDateFormat` (`PaymentCalendarDateTest`).
+- 3 Dec 2026: gate baseline golden-v1058 (H3). Captured on `main` 729786b (run 47018092039); `parity-gate.yml` diffs against it,
+  `approved-changes.json` emptied. First gate on it (run 47021359196): 285 compared, 0 not identical, 0 approved.

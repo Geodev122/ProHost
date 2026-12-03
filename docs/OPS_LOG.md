@@ -608,3 +608,5 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   the whole index on a cold start. It now loads on first use (`functions/src/lib/googleApis.ts`; the paused agent copy has its own
   loader in `sheetsBridge.ts` because of the boundary test): index load ~300 ms, `googleapis` not loaded at all for functions that
   never call a Google REST API. Same `google` object, no behaviour change; 361 functions tests green.
+- 3 Dec: Parity Gate baseline switched to golden-v1058 (the app as of 1.0.58, frozen clock); the approved-changes list is empty again
+  and the first gate on it compared 285 renders with 0 differences. Backend deploy 9569cd8 (lazy `googleapis`) green incl. e2e.
