@@ -6,21 +6,23 @@ import { MaskText } from "../lib/MaskText";
 import { Sfx } from "../lib/Sfx";
 import { useLayout, wipeClose, wipeOpen } from "./common";
 
-export type ChapterTitleProps = { number: string; title: string; kicker?: string; lang: Lang };
+export type SectionTitleProps = { number: string; title: string; kicker?: string; lang: Lang };
 
-/** Chapter card for long videos: wipes open from the reading-start side, number pops, title rises, wipes away at the end. */
-export const ChapterTitle: React.FC<ChapterTitleProps> = ({ number, title, kicker, lang }) => {
+/** Section card (part 1, 2, 3 of a Reel or a longer video): wipes open from the reading-start side, number pops,
+ * title rises, wipes away at the end. Sits in the upper middle of a Reel, the upper third of a 4:5 post, bottom-start in 16:9. */
+export const SectionTitle: React.FC<SectionTitleProps> = ({ number, title, kicker, lang }) => {
   const frame = useCurrentFrame();
-  const { s, portrait, fps, dur } = useLayout();
+  const { s, aspect, safe, fps, dur } = useLayout();
   const rtl = lang === "ar";
   const open = tween(frame, fps, 0, 0.55, 0, 1, EASE.inOut);
   const close = tween(frame, fps, dur - 0.5, 0.45, 0, 1, EASE.in);
   const bar = tween(frame, fps, 0.3, 0.5, 0, 1, EASE.out);
   const n = springAt(frame, fps, 0.28, SPRING.bouncy);
   const k = tween(frame, fps, 0.45, 0.4, 0, 1);
-  const pos: React.CSSProperties = portrait
-    ? { left: 110 * s, right: 150 * s, top: 560 * s }
-    : { [rtl ? "right" : "left"]: 96 * s, bottom: 110 * s };
+  const pos: React.CSSProperties =
+    aspect === "reel" ? { left: safe.left + 40 * s, right: safe.right, top: 560 * s }
+    : aspect === "feed" ? { left: safe.left + 40 * s, right: safe.right + 40 * s, top: 300 * s }
+    : { [rtl ? "right" : "left"]: safe.left, bottom: 110 * s };
   return (
     <AbsoluteFill dir={dir(lang)}>
       <div
@@ -48,7 +50,7 @@ export const ChapterTitle: React.FC<ChapterTitleProps> = ({ number, title, kicke
               {kicker}
             </div>
           ) : null}
-          <MaskText text={title} lang={lang} start={0.42} stagger={0.06} style={{ fontWeight: 800, fontSize: 76 * s, lineHeight: leading(lang, 1.05), letterSpacing: tracking(lang, -1.5 * s), color: C.white, maxWidth: (portrait ? 620 : 1100) * s }} />
+          <MaskText text={title} lang={lang} start={0.42} stagger={0.06} style={{ fontWeight: 800, fontSize: 76 * s, lineHeight: leading(lang, 1.05), letterSpacing: tracking(lang, -1.5 * s), color: C.white, maxWidth: (aspect === "landscape" ? 1100 : 620) * s }} />
         </div>
       </div>
       <Sfx at={0.3} kind="whoosh" volume={0.5} />

@@ -12,12 +12,22 @@
 
 Truth gate: all pass (no numbers presented as research; "4 days" is framed as an example week, not a statistic).
 
-**Winner for the Reel: #1** (the video *is* a list, so the hook and the structure agree and the progress bar pays
-it off). **#2 becomes the thumbnail** ("Empty 4 days" + the week grid), so title and thumbnail don't repeat each other.
+**Winner for the Reel: #1** (the Reel *is* a list, so the hook and the structure agree and the progress bar pays it
+off). **#2 becomes the cover** ("Empty 4 days" + the week grid), so the cover and the Reel's first second don't repeat
+each other, and **the caption's first line** joins them: "Empty office 4 days a week? These 3 mistakes keep it that
+way." (62 characters, all visible before "more", with the words an owner would search for).
 
-## Title + thumbnail
-- Title tested: "3 mistakes that keep your office empty" (38 characters). `thumbtest.js` showed the search row cuts it
-  to "3 mistakes that keep your…", hiding the key word. **Use: "Empty office? 3 mistakes keeping it that way"**
-  (44 characters, key words first).
-- Thumbnail: `thumb.html` (1280×720): "Empty / *4 days*" + a 7-day grid (3 booked ✓, 4 empty ✕), centred, bottom-right
-  clear for the duration badge; readable at 168×94 on light and dark.
+## Cover + caption first line (`covertest.js`)
+
+- Cover: `cover.html` (1080×1920, EN and `?lang=ar`): "Empty / *4 days*" + a 7-day grid (3 booked ✓, 4 empty ✕),
+  inside the Reel safe zone and the middle 1080×1440 that the profile grid keeps.
+- Tested next to the live grid (`marketing/live/post01-03.jpg`): the words read in the 3:4 tile on light and dark; the
+  navy tile keeps the grid's light/dark alternation; nothing sits under the buttons on full screen; the caption line
+  carries the hook. Arabic passes the same checks.
+- Carousel slide 1 (`carousel.html`) passes the grid test too; its hook is smaller in the tile than the Reel cover's,
+  which is fine for a carousel (people meet it in the feed at full size first).
+
+## Why the Reel cover isn't the Reel's first frame
+
+The first frame has to start the motion (the hook rising word by word); the cover has to work as a still in a tile
+130 px wide. Two jobs, two designs. Set `cover.png` as the cover when posting ("Edit cover" → "Add from camera roll").

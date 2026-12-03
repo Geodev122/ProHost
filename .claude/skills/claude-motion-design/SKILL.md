@@ -19,8 +19,10 @@ Read `claude-motion` for taste before designing; this skill is the how.
 | `marketing/studio/kit/mix.js` | sound effects on the cues + voice + ducked music, two-pass loudness to -14 LUFS |
 | `marketing/studio/kit/sfx.js` | procedural sound effects (whoosh swish riser pop click tick impact chime type sparkle) |
 | `marketing/studio/kit/contact.js` | contact sheet of any video (checks finished files, including transparent ones) |
-| `marketing/studio/kit/thumbtest.js` | thumbnail + title at real feed sizes (see `youtube-agent`) |
-| `marketing/studio/templates/reel-9x16.html` | a complete 14 s reel (EN, `?lang=ar` for Arabic) that uses every technique |
+| `marketing/studio/kit/carousel.js` | carousel page → one PNG (or JPG) per slide, a contact sheet with lint boxes, the grid crop of slide 1, lint JSON |
+| `marketing/studio/kit/covertest.js` | a cover or post in the profile grid, Reels tab, full screen with app chrome, or home feed (see `instagram-agent`) |
+| `marketing/studio/templates/reel-9x16.html` | a complete 14 s Reel (EN, `?lang=ar` for Arabic) that uses every technique |
+| `marketing/studio/templates/carousel-4x5.html` | a 6-slide carousel (cover, 3 points, summary, end) with counter and progress bar, EN and `?lang=ar` |
 
 ## The loop
 
@@ -38,6 +40,24 @@ For Arabic, render the same page with a query: `scene.html?lang=ar` (output name
 In a browser: `scene.html?play` plays the loop, `?t=3.2` freezes a frame, `&guides` draws the safe zone.
 
 **Never deliver without reading the sheet and the lint.** Fix every error; justify or fix every warning.
+
+## Carousels, covers and stills
+
+```bash
+cd marketing/studio
+mkdir -p projects/<p> && sed 's#\.\./kit/#../../kit/#g; s#\.\./\.\./source/#../../../source/#g' templates/carousel-4x5.html > projects/<p>/carousel.html
+# edit the copy block (C.en / C.ar) and add or remove <section class="slide"> elements
+node kit/carousel.js projects/<p>/carousel.html                 # slides + sheet + grid crop + lint
+node kit/carousel.js "projects/<p>/carousel.html?lang=ar"       # the Arabic version
+node kit/covertest.js projects/<p>/out/carousel-01.png --caption "First line…" --grid ../live/post01.jpg,../live/post02.jpg
+```
+
+- Every slide is a `<section class="slide">` filling 1080×1350; `carousel.js` shows one at a time, calls `render(0)` and
+  `__lint(0)`, and writes `<stem>-01.png … -NN.png` in posting order, `_sheet.png`, `_grid.png` (3:4 crop of slide 1)
+  and `_lint.json`. `--jpg` writes JPEG 95, `--strict` exits 2 on lint errors.
+- A Reel cover or a single post is a one-frame scene: `S.scene({ w: 1080, h: 1920, dur: 1, safe: "vertical" })`
+  (cover: key words in the middle 1080×1440) or `h: 1350, safe: "feed"`, exported with `render.js --preview --stills 0`.
+- Animated carousel slides (a short video per slide) are ordinary scenes at 1080×1350 rendered with `render.js`.
 
 ## render.js options
 
@@ -136,6 +156,7 @@ Mark decorative text that may break rules on purpose (e.g. a huge outlined numbe
 
 ## Formats
 
-`S.scene` sizes: 1080×1920 (`safe: "vertical"` Reels/Shorts/TikTok, `"story"`), 1080×1350 (`"feed"`), 1920×1080
-(`"landscape"`), 1280×720 thumbnails. A still (carousel slide, thumbnail, cover) is a scene with `dur: 1` and no
-tweens, exported with `--preview --stills 0`.
+`S.scene` sizes: 1080×1920 (`safe: "vertical"` for Reels and covers, `"story"` for Stories: 250 px free top and
+bottom), 1080×1350 (`"feed"` for carousels and posts), 1920×1080 (`"landscape"`, other platforms). A still (slide,
+cover, post) is a scene with `dur: 1` and no tweens. `render.js` also writes `_grid.png`, the 3:4 profile-grid crop of
+the cover frame, for every render.

@@ -41,7 +41,7 @@ const items = times.map((t) => {
   return { file: f, label: `${t.toFixed(2)} s` };
 });
 
-const SAFE = { vertical: [250, 450, 70, 150], story: [220, 300, 60, 60], feed: [60, 60, 70, 70], landscape: [54, 54, 96, 96] };
+const SAFE = { vertical: [250, 450, 70, 150], story: [250, 250, 60, 60], feed: [60, 60, 70, 70], landscape: [54, 54, 96, 96] };
 let safe = null;
 if (A.safe && SAFE[A.safe]) {
   const [t, b, l, r] = SAFE[A.safe], k = st.width / (A.safe === "landscape" ? 1920 : 1080);

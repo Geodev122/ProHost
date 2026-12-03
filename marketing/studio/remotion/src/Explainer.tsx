@@ -77,7 +77,7 @@ const BeatView: React.FC<{ beat: Beat; lang: Lang }> = ({ beat, lang }) => {
   const num = beat.n != null ? springAt(frame, fps, 0.05, SPRING.bouncy) : 0;
   const sub = tween(frame, fps, 0.55, 0.5, 0, 1);
   const logo = springAt(frame, fps, 0.1, SPRING.bouncy);
-  // The opening beat is already on screen at frame 0 (thumbnail, muted autoplay); its key words land at 0.3 s instead.
+  // The opening beat is already on screen at frame 0 (muted autoplay, often the cover); its key words land at 0.3 s instead.
   const opening = beat.kind === "title" && beat.start === 0;
   const push = 1 + 0.03 * Math.min(1, frame / (len * fps)); // slow push-in: life without visible movement
   return (
@@ -143,7 +143,7 @@ export const Explainer: React.FC<ExplainerProps> = ({ lang, beats, voice, voiceA
   );
 };
 
-// Demo content (ProHost voice; Arabic is Lebanese). Replace with a script from youtube-script-writer.
+// Demo content (ProHost voice; Arabic is Lebanese). Replace with a script from instagram-script-writer.
 export const DEMO: Record<Lang, Beat[]> = {
   en: [
     { start: 0, end: 3, kind: "title", say: "Three mistakes that keep your office empty.", head: "3 mistakes that keep\nyour office empty", accent: ["3", "empty"] },

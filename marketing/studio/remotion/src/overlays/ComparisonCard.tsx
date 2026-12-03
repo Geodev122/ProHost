@@ -18,7 +18,7 @@ const Icon: React.FC<{ good: boolean; size: number }> = ({ good, size }) => (
 /** "Old way vs new way": the left card is the loser (muted, ✕), the right card the winner (white, ✓, lifts at the end). Rows reveal in pairs. */
 export const ComparisonCard: React.FC<ComparisonCardProps> = ({ title, left, right, lang }) => {
   const frame = useCurrentFrame();
-  const { s, portrait, fps, dur } = useLayout();
+  const { s, portrait, safe, fps, dur } = useLayout();
   const rows = Math.max(left.items.length, right.items.length);
   const rowAt = (i: number, side: 0 | 1) => 0.75 + i * 0.42 + side * 0.18;
   const leave = tween(frame, fps, dur - 0.4, 0.35, 0, 1, EASE.in);
@@ -58,7 +58,7 @@ export const ComparisonCard: React.FC<ComparisonCardProps> = ({ title, left, rig
   };
   return (
     <AbsoluteFill dir={dir(lang)} style={{ fontFamily: fontFamily(lang), opacity: 1 - leave, transform: `scale(${1 - leave * 0.04})` }}>
-      <div style={{ position: "absolute", left: (portrait ? 110 : 140) * s, right: (portrait ? 150 : 140) * s, top: (portrait ? 250 : 54) * s, bottom: (portrait ? 450 : 54) * s, display: "flex", flexDirection: "column", justifyContent: "center" }}>
+      <div style={{ position: "absolute", left: portrait ? safe.left + 40 * s : 140 * s, right: portrait ? safe.right : 140 * s, top: safe.top, bottom: safe.bottom, display: "flex", flexDirection: "column", justifyContent: "center" }}>
         {title ? (
           <MaskText text={title} lang={lang} start={0.05} style={{ fontWeight: 800, fontSize: (portrait ? 78 : 72) * s, lineHeight: leading(lang, 1.05), letterSpacing: tracking(lang, -1.5 * s), color: C.white, textAlign: "center", textShadow: "0 4px 24px rgba(0,0,0,.45)", marginBottom: 44 * s }} />
         ) : null}

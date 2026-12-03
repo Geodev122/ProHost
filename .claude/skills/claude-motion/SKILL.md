@@ -106,7 +106,7 @@ about one effect per beat, plus the transitions.
 - Text moving while it should be read; long entrances (> 1 s) on text; elastic or 3D-flipped text.
 - Motion in random directions; transitions on every cut; spinning logos.
 - Linear easing on position; overshoot on big, heavy things.
-- A blank or half-built first frame (frame 0 is the thumbnail and the muted autoplay).
+- A blank or half-built first frame (frame 0 is what people see while it autoplays muted, and often the cover).
 - Captions that jump position or size between pages.
 
 ## 10. Review (every render)

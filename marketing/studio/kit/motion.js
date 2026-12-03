@@ -527,8 +527,8 @@
 
   // ---------------------------------------------------------------- layout lint (used by render.js --lint)
   const SAFE = {
-    vertical: { top: 250, bottom: 450, left: 70, right: 150 }, // Reels / TikTok / Shorts UI chrome at 1080x1920
-    story: { top: 220, bottom: 300, left: 60, right: 60 },
+    vertical: { top: 250, bottom: 450, left: 70, right: 150 }, // Instagram Reels UI at 1080x1920 (buttons right, caption and audio line at the bottom); also fits TikTok / Shorts
+    story: { top: 250, bottom: 250, left: 60, right: 60 }, // Instagram Stories: progress bar and handle on top, reply field at the bottom
     feed: { top: 60, bottom: 60, left: 70, right: 70 },          // 4:5 post; the profile grid crops 34 px each side
     square: { top: 60, bottom: 60, left: 60, right: 60 },
     landscape: { top: 54, bottom: 54, left: 96, right: 96 },     // 16:9 title-safe (90%)

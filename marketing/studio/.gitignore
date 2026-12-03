@@ -1,4 +1,4 @@
 # Renders, stills, contact sheets, mixes: delivered as files, never committed
 out/
 **/out/
-.thumbtest.html
+.covertest.html

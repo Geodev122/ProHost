@@ -497,3 +497,14 @@ C1 step 4 — Storage on iOS: shared `BridgedStorageGateway` (Android paths, con
   Arabic fractions/times need `dir="ltr"` islands; `--image-format=png` is required for alpha in Remotion.
 - 2026-12-03: Studio review fixes from contact sheets: ComparisonCard's winner lifts instead of scaling (scaling pushed it
   past the vertical safe zone); `mix.js --keep-audio` normalises Remotion renders (and ducks music under their voice).
+- 2026-12-03: Studio retargeted to Instagram (owner: "make it for instagram not youtube"): skills renamed
+  `claude-instagram`, `instagram-agent`, `instagram-script-writer` and rewritten (Reel / carousel / Story hooks, cover +
+  caption first line as one unit, caption + hashtags + alt text, outlier Reels from the Reels tab, sends/saves/watch time,
+  trial Reels, calendars); new `kit/carousel.js` (one PNG per slide + sheet + grid crop + lint), `kit/covertest.js`
+  (grid, Reels tab, full screen, feed; replaces the YouTube `thumbtest.js`), `templates/carousel-4x5.html` (counter and
+  progress bar instead of arrows, EN/AR); Story safe zone 250 px top and bottom; Remotion overlays default to 1080×1920
+  with per-aspect safe zones (`reel` / `feed` / `landscape`), ChapterTitle → `SectionTitle`; example project gets a Reel
+  cover, caption and carousel; detailed guide `marketing/studio/HOW_TO_USE.md`. Lessons: a Reel cover is designed
+  separately from frame 0 (the grid keeps only the middle 1080×1440); a centred card in a Reel must centre inside the
+  safe zone, not the frame (the counter ran under the buttons); Lebanese Arabic copy keeps the English words the voice
+  file lists (calendar, requests).

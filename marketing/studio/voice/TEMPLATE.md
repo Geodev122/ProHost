@@ -1,7 +1,7 @@
-# Voice: <your name or channel>
+# Voice: <your name or account>
 
 Copy this file to `voice/<name>.md` and fill it in. The more real examples you paste, the less the writing sounds
-like AI. Skills read it before every hook, script and caption (`youtube-agent`, `youtube-script-writer`, `content-os`).
+like AI. Skills read it before every hook, script and caption (`instagram-agent`, `instagram-script-writer`, `content-os`).
 
 ## 1. Five questions (answer in your own words)
 1. Who is the one person you make this for? (job, situation, what keeps them up at night)

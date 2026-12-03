@@ -1,18 +1,26 @@
 ---
-name: youtube-script-writer
-description: Writes visually mapped scripts. Every spoken line gets what is on screen (exact text), what we see and how it moves, the camera, the transition and the sound effect, as an AV table (script.md) plus a machine-readable shot list (shots.json) that the motion skills render directly. Use when asked for a script, a voiceover, a storyboard, a shot list, or to turn an idea or hook into a video plan.
+name: instagram-script-writer
+description: Writes visually mapped Instagram scripts. Reels get an AV table where every spoken line has its exact on-screen text, what we see and how it moves, the camera, the transition and the sound effect, plus a machine-readable shot list (shots.json) the motion skills render directly. Carousels get a slide-by-slide script (slides.md) that drops into the carousel template; Stories get a frame-by-frame sequence with stickers. Use when asked for a script, a voiceover, a storyboard, a shot list, carousel slides, a Story sequence, or to turn an idea or hook into an Instagram plan.
 ---
 
-# YouTube script writer: the AV script
+# Instagram script writer: Reels, carousels, Stories
 
-A script is not text with a video attached. Each line is written together with the picture that carries it, so
-the motion skills never have to guess. Inputs: the brief, `research.md` (structure), `hooks.md` (the winning hook)
-and the voice file. Outputs: `script.md` (for people) and `shots.json` (for the renderers).
+A script is not text with a picture attached. Each line is written together with the picture that carries it, so the
+motion skills never have to guess. Inputs: the brief, `research.md` (structure), `hooks.md` (the winning hook) and the
+voice file. Outputs by format:
+
+| Format | File for people | File for the renderer |
+|---|---|---|
+| Reel (1080×1920) | `script.md` (AV table) | `shots.json` (Remotion `Explainer` props + HTML kit notes) |
+| Carousel (1080×1350) | `slides.md` (slide table) | `carousel.html` (copy of `templates/carousel-4x5.html` with the copy filled in) |
+| Story (1080×1920 frames) | `story.md` (frame table) | one HTML page per frame, or a scene with `safe: "story"` |
+| Caption | `caption.md` (from `instagram-agent`) | n/a |
 
 ## Writing rules
 
 - **For the ear**: short sentences, one idea per line, contractions, the words the voice file uses. Read every line
   aloud before you keep it.
+- **Muted first.** Most Reels are watched without sound at first: the words on screen must carry the story alone.
 - **On-screen text is not a transcript.** Show the 2–6 words that carry the line (the number, the noun, the turn),
   in sync with the moment they're said. Full captions are a separate layer (Remotion `Captions`).
 - **Every line changes the picture.** If two lines in a row show the same frame, add a camera move, a highlight,
@@ -82,6 +90,41 @@ Render it directly with Remotion (extra fields are ignored):
 cd marketing/studio/remotion && npx remotion render Explainer out/x.mp4 --props=../projects/<p>/shots.json
 ```
 
+## slides.md: the carousel script
+
+```markdown
+| # | Role | Headline (exact) | Support line | Visual | Reason to swipe |
+|---|---|---|---|---|---|
+| 1 | cover / hook | 3 mistakes that keep your office *empty* | (kicker) For office owners | navy, hook huge, "Swipe" | the list is unopened |
+| 2 | point (2nd-best) | Renting by the *month* only | Most people need a few hours, not a lease. | outlined 01 | "02" waits |
+| … | | | | | |
+| 6 | end | Save this for later. | Link in bio | logo | n/a |
+```
+
+- **One idea per slide**, ≤ 12 words in the headline, ≤ 20 in the support line; type ≥ 44 px at 1080 wide.
+- Slide 1 is the cover and the grid tile (works alone in a 3:4 crop). Slide 2 pays something at once and also works as a
+  second hook (Instagram may show it again to people who didn't swipe).
+- The second-to-last slide sums up; the last asks for one action (save, send, comment a word, link in bio).
+- 6–10 slides is typical; up to 20 is allowed. Every slide has the same size (1080×1350); mixed sizes get cropped.
+- Arabic: a separate copy block in the same page (`?lang=ar`), written in the dialect; the counter and progress bar flip
+  by themselves; no arrows (direction is ambiguous across languages).
+
+## story.md: the Story sequence
+
+```markdown
+| # | Frame text (exact) | Sticker | Visual | Seconds |
+|---|---|---|---|---|
+| 1 | Is your office empty on Tuesdays? | poll: Yes / Sometimes | navy, big question | 5 |
+| 2 | Most people need a room for a few hours. | none | three time chips | 5 |
+| 3 | List it by the hour, day or month. | none | calendar fills | 6 |
+| 4 | Want to try? | link sticker → pro-host.tech/ig | arrow to the sticker area | 5 |
+```
+
+- 4–7 frames; text ≤ 15 words per frame, readable in the time; top and bottom 250 px free (Instagram's bars and the
+  reply field).
+- Stickers (poll, quiz, question, slider, link) are added in the app when posting: leave a clear area for each and say
+  where in the table. The link sticker is the only clickable link on Instagram besides the bio.
+
 ## Timing against a real voice
 
 1. Write the script with estimated times (words ÷ pace).
@@ -92,4 +135,5 @@ cd marketing/studio/remotion && npx remotion render Explainer out/x.mp4 --props=
    transcription is available) before any motion is designed. Motion follows the voice, never the other way round.
 4. No silence longer than 0.8 s unless a visual beat fills it on purpose.
 
-Hand-off: `claude-motion` (taste) → `claude-motion-design` (HTML kit) or `claude-remotion`.
+Hand-off: `claude-motion` (taste) → `claude-motion-design` (HTML kit, carousels and Stories) or `claude-remotion`
+(voice-led Reels).

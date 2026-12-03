@@ -19,7 +19,7 @@ export type AnimatedCounterProps = {
 /** Big number that counts up (fast, then settles), lands with a pop, label underneath. Numbers stay left-to-right in Arabic. */
 export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({ to, from = 0, decimals = 0, prefix = "", suffix = "", label, lang, digits }) => {
   const frame = useCurrentFrame();
-  const { s, portrait, fps, dur } = useLayout();
+  const { s, aspect, safe, width, fps, dur } = useLayout();
   const inP = springAt(frame, fps, 0, SPRING.gentle);
   const count = tween(frame, fps, 0.3, 1.5, 0, 1, EASE.out);
   const land = springAt(frame, fps, 1.75, SPRING.bouncy);
@@ -29,13 +29,15 @@ export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({ to, from = 0, 
   const v = from + (to - from) * count;
   const num = toDigits(v.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }), digits);
   return (
-    <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", paddingBottom: portrait ? 260 * s : 0 }}>
+    <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", paddingBottom: aspect === "reel" ? 260 * s : 0, paddingLeft: safe.left, paddingRight: safe.right }}>
       <div
         dir={dir(lang)}
         style={{
           fontFamily: fontFamily(lang),
           textAlign: "center",
-          padding: `${44 * s}px ${80 * s}px ${50 * s}px`,
+          padding: `${44 * s}px ${(aspect === "landscape" ? 80 : 56) * s}px ${50 * s}px`,
+          maxWidth: width - safe.left - safe.right,
+          boxSizing: "border-box",
           borderRadius: 40 * s,
           background: "rgba(28, 42, 64, 0.94)",
           boxShadow: `0 ${30 * s}px ${70 * s}px rgba(0,0,0,.35)`,
@@ -48,7 +50,7 @@ export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({ to, from = 0, 
           {num}
           <span style={{ color: C.orange }}>{suffix}</span>
         </div>
-        <div style={{ fontWeight: 600, fontSize: 46 * s, color: "rgba(255,255,255,.8)", marginTop: 16 * s, opacity: lab, transform: `translateY(${(1 - lab) * 20 * s}px)` }}>{label}</div>
+        <div style={{ fontWeight: 600, fontSize: 46 * s, lineHeight: 1.25, textWrap: "balance", color: "rgba(255,255,255,.8)", marginTop: 16 * s, opacity: lab, transform: `translateY(${(1 - lab) * 20 * s}px)` }}>{label}</div>
       </div>
       {[0.45, 0.65, 0.85, 1.05, 1.3, 1.55].map((t) => (
         <Sfx key={t} at={t} kind="tick" volume={0.45} />

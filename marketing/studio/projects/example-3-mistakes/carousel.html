@@ -1,0 +1,109 @@
+<!doctype html>
+<!-- Studio template: Instagram carousel, 6 slides at 1080x1350 (4:5), English or Arabic (?lang=ar).
+     Slide 1 is the cover (it must work alone in the grid's 3:4 crop), one idea per slide, a counter instead of arrows
+     (works in both reading directions), the last slide asks for a save and points to the bio.
+     Export (from marketing/studio): node kit/carousel.js projects/example-3-mistakes/carousel.html   (Arabic: add ?lang=ar)
+     Copy a slide to add one; keep the number of slides in the counter in sync (it is filled in by the script). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Carousel template</title>
+<link rel="stylesheet" href="../../kit/studio.css">
+<script src="../../kit/motion.js"></script>
+<style>
+  .slide { position: absolute; inset: 0; width: 1080px; height: 1350px; overflow: hidden; }
+  /* content box: feed safe zone (60 top/bottom, 70 sides) plus room for the grid's 3:4 crop (34 px each side) */
+  .box { position: absolute; left: 120px; right: 120px; top: 150px; bottom: 150px; display: flex; flex-direction: column; justify-content: center; }
+  .count { position: absolute; top: 80px; inset-inline-end: 120px; font-weight: 800; font-size: 32px; letter-spacing: 1px; opacity: .6; }
+  .count span { display: inline-block; }
+  .kicker { align-self: flex-start; font-weight: 800; font-size: 32px; letter-spacing: 3px; text-transform: uppercase; color: #a9c2de;
+    padding: 14px 26px; border: 2px solid rgba(169, 194, 222, .45); border-radius: 999px; margin-bottom: 44px; }
+  :root[lang="ar"] .kicker { letter-spacing: 0; font-size: 36px; }
+  .hook { font-weight: 800; font-size: 118px; line-height: .98; letter-spacing: -4px; color: #fff; }
+  :root[lang="ar"] .hook { letter-spacing: 0; line-height: 1.25; }
+  .swipe { position: absolute; bottom: 90px; inset-inline-start: 120px; font-weight: 600; font-size: 34px; color: #a9c2de; }
+  .n { font-weight: 800; font-size: 260px; line-height: .9; color: transparent; -webkit-text-stroke: 5px var(--orange); margin-bottom: 30px; font-family: "Inter", sans-serif; }
+  .ttl { font-weight: 800; font-size: 92px; line-height: 1.02; letter-spacing: -2.5px; color: var(--ink); }
+  :root[lang="ar"] .ttl { letter-spacing: 0; line-height: 1.25; }
+  .sub { font-weight: 600; font-size: 46px; line-height: 1.3; color: var(--muted); margin-top: 36px; text-wrap: balance; }
+  .navy .ttl { color: #fff; }
+  .list { display: flex; flex-direction: column; gap: 30px; margin-top: 54px; }
+  .li { display: flex; align-items: center; gap: 26px; font-weight: 600; font-size: 44px; line-height: 1.25; color: #fff; }
+  .li .ic { flex: none; width: 64px; height: 64px; border-radius: 50%; background: var(--green); display: grid; place-items: center; }
+  .end { align-items: center; text-align: center; }
+  .end img.mark { width: 200px; margin-bottom: 30px; }
+  .end img.word { width: 520px; margin-bottom: 70px; }
+  .save { font-weight: 800; font-size: 80px; line-height: 1.05; letter-spacing: -2px; color: var(--ink); }
+  :root[lang="ar"] .save { letter-spacing: 0; line-height: 1.25; }
+  .bio { margin-top: 34px; font-weight: 600; font-size: 46px; color: var(--steel); }
+  /* progress bar instead of arrows: fills from the reading start, so it is right in both directions */
+  .prog { position: absolute; bottom: 96px; inset-inline: 120px; height: 8px; border-radius: 8px; background: rgba(15, 30, 50, .1); }
+  .navy .prog { background: rgba(255, 255, 255, .16); }
+  .prog i { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: 8px; background: var(--orange); }
+</style>
+</head>
+<body>
+  <section class="slide navy dots"><div class="count"></div>
+    <div class="box"><div class="kicker" id="kicker"></div><div class="hook" id="hook"></div></div>
+    <div class="swipe" id="swipe"></div>
+  </section>
+  <section class="slide paper dots"><div class="count"></div>
+    <div class="box"><div class="n">01</div><div class="ttl" id="p1"></div><div class="sub" id="p1s"></div></div>
+  </section>
+  <section class="slide paper dots"><div class="count"></div>
+    <div class="box"><div class="n">02</div><div class="ttl" id="p2"></div><div class="sub" id="p2s"></div></div>
+  </section>
+  <section class="slide paper dots"><div class="count"></div>
+    <div class="box"><div class="n">03</div><div class="ttl" id="p3"></div><div class="sub" id="p3s"></div></div>
+  </section>
+  <section class="slide navy dots"><div class="count"></div>
+    <div class="box"><div class="ttl" id="fix"></div><div class="list" id="list"></div></div>
+  </section>
+  <section class="slide paper dots"><div class="count"></div>
+    <div class="box end">
+      <img class="mark" src="../../../source/assets/mark.png" alt="">
+      <img class="word" src="../../../source/assets/logo-wordmark.png" alt="ProHost">
+      <div class="save" id="save"></div><div class="bio" id="bio"></div>
+    </div>
+  </section>
+
+<script>
+  const lang = new URLSearchParams(location.search).get("lang") === "ar" ? "ar" : "en";
+  // Copy: ProHost voice (marketing/studio/voice/prohost.md). Arabic is Lebanese and written for itself, not translated.
+  const C = {
+    en: {
+      kicker: "For office owners",
+      hook: '3 mistakes that keep your office <em class="accent">empty</em>',
+      swipe: "Swipe",
+      p1: 'Renting by the <em class="accent">month</em> only', p1s: "Most people need a few hours, not a lease.",
+      p2: 'Nobody can see when it’s <em class="accent">free</em>', p2s: "No calendar, no requests.",
+      p3: '<em class="accent">Slow</em> replies', p3s: "A request that waits is a request that leaves.",
+      fix: 'Fix all three with <em class="accent">ProHost</em>',
+      list: ["Rent by the hour, shift, day or month", "Your free times, visible", "Every request in one place"],
+      save: "Save this for later.", bio: "Link in bio",
+    },
+    ar: {
+      kicker: "لأصحاب المكاتب",
+      hook: '3 أخطاء بتخلّي مكتبك <em class="accent">فاضي</em>',
+      swipe: "اسحب",
+      p1: 'بتأجّر بس <em class="accent">بالشهر</em>', p1s: "أغلب الناس بدّن كم ساعة، مش عقد.",
+      p2: 'ما حدا شايف إيمتى <em class="accent">فاضي</em>', p2s: "بلا calendar، ما في requests.",
+      p3: 'الرد <em class="accent">البطيء</em>', p3s: "الطلب يلّي بيستنّى، بيروح.",
+      fix: 'صلّح التلاتة مع <em class="accent">ProHost</em>',
+      list: ["أجّر بالساعة، بالـ shift، باليوم أو بالشهر", "أوقاتك الفاضية، مبيّنة", "كل الطلبات بمكان واحد"],
+      save: "احفظ هالـ post لبعدين.", bio: "الرابط بالبايو",
+    },
+  }[lang];
+  for (const id of ["kicker", "hook", "swipe", "p1", "p1s", "p2", "p2s", "p3", "p3s", "fix", "save", "bio"]) document.getElementById(id).innerHTML = C[id];
+  const tick = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+  document.getElementById("list").innerHTML = C.list.map((t) => `<div class="li"><span class="ic">${tick}</span><span>${t}</span></div>`).join("");
+  // Counter "2/6": numbers stay left-to-right in Arabic (own dir="ltr" island).
+  const slides = document.querySelectorAll(".slide");
+  slides.forEach((s, i) => {
+    s.querySelector(".count").innerHTML = `<span dir="ltr">${i + 1}/${slides.length}</span>`;
+    if (i > 0) s.insertAdjacentHTML("beforeend", `<div class="prog"><i style="width:${((i + 1) / slides.length) * 100}%"></i></div>`);
+  });
+  S.scene({ w: 1080, h: 1350, dur: 1, fps: 30, safe: "feed", lang, dir: lang === "ar" ? "rtl" : "ltr" });
+</script>
+</body>
+</html>

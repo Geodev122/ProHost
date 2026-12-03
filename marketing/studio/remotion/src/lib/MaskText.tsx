@@ -8,7 +8,7 @@ import { EASE, SPRING, springAt, exitAt, tween } from "./motion";
  * Words in `accent` get the accent colour. Arabic is split by WORD only (letters join; splitting breaks shaping).
  * `out` (seconds) plays the exit: words leave upwards, faster than they came.
  * `pulseAt` (seconds): accent words start white and land in the accent colour with a scale pulse at that time. Use it with
- * a negative `start` on a video's first beat, so frame 0 already reads (thumbnail, muted autoplay) and the key word still lands.
+ * a negative `start` on a video's first beat, so frame 0 already reads (muted autoplay, often the cover) and the key word still lands.
  */
 export const MaskText: React.FC<{
   text: string;

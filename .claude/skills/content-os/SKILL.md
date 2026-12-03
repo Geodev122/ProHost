@@ -1,6 +1,6 @@
 ---
 name: content-os
-description: Turns raw ideas, voice notes, bullet dumps and transcripts into organised, persuasive content (Reel scripts, carousels, LinkedIn posts, threads, captions, newsletters, video descriptions) without changing the author's tone and without filler intros. Keeps an idea bank so nothing is lost. Use when the user pastes notes or a transcript, asks to "make this a post", to repurpose content across platforms, or to write captions.
+description: Turns raw ideas, voice notes, bullet dumps and transcripts into organised, persuasive Instagram content (Reel scripts, carousels, Story sequences, captions) and, when asked, other platforms (LinkedIn posts, threads, newsletters) without changing the author's tone and without filler intros. Keeps an idea bank so nothing is lost. Use when the user pastes notes or a transcript, asks to "make this a post", to repurpose content across platforms, or to write captions.
 ---
 
 # Content OS: notes in, content out
@@ -18,7 +18,7 @@ that holds attention, and get out of the way. Edit by subtraction; add only stru
    `[how]` a step or method, `[objection]` what people push back with, `[phrase]` a line worth keeping word for word.
 3. **Pick one idea per piece.** The idea is a sentence the reader could repeat to a friend. Everything that doesn't
    serve it goes back to the bank (`ideas/bank.md`) for another piece.
-4. **Shape** it into the format (`references/formats.md`): the hook (from `youtube-agent` patterns), the body
+4. **Shape** it into the format (`references/formats.md`): the hook (from `instagram-agent` patterns), the body
    (one structure), one call to action.
 5. **Tone lock.** Reuse the author's `[phrase]` atoms verbatim. Keep their sentence length, their humour, their
    language mix (ProHost Arabic mixes in English words like "calendar" and "requests"; keep that). Read the voice file.
@@ -41,15 +41,18 @@ Openers: "In today's world…", "Have you ever wondered…", "Let's talk about�
 me know in the comments!" (ask a specific question instead or end on the point). Padding: "very", "really", "truly",
 "actually", "basically", "in order to", "it's important to note that", "when it comes to".
 
-## Repurposing one idea across platforms
+## One idea, every Instagram format
 
-One idea gives: a Reel script (AV table via `youtube-script-writer`), a carousel (6–10 slides: hook slide,
-one point per slide, a summary slide, a CTA slide), a LinkedIn post (story-led, short paragraphs), a caption (first line
-is the hook; the rest adds what the video can't), and a long-form section. Each is rewritten for its platform,
-never pasted: a caption that repeats the video word for word wastes the second chance to hook.
+One idea gives: a Reel (AV table via `instagram-script-writer`), a carousel (6–10 slides: hook slide, one point per
+slide, a summary slide, a CTA slide), a Story sequence (question or poll → points → answer → link sticker or DM ask),
+and a caption for each (first line is the hook; the rest adds what the post can't). Each is rewritten for its format,
+never pasted: a caption that repeats the Reel word for word wastes the second chance to hook. Spread them over the
+week (Reel first for reach, carousel two days later for saves, Stories pointing back to both). On request the same idea
+also becomes a LinkedIn post or a thread (`references/formats.md`).
 
 ## Outputs
 
-Write the pieces into the project folder (`posts.md`, `captions.md`, `carousel.md`), each with its platform, its
-character count and the hook pattern used. Carousels and stills can be built with the HTML kit (`claude-motion-design`):
-one page per slide at 1080×1350, `render.js --preview --stills` to export them.
+Write the pieces into the project folder (`caption.md`, `slides.md`, `story.md`, `posts.md` for other platforms), each
+with its format, its character count and the hook pattern used. Carousels are built from
+`marketing/studio/templates/carousel-4x5.html` and exported with `kit/carousel.js` (one PNG per slide, a contact sheet
+with the lint, and the grid crop of slide 1); see `claude-motion-design`.

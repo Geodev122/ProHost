@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- Reel cover (1080x1920) for the example project. One focal point (the week), at most 3 words. The profile grid shows it
+     as a 3:4 tile (240 px cropped at the top and the bottom), so everything sits in the middle and inside the Reel safe zone.
+     Still: node ../../kit/render.js cover.html --preview --stills 0   (Arabic: "cover.html?lang=ar")
+     Test:  node ../../kit/covertest.js out/cover_t00.00.png --caption "…" --grid ../../../live/post01.jpg,… -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reel cover</title>
+<link rel="stylesheet" href="../../kit/studio.css">
+<script src="../../kit/motion.js"></script>
+<style>
+  body { background: radial-gradient(1000px 900px at 70% 38%, #33608f 0%, var(--navy) 72%); }
+  .wrap { position: absolute; left: 70px; right: 150px; top: 250px; bottom: 450px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 70px; }
+  #t { font-weight: 800; font-size: 210px; line-height: .92; letter-spacing: -7px; color: #fff; text-align: center; }
+  :root[lang="ar"] #t { letter-spacing: 0; line-height: 1.25; font-size: 190px; }
+  #t .accent { color: var(--orange); white-space: nowrap; }
+  .week { width: 760px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+  .d { height: 170px; border-radius: 28px; display: grid; place-items: center; }
+  .d svg { width: 80px; height: 80px; fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+  .d.e { background: rgba(255,255,255,.08); border: 4px dashed rgba(255,255,255,.35); }
+  .d.e svg { stroke: var(--orange); }
+  .d.b { background: #fff; box-shadow: 0 16px 40px rgba(0,0,0,.35); }
+  .d.b svg { stroke: #2e9e6b; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="t"></div>
+    <div class="week" id="week"></div>
+  </div>
+  <script>
+    const lang = new URLSearchParams(location.search).get("lang") === "ar" ? "ar" : "en";
+    document.getElementById("t").innerHTML = lang === "ar"
+      ? 'فاضي<br><span class="accent"><span dir="ltr">4</span> أيام</span>'
+      : 'Empty<br><span class="accent">4 days</span>';
+    const ok = '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>', no = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+    // one example week: 3 booked, 4 empty
+    document.getElementById("week").innerHTML = [1, 0, 0, 1, 0, 1, 0].map((b) => `<div class="d ${b ? "b" : "e"}">${b ? ok : no}</div>`).join("");
+    S.scene({ w: 1080, h: 1920, dur: 1, fps: 30, safe: "vertical", lang, dir: lang === "ar" ? "rtl" : "ltr" });
+  </script>
+</body>
+</html>

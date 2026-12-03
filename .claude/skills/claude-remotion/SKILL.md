@@ -1,6 +1,6 @@
 ---
 name: claude-remotion
-description: Builds and renders videos in Remotion (React) with natural spring physics, text and captions synced to the voice, and a mandatory self-review loop - render, extract frames, look at them, fix overlaps and clipped or badly timed text, render again - before anything is delivered. Use for voice-led explainers, YouTube segments, data-driven batches of videos, or any request that names Remotion.
+description: Builds and renders videos in Remotion (React) with natural spring physics, text and captions synced to the voice, and a mandatory self-review loop - render, extract frames, look at them, fix overlaps and clipped or badly timed text, render again - before anything is delivered. Use for voice-led Instagram Reels and explainers, data-driven batches of Reels, or any request that names Remotion.
 ---
 
 # Claude Remotion
@@ -39,7 +39,7 @@ commercial use.
 ## Render
 
 ```bash
-# from a shot list written by youtube-script-writer (extra fields are ignored)
+# from a shot list written by instagram-script-writer (extra fields are ignored)
 npx remotion render Explainer ../projects/<p>/out/video.mp4 --props=../projects/<p>/shots.json
 # Arabic demo, or any composition with inline props
 npx remotion render ExplainerAr ../projects/<p>/out/video-ar.mp4
@@ -91,7 +91,7 @@ node ../kit/contact.js ../projects/<p>/out/video.mp4 --at 0,0.4,3.1,6.7         
 ```
 
 Read the sheet image, then check, frame by frame:
-- **Frame 0 reads** on its own (it's the thumbnail and the muted autoplay). The opening beat uses a negative start
+- **Frame 0 reads** on its own (it's the muted autoplay and often the cover). The opening beat uses a negative start
   and `pulseAt`, so the hook is already there and its key word lands at 0.3 s.
 - **No overlaps**: headline vs. sub vs. captions vs. progress bar; nothing under the platform's buttons (the dashed
   safe zone on the sheet).

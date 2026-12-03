@@ -594,3 +594,20 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   `shots.json`; overlays as ProRes 4444 (yuva444p12le), VP9 alpha and PNG sequences; `tsc --noEmit` clean.
 - No change to the app, functions, website or the published kits. Network note: YouTube hosts are blocked in cloud
   sessions, so research uses web search.
+
+## 2026-12-03 — Content studio retargeted to Instagram + how-to guide
+- Owner asked: "make it for instagram not youtube. detail the how to use it".
+- Skills renamed and rewritten for Instagram: `claude-youtube` → `claude-instagram`, `youtube-agent` →
+  `instagram-agent`, `youtube-script-writer` → `instagram-script-writer`; `content-studio`, `content-os` (+ Instagram-first
+  `references/formats.md`), `claude-motion-design`, `claude-remotion`, `remotion-motion-graphics` updated.
+- Kit: new `carousel.js` and `covertest.js`, removed `thumbtest.js`; `templates/carousel-4x5.html`; Story safe zone
+  250 px top and bottom (`motion.js`, `contact.js`).
+- Remotion: overlays default to 1080×1920, `useLayout()` gives `aspect` and `safe`; `ChapterTitle` renamed
+  `SectionTitle`; AnimatedCounter centres inside the Reel safe zone.
+- Example project: `cover.html` (Reel cover, EN/AR), `caption.md`, `carousel.html`; `thumb.html` removed.
+- Guide: `marketing/studio/HOW_TO_USE.md` (setup, how to ask, 9 workflows, posting checklist, example prompts, checks,
+  commands, troubleshooting).
+- Verified: carousel EN + AR lint 0/0; covers EN + AR lint 0/0 and cover-tested against the live grid
+  (`marketing/live/post01-03.jpg`); all four overlays checked at 1080×1920 and 1080×1350 inside the safe zones (Arabic
+  counter too); reel template still 0/0; `tsc --noEmit` clean; `node --check` on every kit script.
+- No change to the app, functions, website or the published kits; nothing posted.

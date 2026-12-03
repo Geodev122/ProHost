@@ -10,14 +10,17 @@ export type LowerThirdProps = { name: string; role: string; lang: Lang };
 /** Name + role in the lower third: accent block grows, name plate wipes open, role follows; reverses out at the end. */
 export const LowerThird: React.FC<LowerThirdProps> = ({ name, role, lang }) => {
   const frame = useCurrentFrame();
-  const { s, portrait, fps, dur } = useLayout();
+  const { s, aspect, safe, fps, dur } = useLayout();
   const rtl = lang === "ar";
   const block = tween(frame, fps, 0, 0.35, 0, 1, EASE.out);
   const plate = tween(frame, fps, 0.12, 0.55, 0, 1, EASE.inOut);
   const sub = tween(frame, fps, 0.4, 0.5, 0, 1, EASE.inOut);
   const out = tween(frame, fps, dur - 0.55, 0.45, 0, 1, EASE.in);
   const outBlock = tween(frame, fps, dur - 0.2, 0.2, 0, 1, EASE.in);
-  const pos: React.CSSProperties = portrait ? { left: 110 * s, bottom: 520 * s } : { [rtl ? "right" : "left"]: 96 * s, bottom: 96 * s };
+  const pos: React.CSSProperties =
+    aspect === "reel" ? { left: safe.left + 40 * s, bottom: safe.bottom + 70 * s }
+    : aspect === "feed" ? { [rtl ? "right" : "left"]: safe.left + 40 * s, bottom: safe.bottom + 60 * s }
+    : { [rtl ? "right" : "left"]: safe.left, bottom: 96 * s };
   return (
     <AbsoluteFill dir={dir(lang)} style={{ fontFamily: fontFamily(lang) }}>
       <div style={{ position: "absolute", ...pos, display: "flex", alignItems: "stretch", gap: 14 * s }}>
