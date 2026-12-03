@@ -105,6 +105,19 @@ android {
           mappingFileUploadEnabled = System.getenv("CI") == "true" || System.getenv("GITHUB_ACTIONS") == "true"
       }
     }
+    // C12 (3 Dec 2026): only for generating the Baseline Profile (workflow baseline-profile.yml, -PwithBaselineProfile).
+    // Release-like (not debuggable) but not minified, so the profile names real classes; R8 rewrites it in the release build.
+    if (providers.gradleProperty("withBaselineProfile").isPresent) {
+      create("benchmark") {
+        initWith(getByName("release"))
+        isMinifyEnabled = false
+        isShrinkResources = false
+        isDebuggable = false
+        signingConfig = signingConfigs.findByName("debugConfig") ?: signingConfigs.getByName("debug")
+        matchingFallbacks += listOf("release")
+        configure<CrashlyticsExtension> { mappingFileUploadEnabled = false }
+      }
+    }
     debug {
       signingConfig = signingConfigs.findByName("debugConfig") ?: signingConfigs.getByName("debug")
       // One shared App Check debug token for every tester's debug APK (CI secret

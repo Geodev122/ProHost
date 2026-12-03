@@ -27,3 +27,7 @@ dependencyResolutionManagement {
 rootProject.name = "ProSpace"
 
 include(":app", ":shared", ":adminWeb")
+
+// C12 (3 Dec 2026): the Baseline Profile generator exists only when asked for (workflow baseline-profile.yml passes
+// -PwithBaselineProfile), so ordinary and release builds never see it or its `benchmark` build type.
+if (providers.gradleProperty("withBaselineProfile").isPresent) include(":baselineprofile")
