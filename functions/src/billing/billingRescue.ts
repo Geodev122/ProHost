@@ -1,6 +1,6 @@
 import { HttpsError, CallableRequest } from "firebase-functions/v2/https";
 import { getFirestore } from "firebase-admin/firestore";
-import { google } from "googleapis";
+import { googleApis } from "../lib/googleApis";
 import { onCall } from "../lib/callable";
 import { recordAuditLog } from "../lib/auditLog";
 import { sendPushToUser } from "../lib/push";
@@ -44,7 +44,7 @@ export const billingHealthCheck = onCall(runAs("billing"), async (request) => {
   requireAdmin(request);
   let serviceAccount: string | null = null;
   try {
-    const creds = await new google.auth.GoogleAuth({
+    const creds = await new (googleApis().auth).GoogleAuth({
       scopes: ["https://www.googleapis.com/auth/androidpublisher"],
     }).getCredentials();
     serviceAccount = creds.client_email ?? null;
@@ -264,8 +264,8 @@ export const adminActivatePurchase = onCall<{
 export const billingRtdnSelfTest = onCall(runAs("billing"), async (request) => {
   requireAdmin(request);
   const projectId = process.env.GCLOUD_PROJECT || process.env.GCP_PROJECT || "prohost-f766f";
-  const auth = new google.auth.GoogleAuth({ scopes: ["https://www.googleapis.com/auth/pubsub"] });
-  const pubsub = google.pubsub({ version: "v1", auth });
+  const auth = new (googleApis().auth).GoogleAuth({ scopes: ["https://www.googleapis.com/auth/pubsub"] });
+  const pubsub = googleApis().pubsub({ version: "v1", auth });
   const message = {
     version: "1.0",
     packageName: PACKAGE_NAME,

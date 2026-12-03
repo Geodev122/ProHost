@@ -9,7 +9,7 @@ import { readAgentOffers } from "./agentOffers";
 import * as logger from "firebase-functions/logger";
 import { onRequest } from "firebase-functions/v2/https";
 import { getFirestore } from "firebase-admin/firestore";
-import { google } from "googleapis";
+import { googleApis } from "../lib/googleApis";
 import "../lib/admin";
 import { runAs } from "../lib/runtimeIdentity";
 import { sendEmail } from "../lib/email";
@@ -119,7 +119,8 @@ async function settings(now: number): Promise<AdapterSettings> {
   return s;
 }
 
-const oauth = new google.auth.OAuth2();
+let oauthClient: InstanceType<ReturnType<typeof googleApis>["auth"]["OAuth2"]> | null = null;
+const oauth = () => (oauthClient ??= new (googleApis().auth).OAuth2());
 
 export const agentAdapter = onRequest({ ...runAs("ig"), cors: false, memory: "512MiB", timeoutSeconds: 120 }, async (req, res) => {
   const now = Date.now();
@@ -129,7 +130,7 @@ export const agentAdapter = onRequest({ ...runAs("ig"), cors: false, memory: "51
   const bearer = String(req.get("authorization") ?? "").match(/^Bearer\s+(.+)$/i)?.[1] ?? "";
   let claims: { email?: unknown; email_verified?: unknown } | undefined;
   if (bearer && s.audience) {
-    try { claims = (await oauth.verifyIdToken({ idToken: bearer, audience: s.audience })).getPayload(); } catch { claims = undefined; }
+    try { claims = (await oauth().verifyIdToken({ idToken: bearer, audience: s.audience })).getPayload(); } catch { claims = undefined; }
   }
   const why = refusal(claims, s);
   if (why) { logger.warn("agent_adapter_refused", { why }); res.status(why === "adapter not configured" ? 503 : 401).json({ error: why }); return; }

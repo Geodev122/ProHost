@@ -16,7 +16,7 @@ import { createHash } from "crypto";
 import * as logger from "firebase-functions/logger";
 import { HttpsError } from "firebase-functions/v2/https";
 import { getFirestore } from "firebase-admin/firestore";
-import { google } from "googleapis";
+import { googleApis } from "../lib/googleApis";
 import { onCall } from "../lib/callable";
 import { sendEmail, maskEmail } from "../lib/email";
 import { isPlausibleEmail, takeEmailSendSlot } from "../lib/emailRateLimit";
@@ -170,6 +170,6 @@ async function leadIntakeUrl(): Promise<string> {
 
 /** POSTs { docId, data } with this function's Google ID token (the agent allows ProHost's run-auth account). */
 async function forwardLead(url: string, docId: string, data: Record<string, unknown>): Promise<void> {
-  const client = await new google.auth.GoogleAuth().getIdTokenClient(url);
+  const client = await new (googleApis().auth).GoogleAuth().getIdTokenClient(url);
   await client.request({ url, method: "POST", data: { docId, data }, timeout: 20_000 });
 }

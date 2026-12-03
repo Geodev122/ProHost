@@ -43,7 +43,7 @@ Requested by the owner while the Compose parity work runs: "add more tasks and i
 3. `billingSyncJob` (daily) already pages with a cursor; keep, but cap concurrency and skip subscriptions whose state cannot have changed (RTDN already covers changes).
 4. `retry: true` functions: ensure idempotency keys (already for favorites and billing) and set `maxRetrySeconds` so a poison message cannot retry for days.
 5. Secrets: read once per instance (module scope), never per request; keep the number of secrets small (each version is billed).
-6. Cold start: keep dependencies lean (`googleapis` is heavy — import only the sub-APIs used), `minInstances: 1` only for sign-in if measured p95 > 2 s.
+6. Cold start: keep dependencies lean (*done 3 Dec: `googleapis` (~450 ms) now loads on first use through `lib/googleApis.ts`; the functions index loads in ~300 ms instead of ~700 ms*), `minInstances: 1` only for sign-in if measured p95 > 2 s.
 7. Remove dead exports found by the P2 audit (`aiprobe`/`aiquota` Maintenance entries with no handler).
 
 ## 5. Integrations

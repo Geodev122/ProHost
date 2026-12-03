@@ -4,17 +4,17 @@
  * entitlementManager.ts; subscription records in subscriptionService.ts.
  */
 import { logger } from "firebase-functions/v2";
-import { google } from "googleapis";
+import { googleApis } from "../lib/googleApis";
 import "../lib/admin";
 import { classifyPlayError, fetchPlaySubscription, PlaySubscription } from "./playSubscription";
 
 export const PACKAGE_NAME = "app.geonajjar.prohost";
 
 export async function getPlayPublisher() {
-  const auth = new google.auth.GoogleAuth({
+  const auth = new (googleApis().auth).GoogleAuth({
     scopes: ["https://www.googleapis.com/auth/androidpublisher"],
   });
-  return google.androidpublisher({ version: "v3", auth });
+  return googleApis().androidpublisher({ version: "v3", auth });
 }
 
 /** Live subscription details (subscriptionsv2, v1 fallback). Throws PlayApiError only. */

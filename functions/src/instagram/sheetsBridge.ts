@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { whatsAppStatusLine } from "../lib/whatsappAlerts";
 import { DocumentReference, getFirestore } from "firebase-admin/firestore";
-import { google, sheets_v4 } from "googleapis";
+import type { GoogleApis, sheets_v4 } from "googleapis";
 import * as logger from "firebase-functions/logger";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import "../lib/admin";
@@ -20,6 +20,11 @@ import { daysLeft } from "./tokenRefresh";
 import { runAs } from "../lib/runtimeIdentity";
 import { agentActive } from "./runtimeSwitch";
 
+// Loaded on first use (about 450 ms), not on every cold start; the agent keeps its own copy (boundary.test.ts).
+let googleCache: GoogleApis | null = null;
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const googleApis = (): GoogleApis => (googleCache ??= (require("googleapis") as typeof import("googleapis")).google);
+
 /**
  * The artifact can't call Cloud Functions, so it edits a Google Sheet ("ProHost IG Automations") through the
  * Sheets connector and this job mirrors it every minute. One spreadsheet holds every brand: ProHost keeps the original
@@ -35,8 +40,8 @@ const LOG_KEEP = 2000;
 const CONTACTS_KEEP = 500;
 
 async function sheetsClient(): Promise<sheets_v4.Sheets> {
-  const auth = new google.auth.GoogleAuth({ scopes: ["https://www.googleapis.com/auth/spreadsheets"] });
-  return google.sheets({ version: "v4", auth });
+  const auth = new (googleApis().auth).GoogleAuth({ scopes: ["https://www.googleapis.com/auth/spreadsheets"] });
+  return googleApis().sheets({ version: "v4", auth });
 }
 
 export { TABS, ensureTabs } from "./sheetTabs";
@@ -238,7 +243,7 @@ export async function syncBrand(sheets: sheets_v4.Sheets, sid: string, config: I
   return notes;
 }
 
-const BUILDER_DEPS: BuilderDeps = { fetch, drive: () => google.drive({ version: "v3", auth: new google.auth.GoogleAuth({ scopes: ["https://www.googleapis.com/auth/drive"] }) }), complete };
+const BUILDER_DEPS: BuilderDeps = { fetch, drive: () => googleApis().drive({ version: "v3", auth: new (googleApis().auth).GoogleAuth({ scopes: ["https://www.googleapis.com/auth/drive"] }) }), complete };
 
 async function knowledgeStep(sheets: sheets_v4.Sheets, sid: string, config: IgConfig, status: Map<string, string>, now: number, deps: BuilderDeps = BUILDER_DEPS): Promise<string[]> {
   const notes: string[] = [];

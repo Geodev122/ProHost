@@ -604,3 +604,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 3 Dec 02:25 UTC: Android 1.0.58 (58) released to production at 100 % (run 47018019249: bundle, mapping and native symbols
   uploaded; notes en-GB), waiting for Google's review. Backend deploy on `main` 729786b green (the `exportMyData` file-text answer
   is live). A one-shot check at 22:13 UTC probes the public page and bumps `published.txt` once 1.0.58 shows there.
+- 3 Dec: E12 cold starts. `googleapis` took ~450 ms of the ~700 ms it takes to load the functions index, and every function loads
+  the whole index on a cold start. It now loads on first use (`functions/src/lib/googleApis.ts`; the paused agent copy has its own
+  loader in `sheetsBridge.ts` because of the boundary test): index load ~300 ms, `googleapis` not loaded at all for functions that
+  never call a Google REST API. Same `google` object, no behaviour change; 361 functions tests green.
