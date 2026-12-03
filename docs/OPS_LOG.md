@@ -598,3 +598,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   catalog regenerated), `FunctionsGateway.exportMyData` (Android client + shared gateway, parity test), view-model action (once-an-hour
   answer shown in the person's language), shared `rememberSaveTextFile` (Android Save-as picker, iPhone share sheet, web download).
   `exportMyData` now returns the file text (`json`) instead of an object. Ships with Android 1.0.58 and the next iOS build.
+- 3 Dec 02:15 UTC: Play probe (run 47017878622): production 1.0.57 (57) completed and the public page shows 1.0.57 (updated 2 Dec),
+  so `published.txt` → 1.0.57 and C10 is done. Release of 1.0.58 (58: Download my data, Baseline Profile, shared payment calendar)
+  to production at 100 % started from `main`; iOS 1.0.3 TestFlight build 30 uploading.
