@@ -2085,6 +2085,63 @@ async function alerts(db, arg) {
   });
 }
 
+// E10 (owner, 3 Dec 2026): uptime checks on the home page, /get and the admin console, every 5 minutes from 3 regions, with one alert
+// policy to the "ProHost owner email" channel when a page fails from at least 2 regions for 10 minutes. Dry run lists what exists and
+// probes each address once; code apply creates what is missing. Needs Monitoring Uptime Check Configuration Editor on the CI account.
+const UPTIME_PAGES = [["ProHost home", "/"], ["ProHost get the app", "/get"], ["ProHost admin console", "/console/"]];
+async function uptime(arg) {
+  const { google } = require(path.join(__dirname, "../../functions/node_modules/googleapis"));
+  const auth = new google.auth.GoogleAuth({ scopes: ["https://www.googleapis.com/auth/cloud-platform"] });
+  const P = "prohost-f766f";
+  const call = async (method, url, body) => {
+    const token = await auth.getAccessToken();
+    const r = await fetch(url, { method, headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(`HTTP ${r.status} ${String((j.error && j.error.message) || "").slice(0, 240)}`);
+    return j;
+  };
+  const apply = (arg || "").trim() === "apply";
+  for (const [, p] of UPTIME_PAGES) {
+    const r = await fetch(`https://pro-host.tech${p}`, { redirect: "manual" }).catch((e) => ({ status: `error ${e.message}` }));
+    notice(`uptime probe: https://pro-host.tech${p} -> ${r.status}${r.headers && r.headers.get && r.headers.get("location") ? ` (location ${r.headers.get("location")})` : ""}`);
+  }
+  const checks = (await call("GET", `https://monitoring.googleapis.com/v3/projects/${P}/uptimeCheckConfigs?pageSize=100`)).uptimeCheckConfigs || [];
+  notice(`uptime checks now: ${checks.map((c) => `${c.displayName} (${(c.httpCheck || {}).path || "?"})`).join(", ") || "none"}`);
+  const missing = UPTIME_PAGES.filter(([name]) => !checks.some((c) => c.displayName === name));
+  const policies = (await call("GET", `https://monitoring.googleapis.com/v3/projects/${P}/alertPolicies?pageSize=200`)).alertPolicies || [];
+  const POLICY = "ProHost site down";
+  const hasPolicy = policies.some((x) => x.displayName === POLICY);
+  if (!apply) { notice(`uptime: dry run, ${missing.length} check(s) to create (${missing.map((m) => m[0]).join(", ") || "none"}), alert policy ${hasPolicy ? "exists" : "to create"}; code apply`); return; }
+  for (const [name, p] of missing) {
+    await call("POST", `https://monitoring.googleapis.com/v3/projects/${P}/uptimeCheckConfigs`, {
+      displayName: name,
+      monitoredResource: { type: "uptime_url", labels: { project_id: P, host: "pro-host.tech" } },
+      httpCheck: { path: p, port: 443, useSsl: true, validateSsl: true, requestMethod: "GET", acceptedResponseStatusCodes: [{ statusClass: "STATUS_CLASS_2XX" }] },
+      period: "300s", timeout: "10s", selectedRegions: ["EUROPE", "USA", "ASIA_PACIFIC"],
+    });
+    notice(`uptime: created check ${name} (${p})`);
+  }
+  if (!hasPolicy) {
+    const channels = (await call("GET", `https://monitoring.googleapis.com/v3/projects/${P}/notificationChannels?pageSize=50`)).notificationChannels || [];
+    const ch = channels.find((c) => c.displayName === "ProHost owner email");
+    if (!ch) throw new Error('email channel "ProHost owner email" not found');
+    await call("POST", `https://monitoring.googleapis.com/v3/projects/${P}/alertPolicies`, {
+      displayName: POLICY, combiner: "OR", enabled: true, notificationChannels: [ch.name],
+      conditions: [{
+        displayName: "A pro-host.tech page fails its uptime check from 2+ regions",
+        conditionThreshold: {
+          filter: 'metric.type="monitoring.googleapis.com/uptime_check/check_passed" AND resource.type="uptime_url"',
+          aggregations: [{ alignmentPeriod: "1200s", perSeriesAligner: "ALIGN_NEXT_OLDER", crossSeriesReducer: "REDUCE_COUNT_FALSE", groupByFields: ["metric.label.check_id"] }],
+          comparison: "COMPARISON_GT", thresholdValue: 1, duration: "600s", trigger: { count: 1 },
+        },
+      }],
+      alertStrategy: { autoClose: "604800s" },
+      documentation: { content: "A pro-host.tech page (home, /get or /console) is failing its uptime check. Open it in a browser; if it is down, check the Site deploy workflow and Netlify.", mimeType: "text/markdown" },
+    });
+    notice(`uptime: created alert policy ${POLICY}`);
+  }
+}
+
 // Read-only review of who and what can use Google's generative AI in prohost-f766f: project IAM bindings (roles/aiplatform.*, owner/editor,
 // service accounts), user-managed service-account keys, API keys and their restrictions, and which AI APIs are enabled.
 async function iamaudit() {
@@ -2471,10 +2528,12 @@ async function apis(arg) {
   const apply = (arg || "").trim() === "apply";
   const enabled = ((await call("GET", `https://serviceusage.googleapis.com/v1/projects/${P}/services?filter=state:ENABLED&pageSize=200`)).services || []).map((x) => x.config.name);
   // Maps (iOS map blank, 24 Nov 2026): the iOS SDK needs maps-ios-backend enabled and a key allowed for it + the bundle id.
-  for (const api of ["maps-ios-backend.googleapis.com", "maps-android-backend.googleapis.com"]) {
+  // maps-backend = Maps JavaScript API (D8, 3 Dec 2026: the console's listing wizard map on the web; code mapsjs enables it).
+  for (const api of ["maps-ios-backend.googleapis.com", "maps-android-backend.googleapis.com", "maps-backend.googleapis.com"]) {
     const on = enabled.includes(api);
     notice(`maps: ${api} ${on ? "ENABLED" : "DISABLED"}`);
-    if (!on && api.startsWith("maps-ios") && (arg || "").trim() === "mapsios") {
+    const want = { "maps-ios-backend.googleapis.com": "mapsios", "maps-backend.googleapis.com": "mapsjs" }[api];
+    if (!on && want && (arg || "").trim() === want) {
       try {
         await call("POST", `https://serviceusage.googleapis.com/v1/projects/${P}/services/${api}:enable`, {});
         notice(`maps: ${api} enable requested`);
@@ -2720,6 +2779,7 @@ async function smsauth(db, arg) {
   else if (task === "playofferfix") await playofferfix(db, arg);
   else if (task === "applekey") await applekey(db);
   else if (task === "alerts") await alerts(db, arg);
+  else if (task === "uptime") await uptime(arg);
   else if (task === "applesync") await applesync(db);
   else if (task === "appcheck") await appcheck(arg);
   else if (task === "reviewaccounts") await reviewaccounts(db, auth, arg);
