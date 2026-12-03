@@ -4,7 +4,7 @@ Read this, then CLAUDE.md (hard rules) and the topic file in `docs/claude/` for 
 Detailed history: `PROGRESS.md` (newest at the bottom), operations: `docs/OPS_LOG.md`, decisions: `DECISIONS.md`.
 
 ## Where things stand (2 Dec 2026) — read this block first; the 29 Nov lines below are history where they differ
-- Android 1.0.56 live at 100 % (1 Dec, Red December card/banner); `published.txt` = 1.0.56.
+- Android 1.0.57 live at 100 % (2 Dec, Android 17 location button); `published.txt` = 1.0.57. 1.0.58 (Download my data, Baseline Profile) released to production 3 Dec, in Google review; a check at 22:13 UTC bumps `published.txt` when the public page shows it.
 - iOS 1.0.1 approved and live with the 4 subscriptions (1 Dec; the daily App Review watch was deleted). iOS 1.0.2 (build 29) approved and
   live 2 Dec (tracker B12). A non-first version can be submitted through the API (`ios-inspect` `newversion,build,submit`).
 - Red December (only promotion, `offerClaims.ts` RED_DECEMBER, Kotlin `RedDecember`): Play offer + Apple code live, push sent once;
@@ -16,7 +16,7 @@ Detailed history: `PROGRESS.md` (newest at the bottom), operations: `docs/OPS_LO
 ## Where things stood (29 Nov 2026)
 - Branch for this work: `claude/sharp-clarke-w4rlh2`. After green checks, fast-forward `main` (`git push origin HEAD:main`, never force, no PR). Every push to `main` deploys functions, rules, indexes (incl. TTL `fieldOverrides`) and hosting (`build-and-deploy.yml`, gated on unit, rules and e2e tests; the deploy step retries functions that hit the update quota or an "Unable to set the invoker" IAM error) and the site + `/console` (`site-deploy.yml`).
 - Live tracker: artifact https://claude.ai/artifact/EKxcJsvvHzHkxZLV4hQyx3 (db `tasks` rows by ID, `meta/state.now` = one-line "now"), mirrored in `docs/ROADMAP.md`. Update rows with ArtifactData + `if_version`; the page knows only the statuses `done · running · partial · todo · blocked`.
-- Android: production 1.0.54 at 100 % (29 Nov). Owner rule: every Android release goes straight to production at 100 % (`release-bundle.yml` `play_track=production`, rollout 1; no testing track). Bump `versionCode` for every upload.
+- Android: production 1.0.57 at 100 % (1.0.58 in Google review, 3 Dec). Owner rule: every Android release goes straight to production at 100 % (`release-bundle.yml` `play_track=production`, rollout 1; no testing track). Bump `versionCode` for every upload.
 - iOS: 1.0 live; 1.0.1 (build 25) + the 4 subscriptions In Review since 29 Nov; TestFlight build 27 for testers. A daily scheduled task in this session (07:17 UTC, "App Review watch") reads `ios-inspect` `prepare=none`; delete it when 1.0.1 is approved. First-time subscriptions can only be added for review on the version page in the web UI (the API refuses with 409): never submit a version via the API before the owner ticks them.
 - Backend: 101 functions; Maintenance `prodcheck` is strict (missing / inactive / wrong-runtime functions fail the run) and passes. App Check stays unenforced (29 Nov: 48.5 % verified; `docs/APP_CHECK.md`).
 - Console (`pro-host.tech/console`): all tabs + Bookings, Diagnostics, Reports, Change price, payment reminder, notification bell, Edit listing (map blank on the web), "Grant Premium for free" (1 listing · Unlimited, branded email). Waits for the owner's walk-through (D7).
