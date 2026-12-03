@@ -488,7 +488,7 @@ async function lifecycle(arg) {
 }
 
 async function backups(arg) {
-  // Firestore backups (E12, 3 Dec 2026): there were none. Dry run shows the database's protection, backup schedules and the
+  // Firestore backups (E12, 3 Dec 2026; already on: PITR, delete protection, daily 7 d + weekly 8 w). Dry run shows the database's protection, backup schedules and the
   // newest backups; code `apply` adds one daily schedule kept 7 days and turns on delete protection (both idempotent).
   // Code `drill` restores the newest backup into a temporary database `restore-drill`, counts a few collections there,
   // compares with production, then deletes the temporary database (counts only, no data printed).
