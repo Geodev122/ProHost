@@ -31,10 +31,10 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ✅ **B8** Build 25 attached to 1.0.1. ✅ **B9** 👤 1.0.1 + the 4 subscriptions submitted (28 Nov, Waiting for Review).
 - ✅ **B11** App Review watch: 1.0.1 and the 4 subscriptions approved (READY_FOR_SALE, 1 Dec); the daily check was deleted.
 - ✅ **B12** iOS 1.0.2 (build 29, Red December, What's New EN/AR) approved and READY_FOR_SALE (read 2 Dec 21:30 UTC).
-- ☐ 👤 **B13** Use the iPhone app for a day (Arabic, dark mode, small phone, VoiceOver) with the testers; report differences → B5.
+- ⏸ 👤 **B13** Use the iPhone app for a day with the testers; report differences → B5. Remind later (owner, 3 Dec; reminder 10 Dec, row M6).
 - ☐ **B14** Build with the iOS 27 SDK before April 2027 (Xcode warning on build 29).
 - ✅ **B4** 👤 Device test on iPhone, build 27 (owner, 29 Nov).
-- ☐ 👤 **B2** Test purchase on iPhone with TestFlight (free, works while Apple reviews): steps in `docs/OWNER_TODO.md` "B2".
+- ⏸ 👤 **B2** Test purchase on iPhone with TestFlight (free) with an account without free Premium. Remind later (owner, 3 Dec; row M6).
 - ⛔ **B3** After B2: Maintenance `applesync` shows synced ≥ 1, failed 0 (29 Nov: checked 0, because no test purchase was made yet).
 - ☐ **B5** Fixes from the device test (nothing reported yet), each in a new TestFlight build.
 - ✅ **B10** 1.0.1 released (1 Dec); no crashes in the first days.
@@ -45,7 +45,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ✅ **C7** 1.0.54 (54) promoted to production at 100 % (29 Nov 17:34 UTC, `release-bundle` `promote`), `published.txt` = 1.0.54.
 - ✅ **C9** Map markers design F "Rooms ring" (owner, 30 Nov): Android 1.0.55 to production at 100 %, TestFlight build 28.
 - ✅ 1.0.56 (56, Red December) released to production at 100 % on 1 Dec, live the same day; `published.txt` = 1.0.56.
-- ☐ 👤 **C8** Leave the test program on your phone (opt-in link › Leave the program), untick the email tester lists in Play Console, clear the Play Store cache (30 Nov: Claude removed the alpha track's Google Group). The old internal/alpha/close tracks still hold old builds.
+- ☑ **C8** Not needed (owner, 3 Dec): the phone updates ProHost from the Play Store again.
 - ⏳ **C10** Android 17 location button (Play requirement for API 37): built and released in **1.0.57** (production 100 %, 2 Dec
   23:10 UTC, waiting for Google's review); then 👤 the precise-location declaration in Play Console (C11) uses the text in
   `docs/PLAY_DECLARATIONS.md` §2.
@@ -57,7 +57,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ✅ **D6** Store and plan per subscription.
 - ◐ **D4** Create / edit listing with the app's own wizard (live; the map in step 1 is blank on the web → D8). Waiting for an admin to try it.
 - ☐ 👤 **D7** Walk the 70 items in `docs/migration/ADMIN_PARITY.md` at pro-host.tech/console; report what is missing or wrong.
-- ⛔ **D8** Fix D7 findings (known: wizard map on the web). 3 Dec: map key live ("console map key: set"); 👤 restrict key + check the map.
+- ☑ **D8** Web map in the console wizard: key live and restricted to the website + Maps JavaScript API, tested by the owner (3 Dec).
 - ⛔ **D9** Cutover: remove the admin screens from the Android app in one reviewed change; Android admins see "Admin tools are on the web".
 - ☐ **D10** Console gaps (`ADMIN_PARITY.md` Web column: 12 not built, 2 partial): admin profile, messages/error texts, admin analytics
   events, demo data (decision M5), GA4 secret screen (stays command line); partial tab badges/filter and admin-as-Pro-Host tools;
@@ -71,10 +71,10 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ✅ **E6** 👤 `run-admin` invited in Play Console (29 Nov).
 - ✅ **E7** Retired-plan Play subscription: Google's live state (29 Nov, Maintenance `retiredsubcancel`) = expired 4 Nov, not renewing;
   nothing billed, nothing to cancel (the stored ACTIVE was stale; re-checked live 2 Dec: still EXPIRED, autoRenew false). ~~E5~~ removed by the owner (29 Nov).
-- ☐ 👤 **E8** 3 Dec: remove Editor from the App Engine account (owner click; CI got 403, `iamtrim` verifies). Security clean-up: rotate EMAIL_VERIFICATION_SECRET and the SMTP password; disable then delete BOOTSTRAP_SECRET; approve
+- ⏸ 👤 **E8** Remove Editor from the App Engine account (owner click; CI got 403, `iamtrim` verifies) + security clean-up (OWNER_TODO). Remind later (owner, 3 Dec; row M6).
   deleting the disabled old key; Essential Contacts, billing profile details, OAuth "secure flows" warning; optional Android Firebase key
   restriction; at the very end remove the temporary remediation access and the read-only audit key (`docs/OWNER_TODO.md`).
-- ⛔ 👤 **E9** Google Trust & Safety appeal (no answer recorded) → quota increases; decide on the drafts in `docs/drafts/`.
+- ⛔ **E9** Google policy restriction on prohost-f766f (stolen key, 25 Oct); appeal received 31 Oct, no answer (3 Dec: web.app still "Site Not Found"). Effects: Hosting off (site on Netlify), quota increases refused. Explained to the owner 3 Dec; nothing to do unless Google writes.
 - ☐ 👤 **E10** Send 2–4 addresses for uptime checks. ✅ **E11** Reminder email sent 2 Dec to 33 of the 34 unfinished sign-ups (1 undeliverable address; Maintenance `profilereminder`).
 - ◐ **E12** (2 Dec: cache headers already in place: listing share pages 5 min browser / 15 min CDN, sitemap 1 h CDN, images and media 7 days, CSS 1 day) Cost and resilience backlog (`docs/migration/BACKLOG_BACKEND_COST.md`): cache headers, instance limits, CI cost, logs,
   images/CDN, Firestore efficiency, audit-log retention, restore drill, SLOs, DR runbook, Terraform.
@@ -102,7 +102,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ✅ 👤 **K3** Google sign-in switched on for the console (30 Nov).
 - ☐ 👤 **K4** Next batches (owner took over the app, 30 Nov): agent settings, rules, knowledge, brand, platforms, simulator, posts.
 - ◐ 👤 **K5** App is the main console since 30 Nov (everything imported); the Sheet is a mirror; the old Control Room retires on your word.
-- ☐ 👤 **K7** Try the voice operator (console › operator panel; interrupt by talking).
+- ⏸ 👤 **K7** Fix the console app properly (owner gives the list later; reminder 10 Dec, row M6).
 - ⏳ **K8** WhatsApp front desk: one Business number for ProHost · Espy · practice (social-agent branch `whatsapp-front-desk`, roadmap W0-W8; started 3 Dec). 👤 coexistence onboarding, Espy facts, practice basics, emergency text, alert number.
 
 ### L. Red December (owner, 1 Dec) — the only promotion
@@ -116,11 +116,12 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ✅ **L8** Older videos and voiceovers in `marketing/` (folders 01-06, old voiceovers) marked RETIRED (README + RETIRED.txt); post from `kit-december/`.
 
 ### M. Your decisions (defaults apply when unanswered)
-- ☐ 👤 **M1** Website hero and link-preview images show a country and city: replace?
+- ☑ **M1** Website hero and link-preview pictures: keep (owner, 3 Dec), recorded as an exception to the no-country rule.
 - ☑ **M2** Pull request geodev122/prohost#27 "Lead engine": merged 3 Dec (owner). PR #53 merged the same day.
-- ☐ 👤 **M3** Three old scheduled routines from October (Reel Studio producer, two Lead-engine scouts): keep or delete?
-- ☐ 👤 **M4** Drop the "iOS sheet" screenshot column in `PARITY.md` (needs Before | After work, stopped 15 Nov)? Default: drop.
-- ☐ 👤 **M5** Minor defaults: number/time formats (D12), deferred deep links (D14), CDN (D15), search (D17), web demo data (keep in Android debug).
+- ☑ **M3** Old routines: Reel Studio producer deleted (3 Dec); Lead Engine tasks stay switched off.
+- ☑ **M4** Keep the "iOS sheet" column in `PARITY.md` (owner, 3 Dec).
+- ☑ **M5** Minor defaults approved (owner, 3 Dec): D12, D14 (free only), D15, D17, demo data only in debug builds.
+- ⏸ 👤 **M6** Remind me later (10 Dec): E8, old GitHub branches, Espy website, B2, B13, K7.
 
 ### I. Debug round 28 Nov — ✅ all live
 - ✅ **I2** Slots off only if unused · ✅ **I3** listing creation · ✅ **I4** booking life cycle · ✅ **I5** push cycle ·

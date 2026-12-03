@@ -76,3 +76,14 @@ harness clock and local photos). Every change the owner approved since golden-v1
 dark-mode contrast, Red December card, Download my data, …) is in it, so `docs/migration/approved-changes.json` is empty again
 (prefixes, files and the `_dark` suffix). Proof: gate run 47021359196 on 23ccba7, 285 compared, 0 not identical, 0 approved.
 golden-v1047 is kept as the record of the untouched app. A new owner-approved change goes on the approved list until the next golden.
+
+
+## Owner decisions, 3 Dec 2026 (M1, M3-M5)
+- **M1 keep:** the website's hero picture and link-preview pictures keep their place names. This is a recorded exception to the website
+  rule "names no country or city"; new pages and texts still follow the rule.
+- **M3:** the October "Reel Studio producer" scheduled task is deleted (it made AI-presenter Reels, against the agent rules). The Lead
+  Engine tasks stay saved and switched off; their code is in `marketing/lead-engine/`.
+- **M4 keep:** the "iOS sheet" column stays in `PARITY.md` (it stays empty while image comparisons are stopped).
+- **M5 defaults approved:** D12 numbers and times follow the device/app language as today; D14 install attribution only with the free
+  Google Play Install Referrer and Apple campaign links, no paid vendor; D15 public listing photos stay on Firebase/Google CDN; D17 listing
+  search unchanged (geohash) until the data shows a need; demo data only in Android debug builds, never in store builds.

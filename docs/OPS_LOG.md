@@ -741,3 +741,25 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   - The work runs in the social-agent repo and environment. A session was started 11:44 UTC on branch `whatsapp-front-desk`;
     its roadmap W0-W8 goes in `docs/WHATSAPP_FRONT_DESK.md` there.
   - Owner alerts move to the agent; ProHost's `app_config/whatsapp` sender stays off.
+
+## 3 Dec 2026, 14:00-14:30 UTC — owner's short list, reminders, front desk inputs, M decisions
+- Owner asked for only their own steps with links, and explanations. Recorded in `docs/OWNER_TODO.md` "Your list (3 Dec 2026)" and
+  the tracker (rows D8, C8, E8, E9, B2, B13, K7, K8, M1, M3-M5, new M6 "Remind me later").
+- D8 done (owner restricted the key to the website + Maps JavaScript API and tested the map). C8 not needed (Play updates again).
+- Remind later (owner): E8, the 42 old GitHub branches, Espy website, B2, B13, K7 (console app fixes, details later). One reminder is
+  scheduled for 10 Dec 09:07 Beirut (trig_01VLo8CCYegDthBx6CKVeGzP); the items also close every report.
+- M decisions (AskUserQuestion): M1 keep the website pictures (exception recorded in `docs/claude/website.md`); M3 the October
+  "Reel Studio producer" task deleted (trig_01L5xgP4dfPwjZjCB1HACdR6), Lead Engine tasks stay off; M4 keep the PARITY.md iOS column;
+  M5 all defaults approved (`docs/migration/DECISIONS.md`). Deleting the disabled 6 Nov "restriction watch" task was refused by the
+  session's permission check; it stays disabled.
+- WhatsApp front desk (social-agent): `wasetup` (13:35) shows the number is on the Cloud API with coexistence (`is_on_biz_app=true`,
+  platform CLOUD_API) and the webhook handshake passes; the stored WABA id is not a WhatsApp Business Account id → owner step 1 of the
+  list. social-agent 8efb895: Maintenance `frontdesk basics [apply]` (practice basics written by Claude, only over the seed placeholder;
+  test: no fee amounts) and `waalerttest set <number> | on | off`. Applied: practice basics (9 lines); owner alert number stored
+  write-only in Firestore (printed masked, alerts still off until the template is approved); the run that carried the number
+  (47124303403) was deleted (GET → 404), so the number is not kept in GitHub.
+- E9 checked: no new Google compliance mail since "Appeal Received" (31 Oct); hostingcheck 47123926595: prohost-f766f.web.app still
+  "Site Not Found". E10: `uptime` 47124233261: all three pages 200, the CI account still lacks `monitoring.uptimeCheckConfigs.list`
+  (owner's one role).
+- Instagram posts: asked the "Prohost: Content creator" session to re-render the ready posts and the December kit into one approval page
+  (nothing published).

@@ -535,3 +535,7 @@ C1 step 4 — Storage on iOS: shared `BridgedStorageGateway` (Android paths, con
   E8 apply was refused for the CI account (owner click). D8 map key live. J7 and the WhatsApp front desk (ProHost · Espy · practice)
   moved to the social-agent repo, branch `whatsapp-front-desk`. Lesson: this session can push only to its branch and `main`; it
   cannot delete branches (API 403, and the git delete is cut off).
+
+### 3 Dec 2026 — owner short list and decisions
+Owner list rewritten as numbered steps with direct links (`docs/OWNER_TODO.md` "Your list"); M1/M3/M4/M5 decided (`DECISIONS.md`);
+tracker row M6 holds the "remind me later" items (reminder 10 Dec). No app code changed.
