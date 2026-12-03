@@ -25,6 +25,7 @@ Hard rules first; the full detail (every rule, path and lesson, moved verbatim o
 | KMP migration (shared/, iOS, admin web) | `docs/claude/kmp-migration.md` | `shared/`, `ios/`, `adminWeb/`, seams, Gradle |
 | Website and SEO | `docs/claude/website.md` | `public/`, `scripts/website/`, legal pages |
 | AI agent (Instagram, WhatsApp, LinkedIn) | `docs/claude/agent.md` | `functions/src/instagram/`, `tools/control-room/`, `marketing/` |
+| Instagram content studio | `docs/claude/content-studio.md` | `marketing/studio/`, studio skills, `captions.json`, `igpublish`, `iginsights` |
 | Releases, build and CI | `docs/claude/build-release.md` | Gradle, workflows, release scripts, deploys |
 | Analytics, Crashlytics, App Check | `docs/claude/analytics-appcheck.md` | `analytics/`, `lib/ga4.ts`, `lib/callable.ts` |
 | Play policy, Google Cloud, signing | `docs/claude/policy-gcp-signing.md` | manifest permissions, IAM, keys |
@@ -109,6 +110,11 @@ Hard rules first; the full detail (every rule, path and lesson, moved verbatim o
 - Model calls only through `@anthropic-ai/sdk` in `aiLlm.ts`; never a Vertex or Gemini text provider. Never branch "instagram else
   whatsapp": use `platforms.ts`.
 - No AI-presenter video or synthetic people. Instagram has no API to like comments: never promise likes.
+
+### Instagram content studio — `docs/claude/content-studio.md`
+- Everything the studio can do is listed in `marketing/studio/CAPABILITIES.md` (keep it current); start content jobs with `content-studio`.
+- Stills default to the @prohost.app grid look (`marketing/studio/kit/grid.css`), alternating navy/paper with the newest live tile.
+- `igpublish` publishes only after the owner's explicit OK for that item (dry run first); `iginsights` / `igmedia` are read-only.
 
 ### Releases, build and CI — `docs/claude/build-release.md`
 - Release builds keep `isMinifyEnabled`, `isShrinkResources`, `ndk.debugSymbolLevel = "FULL"` and the Crashlytics Gradle plugin.

@@ -1,0 +1,48 @@
+# Instagram content studio (`marketing/studio/`, `.claude/skills/`)
+
+Read before touching `marketing/studio/`, `marketing/social/captions.json`, `marketing/live/`, the studio skills, or the
+Maintenance tasks `igmedia`, `igpublish`, `iginsights`. The full list of what the studio can do is
+`marketing/studio/CAPABILITIES.md`; keep it current whenever a skill, tool, template or task is added or changed.
+
+## Rules
+
+- Start every content job with the `content-studio` skill; it routes to the 14 specialists.
+- Every still (Reel cover, feed post, carousel, Story frame) uses the @prohost.app grid look by default
+  (`marketing/studio/kit/grid.css`, skill `instagram-grid`): flat navy `#001f4e` or paper `#fefefc`, the mark +
+  "ProHost" top-left, Inter 800 headline, one 270 x 7 orange `#fd631d` rule, one orange block (CTA block on navy, band
+  on paper). No photos, gradients or orange headline words. Only the owner can ask for another look.
+- Navy and paper alternate with the newest live tile: run `covertest.js --grid ../live/post01.jpg,…` and follow its
+  `rhythm:` line. Refresh `marketing/live/` with Maintenance `igmedia` when the grid may have changed.
+- Lint 0 errors and 0 warnings on every export, English and Arabic, before delivery.
+- Publishing is outward-facing: `igpublish` with an empty code (dry run) any time; with an item id only after the
+  owner's explicit "publish <id>" in the conversation. Never twice (`ig_stats/published` guards it).
+- Images for the API are JPEG (`carousel.js --jpg`); `igplan.js` refuses PNG. Videos are H.264 + AAC MP4.
+- `iginsights` and `igmedia` are read-only and may run any time; they commit `marketing/live/` to the branch they run on.
+- Offers and prices only from `functions/src/billing/offerClaims.ts`; the grid avoids prices on purpose. No AI
+  presenter, synthetic people, invented testimonials or numbers (same rules as `docs/claude/agent.md`).
+- The Instagram token never enters a session, file, log or chat; it lives in GitHub secrets and `app_config/instagram`.
+- Don't edit `marketing/social/post.css` / `story.css` to restyle new work: they render the live posts. New work uses
+  `grid.css`.
+
+## How it runs
+
+- This container's proxy blocks `graph.instagram.com` (CONNECT 403): Instagram calls run only in the Maintenance
+  workflow, dispatched with `gh api … /dispatches -f ref=<branch> -f 'inputs[task]=…' -f 'inputs[code]=…'`; read the
+  job log's `##[notice]` lines. Workflow id 375598044.
+- The workflow has one concurrency slot (`production-maintenance`): a second dispatch cancels the queued first one.
+  Dispatch one task, wait for it to complete, then the next.
+- `scripts/maintenance/igplan.js` is the pure plan (image, carousel 2-20, Reel with cover or thumb offset, Story); test
+  it with node before a run. `igpublish` HEAD-checks every file at `https://pro-host.tech/social/<file>`, creates
+  carousel children first, waits for video processing up to 10 minutes, retries once without `alt_text` if refused.
+
+## Lessons (3 Dec 2026)
+
+- A 9:16 cover shows in the grid as the middle 1080 x 1440 (y 240-1680); the Reels UI covers the top 250, bottom 450
+  and right 150. Grid covers keep text in y 300-1470; the paper band starts at y 1320 and holds one line.
+- In Arabic the Reels buttons stay on the right: right-anchored text on covers keeps a 150 px right margin
+  (`:root[dir=rtl] .g-cover`). Cairo's taller lines push bands and CTAs past the safe zone: shorten the copy or tighten
+  the line height rather than shrinking the type.
+- ffmpeg's `drawbox` does not write alpha: build test overlays from an RGBA PNG (`-loop 1 … -c:v prores_ks -profile:v 4444`).
+- The first `iginsights` snapshot showed likes far above reach (e.g. 661 likes, 11 accounts reached) and account
+  engagement above reach: likes on these posts don't reflect the posts' own audience. Judge content on reach, save %,
+  share % and follows.

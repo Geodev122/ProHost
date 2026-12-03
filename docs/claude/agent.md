@@ -68,3 +68,18 @@
 - No AI-presenter video: the Veo / Gemini-image avatar reel pipeline was removed (Oct 2026, Google Cloud Generative AI
   policy warning on prohost-f766f). Never bring back synthetic people, first-person testimonials by an AI character,
   or prompts that make generated media pass as real. Vertex AI is off (the DM agent runs on the Anthropic API; `aiplatform`, `cloudaicompanion`, `visionai` disabled via Maintenance `apis`). Never reintroduce a Vertex or Gemini text provider; the remaining Google use (Cloud Text-to-Speech) is listed in `docs/GEMINI_USE.md`; keep that file current.
+- Content studio (3 Dec 2026, Instagram first: `marketing/studio/README.md`, step-by-step guide
+  `marketing/studio/HOW_TO_USE.md`, skills `.claude/skills/content-studio` and the 8 it routes to: `claude-instagram`,
+  `instagram-agent`, `instagram-script-writer`, `content-os`, `claude-motion`, `claude-motion-design`, `claude-remotion`,
+  `remotion-motion-graphics`): every job gets `marketing/studio/projects/<date>-<slug>/` (brief, research, hooks,
+  caption, script + `shots.json` or slides + carousel, scene or props); renders stay out of git (`out/`). Read the voice file first (`marketing/studio/voice/prohost.md` for ProHost:
+  office/clinic wording, Lebanese Arabic, 9:16, no URLs, people, place names or prices in videos). Never deliver a
+  render without its contact sheet read and its lint clean (`kit/render.js --lint`, `kit/contact.js`). Same media rules
+  as above: no AI presenter or synthetic people, offers only from `offerClaims.ts`. Every Reel cover and carousel slide 1
+  passes `kit/covertest.js` (profile grid 3:4, Reels tab, full screen with app chrome, home feed) before delivery.
+  Instagram needs a signed-in app, so research uses web search, the user's screenshots and Maintenance `igmedia`; the
+  studio makes files; publishing is Maintenance `igpublish` (posts, carousels, Reels with cover, Stories; dry run first,
+  then only on the owner's explicit OK per item). Results: Maintenance `iginsights` (read-only, commits
+  `marketing/live/insights.*`). Every still defaults to the grid look (`marketing/studio/kit/grid.css`). Full list of
+  what the studio can do: `marketing/studio/CAPABILITIES.md`.
+

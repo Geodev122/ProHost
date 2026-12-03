@@ -1,0 +1,108 @@
+<!doctype html>
+<!-- Example project carousel (copied from templates/carousel-4x5.html). Instagram carousel in the @prohost.app grid look (kit/grid.css), 6 slides at 1080x1350 (4:5).
+     ?lang=ar for Arabic; ?theme=light starts with a paper cover (with the orange band) instead of navy; pick the one that
+     alternates with the newest tile on the grid.
+     1 cover: a grid post (logo, eyebrow, headline, rule, sub, "Swipe"); it must work alone as the grid tile.
+     2-4 one point each: paper, small logo, outlined orange number, counter and progress bar (right in both directions).
+     5 the fix: navy, orange ticks.   6 end: paper, save ask, orange band with the link-in-bio line.
+     Export: node ../../kit/carousel.js carousel.html --jpg      (Arabic: "carousel.html?lang=ar"; JPEG is what the
+     Instagram API accepts, so --jpg when it will go out through Maintenance igpublish)
+     Add a slide by copying a <section>; the counter and progress bar count the slides by themselves. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Carousel template</title>
+<link rel="stylesheet" href="../../kit/grid.css">
+<script src="../../kit/motion.js"></script>
+<style>
+  .g.inner { --top: 260px; }
+  .inner .g-num + .g-h { margin-top: 40px; }
+  .end .g-logo { top: 190px; }
+  .end .g-stack { --top: 400px; }
+</style>
+</head>
+<body>
+  <section class="g g-post slide" id="cover">
+    <div class="g-logo"><i class="g-mark"></i><span>ProHost</span></div>
+    <div class="g-stack">
+      <div class="g-eyebrow" id="kicker"></div>
+      <div class="g-h" id="hook"></div>
+      <div class="g-rule"></div>
+      <div class="g-sub" id="hooks"></div>
+      <div class="g-foot" id="swipe"></div>
+    </div>
+    <div class="g-band" id="coverband"><div class="t" id="swipe2"></div><div class="s" id="hooks2"></div></div>
+  </section>
+  <section class="g g-post g-light g-noband slide inner">
+    <div class="g-logo sm"><i class="g-mark"></i><span>ProHost</span></div><div class="g-count"></div>
+    <div class="g-stack"><div class="g-num">01</div><div class="g-h md" id="p1"></div><div class="g-rule"></div><div class="g-sub" id="p1s"></div></div>
+  </section>
+  <section class="g g-post g-light g-noband slide inner">
+    <div class="g-logo sm"><i class="g-mark"></i><span>ProHost</span></div><div class="g-count"></div>
+    <div class="g-stack"><div class="g-num">02</div><div class="g-h md" id="p2"></div><div class="g-rule"></div><div class="g-sub" id="p2s"></div></div>
+  </section>
+  <section class="g g-post g-light g-noband slide inner">
+    <div class="g-logo sm"><i class="g-mark"></i><span>ProHost</span></div><div class="g-count"></div>
+    <div class="g-stack"><div class="g-num">03</div><div class="g-h md" id="p3"></div><div class="g-rule"></div><div class="g-sub" id="p3s"></div></div>
+  </section>
+  <section class="g g-post g-dark slide inner">
+    <div class="g-logo sm"><i class="g-mark"></i><span>ProHost</span></div><div class="g-count"></div>
+    <div class="g-stack"><div class="g-eyebrow" id="fixk"></div><div class="g-h md" id="fix"></div><div class="g-ticks" id="list"></div></div>
+  </section>
+  <section class="g g-post g-light slide end" data-noprog>
+    <div class="g-logo"><i class="g-mark"></i><span>ProHost</span></div>
+    <div class="g-stack"><div class="g-h" id="save"></div><div class="g-rule"></div><div class="g-sub" id="saves"></div></div>
+    <div class="g-band"><div class="t" id="bio"></div><div class="s" id="bios"></div></div>
+  </section>
+
+<script>
+  const q = new URLSearchParams(location.search);
+  const lang = q.get("lang") === "ar" ? "ar" : "en";
+  const theme = q.get("theme") === "light" ? "light" : "dark";
+  // Copy: ProHost voice (marketing/studio/voice/prohost.md). Arabic is Lebanese and written for itself, not translated.
+  const C = {
+    en: {
+      kicker: "For office owners",
+      hook: "3 mistakes that keep your office empty.",
+      hooks: "The third one costs the most.",
+      swipe: "Swipe <b>→</b>", swipe2: "Swipe →", hooks2: "The third one costs the most.",
+      p1: "Renting by the month only", p1s: "Most people need a few hours, not a lease.",
+      p2: "Nobody can see when it’s free", p2s: "No calendar, no requests.",
+      p3: "Slow replies", p3s: "A request that waits is a request that leaves.",
+      fixk: "The fix", fix: "Fix all three with ProHost",
+      list: ["Rent by the hour, shift, day or month", "Your free times, visible", "Every request in one place"],
+      save: "Save this for later.", saves: "Send it to someone with an empty office.",
+      bio: "Link in bio", bios: "pro-host.tech",
+    },
+    ar: {
+      kicker: "لأصحاب المكاتب",
+      hook: "<span dir=\"ltr\">3</span> أخطاء بتخلّي مكتبك فاضي.",
+      hooks: "التالت هو الأغلى.",
+      swipe: "اسحب <b>←</b>", swipe2: "اسحب ←", hooks2: "التالت هو الأغلى.",
+      p1: "بتأجّر بس بالشهر", p1s: "أغلب الناس بدّن كم ساعة، مش عقد.",
+      p2: "ما حدا شايف إيمتى فاضي", p2s: "بلا calendar، ما في requests.",
+      p3: "الرد البطيء", p3s: "الطلب يلّي بيستنّى، بيروح.",
+      fixk: "الحل", fix: "صلّح التلاتة مع ProHost",
+      list: ["أجّر بالساعة، بالـ shift، باليوم أو بالشهر", "أوقاتك الفاضية، مبيّنة", "كل الطلبات بمكان واحد"],
+      save: "احفظ هالـ post لبعدين.", saves: "وابعتو لحدا عندو مكتب فاضي.",
+      bio: "الرابط بالبايو", bios: "pro-host.tech",
+    },
+  }[lang];
+  for (const k of Object.keys(C)) { const el = document.getElementById(k); if (el && k !== "list") el.innerHTML = C[k]; }
+  document.getElementById("list").innerHTML = C.list.map((t) => `<div><i></i><span>${t}</span></div>`).join("");
+  // The cover: navy with a "Swipe" line, or paper with the swipe line in the band. One orange block either way.
+  const cover = document.getElementById("cover");
+  cover.classList.add(theme === "light" ? "g-light" : "g-dark");
+  if (theme === "light") { document.getElementById("swipe").remove(); document.getElementById("hooks").remove(); }
+  else document.getElementById("coverband").remove();
+  // Counter "2/6" (left-to-right digits in both languages) and a progress bar on the inner slides.
+  const slides = document.querySelectorAll(".slide");
+  slides.forEach((s, i) => {
+    const c = s.querySelector(".g-count");
+    if (c) c.textContent = `${i + 1}/${slides.length}`;
+    if (i > 0 && !s.hasAttribute("data-noprog")) s.insertAdjacentHTML("beforeend", `<div class="g-prog"><i style="width:${((i + 1) / slides.length) * 100}%"></i></div>`);
+  });
+  S.scene({ w: 1080, h: 1350, dur: 1, fps: 30, safe: "feed", lang, dir: lang === "ar" ? "rtl" : "ltr" });
+</script>
+</body>
+</html>

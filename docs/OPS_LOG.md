@@ -655,3 +655,59 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 3 Dec: console (D10): friendlyError() replaces raw "FirebaseError: … (functions/code)" text in all 39 error notices (server
   sentences as written; unauthenticated / unavailable / timeout / internal as plain text; Diagnostics keeps raw detail).
   ADMIN_PARITY items 3 and 5 ticked on the web. Admin Web build + web smoke green (cc12919); main 19b6eb8.
+
+## 2026-12-03 — Content studio (skills + motion kit) for social content
+- Owner asked to set Claude up as a social content and motion design studio (8 skills: YouTube agent, Claude YouTube,
+  YouTube script writer, Content OS, Claude Motion, Claude Motion Design, Claude Remotion, Remotion motion graphics).
+- Added `.claude/skills/` `content-studio` (router), `youtube-agent`, `claude-youtube`, `youtube-script-writer`,
+  `content-os`, `claude-motion`, `claude-motion-design`, `claude-remotion`, `remotion-motion-graphics` (original
+  content), and the toolkit `marketing/studio/` (`README.md`): HTML motion engine `kit/motion.js` (deterministic
+  `render(t)`, springs, camera rig, text split, counters, sound cues, layout lint hooks), `render.js` (adaptive motion
+  blur, alpha output, stills, contact sheet, cover/grid crop, lint), `mix.js` (cue-synced procedural SFX, voice,
+  ducked music, two-pass -14 LUFS), `contact.js`, `thumbtest.js`; Remotion project `remotion/` (Explainer with
+  voice-synced captions; transparent ChapterTitle, ComparisonCard, AnimatedCounter, LowerThird); voice files; a worked
+  example project. Renders are gitignored (`out/`).
+- Verified: template reel EN + AR lint 0/0, -14.6 LUFS (true-peak ceiling -1.5 dB); Explainer rendered straight from
+  `shots.json`; overlays as ProRes 4444 (yuva444p12le), VP9 alpha and PNG sequences; `tsc --noEmit` clean.
+- No change to the app, functions, website or the published kits. Network note: YouTube hosts are blocked in cloud
+  sessions, so research uses web search.
+
+## 2026-12-03 — Content studio retargeted to Instagram + how-to guide
+- Owner asked: "make it for instagram not youtube. detail the how to use it".
+- Skills renamed and rewritten for Instagram: `claude-youtube` → `claude-instagram`, `youtube-agent` →
+  `instagram-agent`, `youtube-script-writer` → `instagram-script-writer`; `content-studio`, `content-os` (+ Instagram-first
+  `references/formats.md`), `claude-motion-design`, `claude-remotion`, `remotion-motion-graphics` updated.
+- Kit: new `carousel.js` and `covertest.js`, removed `thumbtest.js`; `templates/carousel-4x5.html`; Story safe zone
+  250 px top and bottom (`motion.js`, `contact.js`).
+- Remotion: overlays default to 1080×1920, `useLayout()` gives `aspect` and `safe`; `ChapterTitle` renamed
+  `SectionTitle`; AnimatedCounter centres inside the Reel safe zone.
+- Example project: `cover.html` (Reel cover, EN/AR), `caption.md`, `carousel.html`; `thumb.html` removed.
+- Guide: `marketing/studio/HOW_TO_USE.md` (setup, how to ask, 9 workflows, posting checklist, example prompts, checks,
+  commands, troubleshooting).
+- Verified: carousel EN + AR lint 0/0; covers EN + AR lint 0/0 and cover-tested against the live grid
+  (`marketing/live/post01-03.jpg`); all four overlays checked at 1080×1920 and 1080×1350 inside the safe zones (Arabic
+  counter too); reel template still 0/0; `tsc --noEmit` clean; `node --check` on every kit script.
+- No change to the app, functions, website or the published kits; nothing posted.
+- Maintenance `igmedia` (run 47082030321, on this branch): the token works and may publish (quota 0 of 50 per 24 h); the
+  account shows 9 posts, newest 29 Oct (likes 574-752 each, comments 0-2), so the three 1 Dec posts of L4 are already
+  gone. Images refreshed in `marketing/live/` (post01-09). This cloud container can't reach `graph.instagram.com` (proxy
+  403): Instagram API work goes through the Maintenance workflow, where the IG_* secrets live.
+
+## 2026-12-03 — Studio: grid look by default, Reels/carousel publishing, Insights, 6 more skills
+- Maintenance `igpublish` now publishes carousels (2-20 images or videos), Reels with a custom cover, image posts and
+  Stories from `marketing/social/captions.json`; the pure plan is `scripts/maintenance/igplan.js` (JPEG-only images,
+  item checks). It HEAD-checks every file, creates carousel children first, waits up to 10 min for video processing and
+  retries once without `alt_text` if refused. Dry run (run 47083903103): every item planned, published ones show their
+  links. Nothing was published.
+- New read-only Maintenance task `iginsights` (run 47084381870): `insights: READ OK` (the token can read Insights).
+  @prohost.app: 28 followers, 9 posts; last 28 days reach 14, views 53. Snapshot committed by the workflow
+  (`marketing/live/insights.json`, `insights.md`). Anomaly: likes 574-751 per post while reach is 7-183 and account
+  engagement exceeds reach; judge content on reach, save %, share % and follows.
+- The Maintenance workflow has one concurrency slot: dispatching `igpublish` right after `iginsights` cancelled the
+  queued Insights run; it was dispatched again on its own.
+- Studio: `kit/grid.css` (the @prohost.app grid look) is now the default for every still; grid templates for Reel
+  covers, single posts, carousels and Story frames (`?theme=dark|light`, `?lang=ar`); example cover and carousel moved
+  to the grid look; `covertest.js` checks the navy/paper rhythm against the newest tile; new `kit/new.js` (project
+  starter) and `kit/reframe.js` (footage → Reel); six new skills (`instagram-grid`, `instagram-publisher`,
+  `instagram-insights`, `arabic-rtl-copy`, `reel-from-footage`, `campaign-planner`); everything listed in
+  `marketing/studio/CAPABILITIES.md`, rules in `docs/claude/content-studio.md` (linked from CLAUDE.md).

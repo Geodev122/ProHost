@@ -1,0 +1,108 @@
+/* ProHost Studio: the @prohost.app grid look, the default for every cover, post, carousel and Story.
+   Taken from the live grid (marketing/live/post*.jpg) and marketing/social/post.css + story.css:
+   flat navy (#001f4e) or paper (#fefefc), the checkmark mark + "ProHost" in Inter 800 top-left, a small uppercase eyebrow
+   (orange on navy, navy on paper), one huge Inter 800 headline, one 270 x 7 orange rule, a light sub line, and one orange
+   block: a CTA block on navy, a full-width band at the bottom on paper. No photos, no gradients, no shadows, no dots.
+   Alternate navy and paper from one post to the next (covertest.js --grid checks it).
+
+   Use: <link rel="stylesheet" href="…/kit/grid.css">, then a frame with a format and a theme:
+     <section class="g g-post g-dark">            4:5 post / carousel slide (1080 x 1350)
+     <section class="g g-cover g-light">          Reel cover (1080 x 1920), content inside the Reels safe zone and the grid's 3:4 crop
+     <section class="g g-story g-dark">           Story (1080 x 1920), empty sticker band above the bottom line
+   inside it:
+     <div class="g-logo"><i class="g-mark"></i><span>ProHost</span></div>
+     <div class="g-stack"> .g-eyebrow  .g-h  .g-rule  .g-sub  (.g-cta | .g-foot) </div>
+     <div class="g-band"><div class="t">…</div><div class="s">…</div></div>     (paper themes)
+   Arabic: <html lang="ar" dir="rtl"> (S.scene({ lang: "ar", dir: "rtl" }) does it): Cairo, no letter-spacing, the logo
+   moves to the right edge but keeps mark-then-wordmark, as on the live Arabic posts. Numbers inside Arabic text go in
+   <span dir="ltr">. Brand blue in the app is #2B5A8C; the grid's navy is #001f4e. Never #246BEE. */
+@font-face { font-family: "Inter"; font-weight: 400; src: url("../../social/assets/fonts/inter-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 600; src: url("../../social/assets/fonts/inter-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 800; src: url("../../social/assets/fonts/inter-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Cairo"; font-weight: 600; src: url("../../social/assets/fonts/cairo-arabic-600-normal.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200E; }
+@font-face { font-family: "Cairo"; font-weight: 800; src: url("../../social/assets/fonts/cairo-arabic-800-normal.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200E; }
+
+:root { --g-navy: #001f4e; --g-orange: #fd631d; --g-paper: #fefefc; --g-font: "Inter", "Helvetica Neue", Arial, sans-serif; }
+:root[lang="ar"] { --g-font: "Cairo", "Inter", sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--g-font); -webkit-font-smoothing: antialiased; position: relative; }
+
+/* ---------------------------------------------------------------- frames */
+.g { position: absolute; left: 0; top: 0; overflow: hidden; font-family: var(--g-font);
+  --logo-top: 118px; --top: 330px; --bottom: 150px; --side: 76px; --side-end: 90px; --band: 300px; }
+.g-post { width: 1080px; height: 1350px; }
+/* Reel cover: the Reels UI covers top 250, bottom 450, right 150; the grid shows y 240-1680. Content lives in y 300-1470. */
+.g-cover { width: 1080px; height: 1920px; --logo-top: 310px; --top: 540px; --bottom: 450px; --side-end: 150px; --band: 600px; }
+/* Story: the progress bar and handle cover the top 250, the reply bar the bottom ~340. */
+:root[dir="rtl"] .g-cover { --side: 150px; --side-end: 76px; }   /* the Reels buttons stay on the right: Arabic text keeps clear of them */
+.g-story { width: 1080px; height: 1920px; --logo-top: 270px; --top: 440px; --bottom: 365px; --band: 480px; }
+.g-dark { background: var(--g-navy); color: #fff; }
+.g-light { background: var(--g-paper); color: var(--g-navy); }
+
+/* ---------------------------------------------------------------- logo: always mark-then-wordmark, left-to-right */
+.g-logo { position: absolute; top: var(--logo-top); left: var(--side); display: flex; align-items: center; gap: 26px; direction: ltr; }
+:root[dir="rtl"] .g-logo { left: auto; right: var(--side); }
+.g-mark { display: block; width: 138px; height: 94px; background: url("../../social/assets/mark.png") center / contain no-repeat; }
+.g-logo span { font-family: "Inter", sans-serif; font-weight: 800; font-size: 104px; letter-spacing: -4.5px; line-height: 1; }
+.g-story .g-mark { width: 104px; height: 70px; } .g-story .g-logo { gap: 22px; }
+.g-story .g-logo span { font-size: 78px; letter-spacing: -3.4px; }
+/* small logo for inner carousel slides and end cards */
+.g-logo.sm { top: 92px; gap: 14px; } .g-logo.sm .g-mark { width: 76px; height: 52px; }
+.g-logo.sm span { font-size: 56px; letter-spacing: -2.4px; }
+
+/* ---------------------------------------------------------------- the stack: eyebrow, headline, rule, sub, CTA */
+.g-stack { position: absolute; top: var(--top); bottom: var(--bottom); left: var(--side); right: var(--side-end);
+  display: flex; flex-direction: column; align-items: flex-start; }
+:root[dir="rtl"] .g-stack { left: var(--side-end); right: var(--side); }
+.g-light .g-stack { bottom: calc(var(--band) + 60px); }
+.g-light.g-noband .g-stack { bottom: var(--bottom); }
+.g-eyebrow { font-weight: 600; font-size: 30px; letter-spacing: 6px; text-transform: uppercase; line-height: 1.3; }
+.g-dark .g-eyebrow { color: var(--g-orange); }
+.g-h { margin-top: 34px; font-weight: 800; font-size: 128px; line-height: 1.04; letter-spacing: -5.2px; }
+.g-h.xl { font-size: 150px; letter-spacing: -6px; }
+.g-h.md { font-size: 104px; letter-spacing: -4px; }
+.g-h em { font-style: normal; color: var(--g-orange); }
+.g-rule { margin-top: 48px; width: 270px; height: 7px; background: var(--g-orange); flex: none; }
+.g-sub { margin-top: 48px; font-weight: 400; font-size: 54px; line-height: 1.22; letter-spacing: -1.2px; max-width: 900px; }
+.g-dark .g-sub { color: rgba(255, 255, 255, .94); }
+.g-cta { margin-top: auto; min-height: 158px; padding: 28px 52px; display: flex; align-items: center; background: var(--g-orange);
+  color: var(--g-navy); font-weight: 800; font-size: 54px; letter-spacing: -1.6px; line-height: 1.1; max-width: 864px; }
+.g-foot { margin-top: auto; font-weight: 600; font-size: 34px; letter-spacing: -.3px; opacity: .9; }
+.g-dark .g-foot b { color: var(--g-orange); }
+.g-spacer { flex: 1; }
+
+/* ---------------------------------------------------------------- the band (paper themes) */
+.g-band { position: absolute; left: 0; right: 0; bottom: 0; height: var(--band); background: var(--g-orange); color: var(--g-navy);
+  padding: 58px var(--side-end) 0 var(--side); }
+:root[dir="rtl"] .g-band { padding: 58px var(--side) 0 var(--side-end); }
+.g-band .t { font-weight: 800; font-size: 84px; letter-spacing: -3px; line-height: 1.05; }
+.g-band .s { margin-top: 22px; font-weight: 400; font-size: 42px; letter-spacing: -.8px; line-height: 1.2; }
+.g-cover .g-band { padding-top: 50px; }   /* one line (.t only) in y 1370-1460: in the grid tile and above the Reels caption */
+.g-story .g-band { padding-top: 44px; } .g-story .g-band .t { font-size: 72px; }   /* .t + one .s line, above the reply bar (y 1670) */
+
+/* ---------------------------------------------------------------- carousel parts */
+.g-count { position: absolute; top: 108px; right: var(--side); font-family: "Inter", sans-serif; font-weight: 600; font-size: 30px;
+  letter-spacing: 3px; opacity: .6; direction: ltr; }
+:root[dir="rtl"] .g-count { right: auto; left: var(--side); }
+.g-num { font-family: "Inter", sans-serif; font-weight: 800; font-size: 230px; line-height: .86; letter-spacing: -8px;
+  color: transparent; -webkit-text-stroke: 5px var(--g-orange); direction: ltr; }
+.g-prog { position: absolute; bottom: 96px; left: var(--side); right: var(--side); height: 7px; background: rgba(0, 31, 78, .12); }
+.g-dark .g-prog { background: rgba(255, 255, 255, .16); }
+.g-prog i { position: absolute; top: 0; bottom: 0; left: 0; background: var(--g-orange); }
+:root[dir="rtl"] .g-prog i { left: auto; right: 0; }
+.g-ticks { margin-top: 72px; display: flex; flex-direction: column; gap: 46px; }
+.g-ticks div { display: flex; align-items: center; gap: 30px; font-weight: 400; font-size: 54px; line-height: 1.2; letter-spacing: -1px; }
+.g-ticks i { flex: none; width: 64px; height: 64px; background: var(--g-orange) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23001f4e' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 36px no-repeat; }
+
+/* ---------------------------------------------------------------- Arabic */
+:root[lang="ar"] .g-eyebrow { letter-spacing: 0; font-size: 36px; text-transform: none; }
+:root[lang="ar"] .g-h { letter-spacing: 0; line-height: 1.2; font-size: 118px; }
+:root[lang="ar"] .g-h.xl { font-size: 138px; } :root[lang="ar"] .g-h.md { font-size: 96px; }
+:root[lang="ar"] .g-sub, :root[lang="ar"] .g-ticks div { font-weight: 600; letter-spacing: 0; line-height: 1.45; font-size: 48px; }
+:root[lang="ar"] .g-ticks div { font-size: 50px; }
+:root[lang="ar"] .g-cta { letter-spacing: 0; line-height: 1.4; font-size: 52px; }
+:root[lang="ar"] .g-foot { letter-spacing: 0; font-size: 38px; }
+:root[lang="ar"] .g-band .t { letter-spacing: 0; line-height: 1.3; font-size: 76px; }
+:root[lang="ar"] .g-band .s { font-weight: 600; letter-spacing: 0; line-height: 1.4; font-size: 40px; }
+:root[lang="ar"] .g-cover .g-band { padding-top: 40px; } :root[lang="ar"] .g-cover .g-band .t { line-height: 1.15; }
+:root[lang="ar"] .g-story .g-band .t { font-size: 66px; line-height: 1.2; } :root[lang="ar"] .g-story .g-band .s { margin-top: 12px; }

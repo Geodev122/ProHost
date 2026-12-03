@@ -26,6 +26,7 @@ already say Red December; the rendered files in `01`–`06` do not.
 | `audio/` | `voiceovers-english/`, `voiceovers-arabic/` (full 16 s tracks, single lines, timing report) and `music/` (Lyria tracks) | re-mixing |
 | `backgrounds/` | the 13 photo backgrounds (Vertex AI, no people, no brands) | other designs |
 | `source/` | animation templates, `render.py`, `mix.py`, `export.py` | regenerating everything |
+| `studio/` | the content studio: skills-driven research, hooks, scripts, HTML motion kit (camera, motion blur, lint), Remotion explainer and transparent overlays (`studio/README.md`) | new videos, overlays, carousels and thumbnails |
 
 Every file is numbered the same way in every folder: `01-space-owners`, `02-the-app`, `03-psychologist`,
 `04-corporate-trainer`, `05-life-coach`, `06-dietitian`, `07-hotel`, `08-medical-center`, `09-training-center`, `10-yoga-studio`.
@@ -254,4 +255,4 @@ Captions and the Story entry are in `social/captions.json`; `python social/rende
 
 **Story (`source/story_dm_agent.html`, 18 s, 1080x1920):** hook, a DM thread showing the agent's real opening flow, languages and topics, end card "Send us a DM." with the arrow towards Instagram's *Send message* bar (top 250 px / bottom 340 px kept free). British English voice-over (`scripts/marketing/voiceover_en.json`, `story_dm_agent`, voice Sulafat), Lyria music (`scripts/marketing/music.json`), UI sounds, mixed with `LENGTH=18 VOICE=audio/voiceovers-english python mix.py story_dm_agent` (renderer: `VIEWPORT=1080x1920 python render.py story_dm_agent.html 18 30`). -14 LUFS.
 
-**Publishing:** files are served from `public/social/` (Firebase Hosting) and published with Maintenance `igpublish` (code = `post11`, `post12`, `post13`, `story`; empty = dry-run plan; never publishes an item twice, `ig_stats/published`). The posts avoid prices and offers on purpose; any future offer text must match `functions/src/billing/offerClaims.ts`.
+**Publishing:** files are served from `public/social/` (Firebase Hosting) and published with Maintenance `igpublish` (code = an item id such as `post11` or `story`; images, carousels, Reels with cover and Stories, shapes in `scripts/maintenance/igplan.js`; empty = dry-run plan; never publishes an item twice, `ig_stats/published`). The posts avoid prices and offers on purpose; any future offer text must match `functions/src/billing/offerClaims.ts`.

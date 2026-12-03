@@ -497,3 +497,36 @@ C1 step 4 — Storage on iOS: shared `BridgedStorageGateway` (Android paths, con
   `ActivityNotFoundException`, iOS any). Date reading proved equal to the old `SimpleDateFormat` (`PaymentCalendarDateTest`).
 - 3 Dec 2026: gate baseline golden-v1058 (H3). Captured on `main` 729786b (run 47018092039); `parity-gate.yml` diffs against it,
   `approved-changes.json` emptied. First gate on it (run 47021359196): 285 compared, 0 not identical, 0 approved.
+- 2026-12-03: Content studio (`marketing/studio/`, 9 skills in `.claude/skills/`, router `content-studio`): research → hook
+  scorecard → AV script + `shots.json` → HTML kit or Remotion → mandatory contact-sheet self-review → cue-synced SFX mix
+  at -14 LUFS; transparent overlays for editors. Lessons (in the skills): frame 0 must already read (first beat starts in
+  place, key word lands at 0.3 s); captions never cross a sentence and split it evenly (no lonely last word, ≤ 22 chars at
+  66 px); content centred slightly high in the safe zone; adaptive motion blur instead of fixed sub-frames (no ghosting);
+  Arabic fractions/times need `dir="ltr"` islands; `--image-format=png` is required for alpha in Remotion.
+- 2026-12-03: Studio review fixes from contact sheets: ComparisonCard's winner lifts instead of scaling (scaling pushed it
+  past the vertical safe zone); `mix.js --keep-audio` normalises Remotion renders (and ducks music under their voice).
+- 2026-12-03: Studio retargeted to Instagram (owner: "make it for instagram not youtube"): skills renamed
+  `claude-instagram`, `instagram-agent`, `instagram-script-writer` and rewritten (Reel / carousel / Story hooks, cover +
+  caption first line as one unit, caption + hashtags + alt text, outlier Reels from the Reels tab, sends/saves/watch time,
+  trial Reels, calendars); new `kit/carousel.js` (one PNG per slide + sheet + grid crop + lint), `kit/covertest.js`
+  (grid, Reels tab, full screen, feed; replaces the YouTube `thumbtest.js`), `templates/carousel-4x5.html` (counter and
+  progress bar instead of arrows, EN/AR); Story safe zone 250 px top and bottom; Remotion overlays default to 1080×1920
+  with per-aspect safe zones (`reel` / `feed` / `landscape`), ChapterTitle → `SectionTitle`; example project gets a Reel
+  cover, caption and carousel; detailed guide `marketing/studio/HOW_TO_USE.md`. Lessons: a Reel cover is designed
+  separately from frame 0 (the grid keeps only the middle 1080×1440); a centred card in a Reel must centre inside the
+  safe zone, not the frame (the counter ran under the buttons); Lebanese Arabic copy keeps the English words the voice
+  file lists (calendar, requests).
+- 2026-12-03: Studio grid look by default + publishing + Insights + 6 skills (owner: "add many more skills and
+  capabilities, record them all so any chat recognize what this could do, and make covers follow the grid look by
+  default"): `kit/grid.css` and grid templates (`cover-9x16`, `post-4x5`, `story-9x16`, `carousel-4x5` rewritten,
+  `?theme=dark|light`, `?lang=ar`); example cover and carousel rebuilt; `covertest.js` rhythm check (navy/paper vs the
+  newest tile); `kit/new.js` (project starter) and `kit/reframe.js` (footage → 9:16 / 4:5 / 1:1, crop/pad/blur, overlays
+  at set times, -14 LUFS, cover). Maintenance `igpublish` now does carousels and Reels with cover
+  (`scripts/maintenance/igplan.js`, JPEG-only images), new read-only `iginsights` (permission confirmed, snapshot in
+  `marketing/live/insights.*`). Skills now 15 (`instagram-grid`, `instagram-publisher`, `instagram-insights`,
+  `arabic-rtl-copy`, `reel-from-footage`, `campaign-planner`). Records: `marketing/studio/CAPABILITIES.md`,
+  `docs/claude/content-studio.md` (linked from CLAUDE.md), HOW_TO_USE J-L. Verified: all templates EN/AR dark/light lint
+  0/0, example cover rhythm OK against `marketing/live`, reframe tested (overlay on 2-4 s, -14.0 LUFS), new.js end to
+  end, dry run of every captions.json item; nothing published. Lessons: Reels buttons stay right in Arabic (150 px);
+  Cairo's taller lines push bands past safe zones (shorten copy); ffmpeg `drawbox` writes no alpha; one Maintenance run
+  at a time (a second dispatch cancels the queued one); likes far above reach on the live posts (judge by saves/shares).
