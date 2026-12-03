@@ -521,30 +521,46 @@ async function backups(arg) {
   });
   if (arg !== "drill") return;
   await step("backups drill (restore into restore-drill, compare counts, delete)", async () => {
-    const list = ((await json(await googleApi(`${v1}/locations/${loc}/backups`))).backups || [])
-      .filter((b) => String(b.database || "").endsWith("/databases/(default)") && b.state === "READY")
-      .sort((a, b) => String(b.snapshotTime).localeCompare(String(a.snapshotTime)));
-    if (!list.length) return "no READY backup yet — run again after the first daily backup";
     const id = "restore-drill";
     const started = Date.now();
-    let op = await json(await googleApi(`${v1}/databases:restore`, { method: "POST", body: JSON.stringify({ databaseId: id, backup: list[0].name }) }));
-    while (!op.done && Date.now() - started < 25 * 60 * 1000) {
-      await new Promise((r) => setTimeout(r, 15000));
-      op = await json(await googleApi(`https://firestore.googleapis.com/v1/${op.name}`));
+    let snapshot = "(restore already started earlier)";
+    const existing = await googleApi(`${v1}/databases/${id}`);
+    if (!existing.ok) {
+      const list = ((await json(await googleApi(`${v1}/locations/${loc}/backups`))).backups || [])
+        .filter((b) => String(b.database || "").endsWith("/databases/(default)") && b.state === "READY")
+        .sort((a, b) => String(b.snapshotTime).localeCompare(String(a.snapshotTime)));
+      if (!list.length) return "no READY backup yet — run again after the first daily backup";
+      snapshot = list[0].snapshotTime;
+      let op = await json(await googleApi(`${v1}/databases:restore`, { method: "POST", body: JSON.stringify({ databaseId: id, backup: list[0].name }) }));
+      while (!op.done && Date.now() - started < 25 * 60 * 1000) {
+        await new Promise((r) => setTimeout(r, 15000));
+        op = await json(await googleApi(`https://firestore.googleapis.com/v1/${op.name}`));
+      }
+      if (op.error) throw new Error(`restore failed: ${JSON.stringify(op.error).slice(0, 200)}`);
     }
-    if (!op.done) throw new Error("restore still running after 25 min; delete database restore-drill later");
-    if (op.error) throw new Error(`restore failed: ${JSON.stringify(op.error).slice(0, 200)}`);
-    const minutes = ((Date.now() - started) / 60000).toFixed(1);
     const { getFirestore } = require(path.join(__dirname, "../../functions/node_modules/firebase-admin/lib/firestore/index.js"));
     const drill = getFirestore(admin.app(), id);
     const prod = admin.firestore();
     const out = [];
-    for (const c of ["user_profiles", "workspace_listings", "booking_requests"]) {
-      const [a, b] = await Promise.all([drill.collection(c).count().get(), prod.collection(c).count().get()]);
-      out.push(`${c} restored=${a.data().count} now=${b.data().count}`);
+    try {
+      // The database exists before its data is ready: reads answer FAILED_PRECONDITION until the restore ends.
+      for (;;) {
+        try { await drill.collection("user_profiles").limit(1).get(); break; } catch (e) {
+          if (!/undergoing a restore|FAILED_PRECONDITION/.test(String(e.message)) || Date.now() - started > 40 * 60 * 1000) throw e;
+          await new Promise((r) => setTimeout(r, 30000));
+        }
+      }
+      const minutes = ((Date.now() - started) / 60000).toFixed(1);
+      for (const c of ["user_profiles", "workspace_listings", "booking_requests"]) {
+        const [a, b] = await Promise.all([drill.collection(c).count().get(), prod.collection(c).count().get()]);
+        out.push(`${c} restored=${a.data().count} now=${b.data().count}`);
+      }
+      out.unshift(`snapshot=${snapshot} readable after ${minutes} min`);
+    } finally {
+      const del = await googleApi(`${v1}/databases/${id}`, { method: "DELETE" });
+      out.push(`temp database ${del.ok ? "deleted" : `NOT deleted (HTTP ${del.status}) — run backups drill again to clean up`}`);
     }
-    const del = await googleApi(`${v1}/databases/${id}`, { method: "DELETE" });
-    return `snapshot=${list[0].snapshotTime} restore took ${minutes} min; ${out.join("; ")}; temp database ${del.ok ? "deleted" : `NOT deleted (HTTP ${del.status})`}`;
+    return out.join("; ");
   });
 }
 
