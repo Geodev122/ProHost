@@ -495,3 +495,5 @@ C1 step 4 — Storage on iOS: shared `BridgedStorageGateway` (Android paths, con
   place, key word lands at 0.3 s); captions never cross a sentence and split it evenly (no lonely last word, ≤ 22 chars at
   66 px); content centred slightly high in the safe zone; adaptive motion blur instead of fixed sub-frames (no ghosting);
   Arabic fractions/times need `dir="ltr"` islands; `--image-format=png` is required for alpha in Remotion.
+- 2026-12-03: Studio review fixes from contact sheets: ComparisonCard's winner lifts instead of scaling (scaling pushed it
+  past the vertical safe zone); `mix.js --keep-audio` normalises Remotion renders (and ducks music under their voice).

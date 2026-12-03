@@ -15,7 +15,7 @@ const Icon: React.FC<{ good: boolean; size: number }> = ({ good, size }) => (
   </svg>
 );
 
-/** "Old way vs new way": the left card is the loser (muted, ✕), the right card the winner (white, ✓, slight lift at the end). Rows reveal in pairs. */
+/** "Old way vs new way": the left card is the loser (muted, ✕), the right card the winner (white, ✓, lifts at the end). Rows reveal in pairs. */
 export const ComparisonCard: React.FC<ComparisonCardProps> = ({ title, left, right, lang }) => {
   const frame = useCurrentFrame();
   const { s, portrait, fps, dur } = useLayout();
@@ -35,9 +35,10 @@ export const ComparisonCard: React.FC<ComparisonCardProps> = ({ title, left, rig
           background: good ? C.white : "rgba(28, 42, 64, 0.94)",
           border: good ? `${4 * s}px solid ${C.orange}` : `${2 * s}px solid rgba(255,255,255,.12)`,
           color: good ? C.ink : "rgba(255,255,255,.86)",
-          boxShadow: `0 ${24 * s}px ${60 * s}px rgba(0,0,0,.3)`,
+          // The winner lifts (moves up, deeper shadow) instead of growing, so it never leaves the safe zone.
+          boxShadow: `0 ${(24 + (good ? 16 * win : 0)) * s}px ${(60 + (good ? 30 * win : 0)) * s}px rgba(0,0,0,${good ? 0.3 + 0.12 * win : 0.3})`,
           opacity: Math.min(1, p * 1.5),
-          transform: `translateY(${(1 - p) * 80 * s}px) scale(${good ? 1 + 0.04 * win : 1})`,
+          transform: `translateY(${((1 - p) * 80 - (good ? 14 * win : 0)) * s}px)`,
         }}
       >
         <div style={{ fontWeight: 800, fontSize: 46 * s, marginBottom: 26 * s, color: good ? C.steel : "rgba(255,255,255,.6)" }}>{side.label}</div>
