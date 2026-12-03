@@ -51,9 +51,13 @@
 //                                                    and prints what it would send. Refuses unless mode is dry-run. Sends nothing.
 //   node scripts/maintenance/run.js igmedia         read-only: the account's latest posts (type, slides, caption, permalink, a temporary image URL) and whether
 //                                                    the token may publish (content_publishing_limit); used to analyse the live grid
-//   node scripts/maintenance/run.js igpublish [ID]  publishes ONE item of marketing/social/captions.json (post11 | post12 | post13 | story | story_office | story_office_ar) to the Instagram
-//                                                    account (image post or Story) from https://pro-host.tech/social/<file>; without ID it only prints the plan
-//                                                    (dry run). Never publishes the same item twice (ig_stats/published); needs instagram_business_content_publish.
+//   node scripts/maintenance/run.js igpublish [ID]  publishes ONE item of marketing/social/captions.json to the Instagram account: image post, carousel
+//                                                    (2-20 images/videos), Reel (with cover) or Story, from https://pro-host.tech/social/<file>
+//                                                    (shapes in scripts/maintenance/igplan.js); without ID it only prints the plan (dry run).
+//                                                    Never publishes the same item twice (ig_stats/published); needs instagram_business_content_publish.
+//   node scripts/maintenance/run.js iginsights [N]  read-only: Insights of the latest N posts (default 12; views, reach, saves, shares, watch time…) and the
+//                                                    account (last 7 and 28 days, followers); writes marketing/live/insights.json + insights.md
+//                                                    (committed by the workflow). Says plainly when the token lacks instagram_business_manage_insights.
 //   node scripts/maintenance/run.js apis [apply]     Google APIs the project no longer uses (aiplatform, cloudaicompanion, visionai): dry run shows state + who depends on them; code "apply" disables them
 //   node scripts/maintenance/run.js aitest [MODEL] [EFFORT]  eval of the DM agent on sample conversations through Claude (nothing is sent anywhere): tokens, $ and checks
 //   node scripts/maintenance/run.js prodcheck        production readiness (read-only apart from one RTDN self-test
@@ -2294,10 +2298,93 @@ async function igmedia(db) {
   }
 }
 
+// Read-only Instagram Insights: what each recent post earned and how the account moved. Needs the token to carry
+// instagram_business_manage_insights; when it doesn't, says so plainly and still saves what it could read.
+async function iginsights(db, nArg) {
+  const cfg = (await db.collection("app_config").doc("instagram").get()).data() || {};
+  if (!cfg.accessToken || !cfg.igUserId) throw new Error("run igsetup first");
+  const n = Math.max(1, Math.min(50, parseInt(nArg, 10) || 12));
+  const G = "https://graph.instagram.com/v23.0";
+  const get = async (u) => {
+    const r = await fetch(u, { headers: { Authorization: `Bearer ${cfg.accessToken}` } });
+    const j = await r.json().catch(() => ({}));
+    if (j.error) throw new Error(`${j.error.code || r.status}: ${j.error.message}`);
+    return j;
+  };
+  const denied = (m) => /permission|scope|insights|\(#10\)|\(#200\)|OAuth/i.test(m);
+  const errors = [];
+  // One request per metric, so a metric that doesn't apply to a media type (or was renamed by Meta) never hides the rest.
+  const metrics = async (objId, names, extra = "") => {
+    const out = {};
+    for (const m of names) {
+      try {
+        const j = await get(`${G}/${objId}/insights?metric=${m}${extra}`);
+        const row = (j.data || [])[0];
+        if (!row) continue;
+        const v = row.total_value ? row.total_value.value : row.values && row.values.length ? row.values[row.values.length - 1].value : undefined;
+        if (v !== undefined) out[m] = v;
+      } catch (e) { errors.push(`${objId} ${m}: ${String(e.message).slice(0, 160)}`); }
+    }
+    return out;
+  };
+  const me = await get(`${G}/${cfg.igUserId}?fields=username,followers_count,follows_count,media_count`);
+  notice(`account @${me.username}: followers=${me.followers_count} following=${me.follows_count} posts=${me.media_count}`);
+  const list = await get(`${G}/${cfg.igUserId}/media?fields=id,media_type,media_product_type,caption,permalink,timestamp,like_count,comments_count&limit=${n}`);
+  const posts = [];
+  for (const m of list.data || []) {
+    const reel = m.media_product_type === "REELS";
+    const story = m.media_product_type === "STORY";
+    const names = story ? ["views", "reach", "replies", "shares", "total_interactions", "navigation"]
+      : ["views", "reach", "saved", "shares", "total_interactions", "likes", "comments", "follows", "profile_visits",
+        ...(reel ? ["ig_reels_avg_watch_time", "ig_reels_video_view_total_time"] : [])];
+    const ins = await metrics(m.id, names);
+    const reach = ins.reach || 0;
+    posts.push({ id: m.id, type: `${m.media_type}/${m.media_product_type || "-"}`, at: m.timestamp, permalink: m.permalink,
+      caption: String(m.caption || "").split("\n")[0].slice(0, 90), likes: m.like_count, comments: m.comments_count, ...ins,
+      saveRate: reach ? +(100 * (ins.saved || 0) / reach).toFixed(2) : undefined,
+      shareRate: reach ? +(100 * (ins.shares || 0) / reach).toFixed(2) : undefined });
+  }
+  const day = 86400;
+  const now = Math.floor(Date.now() / 1000);
+  const account = {};
+  for (const days of [7, 28]) {
+    account[`last${days}d`] = await metrics(cfg.igUserId, ["views", "reach", "accounts_engaged", "total_interactions", "profile_links_taps", "follows_and_unfollows"],
+      `&metric_type=total_value&period=day&since=${now - days * day}&until=${now}`);
+  }
+  const permitted = !errors.length || posts.some((p) => p.reach !== undefined || p.views !== undefined);
+  const permissionNote = permitted ? "insights: READ OK"
+    : errors.some(denied) ? "insights: NOT permitted. Add instagram_business_manage_insights to the Meta app (ProHost-IG → Instagram → API setup with Instagram login → permissions), regenerate the token, then run Maintenance igsetup with the new token."
+    : "insights: no metric could be read (see errors)";
+  notice(permissionNote);
+  posts.forEach((p, i) => notice(`#${i + 1} ${p.type} ${String(p.at).slice(0, 10)} views=${p.views ?? "-"} reach=${p.reach ?? "-"} saved=${p.saved ?? "-"} shares=${p.shares ?? "-"} likes=${p.likes ?? "-"} comments=${p.comments ?? "-"} follows=${p.follows ?? "-"}${p.ig_reels_avg_watch_time !== undefined ? " avgWatchMs=" + p.ig_reels_avg_watch_time : ""} "${p.caption}"`));
+  notice(`account last 7 d ${JSON.stringify(account.last7d)} · last 28 d ${JSON.stringify(account.last28d)}`);
+  if (errors.length) notice(`${errors.length} metric(s) not read; first: ${errors.slice(0, 3).join(" | ")}`);
+  const fs = require("fs");
+  const dir = path.join(__dirname, "../../marketing/live");
+  fs.mkdirSync(dir, { recursive: true });
+  const snapshot = { at: new Date().toISOString(), username: me.username, followers: me.followers_count, following: me.follows_count, mediaCount: me.media_count, permitted, permissionNote, account, posts, errors: errors.slice(0, 40) };
+  fs.writeFileSync(path.join(dir, "insights.json"), JSON.stringify(snapshot, null, 2) + "\n");
+  const cell = (v) => (v === undefined || v === null ? "–" : String(v));
+  const md = [
+    `# @${me.username} Insights`, "",
+    `Snapshot ${snapshot.at.slice(0, 16).replace("T", " ")} UTC by Maintenance \`iginsights\` (read-only). ${permissionNote}`, "",
+    `Followers **${cell(me.followers_count)}** · following ${cell(me.follows_count)} · posts ${cell(me.media_count)}`, "",
+    "| Account | views | reach | accounts engaged | interactions | link taps |", "|---|---|---|---|---|---|",
+    ...["last7d", "last28d"].map((k) => `| ${k.replace("last", "last ").replace("d", " days")} | ${cell(account[k].views)} | ${cell(account[k].reach)} | ${cell(account[k].accounts_engaged)} | ${cell(account[k].total_interactions)} | ${cell(account[k].profile_links_taps)} |`), "",
+    "| # | date | type | views | reach | saves | shares | likes | comments | follows | save % | share % | avg watch (s) | first line |",
+    "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+    ...posts.map((p, i) => `| [${i + 1}](${p.permalink}) | ${String(p.at).slice(0, 10)} | ${p.type} | ${cell(p.views)} | ${cell(p.reach)} | ${cell(p.saved)} | ${cell(p.shares)} | ${cell(p.likes)} | ${cell(p.comments)} | ${cell(p.follows)} | ${cell(p.saveRate)} | ${cell(p.shareRate)} | ${p.ig_reels_avg_watch_time !== undefined ? (p.ig_reels_avg_watch_time / 1000).toFixed(1) : "–"} | ${p.caption.replace(/\|/g, "/")} |`),
+    "", "Read it with the `instagram-insights` skill: compare save % and share % (the signals that travel), not likes alone.", "",
+  ].join("\n");
+  fs.writeFileSync(path.join(dir, "insights.md"), md);
+  notice("saved marketing/live/insights.json and insights.md");
+}
+
 async function igpublish(db, id) {
   const cfg = (await db.collection("app_config").doc("instagram").get()).data() || {};
   if (!cfg.accessToken || !cfg.igUserId) throw new Error("run igsetup first");
   const items = JSON.parse(require("fs").readFileSync(path.join(__dirname, "../../marketing/social/captions.json"), "utf8"));
+  const plan = require("./igplan");
   const G = "https://graph.instagram.com/v23.0";
   const api = async (method, url, body) => {
     const r = await fetch(url, { method, headers: { Authorization: `Bearer ${cfg.accessToken}`, ...(body ? { "Content-Type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
@@ -2305,32 +2392,59 @@ async function igpublish(db, id) {
     if (j.error) throw new Error(`${j.error.code || r.status}: ${j.error.message}`);
     return j;
   };
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  // Creates one container; if the API refuses alt_text (older API surface), retries once without it and says so.
+  const create = async (body) => {
+    try { return await api("POST", `${G}/${cfg.igUserId}/media`, body); }
+    catch (e) {
+      if (!body.alt_text || !/alt_text|param/i.test(e.message)) throw e;
+      notice(`alt text refused (${String(e.message).slice(0, 120)}); retrying without it: add it in the app after posting`);
+      const { alt_text, ...rest } = body;
+      return api("POST", `${G}/${cfg.igUserId}/media`, rest);
+    }
+  };
+  // Videos (Reels, video slides, video Stories) need processing before they can be published: up to 10 minutes.
+  const ready = async (cid, label) => {
+    for (let i = 0; i < 120; i++) {
+      const st = await api("GET", `${G}/${cid}?fields=status_code,status`);
+      if (st.status_code === "FINISHED" || st.status_code === undefined) return;
+      if (st.status_code === "ERROR" || st.status_code === "EXPIRED") throw new Error(`${label} container ${st.status_code}: ${st.status}`);
+      await sleep(5000);
+    }
+    throw new Error(`${label} container still processing after 10 minutes`);
+  };
   const ref = db.collection("ig_stats").doc("published");
   const done = (await ref.get()).data() || {};
   const wanted = id ? [id] : Object.keys(items);
   for (const key of wanted) {
     const it = items[key];
     if (!it) throw new Error(`unknown item ${key}`);
-    const url = `https://pro-host.tech/social/${it.file}`;
-    if (!id) { notice(`plan ${key}: ${it.story ? "STORY" : "IMAGE post"}${it.manual ? " (post from the Instagram app with a link sticker: " + it.link + ")" : ""} ${url} ${done[key] ? "(already published: " + done[key].permalink + ")" : ""}${it.caption ? " caption=" + JSON.stringify(it.caption.slice(0, 120)) : ""}`); continue; }
+    if (!id) { notice(plan.describe(key, it) + (done[key] ? ` (already published: ${done[key].permalink})` : "")); continue; }
     if (done[key]) { notice(`${key}: already published ${done[key].permalink}, nothing to do`); continue; }
-    let ok = false;
-    for (let i = 0; i < 40 && !ok; i++) { const h = await fetch(url, { method: "HEAD" }); ok = h.status === 200; if (!ok) await new Promise((r) => setTimeout(r, 15000)); }
-    if (!ok) throw new Error(`${url} is not reachable yet (deploy pending?)`);
-    // Stories: an .mp4 is a video Story, anything else an image Story. The API can't add a link sticker, so a Story that
-    // needs one (manual: true) is meant to be posted from the Instagram app; publishing it here posts it without the sticker.
-    const body = it.story ? { media_type: "STORIES", ...(/\.mp4$/i.test(it.file) ? { video_url: url } : { image_url: url }) } : { image_url: url, caption: it.caption };
-    const created = await api("POST", `${G}/${cfg.igUserId}/media`, body);
-    for (let i = 0; i < 40; i++) {
-      const st = await api("GET", `${G}/${created.id}?fields=status_code,status`);
-      if (st.status_code === "FINISHED") break;
-      if (st.status_code === "ERROR" || st.status_code === "EXPIRED") throw new Error(`container ${st.status_code}: ${st.status}`);
-      await new Promise((r) => setTimeout(r, 5000));
+    const p = plan.planOf(it);
+    if (p.errors.length) throw new Error(`${key}: ${p.errors.join("; ")}`);
+    // Every file must be online (public/social/ is deployed with the site) before Instagram fetches it.
+    for (const f of plan.filesOf(it)) {
+      const url = plan.BASE + f;
+      let ok = false;
+      for (let i = 0; i < 40 && !ok; i++) { const h = await fetch(url, { method: "HEAD" }); ok = h.status === 200; if (!ok) await sleep(15000); }
+      if (!ok) throw new Error(`${url} is not reachable yet (deploy pending?)`);
     }
+    // Stories: the API can't add a link sticker, so a Story that needs one (manual: true) is meant to be posted from the
+    // Instagram app; publishing it here posts it without the sticker.
+    const kids = [];
+    for (const [i, child] of p.children.entries()) {
+      const c = await create(child);
+      await ready(c.id, `slide ${i + 1}`);
+      kids.push(c.id);
+    }
+    const parentBody = p.kind === "CAROUSEL" ? { ...p.parent, children: kids.join(",") } : p.parent;
+    const created = await create(parentBody);
+    await ready(created.id, p.kind);
     const pub = await api("POST", `${G}/${cfg.igUserId}/media_publish`, { creation_id: created.id });
-    const info = await api("GET", `${G}/${pub.id}?fields=permalink,media_type,timestamp`);
-    await ref.set({ [key]: { mediaId: pub.id, permalink: info.permalink || "", at: Date.now() } }, { merge: true });
-    notice(`${key}: PUBLISHED ${info.media_type} ${info.permalink || pub.id}`);
+    const info = await api("GET", `${G}/${pub.id}?fields=permalink,media_type,media_product_type,timestamp`);
+    await ref.set({ [key]: { mediaId: pub.id, kind: p.kind, permalink: info.permalink || "", at: Date.now() } }, { merge: true });
+    notice(`${key}: PUBLISHED ${info.media_type}/${info.media_product_type || "-"} ${info.permalink || pub.id}`);
   }
 }
 
@@ -2621,6 +2735,7 @@ async function smsauth(db, arg) {
   else if (task === "igtest") await igtest(db);
   else if (task === "igmedia") await igmedia(db);
   else if (task === "igpublish") await igpublish(db, (arg || "").trim());
+  else if (task === "iginsights") await iginsights(db, arg);
   else if (task === "lipublish") await lipublish(db, arg);
   else if (task === "aitest") await aitest(arg, db);
   else if (task === "apis") await apis(arg);
