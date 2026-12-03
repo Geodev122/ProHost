@@ -622,3 +622,15 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   secret `MAPS_WEB_API_KEY` written by site-deploy into `console/maps-config.js`; console Referrer-Policy now
   strict-origin-when-cross-origin). Web seams now install a no-position LocationProvider and a no-match Geocoding (the picker
   needed both). B14: no macos-27 runner exists yet; macos-26 tops out at Xcode 26.6.
+- 3 Dec: main fast-forwarded to 8077996 (D8 web map, E10 uptime task, console Referrer-Policy, default maps-config.js; Admin Web
+  incl. web smoke and Parity Gate green on the branch): backend deploy and site deploy green; site deploy notice "console map key:
+  not set" (expected until the owner adds the secret `MAPS_WEB_API_KEY`; the wizard map stays blank, as before).
+- 3 Dec: iOS 1.0.3 created and submitted to App Review with build 30 (ios-inspect run 47080702718: newversion, build, submit).
+  Apple refused both "What's New" texts with HTTP 409 INVALID_CHARACTERS because of the 🎁 emoji, so the version went in with
+  1.0.2's copied text. Fix 9c9152c: emoji removed from `ios/store/metadata.json`, `asc_prepare.py` now refuses emoji before
+  sending store text, and a new section `whatsnew` sets nextVersion.whatsNew on that version in any state. Run with
+  `prepare=apply only=whatsnew`: both languages updated while WAITING_FOR_REVIEW (Apple allows it). Lesson: no emoji in App
+  Store text (What's New, and likely description/keywords too).
+- 3 Dec: CI cost (E12): the macOS iOS CI no longer starts for Android-only code (`app/src/main/java`), store text
+  (`ios/store`) or the App Store Connect scripts (`scripts/ios/asc_*.py`); none of them is an iOS build input.
+- 3 Dec: scheduled checks: J6 Instagram token renewal on 8 Dec 10:23 UTC; B14 Xcode 27 runner on 4 Jan 10:37 UTC.
