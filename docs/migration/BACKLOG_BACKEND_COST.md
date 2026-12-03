@@ -39,7 +39,7 @@ Requested by the owner while the Compose parity work runs: "add more tasks and i
 
 ## 4. Functions and scheduled work
 1. Group by cost profile: user-facing callables (low latency, `maxInstances` capped), triggers (retry-safe, idempotent), batch (scheduled, `cpu` low, long timeout). Apply the run-as accounts already prepared; label each function (`group`, `owner`) for billing export.
-2. `expirePackages` queries by `ownerPackageExpiryMillis <= now` with an index (reads only due users) or schedule a Cloud Task per user at expiry (event-driven, zero polling).
+2. *(checked 3 Dec: already in place, `expirePackages` reads only profiles whose `ownerPackageExpiryMillis` falls in the warning window or has passed, paged by 500)* `expirePackages` queries by `ownerPackageExpiryMillis <= now` with an index (reads only due users) or schedule a Cloud Task per user at expiry (event-driven, zero polling).
 3. `billingSyncJob` (daily) already pages with a cursor; keep, but cap concurrency and skip subscriptions whose state cannot have changed (RTDN already covers changes).
 4. `retry: true` functions: ensure idempotency keys (already for favorites and billing) and set `maxRetrySeconds` so a poison message cannot retry for days.
 5. Secrets: read once per instance (module scope), never per request; keep the number of secrets small (each version is billed).
