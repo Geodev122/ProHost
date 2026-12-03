@@ -652,3 +652,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 3 Dec: build-and-deploy skips pushes that change only docs/, CLAUDE.md or README.md (nothing to deploy).
 - 3 Dec: F4 draft written (docs/drafts/legal-change-notice-DRAFT.md): notice was promised 14 days before the 22 Nov date but never
   sent; proposal = send now, move the date for existing users to 14 days after sending. Nothing sent.
+- 3 Dec: console (D10): friendlyError() replaces raw "FirebaseError: … (functions/code)" text in all 39 error notices (server
+  sentences as written; unauthenticated / unavailable / timeout / internal as plain text; Diagnostics keeps raw detail).
+  ADMIN_PARITY items 3 and 5 ticked on the web. Admin Web build + web smoke green (cc12919); main 19b6eb8.
