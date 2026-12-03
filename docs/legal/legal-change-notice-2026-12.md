@@ -1,6 +1,6 @@
-# DRAFT — notice to existing users about the legal change (tracker F4)
+# Notice to existing users about the legal change (tracker F4) — SENT 3 Dec 2026
 
-Status: draft, nothing sent. Needs the owner's OK (and ideally the lawyer's eye, F3) before anything changes or goes out.
+Status: sent 3 Dec 2026 by Maintenance `legalnotice` (73 emails, 76 pushes); effective for existing users 17 December 2026. Template: `functions/src/lib/legalNoticeEmail.ts`.
 
 ## Why this is needed
 - Terms §18 and Privacy §13 promise registered users **at least 14 days' notice** of material changes "via in-app notification or

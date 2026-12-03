@@ -530,3 +530,8 @@ C1 step 4 — Storage on iOS: shared `BridgedStorageGateway` (Android paths, con
   end, dry run of every captions.json item; nothing published. Lessons: Reels buttons stay right in Arabic (150 px);
   Cairo's taller lines push bands past safe zones (shorten copy); ffmpeg `drawbox` writes no alpha; one Maintenance run
   at a time (a second dispatch cancels the queued one); likes far above reach on the live posts (judge by saves/shares).
+- 2026-12-03: owner batch. PRs #53 and #27 merged. Legal notice F4 sent: 73 emails, 76 pushes; existing users from 17 Dec 2026;
+  `LegalContent.kt` regenerated, so the app text follows in the next release. New Maintenance tasks `legalnotice` and `iamtrim`; the
+  E8 apply was refused for the CI account (owner click). D8 map key live. J7 and the WhatsApp front desk (ProHost · Espy · practice)
+  moved to the social-agent repo, branch `whatsapp-front-desk`. Lesson: this session can push only to its branch and `main`; it
+  cannot delete branches (API 403, and the git delete is cut off).

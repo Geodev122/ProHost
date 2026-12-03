@@ -57,7 +57,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ✅ **D6** Store and plan per subscription.
 - ◐ **D4** Create / edit listing with the app's own wizard (live; the map in step 1 is blank on the web → D8). Waiting for an admin to try it.
 - ☐ 👤 **D7** Walk the 70 items in `docs/migration/ADMIN_PARITY.md` at pro-host.tech/console; report what is missing or wrong.
-- ⛔ **D8** Fix D7 findings (known: wizard map on the web).
+- ⛔ **D8** Fix D7 findings (known: wizard map on the web). 3 Dec: map key live ("console map key: set"); 👤 restrict key + check the map.
 - ⛔ **D9** Cutover: remove the admin screens from the Android app in one reviewed change; Android admins see "Admin tools are on the web".
 - ☐ **D10** Console gaps (`ADMIN_PARITY.md` Web column: 12 not built, 2 partial): admin profile, messages/error texts, admin analytics
   events, demo data (decision M5), GA4 secret screen (stays command line); partial tab badges/filter and admin-as-Pro-Host tools;
@@ -71,7 +71,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ✅ **E6** 👤 `run-admin` invited in Play Console (29 Nov).
 - ✅ **E7** Retired-plan Play subscription: Google's live state (29 Nov, Maintenance `retiredsubcancel`) = expired 4 Nov, not renewing;
   nothing billed, nothing to cancel (the stored ACTIVE was stale; re-checked live 2 Dec: still EXPIRED, autoRenew false). ~~E5~~ removed by the owner (29 Nov).
-- ☐ 👤 **E8** Security clean-up: rotate EMAIL_VERIFICATION_SECRET and the SMTP password; disable then delete BOOTSTRAP_SECRET; approve
+- ☐ 👤 **E8** 3 Dec: remove Editor from the App Engine account (owner click; CI got 403, `iamtrim` verifies). Security clean-up: rotate EMAIL_VERIFICATION_SECRET and the SMTP password; disable then delete BOOTSTRAP_SECRET; approve
   deleting the disabled old key; Essential Contacts, billing profile details, OAuth "secure flows" warning; optional Android Firebase key
   restriction; at the very end remove the temporary remediation access and the read-only audit key (`docs/OWNER_TODO.md`).
 - ⛔ 👤 **E9** Google Trust & Safety appeal (no answer recorded) → quota increases; decide on the drafts in `docs/drafts/`.
@@ -82,8 +82,8 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 
 ### F. Legal and store compliance
 - ✅ **F1** Retention sentence approved and published (22 Nov). ✅ **F2** Apple and Play privacy declarations match the app.
-- ☐ 👤 **F3** Read the rewritten Privacy, Terms and Delete-account pages; lawyer review (GDPR Art. 27 representative, DSA, local law).
-- ☐ 👤 **F4** Notice to existing users about the legal change (planned before 22 Nov; not recorded as sent).
+- ☑ 👤 **F3** (done 3 Dec) Read the rewritten Privacy, Terms and Delete-account pages; lawyer review (GDPR Art. 27 representative, DSA, local law).
+- ☑ **F4** Notice to existing users sent 3 Dec (73 emails, 76 pushes); new versions apply to existing users from 17 Dec 2026.
 
 ### G / J. AI agent
 - ✅ **J1** Better answers, fewer tokens (official SDK, one request per reply, cached prompt, $2/day cap; aitest 42/42, ≈ $0.0004 per reply).
@@ -93,7 +93,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ✅ **J5** Shorter model replies (29 Nov): only the long fields optional; aitest 42/42, output 440 → 322 tokens per reply, $0.00032 per reply.
 - ✓ **G1/G3** Agent move done 1 Dec 2026 (04:42–05:00 UTC): ProHost's agent paused, 153 documents copied (0 failed), pro-host.tech/ig-webhook, /wa-webhook, /li-webhook and /li-oauth point to social-agent-999, agent active there with lead hand-over; igsmoke and officeleadsmoke green; 1-hour check clean.
 - ⏳ **G4** Clean-up on 8 Dec (scheduled): remove the agent code from ProHost, `agentcleanup` (temporary Owner grant); 👤 asked before ProHost's old `ig_*` data is deleted.
-- ☐ **J6** Check the Instagram token renewed (expires ~29 Dec; weekly job on Mondays). ☐ 👤 **J7** WhatsApp lead alerts: set up or keep off.
+- ☐ **J6** Check the Instagram token renewed (expires ~29 Dec; weekly job on Mondays). ◐ **J7** (3 Dec: done by the social agent, W5 of `docs/WHATSAPP_FRONT_DESK.md` in social-agent) WhatsApp lead alerts: set up or keep off.
 - ◐ **J8** Agent upkeep: docs and alert texts refreshed 2 Dec (social-agent d4afcbd); left: Android/iPhone builds of the console, optional WhatsApp templates; 👤 Meta App Review for public accounts when ready.
 
 ### K. Agent console app (owner, 30 Nov)
@@ -103,6 +103,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ☐ 👤 **K4** Next batches (owner took over the app, 30 Nov): agent settings, rules, knowledge, brand, platforms, simulator, posts.
 - ◐ 👤 **K5** App is the main console since 30 Nov (everything imported); the Sheet is a mirror; the old Control Room retires on your word.
 - ☐ 👤 **K7** Try the voice operator (console › operator panel; interrupt by talking).
+- ⏳ **K8** WhatsApp front desk: one Business number for ProHost · Espy · practice (social-agent branch `whatsapp-front-desk`, roadmap W0-W8; started 3 Dec). 👤 coexistence onboarding, Espy facts, practice basics, emergency text, alert number.
 
 ### L. Red December (owner, 1 Dec) — the only promotion
 - ✅ **L1** Live in both stores: Play offer `red-december` (1-listing yearly, 1 year free, new customers) and App Store offer code
@@ -116,7 +117,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 
 ### M. Your decisions (defaults apply when unanswered)
 - ☐ 👤 **M1** Website hero and link-preview images show a country and city: replace?
-- ☐ 👤 **M2** Pull request geodev122/prohost#27 "Lead engine" (open since 1 Nov): merge or close?
+- ☑ **M2** Pull request geodev122/prohost#27 "Lead engine": merged 3 Dec (owner). PR #53 merged the same day.
 - ☐ 👤 **M3** Three old scheduled routines from October (Reel Studio producer, two Lead-engine scouts): keep or delete?
 - ☐ 👤 **M4** Drop the "iOS sheet" screenshot column in `PARITY.md` (needs Before | After work, stopped 15 Nov)? Default: drop.
 - ☐ 👤 **M5** Minor defaults: number/time formats (D12), deferred deep links (D14), CDN (D15), search (D17), web demo data (keep in Android debug).

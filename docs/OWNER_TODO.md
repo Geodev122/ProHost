@@ -4,23 +4,38 @@
 (newest additions included) until the owner marks them done or decides otherwise. Add new items the moment they arise.
 Update the status column and date when something changes. Never put secrets here.
 
-Last updated: 2 Dec 2026
+Last updated: 3 Dec 2026
 
-## Open now (2 Dec 2026) — same IDs as the live tracker and `docs/ROADMAP.md`
+## Open now (3 Dec 2026) — same IDs as the live tracker and `docs/ROADMAP.md`
 - **L4 Instagram (you post by hand):** delete the three 1 Dec posts (instagram.com/p/DgZXzvKFhAJ, /p/DgZX_GIkbgm, /p/DgZYKHEFXn4) and
   the 4 stories of 1 Dec in the Instagram app (the API can't delete them); post the December video kit (`marketing/kit-december`,
   README has the caption and link per video); bio link `pro-host.tech/rd` until 31 Dec; say if the Arabic voice needs a human recording.
 - **B13** Use the iPhone app for a day with the testers (Arabic, dark mode, small phone, VoiceOver) and report differences.
 - **C11** Play Console: domain verification and listing deep links (item 2; the site is up on Netlify now), fine-location declaration (item 17).
-- **E8** Security clean-up: items 7, 12, 19, 31, 32, 34 below; approve deleting the disabled appspot key; optional Android Firebase key restriction.
+- **E8 (3 Dec, your OK) — one click left: take Editor off the App Engine account.** Claude's CI account may not change project
+  roles (HTTP 403), so: console.cloud.google.com › IAM & Admin › IAM (project prohost-f766f) › row **App Engine default service account**
+  (`prohost-f766f@appspot.gserviceaccount.com`) › pencil › trash icon next to **Editor** › Save (keep "Firebase Extensions Viewer").
+  Say "E8 done" and Claude checks it (iamtrim dry run, error logs, prodcheck). Undo: same page › Add role › Editor. Rest of E8 unchanged:
+  items 7, 12, 19, 31, 32, 34 below; approve deleting the disabled appspot key; optional Android Firebase key restriction.
 - **E9** Trust & Safety appeal (item 1) → quota increases (item 10); decide on the drafts in `docs/drafts/` (item 28).
 - **E10** (3 Dec: you chose home, /get and /console.) One step left: Google Cloud console › IAM & Admin › IAM › the row `firebase-adminsdk-fbsvc@prohost-f766f.iam.gserviceaccount.com` › pencil › Add another role › **Monitoring Uptime Check Configuration Editor** › Save. Then Claude runs Maintenance `uptime apply` (checks every 5 minutes from 3 regions, emails your existing alert address when a page is down).
-- **D8 web map** (3 Dec, your OK): Google Cloud console › APIs & Services › Credentials › Create credentials › API key › Edit: name "Console web map"; Application restrictions **Websites** › add `https://pro-host.tech/*`; API restrictions **Restrict key** › **Maps JavaScript API** only › Save. Copy the key, then GitHub › geodev122/prohost › Settings › Secrets and variables › Actions › New repository secret › name `MAPS_WEB_API_KEY` › paste › Add. The next site deploy shows the map in the console's listing wizard (the Maps JavaScript API is already on). ~~**E11**~~ reminder sent 2 Dec (33 people). ~~**C10**~~ built and released in 1.0.57 (2 Dec); for C11 use the declaration text in `docs/PLAY_DECLARATIONS.md` §2.
-- **F3** Read the rewritten legal pages; lawyer review (item 46). **F4** Notice to existing users (item 47): say if it was sent.
-- **J7** WhatsApp lead alerts: set up at /admin › WhatsApp alerts, or keep off (item 20). **K7** Try the voice operator; then say when
-  the old Control Room retires (K5).
-- **M1-M5 decisions:** M1 website map image with a country/city; M2 pull request #27 "Lead engine" (merge or close); M3 three old
-  scheduled routines from October (keep or delete); M4 drop the "iOS sheet" column in PARITY.md (default: drop); M5 minor defaults.
+- **D8 web map:** key added and live (3 Dec: site deploy says "console map key: set"). If not done yet, restrict it: Credentials › that key ›
+  Websites `https://pro-host.tech/*` and API restriction **Maps JavaScript API** only › Save. Then open pro-host.tech/console › Listings ›
+  Create listing and check the map shows; tell Claude if it stays blank. ~~**E11**~~ reminder sent 2 Dec (33 people). ~~**C10**~~ built and
+  released in 1.0.57 (2 Dec); for C11 use the declaration text in `docs/PLAY_DECLARATIONS.md` §2.
+- ~~**F3**~~ done (you, 3 Dec). ~~**F4**~~ sent 3 Dec: 73 emails + 76 pushes; the new Terms/Privacy apply to existing users from
+  **17 December 2026** (pages updated). Replies to the notice come to admin@pro-host.tech.
+- **J7 + WhatsApp front desk (3 Dec):** your one WhatsApp Business number will answer ProHost, Espy and your practice; the work runs in
+  the social-agent repo (branch `whatsapp-front-desk`, roadmap `docs/WHATSAPP_FRONT_DESK.md`). Alerts to you come from the agent; the
+  old /admin › WhatsApp alerts stays off. Inputs it will ask you for: the coexistence connection of your number (steps in that doc),
+  Espy links + ~10 FAQs, practice basics, the emergency text, your personal number for alerts. **K7** Try the voice operator; then say
+  when the old Control Room retires (K5).
+- **M1, M3-M5 decisions:** M1 website map image with a country/city; M3 three old scheduled routines from October (keep or delete);
+  M4 drop the "iOS sheet" column in PARITY.md (default: drop); M5 minor defaults. ~~M2~~ PR #27 merged (3 Dec).
+- **GitHub branches (3 Dec):** PRs #53 and #27 are merged. Claude can't delete branches from its session (GitHub refuses it), so the
+  42 old branches (all already in `main`, list with SHAs in `docs/OPS_LOG.md` 3 Dec) are still there. Either delete them on
+  github.com/Geodev122/ProHost/branches (trash icon per branch; keep `main`, `archive/*`, `claude/sharp-clarke-w4rlh2`,
+  `claude/stoic-thompson-ejxi12`), or say "add the clean-up workflow" and Claude adds a one-click Actions workflow you run once.
 - ~~B4 iPhone device test~~ done (owner, 29 Nov). ~~B11 / B10~~ 1.0.1 approved and live (1 Dec). iOS 1.0.2 approved and live (2 Dec).
 - Android 1.0.56 live at 100 % (1 Dec). ~~E7~~ re-checked live 2 Dec: expired 4 Nov, not renewing, nothing billed.
 - **B2 Test purchase on iPhone (TestFlight, free, about 10 minutes).** Works now, while Apple reviews; TestFlight purchases are never charged.
@@ -69,7 +84,7 @@ Last updated: 2 Dec 2026
 | 17 | **Play Console declarations** (answers ready in `docs/PLAY_DECLARATIONS.md`) (from the Play policy notes) | Required by the 29 Oct policy update | Fine-location declaration; Data safety update (no camera/photo-library permissions); trader status (due Nov 2026); Android 17 location button before 27 Jan 2027 (dev task). |
 | 18 | **Create the billing budget with email alerts** | Claude enabled the Budget API but has no permission on billing account 0180BD-0CF1C4-55BA21 | Either: Console > Billing > Budgets & alerts > Create budget > scope project ProHost, amount per month (suggest 50 USD), alerts 50/90/100% + forecast, add email geo.elnajjar@gmail.com. Or: Billing > Account management > Add principal claude-remediation@prohost-f766f.iam.gserviceaccount.com with role Billing Account Costs Manager, tell Claude, and remove it afterwards. |
 | 19 | **BOOTSTRAP_SECRET: disable, then delete** (verified 8 Nov: unused by code and services; the intruder's only reads on 5 Nov were refused) | Nothing uses it; disabling is reversible | Console > Secret Manager > BOOTSTRAP_SECRET > Versions > Disable; delete after a quiet week (docs/OWNER_GUIDE.md C6). |
-| 20 | Optional: **WhatsApp alerts** (blocked while Hosting is down: the setup page is /admin) and a **refreshed Drive inventory doc** | Health row shows WhatsApp alerts OFF; the Drive "IAM inventory" copy is stale | /admin > WhatsApp alerts for the first; for the second paste docs/GCP_IAM.md into the Drive doc (the connector cannot overwrite content). |
+| 20 | Optional: **WhatsApp alerts** (3 Dec: moved to the social agent, J7 above; /admin › WhatsApp alerts stays off) and a **refreshed Drive inventory doc** | Health row shows WhatsApp alerts OFF; the Drive "IAM inventory" copy is stale | /admin > WhatsApp alerts for the first; for the second paste docs/GCP_IAM.md into the Drive doc (the connector cannot overwrite content). |
 | 21 | **DONE (checked 29 Nov: approach decided 8 Nov (Kotlin Multiplatform), Apple account set up)** **iOS: decide the approach and send Claude the basics** | Nothing can start without it. Plan: docs/IOS_PLAN.md (recommended: native SwiftUI on the existing backend) | Reply with: approach, Individual or Organization, Team ID (developer.apple.com > Membership details), bundle ID (suggest app.geonajjar.prohost), whether you have a Mac. |
 | 22 | **DONE (checked 29 Nov: Paid Apps Agreement active, trader status declared)** **iOS: App Store Connect business setup** | Subscriptions cannot be sold without it | App Store Connect > Business: accept Paid Apps Agreement; banking and tax forms; declare trader status (EU). |
 | 23 | **DONE (checked 29 Nov: App ID capabilities, APNs, App Store Connect and In-App Purchase keys in place)** **iOS: identifiers and keys** | Needed for sign-in, push, purchases, CI | developer.apple.com: create App ID with Sign in with Apple, Push Notifications, Associated Domains, In-App Purchase, App Attest; create APNs Auth Key, App Store Connect API key, In-App Purchase key (.p8 files: never in chat or repo; GitHub secrets / Secret Manager). |

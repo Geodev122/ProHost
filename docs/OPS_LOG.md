@@ -711,3 +711,33 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   starter) and `kit/reframe.js` (footage → Reel); six new skills (`instagram-grid`, `instagram-publisher`,
   `instagram-insights`, `arabic-rtl-copy`, `reel-from-footage`, `campaign-planner`); everything listed in
   `marketing/studio/CAPABILITIES.md`, rules in `docs/claude/content-studio.md` (linked from CLAUDE.md).
+
+## 2026-12-03 — Owner batch: GitHub PRs, D8 key, E8, F3/F4 notice, J7 + WhatsApp front desk
+- **GitHub:** PR #53 (other session's content studio, igpublish carousels/Reels, iginsights) merged into the working branch, not into
+  its own branch. Conflicts were `maintenance.yml` (kept `uptime`, `backups` and `iginsights`), OPS_LOG and PROGRESS (kept every
+  entry). PR #27 (lead engine, only `marketing/lead-engine/**`, owner decision M2) merged clean. `main` fast-forwarded to b0d6aad;
+  GitHub shows both PRs merged.
+- **Branches not deleted:** this session cannot delete them (the API answered 403 "write access … not permitted through this proxy",
+  and a git delete-push was cut off). These 42 are kept, every one already in `main` except the 3 noted, for the owner to delete or a
+  one-click workflow: `claude/appeal-status` 2bb46724, `claude/appspot-key-abuse-note` 15863631, `claude/epic-sagan-641uup` 6472abd0, `claude/fervent-albattani-npbvn9` 0885da05, `claude/gcp-hardening-2026-11-04` 0257c23a, `claude/hostingcheck-compact` 4999e055, `claude/hostingcheck-compact-2` cf919b52, `claude/implement-containment` 087245ff, `claude/incident-appspot-key` 2db103f0, `claude/ipwhois-option` 934f710f, `claude/ipwhois-task` ed2835ef, `claude/legal-pages-worldwide-compliance` 0885da05, `claude/log-queries` b5843705, `claude/loving-pasteur-p3xh00` 7847b538, `claude/mobile-app-analysis-sqxny6` 143a64d2, `claude/ops-log-and-ios-plan` a4856c79, `claude/owner-todo-decisions` 10381c7d, `claude/owner-todo-update` db3fd81c, `claude/pending-implementation` 6ca34364, `claude/play-canary-maintenance` d5018811, `claude/prohost-ui-refinement-sync-c7c985` 086721e9, `claude/runtime-identities-auth` f2e8fa00, `claude/runtime-identities-billing` 38a666de, `claude/runtime-identities-ig-agent` a9917489, `claude/runtime-identities-ig-sheets` d523fc29, `claude/runtime-identities-public` db7dba19, `claude/runtime-identities-triggers` ccc20194, `claude/watch-and-quotas` 8d70493d, `ios-beta/1` 97ea4dee, `ios-beta/10` 71b3fcad, `ios-beta/11` 17534abd, `ios-beta/12` 0376355d, `ios-beta/2` 73b90749, `ios-beta/3` 73b90749, `ios-beta/4` b942e42b, `ios-beta/5` 7fb3296f, `ios-beta/6` db1a212f, `ios-beta/7` 08b8f1fc, `ios-beta/8` eaa0088e, `ios-beta/9` ed396142, `ios-inspect/1` 72ede13e, `ios-inspect/2` 0eb01db3. Of the 3, `implement-containment` (old SwiftUI screens) and `loving-pasteur-p3xh00` (old AI guard)
+  are superseded, and `prohost-ui-refinement-sync-c7c985` has the same SHA as `archive/prohost-ui-refinement-sync-2026-09-21`.
+- **D8:** site deploy 47098117682 (dispatch on main) printed "console map key: set". The owner still restricts the key (Websites
+  pro-host.tech, Maps JavaScript API only) and checks the wizard map.
+- **E8:** new Maintenance task `iamtrim`, which does a dry run, `appspot-editor apply` or `appspot-editor rollback`, guarded by etag
+  and touching only that member. The dry run shows `prohost-f766f@appspot` = editor + firebaseextensions.viewer. Apply was refused
+  with HTTP 403 "Policy update access denied": the CI account has no setIamPolicy, by design. So the owner removes Editor in the
+  console (steps in OWNER_TODO E8), then Claude verifies.
+- **F3** done (owner). **F4 sent:** Terms 18 and Privacy 13 plus their summary boxes now say the 8 Nov changes apply to existing
+  users from **17 December 2026**; Privacy "Last updated: 22 November 2026"; the in-app text was regenerated (consent version
+  unchanged). New `lib/legalNoticeEmail.ts` (+3 tests, functions 366/366). New Maintenance task `legalnotice`: it refuses unless
+  the live pages show the date, and marker `app_config/legal_notice_2026_12` stops a repeat. The dry run counted 77 profiles:
+  1 admin, 76 eligible, 73 with a deliverable email. The apply run (47100246440) queued 73 of 73 emails and sent the push to 76 of 76
+  accounts, and a copy went to admin@.
+- **J7 and the WhatsApp front desk:** the owner's one WhatsApp Business number (Business app on the phone → coexistence onboarding)
+  is to answer ProHost, Espy and the clinical-psychology practice.
+  - Owner answers: practice = bookings + info, then the owner, never clinical advice; a crisis gets the approved emergency text
+    and an urgent alert; practice chats are deleted after 30 days; every contact goes to a Sheet contact book with tag, lead info
+    and status, never clinical text.
+  - The work runs in the social-agent repo and environment. A session was started 11:44 UTC on branch `whatsapp-front-desk`;
+    its roadmap W0-W8 goes in `docs/WHATSAPP_FRONT_DESK.md` there.
+  - Owner alerts move to the agent; ProHost's `app_config/whatsapp` sender stays off.

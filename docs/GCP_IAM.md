@@ -154,3 +154,11 @@ Done by Claude with a temporary admin account (`claude-remediation`, to be delet
   run-public 3, none on the compute account. The last one on a default account was the 1st-gen `onAuthUserDeleted`, which ran as
   the App Engine default account (still Editor): now `runWith(runAs("admin"))`, like deleteOwnAccount (same cleanup). After that,
   no ProHost function uses a default account; trimming their roles (compute; App Engine Editor) is an owner-approved step (E8).
+
+## 3 Dec 2026 — E8: Editor on the App Engine default account (owner-approved, pending one owner click)
+- `prohost-f766f@appspot.gserviceaccount.com` roles (Maintenance `iamtrim` dry run): `roles/editor`, `roles/firebaseextensions.viewer`.
+  It runs no function (prodcheck 3 Dec: `onCompute=[]`, every function on its own `run-*` account).
+- `iamtrim appspot-editor apply` was refused: HTTP 403 "Policy update access denied" (the CI account cannot set the project
+  IAM policy, by design). The owner removes Editor in the console (IAM › App Engine default service account › Edit › remove
+  Editor › Save; keep Firebase Extensions Viewer). Undo: add Editor back on the same page (or `iamtrim appspot-editor rollback` if
+  the CI account is ever allowed). After the click: `iamtrim` dry run, `logerrors 1`, `prodcheck`, and this section is updated.
