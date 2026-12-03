@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-02T22:21:45.069Z",
+  "generatedAt": "2026-12-03T00:16:31.575Z",
   "trigger": "NIGHTHAWK",
   "summary": {
-    "total": 93,
+    "total": 94,
     "critical": 0,
     "high": 0,
-    "medium": 76,
+    "medium": 77,
     "low": 17,
     "info": 0,
-    "passes": 31
+    "passes": 32
   },
   "findings": [
     {
@@ -663,6 +663,15 @@
       "severity": "MEDIUM",
       "category": "consistency",
       "check": "Orphaned Module",
+      "file": "functions/src/roles/dataExport.ts",
+      "line": null,
+      "message": "Module \"roles/dataExport\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
       "file": "functions/src/users/savedKeys.ts",
       "line": null,
       "message": "Module \"users/savedKeys\" has exports but is not imported from index.ts.",
@@ -973,6 +982,10 @@
     {
       "check": "Design System Tokens",
       "message": "No Toasts in UI, no text under 12 sp, radii and elevations come from tokens."
+    },
+    {
+      "check": "KMP Rules",
+      "message": "commonMain is platform-free, no :shared/:app facade clashes, no Kotlin boxes built in Swift, Coil decoder kept."
     }
   ]
 }

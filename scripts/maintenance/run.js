@@ -557,8 +557,15 @@ async function backups(arg) {
       }
       out.unshift(`snapshot=${snapshot} readable after ${minutes} min`);
     } finally {
-      const del = await googleApi(`${v1}/databases/${id}`, { method: "DELETE" });
-      out.push(`temp database ${del.ok ? "deleted" : `NOT deleted (HTTP ${del.status}) — run backups drill again to clean up`}`);
+      let del = await googleApi(`${v1}/databases/${id}`, { method: "DELETE" });
+      let why = del.ok ? "" : (await del.text()).slice(0, 160);
+      if (!del.ok && /protection/i.test(why)) {
+        // A restored copy can carry delete protection: switch it off on the temporary copy only, then delete.
+        await googleApi(`${v1}/databases/${id}?updateMask=deleteProtectionState`, { method: "PATCH", body: JSON.stringify({ deleteProtectionState: "DELETE_PROTECTION_DISABLED" }) });
+        del = await googleApi(`${v1}/databases/${id}`, { method: "DELETE" });
+        why = del.ok ? "" : (await del.text()).slice(0, 160);
+      }
+      out.push(`temp database ${del.ok ? "deleted" : `NOT deleted (HTTP ${del.status}: ${why}) — run backups drill again to clean up`}`);
     }
     return out.join("; ");
   });

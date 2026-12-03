@@ -908,6 +908,82 @@ function checkDesignTokens() {
   if (issues === 0) pass('Design System Tokens', 'No Toasts in UI, no text under 12 sp, radii and elevations come from tokens.');
 }
 
+// ─── KMP rules (CLAUDE.md "KMP migration"; added 3 Dec 2026) ─────────────────
+// 1. shared/commonMain stays platform-free (no android.*, java.*, R.*, Context, JVM-only calls) — iOS and web builds need it.
+// 2. A :shared file never shares package + file name with an :app file (same JVM facade class → one shadows the other).
+// 3. Swift never constructs Kotlin box classes (KotlinLong(…) etc. → link error in the static framework).
+// 4. No SwiftUI design-system files in ios/ (the UI is Compose Multiplatform).
+// 5. Coil keeps imageDecoderEnabled(false) (BitmapFactory like Coil 2; dropping it changes photo rendering).
+function checkKmpRules() {
+  const SHARED = path.join(ROOT, 'shared/src');
+  const COMMON = path.join(SHARED, 'commonMain/kotlin');
+  const APP = path.join(ROOT, 'app/src/main/java');
+  let issues = 0;
+  const strip = (t) => t.split('\n').map((l) => l.replace(/(^|\s)\/\/.*$/, '$1')).join('\n')
+    .replace(/\/\*[\s\S]*?\*\//g, '');
+  const FORBIDDEN = [
+    [/^\s*import\s+android\./m, 'imports android.*'],
+    [/^\s*import\s+java\./m, 'imports java.*'],
+    [/\bR\.(string|plurals|drawable|raw|font)\./, 'uses Android R.* resources'],
+    [/\bLocalContext\b/, 'uses LocalContext'],
+    [/System\.currentTimeMillis\(/, 'calls System.currentTimeMillis (use nowMillis())'],
+    [/String\.format\(|"\s*\.format\(/, 'calls String.format (JVM only)'],
+    [/\.(putIfAbsent|computeIfAbsent|removeIf)\(/, 'calls a JVM-only collection method'],
+  ];
+  if (fs.existsSync(COMMON)) {
+    for (const f of walkFiles(COMMON, '.kt')) {
+      const code = strip(readSafe(f) || '');
+      const hits = FORBIDDEN.filter(([re]) => re.test(code)).map(([, why]) => why);
+      if (hits.length) {
+        issues++;
+        bug('MEDIUM', 'kmp', 'Platform Code In commonMain', relPath(f), null,
+          `Common code ${hits.join(', ')}: it will not compile for iOS or the web console.`,
+          'Move it behind an expect/actual or a seam interface (nowMillis(), formatFixed, PlatformActions, Res.*).');
+      }
+    }
+    const appNames = new Set(fs.existsSync(APP) ? walkFiles(APP, '.kt').map((f) => path.relative(APP, f)) : []);
+    for (const set of fs.readdirSync(SHARED)) {
+      const dir = path.join(SHARED, set, 'kotlin');
+      if (!/Main$/.test(set) || !fs.existsSync(dir)) continue;
+      for (const f of walkFiles(dir, '.kt')) {
+        const rel = path.relative(dir, f);
+        if (appNames.has(rel)) {
+          issues++;
+          bug('HIGH', 'kmp', 'Duplicate JVM Facade (:shared vs :app)', relPath(f), null,
+            `app/src/main/java/${rel} has the same package and file name: both compile to the same class and one shadows the other.`,
+            'Rename one of the two files (e.g. XxxAndroid.kt for the app side).');
+        }
+      }
+    }
+  }
+  const IOS = path.join(ROOT, 'ios');
+  if (fs.existsSync(IOS)) {
+    for (const f of walkFiles(IOS, '.swift')) {
+      const code = strip(readSafe(f) || '');
+      const m = code.match(/\bKotlin(Long|Int|Double|Float|Boolean|Short|Byte)\s*\(/);
+      if (m) {
+        issues++;
+        bug('HIGH', 'kmp', 'Kotlin Box Constructed In Swift', relPath(f), null,
+          `Swift builds ${m[0].replace(/\s*\($/, '')}(…): the static framework does not export that base class (link error).`,
+          'Pass plain Swift values through a Kotlin factory or a callback interface instead.');
+      }
+    }
+    if (fs.existsSync(path.join(IOS, 'ProHost/DesignSystem'))) {
+      issues++;
+      bug('MEDIUM', 'kmp', 'SwiftUI Design System In ios/', 'ios/ProHost/DesignSystem', null,
+        'The UI is Compose Multiplatform; SwiftUI design-system files must not come back.', 'Delete the folder.');
+    }
+  }
+  const appFile = walkFiles(APP, '.kt').find((f) => f.endsWith('ProHostApplication.kt'));
+  if (appFile && !/imageDecoderEnabled\(\s*false\s*\)/.test(strip(readSafe(appFile) || ''))) {
+    issues++;
+    bug('HIGH', 'kmp', 'Coil Image Decoder Setting Missing', relPath(appFile), null,
+      'imageDecoderEnabled(false) is gone: Coil 3 would decode with ImageDecoder and photos render differently from Coil 2.',
+      'Restore SingletonImageLoader.setSafe { ImageLoader.Builder(it).imageDecoderEnabled(false).build() }.');
+  }
+  if (issues === 0) pass('KMP Rules', 'commonMain is platform-free, no :shared/:app facade clashes, no Kotlin boxes built in Swift, Coil decoder kept.');
+}
+
 // ─── RUN ALL CHECKS ───────────────────────────────────────────────────────────
 
 process.stdout.write('\n');
@@ -950,6 +1026,7 @@ const checks = [
   ['Analytics Hygiene',             checkAnalyticsHygiene],
   ['Secrets & Token Hygiene',       checkSecretHygiene],
   ['Design System Tokens',          checkDesignTokens],
+  ['KMP Rules',                     checkKmpRules],
 ];
 
 for (const [label, fn] of checks) {
