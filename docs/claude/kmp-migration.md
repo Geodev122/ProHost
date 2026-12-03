@@ -7,7 +7,7 @@
 Owner decision: **one cross-platform app** (Android + iOS) built with **Kotlin Multiplatform + Compose Multiplatform**, the **Admin Console
 rebuilt as a web app**, the **AI lead/marketing agent moved to its own project**. Plan: `docs/migration/MASTER_PLAN.md` (phases P0-P10),
 decisions and open owner questions: `docs/migration/DECISIONS.md`, per-unit tracker: `docs/migration/PARITY.md`. This **supersedes the native SwiftUI
-plan** (`docs/IOS_PLAN.md` / `IOS_READINESS.md`: their Apple account, backend M1 and App Review parts stay valid; the SwiftUI screen port is cancelled).
+plan** (`docs/archive/IOS_PLAN_2026-11-07.md` / `IOS_READINESS.md`: their Apple account, backend M1 and App Review parts stay valid; the SwiftUI screen port is cancelled).
 
 - **Owner rules (non-negotiable):** (1) NO change to UI, UX, layouts, behaviour or experience — anything that would change them is listed in
   `DECISIONS.md` and asked, never slipped in; (2) every unit (screen, sheet, component group, logic file) goes learn → plan → execute → compare →

@@ -31,7 +31,8 @@
   When you change IAM, update `docs/GCP_IAM.md` in the same session. The repo copy is authoritative: the Drive inventory (4 Nov) is stale and the Drive connector cannot overwrite file contents.
 - **Log queries: `docs/LOG_QUERIES.md`** (tested Logs Explorer queries for all errors, app errors, permission refusals, deploy problems, schedule/notification failures). Use them first when something breaks.
 - **Operations history: `docs/OPS_LOG.md`** (everything done 3 to 5 Nov 2026, in and outside the repo; append to it whenever you change GCP, Drive, Play or GitHub settings).
-- **iOS:** no iOS code exists yet; the plan, owner steps and Apple review rules are in `docs/IOS_PLAN.md`. Read it before any iOS work and update it as decisions are made.
+- **iOS:** live on the App Store (1.0.2); state, runbook and secret names are in `docs/IOS_PLAN.md` (rewritten 3 Dec 2026; the 7 Nov plan is in
+  `docs/archive/IOS_PLAN_2026-11-07.md`). Read it before any iOS work and update it as decisions are made.
 - **Owner to-do list: `docs/OWNER_TODO.md`.** Read it at the start of every session and end every status report with the open items (plus any new ones) until the owner
   marks them done or decides otherwise; keep it updated. The owner asked for this explicitly (4 Nov 2026).
 - Sessions have no gcloud login by default (and the cloud sandbox blocks pro-host.tech until the environment allows it). Live checks go through the

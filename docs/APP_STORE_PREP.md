@@ -11,11 +11,12 @@ privacy policy URL · categories Business / Productivity · content-rights decla
 "2026 Georges El Najjar" · free app price · available in all 175 countries and regions · capability Associated Domains (plus Sign in with
 Apple, Push, In-App Purchase, App Attest) · TestFlight test information and beta-review contact · App Review contact · subscription group
 "ProHost Premium": `prohost.premium.monthly` $17.99 and `prohost.premium.yearly` $159.99 (doubled 23 Nov 2026; were $8.99 / $79.99) with Apple's equivalent price in every country, names in
-both languages, launch offers for new subscribers (monthly: 1 month free; yearly: first year $79.99, was $39.99), as on Google Play.
+both languages. (Launch offers for new subscribers were removed on 1 Dec 2026: Red December, offer code REDDECEMBER on
+`prohost.single.yearly`, is the only promo.)
 
 ## Still open — Claude
 Nothing (checked 2 Dec 2026): real iOS screenshots uploaded (28 Nov), review notes and both demo accounts set (22 Nov), App Store
-Server Notifications URLs set, builds attached (1.0.1 build 25 approved 1 Dec; 1.0.2 build 29 in review), privacy manifest, purpose
+Server Notifications URLs set, builds attached (1.0.1 build 25 approved 1 Dec; 1.0.2 build 29 live), privacy manifest, purpose
 strings and `apple-app-site-association` live. Next Apple items are on the tracker: B12 (1.0.2 review), B14 (iOS 27 SDK by April 2027).
 
 ## Still open — owner (Apple offers no API for these, or they are personal details)

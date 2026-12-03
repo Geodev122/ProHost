@@ -578,3 +578,8 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   one export per hour (`data_export_limits/{uid}`, server-only); audit action `DATA_EXPORTED`. Pure helpers + 3 tests in
   `roles/dataExport.ts` / `dataExport.test.ts` (functions tests 361/361). No app screen yet: the "Download my data" row waits for the
   owner's OK (DECISIONS item 11).
+- 3 Dec: `exportMyData` deployed (build-and-deploy on main 597ac35 green). `docs/IOS_PLAN.md` rewritten as state + runbook (old plan
+  in `docs/archive/IOS_PLAN_2026-11-07.md`); `ios/README.md`, `docs/APP_STORE_PREP.md` (launch offers retired, 1.0.2 live) and two topic
+  files brought up to date. Maintenance `backups` (E12): Firestore already has point-in-time recovery, delete protection, daily backups
+  kept 7 days and weekly kept 8 weeks (11 backups, newest 2 Dec 01:40 UTC); `backups drill` restores the newest one into a temporary
+  database, compares counts and deletes it (first try read the copy before the restore finished; fixed to wait).
