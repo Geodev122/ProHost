@@ -1,0 +1,10 @@
+<en-US>
+New: Download my data. Profile › More › Download my data saves a copy of your profile, listings and bookings as a file.
+The app now opens faster.
+Red December 🎁 Your first year of ProHost Premium (1 listing) is free with code REDDECEMBER until 31 December (Profile › ProHost Premium).
+</en-US>
+<ar>
+جديد: تنزيل بياناتي. من الملف الشخصي › المزيد › تنزيل بياناتي يمكنك حفظ نسخة من ملفك الشخصي وإعلاناتك وحجوزاتك في ملف.
+أصبح التطبيق يفتح بشكل أسرع.
+ديسمبر الأحمر 🎁 سنتك الأولى من ProHost Premium (مساحة واحدة) مجانًا مع الرمز REDDECEMBER حتى 31 ديسمبر (الملف الشخصي › ProHost Premium).
+</ar>
