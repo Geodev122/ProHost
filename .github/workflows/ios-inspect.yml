@@ -11,7 +11,7 @@ on:
         options: [none, plan, apply]
         default: none
       only:
-        description: "Optional sections for prepare: app,categories,info,version,capability,price,availability,age,testflight,subscriptions,review"
+        description: "Optional sections for prepare: app,categories,info,version,capability,price,availability,age,testflight,subscriptions,review; named only: newversion, build, submit, whatsnew"
         required: false
         default: ""
       copyright:

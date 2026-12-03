@@ -29,6 +29,16 @@ def want(section):
     return not ONLY or section in ONLY
 
 
+def store_text_ok(text, label):
+    """Apple refuses emoji in store text such as What's New (HTTP 409 INVALID_CHARACTERS, iOS 1.0.3 on 3 Dec 2026)."""
+    bad = sorted({c for c in text if ord(c) >= 0x1F000 or 0x2600 <= ord(c) <= 0x27BF})
+    if bad:
+        print(f"FAILED  {label}: Apple refuses emoji in store text: {' '.join(bad)} (fix ios/store/metadata.json)")
+        failures.append(label)
+        return False
+    return True
+
+
 def get(path):
     status, data = api.get(path)
     return data if status == 200 else None
@@ -176,9 +186,33 @@ if "newversion" in ONLY:
             version = next((v for v in versions.get("data", []) if v["id"] == vid), created["data"])
             for loc in (get(f"/v1/appStoreVersions/{vid}/appStoreVersionLocalizations?limit=50") or {}).get("data", []):
                 text = (nv.get("whatsNew") or {}).get(loc["attributes"].get("locale"))
+                if text and not store_text_ok(text, f'[{loc["attributes"].get("locale")}] What\'s New'):
+                    continue
                 if text:
                     write("PATCH", f'/v1/appStoreVersionLocalizations/{loc["id"]}', {"data": {"type": "appStoreVersionLocalizations",
                           "id": loc["id"], "attributes": {"whatsNew": text}}}, f'[{loc["attributes"].get("locale")}] What\'s New')
+# ---- whatsnew (only when named): set metadata.json nextVersion.whatsNew on that version even after it was submitted
+# (Apple copies the previous version's text when a version is created; a refused PATCH is reported, never retried).
+if "whatsnew" in ONLY:
+    nv = META.get("nextVersion") or {}
+    target = next((v for v in (get(f"/v1/apps/{APP}/appStoreVersions?limit=10") or {}).get("data", [])
+                   if v["attributes"].get("versionString") == nv.get("versionString")), None)
+    if not target:
+        print(f"FAILED  whatsnew: no App Store version {nv.get('versionString')}"); failures.append("whatsnew")
+    else:
+        state = target["attributes"].get("appStoreState") or target["attributes"].get("appVersionState")
+        print(f"INFO    version {nv.get('versionString')} state {state}")
+        for loc in (get(f'/v1/appStoreVersions/{target["id"]}/appStoreVersionLocalizations?limit=50') or {}).get("data", []):
+            locale = loc["attributes"].get("locale")
+            text = (nv.get("whatsNew") or {}).get(locale)
+            label = f"[{locale}] What's New"
+            if not text or not store_text_ok(text, label):
+                continue
+            if (loc["attributes"].get("whatsNew") or "") == text:
+                same(label)
+            else:
+                write("PATCH", f'/v1/appStoreVersionLocalizations/{loc["id"]}', {"data": {"type": "appStoreVersionLocalizations",
+                      "id": loc["id"], "attributes": {"whatsNew": text}}}, label)
 if version and want("version"):
     copyright_text = os.environ.get("ASC_COPYRIGHT", "").strip()
     if not copyright_text:
