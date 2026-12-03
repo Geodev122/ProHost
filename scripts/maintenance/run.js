@@ -487,6 +487,67 @@ async function lifecycle(arg) {
   });
 }
 
+async function backups(arg) {
+  // Firestore backups (E12, 3 Dec 2026): there were none. Dry run shows the database's protection, backup schedules and the
+  // newest backups; code `apply` adds one daily schedule kept 7 days and turns on delete protection (both idempotent).
+  // Code `drill` restores the newest backup into a temporary database `restore-drill`, counts a few collections there,
+  // compares with production, then deletes the temporary database (counts only, no data printed).
+  const project = process.env.GCLOUD_PROJECT;
+  const v1 = `https://firestore.googleapis.com/v1/projects/${project}`;
+  const json = async (r) => { if (!r.ok) throw new Error(`HTTP ${r.status} ${(await r.text()).slice(0, 200)}`); return r.json(); };
+  const dbInfo = await json(await googleApi(`${v1}/databases/(default)`));
+  const loc = dbInfo.locationId;
+  await step(arg === "apply" ? "backups apply" : "backups (dry run)", async () => {
+    let schedules = (await json(await googleApi(`${v1}/databases/(default)/backupSchedules`))).backupSchedules || [];
+    const notes = [];
+    if (arg === "apply" && !schedules.some((x) => x.dailyRecurrence)) {
+      await json(await googleApi(`${v1}/databases/(default)/backupSchedules`, { method: "POST", body: JSON.stringify({ retention: "604800s", dailyRecurrence: {} }) }));
+      notes.push("daily schedule created (7 days)");
+      schedules = (await json(await googleApi(`${v1}/databases/(default)/backupSchedules`))).backupSchedules || [];
+    }
+    let protection = dbInfo.deleteProtectionState || "UNSPECIFIED";
+    if (arg === "apply" && protection !== "DELETE_PROTECTION_ENABLED") {
+      await json(await googleApi(`${v1}/databases/(default)?updateMask=deleteProtectionState`, { method: "PATCH", body: JSON.stringify({ deleteProtectionState: "DELETE_PROTECTION_ENABLED" }) }));
+      notes.push("delete protection on"); protection = "DELETE_PROTECTION_ENABLED (requested)";
+    }
+    const show = schedules.map((x) => `${x.dailyRecurrence ? "daily" : x.weeklyRecurrence ? `weekly ${x.weeklyRecurrence.day}` : "?"} keep ${x.retention}`).join(", ") || "none";
+    return `${notes.length ? notes.join("; ") + "; " : ""}location=${loc} pitr=${dbInfo.pointInTimeRecoveryEnablement || "?"} deleteProtection=${protection} schedules=${show}${!schedules.length && arg !== "apply" ? " — run with code apply to add" : ""}`;
+  });
+  await step("backups list", async () => {
+    const list = ((await json(await googleApi(`${v1}/locations/${loc}/backups`))).backups || [])
+      .filter((b) => String(b.database || "").endsWith("/databases/(default)"))
+      .sort((a, b) => String(b.snapshotTime).localeCompare(String(a.snapshotTime)));
+    return `backups=${list.length}${list[0] ? ` newest=${list[0].snapshotTime} state=${list[0].state} expires=${list[0].expireTime}` : ""}`;
+  });
+  if (arg !== "drill") return;
+  await step("backups drill (restore into restore-drill, compare counts, delete)", async () => {
+    const list = ((await json(await googleApi(`${v1}/locations/${loc}/backups`))).backups || [])
+      .filter((b) => String(b.database || "").endsWith("/databases/(default)") && b.state === "READY")
+      .sort((a, b) => String(b.snapshotTime).localeCompare(String(a.snapshotTime)));
+    if (!list.length) return "no READY backup yet — run again after the first daily backup";
+    const id = "restore-drill";
+    const started = Date.now();
+    let op = await json(await googleApi(`${v1}/databases:restore`, { method: "POST", body: JSON.stringify({ databaseId: id, backup: list[0].name }) }));
+    while (!op.done && Date.now() - started < 25 * 60 * 1000) {
+      await new Promise((r) => setTimeout(r, 15000));
+      op = await json(await googleApi(`https://firestore.googleapis.com/v1/${op.name}`));
+    }
+    if (!op.done) throw new Error("restore still running after 25 min; delete database restore-drill later");
+    if (op.error) throw new Error(`restore failed: ${JSON.stringify(op.error).slice(0, 200)}`);
+    const minutes = ((Date.now() - started) / 60000).toFixed(1);
+    const { getFirestore } = require(path.join(__dirname, "../../functions/node_modules/firebase-admin/lib/firestore/index.js"));
+    const drill = getFirestore(admin.app(), id);
+    const prod = admin.firestore();
+    const out = [];
+    for (const c of ["user_profiles", "workspace_listings", "booking_requests"]) {
+      const [a, b] = await Promise.all([drill.collection(c).count().get(), prod.collection(c).count().get()]);
+      out.push(`${c} restored=${a.data().count} now=${b.data().count}`);
+    }
+    const del = await googleApi(`${v1}/databases/${id}`, { method: "DELETE" });
+    return `snapshot=${list[0].snapshotTime} restore took ${minutes} min; ${out.join("; ")}; temp database ${del.ok ? "deleted" : `NOT deleted (HTTP ${del.status})`}`;
+  });
+}
+
 async function occupancy(db) {
   // One-off backfill of the public occupancy projection (the trigger keeps it current after that).
   const { OCCUPANCY_COLLECTION, occupancyFields } = require(`${LIB}/bookings/occupancyProjection`);
@@ -2593,6 +2654,7 @@ async function smsauth(db, arg) {
   else if (task === "occupancy") await occupancy(db);
   else if (task === "favrecount") await favrecount(db, (arg || "").trim());
   else if (task === "ttl") await ttl(db, (arg || "").trim());
+  else if (task === "backups") await backups((arg || "").trim());
   else if (task === "lifecycle") await lifecycle((arg || "").trim());
   else if (task === "retiregrowth") { await retiregrowth(db); await audit(db, auth); }
   else if (task === "retiredsubcancel") await retiredsubcancel(db, arg);
