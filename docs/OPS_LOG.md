@@ -583,3 +583,8 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   files brought up to date. Maintenance `backups` (E12): Firestore already has point-in-time recovery, delete protection, daily backups
   kept 7 days and weekly kept 8 weeks (11 backups, newest 2 Dec 01:40 UTC); `backups drill` restores the newest one into a temporary
   database, compares counts and deletes it (first try read the copy before the restore finished; fixed to wait).
+- 3 Dec: restore drill passed (Maintenance `backups drill`, runs 47001743373 + 47001950307): the 2 Dec 01:40 UTC backup restored into a
+  temporary database with profiles 74 (75 now, one sign-up since), listings 2/2, bookings 14/14; the temporary database was then
+  deleted (a restored copy can carry delete protection, the task now switches it off on the copy only). Runbook: `docs/RECOVERY.md`.
+  NIGHTHAWK gained a "KMP Rules" check (platform code in commonMain, :shared/:app facade clashes, Kotlin boxes built in Swift, SwiftUI
+  design system, Coil decoder setting): 0 issues; proved with a probe file.

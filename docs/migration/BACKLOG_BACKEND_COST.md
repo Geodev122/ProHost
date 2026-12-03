@@ -28,7 +28,7 @@ Requested by the owner while the Compose parity work runs: "add more tasks and i
 4. **Index hygiene**: add single-field exemptions for fields never queried (long descriptions, photo arrays, `savedSpaceIds`, `subdivisions`) — fewer index entries per write, lower storage; review `firestore.indexes.json` against real queries with the Firestore "index usage" insights.
 5. **Rules cost audit**: every `get()` / `exists()` in `firestore.rules` is a billed read per evaluation. Verify hot paths use token claims only (admin checks already do); add a rules test per `get()` that proves it is needed.
 6. **Write amplification**: `subdivisions` is saved whole; if a listing exceeds ~20 rooms move rooms to a subcollection (the app already treats rooms as units). Not needed yet; add a metric (document size p95) first.
-7. **PITR and backups**: keep PITR (7 days) but set backup retention deliberately (daily 7 + weekly 4) and export a monthly snapshot to a Coldline bucket; run a **restore drill** once and write the runbook (ops).
+7. **PITR and backups**: keep PITR (7 days) but set backup retention deliberately (daily 7 + weekly 4) and export a monthly snapshot to a Coldline bucket; run a **restore drill** once and write the runbook (ops). *(Done 3 Dec 2026: PITR, delete protection, daily 7 d + weekly 8 w backups were already on; drill passed; runbook `docs/RECOVERY.md`.)*
 8. **Retention policy** for `audit_security_logs`: keep 13 months hot, export older to BigQuery/GCS, then TTL.
 
 ## 3. Storage, images and CDN — egress is the other big line
