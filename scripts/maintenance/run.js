@@ -1217,8 +1217,19 @@ async function prodcheck(db, auth) {
     const notActive = Object.entries(deployed).filter(([, f]) => f.state !== "ACTIVE").map(([n, f]) => `${n}:${f.state}`);
     const runtimes = {};
     Object.values(deployed).forEach((f) => { const r = f.buildConfig?.runtime || "?"; runtimes[r] = (runtimes[r] || 0) + 1; });
+    // Runtime account per function (3 Dec 2026: every function runs as its group account, docs/GCP_IAM.md); the default
+    // compute account should only run the 1st-gen onAuthUserDeleted and the Trigger Email extension.
+    const accounts = {};
+    const onCompute = [];
+    Object.entries(deployed).forEach(([n, f]) => {
+      const sa = String(f.serviceConfig?.serviceAccountEmail || "?").split("@")[0];
+      const key = /^\d+-compute$/.test(sa) ? "compute" : sa;
+      accounts[key] = (accounts[key] || 0) + 1;
+      if (key === "compute") onCompute.push(n);
+    });
     const summary = `exported=${exported.length} deployed=${Object.keys(deployed).length} missing=[${missing.join(",")}] ` +
-      `notInCode=[${extra.join(",")}] notActive=[${notActive.join(",")}] runtimes=${JSON.stringify(runtimes).replace(/[{}"]/g, "")}`;
+      `notInCode=[${extra.join(",")}] notActive=[${notActive.join(",")}] runtimes=${JSON.stringify(runtimes).replace(/[{}"]/g, "")} ` +
+      `accounts=${JSON.stringify(accounts).replace(/[{}"]/g, "")} onCompute=[${onCompute.join(",")}]`;
     // Strict since 28 Nov 2026: a missing or inactive function, or one on another runtime, fails the run (was a notice only).
     const wrongRuntime = Object.keys(runtimes).filter((r) => r !== "nodejs22");
     if (missing.length || notActive.length || wrongRuntime.length) throw new Error(`NOT READY ${summary}`);
