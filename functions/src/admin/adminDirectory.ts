@@ -71,7 +71,7 @@ async function countOf(query: Query): Promise<number> {
 // Counts
 // ---------------------------------------------------------------------------------------
 
-export const adminCounts = onCall(async (request) => {
+export const adminCounts = onCall({ ...runAs("admin") }, async (request) => {
   requireAdmin(request);
   const db = getFirestore();
   const users = db.collection(USERS);
@@ -226,7 +226,7 @@ export async function runAdminSearch(rawQuery: unknown, kind: Kind): Promise<Sea
   return result;
 }
 
-export const adminSearch = onCall<{ query?: string; kind?: Kind }>(async (request) => {
+export const adminSearch = onCall<{ query?: string; kind?: Kind }>({ ...runAs("admin") }, async (request) => {
   requireAdmin(request);
   const kind: Kind = ["users", "listings", "bookings"].includes(String(request.data?.kind))
     ? (request.data?.kind as Kind)
@@ -238,7 +238,7 @@ export const adminSearch = onCall<{ query?: string; kind?: Kind }>(async (reques
 // Dossier
 // ---------------------------------------------------------------------------------------
 
-export const adminUserDossier = onCall<{ uid?: string }>(async (request) => {
+export const adminUserDossier = onCall<{ uid?: string }>({ ...runAs("admin") }, async (request) => {
   requireAdmin(request);
   const uid = request.data?.uid?.trim();
   if (!uid) throw new HttpsError("invalid-argument", "uid is required.");
@@ -313,7 +313,7 @@ export const adminUserDossier = onCall<{ uid?: string }>(async (request) => {
 // Export
 // ---------------------------------------------------------------------------------------
 
-export const adminExportUsers = onCall<{ cursor?: string }>({ timeoutSeconds: 300 }, async (request) => {
+export const adminExportUsers = onCall<{ cursor?: string }>({ ...runAs("admin"), timeoutSeconds: 300 }, async (request) => {
   requireAdmin(request);
   const db = getFirestore();
   let query = db.collection(USERS).orderBy(FieldPath.documentId()).limit(EXPORT_PAGE);
@@ -379,7 +379,7 @@ export const onListingWrittenSearchName = onDocumentWritten({ document: `${LISTI
 });
 
 /** One-time (idempotent) fill of searchName on existing profiles and listings. */
-export const backfillSearchNames = onCall({ timeoutSeconds: 540 }, async (request) => {
+export const backfillSearchNames = onCall({ ...runAs("admin"), timeoutSeconds: 540 }, async (request) => {
   requireAdmin(request);
   const db = getFirestore();
   let updated = 0;

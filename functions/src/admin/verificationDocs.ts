@@ -3,6 +3,7 @@ import { getFirestore } from "firebase-admin/firestore";
 import { getDownloadURL, getStorage } from "firebase-admin/storage";
 import { onCall } from "../lib/callable";
 import "../lib/admin";
+import { runAs } from "../lib/runtimeIdentity";
 
 /**
  * Admin › Listings › "View Verification Document": a listing stores only a private
@@ -10,7 +11,7 @@ import "../lib/admin";
  * are readable by every signed-in user, and download tokens bypass Storage rules). This
  * returns a download link to the admin alone; it is never written anywhere.
  */
-export const adminVerificationDocUrl = onCall<{ spaceId?: string }>(async (request) => {
+export const adminVerificationDocUrl = onCall<{ spaceId?: string }>({ ...runAs("admin") }, async (request) => {
   if (!request.auth) throw new HttpsError("unauthenticated", "Sign in required.");
   if (request.auth.token.role !== "ADMIN") throw new HttpsError("permission-denied", "Admins only.");
   const spaceId = request.data?.spaceId;

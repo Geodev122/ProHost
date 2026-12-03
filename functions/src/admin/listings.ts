@@ -17,7 +17,7 @@ interface SetListingVerificationData {
  * ProSpaceRepository.toggleListingVerification's local-only mutation, which
  * never actually reached Firestore at all.
  */
-export const setListingVerification = onCall<SetListingVerificationData>(async (request) => {
+export const setListingVerification = onCall<SetListingVerificationData>({ ...runAs("admin") }, async (request) => {
   const auth = request.auth;
   if (!auth) {
     throw new HttpsError("unauthenticated", "Sign in required.");
@@ -139,7 +139,7 @@ interface RequestListingVerificationData {
  * one is waiting — the grant is a genuine manual review step, not an
  * auto-approval.
  */
-export const requestListingVerification = onCall<RequestListingVerificationData>(async (request) => {
+export const requestListingVerification = onCall<RequestListingVerificationData>({ ...runAs("triggers") }, async (request) => {
   const auth = request.auth;
   if (!auth) {
     throw new HttpsError("unauthenticated", "Sign in required.");

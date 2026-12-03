@@ -11,6 +11,7 @@ import { onCall } from "../lib/callable";
 import { recordAuditLog } from "../lib/auditLog";
 import { sendPushToAdmins } from "../lib/push";
 import "../lib/admin";
+import { runAs } from "../lib/runtimeIdentity";
 
 /** Schema category → the array field of `schema_architecture/main` that holds it. */
 export const SUGGESTION_FIELDS: Record<string, string> = {
@@ -44,7 +45,7 @@ export function alreadyInSchema(items: unknown, name: string): boolean {
 const dayKey = (now: number) => new Date(now).toISOString().slice(0, 10);
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9؀-ۿ]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "item";
 
-export const suggestSchemaItem = onCall<Record<string, unknown>>(async (request) => {
+export const suggestSchemaItem = onCall<Record<string, unknown>>({ ...runAs("admin") }, async (request) => {
   const uid = request.auth?.uid;
   if (!uid) throw new HttpsError("unauthenticated", "Sign in required.");
   const s = cleanSuggestion(request.data);
@@ -87,7 +88,7 @@ function requireAdmin(request: { auth?: { uid: string; token: Record<string, unk
 }
 
 /** Open suggestions, oldest first (Admin › Schema › Suggestions). */
-export const adminSchemaSuggestions = onCall(async (request) => {
+export const adminSchemaSuggestions = onCall({ ...runAs("admin") }, async (request) => {
   requireAdmin(request);
   const snap = await getFirestore().collection("schema_suggestions").where("status", "==", "OPEN").limit(200).get();
   const rows = snap.docs.map((d) => {
@@ -99,7 +100,7 @@ export const adminSchemaSuggestions = onCall(async (request) => {
 });
 
 /** Approve (append to the schema) or dismiss one suggestion. */
-export const resolveSchemaSuggestion = onCall<{ id?: string; approve?: boolean }>(async (request) => {
+export const resolveSchemaSuggestion = onCall<{ id?: string; approve?: boolean }>({ ...runAs("admin") }, async (request) => {
   const auth = requireAdmin(request);
   const id = String(request.data?.id ?? "");
   if (!id) throw new HttpsError("invalid-argument", "id is required.");

@@ -18,7 +18,10 @@ export function runtimeServiceAccount(group: RuntimeGroup): string {
   return `run-${group}@${PROJECT_ID}.iam.gserviceaccount.com`;
 }
 
-/** Spread into a v2 function's options. */
-export function runAs(group: RuntimeGroup): { serviceAccount: string } {
-  return { serviceAccount: runtimeServiceAccount(group) };
+/**
+ * Spread into a v2 function's options. Also labels the function (its Cloud Run service) with its group, so the billing
+ * export and Cloud Monitoring can show cost and load per group (backlog E12, 3 Dec 2026); labels change nothing at run time.
+ */
+export function runAs(group: RuntimeGroup): { serviceAccount: string; labels: Record<string, string> } {
+  return { serviceAccount: runtimeServiceAccount(group), labels: { group } };
 }

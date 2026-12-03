@@ -3,6 +3,7 @@ import { onCall } from "../lib/callable";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
 import "../lib/admin";
+import { runAs } from "../lib/runtimeIdentity";
 
 interface LookupUserForGrantData {
   email?: string;
@@ -12,7 +13,7 @@ interface LookupUserForGrantData {
  * Admin-only: resolves an email to the Auth account + profile so the admin can
  * confirm identity (name, UID, current role/package) before forceProHostUpgrade.
  */
-export const lookupUserForGrant = onCall<LookupUserForGrantData>(async (request) => {
+export const lookupUserForGrant = onCall<LookupUserForGrantData>({ ...runAs("admin") }, async (request) => {
   const auth = request.auth;
   if (!auth) {
     throw new HttpsError("unauthenticated", "Sign in required.");

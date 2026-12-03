@@ -2,6 +2,7 @@ import { HttpsError } from "firebase-functions/v2/https";
 import { onCall } from "../lib/callable";
 import { recordAuditLog } from "../lib/auditLog";
 import "../lib/admin";
+import { runAs } from "../lib/runtimeIdentity";
 
 interface RecordClientAuditLogData {
   actionType?: string;
@@ -89,7 +90,7 @@ const ADMIN_CLIENT_ACTION_TYPES = new Set([
  * (ALLOWED_CLIENT_ACTION_TYPES) so this path can't be used to impersonate one
  * of those either.
  */
-export const recordClientAuditLog = onCall<RecordClientAuditLogData>(async (request) => {
+export const recordClientAuditLog = onCall<RecordClientAuditLogData>({ ...runAs("admin") }, async (request) => {
   const auth = request.auth;
   if (!auth) {
     throw new HttpsError("unauthenticated", "Sign in required.");

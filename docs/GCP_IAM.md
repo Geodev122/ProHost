@@ -138,3 +138,17 @@ Done by Claude with a temporary admin account (`claude-remediation`, to be delet
   no key), default compute account without Editor (build roles only).
 - 30 Nov 2026: `agentbootstrap` also enables `texttospeech.googleapis.com` in social-agent (the console's voice operator speaks with
   Google Text-to-Speech). No new role: `run-agent@` and `deploy@` already hold serviceUsageConsumer.
+
+## 3 Dec 2026 — 20 callables moved off the default compute account (no role change)
+- Found by a new guard test (`functions/src/lib/runtimeGroups.test.ts`): 20 callables were declared without `runAs`, so they ran as
+  `646730915838-compute@…` although `services.map` named a group. Now: `run-admin` for the admin directory (adminCounts, adminSearch,
+  adminUserDossier, adminExportUsers, backfillSearchNames), backfillDisplayCodes, adminVerificationDocUrl, setListingVerification,
+  lookupUserForGrant, recordClientAuditLog, grantAdminRole, setAccountSuspended, reports (reportContent, blockUser, unblockUser,
+  adminResolveReport) and schema suggestions (suggestSchemaItem, adminSchemaSuggestions, resolveSchemaSuggestion); `run-triggers` for
+  requestListingVerification (as `services.map` says). Both accounts already hold every role these use (datastore.user,
+  storage.objectUser, firebaseauth.admin, firebasecloudmessaging.admin, token creator on itself for signed URLs); no grant added.
+- `runAs()` now also labels each function `group=<group>` (billing export / Monitoring per group). `services.map` brought in line with
+  the code (onMaintenanceRequest billing, waWebhook ig, plus expireStaleBookingRequests, verifyAppleTransaction, appStoreNotifications,
+  appleSyncJob and the 7 report/suggestion callables). The guard fails if any v2 function lacks a group or drifts from the map.
+- After the deploy, only `onAuthUserDeleted` (1st gen) still runs as the default compute account; trimming that account's roles is a
+  separate, owner-approved step (E8).

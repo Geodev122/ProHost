@@ -100,7 +100,7 @@ export const onListingWrittenAssignCodes = onDocumentWritten({ document: "worksp
  * existed. Safe to run repeatedly — documents that already have a registered
  * code are left alone.
  */
-export const backfillDisplayCodes = onCall({ timeoutSeconds: 540, memory: "512MiB" }, async (request) => {
+export const backfillDisplayCodes = onCall({ ...runAs("admin"), timeoutSeconds: 540, memory: "512MiB" }, async (request) => {
   if (!request.auth) throw new HttpsError("unauthenticated", "Sign in required.");
   if (request.auth.token.role !== "ADMIN") {
     throw new HttpsError("permission-denied", "Only an Admin can run the display-code backfill.");

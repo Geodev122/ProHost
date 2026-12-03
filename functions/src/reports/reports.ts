@@ -16,6 +16,7 @@ import {
   REVIEW_WINDOW_MS,
   statusAfter,
 } from "./reportRules";
+import { runAs } from "../lib/runtimeIdentity";
 
 /**
  * Report / block (Apple Guideline 1.2). Everything is written here, never by a client:
@@ -87,13 +88,13 @@ async function resolveTargetUid(data: { targetUid?: unknown; listingId?: unknown
   throw new HttpsError("invalid-argument", "Who do you want to block?");
 }
 
-export const blockUser = onCall<{ targetUid?: string; listingId?: string }>(async (request) => {
+export const blockUser = onCall<{ targetUid?: string; listingId?: string }>({ ...runAs("admin") }, async (request) => {
   const uid = requireUid(request);
   await addBlock(uid, await resolveTargetUid(request.data ?? {}));
   return { ok: true };
 });
 
-export const unblockUser = onCall<{ targetUid?: string }>(async (request) => {
+export const unblockUser = onCall<{ targetUid?: string }>({ ...runAs("admin") }, async (request) => {
   const uid = requireUid(request);
   const targetUid = request.data?.targetUid;
   if (typeof targetUid !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(targetUid)) {
@@ -108,7 +109,7 @@ export const unblockUser = onCall<{ targetUid?: string }>(async (request) => {
   return { ok: true };
 });
 
-export const reportContent = onCall<ReportInput>(async (request) => {
+export const reportContent = onCall<ReportInput>({ ...runAs("admin") }, async (request) => {
   const uid = requireUid(request);
   const clean = cleanReport(request.data);
   if (typeof clean === "string") throw new HttpsError("invalid-argument", clean);
@@ -175,7 +176,7 @@ export const reportContent = onCall<ReportInput>(async (request) => {
  * Records an admin's decision on a report. Hiding a listing and suspending a user stay the existing callables
  * (`setListingSubscriptionActive`, `setAccountSuspended`): the console calls them first, then this, so there is one audit trail.
  */
-export const adminResolveReport = onCall<{ reportId?: string; action?: string; note?: string }>(async (request) => {
+export const adminResolveReport = onCall<{ reportId?: string; action?: string; note?: string }>({ ...runAs("admin") }, async (request) => {
   const auth = request.auth;
   if (!auth) throw new HttpsError("unauthenticated", "Sign in required.");
   if (auth.token.role !== "ADMIN") throw new HttpsError("permission-denied", "Only an Admin can review reports.");
