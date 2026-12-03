@@ -1795,6 +1795,65 @@ async function profilereminder(db, auth, arg) {
   notice(`profilereminder: queued ${ok} of ${targets.length} (mail collection); a copy went to admin@`);
 }
 
+// F4 (owner OK 3 Dec 2026): the once-only notice that the Terms and Privacy Policy changed (Terms §18 / Privacy §13 promise
+// 14 days' notice). code "<yyyy-MM-dd>" = dry run (counts; the date the pages name for existing users); "apply <yyyy-MM-dd>"
+// sends once: one email per account with a deliverable address (English then Arabic) + one push (in-app notification and
+// every device). Refuses unless the live pro-host.tech/terms and /privacy already show that date. Marker: app_config/legal_notice_2026_12.
+async function legalnotice(db, arg) {
+  const parts = String(arg || "").trim().split(/\s+/).filter(Boolean);
+  const apply = parts[0] === "apply";
+  const iso = apply ? parts[1] : parts[0];
+  const { legalDate, legalNoticeTemplate, legalNoticePush } = require(`${LIB}/lib/legalNoticeEmail`);
+  if (!iso) throw new Error("code needs the effective date: <yyyy-MM-dd> (dry run) or apply <yyyy-MM-dd>");
+  const d = legalDate(iso);
+  const marker = db.collection("app_config").doc("legal_notice_2026_12");
+  const sent = (await marker.get()).data();
+  if (sent && sent.sentAt) { notice(`legalnotice: already sent ${new Date(sent.sentAt).toISOString()} (emails ${sent.emails}, push ${sent.pushes}); nothing to do`); return; }
+  const live = {};
+  for (const page of ["terms", "privacy"]) {
+    try {
+      const r = await fetch(`https://pro-host.tech/${page}?nocache=${Date.now()}`, { headers: { "Cache-Control": "no-cache" } });
+      live[page] = r.ok && (await r.text()).includes(d.en);
+    } catch (_) { live[page] = false; }
+  }
+  notice(`legalnotice: effective date ${d.en} / ${d.ar}; live pages show it: terms=${live.terms} privacy=${live.privacy}`);
+  const { sendEmail, isUndeliverableAddress } = require(`${LIB}/lib/email`);
+  const snap = await db.collection("user_profiles").select("role", "isDemo", "email", "fullName").get();
+  const counts = { profiles: snap.size, admins: 0, demo: 0, eligible: 0, withEmail: 0, noOrUndeliverableEmail: 0 };
+  const targets = [];
+  for (const doc of snap.docs) {
+    const p = doc.data();
+    if (p.role === "ADMIN") { counts.admins++; continue; }
+    if (p.isDemo === true) { counts.demo++; continue; }
+    counts.eligible++;
+    const email = String(p.email || "").trim();
+    const mail = email && !isUndeliverableAddress(email);
+    if (mail) counts.withEmail++; else counts.noOrUndeliverableEmail++;
+    targets.push({ uid: doc.id, email: mail ? email : "", name: p.fullName || "" });
+  }
+  notice(`legalnotice: ${JSON.stringify(counts)} (every eligible account gets the push; withEmail also get the email)`);
+  if (!apply) { notice(`legalnotice: dry run (code: apply ${iso} sends once)`); return; }
+  if (!live.terms || !live.privacy) throw new Error(`the live pages don't show ${d.en} yet: deploy them first`);
+  const { ADMIN_FROM, ADMIN_REPLY_TO } = require(`${LIB}/lib/premiumGrantEmail`);
+  const { sendPushToUser } = require(`${LIB}/lib/push`);
+  const push = legalNoticePush(iso);
+  const now = Date.now();
+  await marker.set({ startedAt: now, effective: iso, count: targets.length });
+  let emails = 0, pushes = 0;
+  for (const t of targets) {
+    if (t.email) {
+      const { subject, html } = legalNoticeTemplate(t.name, iso);
+      try {
+        if (await sendEmail({ to: t.email, subject, html, from: ADMIN_FROM, replyTo: ADMIN_REPLY_TO, headers: { "X-ProHost-Tags": "legal-notice" } })) emails++;
+      } catch (_) { /* counted below */ }
+    }
+    try { await sendPushToUser(t.uid, push.title, push.body, { category: "GENERAL" }); pushes++; } catch (_) { /* counted below */ }
+  }
+  const copy = legalNoticeTemplate("", iso);
+  await sendEmail({ to: ADMIN_REPLY_TO, subject: `[Copy · sent to ${emails}] ${copy.subject}`, html: copy.html, from: ADMIN_FROM });
+  await marker.set({ startedAt: now, sentAt: Date.now(), effective: iso, count: targets.length, emails, pushes });
+  notice(`legalnotice: emails queued ${emails} of ${counts.withEmail}; push sent to ${pushes} of ${targets.length} accounts; a copy went to admin@`);
+}
 async function campaignpush(db, arg) {
   const apply = String(arg || "").trim() === "apply";
   const marker = db.collection("app_config").doc("campaign_red_december_push");
@@ -2203,6 +2262,48 @@ async function iamaudit() {
 // Service-account key hygiene (read-only unless code = apply). Lists every user-managed key with Google's "last authentication" date
 // (Policy Intelligence), so unused keys are obvious. apply DISABLES (reversible, never deletes) the keys of the App Engine default
 // service account: the repo and CI don't use it, it holds Editor, and a key of it was seen acting from outside CI (see docs/GCP_IAM.md).
+// E8 (owner OK 3 Dec 2026): take roles/editor off the App Engine default account, which runs no function since 3 Dec
+// (every function has its own run-* account). code "" = dry run (that account's roles); "appspot-editor apply" removes
+// Editor; "appspot-editor rollback" adds it back. Only that one member of that one binding changes; etag-guarded.
+async function iamtrim(arg) {
+  const { google } = require(path.join(__dirname, "../../functions/node_modules/googleapis"));
+  const auth = new google.auth.GoogleAuth({ scopes: ["https://www.googleapis.com/auth/cloud-platform"] });
+  const call = async (method, url, body) => {
+    const token = await auth.getAccessToken();
+    const r = await fetch(url, { method, headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(`HTTP ${r.status} ${String((j.error && j.error.message) || "").slice(0, 160)}`);
+    return j;
+  };
+  const P = "prohost-f766f";
+  const base = `https://cloudresourcemanager.googleapis.com/v1/projects/${P}`;
+  const member = `serviceAccount:${P}@appspot.gserviceaccount.com`;
+  const read = () => call("POST", `${base}:getIamPolicy`, { options: { requestedPolicyVersion: 3 } });
+  const rolesOf = (pol) => (pol.bindings || []).filter((b) => (b.members || []).includes(member)).map((b) => b.role.replace("roles/", "") + (b.condition ? "*" : ""));
+  const [target, action] = String(arg || "").trim().split(/\s+/);
+  let pol = await read();
+  notice(`iamtrim: App Engine default account roles = ${rolesOf(pol).join(", ") || "none"}`);
+  if (target !== "appspot-editor" || !["apply", "rollback"].includes(action)) {
+    notice("iamtrim: dry run only (code 'appspot-editor apply' removes Editor, 'appspot-editor rollback' adds it back)");
+    return;
+  }
+  const bindings = pol.bindings || [];
+  let b = bindings.find((x) => x.role === "roles/editor" && !x.condition);
+  if (action === "apply") {
+    if (!b || !(b.members || []).includes(member)) { notice("iamtrim: Editor is already off that account, nothing changed"); return; }
+    b.members = b.members.filter((m) => m !== member);
+    pol.bindings = b.members.length ? bindings : bindings.filter((x) => x !== b);
+  } else {
+    if (b && (b.members || []).includes(member)) { notice("iamtrim: Editor is already on that account, nothing changed"); return; }
+    if (b) b.members.push(member); else bindings.push({ role: "roles/editor", members: [member] });
+    pol.bindings = bindings;
+  }
+  pol.version = 3;
+  await call("POST", `${base}:setIamPolicy`, { policy: pol, updateMask: "bindings,etag" });
+  pol = await read();
+  notice(`iamtrim: ${action} done; App Engine default account roles now = ${rolesOf(pol).join(", ") || "none"}`);
+}
+
 async function keysecurity(arg) {
   const { google } = require(path.join(__dirname, "../../functions/node_modules/googleapis"));
   const auth = new google.auth.GoogleAuth({ scopes: ["https://www.googleapis.com/auth/cloud-platform"] });
@@ -2873,6 +2974,8 @@ async function smsauth(db, arg) {
   else if (task === "hostingcheck") await hostingcheck(arg);
   else if (task === "ipwhois") await ipwhois(arg);
   else if (task === "iamaudit") await iamaudit();
+  else if (task === "iamtrim") await iamtrim(arg);
+  else if (task === "legalnotice") await legalnotice(db, arg);
   else if (task === "activityaudit") await activityaudit(arg);
   else if (task === "keysecurity") await keysecurity(arg);
   else if (task === "authorphans") await authorphans(db, auth);

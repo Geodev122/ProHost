@@ -48,7 +48,7 @@ object LegalContent {
                     "Apple, our AI assistant provider and our website host), described our automated " +
                     "assistant on Instagram and WhatsApp, and added backup, deletion and EU Digital Services " +
                     "Act details. These changes apply to new accounts, including iOS accounts, from today and " +
-                    "to existing users from 22 November 2026 (14 days' notice, see Section 13)."
+                    "to existing users from 17 December 2026 (14 days' notice, see Section 13)."
                 )
             ),
             LegalSection(
@@ -420,7 +420,7 @@ object LegalContent {
                     "Continued use of the platform after that date constitutes acceptance of the revised " +
                     "policy, without prejudice to any right you have to object to a change under Section 7 or " +
                     "to delete your account beforehand. The changes dated 8 November 2026 take effect for " +
-                    "existing users on 22 November 2026."
+                    "existing users on 17 December 2026."
                 )
             ),
             LegalSection(
@@ -457,7 +457,7 @@ object LegalContent {
                     "(Section 9), information required for EU users (Section 9.4), our automated assistant " +
                     "(Section 1.2), Google Maps and Apple terms (Section 15) and clearer account and " +
                     "termination rules. These changes apply to new accounts, including iOS accounts, from " +
-                    "today and to existing users from 22 November 2026 (14 days' notice, Section 18). Section " +
+                    "today and to existing users from 17 December 2026 (14 days' notice, Section 18). Section " +
                     "17 (governing law and dispute resolution) is unchanged."
                 )
             ),
@@ -933,7 +933,7 @@ object LegalContent {
                     "effective date of amended Terms constitutes your acceptance of those Terms; if you do " +
                     "not agree to a material change, your remedy is to stop using the platform and delete " +
                     "your account before it takes effect. The changes dated 8 November 2026 take effect for " +
-                    "existing users on 22 November 2026."
+                    "existing users on 17 December 2026."
                 )
             ),
             LegalSection(
