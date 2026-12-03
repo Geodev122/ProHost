@@ -25,7 +25,9 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      # A hung Gradle download/cache restore once used the whole 2-hour job (TestFlight run 47017819886, 3 Dec): fail fast instead.
       - uses: gradle/actions/setup-gradle@v4
+        timeout-minutes: 15
         with:
           gradle-version: "9.7.1"
       - uses: actions/setup-node@v4

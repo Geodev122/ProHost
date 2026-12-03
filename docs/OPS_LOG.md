@@ -610,3 +610,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   never call a Google REST API. Same `google` object, no behaviour change; 361 functions tests green.
 - 3 Dec: Parity Gate baseline switched to golden-v1058 (the app as of 1.0.58, frozen clock); the approved-changes list is empty again
   and the first gate on it compared 285 renders with 0 differences. Backend deploy 9569cd8 (lazy `googleapis`) green incl. e2e.
+- 3 Dec 09:10 UTC: TestFlight run 47017819886 (iOS 1.0.3, build 30) hung for 2 h in `setup-gradle` on the macOS runner and was
+  cancelled by the job timeout; nothing was uploaded. Re-run started (same run number, so still build 30). The three iOS workflows
+  now give `setup-gradle` a 15-minute step timeout so a hang fails fast.
