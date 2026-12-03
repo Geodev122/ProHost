@@ -644,3 +644,11 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   services.map fixed for 6 drifted entries. prodcheck now prints the runtime account per function and the ones on compute.
   Another Claude session (branch claude/stoic-thompson-ejxi12) also dispatches ProHost Maintenance; the shared
   `production-maintenance` group cancels a pending run when a newer one queues, so dispatch one at a time.
+- 3 Dec: deploys 47084905669 (20 callables to group accounts) and 47088761733 (onAuthUserDeleted to run-admin) green.
+  prodcheck: accounts run-admin 31, run-auth 20, run-triggers 19, run-billing 18, run-ig 12, run-public 3, mail extension 1;
+  no ProHost function on a default account (compute or App Engine). logerrors 1 h after each: 0 errors (warnings are prodcheck's
+  own unauthenticated probes). The App Engine default account still holds Editor but no function uses it: removing it is
+  proposed to the owner (E8), not done.
+- 3 Dec: build-and-deploy skips pushes that change only docs/, CLAUDE.md or README.md (nothing to deploy).
+- 3 Dec: F4 draft written (docs/drafts/legal-change-notice-DRAFT.md): notice was promised 14 days before the 22 Nov date but never
+  sent; proposal = send now, move the date for existing users to 14 days after sending. Nothing sent.

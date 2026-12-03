@@ -3,6 +3,12 @@ name: ProHost CI/CD - Build & Deploy Backend
 on:
   push:
     branches: [main]
+    # Records only (docs, notes) deploy nothing; skip the 15-minute build/test/deploy for them (3 Dec 2026, E12).
+    # Any other file in the same push still runs the whole workflow.
+    paths-ignore:
+      - "docs/**"
+      - "CLAUDE.md"
+      - "README.md"
   pull_request:
     branches: [main]
   workflow_dispatch: {}
