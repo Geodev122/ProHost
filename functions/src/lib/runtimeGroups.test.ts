@@ -13,12 +13,12 @@ const map = new Map(
     .split("\n").map((l) => l.trim().split(/\s+/)).filter((p) => p.length === 2) as [string, string][]
 );
 
+process.env.GCLOUD_PROJECT ??= "prohost-f766f"; // the 1st-gen auth trigger's endpoint needs a project id to be read
 const endpoints = Object.entries(exported)
-  .filter(([name]) => name !== "onAuthUserDeleted") // 1st-gen auth trigger: no group option (and its endpoint needs a project)
   .map(([name, fn]) => [name, (fn as unknown as { __endpoint?: Endpoint }).__endpoint] as const)
   .filter((e): e is readonly [string, Endpoint] => !!e[1]);
 
-test("every v2 function has a group account and label", () => {
+test("every function has a group account and label", () => {
   assert.ok(endpoints.length > 50, `only ${endpoints.length} endpoints found`);
   const missing = endpoints.filter(([, ep]) => !/^run-[a-z]+@prohost-f766f\.iam\.gserviceaccount\.com$/.test(ep.serviceAccountEmail ?? ""));
   assert.deepEqual(missing.map(([n]) => n), []);

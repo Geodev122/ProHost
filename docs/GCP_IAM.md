@@ -150,5 +150,7 @@ Done by Claude with a temporary admin account (`claude-remediation`, to be delet
 - `runAs()` now also labels each function `group=<group>` (billing export / Monitoring per group). `services.map` brought in line with
   the code (onMaintenanceRequest billing, waWebhook ig, plus expireStaleBookingRequests, verifyAppleTransaction, appStoreNotifications,
   appleSyncJob and the 7 report/suggestion callables). The guard fails if any v2 function lacks a group or drifts from the map.
-- After the deploy, only `onAuthUserDeleted` (1st gen) still runs as the default compute account; trimming that account's roles is a
-  separate, owner-approved step (E8).
+- Deployed 3 Dec (run 47084905669); prodcheck: accounts run-admin 30, run-auth 20, run-triggers 19, run-billing 18, run-ig 12,
+  run-public 3, none on the compute account. The last one on a default account was the 1st-gen `onAuthUserDeleted`, which ran as
+  the App Engine default account (still Editor): now `runWith(runAs("admin"))`, like deleteOwnAccount (same cleanup). After that,
+  no ProHost function uses a default account; trimming their roles (compute; App Engine Editor) is an owner-approved step (E8).

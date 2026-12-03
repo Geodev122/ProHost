@@ -101,3 +101,4 @@ expirestalebookingrequests triggers
 verifyappletransaction billing
 appstorenotifications billing
 applesyncjob billing
+onauthuserdeleted admin

@@ -4,6 +4,7 @@ import { logger } from "firebase-functions/v2";
 import { cleanUpAccountData } from "../lib/accountCleanup";
 import { recordAuditLog } from "../lib/auditLog";
 import "../lib/admin";
+import { runAs } from "../lib/runtimeIdentity";
 
 /**
  * An Auth account deleted anywhere but the app (Firebase console, Admin SDK, a script)
@@ -12,8 +13,11 @@ import "../lib/admin";
  * since that removes the profile before the Auth user. (Auth delete triggers exist only
  * in the v1 API.)
  */
+// Runs as run-admin, like deleteOwnAccount (same cleanup); without it a 1st-gen function runs as the App Engine default
+// account, which still has Editor (moved 3 Dec 2026, docs/GCP_IAM.md).
 export const onAuthUserDeleted = functionsV1
   .region("europe-west1")
+  .runWith(runAs("admin"))
   .auth.user()
   .onDelete(async (user) => {
     const profile = await getFirestore().collection("user_profiles").doc(user.uid).get();

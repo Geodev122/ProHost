@@ -1217,15 +1217,15 @@ async function prodcheck(db, auth) {
     const notActive = Object.entries(deployed).filter(([, f]) => f.state !== "ACTIVE").map(([n, f]) => `${n}:${f.state}`);
     const runtimes = {};
     Object.values(deployed).forEach((f) => { const r = f.buildConfig?.runtime || "?"; runtimes[r] = (runtimes[r] || 0) + 1; });
-    // Runtime account per function (3 Dec 2026: every function runs as its group account, docs/GCP_IAM.md); the default
-    // compute account should only run the 1st-gen onAuthUserDeleted and the Trigger Email extension.
+    // Runtime account per function (3 Dec 2026: every function runs as its group account, docs/GCP_IAM.md). Nothing of ours
+    // should run as a default account (compute, or App Engine for 1st gen); only the Trigger Email extension has its own.
     const accounts = {};
     const onCompute = [];
     Object.entries(deployed).forEach(([n, f]) => {
       const sa = String(f.serviceConfig?.serviceAccountEmail || "?").split("@")[0];
-      const key = /^\d+-compute$/.test(sa) ? "compute" : sa;
+      const key = /^\d+-compute$/.test(sa) ? "compute" : sa === project ? "appEngineDefault" : sa;
       accounts[key] = (accounts[key] || 0) + 1;
-      if (key === "compute") onCompute.push(n);
+      if (key === "compute" || key === "appEngineDefault") onCompute.push(n);
     });
     const summary = `exported=${exported.length} deployed=${Object.keys(deployed).length} missing=[${missing.join(",")}] ` +
       `notInCode=[${extra.join(",")}] notActive=[${notActive.join(",")}] runtimes=${JSON.stringify(runtimes).replace(/[{}"]/g, "")} ` +
