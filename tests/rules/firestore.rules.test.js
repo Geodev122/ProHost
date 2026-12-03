@@ -344,6 +344,38 @@ describe("admin console direct writes (positive cases)", () => {
   test("workspace_listings: the review-queue read works for an admin", async () => {
     await assertSucceeds(getDoc(doc(adminCtx(), "workspace_listings", "L2")));
   });
+  // D10 (3 Dec 2026): the rest of the admin paths in firestore.rules, so a rules change can't lock the console out unnoticed.
+  test("workspace_listings: an admin edits another host's listing and may publish a hidden one; server fields stay with the callables", async () => {
+    await assertSucceeds(updateDoc(doc(adminCtx(), "workspace_listings", "L1"), { title: "Room (edited)", updatedAt: 9 }));
+    await assertFails(updateDoc(doc(specCtx(), "workspace_listings", "L1"), { title: "x" }));
+    // isVerified, adminHidden and ownerId change only through setListingVerification / setListingSubscriptionActive.
+    await assertFails(updateDoc(doc(adminCtx(), "workspace_listings", "L1"), { isVerified: true }));
+    await assertFails(updateDoc(doc(adminCtx(), "workspace_listings", "L1"), { adminHidden: true }));
+    await assertFails(updateDoc(doc(adminCtx(), "workspace_listings", "L1"), { ownerId: SPEC }));
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), "workspace_listings", "L-HID2"),
+      { ownerId: HOST, status: "PAUSED", title: "Hidden", adminHidden: true }));
+    await assertSucceeds(updateDoc(doc(adminCtx(), "workspace_listings", "L-HID2"), { status: "ACTIVE" }));
+  });
+  test("subscription_formulas: an admin writes, any signed-in user reads, nobody else writes", async () => {
+    await assertSucceeds(setDoc(doc(adminCtx(), "subscription_formulas", "f1"), { name: "Formula" }));
+    await assertSucceeds(getDoc(doc(specCtx(), "subscription_formulas", "f1")));
+    await assertFails(setDoc(doc(hostCtx(), "subscription_formulas", "f2"), { name: "Mine" }));
+    await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), "subscription_formulas", "f1")));
+  });
+  test("booking_requests: an admin reads any booking, can change and delete it; others can't", async () => {
+    await assertSucceeds(getDoc(doc(adminCtx(), "booking_requests", "B_OTHER")));
+    await assertFails(getDoc(doc(specCtx(), "booking_requests", "B_OTHER")));
+    await assertSucceeds(updateDoc(doc(adminCtx(), "booking_requests", "B_PENDING"),
+      { status: "CANCELLED", cancelledByRole: "ADMIN", reviewedAt: 3 }));
+    await assertFails(deleteDoc(doc(hostCtx(), "booking_requests", "B_ACCEPTED")));
+    await assertFails(deleteDoc(doc(specCtx(), "booking_requests", "B_ACCEPTED")));
+    await assertSucceeds(deleteDoc(doc(adminCtx(), "booking_requests", "B_OTHER")));
+  });
+  test("reports: an admin reads them, a host can't", async () => {
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), "reports", "r-adm"), { reason: "spam", status: "OPEN" }));
+    await assertSucceeds(getDoc(doc(adminCtx(), "reports", "r-adm")));
+    await assertFails(getDoc(doc(hostCtx(), "reports", "r-adm")));
+  });
 });
 
 describe("report / block (server-written)", () => {

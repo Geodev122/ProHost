@@ -613,3 +613,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 3 Dec 09:10 UTC: TestFlight run 47017819886 (iOS 1.0.3, build 30) hung for 2 h in `setup-gradle` on the macOS runner and was
   cancelled by the job timeout; nothing was uploaded. Re-run started (same run number, so still build 30). The three iOS workflows
   now give `setup-gradle` a 15-minute step timeout so a hang fails fast.
+- 3 Dec: D10 rules tests for admin actions. Positive and negative cases for the admin paths that had none: an admin edits another
+  host's listing and may publish a hidden one (server fields still only through the callables), subscription formulas, booking
+  read/change/delete, reports read. 58 rules tests green in the emulator; no rule changed.
