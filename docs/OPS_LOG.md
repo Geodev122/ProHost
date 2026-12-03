@@ -767,3 +767,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   (16 December-kit feed videos EN/AR, Fri 4 Dec → Tue 29 Dec, two cover choices each; 10 Stories 30–31 Dec). Nothing posted; the
   owner's choices are stored in that page's `approvals` collection; publishing still needs an explicit "publish <id>" (igpublish dry run
   first). OWNER_TODO item 5 and tracker L4 carry the link.
+- 3 Dec 15:00 UTC — front-desk check: social-agent `whatsapp-front-desk` (b007260) is fully merged into its `main` (f2e83d0); W1-W7 live
+  behind settings, practice basics written, owner alert number stored. The front-desk session waits on the owner: Meta webhook Verify and
+  save + field subscriptions, the correct WABA ID in the console ("WABA fixed"), Approve of the crisis text, the shared line. Tracker K8/J7
+  → blocked (owner). E8 not reported done, so no iamtrim run.
