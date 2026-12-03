@@ -30,8 +30,10 @@
 # Admin console (adminWeb build, copied to public/console by site-deploy.yml): never indexed, always revalidated, not framed.
 /console
   X-Robots-Tag: noindex, nofollow
+# Referrer-Policy strict-origin-when-cross-origin (D8, 3 Dec 2026): Google Maps checks the browser key against the site origin,
+# which same-origin never sent; only the origin (https://pro-host.tech/), never a console path, leaves the site.
 /console/*
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-cache
   X-Frame-Options: DENY
-  Referrer-Policy: same-origin
+  Referrer-Policy: strict-origin-when-cross-origin

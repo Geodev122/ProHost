@@ -48,6 +48,8 @@ jobs:
         with:
           gradle-version: "9.7.1"
       - name: Build the admin console into public/console
+        env:
+          MAPS_WEB_API_KEY: ${{ secrets.MAPS_WEB_API_KEY }}
         run: |
           set +e
           extra=""
@@ -69,6 +71,11 @@ jobs:
           mkdir -p public/console
           cp -r adminWeb/build/dist/wasmJs/productionExecutable/. public/console/
           test -f public/console/index.html
+          # D8 (3 Dec 2026): the listing wizard's web map. Browser key locked to https://pro-host.tech/* and the Maps JavaScript API;
+          # an empty value keeps the map blank. Only key characters are written (never echoed).
+          if printf '%s' "${MAPS_WEB_API_KEY:-}" | grep -Eq '^AIza[0-9A-Za-z_-]{35}$'; then mk="$MAPS_WEB_API_KEY"; else mk=""; fi
+          printf 'window.PROHOST_MAPS_KEY = "%s";\n' "$mk" > public/console/maps-config.js
+          if [ -n "$mk" ]; then echo "console map key: set"; else echo "::notice::console map key: not set (secret MAPS_WEB_API_KEY empty or not a Google API key); the wizard map stays blank"; fi
           du -sh public/console
 
       - name: Find or create the Netlify site
