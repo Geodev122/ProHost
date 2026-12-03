@@ -26,6 +26,7 @@ already say Red December; the rendered files in `01`–`06` do not.
 | `audio/` | `voiceovers-english/`, `voiceovers-arabic/` (full 16 s tracks, single lines, timing report) and `music/` (Lyria tracks) | re-mixing |
 | `backgrounds/` | the 13 photo backgrounds (Vertex AI, no people, no brands) | other designs |
 | `source/` | animation templates, `render.py`, `mix.py`, `export.py` | regenerating everything |
+| `studio/` | the content studio: skills-driven research, hooks, scripts, HTML motion kit (camera, motion blur, lint), Remotion explainer and transparent overlays (`studio/README.md`) | new videos, overlays, carousels and thumbnails |
 
 Every file is numbered the same way in every folder: `01-space-owners`, `02-the-app`, `03-psychologist`,
 `04-corporate-trainer`, `05-life-coach`, `06-dietitian`, `07-hotel`, `08-medical-center`, `09-training-center`, `10-yoga-studio`.

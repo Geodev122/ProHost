@@ -578,3 +578,19 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   one export per hour (`data_export_limits/{uid}`, server-only); audit action `DATA_EXPORTED`. Pure helpers + 3 tests in
   `roles/dataExport.ts` / `dataExport.test.ts` (functions tests 361/361). No app screen yet: the "Download my data" row waits for the
   owner's OK (DECISIONS item 11).
+
+## 2026-12-03 — Content studio (skills + motion kit) for social content
+- Owner asked to set Claude up as a social content and motion design studio (8 skills: YouTube agent, Claude YouTube,
+  YouTube script writer, Content OS, Claude Motion, Claude Motion Design, Claude Remotion, Remotion motion graphics).
+- Added `.claude/skills/` `content-studio` (router), `youtube-agent`, `claude-youtube`, `youtube-script-writer`,
+  `content-os`, `claude-motion`, `claude-motion-design`, `claude-remotion`, `remotion-motion-graphics` (original
+  content), and the toolkit `marketing/studio/` (`README.md`): HTML motion engine `kit/motion.js` (deterministic
+  `render(t)`, springs, camera rig, text split, counters, sound cues, layout lint hooks), `render.js` (adaptive motion
+  blur, alpha output, stills, contact sheet, cover/grid crop, lint), `mix.js` (cue-synced procedural SFX, voice,
+  ducked music, two-pass -14 LUFS), `contact.js`, `thumbtest.js`; Remotion project `remotion/` (Explainer with
+  voice-synced captions; transparent ChapterTitle, ComparisonCard, AnimatedCounter, LowerThird); voice files; a worked
+  example project. Renders are gitignored (`out/`).
+- Verified: template reel EN + AR lint 0/0, -14.6 LUFS (true-peak ceiling -1.5 dB); Explainer rendered straight from
+  `shots.json`; overlays as ProRes 4444 (yuva444p12le), VP9 alpha and PNG sequences; `tsc --noEmit` clean.
+- No change to the app, functions, website or the published kits. Network note: YouTube hosts are blocked in cloud
+  sessions, so research uses web search.

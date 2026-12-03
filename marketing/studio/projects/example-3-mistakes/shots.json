@@ -1,0 +1,115 @@
+{
+  "title": "3 mistakes that keep your office empty",
+  "format": "reel-9x16",
+  "fps": 30,
+  "lang": "en",
+  "music": null,
+  "beats": [
+    {
+      "start": 0,
+      "end": 3,
+      "kind": "title",
+      "say": "Three mistakes that keep your office empty.",
+      "head": "3 mistakes that keep\nyour office empty",
+      "accent": [
+        "3",
+        "empty"
+      ],
+      "visual": "navy, dotted background drifting",
+      "motion": "head masks up, word stagger; accents orange",
+      "sfx": [
+        {
+          "at": 0.1,
+          "k": "swish"
+        }
+      ]
+    },
+    {
+      "start": 3,
+      "end": 6.6,
+      "kind": "point",
+      "n": 1,
+      "say": "One: you only rent by the month. Most people need a few hours, not a lease.",
+      "head": "Renting by the\nmonth only",
+      "accent": [
+        "month"
+      ],
+      "sub": "Most people need a few hours, not a lease.",
+      "motion": "outlined number from the start side; head mask; sub fades",
+      "transition": "progress 1/3",
+      "sfx": [
+        {
+          "at": 0,
+          "k": "whoosh"
+        },
+        {
+          "at": 0.15,
+          "k": "tick"
+        }
+      ]
+    },
+    {
+      "start": 6.6,
+      "end": 10,
+      "kind": "point",
+      "n": 2,
+      "say": "Two: nobody can see when it's free.",
+      "head": "Nobody can see\nwhen it's free",
+      "accent": [
+        "free"
+      ],
+      "sub": "No calendar, no requests.",
+      "transition": "progress 2/3",
+      "sfx": [
+        {
+          "at": 0,
+          "k": "whoosh"
+        },
+        {
+          "at": 0.15,
+          "k": "tick"
+        }
+      ]
+    },
+    {
+      "start": 10,
+      "end": 13.4,
+      "kind": "point",
+      "n": 3,
+      "say": "Three: slow replies. A request that waits is a request that leaves.",
+      "head": "Slow replies",
+      "accent": [
+        "Slow"
+      ],
+      "sub": "A request that waits is a request that leaves.",
+      "transition": "progress 3/3",
+      "sfx": [
+        {
+          "at": 0,
+          "k": "whoosh"
+        },
+        {
+          "at": 0.15,
+          "k": "tick"
+        }
+      ]
+    },
+    {
+      "start": 13.4,
+      "end": 16,
+      "kind": "end",
+      "say": "Fix all three with ProHost.",
+      "head": "Fix all three\nwith ProHost",
+      "accent": [
+        "ProHost"
+      ],
+      "motion": "logo lands with spring.snappy",
+      "sfx": [
+        {
+          "at": 0.5,
+          "k": "chime"
+        }
+      ]
+    }
+  ]
+}

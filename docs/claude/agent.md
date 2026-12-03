@@ -68,3 +68,11 @@
 - No AI-presenter video: the Veo / Gemini-image avatar reel pipeline was removed (Oct 2026, Google Cloud Generative AI
   policy warning on prohost-f766f). Never bring back synthetic people, first-person testimonials by an AI character,
   or prompts that make generated media pass as real. Vertex AI is off (the DM agent runs on the Anthropic API; `aiplatform`, `cloudaicompanion`, `visionai` disabled via Maintenance `apis`). Never reintroduce a Vertex or Gemini text provider; the remaining Google use (Cloud Text-to-Speech) is listed in `docs/GEMINI_USE.md`; keep that file current.
+- Content studio (3 Dec 2026, `marketing/studio/README.md`, skills `.claude/skills/content-studio` and the 8 it routes to):
+  every job gets `marketing/studio/projects/<date>-<slug>/` (brief, research, hooks, script, `shots.json`, scene or
+  props); renders stay out of git (`out/`). Read the voice file first (`marketing/studio/voice/prohost.md` for ProHost:
+  office/clinic wording, Lebanese Arabic, 9:16, no URLs, people, place names or prices in videos). Never deliver a
+  render without its contact sheet read and its lint clean (`kit/render.js --lint`, `kit/contact.js`). Same media rules
+  as above: no AI presenter or synthetic people, offers only from `offerClaims.ts`. Research can't reach YouTube from
+  cloud sessions (proxy); use web search or the user's machine.
+

@@ -1,0 +1,34 @@
+<!doctype html>
+<!-- Thumbnail (1280x720) for the example project: one focal point (the week), at most 3 words, bottom-right kept clear
+     for the duration badge. Still: node ../../kit/render.js thumb.html --preview --stills 0 ; test: ../../kit/thumbtest.js -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Thumbnail</title>
+<link rel="stylesheet" href="../../kit/studio.css">
+<script src="../../kit/motion.js"></script>
+<style>
+  body { background: radial-gradient(900px 700px at 78% 30%, #33608f 0%, var(--navy) 70%); }
+  .wrap { position: absolute; inset: 0 70px; display: flex; align-items: center; justify-content: space-between; padding-bottom: 20px; }
+  #t { width: 520px; font-weight: 800; font-size: 150px; line-height: .92; letter-spacing: -5px; color: #fff; }
+  #t .accent { color: var(--orange); }
+  .week { width: 590px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .d { height: 200px; border-radius: 26px; display: grid; place-items: center; }
+  .d svg { width: 84px; height: 84px; fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+  .d.e { background: rgba(255,255,255,.08); border: 4px dashed rgba(255,255,255,.35); }
+  .d.e svg { stroke: var(--orange); }
+  .d.b { background: #fff; box-shadow: 0 16px 40px rgba(0,0,0,.35); }
+  .d.b svg { stroke: #2e9e6b; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="t">Empty<br><span class="accent">4 days</span></div>
+    <div class="week">
+      <div class="d b"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div><div class="d e"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></div><div class="d e"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></div><div class="d b"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div>
+      <div class="d e"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></div><div class="d b"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div><div class="d e"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></div>
+    </div>
+  </div>
+  <script>S.scene({ w: 1280, h: 720, dur: 1, fps: 30, safe: "landscape" });</script>
+</body>
+</html>

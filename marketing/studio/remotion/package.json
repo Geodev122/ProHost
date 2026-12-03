@@ -1,0 +1,24 @@
+{
+  "name": "prohost-studio-remotion",
+  "private": true,
+  "description": "ProHost Studio: Remotion compositions (explainer with voice-synced captions, transparent overlays). See .claude/skills/claude-remotion and remotion-motion-graphics.",
+  "scripts": {
+    "postinstall": "node ../kit/sfx.js --out public/sfx",
+    "studio": "remotion studio",
+    "check": "tsc --noEmit",
+    "still": "remotion still",
+    "render": "remotion render"
+  },
+  "dependencies": {
+    "@remotion/captions": "4.0.548",
+    "@remotion/cli": "4.0.548",
+    "@remotion/fonts": "4.0.548",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.548"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.2",
+    "typescript": "5.9.3"
+  }
+}
