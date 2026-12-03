@@ -46,7 +46,7 @@ fun DemoTab(gateway: AdminGateway) {
   fun run(label: String, block: suspend () -> String) {
     busy = true; notice = null
     scope.launch {
-      notice = try { block() } catch (e: Throwable) { "$label failed: ${e.message}" }
+      notice = try { block() } catch (e: Throwable) { "$label failed: ${friendlyError(e)}" }
       busy = false; reload++
     }
   }

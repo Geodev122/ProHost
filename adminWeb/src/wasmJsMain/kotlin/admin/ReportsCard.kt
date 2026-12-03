@@ -62,7 +62,7 @@ fun ReportsCard(gateway: AdminGateway) {
 
   LaunchedEffect(reload) {
     error = null
-    try { reports = Json.parse(gateway.reports()).list() } catch (e: Throwable) { error = "Couldn't load reports: ${e.message}" }
+    try { reports = Json.parse(gateway.reports()).list() } catch (e: Throwable) { error = "Couldn't load reports: ${friendlyError(e)}" }
   }
 
   fun run(p: PendingAction) {
@@ -76,7 +76,7 @@ fun ReportsCard(gateway: AdminGateway) {
         }
         gateway.call("adminResolveReport", """{"reportId":${jsonQuote(r["id"].str())},"action":${jsonQuote(p.action)}}""")
         "Done: ${p.title}"
-      } catch (e: Throwable) { "${p.title} failed: ${e.message}" }
+      } catch (e: Throwable) { "${p.title} failed: ${friendlyError(e)}" }
       busy = false; reload++
     }
   }

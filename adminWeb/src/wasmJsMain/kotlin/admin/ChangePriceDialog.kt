@@ -65,7 +65,7 @@ fun ChangePriceDialog(gateway: AdminGateway, booking: BookingRequest, loaded: Li
       scopeId = division?.scopeId
       slot = division?.let { PriceChange.slotsForBooking(s, it, booking).firstOrNull() ?: PriceChange.slotsOf(it, s).firstOrNull() }
     } catch (e: Throwable) {
-      error = "Couldn't load the listing: ${e.message}"
+      error = "Couldn't load the listing: ${friendlyError(e)}"
     }
   }
 
@@ -143,7 +143,7 @@ fun ChangePriceDialog(gateway: AdminGateway, booking: BookingRequest, loaded: Li
             gateway.call("changeSlotPrice", body)
             "Price changed to $$price. Specialists with updated bookings were notified."
           } catch (e: Throwable) {
-            "Couldn't change the price: ${e.message}"
+            "Couldn't change the price: ${friendlyError(e)}"
           }
           busy = false
           onDone(message)

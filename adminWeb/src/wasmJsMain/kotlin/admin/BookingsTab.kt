@@ -66,7 +66,7 @@ fun BookingsTab(gateway: AdminGateway) {
       notice = try {
         gateway.call("sendPaymentReminder", "{\"bookingId\":${jsonQuote(b.id)}}")
         "Payment reminder sent to ${b.practitionerName}."
-      } catch (e: Throwable) { "Couldn't send the reminder: ${e.message}" }
+      } catch (e: Throwable) { "Couldn't send the reminder: ${friendlyError(e)}" }
     }
   }
 
@@ -80,7 +80,7 @@ fun BookingsTab(gateway: AdminGateway) {
         BookingRow(b, BookingTerms.bookingTerm(b), BookingTerms.hasEnded(b, today))
       }
     } catch (e: Throwable) {
-      error = "Couldn't load bookings: ${e.message}"
+      error = "Couldn't load bookings: ${friendlyError(e)}"
     }
     loading = false
   }

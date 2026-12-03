@@ -101,7 +101,7 @@ fun SchemaTab(gateway: AdminGateway) {
       val json = gateway.readDoc("schema_architecture/main")
       @Suppress("UNCHECKED_CAST")
       schema = if (json == null) createDefaultSchema() else SpaceArchitectureSchema.fromFirestoreMap(Json.parse(json).toKotlin() as? Map<String, Any?> ?: emptyMap())
-    } catch (e: Throwable) { loadError = "Couldn't load the schema: ${e.message}"; schema = createDefaultSchema() }
+    } catch (e: Throwable) { loadError = "Couldn't load the schema: ${friendlyError(e)}"; schema = createDefaultSchema() }
   }
   LaunchedEffect(suggestionReload) {
     suggestions = try { Json.parse(gateway.call("adminSchemaSuggestions"))["rows"].list() } catch (_: Throwable) { emptyList() }
@@ -118,7 +118,7 @@ fun SchemaTab(gateway: AdminGateway) {
       notice = try {
         gateway.mergeDoc("schema_architecture/main", toJsonText(updated.toFirestoreMap()))
         schema = updated; then(); ok
-      } catch (e: Throwable) { "$fail (${e.message})" }
+      } catch (e: Throwable) { "$fail (${friendlyError(e)})" }
     }
   }
 
@@ -154,7 +154,7 @@ fun SchemaTab(gateway: AdminGateway) {
         }
         suggestionReload++
         if (approve) "\"${row["name"].str()}\" added to the schema" else "Suggestion dismissed"
-      } catch (e: Throwable) { "Couldn't update the suggestion (${e.message})" }
+      } catch (e: Throwable) { "Couldn't update the suggestion (${friendlyError(e)})" }
     }
   }
 

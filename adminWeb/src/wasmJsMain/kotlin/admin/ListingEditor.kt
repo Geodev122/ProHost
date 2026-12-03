@@ -48,7 +48,7 @@ fun ListingEditDialog(gateway: AdminGateway, listingId: String, onDone: (String?
         ?: createDefaultSchema()
       listing = SpaceListing.fromFirestoreMap(listingId, doc)
     } catch (e: Throwable) {
-      error = "Couldn't open the listing: ${e.message}"
+      error = "Couldn't open the listing: ${friendlyError(e)}"
     }
   }
 
@@ -87,7 +87,7 @@ fun ListingEditDialog(gateway: AdminGateway, listingId: String, onDone: (String?
           audit(gateway, "LISTING_UPDATED", "Admin updated workspace listing #${safe.id} (${safe.title})", "INFO")
           "Listing updated successfully"
         } catch (e: Throwable) {
-          "Failed to update listing: ${e.message}"
+          "Failed to update listing: ${friendlyError(e)}"
         }
         onDone(result)
       }

@@ -76,7 +76,7 @@ fun UsersTab(gateway: AdminGateway) {
     try {
       users = Json.parse(gateway.call("adminSearch", """{"query":${jsonQuote(q)},"kind":"users"}"""))["users"].list()
     } catch (e: Throwable) {
-      users = emptyList(); error = "Search failed: ${e.message}"
+      users = emptyList(); error = "Search failed: ${friendlyError(e)}"
     }
     loading = false
   }
@@ -96,7 +96,7 @@ fun UsersTab(gateway: AdminGateway) {
           Button(onClick = {
             exporting = true; notice = null
             scope.launch {
-              try { downloadText("prohost_users_${todayStamp()}.csv", exportUsersCsv(gateway), "text/csv") } catch (e: Throwable) { notice = "Export failed — try again. (${e.message})" }
+              try { downloadText("prohost_users_${todayStamp()}.csv", exportUsersCsv(gateway), "text/csv") } catch (e: Throwable) { notice = "Export failed — try again. (${friendlyError(e)})" }
               exporting = false
             }
           }, enabled = !exporting) { Text(if (exporting) "Exporting…" else "Export all (CSV)") }
@@ -124,7 +124,7 @@ fun UsersTab(gateway: AdminGateway) {
     ConfirmDialog(kind, user, onDismiss = { pending = null }) {
       pending = null; notice = null
       scope.launch {
-        notice = try { runUserAction(gateway, kind, user); refresh++; doneMessage(kind) } catch (e: Throwable) { "Couldn't complete that: ${e.message}" }
+        notice = try { runUserAction(gateway, kind, user); refresh++; doneMessage(kind) } catch (e: Throwable) { "Couldn't complete that: ${friendlyError(e)}" }
       }
     }
   }
@@ -132,7 +132,7 @@ fun UsersTab(gateway: AdminGateway) {
     EditDialog(user, onDismiss = { editing = null }) { fields ->
       editing = null; notice = null
       scope.launch {
-        notice = try { saveUser(gateway, user, fields); refresh++; "User updated." } catch (e: Throwable) { "Couldn't save: ${e.message}" }
+        notice = try { saveUser(gateway, user, fields); refresh++; "User updated." } catch (e: Throwable) { "Couldn't save: ${friendlyError(e)}" }
       }
     }
   }
@@ -327,7 +327,7 @@ fun ProfileFlow(gateway: AdminGateway, uid: String, onClose: () -> Unit, onChang
   var reload by remember { mutableStateOf(0) }
   val scope = rememberCoroutineScope()
   LaunchedEffect(uid, reload) {
-    try { dossier = Json.parse(gateway.call("adminUserDossier", """{"uid":${jsonQuote(uid)}}""")) } catch (e: Throwable) { error = "Couldn't open the profile: ${e.message}" }
+    try { dossier = Json.parse(gateway.call("adminUserDossier", """{"uid":${jsonQuote(uid)}}""")) } catch (e: Throwable) { error = "Couldn't open the profile: ${friendlyError(e)}" }
   }
   error?.let { msg ->
     AlertDialog(onDismissRequest = { error = null; onClose() }, title = { Text("Profile") }, text = { Text(msg) }, confirmButton = { Button(onClick = { error = null; onClose() }) { Text("Close") } })
@@ -337,14 +337,14 @@ fun ProfileFlow(gateway: AdminGateway, uid: String, onClose: () -> Unit, onChang
     ConfirmDialog(kind, user, onDismiss = { pending = null }) {
       pending = null
       scope.launch {
-        try { runUserAction(gateway, kind, user); onChanged(); if (kind == "delete") onClose() else reload++ } catch (e: Throwable) { error = "Couldn't complete that: ${e.message}" }
+        try { runUserAction(gateway, kind, user); onChanged(); if (kind == "delete") onClose() else reload++ } catch (e: Throwable) { error = "Couldn't complete that: ${friendlyError(e)}" }
       }
     }
   }
   editing?.let { user ->
     EditDialog(user, onDismiss = { editing = null }) { fields ->
       editing = null
-      scope.launch { try { saveUser(gateway, user, fields); onChanged(); reload++ } catch (e: Throwable) { error = "Couldn't save: ${e.message}" } }
+      scope.launch { try { saveUser(gateway, user, fields); onChanged(); reload++ } catch (e: Throwable) { error = "Couldn't save: ${friendlyError(e)}" } }
     }
   }
 }

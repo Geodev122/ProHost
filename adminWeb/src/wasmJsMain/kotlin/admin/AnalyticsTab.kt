@@ -82,7 +82,7 @@ fun AnalyticsTab(gateway: AdminGateway) {
       append(parts.joinToString(","))
       append("}")
     }
-    try { data = Json.parse(gateway.call("getAdminAnalytics", body)) } catch (e: Throwable) { error = "Couldn't load analytics: ${e.message}" }
+    try { data = Json.parse(gateway.call("getAdminAnalytics", body)) } catch (e: Throwable) { error = "Couldn't load analytics: ${friendlyError(e)}" }
     loading = false
   }
 
@@ -107,7 +107,7 @@ fun AnalyticsTab(gateway: AdminGateway) {
               val r = Json.parse(gateway.call("backfillProHostUpgradeDates"))
               reload++
               "Filled ${r["updated"].int()} upgrade date(s); ${r["stillMissing"].int()} had no record"
-            } catch (e: Throwable) { "Backfill failed: ${e.message}" }
+            } catch (e: Throwable) { "Backfill failed: ${friendlyError(e)}" }
           }
         })
         BookingMixCard(d)

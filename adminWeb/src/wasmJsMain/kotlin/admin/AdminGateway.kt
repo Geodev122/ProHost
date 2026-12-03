@@ -99,6 +99,27 @@ private fun docJson(snap: JsAny): String = js("(snap.exists() ? JSON.stringify(O
 
 private fun errorCode(e: Throwable): String = (e.message ?: "").substringAfter("(", "").substringBefore(")")
 
+/**
+ * Parity item 5 (Android `toUserMessage`): what an admin reads when a call fails, instead of
+ * "FirebaseError: … (functions/code)". Messages the server writes for people (invalid input, not found, already done,
+ * admins only) are shown as written; transport and server faults become a plain sentence.
+ */
+fun friendlyError(e: Throwable): String {
+  val raw = e.message.orEmpty()
+  val code = errorCode(e).substringAfter("/")
+  val text = raw.removePrefix("FirebaseError:").trim().let { if (it.endsWith(")") && "(" in it) it.substringBeforeLast("(").trim() else it }
+  val serverWords = text.isNotBlank() && text != text.uppercase() // "INTERNAL", "NOT_FOUND" … are codes, not sentences
+  return when (code) {
+    "unauthenticated" -> "Your session has ended. Sign in again."
+    "unavailable", "network-request-failed" -> "Can't reach the server. Check your connection and try again."
+    "deadline-exceeded" -> "The server took too long to answer. Try again."
+    "resource-exhausted" -> if (serverWords) text else "Too many requests right now. Wait a minute and try again."
+    "internal", "unknown", "data-loss" -> "Something went wrong on the server. Try again; if it keeps happening, open Diagnostics."
+    "permission-denied" -> if (serverWords) text else "This needs an admin account."
+    else -> if (serverWords) text else "Something went wrong. Try again."
+  }
+}
+
 class FirebaseWebGateway : AdminGateway {
   private val app: FirebaseApp = initializeApp(webConfig())
   private val auth: Auth = getAuth(app)

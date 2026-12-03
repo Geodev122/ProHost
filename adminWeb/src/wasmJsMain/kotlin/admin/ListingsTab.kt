@@ -95,7 +95,7 @@ fun ListingsTab(gateway: AdminGateway) {
 
   LaunchedEffect(refresh) {
     counts = try { Json.parse(gateway.call("adminCounts")) } catch (_: Throwable) { null }
-    queue = try { Json.parse(gateway.reviewQueue()).list() } catch (e: Throwable) { error = "Couldn't load the review queue: ${e.message}"; emptyList() }
+    queue = try { Json.parse(gateway.reviewQueue()).list() } catch (e: Throwable) { error = "Couldn't load the review queue: ${friendlyError(e)}"; emptyList() }
   }
   LaunchedEffect(Unit) {
     // Category chips come from the admin-defined schema (same catalogue the host's wizard publishes under); the legacy enum is the fallback.
@@ -111,7 +111,7 @@ fun ListingsTab(gateway: AdminGateway) {
     try {
       val r = Json.parse(gateway.call("adminSearch", """{"query":${jsonQuote(q)},"kind":"all"}"""))
       listings = r["listings"].list(); bookings = r["bookings"].list()
-    } catch (e: Throwable) { listings = emptyList(); bookings = emptyList(); error = "Search failed: ${e.message}" }
+    } catch (e: Throwable) { listings = emptyList(); bookings = emptyList(); error = "Search failed: ${friendlyError(e)}" }
     loading = false
   }
 
@@ -156,9 +156,9 @@ fun ListingsTab(gateway: AdminGateway) {
     shown.forEach { space ->
       ListingCard(
         space,
-        onDocument = { scope.launch { try { openUrl(Json.parse(gateway.call("adminVerificationDocUrl", """{"spaceId":${jsonQuote(space["id"].str())}}"""))["url"].str()) } catch (e: Throwable) { notice = "Couldn't open the document. (${e.message})" } } },
-        onToggleActive = { scope.launch { notice = try { gateway.call("setListingSubscriptionActive", """{"spaceId":${jsonQuote(space["id"].str())},"active":${!space["isActiveSubscription"].bool()}}"""); refresh++; "Listing subscription active status toggled" } catch (e: Throwable) { "Failed to toggle subscription status: ${e.message}" } } },
-        onToggleVerified = { scope.launch { notice = try { gateway.call("setListingVerification", """{"spaceId":${jsonQuote(space["id"].str())},"verified":${!space["isVerified"].bool()}}"""); refresh++; "Verification status toggled for space" } catch (e: Throwable) { "Failed to toggle verification status: ${e.message}" } } },
+        onDocument = { scope.launch { try { openUrl(Json.parse(gateway.call("adminVerificationDocUrl", """{"spaceId":${jsonQuote(space["id"].str())}}"""))["url"].str()) } catch (e: Throwable) { notice = "Couldn't open the document. (${friendlyError(e)})" } } },
+        onToggleActive = { scope.launch { notice = try { gateway.call("setListingSubscriptionActive", """{"spaceId":${jsonQuote(space["id"].str())},"active":${!space["isActiveSubscription"].bool()}}"""); refresh++; "Listing subscription active status toggled" } catch (e: Throwable) { "Failed to toggle subscription status: ${friendlyError(e)}" } } },
+        onToggleVerified = { scope.launch { notice = try { gateway.call("setListingVerification", """{"spaceId":${jsonQuote(space["id"].str())},"verified":${!space["isVerified"].bool()}}"""); refresh++; "Verification status toggled for space" } catch (e: Throwable) { "Failed to toggle verification status: ${friendlyError(e)}" } } },
         onHost = { profileUid = space["ownerId"].str() },
         onEdit = { editingId = space["id"].str() },
         onDelete = { deleting = space },
@@ -184,7 +184,7 @@ fun ListingsTab(gateway: AdminGateway) {
               try { gateway.call("recordClientAuditLog", """{"actionType":"LISTING_DELETED","details":${jsonQuote("Admin permanently deleted workspace listing #$id (${space["title"].str().ifBlank { "Unknown" }})")},"severity":"WARN"}""") } catch (_: Throwable) { }
               refresh++
               "Listing permanently removed from catalog"
-            } catch (e: Throwable) { "Failed to remove listing — please try again (${e.message})" }
+            } catch (e: Throwable) { "Failed to remove listing — please try again (${friendlyError(e)})" }
           }
         }) { Text("Confirm Delete") }
       },

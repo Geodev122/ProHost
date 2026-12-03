@@ -78,8 +78,8 @@ fun PackagesTab(gateway: AdminGateway) {
 
   suspend fun refresh() {
     checking = true
-    try { health = Json.parse(gateway.call("billingHealthCheck")) } catch (e: Throwable) { notice = "Couldn't load billing status. (${e.message})" }
-    try { pending = Json.parse(gateway.call("adminBillingPending"))["rows"].list() } catch (e: Throwable) { notice = "Couldn't load billing status. (${e.message})" }
+    try { health = Json.parse(gateway.call("billingHealthCheck")) } catch (e: Throwable) { notice = "Couldn't load billing status. (${friendlyError(e)})" }
+    try { pending = Json.parse(gateway.call("adminBillingPending"))["rows"].list() } catch (e: Throwable) { notice = "Couldn't load billing status. (${friendlyError(e)})" }
     checking = false
   }
   LaunchedEffect(Unit) {
@@ -105,7 +105,7 @@ fun PackagesTab(gateway: AdminGateway) {
           "play_error" -> notice = "Google Play: ${answer["message"].str().take(160).ifBlank { "error" }}"
           else -> { notice = "Not activated: ${answer["status"].str().ifBlank { "unknown" }}"; refresh() }
         }
-      } catch (e: Throwable) { notice = "Activation failed — try again. (${e.message})" }
+      } catch (e: Throwable) { notice = "Activation failed — try again. (${friendlyError(e)})" }
       activatingId = null
     }
   }
@@ -161,7 +161,7 @@ fun PackagesTab(gateway: AdminGateway) {
           TextButton(enabled = !checking, onClick = {
             scope.launch {
               checking = true
-              try { gateway.call("billingRtdnSelfTest"); pause(8_000) } catch (e: Throwable) { notice = "Couldn't send the test notification. (${e.message})"; checking = false; return@launch }
+              try { gateway.call("billingRtdnSelfTest"); pause(8_000) } catch (e: Throwable) { notice = "Couldn't send the test notification. (${friendlyError(e)})"; checking = false; return@launch }
               checking = false; refresh()
             }
           }) { Text("Send server self-test") }
@@ -214,7 +214,7 @@ fun PackagesTab(gateway: AdminGateway) {
           Button(enabled = grantEmail.isNotBlank() && !lookingUp && !granting, onClick = {
             lookingUp = true; grantError = null; granted = false; target = null
             scope.launch {
-              try { target = Json.parse(gateway.call("lookupUserForGrant", """{"email":${jsonQuote(grantEmail.trim())}}""")) } catch (e: Throwable) { grantError = "Lookup failed: ${e.message}" }
+              try { target = Json.parse(gateway.call("lookupUserForGrant", """{"email":${jsonQuote(grantEmail.trim())}}""")) } catch (e: Throwable) { grantError = "Lookup failed: ${friendlyError(e)}" }
               lookingUp = false
             }
           }) { Text(if (lookingUp) "…" else "Find user") }
@@ -283,7 +283,7 @@ fun PackagesTab(gateway: AdminGateway) {
             notice = try {
               val r = Json.parse(gateway.call("runBillingSync"))
               "Billing sync: ${r["checked"].int()} checked, ${r["changed"].int()} changed, ${r["failed"].int()} failed" + (if (r["stoppedOnConfigError"].bool()) " — Play API access denied" else "")
-            } catch (e: Throwable) { "Billing sync failed: ${e.message}" }
+            } catch (e: Throwable) { "Billing sync failed: ${friendlyError(e)}" }
           }
         }) { Text("Sync with Google Play now") }
         HorizontalDivider()
@@ -291,7 +291,7 @@ fun PackagesTab(gateway: AdminGateway) {
           trailingIcon = {
             TextButton(onClick = {
               scope.launch {
-                notice = try { gateway.call("updatePricing", """{"governanceTag":${jsonQuote(tag.take(200))}}"""); "Governance tag saved" } catch (e: Throwable) { "Couldn't save the tag: ${e.message}" }
+                notice = try { gateway.call("updatePricing", """{"governanceTag":${jsonQuote(tag.take(200))}}"""); "Governance tag saved" } catch (e: Throwable) { "Couldn't save the tag: ${friendlyError(e)}" }
               }
             }) { Text("Save") }
           })
@@ -307,7 +307,7 @@ fun PackagesTab(gateway: AdminGateway) {
         Button(enabled = !exporting, modifier = Modifier.fillMaxWidth(), onClick = {
           exporting = true
           scope.launch {
-            try { downloadText("prohost_users_${todayStamp()}.csv", exportUsersCsv(gateway), "text/csv") } catch (e: Throwable) { notice = "Export failed — try again. (${e.message})" }
+            try { downloadText("prohost_users_${todayStamp()}.csv", exportUsersCsv(gateway), "text/csv") } catch (e: Throwable) { notice = "Export failed — try again. (${friendlyError(e)})" }
             exporting = false
           }
         }) { Text(if (exporting) "Exporting…" else "All users (CSV)") }
@@ -325,7 +325,7 @@ fun PackagesTab(gateway: AdminGateway) {
           OutlinedTextField(assignQuery, { assignQuery = it }, singleLine = true, modifier = Modifier.fillMaxWidth(), trailingIcon = {
             TextButton(onClick = {
               if (assignQuery.isNotBlank()) scope.launch {
-                try { candidates = Json.parse(gateway.call("adminSearch", """{"query":${jsonQuote(assignQuery.trim())},"kind":"users"}"""))["users"].list() } catch (e: Throwable) { notice = "Search failed — try again. (${e.message})" }
+                try { candidates = Json.parse(gateway.call("adminSearch", """{"query":${jsonQuote(assignQuery.trim())},"kind":"users"}"""))["users"].list() } catch (e: Throwable) { notice = "Search failed — try again. (${friendlyError(e)})" }
               }
             }) { Text("Find") }
           })
@@ -372,7 +372,7 @@ fun PackagesTab(gateway: AdminGateway) {
               target = try { Json.parse(gateway.call("lookupUserForGrant", """{"email":${jsonQuote(t["email"].str())}}""")) } catch (_: Throwable) { t }
               granted = true
               notice = "${t["fullName"].str().ifBlank { t["email"].str() }} now has ProHost Premium ${if (grantTier == "SINGLE") "1 listing" else "Unlimited"} for free"
-            } catch (e: Throwable) { grantError = "Upgrade failed: ${e.message}" }
+            } catch (e: Throwable) { grantError = "Upgrade failed: ${friendlyError(e)}" }
             granting = false
           }
         }) { Text("Grant for free") }

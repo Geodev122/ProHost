@@ -62,7 +62,7 @@ fun SecurityTab(gateway: AdminGateway, adminEmail: String) {
 
   LaunchedEffect(reload) {
     logsError = null
-    try { logs = Json.parse(gateway.auditLogs()).list() } catch (e: Throwable) { logsError = "Couldn't load the audit log: ${e.message}" }
+    try { logs = Json.parse(gateway.auditLogs()).list() } catch (e: Throwable) { logsError = "Couldn't load the audit log: ${friendlyError(e)}" }
     legal = LEGAL_SLOTS.associate { slot -> slot.docId to (try { gateway.readDoc("legal_documents/${slot.docId}")?.let { Json.parse(it) } } catch (_: Throwable) { null }) }
   }
 
@@ -113,7 +113,7 @@ fun SecurityTab(gateway: AdminGateway, adminEmail: String) {
               scope.launch {
                 val file = try { pickFile(slot.mime).await<JsAny?>() } catch (_: Throwable) { null } ?: return@launch
                 uploading = slot.docId; notice = null
-                notice = try { publishLegal(gateway, slot, file, adminEmail).also { reload++ } } catch (e: Throwable) { "Upload failed — check your connection and try again (${e.message})" }
+                notice = try { publishLegal(gateway, slot, file, adminEmail).also { reload++ } } catch (e: Throwable) { "Upload failed — check your connection and try again (${friendlyError(e)})" }
                 uploading = null
               }
             }) { Text(if (uploading == slot.docId) "Uploading…" else if (current != null) "Upload New Version" else "Upload") }
