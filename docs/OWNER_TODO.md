@@ -22,8 +22,9 @@ Last updated: 3 Dec 2026
 4. **C11 Play Console declarations (5 min).** Google has no API for these two forms, so they are clicks; Claude gives the exact text
    in chat (from `docs/PLAY_DECLARATIONS.md`): Play Console › ProHost › Deep links › Verify pro-host.tech (assetlinks.json is live);
    App content › location declaration.
-5. **L4 Instagram:** approve the posts on the one page the Content creator chat publishes (link in chat when ready); post the
-   December video kit by hand (`marketing/kit-december`); bio link `pro-host.tech/rd` until 31 Dec.
+5. **L4 Instagram:** open https://claude.ai/artifact/K3Asx3isdMY76LLzzdcZD8 — 26 items (16 December videos from Fri 4 Dec to Tue
+   29 Dec, each with two cover choices; 10 Stories for 30–31 Dec), nothing posted yet. Approve, reject or comment per item, then tell
+   Claude which to publish (an approval on the page alone posts nothing). Bio link `pro-host.tech/rd` until 31 Dec.
 6. **D7** walk the 70 console items at pro-host.tech/console when convenient (`docs/migration/ADMIN_PARITY.md`).
 7. **J3** LinkedIn: waits for LinkedIn's approval of the Community Management API, then "Connect LinkedIn" in the console.
 

@@ -763,3 +763,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   (owner's one role).
 - Instagram posts: asked the "Prohost: Content creator" session to re-render the ready posts and the December kit into one approval page
   (nothing published).
+- 3 Dec 14:40 UTC — L4: the Content creator session published the approval page https://claude.ai/artifact/K3Asx3isdMY76LLzzdcZD8
+  (16 December-kit feed videos EN/AR, Fri 4 Dec → Tue 29 Dec, two cover choices each; 10 Stories 30–31 Dec). Nothing posted; the
+  owner's choices are stored in that page's `approvals` collection; publishing still needs an explicit "publish <id>" (igpublish dry run
+  first). OWNER_TODO item 5 and tracker L4 carry the link.
