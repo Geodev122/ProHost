@@ -634,3 +634,13 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 3 Dec: CI cost (E12): the macOS iOS CI no longer starts for Android-only code (`app/src/main/java`), store text
   (`ios/store`) or the App Store Connect scripts (`scripts/ios/asc_*.py`); none of them is an iOS build input.
 - 3 Dec: scheduled checks: J6 Instagram token renewal on 8 Dec 10:23 UTC; B14 Xcode 27 runner on 4 Jan 10:37 UTC.
+- 3 Dec: health after today's deploys: logerrors 6 h = 0 errors (12 warnings: 3 App Check tokens rejected 05:10-05:17 UTC, not
+  enforced); prodcheck green (103 exported / 104 deployed incl. the mail extension, all nodejs22 and ACTIVE, 7 indexes READY, RTDN
+  self-test delivered, mail 24 h 34 SUCCESS); Crashlytics 7 days: no issues on Android or iOS. iamaudit read for the group accounts.
+- 3 Dec: 20 callables ran as the default compute account (no `runAs`): admin directory, verification, roles, suspend, audit log,
+  reports/block and schema suggestions. Now `run-admin` (requestListingVerification `run-triggers`, per services.map); both
+  accounts already hold every role used (iamaudit: datastore.user, storage.objectUser, firebaseauth.admin, FCM admin,
+  secretAccessor). `runAs()` adds `labels.group` (cost per group). New guard `runtimeGroups.test.ts` (363 tests green);
+  services.map fixed for 6 drifted entries. prodcheck now prints the runtime account per function and the ones on compute.
+  Another Claude session (branch claude/stoic-thompson-ejxi12) also dispatches ProHost Maintenance; the shared
+  `production-maintenance` group cancels a pending run when a newer one queues, so dispatch one at a time.
