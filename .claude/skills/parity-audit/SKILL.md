@@ -7,6 +7,8 @@ description: Prove a migrated ProHost screen/component looks and behaves identic
 
 Baseline: the untouched Android app v1.0.47 (source commit `d30c331`, app code unchanged at `7ed5728`), 280 renders from `DesignScreenshotTest`
 (14 screens + 42 overlays × light, dark, small, rtl, ar) stored as a git commit under `refs/design-shots/golden-v1047` by the Design Screenshots workflow.
+**Current gate baseline (3 Dec 2026): `refs/design-shots/golden-v1058`** = the app as of 1.0.58 (frozen clock), every owner-approved change folded in;
+`docs/migration/approved-changes.json` emptied then. Diff new work against golden-v1058; golden-v1047 is kept as the record of the untouched app.
 
 ## Fetch a stored set
 `python3 .claude/skills/prohost-design/scripts/fetch_shots.py <source-commit-sha> <out-dir>` — takes the commit the workflow ran on, reads the `design-shots` notice from the run's
@@ -15,7 +17,7 @@ annotations and pulls the PNGs through the git blobs API (artifacts are not down
 it: read the golden ref directly (`gh api repos/geodev122/prohost/git/ref/design-shots/golden-v1047`) if in doubt.
 
 ## Produce a candidate
-Actions → Design Screenshots → Run workflow on the branch with `store_as=<unit-name>` (and `only=<screen prefixes>` to keep it short). Never reuse `golden-v1047`.
+Actions → Design Screenshots → Run workflow on the branch with `store_as=<unit-name>` (and `only=<screen prefixes>` to keep it short). Never reuse `golden-v1047` or `golden-v1058`.
 
 ## Compare (the gate)
 ```

@@ -18,6 +18,8 @@ plan** (`docs/archive/IOS_PLAN_2026-11-07.md` / `IOS_READINESS.md`: their Apple 
 - **Compare = evidence:** the Android baseline is the untouched app at tag `kmp-golden-v1047` (280 renders from `DesignScreenshotTest`: 14 screens + 42
   overlays × light/dark/small/rtl/ar, stored on `refs/design-shots/golden-v1047`). After each unit diff against it (`scripts/migration/diff_shots.py`);
   iOS is judged by Android | iOS contact sheets. A unit is done only when its `PARITY.md` row is ticked. Android keeps shipping from the shared code at every phase.
+  Since 3 Dec 2026 the Parity Gate diffs against `refs/design-shots/golden-v1058` (the app as of 1.0.58, frozen clock, all owner-approved changes folded in;
+  `approved-changes.json` emptied). `golden-v1047` stays as the record of the untouched app.
 - **Layout (target):** `shared/` (KMP library: theme, components, screens, ViewModels, models, rules, `composeResources`), `androidApp/` (application only),
   `iosApp/` (Xcode host + Swift actuals), `adminWeb/` (Compose for Web, never a dependency of the mobile apps). Platform differences sit behind interfaces in
   `commonMain` (StringProvider, Messenger/`UiMessages`, PlatformActions, MediaPicker with `PickedFile`, Permissions, Location, MapView, Google/Apple sign-in,

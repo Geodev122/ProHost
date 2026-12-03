@@ -3,7 +3,7 @@
 
     python3 scripts/migration/fetch_ref.py <name> <out-dir> [--only prefix,prefix] [--workers 8]
 
-e.g. `fetch_ref.py golden-v1047 golden` (all 280) or `--only splash_` (just the splash renders).
+e.g. `fetch_ref.py golden-v1058 golden` (all 280) or `--only splash_` (just the splash renders).
 Needs the GitHub CLI (`gh`, authenticated: GH_TOKEN in CI). Reads ref -> commit -> tree -> blobs through the API, so it works where
 artifacts are not downloadable; blobs are fetched in parallel. Prints the commit and file count.
 """

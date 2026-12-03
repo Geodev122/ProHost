@@ -19,7 +19,7 @@ Owner rules: (1) no change to UI/UX/layout/behaviour — list and ask, never sli
 - **Plan**: five lines in the PR/commit text: what moves, which seam, which goldens/tests prove it.
 - **Execute** (Android first, smallest diff). Order inside a unit: remove `Context`/`Uri`/`java.*`/`R.*` → cut the seam → move the file → fix imports.
 - **Compare**: `./gradlew`-free in the sandbox (no Android SDK) → run in CI: Migration Checks (vectors, parity table), Design Screenshots with `store_as=<unit>`
-  then `python3 scripts/migration/diff_shots.py --golden <golden-v1047 dir> --candidate <new dir> --only <prefixes>` (see `parity-audit`).
+  then `python3 scripts/migration/diff_shots.py --golden <golden-v1058 dir> --candidate <new dir> --only <prefixes>` (see `parity-audit`).
 - **Confirm**: tick Goldens/Tests/Android diff = 0 in PARITY.md; anything different goes to DECISIONS.md "Deviations". **Proceed** only then.
 
 ## Code rules for anything headed to `shared/`
