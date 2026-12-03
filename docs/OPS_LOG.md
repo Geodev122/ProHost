@@ -588,3 +588,9 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   deleted (a restored copy can carry delete protection, the task now switches it off on the copy only). Runbook: `docs/RECOVERY.md`.
   NIGHTHAWK gained a "KMP Rules" check (platform code in commonMain, :shared/:app facade clashes, Kotlin boxes built in Swift, SwiftUI
   design system, Coil decoder setting): 0 issues; proved with a probe file.
+- 3 Dec: C12 Baseline Profile. New opt-in `:baselineprofile` module (Macrobenchmark 1.5.0; included only with
+  `-PwithBaselineProfile`, which also adds a non-minified, non-debuggable `benchmark` build type to `:app`, so normal and release
+  builds are unchanged) and workflow `baseline-profile.yml` (API 34 emulator, launches the app only, never signs in). Run
+  47006471128 generated 31,700 startup rules and committed them into `app/src/main/baseline-prof.txt` (hand-written rules kept).
+  Lesson: with `includeInStartupProfile = true` the output file is named `…-startup-prof.txt`. The profile reaches users with the
+  next Android release. H3: `PaymentCalendar` is one shared file for Android and iOS (gate, Admin Web, Migration Checks green).
