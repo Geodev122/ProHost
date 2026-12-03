@@ -11,6 +11,8 @@
  *                          [--grid prev1.png,prev2.png,…] [--reels reel1.png,…] [--out <file.png>]
  * --grid:  up to 5 of your latest grid images (newest first) to see the new tile next to them.
  * --reels: up to 5 of your latest Reel covers (9:16) for the Reels tab (grid posts don't appear there).
+ * Rhythm: with --grid, it compares the cover's brightness (the part the grid shows) with the newest tile. The @prohost.app
+ * grid alternates navy and paper, so the same kind twice in a row prints a warning (exit code stays 0).
  */
 "use strict";
 const { chromium } = require("playwright");
@@ -41,10 +43,31 @@ const rtl = /[֐-ࣿ]/.test(caption);
 (async () => {
   const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
   const probe = await browser.newPage();
-  const { w, h } = await probe.evaluate(async (src) => { const i = new Image(); i.src = src; await i.decode(); return { w: i.naturalWidth, h: i.naturalHeight }; }, cover);
+  // Size of the cover, and the mean brightness (0 black … 1 white) of what the grid shows of each image: its centre 3:4.
+  const { w, h, lum } = await probe.evaluate(async (srcs) => {
+    const load = async (src) => { const i = new Image(); i.src = src; await i.decode(); return i; };
+    const luma = (img) => {
+      const W = img.naturalWidth, H = img.naturalHeight, ch = Math.min(H, W * 4 / 3), y0 = (H - ch) / 2;
+      const c = document.createElement("canvas"); c.width = 48; c.height = 64;
+      const g = c.getContext("2d"); g.drawImage(img, 0, y0, W, ch, 0, 0, 48, 64);
+      const d = g.getImageData(0, 0, 48, 64).data; let s = 0;
+      for (let k = 0; k < d.length; k += 4) s += (0.2126 * d[k] + 0.7152 * d[k + 1] + 0.0722 * d[k + 2]) / 255;
+      return s / (d.length / 4);
+    };
+    const imgs = await Promise.all(srcs.map(load));
+    return { w: imgs[0].naturalWidth, h: imgs[0].naturalHeight, lum: imgs.map(luma) };
+  }, [cover, ...neighbours.slice(0, 1)]);
   await probe.close();
   const ratio = h / w;
   const reel = ratio > 1.6; // 9:16 (Reel / Story) vs 4:5 or square (post)
+  const kind = (l) => (l < 0.5 ? "dark (navy)" : "light (paper)");
+  let rhythm = "";
+  if (lum.length > 1) {
+    const same = (lum[0] < 0.5) === (lum[1] < 0.5);
+    rhythm = same
+      ? `rhythm: WARNING the cover is ${kind(lum[0])} like the newest grid tile (${lum[0].toFixed(2)} vs ${lum[1].toFixed(2)}); the grid alternates navy and paper: switch the theme (?theme=${lum[1] < 0.5 ? "light" : "dark"})`
+      : `rhythm: OK the cover is ${kind(lum[0])}, the newest grid tile is ${kind(lum[1])} (${lum[0].toFixed(2)} vs ${lum[1].toFixed(2)})`;
+  }
 
   const tile = (src, mark) => `<div class="tile${mark ? " me" : ""}">${src ? `<img src="${src}">` : ""}</div>`;
   const gridTiles = [tile(cover, true), ...neighbours.map((s) => tile(s)), ...Array.from({ length: Math.max(0, 5 - neighbours.length) }, () => tile(null))];
@@ -126,4 +149,5 @@ h2{font-size:12px;font-weight:600;opacity:.55;margin:0 0 12px;text-transform:upp
   fs.unlinkSync(tmp);
   await browser.close();
   console.log(out);
+  if (rhythm) console.log(rhythm);
 })().catch((e) => { console.error(e); process.exit(1); });

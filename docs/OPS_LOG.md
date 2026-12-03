@@ -615,3 +615,22 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   account shows 9 posts, newest 29 Oct (likes 574-752 each, comments 0-2), so the three 1 Dec posts of L4 are already
   gone. Images refreshed in `marketing/live/` (post01-09). This cloud container can't reach `graph.instagram.com` (proxy
   403): Instagram API work goes through the Maintenance workflow, where the IG_* secrets live.
+
+## 2026-12-03 — Studio: grid look by default, Reels/carousel publishing, Insights, 6 more skills
+- Maintenance `igpublish` now publishes carousels (2-20 images or videos), Reels with a custom cover, image posts and
+  Stories from `marketing/social/captions.json`; the pure plan is `scripts/maintenance/igplan.js` (JPEG-only images,
+  item checks). It HEAD-checks every file, creates carousel children first, waits up to 10 min for video processing and
+  retries once without `alt_text` if refused. Dry run (run 47083903103): every item planned, published ones show their
+  links. Nothing was published.
+- New read-only Maintenance task `iginsights` (run 47084381870): `insights: READ OK` (the token can read Insights).
+  @prohost.app: 28 followers, 9 posts; last 28 days reach 14, views 53. Snapshot committed by the workflow
+  (`marketing/live/insights.json`, `insights.md`). Anomaly: likes 574-751 per post while reach is 7-183 and account
+  engagement exceeds reach; judge content on reach, save %, share % and follows.
+- The Maintenance workflow has one concurrency slot: dispatching `igpublish` right after `iginsights` cancelled the
+  queued Insights run; it was dispatched again on its own.
+- Studio: `kit/grid.css` (the @prohost.app grid look) is now the default for every still; grid templates for Reel
+  covers, single posts, carousels and Story frames (`?theme=dark|light`, `?lang=ar`); example cover and carousel moved
+  to the grid look; `covertest.js` checks the navy/paper rhythm against the newest tile; new `kit/new.js` (project
+  starter) and `kit/reframe.js` (footage → Reel); six new skills (`instagram-grid`, `instagram-publisher`,
+  `instagram-insights`, `arabic-rtl-copy`, `reel-from-footage`, `campaign-planner`); everything listed in
+  `marketing/studio/CAPABILITIES.md`, rules in `docs/claude/content-studio.md` (linked from CLAUDE.md).

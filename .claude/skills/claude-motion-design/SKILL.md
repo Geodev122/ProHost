@@ -14,7 +14,8 @@ Read `claude-motion` for taste before designing; this skill is the how.
 | File | What it does |
 |---|---|
 | `marketing/studio/kit/motion.js` | the engine: tweens, presets, springs, text split, counters, camera, cues, lint hooks (`window.S`) |
-| `marketing/studio/kit/studio.css` | brand tokens, Inter + Cairo, type scale (`t-hero` 132 … `t-small` 30), `.safe-v`, `.board`, `.card`, `.pill`, `.glow` |
+| `marketing/studio/kit/grid.css` | **the default for stills**: the @prohost.app grid look (`.g-post/.g-cover/.g-story`, `.g-dark/.g-light`, logo, eyebrow, headline, rule, sub, CTA block, band, carousel counter/number/progress/ticks, RTL); see `instagram-grid` |
+| `marketing/studio/kit/studio.css` | motion boards: brand tokens, Inter + Cairo, type scale (`t-hero` 132 … `t-small` 30), `.safe-v`, `.board`, `.card`, `.pill`, `.glow` |
 | `marketing/studio/kit/render.js` | page → MP4 / ProRes / WebM, stills, contact sheet, cover, 3:4 grid crop, cue sheet, lint |
 | `marketing/studio/kit/mix.js` | sound effects on the cues + voice + ducked music, two-pass loudness to -14 LUFS |
 | `marketing/studio/kit/sfx.js` | procedural sound effects (whoosh swish riser pop click tick impact chime type sparkle) |
@@ -22,7 +23,12 @@ Read `claude-motion` for taste before designing; this skill is the how.
 | `marketing/studio/kit/carousel.js` | carousel page → one PNG (or JPG) per slide, a contact sheet with lint boxes, the grid crop of slide 1, lint JSON |
 | `marketing/studio/kit/covertest.js` | a cover or post in the profile grid, Reels tab, full screen with app chrome, or home feed (see `instagram-agent`) |
 | `marketing/studio/templates/reel-9x16.html` | a complete 14 s Reel (EN, `?lang=ar` for Arabic) that uses every technique |
-| `marketing/studio/templates/carousel-4x5.html` | a 6-slide carousel (cover, 3 points, summary, end) with counter and progress bar, EN and `?lang=ar` |
+| `marketing/studio/templates/carousel-4x5.html` | a 6-slide carousel in the grid look (cover, 3 points, the fix, end card) with counter and progress bar, EN and `?lang=ar`, `?theme=light` |
+| `marketing/studio/templates/cover-9x16.html` | Reel cover in the grid look, `?theme=dark|light&lang=ar` |
+| `marketing/studio/templates/post-4x5.html` | single feed post in the grid look (export with `carousel.js --jpg`) |
+| `marketing/studio/templates/story-9x16.html` | Story frame in the grid look with the sticker band kept free |
+| `marketing/studio/kit/new.js` | project starter: copies the right templates into `projects/<date>-<slug>/` with paths fixed, plus brief and caption skeletons |
+| `marketing/studio/kit/reframe.js` | real footage → 9:16 / 4:5 (crop, pad, blur), overlays at set times, -14 LUFS, cover frame (see `reel-from-footage`) |
 
 ## The loop
 

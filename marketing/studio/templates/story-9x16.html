@@ -1,0 +1,57 @@
+<!doctype html>
+<!-- Studio template: Instagram Story frame (1080x1920) in the @prohost.app grid look (kit/grid.css), like the live
+     marketing/social/story_*.html. ?theme=dark (default: navy, orange CTA block) or ?theme=light (paper, orange band);
+     ?lang=ar for Arabic. The profile bar covers the top 250 and the reply bar the bottom ~340, so text stays in y 270-1670.
+     The empty band (.sticker) above the last line is where the link, poll or question sticker goes, added in the
+     Instagram app (the API can't add stickers; such Stories are "manual": true in captions.json).
+     Still: node ../kit/render.js story-9x16.html --preview --stills 0       ("story-9x16.html?theme=light&lang=ar")
+     For a sequence of frames, copy the <section> into one page per frame, or render the page with different copy. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Story frame</title>
+<link rel="stylesheet" href="../kit/grid.css">
+<script src="../kit/motion.js"></script>
+<style>
+  .sticker { flex: 1; min-height: 150px; align-self: stretch; }
+  .alt { font-weight: 600; font-size: 40px; line-height: 1.2; text-align: center; align-self: stretch; }
+  .g-dark .alt b { color: var(--g-orange); }
+  :root[lang="ar"] .alt { letter-spacing: 0; line-height: 1.35; }
+  .g-story .g-cta { margin-top: 48px; }
+</style>
+</head>
+<body>
+  <section class="g g-story" id="f">
+    <div class="g-logo"><i class="g-mark"></i><span>ProHost</span></div>
+    <div class="g-stack">
+      <div class="g-eyebrow" id="eyebrow"></div>
+      <div class="g-h" id="h"></div>
+      <div class="g-rule"></div>
+      <div class="g-sub" id="sub"></div>
+      <div class="g-cta" id="cta"></div>
+      <div class="sticker"></div>
+      <div class="alt" id="alt"></div>
+    </div>
+    <div class="g-band" id="band"><div class="t" id="bt"></div><div class="s" id="bs"></div></div>
+  </section>
+  <script>
+    const q = new URLSearchParams(location.search);
+    const lang = q.get("lang") === "ar" ? "ar" : "en";
+    const theme = q.get("theme") === "light" ? "light" : "dark";
+    // Copy follows the voice file and never quotes a price or a free offer (offers come only from offerClaims.ts); the "Reply WORD" line works without the sticker too. Arabic is written, not translated.
+    const C = {
+      en: { eyebrow: "For office owners", h: "Your office,<br>booked by the hour.", sub: "Rent it by the hour on ProHost. Set the hours it’s open.",
+        cta: "Tap the link to list it", alt: "or reply <b>LIST</b>", bt: "Tap the link", bs: "or reply LIST" },
+      ar: { eyebrow: "لأصحاب المكاتب", h: "مكتبك،<br>محجوز بالساعة.", sub: "أجّرو بالساعة على ProHost، وحدّد إيمتى بيكون فاضي.",
+        cta: "اكبس عالرابط واعرضو", alt: "أو ابعتلنا <b>LIST</b>", bt: "اكبس عالرابط", bs: "أو ابعتلنا LIST" },
+    }[lang];
+    for (const k of Object.keys(C)) document.getElementById(k).innerHTML = C[k];
+    const f = document.getElementById("f");
+    f.classList.add(theme === "light" ? "g-light" : "g-dark");
+    // One orange block per frame: the CTA block (with the sticker band under it) on navy, the band on paper.
+    if (theme === "light") { document.getElementById("cta").remove(); document.getElementById("alt").remove(); }
+    else document.getElementById("band").remove();
+    S.scene({ w: 1080, h: 1920, dur: 1, fps: 30, safe: "story", lang, dir: lang === "ar" ? "rtl" : "ltr" });
+  </script>
+</body>
+</html>

@@ -57,7 +57,9 @@ must not say the same thing twice.
 
 - **Reel cover (1080×1920).** The profile grid shows it as a **3:4 tile, cropping 240 px at the top and the bottom**,
   so the words and the focal object sit in the middle 1080×1440. At most 5 words, big (the tile is about 130 px wide
-  on a phone). Make it a designed frame, not a random video frame; set it as the cover when posting.
+  on a phone). Make it a designed frame, not a random video frame; set it as the cover when posting. For ProHost it is
+  made in the **grid look** by default (`templates/cover-9x16.html`, skill `instagram-grid`), in the theme opposite to
+  the newest live tile: `covertest.js --grid` prints `rhythm: OK` or says which theme to switch to.
 - **Carousel slide 1 / feed post (1080×1350).** The grid crops about 34 px off each side. Slide 1 is the cover: it has
   to work alone in the grid.
 - **Caption's first line** (≤ 125 characters, ideally under 80): a second hook that adds what the cover doesn't say,

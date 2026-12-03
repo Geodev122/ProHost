@@ -19,14 +19,23 @@ it; the specialists are:
 | `claude-motion-design` | the HTML kit: camera rig, adaptive motion blur, cues, lint, render, mix |
 | `claude-remotion` | Remotion: springs, voice-synced captions, the render → inspect → fix → re-render loop |
 | `remotion-motion-graphics` | transparent overlays for Reels (ProRes 4444, WebM alpha, PNG) for CapCut, Edits or any editor |
+| `instagram-grid` | the @prohost.app grid look (default for every still), grid templates, safe areas, navy/paper rhythm check |
+| `reel-from-footage` | real footage → Reel or 4:5 video with `kit/reframe.js` (crop, pad, blur, overlays, loudness, cover) |
+| `arabic-rtl-copy` | Lebanese Arabic copy written for itself and the RTL layout review |
+| `instagram-publisher` | publishes posts, carousels, Reels and Stories to @prohost.app via Maintenance `igpublish` (dry run, owner OK) |
+| `instagram-insights` | reads real results via Maintenance `iginsights` (reach, saves, shares, watch time) and writes the weekly report |
+| `campaign-planner` | multi-post campaigns: goal, offer from `offerClaims.ts`, calendar with the grid rhythm, production, results |
+
+Everything the studio can and can't do, with example requests: [`CAPABILITIES.md`](CAPABILITIES.md).
 
 ## Folders
 
 | Path | What |
 |---|---|
-| `kit/` | `motion.js` (engine), `studio.css` (brand), `render.js`, `mix.js`, `sfx.js`, `contact.js`, `sheet.js`, `carousel.js`, `covertest.js` |
-| `templates/reel-9x16.html` | a complete 14 s Reel in English and Arabic (`?lang=ar`) using every technique |
-| `templates/carousel-4x5.html` | a 6-slide carousel (cover, 3 points, summary, end) with counter and progress bar, EN and AR |
+| `kit/` | `motion.js` (engine), `grid.css` (the grid look, default for stills), `studio.css` (motion boards), `render.js`, `mix.js`, `sfx.js`, `contact.js`, `sheet.js`, `carousel.js`, `covertest.js` (+ rhythm check), `new.js` (project starter), `reframe.js` (footage → Reel) |
+| `templates/cover-9x16.html` · `post-4x5.html` · `story-9x16.html` | grid-look Reel cover, single post and Story frame (`?theme=dark|light`, `?lang=ar`) |
+| `templates/carousel-4x5.html` | a 6-slide carousel in the grid look (cover, 3 points, the fix, end card) with counter and progress bar, EN and AR |
+| `templates/reel-9x16.html` | a complete 14 s motion Reel in English and Arabic (`?lang=ar`) using every technique |
 | `remotion/` | Remotion project: `Explainer` (voice-led Reel with captions) and the overlays (`SectionTitle`, `ComparisonCard`, `AnimatedCounter`, `LowerThird`; 1080×1920 by default) |
 | `voice/` | `prohost.md` (ProHost's voice and media rules), `TEMPLATE.md` (fill in for your own voice) |
 | `ideas/` | `inbox.md` (raw notes) and `bank.md` (extracted ideas) |

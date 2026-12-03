@@ -5,9 +5,13 @@ description: Start here for any Instagram or social content job (Reel, carousel,
 
 # Content studio: the pipeline
 
-Instagram first: Reels, carousels, Stories and feed posts. One job goes through up to nine specialist skills; most
+Instagram first: Reels, carousels, Stories and feed posts. One job goes through up to fourteen specialist skills; most
 jobs need only some of them. Pick the entry point, then follow the arrows. Each skill hands the next one a file, never
-a vague idea. The step-by-step guide for people is `marketing/studio/HOW_TO_USE.md`.
+a vague idea. The step-by-step guide for people is `marketing/studio/HOW_TO_USE.md`; everything the studio can and
+can't do, with example requests, is in `marketing/studio/CAPABILITIES.md`.
+
+**Default look: the @prohost.app grid** (`instagram-grid`, `kit/grid.css`). Every cover, post, carousel and Story still
+starts from a grid template and alternates navy/paper with the newest live tile, unless the owner asks otherwise.
 
 | Step | Skill | Hands over |
 |---|---|---|
@@ -19,10 +23,18 @@ a vague idea. The step-by-step guide for people is `marketing/studio/HOW_TO_USE.
 | 5a. Build it in HTML | `claude-motion-design` (`marketing/studio/kit/`: camera, blur, SFX sync, lint, carousel export, cover test) | `scene.html` / `carousel.html` → `out/` |
 | 5b. Build it in Remotion | `claude-remotion` (springs, voice-synced captions, render → inspect → fix loop) | composition + props → `out/*.mp4` |
 | 5c. Overlays for an editor | `remotion-motion-graphics` (transparent section titles, comparison cards, counters, lower thirds; 9:16, 4:5 or 16:9) | `out/*.mov` / `*.webm` with alpha |
+| 5d. Real footage → Reel | `reel-from-footage` (`kit/reframe.js`: trim, crop/pad/blur to 9:16 or 4:5, overlays at set times, -14 LUFS, cover frame) | `out/*_9x16.mp4` |
+| (every still) the look | `instagram-grid` (grid DNA, templates, safe areas, rhythm check) | grid-look stills that fit the profile |
+| (every Arabic piece) | `arabic-rtl-copy` (Lebanese copy, RTL layout review) | Arabic copy and a checked `?lang=ar` render |
+| 6. Publish (ProHost) | `instagram-publisher` (Maintenance `igpublish`: posts, carousels, Reels with cover, Stories; dry run, owner OK) | the live permalink |
+| 7. Learn | `instagram-insights` (Maintenance `iginsights`: reach, saves, shares, watch time; weekly report) | `insights.md` + a report with the next tests |
+| (several posts, one goal) | `campaign-planner` (goal, offer from `offerClaims.ts`, calendar with grid rhythm, production, approval, results) | `campaign.md` + every piece |
 
 Choose by the job:
-- **Carousel, single post, cover, Story still** → 5a: `templates/carousel-4x5.html` + `kit/carousel.js`, or a one-frame
-  scene exported with `render.js --preview --stills 0`.
+- **Carousel, single post, cover, Story still** → 5a in the grid look: `templates/carousel-4x5.html`, `post-4x5.html`
+  (export with `kit/carousel.js … --jpg`), `cover-9x16.html`, `story-9x16.html` (export with `render.js --preview --stills 0`).
+  Start any project with `node marketing/studio/kit/new.js <reel|carousel|post|story|cover|campaign> "<title>"`.
+- **Footage the user filmed** → 5d: `kit/reframe.js`, plus overlays from 5c.
 - **Designed Reel or Story video (6–30 s, no voice or a short one)** → 5a: `templates/reel-9x16.html` + `render.js`. It
   has a camera rig, adaptive motion blur, a layout lint and a sound cue sheet built in.
 - **Voice-led Reel (talking points, explainer, longer than ~30 s) or a batch of similar Reels** → 5b: Remotion
@@ -87,15 +99,16 @@ limit). Alt text on every image. Only Stories (link sticker) and the bio have cl
   real people appear only with their consent and their real words.
 - ProHost offers, prices and promo codes come only from `functions/src/billing/offerClaims.ts`; never a retired claim
   (that file's `RETIRED_CLAIMS`). When in doubt, show no price.
-- Brand: steel blue `#2B5A8C` (never `#246BEE`), orange `#F25F4C`, navy `#1C2A40`, Inter + Cairo (bundled in
-  `marketing/social/assets/fonts/`). Logo files: `marketing/source/assets/` (the wordmark is for light backgrounds only).
-  ProHost's Instagram grid has its own design DNA and light/dark rhythm (`marketing/README.md`, "Instagram grid"):
-  check a new grid post next to the live tiles (`covertest.js --grid ../live/post01.jpg,…`).
+- Brand: the Instagram grid uses navy `#001f4e`, orange `#fd631d`, paper `#fefefc`, Inter + Cairo (`kit/grid.css`,
+  the `instagram-grid` skill); motion boards may use the app palette in `kit/studio.css` (steel blue `#2B5A8C`, never
+  `#246BEE`). Fonts are bundled in `marketing/social/assets/fonts/`; the mark is `marketing/social/assets/mark.png`.
+  Check every still next to the live tiles: `covertest.js --grid ../live/post01.jpg,…` prints the rhythm check.
 - Music and sound: the procedural effects in `kit/sfx.js` are ours. Any music must be licensed for the platform;
   write its source in the project's `brief.md`.
-- This studio makes files; it never posts. ProHost's single posts and Stories are published with Maintenance
-  `igpublish` (from `marketing/social/captions.json`, files served from `public/social/`); Reels and carousels are
-  posted from the phone by the owner (`igpublish` doesn't publish those yet). The user's own account: they post.
+- The studio makes files; publishing is a separate, approved step. ProHost posts, carousels, Reels and Stories are
+  published with Maintenance `igpublish` (`instagram-publisher`: dry run first, then only after the owner's explicit OK
+  for that item). Stickers, music from Instagram's library and scheduling are done by the owner in the app. The user's
+  own account: they post.
 - Secrets (API keys, tokens) are never printed, logged, committed or put in a brief.
 
 ## Tools in this environment
@@ -104,5 +117,5 @@ limit). Alt text on every image. Only Stories (link sticker) and the bio have cl
   Node 18+, ffmpeg, and `npm i -g playwright && npx playwright install chromium`.
 - Instagram needs a signed-in app, so this session can't browse it: research goes through the WebSearch tool, the
   `web-fetch` agent, screenshots and numbers the user pastes, and for ProHost Maintenance `igmedia` (see
-  `claude-instagram`). Paid media tools (creative-claw, Picsart, Orshot) are used only when the user asks or agrees to
+  `claude-instagram`); the account's own numbers come from Maintenance `iginsights` (`instagram-insights`). Paid media tools (creative-claw, Picsart, Orshot) are used only when the user asks or agrees to
   the cost.

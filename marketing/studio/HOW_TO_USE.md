@@ -11,7 +11,11 @@ You ask ──► research ──► hook + cover ──► script / slides ─�
 ```
 
 You never have to name a skill: say what you want and `content-studio` routes it. Naming one ("use instagram-agent
-for hooks") works too.
+for hooks") works too. The full list of what it can do, with example requests: [`CAPABILITIES.md`](CAPABILITIES.md).
+
+**The default look is the @prohost.app grid:** every cover, post, carousel and Story still comes out in the grid style
+(flat navy or paper, the logo top-left, the big headline, one orange rule, one orange block), in the opposite theme to
+the newest post on the profile, so the grid keeps alternating. Ask for another style if you want one.
 
 ---
 
@@ -132,13 +136,15 @@ or two and say what you say in it.)
 **Claude does:**
 1. Hook for slide 1 (it is also the grid tile), then `slides.md`: one idea per slide, a reason to swipe on each,
    a summary slide, and a last slide asking for one action (save, send, link in bio).
-2. Builds `carousel.html` from `templates/carousel-4x5.html` (1080×1350, counter "2/7" and a progress bar instead of
-   arrows, so it reads right in both languages).
-3. Exports with `kit/carousel.js`: one PNG per slide in posting order, a contact sheet with any layout problems
+2. Builds `carousel.html` from `templates/carousel-4x5.html` in the grid look (1080×1350: a navy or paper cover like a
+   grid post, paper point slides with big outlined orange numbers, a navy "fix" slide with orange ticks, an end card
+   with the orange "Link in bio" band; counter "2/7" and a progress bar instead of arrows, so it reads right in both
+   languages).
+3. Exports with `kit/carousel.js --jpg`: one JPEG per slide in posting order (JPEG is what Instagram's API takes), a contact sheet with any layout problems
    boxed, and the 3:4 grid crop of slide 1. Fixes until the lint is 0/0.
 4. Cover test of slide 1 in the grid and the home feed (caption cut at "more").
 
-**You get:** `carousel-01.png … carousel-07.png` (and the `-lang-ar` set), the sheet, the cover test, the caption.
+**You get:** `carousel-01.jpg … carousel-07.jpg` (and the `-lang-ar` set), the sheet, the cover test, the caption.
 
 ### F. A Story sequence
 
@@ -179,11 +185,42 @@ carousel, a Story sequence and the captions, each written for its format, never 
 
 ### I. Weekly review
 
-**You type:** *"Here are this week's Insights"* + screenshots (views, watch time, skip rate, sends, saves, follows).
+**You type (ProHost):** *"How did our posts do this week?"* Claude runs Maintenance `iginsights` (read-only), which
+saves `marketing/live/insights.md`: views, reach, saves, shares, likes, comments, follows and Reel watch time per post,
+and the account's 7- and 28-day reach. **Your own account:** *"Here are this week's Insights"* + screenshots.
 
-**Claude does:** compares the posts, says which hooks kept people and which lost them in the first seconds, which
+**Claude does** (`instagram-insights`): compares the posts by save % and share % (not likes), says which hooks kept people and which lost them in the first seconds, which
 posts were sent or saved, what to make more of, and updates `research.md` and the idea bank. Use **Trial Reels**
 (shown first to people who don't follow you, where the app offers it) to test two hooks on one idea.
+
+### J. A Reel from your own footage
+
+**You type:** *"Here's a 1-minute video walking through the clinic (16:9). Make a 20 s Reel with a title at the start
+and the hourly price idea, no price shown."*
+
+**Claude does** (`reel-from-footage`): picks the strongest 20 s, reframes with `kit/reframe.js` (crop that follows the
+subject, or the picture on flat navy), adds transparent title overlays at exact times, sets the sound to -14 LUFS,
+designs a grid-look cover and checks every frame on a contact sheet.
+
+**You get:** `clip_9x16.mp4`, the cover, the caption. Send the footage as a file in the session.
+
+### K. A campaign (several posts, one goal)
+
+**You type:** *"Plan two weeks for psychologists: goal DMs with ROOM. Reels, carousels and Stories, English and Arabic."*
+
+**Claude does** (`campaign-planner`): writes `campaign.md` (goal, audience, keyword, offer only if `offerClaims.ts`
+allows one), a dated calendar that keeps the navy/paper rhythm and mixes formats, starts each piece with
+`kit/new.js`, produces and checks them, and shows you the whole set in the grid before anything goes out.
+
+### L. Publishing on @prohost.app
+
+**You type:** *"Show me the publish plan for carousel3."* → you look at the plan line, files and caption → *"Publish
+carousel3."*
+
+**Claude does** (`instagram-publisher`): puts the files in `public/social/`, the item in `captions.json`, runs
+Maintenance `igpublish` empty (the plan), and only after your explicit OK runs it with the item id. You get the
+permalink. Single posts, carousels, Reels with their cover and Stories work; Story stickers, music from Instagram's
+library and scheduling are done in the app.
 
 ---
 
@@ -200,10 +237,12 @@ Claude makes files; it never posts. You post from the Instagram app.
 
 Before posting, check on your phone: the cover test image, the first 2 seconds muted, and the caption's first line.
 
-**ProHost's account:** single image posts and Stories can be published by Maintenance `igpublish` (add the item to
-`marketing/social/captions.json` and the file to `public/social/`; it never publishes the same item twice). Reels and
-carousels are posted from the phone for now. Offers and prices only ever come from
-`functions/src/billing/offerClaims.ts`.
+**ProHost's account:** single image posts, carousels, Reels (with their cover) and Stories can be published by
+Maintenance `igpublish` (add the item to `marketing/social/captions.json` and the files, as JPEG / MP4, to
+`public/social/`; an empty code prints the plan first; it never publishes the same item twice). Ask: "publish
+carousel3" after you've seen the plan; Claude publishes only on your explicit OK. Story stickers, Instagram music and
+scheduling stay in the app. Offers and prices only ever come from `functions/src/billing/offerClaims.ts`.
+How the posts did: ask "how did our posts do this week?" (Maintenance `iginsights`, read-only).
 
 ---
 
@@ -232,6 +271,11 @@ Story sequence for tomorrow: a poll, 2 points, a link sticker to the app.
 Overlays for my CapCut edit: a section title "Part 2", a counter to 12 hours, a comparison card. Arabic.
 Here's a voice memo. Make this week's Reel, carousel and Stories from it.
 Here are this week's Insights. What worked, what didn't, what should I post next?
+How did our posts do this week? (ProHost: reads Insights itself)
+Make our next grid post: psychologists, DM us ROOM. Match the grid.
+Turn this clinic video into a 20 s Reel with titles. Here's the file.
+Plan the next 6 posts for coworking spaces and show them in the grid.
+Show me the publish plan, then publish post19 when I say so.
 ```
 
 ```
@@ -290,14 +334,20 @@ node kit/mix.js projects/<p>/out/scene.mp4                                # soun
 node kit/contact.js projects/<p>/out/scene_mix.mp4 --safe vertical        # check the delivered file
 # Arabic: the same page with ?lang=ar, e.g. "projects/<p>/scene.html?lang=ar"
 
-# Carousel
-node kit/carousel.js projects/<p>/carousel.html                           # slides + sheet + grid crop + lint
+# New project from the grid templates
+node kit/new.js carousel "pricing by the hour"                            # → projects/<date>-pricing-by-the-hour/
+
+# Carousel / single post
+node kit/carousel.js projects/<p>/carousel.html --jpg                     # slides + sheet + grid crop + lint
 node kit/carousel.js "projects/<p>/carousel.html?lang=ar"
 
 # Cover / post still and the cover test
 node kit/render.js projects/<p>/cover.html --preview --stills 0
 node kit/covertest.js projects/<p>/out/cover_t00.00.png --caption "First line…" --handle you \
      --grid ../live/post01.jpg,../live/post02.jpg --reels old-reel-cover.png
+
+# Footage → Reel
+node kit/reframe.js clip.mp4 --start 3 --end 23 --mode crop --focus 0.4 --overlay out/section.mov@0.3 --cover 1
 
 # Remotion (voice-led Reel, overlays)
 cd remotion && npm install

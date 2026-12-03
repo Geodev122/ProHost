@@ -18,7 +18,7 @@ Collect raw questions and phrases first; interpret them afterwards.
 | Web | WebSearch (load it with ToolSearch `select:WebSearch`) on the seed + "how to", "why", "vs", "mistakes", "cost", "for beginners"; the `web-fetch` agent to read the best forum and Reddit threads | real phrasings and sub-questions |
 | Instagram search | the user types the seed into Instagram's search on their phone and pastes or screenshots the suggestions and top results (Instagram needs a signed-in app; this session can't browse it) | the words people use on Instagram |
 | Your own audience | comments and DMs on your posts; for ProHost, the questions people send the DM agent (read in aggregate, never copy a person's details into research) | the highest-intent demand there is |
-| Your own results | Instagram app → Professional dashboard → Insights (views, reach, watch time, skip rate where shown, sends, saves, follows per post); for ProHost also Maintenance `igmedia` (latest 12 posts with likes, comments and images in `marketing/live/`) | what already works for this account |
+| Your own results | Instagram app → Professional dashboard → Insights (views, reach, watch time, skip rate where shown, sends, saves, follows per post); for ProHost Maintenance `iginsights` (per-post reach, saves, shares, watch time in `marketing/live/insights.md`; skill `instagram-insights`) and `igmedia` (latest 12 posts with images in `marketing/live/`) | what already works for this account |
 
 Write every phrase down verbatim, then group them into 5–10 **demand clusters** (one job the person wants done each).
 

@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- Studio template: single feed post (1080x1350, 4:5) in the @prohost.app grid look (kit/grid.css), the same system as
+     marketing/social/post*.html and the live grid. ?theme=dark (navy + orange CTA block) or ?theme=light (paper + orange
+     band); ?lang=ar for Arabic. Alternate with the newest tile (covertest.js --grid says which).
+     The grid crops about 34 px from each side; text keeps 76 px from the edges.
+     Export: node ../kit/carousel.js post-4x5.html --jpg      ("post-4x5.html?theme=light&lang=ar"): one JPEG ready to post
+     (the API takes JPEG only), with the lint and the grid crop. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Feed post</title>
+<link rel="stylesheet" href="../kit/grid.css">
+<script src="../kit/motion.js"></script>
+</head>
+<body>
+  <section class="g g-post slide" id="f">
+    <div class="g-logo"><i class="g-mark"></i><span>ProHost</span></div>
+    <div class="g-stack">
+      <div class="g-eyebrow" id="eyebrow"></div>
+      <div class="g-h" id="h"></div>
+      <div class="g-rule"></div>
+      <div class="g-sub" id="sub"></div>
+      <div class="g-cta" id="cta"></div>
+    </div>
+    <div class="g-band" id="band"><div class="t" id="bt"></div><div class="s" id="bs"></div></div>
+  </section>
+  <script>
+    const q = new URLSearchParams(location.search);
+    const lang = q.get("lang") === "ar" ? "ar" : "en";
+    const theme = q.get("theme") === "light" ? "light" : "dark";
+    // Copy from the voice file; a DM keyword CTA ("DM us WORD") is how the live grid asks. No prices or offers unless they
+    // come from functions/src/billing/offerClaims.ts.
+    const C = {
+      en: { eyebrow: "For therapists", h: "Book the shift,<br>not the lease.", sub: "Calm therapy rooms by the morning, afternoon or hour.",
+        cta: "DM us ROOM to get started.", bt: "Need a room?", bs: "DM us ROOM and we’ll help you find one." },
+      ar: { eyebrow: "للمعالجين النفسيين", h: "احجز الـ shift،<br>مش العقد.", sub: "غرف هادية للعلاج، الصبح، بعد الضهر أو بالساعة.",
+        cta: "ابعتلنا ROOM لنبلّش.", bt: "بدّك غرفة؟", bs: "ابعتلنا ROOM ومنساعدك تلاقي وحدة." },
+    }[lang];
+    for (const k of Object.keys(C)) document.getElementById(k).innerHTML = C[k];
+    document.getElementById("f").classList.add(theme === "light" ? "g-light" : "g-dark");
+    document.getElementById(theme === "light" ? "cta" : "band").remove();
+    S.scene({ w: 1080, h: 1350, dur: 1, fps: 30, safe: "feed", lang, dir: lang === "ar" ? "rtl" : "ltr" });
+  </script>
+</body>
+</html>

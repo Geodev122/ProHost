@@ -78,5 +78,8 @@
   as above: no AI presenter or synthetic people, offers only from `offerClaims.ts`. Every Reel cover and carousel slide 1
   passes `kit/covertest.js` (profile grid 3:4, Reels tab, full screen with app chrome, home feed) before delivery.
   Instagram needs a signed-in app, so research uses web search, the user's screenshots and Maintenance `igmedia`; the
-  studio never posts (`igpublish` covers single posts and Stories; Reels and carousels are posted from the phone).
+  studio makes files; publishing is Maintenance `igpublish` (posts, carousels, Reels with cover, Stories; dry run first,
+  then only on the owner's explicit OK per item). Results: Maintenance `iginsights` (read-only, commits
+  `marketing/live/insights.*`). Every still defaults to the grid look (`marketing/studio/kit/grid.css`). Full list of
+  what the studio can do: `marketing/studio/CAPABILITIES.md`.
 
