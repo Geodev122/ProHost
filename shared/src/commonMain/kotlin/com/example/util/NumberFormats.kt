@@ -13,6 +13,9 @@ expect fun formatTwoDigits(pattern: String, value: Int): String
 /** Grouped number in the DEVICE locale (Android `"%,.Nf".format(value)`: Arabic devices get Arabic-Indic digits). */
 expect fun formatGroupedDeviceLocale(value: Double, decimals: Int): String
 
+/** US-dollar currency text ("$1,234.50"): Android = `NumberFormat.getCurrencyInstance(Locale.US)`, iOS = `NSNumberFormatter` en_US. */
+expect fun formatUsdCurrency(amount: Double): String
+
 fun formatTwoDigitsPortable(pattern: String, value: Int): String = pattern.replace("%02d", value.toString().padStart(2, '0'))
 
 /** Pure-Kotlin fixed formatting for platforms without `String.format`: half-up rounding, "," groups, "." decimal point. */

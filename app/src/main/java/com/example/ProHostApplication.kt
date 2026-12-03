@@ -73,6 +73,7 @@ class ProHostApplication : Application() {
             if (e is com.google.firebase.functions.FirebaseFunctionsException) e.toUserMessage(fallback) else null
         }
         com.example.ui.util.PaymentReminders.add = { booking, ref -> com.example.ui.util.PaymentCalendar.addPaymentReminders(booking, ref) }
+        com.example.ui.util.PaymentCalendar.isNoCalendarApp = { it is android.content.ActivityNotFoundException }
         com.example.legal.LegalPdfs.current = com.example.legal.AndroidLegalPdfs(this)
         com.example.data.auth.GoogleCredentialState.init(this)
         try {

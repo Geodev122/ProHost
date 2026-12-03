@@ -8,3 +8,5 @@ actual fun formatFixed(value: Double, decimals: Int, grouping: Boolean): String 
 actual fun formatTwoDigits(pattern: String, value: Int): String = pattern.format(value)
 
 actual fun formatGroupedDeviceLocale(value: Double, decimals: Int): String = "%,.${decimals}f".format(value)
+
+actual fun formatUsdCurrency(amount: Double): String = java.text.NumberFormat.getCurrencyInstance(Locale.US).format(amount)

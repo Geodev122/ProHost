@@ -77,7 +77,7 @@ object IosPlatform {
 
     fun installCalendar(bridge: CalendarBridge) {
         calendar = bridge
-        com.example.ui.util.PaymentReminders.add = { booking, ref -> IosPaymentReminders.add(booking, ref) }
+        com.example.ui.util.PaymentReminders.add = { booking, ref -> com.example.ui.util.PaymentCalendar.addPaymentReminders(booking, ref) }
     }
 
     var location: LocationBridge? = null

@@ -489,3 +489,9 @@ C1 step 4 — Storage on iOS: shared `BridgedStorageGateway` (Android paths, con
 
 - 2026-12-01: Red December (the only promo) live in both stores, website, agent; app 1.0.56 / iOS 1.0.2 carry the gift card + banner (no golden change: shown only 1-31 Dec). Instagram: 1 Dec media retired by the owner; manual video kit marketing/kit-december (24 videos, EN/AR) delivered.
 - 2026-12-01: December video kit v2 (owner feedback): all 9:16, office/clinic wording (no room / غرفة), Lebanese-spelled Arabic narration, no URLs in videos, narration-driven timing (tempo 1.0, no silence > 0.8 s).
+
+### 3 Dec 2026 — payment calendar in shared code (tracker H3)
+- `PaymentCalendar` (schedule, texts, calendar hand-off) is one common file (`shared/.../ui/util/PaymentCalendar.kt`) for Android and
+  iPhone; the Android file and the iOS copy `IosPaymentReminders` are gone. Per platform only: `formatUsdCurrency` (Android
+  `NumberFormat(Locale.US)`, iOS `NSNumberFormatter` en_US) and which failure means "no calendar app" (Android
+  `ActivityNotFoundException`, iOS any). Date reading proved equal to the old `SimpleDateFormat` (`PaymentCalendarDateTest`).

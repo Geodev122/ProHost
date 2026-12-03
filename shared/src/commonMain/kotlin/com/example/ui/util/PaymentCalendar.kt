@@ -1,19 +1,14 @@
 package com.example.ui.util
 
-import android.content.ActivityNotFoundException
-import android.provider.CalendarContract
 import com.example.data.model.BookingRequest
 import com.example.data.model.RentalFormulaType
-import java.text.NumberFormat
-import java.text.SimpleDateFormat
-import java.util.Locale
-import java.util.TimeZone
+import com.example.util.formatUsdCurrency
+import kotlin.concurrent.Volatile
 
 /**
- * Hands a booking's payment due dates to the user's own calendar app (Google Calendar,
- * Samsung Calendar, …) via the standard insert intent. The user picks the app and the
- * account (Google or on-device), and that calendar's own reminders give localized,
- * offline alerts — no calendar permission and no Google OAuth scope needed.
+ * Hands a booking's payment due dates to the user's own calendar (Android: the calendar app's insert screen; iPhone: Apple's
+ * new-event sheet). The calendar's own reminders give localized, offline alerts — no calendar permission needed.
+ * One copy for every platform since 3 Dec 2026 (was `app/.../PaymentCalendar.kt` + iOS `IosPaymentReminders`).
  */
 object PaymentCalendar {
 
@@ -24,6 +19,13 @@ object PaymentCalendar {
         val amountPerPaymentUsd: Double,
         val isMonthly: Boolean
     )
+
+    /**
+     * Which failure means "no calendar app" (shown as a message); anything else is rethrown. Android sets
+     * `ActivityNotFoundException` in ProHostApplication; iOS keeps the default (every failure).
+     */
+    @Volatile
+    var isNoCalendarApp: (Throwable) -> Boolean = { true }
 
     fun scheduleFor(booking: BookingRequest): PaymentSchedule? {
         val start = parseIsoDateUtc(booking.startDate) ?: return null
@@ -42,7 +44,7 @@ object PaymentCalendar {
             UiMessages.show(sharedText("calendar_no_start_date"), long = true)
             return
         }
-        val money = NumberFormat.getCurrencyInstance(Locale.US).format(schedule.amountPerPaymentUsd)
+        val money = formatUsdCurrency(schedule.amountPerPaymentUsd)
         val description = buildString {
             appendLine(sharedText("calendar_booking_line", bookingRef, booking.spaceTitle))
             if (schedule.isMonthly) {
@@ -51,19 +53,18 @@ object PaymentCalendar {
                 appendLine(sharedText("calendar_payment_due", money))
             }
             booking.lastPriceChange?.takeIf { it.changedTotal }?.let { change ->
-                val usd = NumberFormat.getCurrencyInstance(Locale.US)
                 appendLine(
                     if (change.effectiveFrom.isNotBlank()) {
-                        sharedText("calendar_price_updated_from", usd.format(change.oldTotal), usd.format(change.newTotal), change.effectiveFrom)
+                        sharedText("calendar_price_updated_from", formatUsdCurrency(change.oldTotal), formatUsdCurrency(change.newTotal), change.effectiveFrom)
                     } else {
-                        sharedText("calendar_price_updated", usd.format(change.oldTotal), usd.format(change.newTotal))
+                        sharedText("calendar_price_updated", formatUsdCurrency(change.oldTotal), formatUsdCurrency(change.newTotal))
                     }
                 )
             }
             append(sharedText("calendar_pay_directly"))
         }
         try {
-            // All-day events must start at UTC midnight (CalendarContract requirement); a chooser lets people with several calendar apps pick theirs.
+            // All-day events start at UTC midnight (Android CalendarContract requirement); a chooser lets people with several calendar apps pick theirs.
             PlatformActions.require().addCalendarEvent(
                 chooserTitle = sharedText("calendar_add_reminders_to"),
                 title = sharedText("calendar_rent_due_x", booking.spaceTitle),
@@ -72,20 +73,24 @@ object PaymentCalendar {
                 allDayEndUtcMillis = schedule.firstDueUtcMillis + DAY_MILLIS,
                 rrule = if (schedule.isMonthly) "FREQ=MONTHLY;COUNT=${schedule.occurrences}" else null
             )
-        } catch (e: ActivityNotFoundException) {
+        } catch (e: Exception) {
+            if (!isNoCalendarApp(e)) throw e
             UiMessages.show(sharedText("calendar_no_app"), long = true)
         }
     }
 
-    private fun parseIsoDateUtc(date: String): Long? {
+    /**
+     * UTC midnight of the date at the start of [date], like the strict `SimpleDateFormat("yyyy-MM-dd")` it replaces: the
+     * leading `y-M-d` is read (text after it is ignored), an impossible date (month 13, 30 Feb) gives null.
+     */
+    fun parseIsoDateUtc(date: String): Long? {
         if (date.isBlank()) return null
-        return runCatching {
-            SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
-                timeZone = TimeZone.getTimeZone("UTC")
-                isLenient = false
-            }.parse(date)?.time
-        }.getOrNull()
+        val m = LEADING_DATE.find(date) ?: return null
+        val (y, mo, d) = m.destructured
+        val day = IsoDate.dateOrNull(y.toInt(), mo.toInt(), d.toInt()) ?: return null
+        return IsoDate.startOfDayUtcMillis(day)
     }
 
+    private val LEADING_DATE = Regex("^(\\d{1,4})-(\\d{1,2})-(\\d{1,2})")
     private const val DAY_MILLIS = 24L * 60 * 60 * 1000
 }
