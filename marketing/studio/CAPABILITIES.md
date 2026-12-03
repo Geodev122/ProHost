@@ -26,6 +26,7 @@ explicit OK per item.
 | Campaigns | goal, one offer (from `offerClaims.ts` only), calendar with the grid rhythm, every piece produced, results check | `campaign-planner` | "Plan a 2-week campaign for psychologists" |
 | Publishing (ProHost) | single image posts, carousels (images and videos), Reels with a custom cover, Stories; dry-run plan first; never twice | `instagram-publisher` · Maintenance `igpublish` | "Show me the publish plan" → "Publish carousel3" |
 | Results (ProHost) | per post: views, reach, saves, shares, likes, comments, follows, Reel watch time; account: 7/28-day reach, engagement, followers | `instagram-insights` · Maintenance `iginsights` | "How did our posts do this week?" |
+| Owner approval page | one private link with every ready item (preview, key frames, caption, hashtags, alt text, link, date) and Approve / Ask for changes saved for later sessions | Artifact page with a `db` `approvals` collection (first one: December kit, 3 Dec 2026; see `docs/claude/content-studio.md`) | "Put everything that is ready on one page for me to approve" |
 | Live grid snapshot | the latest 12 posts with their images, likes, comments, and whether publishing is allowed | Maintenance `igmedia` (images in `marketing/live/`) | "Refresh our grid images" |
 | Self-review | contact sheets, layout lint (overlap, clipping, safe zones, small text), cover tests, loudness check, before any delivery | every skill · `contact.js`, `sheet.js` | (always on) |
 

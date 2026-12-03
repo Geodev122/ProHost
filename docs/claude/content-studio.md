@@ -46,3 +46,11 @@ Maintenance tasks `igmedia`, `igpublish`, `iginsights`. The full list of what th
 - The first `iginsights` snapshot showed likes far above reach (e.g. 661 likes, 11 accounts reached) and account
   engagement above reach: likes on these posts don't reflect the posts' own audience. Judge content on reach, save %,
   share % and follows.
+- Owner approval of a batch: one private artifact page with every ready item (preview, caption, hashtags, alt text, link,
+  item id, date) and Approve / Ask for changes saved in its database (`approvals/<item id>`). The first one is
+  https://claude.ai/artifact/K3Asx3isdMY76LLzzdcZD8 (December kit). Read decisions with ArtifactData. An approval there is
+  not a publish OK: publish only on "publish <id>" in the conversation. Videos made to post by hand (the December kit) are not in
+  `captions.json`; add them there and their files in `public/social/` before `igpublish` can post them.
+- Grid-look covers for videos whose own cover is the hook frame: one cover per concept and language, with the theme
+  set by the posting order (`projects/2026-12-03-kit-december-grid-covers/cover.html?c=…`).
+

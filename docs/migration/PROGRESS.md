@@ -535,3 +535,10 @@ C1 step 4 — Storage on iOS: shared `BridgedStorageGateway` (Android paths, con
   E8 apply was refused for the CI account (owner click). D8 map key live. J7 and the WhatsApp front desk (ProHost · Espy · practice)
   moved to the social-agent repo, branch `whatsapp-front-desk`. Lesson: this session can push only to its branch and `main`; it
   cannot delete branches (API 403, and the git delete is cut off).
+- 2026-12-03: Instagram approval page (owner, via the launch session: "approve them from one link"). Private artifact
+  https://claude.ai/artifact/K3Asx3isdMY76LLzzdcZD8: 26 items marked waiting (the December kit's 16 feed videos and 8 Stories, plus `story_office`/`_ar`). Each has a
+  preview, key frames, caption, hashtags, link, id and date. The dates were moved forward to 4–31 Dec because nothing went out on 1 or 3 Dec.
+  Approve / Ask for changes saves to the page's `approvals` collection.
+  New grid-look covers for the feed videos (`marketing/kit-december/grid-covers/`, project
+  `2026-12-03-kit-december-grid-covers`, lint 0/0); the owner picks grid or kit cover per video. Nothing was posted.
+  Lesson: a review page with a `db` approvals collection gives the owner one link and gives later sessions their decisions.

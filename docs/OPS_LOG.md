@@ -741,3 +741,22 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   - The work runs in the social-agent repo and environment. A session was started 11:44 UTC on branch `whatsapp-front-desk`;
     its roadmap W0-W8 goes in `docs/WHATSAPP_FRONT_DESK.md` there.
   - Owner alerts move to the agent; ProHost's `app_config/whatsapp` sender stays off.
+
+## 2026-12-03 — Instagram approval page for the December kit (nothing posted)
+- The launch session (session_01PcAGkj9QYfREgpw9wZKpEz) passed on the owner's ask: one link to approve the ready Instagram
+  posts. Private artifact "December Post Approvals": https://claude.ai/artifact/K3Asx3isdMY76LLzzdcZD8 (only the owner can open it until shared).
+- 26 items, each marked waiting: the 16 feed videos and 8 Stories of `marketing/kit-december` (EN/AR) plus `story_office` and
+  `story_office_ar` from `captions.json`. Each shows a compressed preview, key frames, caption, hashtags, alt-text note, bio link
+  or link sticker, item id and date.
+- Dates: the kit's order moved forward because nothing went out on 1 or 3 Dec (the 3 Dec `iginsights` snapshot still shows
+  9 October posts): feed #1 Fri 4 Dec to #16 Tue 29 Dec, Stories only on 30–31 Dec, office Stories 24–25 Dec.
+- New grid-look covers for the 16 feed videos (8 JPEGs, one per concept and language; v1/v3 navy, v2/v4 paper, so the
+  profile alternates from the paper post01). Lint 0/0. Sources:
+  `marketing/studio/projects/2026-12-03-kit-december-grid-covers/`. JPEGs: `marketing/kit-december/grid-covers/`. The owner
+  picks the grid cover or the kit cover per video on the page.
+- The page saves decisions in its database (collection `approvals`, one doc per item id: status waiting|approved|changes,
+  note, cover grid|kit, updatedAt; only the owner and editors write). Checked: a view-level read works and an
+  interact-level write is refused. An approval there is not a publish OK: `igpublish` still needs "publish <id>" in a
+  conversation, and the kit items need captions.json entries and files in `public/social/` first.
+- Left out: the Red December stills (retired on 1 Dec, d57c7d25); no carousel is ready (the studio's "3 mistakes" is an example).
+
