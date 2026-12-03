@@ -1,11 +1,13 @@
 name: iOS CI
 
 # Builds the iOS app (Swift host + the shared Kotlin/Compose framework) and runs unit tests on a simulator. No Apple secrets needed (no signing).
+# Android-only code (app/src/main/java) is not an input of the iOS build, so it does not start this macOS job (3 Dec: CI cost, E12);
+# app/build.gradle.kts stays because Gradle configures every module when Xcode builds :shared.
 on:
   push:
-    paths: ["ios/**", "scripts/ios/**", "shared/**", "gradle/**", "*.gradle.kts", "gradle.properties", "app/src/main/res/values*/**", "app/src/main/java/**", ".github/workflows/ios-ci.yml"]
+    paths: ["ios/**", "scripts/ios/**", "shared/**", "gradle/**", "*.gradle.kts", "gradle.properties", "app/src/main/res/values*/**", "app/build.gradle.kts", ".github/workflows/ios-ci.yml"]
   pull_request:
-    paths: ["ios/**", "scripts/ios/**", "shared/**", "gradle/**", "*.gradle.kts", "gradle.properties", "app/src/main/res/values*/**", "app/src/main/java/**", ".github/workflows/ios-ci.yml"]
+    paths: ["ios/**", "scripts/ios/**", "shared/**", "gradle/**", "*.gradle.kts", "gradle.properties", "app/src/main/res/values*/**", "app/build.gradle.kts", ".github/workflows/ios-ci.yml"]
   workflow_dispatch:
     inputs:
       runner:
