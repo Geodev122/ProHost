@@ -601,3 +601,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 3 Dec 02:15 UTC: Play probe (run 47017878622): production 1.0.57 (57) completed and the public page shows 1.0.57 (updated 2 Dec),
   so `published.txt` → 1.0.57 and C10 is done. Release of 1.0.58 (58: Download my data, Baseline Profile, shared payment calendar)
   to production at 100 % started from `main`; iOS 1.0.3 TestFlight build 30 uploading.
+- 3 Dec 02:25 UTC: Android 1.0.58 (58) released to production at 100 % (run 47018019249: bundle, mapping and native symbols
+  uploaded; notes en-GB), waiting for Google's review. Backend deploy on `main` 729786b green (the `exportMyData` file-text answer
+  is live). A one-shot check at 22:13 UTC probes the public page and bumps `published.txt` once 1.0.58 shows there.
