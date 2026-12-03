@@ -594,3 +594,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   47006471128 generated 31,700 startup rules and committed them into `app/src/main/baseline-prof.txt` (hand-written rules kept).
   Lesson: with `includeInStartupProfile = true` the output file is named `…-startup-prof.txt`. The profile reaches users with the
   next Android release. H3: `PaymentCalendar` is one shared file for Android and iOS (gate, Admin Web, Migration Checks green).
+- 3 Dec: owner OK for the "Download my data" row. Built: row in Profile › More above Delete account (EN + AR strings, iOS string
+  catalog regenerated), `FunctionsGateway.exportMyData` (Android client + shared gateway, parity test), view-model action (once-an-hour
+  answer shown in the person's language), shared `rememberSaveTextFile` (Android Save-as picker, iPhone share sheet, web download).
+  `exportMyData` now returns the file text (`json`) instead of an object. Ships with Android 1.0.58 and the next iOS build.

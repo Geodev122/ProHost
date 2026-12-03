@@ -566,6 +566,22 @@ class ProHostViewModel(
     }
 
     /**
+     * "Download my data" (E13, owner OK 3 Dec 2026): the signed-in person's own data as a JSON file, or null when it failed
+     * (the message is already shown). The server allows one download an hour.
+     */
+    suspend fun exportMyData(): com.example.data.gateway.DataExportFile? {
+        val result = functionsClient.exportMyData()
+        val error = result.exceptionOrNull() ?: return result.getOrNull()
+        if (error is kotlinx.coroutines.CancellationException) throw error
+        if (com.example.data.auth.CallableFailures.describe(error)?.code == "RESOURCE_EXHAUSTED") {
+            UiMessages.show(sharedText("download_my_data_once_an_hour"), long = true)
+        } else {
+            reportFailure(error as? Exception ?: Exception(error), "download_my_data_failed")
+        }
+        return null
+    }
+
+    /**
      * Uploads [uri] as the signed-in user's profile photo and saves it. Returns null on success,
      * else a message to show (RequirementsSheet keeps the booking selection either way).
      */

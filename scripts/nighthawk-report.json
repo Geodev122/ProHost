@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T00:20:04.878Z",
+  "generatedAt": "2026-12-03T01:44:39.615Z",
   "trigger": "NIGHTHAWK",
   "summary": {
     "total": 94,
@@ -861,7 +861,7 @@
   "passes": [
     {
       "check": "CF Name Consistency",
-      "message": "All 21 getHttpsCallable() calls match exported functions in index.ts."
+      "message": "All 22 getHttpsCallable() calls match exported functions in index.ts."
     },
     {
       "check": "Firestore Rules Coverage",

@@ -6248,6 +6248,74 @@
         }
       }
     },
+    "download_my_data": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download my data"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنزيل بياناتي"
+          }
+        }
+      }
+    },
+    "download_my_data_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't prepare your data. Please try again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر تجهيز بياناتك. يُرجى المحاولة مرة أخرى."
+          }
+        }
+      }
+    },
+    "download_my_data_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your profile, listings and bookings as a file"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملفك الشخصي وإعلاناتك وحجوزاتك في ملف"
+          }
+        }
+      }
+    },
+    "download_my_data_once_an_hour": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can download your data once an hour. Please try again later."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكنك تنزيل بياناتك مرة واحدة كل ساعة. يُرجى المحاولة لاحقًا."
+          }
+        }
+      }
+    },
     "download_pdf_a5": {
       "extractionState": "manual",
       "localizations": {
@@ -13604,6 +13672,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "فئة Premium"
+          }
+        }
+      }
+    },
+    "preparing_your_data": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparing your data…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ تجهيز بياناتك…"
           }
         }
       }

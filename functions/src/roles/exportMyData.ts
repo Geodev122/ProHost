@@ -60,5 +60,6 @@ export const exportMyData = onCall({ ...runAs("admin"), timeoutSeconds: 120, mem
     severity: "INFO",
   }).catch((e) => console.warn("exportMyData: audit log failed", e));
 
-  return { ok: true, fileName: `prohost-data-${new Date(now).toISOString().slice(0, 10)}.json`, data };
+  // The finished file text (pretty JSON): apps save it as it is, no JSON library needed on the device.
+  return { ok: true, fileName: `prohost-data-${new Date(now).toISOString().slice(0, 10)}.json`, json: JSON.stringify(data, null, 2) };
 });

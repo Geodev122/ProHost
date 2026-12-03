@@ -34,9 +34,14 @@ interface FunctionsGateway {
     suspend fun blockUser(targetUid: String?, listingId: String?): Result<Unit>
     suspend fun unblockUser(targetUid: String): Result<Unit>
     suspend fun deleteOwnAccount(): Result<Unit>
+    /** "Download my data" (`exportMyData`): the caller's own data as a ready JSON file. */
+    suspend fun exportMyData(): Result<DataExportFile>
     suspend fun sendPasswordResetLink(email: String): Result<Unit>
     suspend fun sendVerificationEmailLink(): Result<Unit>
 }
 
 /** What changeSlotPrice did. */
 data class SlotPriceChangeResult(val affected: Int, val now: Int, val nextTerm: Int, val keep: Int)
+
+/** A person's copy of their own data (E13): suggested file name and the JSON text to save. */
+data class DataExportFile(val fileName: String, val json: String)

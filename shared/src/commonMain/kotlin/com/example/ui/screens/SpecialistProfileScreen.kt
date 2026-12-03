@@ -204,6 +204,9 @@ fun SpecialistProfileScreen(
         // =========================================================================
         var showDeleteConfirmation by remember { mutableStateOf(false) }
         var isDeletingAccount by remember { mutableStateOf(false) }
+        // "Download my data" (E13, owner OK 3 Dec 2026): the save step is registered here, outside the list, so it survives scrolling.
+        var isExportingData by remember { mutableStateOf(false) }
+        val saveDataFile = com.example.ui.components.rememberSaveTextFile("application/json")
 
         LazyColumn(
             modifier = Modifier
@@ -722,6 +725,22 @@ fun SpecialistProfileScreen(
                                 onClick = { com.example.ui.util.launchSupportEmail(user, user.role.name) }
                             )
                         }
+                        // Owner, 3 Dec 2026 (E13): a copy of your own data, next to Delete account.
+                        ProfileMoreRow(
+                            icon = Icons.Default.Download,
+                            label = if (isExportingData) sharedText("preparing_your_data") else sharedText("download_my_data"),
+                            supporting = sharedText("download_my_data_hint"),
+                            onClick = {
+                                if (!isExportingData) {
+                                    isExportingData = true
+                                    coroutineScope.launch {
+                                        val file = viewModel.exportMyData()
+                                        isExportingData = false
+                                        if (file != null) saveDataFile(file.fileName, file.json)
+                                    }
+                                }
+                            }
+                        )
                         // Owner, 23 Nov 2026: Delete account is a row of More; Sign out is the last row, in red.
                         ProfileMoreRow(
                             icon = Icons.Default.PersonRemove,

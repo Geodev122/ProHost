@@ -535,6 +535,17 @@ open class FirebaseFunctionsClient : com.example.data.gateway.FunctionsGateway {
         }
     }
 
+    override suspend fun exportMyData(): Result<com.example.data.gateway.DataExportFile> = try {
+        val reply = functions.getHttpsCallable("exportMyData")
+            .apply { setTimeout(120, java.util.concurrent.TimeUnit.SECONDS) }
+            .call().await().data as? Map<*, *> ?: emptyMap<String, Any?>()
+        val json = reply["json"] as? String ?: throw IllegalStateException("exportMyData returned no file.")
+        Result.success(com.example.data.gateway.DataExportFile((reply["fileName"] as? String)?.takeIf { it.isNotBlank() } ?: "prohost-data.json", json))
+    } catch (e: Exception) {
+        Log.e(tag, "exportMyData failed: ${e.message}", e)
+        Result.failure(e)
+    }
+
     /**
      * "Forgot password": our branded reset email (functions/src/auth/passwordReset.ts). The server
      * answers ok whether or not an account exists, so this never reveals who has one.

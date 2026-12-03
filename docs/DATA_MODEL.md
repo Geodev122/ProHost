@@ -137,4 +137,5 @@ the original `ig_*` collections and `app_config/instagram*`, plus an optional `i
   in-app notifications, owned listings, and booking records as specialist and as host. A specialist's copy leaves out
   `ownerName`/`ownerPhone`; a host's copy leaves out `practitionerName/Email/Phone/Specialty` and `clinicalNotes`;
   `agreementUrl` is left out of both. Timestamps are ISO strings (`functions/src/roles/dataExport.ts`, schema version 1).
+  The callable answers `{ ok, fileName, json }`: `json` is the finished file text (pretty JSON) that the apps save as it is.
 - `data_export_limits/{uid}` (`lastAt` epoch ms): server-only, one export per hour. Audit log action `DATA_EXPORTED`.

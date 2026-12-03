@@ -1350,4 +1350,10 @@
     <string name="red_december_redeem_app_store">Redeem on the App Store</string>
     <string name="red_december_banner">Red December 🎁 Your first year of Premium free</string>
     <string name="red_december_banner_action">See</string>
+    <!-- Download my data (E13, owner OK 3 Dec 2026) -->
+    <string name="download_my_data">Download my data</string>
+    <string name="download_my_data_hint">Your profile, listings and bookings as a file</string>
+    <string name="preparing_your_data">Preparing your data…</string>
+    <string name="download_my_data_once_an_hour">You can download your data once an hour. Please try again later.</string>
+    <string name="download_my_data_failed">Couldn\'t prepare your data. Please try again.</string>
 </resources>

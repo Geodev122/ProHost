@@ -1349,6 +1349,11 @@
     <string name="red_december_redeem_app_store">استرداد في App Store</string>
     <string name="red_december_banner">ديسمبر الأحمر 🎁 سنتك الأولى من Premium مجانًا</string>
     <string name="red_december_banner_action">اعرف أكثر</string>
+    <string name="download_my_data">تنزيل بياناتي</string>
+    <string name="download_my_data_hint">ملفك الشخصي وإعلاناتك وحجوزاتك في ملف</string>
+    <string name="preparing_your_data">جارٍ تجهيز بياناتك…</string>
+    <string name="download_my_data_once_an_hour">يمكنك تنزيل بياناتك مرة واحدة كل ساعة. يُرجى المحاولة لاحقًا.</string>
+    <string name="download_my_data_failed">تعذّر تجهيز بياناتك. يُرجى المحاولة مرة أخرى.</string>
     <plurals name="x_dates">
         <item quantity="zero">%1$s • لا تواريخ</item>
         <item quantity="one">%1$s • تاريخ واحد</item>

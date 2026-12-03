@@ -40,6 +40,7 @@ class CallableFunctionsGatewayTest {
         g.blockUser(null, "s1")
         g.unblockUser("u2")
         g.deleteOwnAccount()
+        g.exportMyData()
         g.sendPasswordResetLink("a@b.c")
         g.sendVerificationEmailLink()
         assertEquals(
@@ -68,11 +69,21 @@ class CallableFunctionsGatewayTest {
                 Triple("blockUser", mapOf("listingId" to "s1"), 0),
                 Triple("unblockUser", mapOf("targetUid" to "u2"), 0),
                 Triple("deleteOwnAccount", null, 180),
+                Triple("exportMyData", null, 120),
                 Triple("sendPasswordResetLink", mapOf("email" to "a@b.c"), 0),
                 Triple("sendVerificationEmailLink", null, 0)
             ),
             t.calls
         )
+    }
+
+    @Test fun exportMyDataReadsTheFileTextAndName() = runBlocking {
+        val g = gw(RecordingTransport(CallableReply(mapOf("ok" to true, "fileName" to "prohost-data-2026-12-03.json", "json" to "{\n  \"schemaVersion\": 1\n}"), null, null)))
+        val file = g.exportMyData().getOrThrow()
+        assertEquals("prohost-data-2026-12-03.json", file.fileName)
+        assertEquals("{\n  \"schemaVersion\": 1\n}", file.json)
+        val noFile = gw(RecordingTransport(CallableReply(mapOf("ok" to true), null, null))).exportMyData()
+        assertEquals(true, noFile.isFailure)
     }
 
     @Test fun resultsAreReadLikeAndroid() = runBlocking {

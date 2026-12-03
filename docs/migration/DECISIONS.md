@@ -27,9 +27,9 @@ Moving Pro Host drawer items into tabs, removing Explore's menu button, iOS-styl
     and iPhone unchanged. **Owner OK 2 Dec 2026: built in 1.0.57** (tracker C10).
 11. "Download my data" (tracker E13, GDPR right of access): the server callable `exportMyData` is built and deployed (2 Dec 2026);
     it returns the caller's profile, in-app notifications, listings and booking records as JSON, leaves out the other party's contact
-    details and notes, allows one export per hour and writes `DATA_EXPORTED` to the audit log. **Needs the owner's OK:** a
-    "Download my data" row in Profile › Privacy (next to Delete account) that saves the JSON file on Android and iPhone. Not built
-    until the owner says yes (visible change).
+    details and notes, allows one export per hour and writes `DATA_EXPORTED` to the audit log. **Owner OK 3 Dec 2026:** a
+    "Download my data" row in Profile › More, just above Delete account, saves the JSON file (Android: Save-as picker; iPhone: share
+    sheet with Save to Files). Built for 1.0.58 / the next iOS build.
 
 ## Baseline and findings (P0, 8 Nov 2026)
 - **Golden baseline:** the git proxy refuses tag pushes, so there is no `kmp-golden-v1047` tag on GitHub (a local tag at `d30c331` was not pushed; creating the tag in the GitHub UI is optional).

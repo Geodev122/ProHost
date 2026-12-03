@@ -103,6 +103,11 @@ class CallableFunctionsGateway(private val transport: CallableTransport) : Funct
 
     // Cleanup of listings and files can take a while (same 180 s as Android).
     override suspend fun deleteOwnAccount(): Result<Unit> = unit("deleteOwnAccount", null, timeoutSeconds = 180)
+    override suspend fun exportMyData(): Result<DataExportFile> = runCatching {
+        val reply = call("exportMyData", null, timeoutSeconds = 120)
+        val json = reply["json"] as? String ?: throw IllegalStateException("exportMyData returned no file.")
+        DataExportFile((reply["fileName"] as? String)?.takeIf { it.isNotBlank() } ?: "prohost-data.json", json)
+    }
 
     override suspend fun sendPasswordResetLink(email: String): Result<Unit> = unit("sendPasswordResetLink", mapOf("email" to email))
 
