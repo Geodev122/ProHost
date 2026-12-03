@@ -616,3 +616,9 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 3 Dec: D10 rules tests for admin actions. Positive and negative cases for the admin paths that had none: an admin edits another
   host's listing and may publish a hidden one (server fields still only through the callables), subscription formulas, booking
   read/change/delete, reports read. 58 rules tests green in the emulator; no rule changed.
+- 3 Dec: owner answers: E10 uptime checks on home, /get and /console; D8 web map approved. Maintenance `uptime` written (dry run:
+  all three pages 200; creating checks needs Monitoring Uptime Check Configuration Editor on the CI account, owner step). Maps
+  JavaScript API already enabled (`apis`). Web map built (wasm `PlatformMap` on Google Maps JS via `HtmlElementView`; key from
+  secret `MAPS_WEB_API_KEY` written by site-deploy into `console/maps-config.js`; console Referrer-Policy now
+  strict-origin-when-cross-origin). Web seams now install a no-position LocationProvider and a no-match Geocoding (the picker
+  needed both). B14: no macos-27 runner exists yet; macos-26 tops out at Xcode 26.6.
