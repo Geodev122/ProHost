@@ -57,7 +57,8 @@ jobs:
       - name: Merge into app/src/main/baseline-prof.txt
         id: merge
         run: |
-          gen=$(find baselineprofile/build -name '*-baseline-prof.txt' | head -1)
+          # includeInStartupProfile=true names the file ...-startup-prof.txt (same rule format); skip the dated copies.
+          gen=$(find baselineprofile/build \( -name '*-baseline-prof.txt' -o -name '*-startup-prof.txt' \) | grep -v -- '-prof-20' | head -1)
           if [ -z "$gen" ]; then echo "::error::no generated profile found"; find baselineprofile/build -name '*.txt' | head; exit 1; fi
           echo "generated: $gen ($(wc -l < "$gen") rules)"
           python3 - "$gen" <<'PY'
