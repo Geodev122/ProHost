@@ -12,9 +12,9 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 | Track | State | What finishes it |
 |---|---|---|
 | Android | production: **1.0.57 at 100 %, live 2 Dec** (Android 17 location button); 1.0.58 (Download my data, faster start) in Google review since 3 Dec; testing track closed, every release goes straight to production at 100 % (owner) | 👤 leave the test program on your phone (C8); Android 17 location button before 27 Jan 2027 (C10) |
-| iOS | **1.0.1 live** (approved 1 Dec with the 4 subscriptions); **1.0.2 (build 29, Red December) approved and live** (2 Dec) | 👤 test purchase (B2) → sync proof (B3); 👤 real-iPhone check (B13) |
-| Admin console (web) | live at pro-host.tech/console: all tabs, Bookings, Diagnostics, Change price, header, free Premium grants | 👤 walk-through (D7) → fixes (D8, D10) → Android admin removal (D9) |
-| Backend | live (main, strict prodcheck passes); Red December offers in both stores; deploy retries quota and IAM-invoker failures | App Check re-measure (E2, ~13 Dec); 👤 security clean-up (E8); cost and resilience backlog (E12) |
+| iOS | **1.0.1 live** (approved 1 Dec with the 4 subscriptions); **1.0.2 (build 29, Red December) approved and live** (2 Dec); 1.0.3 (build 30, Download my data) in TestFlight 3 Dec, going to App Review | 👤 test purchase (B2) → sync proof (B3); 👤 real-iPhone check (B13) |
+| Admin console (web) | live at pro-host.tech/console: all tabs, Bookings, Diagnostics, Change price, header, free Premium grants; listing-wizard web map built 3 Dec (👤 needs the key `MAPS_WEB_API_KEY`); every admin rules path tested | 👤 walk-through (D7) → fixes (D8, D10) → Android admin removal (D9) |
+| Backend | live (main, strict prodcheck passes); Red December offers in both stores; deploy retries quota and IAM-invoker failures; cold starts ~0.3 s (3 Dec); uptime checks written (👤 one role, E10) | App Check re-measure (E2, ~13 Dec); 👤 security clean-up (E8); cost and resilience backlog (E12) |
 | AI agent | own project social-agent-999 since 1 Dec (1-hour check clean); console app is the main console | G4 clean-up 8 Dec; 👤 LinkedIn approval (J3); 👤 voice operator try (K7) |
 | Marketing | Red December live everywhere (website, agent, push sent 1 Dec); December video kit delivered (24 videos, 9:16) | 👤 delete the 1 Dec Instagram items and post the kit by hand (L4); end the campaign after 31 Dec (L7) |
 
