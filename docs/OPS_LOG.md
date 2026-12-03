@@ -611,3 +611,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   (`marketing/live/post01-03.jpg`); all four overlays checked at 1080×1920 and 1080×1350 inside the safe zones (Arabic
   counter too); reel template still 0/0; `tsc --noEmit` clean; `node --check` on every kit script.
 - No change to the app, functions, website or the published kits; nothing posted.
+- Maintenance `igmedia` (run 47082030321, on this branch): the token works and may publish (quota 0 of 50 per 24 h); the
+  account shows 9 posts, newest 29 Oct (likes 574-752 each, comments 0-2), so the three 1 Dec posts of L4 are already
+  gone. Images refreshed in `marketing/live/` (post01-09). This cloud container can't reach `graph.instagram.com` (proxy
+  403): Instagram API work goes through the Maintenance workflow, where the IG_* secrets live.
