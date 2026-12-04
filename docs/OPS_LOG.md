@@ -800,3 +800,9 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   consultation finished by the server with an email to Georges); the practice's introduction and "no details needed" line come from
   the server; owner alerts as organised email rows, WhatsApp for crisis only (J7); the cut-off reply and the silence (per-person limit
   8 → 30) fixed. Maintenance `frontdesk v2 apply`, `line live`, `aitest frontdesk` 69/69. Next: owner phone test; Batch 2 booking page.
+- 4 Dec 2026 (K10, front desk v2 Batches 2 and 4; social-agent main b562f59): booking page live (`bookingApi`, /book and /a/ pages,
+  `frontdesk bookingcheck` OK): "Book an appointment" → "Choose a time" link → free times, taken ones greyed → Save opens WhatsApp with
+  "I confirm the below slot chosen…" → held for Georges with a "Requested" Practice-calendar event and an email Confirm/Decline link;
+  works once booking is opened in the console (K9). Line menu shows only Live brands. Hope Bearer Award brand built from its website
+  (pages read in headless Chromium on the runner; GitHub log masking hides the word "Bearer"), knowledge set, aitest 80/80, Practice
+  mode until the owner reviews it. Next: Batch 3 voice notes (needs the owner's Azure Speech key).
