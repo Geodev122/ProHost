@@ -31,6 +31,8 @@ const APIS = [
   "identitytoolkit.googleapis.com", "firebasehosting.googleapis.com",
   // The console's voice operator speaks with Google Cloud Text-to-Speech (owner, 30 Nov 2026); both accounts already consume services.
   "texttospeech.googleapis.com",
+  // The practice calendar (owner, 4 Dec 2026): free/busy and events on calendars the owner shares with run-agent@ (no IAM role needed).
+  "calendar-json.googleapis.com",
 ];
 const RUNTIME_ROLES = ["roles/logging.logWriter", "roles/monitoring.metricWriter", "roles/cloudtrace.agent", "roles/datastore.user",
   "roles/serviceusage.serviceUsageConsumer", "roles/run.invoker", "roles/eventarc.eventReceiver"];

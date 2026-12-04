@@ -138,6 +138,9 @@ Done by Claude with a temporary admin account (`claude-remediation`, to be delet
   no key), default compute account without Editor (build roles only).
 - 30 Nov 2026: `agentbootstrap` also enables `texttospeech.googleapis.com` in social-agent (the console's voice operator speaks with
   Google Text-to-Speech). No new role: `run-agent@` and `deploy@` already hold serviceUsageConsumer.
+- 4 Dec 2026: `agentbootstrap` also enables `calendar-json.googleapis.com` (Google Calendar API) in social-agent for the practice
+  calendar. No new IAM role: `run-agent@` reaches only the calendars the owner shares with it in Google Calendar ("Practice" with
+  "Make changes to events", the main calendar with "See only free/busy").
 
 ## 3 Dec 2026 — 20 callables moved off the default compute account (no role change)
 - Found by a new guard test (`functions/src/lib/runtimeGroups.test.ts`): 20 callables were declared without `runAs`, so they ran as
