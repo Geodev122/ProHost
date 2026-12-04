@@ -812,3 +812,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   now, Azure "Rami" once the owner saves a key in console › Settings › Voice replies; crisis answers always text). Merged to its main
   (4f3d999). Hope Bearer Award brand switched Live earlier today (menu: ProHost · Georges · Hope Bearer Award). `frontdesk
   calendarcheck`: booking still off and calendar IDs not set (owner step).
+- 4 Dec 2026 — Social agent WhatsApp fix (social-agent 33adc09): a new person got no answer because a WhatsApp Business-app echo
+  paused the line for them; echoes from the app's automatic Greeting / Away messages no longer pause the agent, paused messages are
+  recorded and emailed to the owner, and that chat was resumed with the menu. Voice replies sped up to 1.15 (Speaking speed setting).
