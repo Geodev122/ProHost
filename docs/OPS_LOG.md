@@ -786,3 +786,9 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   Flutter 238 tests (every route at 390/768/1280/1600 px, light and dark), browser smoke test on the preview (no console errors, no
   sideways scroll, 978 KB first load); WebAssembly build. Every social-agent deploy now ends with a live browser smoke test.
   Owner: WhatsApp replies after 24 h use the template `reply_followup` (needs approval in WhatsApp Manager). ProHost untouched.
+- 4 Dec 2026 10:22–10:33 UTC — INCIDENT (mine, fixed): re-running Maintenance `agentbootstrap social-agent-999` to enable the Google
+  Calendar API (practice calendar, `calendar-json.googleapis.com`, 26 APIs) also re-ran its "agent paused in the new project" step,
+  which set `app_config/instagram_runtime.active=false` in social-agent-999: the live agent paused for ~11 minutes (webhooks answer 503,
+  Meta retries, nothing lost). Found by the owner-alert test ("agent paused") and social-agent `health` (active=false); restored with
+  `agentcutover "social-agent-999 resume"` (social-agent active=true, ProHost's copy paused, lead hand-over on). Fix: bootstrap now
+  creates the switch only when it does not exist and never changes it afterwards; only `agentcutover` changes it.

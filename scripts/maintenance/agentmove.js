@@ -260,15 +260,22 @@ module.exports = function agentMove({ admin, notice, fail, step }) {
       const c = cfg.json;
       return `appId=${c.appId} apiKey=${c.apiKey} authDomain=${c.authDomain} projectId=${c.projectId} messagingSenderId=${c.messagingSenderId} storageBucket=${c.storageBucket || ""}`;
     });
-    await step("agent paused in the new project", async () => {
+    await step("agent switch in the new project", async () => {
       const tdb = targetDb(project);
-      await tdb.collection("app_config").doc(RUNTIME_DOC).set({ active: false, changedAt: Date.now(), by: "agentbootstrap" }, { merge: true });
+      // Only a NEW project starts paused. Never touch an existing switch: a re-run after the cutover (to enable an API) paused the live
+      // agent for 11 minutes on 4 Dec 2026. Only agentcutover changes the switch.
+      const sw = tdb.collection("app_config").doc(RUNTIME_DOC);
+      const created = await tdb.runTransaction(async (t) => {
+        if ((await t.get(sw)).exists) return false;
+        t.set(sw, { active: false, changedAt: Date.now(), by: "agentbootstrap" });
+        return true;
+      });
       // Where the agent reaches ProHost (HttpAppAdapter) and who may hand it website leads (leadIntake).
       const audience = await serviceUrl(PROHOST, "agentadapter");
       await tdb.collection("app_config").doc("instagram_adapter").set({
         ...(audience ? { url: audience } : {}), leadCallers: [`run-auth@${PROHOST}.iam.gserviceaccount.com`], updatedAt: Date.now(),
       }, { merge: true });
-      return `active=false, adapter ${audience || "not deployed yet"}`;
+      return `${created ? "new switch, paused" : "switch left as it is"}, adapter ${audience || "not deployed yet"}`;
     });
     await step("ProHost adapter settings", async () => {
       const audience = await serviceUrl(PROHOST, "agentadapter");
