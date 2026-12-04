@@ -15,7 +15,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 | iOS | **1.0.1 live** (approved 1 Dec with the 4 subscriptions); **1.0.2 (build 29, Red December) approved and live** (2 Dec); 1.0.3 (build 30, Download my data) **in App Review** since 3 Dec | 👤 test purchase (B2) → sync proof (B3); 👤 real-iPhone check (B13) |
 | Admin console (web) | live at pro-host.tech/console: all tabs, Bookings, Diagnostics, Change price, header, free Premium grants; listing-wizard web map live 3 Dec, blank until 👤 the key `MAPS_WEB_API_KEY` is added; every admin rules path tested | 👤 walk-through (D7) → fixes (D8, D10) → Android admin removal (D9) |
 | Backend | live (main, strict prodcheck passes); Red December offers in both stores; deploy retries quota and IAM-invoker failures; cold starts ~0.3 s (3 Dec); uptime checks written (👤 one role, E10) | App Check re-measure (E2, ~13 Dec); 👤 security clean-up (E8); cost and resilience backlog (E12) |
-| AI agent | own project social-agent-999 since 1 Dec (1-hour check clean); console app is the main console | G4 clean-up 8 Dec; 👤 LinkedIn approval (J3); 👤 voice operator try (K7) |
+| AI agent | own project social-agent-999 since 1 Dec (1-hour check clean); console app is the main console | G4 clean-up 8 Dec; 👤 LinkedIn approval (J3); 👤 try the redesigned console (K7) |
 | Marketing | Red December live everywhere (website, agent, push sent 1 Dec); December video kit delivered (24 videos, 9:16) | 👤 delete the 1 Dec Instagram items and post the kit by hand (L4); end the campaign after 31 Dec (L7) |
 
 ---
@@ -102,7 +102,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ✅ 👤 **K3** Google sign-in switched on for the console (30 Nov).
 - ☐ 👤 **K4** Next batches (owner took over the app, 30 Nov): agent settings, rules, knowledge, brand, platforms, simulator, posts.
 - ◐ 👤 **K5** App is the main console since 30 Nov (everything imported); the Sheet is a mirror; the old Control Room retires on your word.
-- ⏸ 👤 **K7** Fix the console app properly (owner gives the list later; reminder 10 Dec, row M6).
+- ✅ **K7** Console redesigned and live (4 Dec, plan §116 C): Home · Conversations · Configuration · Settings · More, unified inbox, phone and web layouts, three looks. 👤 try it and say what to change.
 - ⏳ **K8** WhatsApp front desk: one Business number for ProHost · Espy · practice (social-agent branch `whatsapp-front-desk`, roadmap W0-W8; started 3 Dec). 👤 coexistence onboarding, Espy facts, practice basics, emergency text, alert number.
 
 ### L. Red December (owner, 1 Dec) — the only promotion
@@ -121,7 +121,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ☑ **M3** Old routines: Reel Studio producer deleted (3 Dec); Lead Engine tasks stay switched off.
 - ☑ **M4** Keep the "iOS sheet" column in `PARITY.md` (owner, 3 Dec).
 - ☑ **M5** Minor defaults approved (owner, 3 Dec): D12, D14 (free only), D15, D17, demo data only in debug builds.
-- ⏸ 👤 **M6** Remind me later (10 Dec): E8, old GitHub branches, Espy website, B2, B13, K7.
+- ⏸ 👤 **M6** Remind me later (10 Dec): E8, old GitHub branches, Espy website, B2, B13.
 
 ### I. Debug round 28 Nov — ✅ all live
 - ✅ **I2** Slots off only if unused · ✅ **I3** listing creation · ✅ **I4** booking life cycle · ✅ **I5** push cycle ·

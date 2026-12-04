@@ -778,3 +778,11 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 4 Dec 01:55 UTC: live check (release-bundle probe run 47247393073, ios-inspect run 47247396414). Android 1.0.58 (58) is on the
   public Play page ("updated on Dec 2"), so `published.txt` → 1.0.58; iOS 1.0.3 (build 30) is READY_FOR_SALE with the 4 subscriptions
   APPROVED. Download my data (E13) and the Baseline Profile (C12) are live on both stores; tracker C12/E13 done, B15 added (done).
+- 4 Dec 2026 (K7, social-agent console redesign, plan §116 C): the Flutter web console (social-agent-999.web.app) was rebuilt on its
+  own design system and is live (social-agent main 5b2db37, Deploy green): Home · Conversations (unified inbox for every brand and
+  Instagram/WhatsApp/LinkedIn, Leads, People, Activity) · Configuration per brand (Identity & voice, Knowledge, Replies & rules,
+  Channels, Safety, AI, Test) · Settings (incl. three looks: Calm, Studio, Warm) · More (Operator per brand, Posts, Guide,
+  Connections check, Help); sidebar/rail/bottom bar, Ctrl/⌘ K palette, keyboard shortcuts, page addresses. Checks: functions 208/208,
+  Flutter 238 tests (every route at 390/768/1280/1600 px, light and dark), browser smoke test on the preview (no console errors, no
+  sideways scroll, 978 KB first load); WebAssembly build. Every social-agent deploy now ends with a live browser smoke test.
+  Owner: WhatsApp replies after 24 h use the template `reply_followup` (needs approval in WhatsApp Manager). ProHost untouched.

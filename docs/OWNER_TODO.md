@@ -30,7 +30,7 @@ Last updated: 3 Dec 2026
 
 **Remind me later (your choice, 3 Dec; Claude reminds you on 10 Dec, tracker row M6):** E8 take Editor off the App Engine account
 (one click, see the E8 row) · delete the 42 old GitHub branches (list with SHAs in `docs/OPS_LOG.md` 3 Dec) · Espy website (then its
-knowledge in the console) · B2 iPhone test purchase · B13 a day on the iPhone app with the testers · K7 what to fix in the console app.
+knowledge in the console) · B2 iPhone test purchase · B13 a day on the iPhone app with the testers. (K7: the console was redesigned on 4 Dec; just try it and say what to change.)
 
 **Explained, nothing to do:** E9 is Google's restriction on the Cloud project ProHost (prohost-f766f) after the stolen key of 25 Oct;
 your appeal (ticket 35DQMHFCOIBXT6BBR6KMUFHCXI) was received on 31 Oct and Google has not answered (3 Dec: no new mail, web.app still
