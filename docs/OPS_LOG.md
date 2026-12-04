@@ -775,3 +775,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   not on the website. Footer of every page now reads "© 2026 ProHost, operated by جورج خليل النجار (Georges Khalil El Najjar) ·
   admin@pro-host.tech": `scripts/website/build-seo-pages.js` footer() + rebuilt pages, and `public/index.html` by hand. Only the
   footer line changed (12 files, 1 line each). Legal pages (`<!--OPERATOR-->` "Georges El Najjar") untouched.
+- 4 Dec 01:55 UTC: live check (release-bundle probe run 47247393073, ios-inspect run 47247396414). Android 1.0.58 (58) is on the
+  public Play page ("updated on Dec 2"), so `published.txt` → 1.0.58; iOS 1.0.3 (build 30) is READY_FOR_SALE with the 4 subscriptions
+  APPROVED. Download my data (E13) and the Baseline Profile (C12) are live on both stores; tracker C12/E13 done, B15 added (done).
