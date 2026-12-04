@@ -93,7 +93,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ✅ **J5** Shorter model replies (29 Nov): only the long fields optional; aitest 42/42, output 440 → 322 tokens per reply, $0.00032 per reply.
 - ✓ **G1/G3** Agent move done 1 Dec 2026 (04:42–05:00 UTC): ProHost's agent paused, 153 documents copied (0 failed), pro-host.tech/ig-webhook, /wa-webhook, /li-webhook and /li-oauth point to social-agent-999, agent active there with lead hand-over; igsmoke and officeleadsmoke green; 1-hour check clean.
 - ⏳ **G4** Clean-up on 8 Dec (scheduled): remove the agent code from ProHost, `agentcleanup` (temporary Owner grant); 👤 asked before ProHost's old `ig_*` data is deleted.
-- ☐ **J6** Check the Instagram token renewed (expires ~29 Dec; weekly job on Mondays). ◐ **J7** (3 Dec: done by the social agent, W5 of `docs/WHATSAPP_FRONT_DESK.md` in social-agent) WhatsApp lead alerts: set up or keep off.
+- ☐ **J6** Check the Instagram token renewed (expires ~29 Dec; weekly job on Mondays). ◐ **J7** WhatsApp alerts to you: all 5 templates approved, test alert sent 4 Dec; 👤 confirm it arrived, then Claude switches alerts on.
 - ◐ **J8** Agent upkeep: docs and alert texts refreshed 2 Dec (social-agent d4afcbd); left: Android/iPhone builds of the console, optional WhatsApp templates; 👤 Meta App Review for public accounts when ready.
 
 ### K. Agent console app (owner, 30 Nov)
@@ -103,7 +103,8 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ☐ 👤 **K4** Next batches (owner took over the app, 30 Nov): agent settings, rules, knowledge, brand, platforms, simulator, posts.
 - ◐ 👤 **K5** App is the main console since 30 Nov (everything imported); the Sheet is a mirror; the old Control Room retires on your word.
 - ✅ **K7** Console redesigned and live (4 Dec, plan §116 C): Home · Conversations · Configuration · Settings · More, unified inbox, phone and web layouts, three looks. 👤 try it and say what to change.
-- ⏳ **K8** WhatsApp front desk: one Business number for ProHost · Espy · practice (social-agent branch `whatsapp-front-desk`, roadmap W0-W8; started 3 Dec). 👤 coexistence onboarding, Espy facts, practice basics, emergency text, alert number.
+- ◐ **K8** WhatsApp front desk live on main (4 Dec): menu first with 3 buttons, crisis check before any choice, Espy on holding, practice Live with AI; crisis text approved; front-desk test 105/105; line in practice mode until the owner's phone test. 👤 send "hello" from your phone, then tap the 3 buttons once Claude switches the line to Live.
+- ◐ **K9** Practice calendar synced with Google Calendar (4 Dec, live): free times offered as a list, holds you confirm (console or "OK A12"), Google event + confirmation, 24 h reminders, two-way sync. 👤 share a "Practice" calendar and your main calendar (free/busy) with run-agent@social-agent-999.iam.gserviceaccount.com, paste both IDs, add places and hours.
 
 ### L. Red December (owner, 1 Dec) — the only promotion
 - ✅ **L1** Live in both stores: Play offer `red-december` (1-listing yearly, 1 year free, new customers) and App Store offer code
