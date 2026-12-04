@@ -815,3 +815,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 4 Dec 2026 — Social agent WhatsApp fix (social-agent 33adc09): a new person got no answer because a WhatsApp Business-app echo
   paused the line for them; echoes from the app's automatic Greeting / Away messages no longer pause the agent, paused messages are
   recorded and emailed to the owner, and that chat was resumed with the menu. Voice replies sped up to 1.15 (Speaking speed setting).
+- 4 Dec 2026 — Social agent voice notes, listening only (owner: "listen to voices and understand them, but always reply in texts;
+  be mindful of cost"): the agent never answers by voice any more; nothing is transcribed while the owner has the chat; limits of
+  60 min a day for all brands, 10 min per person and 3 min per note; notes up to 3 minutes are cut into parts; phrase hints for brand,
+  place and help-type names. Details in social-agent docs/OPS_LOG.md.
