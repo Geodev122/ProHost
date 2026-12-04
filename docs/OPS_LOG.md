@@ -792,3 +792,11 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   Meta retries, nothing lost). Found by the owner-alert test ("agent paused") and social-agent `health` (active=false); restored with
   `agentcutover "social-agent-999 resume"` (social-agent active=true, ProHost's copy paused, lead hand-over on). Fix: bootstrap now
   creates the switch only when it does not exist and never changes it afterwards; only `agentcutover` changes it.
+- 4 Dec 2026 (K8, front desk v2 Batch 1, plan §120; social-agent main 801354f, deployed): after the owner's test of the live line —
+  compact menu ("Hi, I'm the AI assistant. Choose a brand to start.", no emoji, "AI assistant" not "automated") listing only ready
+  brands (Espy and its holding alert gone); routing by content before the menu; one greeting per conversation; replies mirror
+  English / Arabic / Arabizi / French (Arabizi turns on Sonnet 5.5, new console setting "Model for Lebanese in Latin letters");
+  practice intake = name and type of help, then Appointment / Phone consultation buttons (the press is the consent; phone
+  consultation finished by the server with an email to Georges); the practice's introduction and "no details needed" line come from
+  the server; owner alerts as organised email rows, WhatsApp for crisis only (J7); the cut-off reply and the silence (per-person limit
+  8 → 30) fixed. Maintenance `frontdesk v2 apply`, `line live`, `aitest frontdesk` 69/69. Next: owner phone test; Batch 2 booking page.
