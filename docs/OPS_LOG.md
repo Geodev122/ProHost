@@ -806,3 +806,9 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   works once booking is opened in the console (K9). Line menu shows only Live brands. Hope Bearer Award brand built from its website
   (pages read in headless Chromium on the runner; GitHub log masking hides the word "Bearer"), knowledge set, aitest 80/80, Practice
   mode until the owner reviews it. Next: Batch 3 voice notes (needs the owner's Azure Speech key).
+- 4 Dec 2026 — Social agent voice notes (plan §121): `agentbootstrap social-agent-999` (run 47375799190) enabled
+  `speech.googleapis.com` (27 APIs) and granted `roles/speech.client` to run-agent@ and deploy@ (2 bindings; docs/GCP_IAM.md). In the
+  social-agent repo: WhatsApp voice notes are transcribed (Chirp 3) and answered; answers to a voice note are spoken (Google Chirp 3 HD
+  now, Azure "Rami" once the owner saves a key in console › Settings › Voice replies; crisis answers always text). Merged to its main
+  (4f3d999). Hope Bearer Award brand switched Live earlier today (menu: ProHost · Georges · Hope Bearer Award). `frontdesk
+  calendarcheck`: booking still off and calendar IDs not set (owner step).
