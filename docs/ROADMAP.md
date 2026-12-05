@@ -96,7 +96,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
   `lipublish`'s token source (`docs/claude/agent.md`). Meanwhile (5 Dec, no Orshot): 👤 Page kit + 12 Page posts 7–30 Dec posted by hand
   from https://claude.ai/artifact/CwRooQ2drJBLTLhw44c29t (`marketing/linkedin/`); Page location Beirut, Lebanon (Page only); founder post
   only after the Page is complete.
-- ✅ **J6** Content pages ↔ Calendar tasks (5 Dec): ProHost on LinkedIn, ProHost on Instagram and ESPY Donors Management keep the owner's
+- ✅ **J9** Content pages ↔ Calendar tasks (5 Dec): ProHost on LinkedIn, ProHost on Instagram and ESPY Donors Management keep the owner's
   Google Calendar tasks (rollover format) in step at each tick, approval or Posted mark (`tools/tasksync/`); what goes out reaches the
   social agent through the content desk, Maintenance `contentfeed` and the adapter `knowledge` op (`agentContent.ts`).
 - ✅ **J5** Shorter model replies (29 Nov): only the long fields optional; aitest 42/42, output 440 → 322 tokens per reply, $0.00032 per reply.
