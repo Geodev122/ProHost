@@ -54,3 +54,16 @@ Maintenance tasks `igmedia`, `igpublish`, `iginsights`. The full list of what th
 - Grid-look covers for videos whose own cover is the hook frame: one cover per concept and language, with the theme
   set by the posting order (`projects/2026-12-03-kit-december-grid-covers/cover.html?c=…`).
 
+## LinkedIn (5 Dec 2026)
+
+- The LinkedIn plan lives in `marketing/linkedin/plan.py` (the single source): it writes `README.md`, `plan.json` and, with
+  `--site <dir>`, the owner's artifact (template `page.html`, ticks in the db `ticks` collection). Change a caption, date or
+  link there and re-run; never edit README.md by hand. Owner, 5 Dec: never use Orshot; post natively until the API is approved.
+- LinkedIn captions never say "link in bio": the link goes in the post text with `utm_source=linkedin`. The December kit videos
+  say "Link in bio" in the narration and on an end-card pill, so LinkedIn gets cuts from `marketing/linkedin/licut.py` (cut at the
+  pause before that line, feathered patch over the pill from a pill-free frame, audio fade, 1.4 s frame hold). Images whose CTA
+  says "link in bio" get `marketing/social/li_post*.html` copies with a comment CTA.
+- Page assets: the paper logo is the primary (the navy logo's blue check loses contrast); cover safe area is the middle of
+  2256x382 (the logo covers the bottom left on desktop). PDF documents are 1080x1350 slides from grid-look HTML
+  (`projects/2026-12-05-linkedin-page/`, `make-pdf.py`).
+- Captions name no country or city; the Page location field (Beirut, Lebanon) is the only place a place is named.

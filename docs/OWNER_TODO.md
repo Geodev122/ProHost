@@ -4,29 +4,33 @@
 (newest additions included) until the owner marks them done or decides otherwise. Add new items the moment they arise.
 Update the status column and date when something changes. Never put secrets here.
 
-Last updated: 3 Dec 2026
+Last updated: 5 Dec 2026
 
-## Your list (3 Dec 2026) — only what you do; same IDs as the live tracker and `docs/ROADMAP.md`
-1. **K8 WhatsApp front desk: fix one ID (2 min).** Your number IS connected on Meta (Cloud API with coexistence, still working in the
-   WhatsApp Business app) and the webhook answers. Only the "WhatsApp Business Account ID" saved in the console is a different ID.
-   Copy the right one: WhatsApp Manager https://business.facebook.com/wa/manage/home/ (the account's ID, shown under its name) or
-   Business settings › Accounts › WhatsApp accounts https://business.facebook.com/settings/whatsapp-business-accounts (pick the account,
-   copy its ID). Paste it in https://social-agent-999.web.app › project ProHost › Platforms › WhatsApp Business › WABA id › Save, then
-   tell Claude "WABA fixed". Claude then links the agent to it, creates your alert template and sends you one test alert.
-2. **K8 practice texts: read and approve (5 min, after item 1).** Console › project "Georges El Najjar": Brand › Knowledge (practice
-   basics written by Claude) and the emergency text (Approve button). Nothing reaches anyone until you flip a project to Live.
-3. **E10 uptime checks: one role (1 min).** https://console.cloud.google.com/iam-admin/iam?project=prohost-f766f › row
-   `firebase-adminsdk-fbsvc@prohost-f766f.iam.gserviceaccount.com` › pencil › Add another role › **Monitoring Uptime Check
+## Your list (5 Dec 2026) — only what you do; same IDs as the live tracker and `docs/ROADMAP.md`
+1. **LinkedIn Page, today (J3, posted by hand while LinkedIn reviews the API).** Open https://claude.ai/artifact/CwRooQ2drJBLTLhw44c29t:
+   16 Page items (logo, cover, tagline, overview, website, industry, size, type, founded, specialties, **location Beirut, Lebanon**
+   (the Page only), custom button, Arabic version, your Experience entry, P1 live and featured), each with the place in LinkedIn and a
+   copy or save button; tick each one. Then 12 Page posts, Mon 7 to Wed 30 Dec at 10:00 Beirut (2 PDF documents, 4 videos, 4 images,
+   2 text posts), each with media, caption, alt text or thumbnail or document title; schedule them with LinkedIn's clock and tick them.
+2. **Founder post (your profile):** planned Tue 8 Dec 09:30, **only after all 16 Page items are ticked** (the page shows a gate).
+   English and Arabic texts are on the page; add your own personal line only if you want and only if true.
+3. **K8 WhatsApp:** you said on 5 Dec that you fixed the WABA ID and that you approve the practice texts. The records of 4 Dec show the
+   front desk line already live and tested by you; the front-desk session was asked on 5 Dec to verify the stored WABA ID and tell you.
+   Still yours from the 4 Dec row: send "hello" from your phone and tap the 3 buttons once Claude switches the line to Live.
+4. **E10 uptime checks: one role (1 min)** (explained in chat 5 Dec). https://console.cloud.google.com/iam-admin/iam?project=prohost-f766f ›
+   row `firebase-adminsdk-fbsvc@prohost-f766f.iam.gserviceaccount.com` › pencil › Add another role › **Monitoring Uptime Check
    Configuration Editor** › Save; say "E10 done". Claude then turns on the checks (Google opens pro-host.tech, /get and /console every
    5 minutes from 3 regions and emails you if one is down for 10 minutes; free).
-4. **C11 Play Console declarations (5 min).** Google has no API for these two forms, so they are clicks; Claude gives the exact text
-   in chat (from `docs/PLAY_DECLARATIONS.md`): Play Console › ProHost › Deep links › Verify pro-host.tech (assetlinks.json is live);
-   App content › location declaration.
-5. **L4 Instagram:** open https://claude.ai/artifact/K3Asx3isdMY76LLzzdcZD8 — 26 items (16 December videos from Fri 4 Dec to Tue
-   29 Dec, each with two cover choices; 10 Stories for 30–31 Dec), nothing posted yet. Approve, reject or comment per item, then tell
-   Claude which to publish (an approval on the page alone posts nothing). Bio link `pro-host.tech/rd` until 31 Dec.
-6. **D7** walk the 70 console items at pro-host.tech/console when convenient (`docs/migration/ADMIN_PARITY.md`).
-7. **J3** LinkedIn: waits for LinkedIn's approval of the Community Management API, then "Connect LinkedIn" in the console.
+5. **C11 Play Console declarations (5–10 min)** (explained in chat 5 Dec, texts in `docs/PLAY_DECLARATIONS.md` §1–2): Play Console ›
+   ProHost › Grow users › Deep links › pro-host.tech › Re-check (domain and /listing) › Turn on credential sharing; then the
+   precise-location declaration from the policy notice (App content), with the answers in §2.
+6. **L4 Instagram:** you approved all 26 items on 5 Dec; nothing posted yet, so the plan now starts **Sun 6 Dec** (first item
+   dec_reel_v1_ar) and ends Thu 31 Dec: https://claude.ai/artifact/K3Asx3isdMY76LLzzdcZD8. Post by hand from the page, or tell Claude
+   "publish <id>" for the API (dry run first). Bio link `pro-host.tech/rd` until 31 Dec.
+7. **D7** walk the 70 console items at pro-host.tech/console — waiting for you: you could not log in to the console from the web yet
+   (5 Dec); tell Claude what the login screen shows and Claude helps.
+8. **J3** LinkedIn API: "Under review" on 5 Dec. Claude checks your Gmail every day at 12:47 Beirut and tells you when LinkedIn answers;
+   then "Connect LinkedIn" in the social-agent console.
 
 **Remind me later (your choice, 3 Dec; Claude reminds you on 10 Dec, tracker row M6):** E8 take Editor off the App Engine account
 (one click, see the E8 row) · delete the 42 old GitHub branches (list with SHAs in `docs/OPS_LOG.md` 3 Dec) · Espy website (then its

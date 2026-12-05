@@ -1,0 +1,281 @@
+<title>ProHost on LinkedIn</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Cairo:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an owner's run sheet, calm and exact
+   IDEA a broadcast schedule for the ProHost Page: what goes out when, with every file and line ready
+   PICTURE the December calendar, each post a tile with its real thumbnail, the founder post gated in orange
+   COLOUR ProHost's grid: navy #001f4e ground band, paper #fefefc body, orange #fd631d for what matters
+   TYPE Inter 800 + Inter; Cairo for Arabic copy
+   LAYOUT laptop: title and status left, calendar right; phone: title, calendar, then the sections stacked */
+:root{color-scheme:light dark;--navy:#001f4e;--or:#fd631d;--bg:light-dark(#fefefc,#0b1322);--ink:light-dark(#0d1b33,#e9eef7);--mut:light-dark(#53607a,#a7b3c8);--line:light-dark(#dfe3ea,#24314a);--card:light-dark(#ffffff,#111c31);--soft:light-dark(#f2f4f8,#16233b);--ok:light-dark(#11795a,#4fd1a5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--navy);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.4rem)}
+.top .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,44px);align-items:start}
+h1{font-weight:800;font-size:clamp(34px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px}
+.lead{font-size:17px;color:#dfe6f2;margin:0 0 18px;max-width:34em}
+.status{border-left:4px solid var(--or);padding:8px 0 8px 14px;font-size:15px;color:#fff;margin:0 0 18px}
+.meters{display:grid;gap:10px;font-size:14px}
+.meter{display:grid;grid-template-columns:9.5em minmax(0,1fr) auto;gap:10px;align-items:center}
+.meter b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:8px;background:rgba(255,255,255,.18);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--or);width:0}
+#sync{font-size:13px;color:#b9c4d8;margin-top:10px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal .dh{font-size:12px;color:#b9c4d8;text-align:center;font-weight:600}
+.cell{aspect-ratio:4/5;border-radius:8px;background:rgba(255,255,255,.06);position:relative;overflow:hidden;font-size:12px;color:#c9d3e4}
+.cell.off{background:transparent;outline:1px dashed rgba(255,255,255,.12)}
+.cell .n{position:absolute;left:6px;top:4px;font-weight:600;z-index:2;text-shadow:0 0 4px rgba(0,0,0,.6)}
+.cell a{position:absolute;inset:0;display:block;color:#fff;text-decoration:none}
+.cell img{width:100%;height:100%;object-fit:cover;display:block}
+.cell .tag{position:absolute;left:0;right:0;bottom:0;padding:3px 6px;background:rgba(0,16,40,.86);font-weight:800;font-size:12px;display:flex;justify-content:space-between;gap:4px}
+.cell .tag s{text-decoration:none;font-weight:600;color:#c9d3e4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cell.text a{background:var(--soft);color:var(--ink);padding:22px 6px 0;font-size:12px;line-height:1.3}
+.cell.setup{background:rgba(253,99,29,.18);outline:2px solid var(--or)}
+.cell.setup span,.cell.founder span{position:absolute;left:6px;right:6px;bottom:6px;font-weight:800;color:#fff;font-size:12px;line-height:1.2}
+.cell.founder{outline:2px dashed var(--or);background:rgba(253,99,29,.10)}
+.cell.done::after{content:"✓";position:absolute;right:5px;top:3px;z-index:2;background:var(--ok);color:#fff;border-radius:50%;width:18px;height:18px;font-size:12px;display:grid;place-items:center}
+.cal-note{font-size:13px;color:#b9c4d8;margin-top:10px}
+h2{font-weight:800;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.02em;margin:0 0 6px}
+.sub{color:var(--mut);margin:0 0 22px;max-width:46em}
+.fields{display:grid;gap:12px}
+.f{display:grid;grid-template-columns:auto minmax(0,15em) minmax(0,1fr);gap:14px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.f h3{font-size:16px;margin:0;font-weight:800}
+.where{font-size:13px;color:var(--mut);margin-top:2px}
+.note{font-size:14px;color:var(--mut);margin-top:8px}
+.tick{width:26px;height:26px;margin-top:1px;accent-color:var(--or)}
+.copybox{position:relative}
+pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 Inter,system-ui,sans-serif;background:var(--soft);border-radius:8px;padding:12px 14px;max-height:420px;overflow:auto}
+pre[dir=rtl]{font-family:Cairo,Inter,sans-serif;font-size:16px;line-height:1.75}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.btn{font:600 14px Inter,system-ui,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:9px 14px;min-height:40px;cursor:pointer}
+.btn:hover{border-color:var(--or)}.btn:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+.btn.pri{background:var(--or);border-color:var(--or);color:#001f4e}
+.msg{font-size:13px;color:var(--mut)}
+.count{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.thumb{max-width:220px;border-radius:6px;border:1px solid var(--line);display:block}
+.gate{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:10px;margin-bottom:16px;font-weight:600}
+.gate.wait{background:color-mix(in srgb,var(--or) 14%,transparent);border:1px solid var(--or)}
+.gate.go{background:color-mix(in srgb,var(--ok) 14%,transparent);border:1px solid var(--ok)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+ol{padding-left:1.3em;margin:10px 0 0}ol li{margin:4px 0}
+.posts{display:grid;gap:18px}
+.p{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.p .when{font-weight:800;font-size:20px;letter-spacing:-.01em}
+.p .meta{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.chip{font-size:13px;padding:2px 10px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.chip.k{background:var(--navy);color:#fff}
+.media img,.media video{width:100%;border-radius:8px;display:block;background:#001f4e}
+.media video{aspect-ratio:9/16;max-height:520px;object-fit:contain}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;border-radius:8px}
+.slides img{flex:0 0 100%;scroll-snap-align:start;width:100%}
+.sn{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:13px;color:var(--mut)}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;font-size:14px;margin-bottom:10px}
+.kv dt{color:var(--mut)}.kv dd{margin:0;overflow-wrap:anywhere}
+.ticks{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;margin-top:10px}
+.ticks label{display:flex;gap:6px;align-items:center}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16em),1fr));gap:14px}
+.how div{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--card)}
+.how h3{margin:0 0 4px;font-size:16px}
+.alt{background:var(--soft)}
+@media(max-width:900px){.top .wrap{grid-template-columns:minmax(0,1fr)}.p{grid-template-columns:minmax(0,1fr)}.p .media{max-width:340px}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.f{grid-template-columns:auto minmax(0,1fr)}.f>:nth-child(3){grid-column:1/-1}.cal{gap:3px}.cell .tag s{display:none}.cell.setup span,.cell.founder span{font-size:10px}.meter{grid-template-columns:8em minmax(0,1fr) auto}}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .4s}}
+</style>
+
+<header class="band top"><div class="wrap">
+  <div>
+    <h1>ProHost on LinkedIn</h1>
+    <p class="lead">Finish the Page today, post the founder post only once the Page is complete, then 12 Page posts from Mon 7 to Wed 30 December at 10:00 Beirut. Every file, line and step is below.</p>
+    <p class="status" id="status"></p>
+    <div class="meters">
+      <div class="meter"><span>Page setup</span><span class="bar"><i id="m1"></i></span><b id="m1t"></b></div>
+      <div class="meter"><span>Posts scheduled</span><span class="bar"><i id="m2"></i></span><b id="m2t"></b></div>
+      <div class="meter"><span>Posts live</span><span class="bar"><i id="m3"></i></span><b id="m3t"></b></div>
+    </div>
+    <div id="sync">Connecting…</div>
+  </div>
+  <div>
+    <div class="cal" id="cal" aria-label="December posting calendar"></div>
+    <p class="cal-note">Tap a day to jump to its post. Orange: Page setup and the founder post (only after setup). Ticks show what you marked scheduled.</p>
+  </div>
+</div></header>
+
+<section class="band" id="setup"><div class="wrap">
+  <h2>1. Finish the Page</h2>
+  <p class="sub">Each item says where it is in LinkedIn. Copy, paste, tick. On a computer: Me (top right) › Manage › ProHost › Edit page.</p>
+  <div class="fields" id="fields"></div>
+</div></section>
+
+<section class="band alt" id="founder"><div class="wrap">
+  <h2>2. Your founder post</h2>
+  <p class="sub" id="fwhen"></p>
+  <div class="gate" id="gate"></div>
+  <div class="two">
+    <div><h3>English</h3><div class="copybox" id="fen"></div></div>
+    <div><h3>Arabic (optional, another day)</h3><div class="copybox" id="far"></div></div>
+  </div>
+  <p class="note" id="fopt"></p>
+  <ol id="fsteps"></ol>
+  <div class="ticks"><label><input type="checkbox" class="tick" data-id="F"> Founder post published</label></div>
+</div></section>
+
+<section class="band" id="posts"><div class="wrap">
+  <h2>3. The 12 Page posts</h2>
+  <p class="sub">Post as ProHost, not as yourself. Save the media, paste the caption, add the alt text, thumbnail or document title, then schedule for 10:00. Mark each one here.</p>
+  <div class="posts" id="plist"></div>
+</div></section>
+
+<section class="band alt" id="how"><div class="wrap">
+  <h2>4. How to post and schedule</h2>
+  <p class="sub">LinkedIn's own scheduler, from the Page admin view. A computer is easier than the phone for thumbnails, alt text and document titles.</p>
+  <div class="how" id="howto"></div>
+</div></section>
+
+<section class="band" id="later"><div class="wrap">
+  <h2>5. When LinkedIn approves the API</h2>
+  <ol id="laterlist"></ol>
+</div></section>
+
+<script type="application/json" id="data">__DATA__</script>
+<script>
+{
+const P = JSON.parse(document.getElementById("data").textContent);
+const DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const day = (iso) => { const d = new Date(iso + "T12:00:00Z"); return `${DOW[d.getUTCDay()]} ${d.getUTCDate()} Dec`; };
+const h = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) { if (v == null || v === false) continue; if (k === "text") e.textContent = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? "" : v); }
+  for (const c of kids.flat()) if (c != null) e.append(c); return e; };
+const state = { ticks: {}, db: null, canWrite: false };
+let downloads = null;
+const KIND = { document: "Document (PDF)", video: "Video", image: "Image", text: "Text only" };
+const fname = (p) => p.split("/").pop();
+
+async function copy(text, btn, target) {
+  const msg = btn.nextElementSibling;
+  try { await navigator.clipboard.writeText(text); msg.textContent = "Copied"; }
+  catch { const pre = target || btn.closest(".copybox").querySelector("pre"); const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: copy it with your keyboard or long-press"; }
+  setTimeout(() => (msg.textContent = ""), 3500);
+}
+async function save(path, btn, name) {
+  const msg = btn.nextElementSibling;
+  if (!downloads) { msg.textContent = "Saving isn't available in this view; the file is in the repository under marketing/linkedin/."; return; }
+  msg.textContent = "Preparing…";
+  try { const blob = await (await fetch("media/" + path)).blob(); await downloads.save({ filename: name || fname(path), data: blob }); msg.textContent = "Saved"; }
+  catch (e) { msg.textContent = e && e.code === "declined" ? "Not saved" : "Couldn't save it here; the file is in marketing/linkedin/."; }
+}
+const copyBox = (text, opts = {}) => h("div", { class: "copybox" }, h("pre", { dir: opts.rtl ? "rtl" : null, lang: opts.rtl ? "ar" : null, text }),
+  h("div", { class: "row" }, h("button", { type: "button", class: "btn pri", onclick: (e) => copy(text, e.currentTarget) }, opts.label || "Copy"), h("span", { class: "msg", "aria-live": "polite" }),
+    opts.limit ? h("span", { class: "count", text: `${[...text].length} / ${opts.limit} characters` }) : null));
+const saveBtn = (path, label, name) => h("span", { class: "row" }, h("button", { type: "button", class: "btn", onclick: (e) => save(path, e.currentTarget, name) }, label), h("span", { class: "msg", "aria-live": "polite" }));
+const tick = (id, label) => h("label", {}, h("input", { type: "checkbox", class: "tick", "data-id": id }), label);
+
+// ---------- header
+document.getElementById("status").textContent = P.page.status;
+const byDate = {}; for (const p of P.posts) byDate[p.date] = p;
+const cal = document.getElementById("cal");
+for (const d of ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]) cal.append(h("div", { class: "dh", text: d }));
+const start = new Date(Date.UTC(2026, 10, 30));
+for (let i = 0; i < 35; i++) {
+  const d = new Date(start.getTime() + i * 864e5), iso = d.toISOString().slice(0, 10), n = d.getUTCDate(), inDec = d.getUTCMonth() === 11;
+  const p = byDate[iso];
+  if (!inDec || (n < 5)) { cal.append(h("div", { class: "cell off" }, h("span", { class: "n", text: n }))); continue; }
+  if (n === 5 || n === 6) { cal.append(h("div", { class: "cell setup", "data-cell": "setup" }, h("span", { class: "n", text: n }), h("a", { href: "#setup" }, h("span", { text: "Set up the Page" })))); continue; }
+  if (iso === P.founder.date) { cal.append(h("div", { class: "cell founder", "data-cell": "F" }, h("span", { class: "n", text: n }), h("a", { href: "#founder" }, h("span", { text: "Founder post, after setup" })))); continue; }
+  if (!p) { cal.append(h("div", { class: "cell" }, h("span", { class: "n", text: n }))); continue; }
+  const img = p.thumbSm || p.sm || (p.slideImgs && p.slideImgs[0]);
+  cal.append(h("div", { class: "cell" + (p.kind === "text" ? " text" : ""), "data-cell": p.id }, h("span", { class: "n", text: n }),
+    h("a", { href: "#" + p.id, "aria-label": `${p.id}, ${day(p.date)}` }, img ? h("img", { src: "media/" + img, alt: "", loading: "lazy" }) : h("span", { text: p.kind === "text" ? "Red December text" : "" }),
+      h("span", { class: "tag" }, h("b", { text: p.id }), h("s", { text: KIND[p.kind].split(" ")[0] })))));
+}
+
+// ---------- setup fields
+document.getElementById("fields").replaceChildren(...P.page.fields.map((f) => h("div", { class: "f", id: f.id },
+  h("input", { type: "checkbox", class: "tick", "data-id": f.id, "aria-label": "Done: " + f.label }),
+  h("div", {}, h("h3", { text: f.label }), h("div", { class: "where", text: f.where })),
+  f.file ? h("div", { class: "filebox" }, h("img", { class: "thumb", src: "media/" + f.file, alt: f.label }), saveBtn(f.file, "Save " + fname(f.file)),
+      f.id === "s1" ? saveBtn("page/prohost-linkedin-logo-navy-400.png", "Navy version") : null,
+      f.id === "s2" ? saveBtn("page/prohost-linkedin-cover-1128x191.png", "1128 × 191 version") : null, f.note ? h("div", { class: "note", text: f.note }) : null)
+    : h("div", { class: "copybox-wrap" }, f.value ? copyBox(f.value, { limit: f.limit, rtl: f.id === "s14" }) : null, f.note ? h("div", { class: "note", text: f.note }) : null))));
+
+// ---------- founder
+const F = P.founder;
+document.getElementById("fwhen").textContent = `${F.where}. Planned ${day(F.date)} at ${F.time}. ${F.gate}`;
+document.getElementById("fen").replaceWith(copyBox(F.en, { label: "Copy English" }));
+document.getElementById("far").replaceWith(copyBox(F.ar, { label: "Copy Arabic", rtl: true }));
+document.getElementById("fopt").textContent = F.optional;
+document.getElementById("fsteps").replaceChildren(...F.steps.map((s) => h("li", { text: s })));
+
+// ---------- posts
+document.getElementById("plist").replaceChildren(...P.posts.map((p) => {
+  let media = null;
+  if (p.kind === "image") media = h("div", { class: "media" }, h("img", { src: "media/" + p.file, alt: p.alt, loading: "lazy" }), saveBtn(p.file, "Save image"));
+  if (p.kind === "video") media = h("div", { class: "media" }, h("video", { src: "media/" + p.file, poster: "media/" + p.thumbSm, controls: true, preload: "none", playsinline: true }),
+    saveBtn(p.file, "Save video"), saveBtn(p.thumbSite, "Save thumbnail", `thumbnail-${p.id}-${fname(p.thumbSite)}`));
+  if (p.kind === "document") {
+    const sc = h("div", { class: "slides", tabindex: "0", "aria-label": p.title }, ...p.slideImgs.map((s, i) => h("img", { src: "media/" + s, alt: `Page ${i + 1} of ${p.slideImgs.length}`, loading: "lazy" })));
+    const go = (k) => sc.scrollBy({ left: k * sc.clientWidth, behavior: "smooth" });
+    sc.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); });
+    media = h("div", { class: "media" }, sc, h("div", { class: "sn" }, h("button", { type: "button", class: "btn", onclick: () => go(-1), "aria-label": "Previous page" }, "‹"),
+      h("span", { text: `${p.slideImgs.length} pages` }), h("button", { type: "button", class: "btn", onclick: () => go(1), "aria-label": "Next page" }, "›")), saveBtn(p.file, "Save PDF"));
+  }
+  if (p.kind === "text") media = h("div", { class: "media" }, h("pre", { text: "No media: a text-only post.\nText posts reach well on LinkedIn; keep the first two lines strong." }));
+  const kv = h("dl", { class: "kv" }, h("dt", { text: "For" }), h("dd", { text: p.audience }), h("dt", { text: "Link" }), h("dd", { text: p.link }),
+    p.title ? [h("dt", { text: "Document title" }), h("dd", {}, h("b", { text: p.title }))] : null,
+    p.thumb ? [h("dt", { text: "Thumbnail" }), h("dd", { text: "the grid cover (Save thumbnail), uploaded in the video editor" })] : null,
+    p.alt ? [h("dt", { text: "Alt text" }), h("dd", { class: "alttext", text: p.alt })] : null,
+    p.feature ? [h("dt", { text: "After it is live" }), h("dd", { text: "••• › Feature on top of Page" })] : null);
+  return h("article", { class: "p", id: p.id }, media, h("div", {},
+    h("div", { class: "when", text: `${p.id} · ${day(p.date)} · ${p.time}` }),
+    h("div", { class: "meta" }, h("span", { class: "chip k", text: KIND[p.kind] }), h("span", { class: "chip", text: p.audience })), kv,
+    p.alt ? h("div", { class: "row" }, h("button", { type: "button", class: "btn", onclick: (e) => copy(p.alt, e.currentTarget, e.currentTarget.closest(".p").querySelector(".alttext")) }, "Copy alt text"), h("span", { class: "msg" })) : null,
+    h("h3", { text: "Caption" }), copyBox(p.caption, { label: "Copy caption", limit: 3000 }),
+    h("div", { class: "ticks" }, tick(p.id, "Scheduled"), tick(p.id + "-live", "Live"))));
+}));
+
+// ---------- how-to and later
+const HT = { open: "Open the Page", image: "Image post", video: "Video post", document: "Document post", text: "Text post", schedule: "Caption and schedule", after: "After it goes out" };
+document.getElementById("howto").replaceChildren(...Object.entries(P.howto).map(([k, v]) => h("div", {}, h("h3", { text: HT[k] || k }), h("ol", {}, ...v.map((s) => h("li", { text: s }))))));
+document.getElementById("laterlist").replaceChildren(...P.later.map((s) => h("li", { text: s })));
+
+// ---------- ticks
+const setupIds = P.page.fields.map((f) => f.id);
+function render() {
+  for (const el of document.querySelectorAll("input.tick")) { el.checked = !!(state.ticks[el.dataset.id] || {}).done; el.disabled = !state.db || !state.canWrite; }
+  const n1 = setupIds.filter((id) => (state.ticks[id] || {}).done).length, n2 = P.posts.filter((p) => (state.ticks[p.id] || {}).done).length, n3 = P.posts.filter((p) => (state.ticks[p.id + "-live"] || {}).done).length;
+  const m = (id, n, of) => { document.getElementById(id).style.width = (100 * n / of) + "%"; document.getElementById(id + "t").textContent = `${n} / ${of}`; };
+  m("m1", n1, setupIds.length); m("m2", n2, P.posts.length); m("m3", n3, P.posts.length);
+  const g = document.getElementById("gate"), ready = n1 === setupIds.length;
+  g.className = "gate " + (ready ? "go" : "wait");
+  g.textContent = (state.ticks.F || {}).done ? "Founder post published." : ready ? "The Page is complete: the founder post can go out." : `Wait: ${setupIds.length - n1} Page item${setupIds.length - n1 === 1 ? "" : "s"} still open. Publish this only when all ${setupIds.length} are ticked.`;
+  for (const c of document.querySelectorAll("[data-cell]")) { const id = c.dataset.cell; c.classList.toggle("done", id === "setup" ? ready : !!(state.ticks[id] || {}).done); }
+}
+document.addEventListener("change", async (e) => {
+  const el = e.target; if (!el.matches("input.tick") || !state.db) return;
+  const id = el.dataset.id, prev = state.ticks[id], next = { done: el.checked, at: new Date().toISOString() };
+  state.ticks[id] = next; render();
+  try { await state.db.doc("ticks/" + id).set(next); } catch { state.ticks[id] = prev; render(); document.getElementById("sync").textContent = "Couldn't save that tick. Check the connection and try again."; }
+});
+render();
+(async () => {
+  const sync = document.getElementById("sync"), claude = window.claude;
+  if (!claude || !claude.use) { sync.textContent = "Ticks can't be saved in this view: open the page in claude.ai while signed in."; return; }
+  claude.use("downloads").then((d) => (downloads = d)).catch(() => {});
+  const db = await claude.use("db").catch(() => null);
+  if (!db) { sync.textContent = "Ticks can't be saved in this view: open the page in claude.ai while signed in."; return; }
+  const user = await claude.use("user").catch(() => null);
+  let can = null; try { can = user ? await user.canEdit() : null; } catch { can = null; }
+  state.db = db; state.canWrite = can !== false;
+  const timer = setTimeout(() => { sync.textContent = "Saved ticks can't be reached yet; what you see may be out of date."; }, 10000);
+  db.collection("ticks").onSnapshot((snap) => {
+    const next = {}; for (const d of snap.docs) next[d.id] = d.data(); state.ticks = next;
+    if (!snap.metadata.fromCache) { clearTimeout(timer); sync.textContent = state.canWrite ? "Your ticks are saved here, and Claude can read them." : "Read-only: only the owner can tick."; }
+    render();
+  }, () => { clearTimeout(timer); sync.textContent = "Saved ticks couldn't be loaded."; state.db = null; render(); });
+})();
+}
+</script>

@@ -71,8 +71,10 @@
   "Increasing Access"), so the LinkedIn comment poller must slow to about hourly over 3 posts until the Standard tier.
   `lipublish` (Maintenance) reads the token from ProHost's `ig_brands/prohost`, but since 1 Dec "Connect LinkedIn" lives in
   the social-agent console (its own project): decide where LinkedIn publishing runs before the approval lands. Until then,
-  posts go out by hand (native scheduling up to 3 months ahead) or through an approved partner tool (Buffer, or Orshot,
-  which this chat can drive as drafts); publishing still needs the owner's OK per item.
+  posts go out by hand (native scheduling up to 3 months ahead); publishing still needs the owner's OK per item.
+  Owner, 5 Dec: never use Orshot. The native posting kit is `marketing/linkedin/` (artifact CwRooQ2drJBLTLhw44c29t);
+  the Page location is Beirut, Lebanon (Page field only, never in captions); the founder post goes out only after the Page is complete;
+  post13 (the AI assistant) waits for the approval. A scheduled task checks Gmail daily for LinkedIn's answer.
 - No AI-presenter video: the Veo / Gemini-image avatar reel pipeline was removed (Oct 2026, Google Cloud Generative AI
   policy warning on prohost-f766f). Never bring back synthetic people, first-person testimonials by an AI character,
   or prompts that make generated media pass as real. Vertex AI is off (the DM agent runs on the Anthropic API; `aiplatform`, `cloudaicompanion`, `visionai` disabled via Maintenance `apis`). Never reintroduce a Vertex or Gemini text provider; the remaining Google use (Cloud Text-to-Speech) is listed in `docs/GEMINI_USE.md`; keep that file current.

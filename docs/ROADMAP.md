@@ -56,7 +56,8 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ✅ **D1** Bookings + Diagnostics tabs. ✅ **D2** Change price. ✅ **D3** Payment reminder. ✅ **D5** Header (badges, notifications, online pill).
 - ✅ **D6** Store and plan per subscription.
 - ◐ **D4** Create / edit listing with the app's own wizard (live; the map in step 1 is blank on the web → D8). Waiting for an admin to try it.
-- ☐ 👤 **D7** Walk the 70 items in `docs/migration/ADMIN_PARITY.md` at pro-host.tech/console; report what is missing or wrong.
+- ☐ 👤 **D7** Walk the 70 items in `docs/migration/ADMIN_PARITY.md` at pro-host.tech/console; report what is missing or wrong. (5 Dec: the
+  owner can't log in to the web console yet; waiting for the owner.)
 - ☑ **D8** Web map in the console wizard: key live and restricted to the website + Maps JavaScript API, tested by the owner (3 Dec).
 - ⛔ **D9** Cutover: remove the admin screens from the Android app in one reviewed change; Android admins see "Admin tools are on the web".
 - ☐ **D10** Console gaps (`ADMIN_PARITY.md` Web column: 12 not built, 2 partial): admin profile, messages/error texts, admin analytics
@@ -88,8 +89,11 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 ### G / J. AI agent
 - ✅ **J1** Better answers, fewer tokens (official SDK, one request per reply, cached prompt, $2/day cap; aitest 42/42, ≈ $0.0004 per reply).
 - ✅ **J2** One platform list (Instagram, WhatsApp, LinkedIn). ✅ **J4** Control Room "Start here" guide and easier screens.
-- ⛔ **J3** LinkedIn: app created and verified, IDs saved (29 Nov); waiting for LinkedIn to approve the Community Management API, then
-  👤 Connect LinkedIn in the Control Room. First 6 posts ready with LinkedIn captions (`lipublish` dry run lists them; nothing posts without the owner).
+- ⛔ **J3** LinkedIn: app created and verified, IDs saved (29 Nov); Community Management API "Under review" (owner, 5 Dec); Claude checks
+  Gmail daily (scheduled task, 12:47 Beirut). Then 👤 Connect LinkedIn in the social-agent console; Claude first fixes the poller rate and
+  `lipublish`'s token source (`docs/claude/agent.md`). Meanwhile (5 Dec, no Orshot): 👤 Page kit + 12 Page posts 7–30 Dec posted by hand
+  from https://claude.ai/artifact/CwRooQ2drJBLTLhw44c29t (`marketing/linkedin/`); Page location Beirut, Lebanon (Page only); founder post
+  only after the Page is complete.
 - ✅ **J5** Shorter model replies (29 Nov): only the long fields optional; aitest 42/42, output 440 → 322 tokens per reply, $0.00032 per reply.
 - ✓ **G1/G3** Agent move done 1 Dec 2026 (04:42–05:00 UTC): ProHost's agent paused, 153 documents copied (0 failed), pro-host.tech/ig-webhook, /wa-webhook, /li-webhook and /li-oauth point to social-agent-999, agent active there with lead hand-over; igsmoke and officeleadsmoke green; 1-hour check clean.
 - ⏳ **G4** Clean-up on 8 Dec (scheduled): remove the agent code from ProHost, `agentcleanup` (temporary Owner grant); 👤 asked before ProHost's old `ig_*` data is deleted.
@@ -104,6 +108,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ◐ 👤 **K5** App is the main console since 30 Nov (everything imported); the Sheet is a mirror; the old Control Room retires on your word.
 - ✅ **K7** Console redesigned and live (4 Dec, plan §116 C): Home · Conversations · Configuration · Settings · More, unified inbox, phone and web layouts, three looks. 👤 try it and say what to change.
 - ◐ **K8** WhatsApp front desk live on main (4 Dec): menu first with 3 buttons, crisis check before any choice, Espy on holding, practice Live with AI; crisis text approved; front-desk test 105/105; line in practice mode until the owner's phone test. 👤 send "hello" from your phone, then tap the 3 buttons once Claude switches the line to Live.
+  5 Dec: owner says the WABA ID is fixed and approves the practice texts; the front-desk session was asked to verify the stored ID.
 - ◐ **K9** Practice calendar synced with Google Calendar (4 Dec, live): free times offered as a list, holds you confirm (console or "OK A12"), Google event + confirmation, 24 h reminders, two-way sync. 👤 share a "Practice" calendar and your main calendar (free/busy) with run-agent@social-agent-999.iam.gserviceaccount.com, paste both IDs, add places and hours.
 
 ### L. Red December (owner, 1 Dec) — the only promotion
@@ -112,7 +117,8 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ✅ **L2** Every other promo off (Play offers, Apple intro offers, PROHOST2026; website and email texts). ✅ **L3** Both stores
   everywhere (website, /get routing, agent texts). ✅ **L6** One push sent 1 Dec (69 accounts, 27 with a device).
 - ✅ **L5** Android 1.0.56 and iOS 1.0.2 live (Red December card and banner). ◐ 👤 **L4** Instagram: the API can't delete the 1 Dec items → delete them in the
-  app; post the December video kit (`marketing/kit-december`, 24 videos 9:16) by hand.
+  app; post the December video kit (`marketing/kit-december`, 24 videos 9:16) by hand. 5 Dec: owner approved all 26 items; nothing posted
+  yet, so the plan starts Sun 6 Dec (approval page re-dated).
 - ⏳ **L7** (scheduled 1 Jan 07:13 UTC) End the campaign after 31 Dec (Play offer, Apple code, /reddecember page, website texts, agent; the app card/banner stop by themselves).
 - ✅ **L8** Older videos and voiceovers in `marketing/` (folders 01-06, old voiceovers) marked RETIRED (README + RETIRED.txt); post from `kit-december/`.
 

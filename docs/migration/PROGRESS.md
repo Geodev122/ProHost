@@ -545,6 +545,13 @@ C1 step 4 — Storage on iOS: shared `BridgedStorageGateway` (Android paths, con
 - 2026-12-05: LinkedIn audit while J3 waits (owner question, no code change). The Page profile is manual. Posting now: native scheduling or
   an approved partner tool. Before approval: slow the comment poller to fit the Development tier (100 calls per member per day) and
   decide where `lipublish` reads its token (Connect LinkedIn moved to the social-agent project). Details: `docs/claude/agent.md`.
+- 2026-12-05: LinkedIn page kit and 4-week plan (owner: "start now", no Orshot, post natively while the CM API is under review).
+  Private artifact https://claude.ai/artifact/CwRooQ2drJBLTLhw44c29t with ticks saved in its `ticks` collection: 16 Page setup steps
+  (logo, cover, tagline, About, Beirut, Lebanon as the Page location only, button to `/li`, Arabic version), a founder post gated until
+  the Page is complete, 12 Page posts 7–30 Dec with media, captions, alt text and steps. Source `marketing/linkedin/plan.py` (writes
+  README.md, plan.json and the site); two PDF documents, Page logo and cover, four LinkedIn cuts of the kit videos (`licut.py`: no
+  "Link in bio" in voice or picture) and four `li_post*` images with a comment CTA. Instagram: owner approved all 26 items; plan re-dated
+  from Sun 6 Dec. Tracker J3, L4, K8, D7 updated; daily Gmail check for LinkedIn's answer (12:47 Beirut). Nothing was published.
 
 ### 3 Dec 2026 — owner short list and decisions
 Owner list rewritten as numbered steps with direct links (`docs/OWNER_TODO.md` "Your list"); M1/M3/M4/M5 decided (`DECISIONS.md`);

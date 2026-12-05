@@ -2,7 +2,7 @@
 
 The single list of everything this repository's Instagram content studio can do, for people and for any Claude
 session. Just ask in plain words (English or Arabic); the `content-studio` skill routes the job. How-to for people:
-[`HOW_TO_USE.md`](HOW_TO_USE.md). Folder map: [`README.md`](README.md). Updated 3 Dec 2026.
+[`HOW_TO_USE.md`](HOW_TO_USE.md). Folder map: [`README.md`](README.md). Updated 5 Dec 2026.
 
 **Defaults:** Instagram first (@prohost.app); every still in the **grid look** (navy/paper, alternating with the newest
 live tile); English and Lebanese Arabic; files are made here, publishing is a separate step that needs the owner's
@@ -27,6 +27,7 @@ explicit OK per item.
 | Publishing (ProHost) | single image posts, carousels (images and videos), Reels with a custom cover, Stories; dry-run plan first; never twice | `instagram-publisher` · Maintenance `igpublish` | "Show me the publish plan" → "Publish carousel3" |
 | Results (ProHost) | per post: views, reach, saves, shares, likes, comments, follows, Reel watch time; account: 7/28-day reach, engagement, followers | `instagram-insights` · Maintenance `iginsights` | "How did our posts do this week?" |
 | Owner approval page | one private link with every ready item (preview, key frames, caption, hashtags, alt text, link, date) and Approve / Ask for changes saved for later sessions | Artifact page with a `db` `approvals` collection (first one: December kit, 3 Dec 2026; see `docs/claude/content-studio.md`) | "Put everything that is ready on one page for me to approve" |
+| LinkedIn (posted by hand) | Page kit (logo, cover, tagline, About, steps), PDF document posts, LinkedIn cuts of Reels without "link in bio", a dated plan with captions, alt text and UTM links, one private checklist page with ticks | `marketing/linkedin/plan.py` · `licut.py` · Artifact page with a `db` `ticks` collection | "Plan two weeks of LinkedIn posts" |
 | Live grid snapshot | the latest 12 posts with their images, likes, comments, and whether publishing is allowed | Maintenance `igmedia` (images in `marketing/live/`) | "Refresh our grid images" |
 | Self-review | contact sheets, layout lint (overlap, clipping, safe zones, small text), cover tests, loudness check, before any delivery | every skill · `contact.js`, `sheet.js` | (always on) |
 

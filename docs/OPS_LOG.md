@@ -847,3 +847,17 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   would exceed it), and `lipublish` reads the token from ProHost's Firestore while Connect LinkedIn now lives in the
   social-agent project. Proposal sent to the owner (page kit, 4-week LinkedIn calendar, posting route, founder posts).
 
+## 2026-12-05 — LinkedIn kit (native posting), Instagram approvals re-dated
+- Owner: start the LinkedIn Page and the 4-week plan now; never use Orshot; post by hand inside LinkedIn while the Community
+  Management API shows "Under review"; Beirut, Lebanon as the Page location only (captions name no country or city); founder post
+  only after the Page is complete.
+- Built `marketing/linkedin/` (plan.py → README.md, plan.json, artifact site): Page logo 400/800 (paper primary; the navy version
+  loses contrast on the check), cover 1128x191 and 2256x382, two PDF documents (7 slides; one room, five ways), four LinkedIn video
+  cuts, four images. Artifact https://claude.ai/artifact/CwRooQ2drJBLTLhw44c29t (db `ticks`, downloads). Every caption ≤ 3000 chars, no
+  "link in bio", links with LinkedIn UTM. post13 ("Ask ProHost", the AI assistant) waits for the API approval.
+- The kit videos say "Link in bio" in the narration and on an end-card pill. `licut.py` cuts at the pause before that line
+  (silencedetect on the line wav), covers the pill with a feathered patch from a pill-free frame, fades the audio and holds the
+  last frame 1.4 s. v2's pill comes after the cut, so no patch.
+- Instagram: owner approved all 26 items; the approval page now dates them from Sun 6 Dec. Nothing posted.
+- K8: owner says the WhatsApp Business Account ID is fixed and approves the practice texts; the front-desk session was asked to
+  verify the stored ID. D7 waits for the owner's console sign-in. Daily Gmail check (scheduled task, 12:47 Beirut) for LinkedIn's answer.
