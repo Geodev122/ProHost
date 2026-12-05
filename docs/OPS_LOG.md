@@ -837,3 +837,13 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   be mindful of cost"): the agent never answers by voice any more; nothing is transcribed while the owner has the chat; limits of
   60 min a day for all brands, 10 min per person and 3 min per note; notes up to 3 minutes are cut into parts; phrase hints for brand,
   place and help-type names. Details in social-agent docs/OPS_LOG.md.
+
+## 2026-12-05 — LinkedIn audit while J3 waits (no change made)
+- Owner asked what can be done on LinkedIn before the Community Management API is approved. Findings: the app and code are
+  ready (`linkedin.ts`, `lipublish`, 6 posts with `linkedin` captions); the request has been pending 6 days.
+- Posting as the Page from our own app needs that API. The Page profile is manual. Native Page scheduling (1 h to 3 months)
+  and approved partner tools (Buffer free plan; Orshot, connected to the chat, no social account yet) can post now.
+- Two fixes before approval: the Development tier allows 100 calls per member per 24 h (the comment poller as designed
+  would exceed it), and `lipublish` reads the token from ProHost's Firestore while Connect LinkedIn now lives in the
+  social-agent project. Proposal sent to the owner (page kit, 4-week LinkedIn calendar, posting route, founder posts).
+

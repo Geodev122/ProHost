@@ -542,6 +542,9 @@ C1 step 4 — Storage on iOS: shared `BridgedStorageGateway` (Android paths, con
   New grid-look covers for the feed videos (`marketing/kit-december/grid-covers/`, project
   `2026-12-03-kit-december-grid-covers`, lint 0/0); the owner picks grid or kit cover per video. Nothing was posted.
   Lesson: a review page with a `db` approvals collection gives the owner one link and gives later sessions their decisions.
+- 2026-12-05: LinkedIn audit while J3 waits (owner question, no code change). The Page profile is manual. Posting now: native scheduling or
+  an approved partner tool. Before approval: slow the comment poller to fit the Development tier (100 calls per member per day) and
+  decide where `lipublish` reads its token (Connect LinkedIn moved to the social-agent project). Details: `docs/claude/agent.md`.
 
 ### 3 Dec 2026 — owner short list and decisions
 Owner list rewritten as numbered steps with direct links (`docs/OWNER_TODO.md` "Your list"); M1/M3/M4/M5 decided (`DECISIONS.md`);

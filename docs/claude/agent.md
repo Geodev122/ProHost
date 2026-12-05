@@ -65,6 +65,14 @@
   "instagram else whatsapp" again. LinkedIn DMs are prepared but off (partner-only API). Model calls go through the official
   `@anthropic-ai/sdk` in `aiLlm.ts`: no sampling params, effort per route, JSON-schema replies, cached prefix (prompt + knowledge + live
   block) and history; spend caps in `aiSpend.ts` (`ai_daily_usd_cap`). Maintenance `aitest` measures tokens/$ and checks quality.
+- LinkedIn audit (5 Dec 2026, J3 pending): posting AS the Company Page from our own app needs the Community Management API
+  (`w_organization_social`); the Page profile (tagline, About, logo, cover, button) is edited by hand in the Page admin and needs
+  no API. After approval an app starts in the Development tier: 500 calls per app and 100 per member per 24 h (LinkedIn,
+  "Increasing Access"), so the LinkedIn comment poller must slow to about hourly over 3 posts until the Standard tier.
+  `lipublish` (Maintenance) reads the token from ProHost's `ig_brands/prohost`, but since 1 Dec "Connect LinkedIn" lives in
+  the social-agent console (its own project): decide where LinkedIn publishing runs before the approval lands. Until then,
+  posts go out by hand (native scheduling up to 3 months ahead) or through an approved partner tool (Buffer, or Orshot,
+  which this chat can drive as drafts); publishing still needs the owner's OK per item.
 - No AI-presenter video: the Veo / Gemini-image avatar reel pipeline was removed (Oct 2026, Google Cloud Generative AI
   policy warning on prohost-f766f). Never bring back synthetic people, first-person testimonials by an AI character,
   or prompts that make generated media pass as real. Vertex AI is off (the DM agent runs on the Anthropic API; `aiplatform`, `cloudaicompanion`, `visionai` disabled via Maintenance `apis`). Never reintroduce a Vertex or Gemini text provider; the remaining Google use (Cloud Text-to-Speech) is listed in `docs/GEMINI_USE.md`; keep that file current.
