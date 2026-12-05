@@ -760,3 +760,80 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   conversation, and the kit items need captions.json entries and files in `public/social/` first.
 - Left out: the Red December stills (retired on 1 Dec, d57c7d25); no carousel is ready (the studio's "3 mistakes" is an example).
 
+## 3 Dec 2026, 14:00-14:30 UTC — owner's short list, reminders, front desk inputs, M decisions
+- Owner asked for only their own steps with links, and explanations. Recorded in `docs/OWNER_TODO.md` "Your list (3 Dec 2026)" and
+  the tracker (rows D8, C8, E8, E9, B2, B13, K7, K8, M1, M3-M5, new M6 "Remind me later").
+- D8 done (owner restricted the key to the website + Maps JavaScript API and tested the map). C8 not needed (Play updates again).
+- Remind later (owner): E8, the 42 old GitHub branches, Espy website, B2, B13, K7 (console app fixes, details later). One reminder is
+  scheduled for 10 Dec 09:07 Beirut (trig_01VLo8CCYegDthBx6CKVeGzP); the items also close every report.
+- M decisions (AskUserQuestion): M1 keep the website pictures (exception recorded in `docs/claude/website.md`); M3 the October
+  "Reel Studio producer" task deleted (trig_01L5xgP4dfPwjZjCB1HACdR6), Lead Engine tasks stay off; M4 keep the PARITY.md iOS column;
+  M5 all defaults approved (`docs/migration/DECISIONS.md`). Deleting the disabled 6 Nov "restriction watch" task was refused by the
+  session's permission check; it stays disabled.
+- WhatsApp front desk (social-agent): `wasetup` (13:35) shows the number is on the Cloud API with coexistence (`is_on_biz_app=true`,
+  platform CLOUD_API) and the webhook handshake passes; the stored WABA id is not a WhatsApp Business Account id → owner step 1 of the
+  list. social-agent 8efb895: Maintenance `frontdesk basics [apply]` (practice basics written by Claude, only over the seed placeholder;
+  test: no fee amounts) and `waalerttest set <number> | on | off`. Applied: practice basics (9 lines); owner alert number stored
+  write-only in Firestore (printed masked, alerts still off until the template is approved); the run that carried the number
+  (47124303403) was deleted (GET → 404), so the number is not kept in GitHub.
+- E9 checked: no new Google compliance mail since "Appeal Received" (31 Oct); hostingcheck 47123926595: prohost-f766f.web.app still
+  "Site Not Found". E10: `uptime` 47124233261: all three pages 200, the CI account still lacks `monitoring.uptimeCheckConfigs.list`
+  (owner's one role).
+- Instagram posts: asked the "Prohost: Content creator" session to re-render the ready posts and the December kit into one approval page
+  (nothing published).
+- 3 Dec 14:40 UTC — L4: the Content creator session published the approval page https://claude.ai/artifact/K3Asx3isdMY76LLzzdcZD8
+  (16 December-kit feed videos EN/AR, Fri 4 Dec → Tue 29 Dec, two cover choices each; 10 Stories 30–31 Dec). Nothing posted; the
+  owner's choices are stored in that page's `approvals` collection; publishing still needs an explicit "publish <id>" (igpublish dry run
+  first). OWNER_TODO item 5 and tracker L4 carry the link.
+- 3 Dec 15:00 UTC — front-desk check: social-agent `whatsapp-front-desk` (b007260) is fully merged into its `main` (f2e83d0); W1-W7 live
+  behind settings, practice basics written, owner alert number stored. The front-desk session waits on the owner: Meta webhook Verify and
+  save + field subscriptions, the correct WABA ID in the console ("WABA fixed"), Approve of the crisis text, the shared line. Tracker K8/J7
+  → blocked (owner). E8 not reported done, so no iamtrim run.
+- 3 Dec 2026 (front-desk session, owner request): Meta business verification refused "جورج خليل النجار" because the legal name was
+  not on the website. Footer of every page now reads "© 2026 ProHost, operated by جورج خليل النجار (Georges Khalil El Najjar) ·
+  admin@pro-host.tech": `scripts/website/build-seo-pages.js` footer() + rebuilt pages, and `public/index.html` by hand. Only the
+  footer line changed (12 files, 1 line each). Legal pages (`<!--OPERATOR-->` "Georges El Najjar") untouched.
+- 4 Dec 01:55 UTC: live check (release-bundle probe run 47247393073, ios-inspect run 47247396414). Android 1.0.58 (58) is on the
+  public Play page ("updated on Dec 2"), so `published.txt` → 1.0.58; iOS 1.0.3 (build 30) is READY_FOR_SALE with the 4 subscriptions
+  APPROVED. Download my data (E13) and the Baseline Profile (C12) are live on both stores; tracker C12/E13 done, B15 added (done).
+- 4 Dec 2026 (K7, social-agent console redesign, plan §116 C): the Flutter web console (social-agent-999.web.app) was rebuilt on its
+  own design system and is live (social-agent main 5b2db37, Deploy green): Home · Conversations (unified inbox for every brand and
+  Instagram/WhatsApp/LinkedIn, Leads, People, Activity) · Configuration per brand (Identity & voice, Knowledge, Replies & rules,
+  Channels, Safety, AI, Test) · Settings (incl. three looks: Calm, Studio, Warm) · More (Operator per brand, Posts, Guide,
+  Connections check, Help); sidebar/rail/bottom bar, Ctrl/⌘ K palette, keyboard shortcuts, page addresses. Checks: functions 208/208,
+  Flutter 238 tests (every route at 390/768/1280/1600 px, light and dark), browser smoke test on the preview (no console errors, no
+  sideways scroll, 978 KB first load); WebAssembly build. Every social-agent deploy now ends with a live browser smoke test.
+  Owner: WhatsApp replies after 24 h use the template `reply_followup` (needs approval in WhatsApp Manager). ProHost untouched.
+- 4 Dec 2026 10:22–10:33 UTC — INCIDENT (mine, fixed): re-running Maintenance `agentbootstrap social-agent-999` to enable the Google
+  Calendar API (practice calendar, `calendar-json.googleapis.com`, 26 APIs) also re-ran its "agent paused in the new project" step,
+  which set `app_config/instagram_runtime.active=false` in social-agent-999: the live agent paused for ~11 minutes (webhooks answer 503,
+  Meta retries, nothing lost). Found by the owner-alert test ("agent paused") and social-agent `health` (active=false); restored with
+  `agentcutover "social-agent-999 resume"` (social-agent active=true, ProHost's copy paused, lead hand-over on). Fix: bootstrap now
+  creates the switch only when it does not exist and never changes it afterwards; only `agentcutover` changes it.
+- 4 Dec 2026 (K8, front desk v2 Batch 1, plan §120; social-agent main 801354f, deployed): after the owner's test of the live line —
+  compact menu ("Hi, I'm the AI assistant. Choose a brand to start.", no emoji, "AI assistant" not "automated") listing only ready
+  brands (Espy and its holding alert gone); routing by content before the menu; one greeting per conversation; replies mirror
+  English / Arabic / Arabizi / French (Arabizi turns on Sonnet 5.5, new console setting "Model for Lebanese in Latin letters");
+  practice intake = name and type of help, then Appointment / Phone consultation buttons (the press is the consent; phone
+  consultation finished by the server with an email to Georges); the practice's introduction and "no details needed" line come from
+  the server; owner alerts as organised email rows, WhatsApp for crisis only (J7); the cut-off reply and the silence (per-person limit
+  8 → 30) fixed. Maintenance `frontdesk v2 apply`, `line live`, `aitest frontdesk` 69/69. Next: owner phone test; Batch 2 booking page.
+- 4 Dec 2026 (K10, front desk v2 Batches 2 and 4; social-agent main b562f59): booking page live (`bookingApi`, /book and /a/ pages,
+  `frontdesk bookingcheck` OK): "Book an appointment" → "Choose a time" link → free times, taken ones greyed → Save opens WhatsApp with
+  "I confirm the below slot chosen…" → held for Georges with a "Requested" Practice-calendar event and an email Confirm/Decline link;
+  works once booking is opened in the console (K9). Line menu shows only Live brands. Hope Bearer Award brand built from its website
+  (pages read in headless Chromium on the runner; GitHub log masking hides the word "Bearer"), knowledge set, aitest 80/80, Practice
+  mode until the owner reviews it. Next: Batch 3 voice notes (needs the owner's Azure Speech key).
+- 4 Dec 2026 — Social agent voice notes (plan §121): `agentbootstrap social-agent-999` (run 47375799190) enabled
+  `speech.googleapis.com` (27 APIs) and granted `roles/speech.client` to run-agent@ and deploy@ (2 bindings; docs/GCP_IAM.md). In the
+  social-agent repo: WhatsApp voice notes are transcribed (Chirp 3) and answered; answers to a voice note are spoken (Google Chirp 3 HD
+  now, Azure "Rami" once the owner saves a key in console › Settings › Voice replies; crisis answers always text). Merged to its main
+  (4f3d999). Hope Bearer Award brand switched Live earlier today (menu: ProHost · Georges · Hope Bearer Award). `frontdesk
+  calendarcheck`: booking still off and calendar IDs not set (owner step).
+- 4 Dec 2026 — Social agent WhatsApp fix (social-agent 33adc09): a new person got no answer because a WhatsApp Business-app echo
+  paused the line for them; echoes from the app's automatic Greeting / Away messages no longer pause the agent, paused messages are
+  recorded and emailed to the owner, and that chat was resumed with the menu. Voice replies sped up to 1.15 (Speaking speed setting).
+- 4 Dec 2026 — Social agent voice notes, listening only (owner: "listen to voices and understand them, but always reply in texts;
+  be mindful of cost"): the agent never answers by voice any more; nothing is transcribed while the owner has the chat; limits of
+  60 min a day for all brands, 10 min per person and 3 min per note; notes up to 3 minutes are cut into parts; phrase hints for brand,
+  place and help-type names. Details in social-agent docs/OPS_LOG.md.

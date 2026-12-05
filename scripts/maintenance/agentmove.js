@@ -31,13 +31,21 @@ const APIS = [
   "identitytoolkit.googleapis.com", "firebasehosting.googleapis.com",
   // The console's voice operator speaks with Google Cloud Text-to-Speech (owner, 30 Nov 2026); both accounts already consume services.
   "texttospeech.googleapis.com",
+  // The practice calendar (owner, 4 Dec 2026): free/busy and events on calendars the owner shares with run-agent@ (no IAM role needed).
+  "calendar-json.googleapis.com",
+  // WhatsApp voice notes (owner, 4 Dec 2026): Speech-to-Text v2 (Chirp 3) transcribes them; replies are spoken with Text-to-Speech.
+  "speech.googleapis.com",
 ];
 const RUNTIME_ROLES = ["roles/logging.logWriter", "roles/monitoring.metricWriter", "roles/cloudtrace.agent", "roles/datastore.user",
-  "roles/serviceusage.serviceUsageConsumer", "roles/run.invoker", "roles/eventarc.eventReceiver"];
+  "roles/serviceusage.serviceUsageConsumer", "roles/run.invoker", "roles/eventarc.eventReceiver",
+  // Voice notes: Speech-to-Text v2 needs speech.recognizers.recognize (the role grants only speech use, no admin).
+  "roles/speech.client"];
 const DEPLOY_ROLES = ["roles/cloudfunctions.admin", "roles/run.admin", "roles/iam.serviceAccountUser", "roles/artifactregistry.admin",
   "roles/cloudbuild.builds.editor", "roles/cloudscheduler.admin", "roles/pubsub.admin", "roles/eventarc.admin", "roles/firebaserules.admin",
   "roles/datastore.owner", "roles/firebase.viewer", "roles/serviceusage.serviceUsageConsumer", "roles/storage.admin", "roles/logging.viewer",
-  "roles/firebaseextensions.viewer", "roles/firebasehosting.admin"];
+  "roles/firebaseextensions.viewer", "roles/firebasehosting.admin",
+  // The social-agent Maintenance check `voicetest wa` transcribes test clips as deploy@.
+  "roles/speech.client"];
 // New projects give the default compute account Editor; it only builds the functions here (they run as run-agent).
 const BUILD_ROLES = ["roles/cloudbuild.builds.builder", "roles/logging.logWriter", "roles/artifactregistry.writer", "roles/storage.objectUser"];
 
@@ -258,15 +266,22 @@ module.exports = function agentMove({ admin, notice, fail, step }) {
       const c = cfg.json;
       return `appId=${c.appId} apiKey=${c.apiKey} authDomain=${c.authDomain} projectId=${c.projectId} messagingSenderId=${c.messagingSenderId} storageBucket=${c.storageBucket || ""}`;
     });
-    await step("agent paused in the new project", async () => {
+    await step("agent switch in the new project", async () => {
       const tdb = targetDb(project);
-      await tdb.collection("app_config").doc(RUNTIME_DOC).set({ active: false, changedAt: Date.now(), by: "agentbootstrap" }, { merge: true });
+      // Only a NEW project starts paused. Never touch an existing switch: a re-run after the cutover (to enable an API) paused the live
+      // agent for 11 minutes on 4 Dec 2026. Only agentcutover changes the switch.
+      const sw = tdb.collection("app_config").doc(RUNTIME_DOC);
+      const created = await tdb.runTransaction(async (t) => {
+        if ((await t.get(sw)).exists) return false;
+        t.set(sw, { active: false, changedAt: Date.now(), by: "agentbootstrap" });
+        return true;
+      });
       // Where the agent reaches ProHost (HttpAppAdapter) and who may hand it website leads (leadIntake).
       const audience = await serviceUrl(PROHOST, "agentadapter");
       await tdb.collection("app_config").doc("instagram_adapter").set({
         ...(audience ? { url: audience } : {}), leadCallers: [`run-auth@${PROHOST}.iam.gserviceaccount.com`], updatedAt: Date.now(),
       }, { merge: true });
-      return `active=false, adapter ${audience || "not deployed yet"}`;
+      return `${created ? "new switch, paused" : "switch left as it is"}, adapter ${audience || "not deployed yet"}`;
     });
     await step("ProHost adapter settings", async () => {
       const audience = await serviceUrl(PROHOST, "agentadapter");

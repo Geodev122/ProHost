@@ -14,6 +14,8 @@
   extension's `delivery.state` (`mailingAdminCampaign`, Retry failed). Template: `website/mailTemplates.ts`
   (unit-tested). `/unsubscribe` (→ `mailingUnsubscribe`) confirms on GET and unsubscribes on POST. Live check: Maintenance
   task `mailingsmoke` with the code. All four collections are server-only (rules + rules tests).
+- Exception (owner, 3 Dec 2026, M1): the existing hero picture and link-preview pictures keep their place names; do not replace
+  them unless the owner asks. New pages, texts and images still name no country or city.
 - SEO (pro-host.tech): ProHost is open to every market, so the website names **no country or city**: no "Lebanon"/"Beirut" in
   slugs, titles, copy, JSON-LD (`areaServed`, `addressCountry`) or the OG image. Search landing pages (`/clinic-room-rental`,
   `/therapy-room-rental`, `/meeting-room-rental`, `/training-room-rental`, `/studio-rental`, `/office-space-by-the-hour`,
