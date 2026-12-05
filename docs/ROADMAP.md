@@ -108,7 +108,8 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ◐ 👤 **K5** App is the main console since 30 Nov (everything imported); the Sheet is a mirror; the old Control Room retires on your word.
 - ✅ **K7** Console redesigned and live (4 Dec, plan §116 C): Home · Conversations · Configuration · Settings · More, unified inbox, phone and web layouts, three looks. 👤 try it and say what to change.
 - ◐ **K8** WhatsApp front desk live on main (4 Dec): menu first with 3 buttons, crisis check before any choice, Espy on holding, practice Live with AI; crisis text approved; front-desk test 105/105; line in practice mode until the owner's phone test. 👤 send "hello" from your phone, then tap the 3 buttons once Claude switches the line to Live.
-  5 Dec: owner says the WABA ID is fixed and approves the practice texts; the front-desk session was asked to verify the stored ID.
+  5 Dec: owner says the WABA ID is fixed and approves the practice texts; the front-desk session verified it the same day (read-only `wasetup`): stored ID correct, business verified, webhook active,
+  number connected, quality green, messaging available ("send limited" only because calling over SIP is not set up).
 - ◐ **K9** Practice calendar synced with Google Calendar (4 Dec, live): free times offered as a list, holds you confirm (console or "OK A12"), Google event + confirmation, 24 h reminders, two-way sync. 👤 share a "Practice" calendar and your main calendar (free/busy) with run-agent@social-agent-999.iam.gserviceaccount.com, paste both IDs, add places and hours.
 
 ### L. Red December (owner, 1 Dec) — the only promotion

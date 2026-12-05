@@ -861,3 +861,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - Instagram: owner approved all 26 items; the approval page now dates them from Sun 6 Dec. Nothing posted.
 - K8: owner says the WhatsApp Business Account ID is fixed and approves the practice texts; the front-desk session was asked to
   verify the stored ID. D7 waits for the owner's console sign-in. Daily Gmail check (scheduled task, 12:47 Beirut) for LinkedIn's answer.
+- K8 verified 5 Dec (front-desk session, read-only `wasetup`): stored WABA ID correct, review approved, business verified, app
+  subscribed, webhook `/wa-webhook` active (messages + smb_message_echoes), number connected, quality green, still on the Business app.
+  "Can send: limited" only because WhatsApp calling over SIP is not set up; messaging is available. Nothing changed.

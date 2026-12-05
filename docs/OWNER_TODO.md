@@ -15,7 +15,8 @@ Last updated: 5 Dec 2026
 2. **Founder post (your profile):** planned Tue 8 Dec 09:30, **only after all 16 Page items are ticked** (the page shows a gate).
    English and Arabic texts are on the page; add your own personal line only if you want and only if true.
 3. **K8 WhatsApp:** you said on 5 Dec that you fixed the WABA ID and that you approve the practice texts. The records of 4 Dec show the
-   front desk line already live and tested by you; the front-desk session was asked on 5 Dec to verify the stored WABA ID and tell you.
+   front desk line already live and tested by you; the front-desk session checked on 5 Dec: the stored WABA ID is correct, number connected, quality green,
+   messaging available ("send limited" only means WhatsApp calling is not set up; nothing to do).
    Still yours from the 4 Dec row: send "hello" from your phone and tap the 3 buttons once Claude switches the line to Live.
 4. **E10 uptime checks: one role (1 min)** (explained in chat 5 Dec). https://console.cloud.google.com/iam-admin/iam?project=prohost-f766f ›
    row `firebase-adminsdk-fbsvc@prohost-f766f.iam.gserviceaccount.com` › pencil › Add another role › **Monitoring Uptime Check
