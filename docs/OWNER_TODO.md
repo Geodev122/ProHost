@@ -31,7 +31,11 @@ Last updated: 5 Dec 2026
    tell Claude "publish <id>" (dry run first). Each day is also a task in your Google Calendar, updated by the page.
 7. **D7** walk the 70 console items at pro-host.tech/console — waiting for you: you could not log in to the console from the web yet
    (5 Dec); tell Claude what the login screen shows and Claude helps.
-8. **J3** LinkedIn API: "Under review" on 5 Dec. Claude checks your Gmail every day at 12:47 Beirut and tells you when LinkedIn answers;
+8. **J9 Calendar tasks, once per page (5 Dec):** on ProHost on LinkedIn and ProHost on Instagram tap **Update my Calendar tasks**
+   once; on ESPY Donors Management use **Create reminders** once; allow Google Calendar when asked. After that each page keeps your
+   Calendar tasks in step whenever you open it and tick, approve, edit or mark Posted. The 33 LinkedIn and Instagram tasks are
+   already in your Calendar (5 Dec).
+9. **J3** LinkedIn API: "Under review" on 5 Dec. Claude checks your Gmail every day at 12:47 Beirut and tells you when LinkedIn answers;
    then "Connect LinkedIn" in the social-agent console.
 
 **Remind me later (your choice, 3 Dec; Claude reminds you on 10 Dec, tracker row M6):** E8 take Editor off the App Engine account
