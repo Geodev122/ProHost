@@ -312,6 +312,7 @@ if __name__ == "__main__":
                 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(HERE / p["file"]), "-vf", "scale=432:540", "-q:v", "4", str(sm)], check=True)
                 p["sm"] = "posts/" + sm.name
         data = json.dumps(P, ensure_ascii=False).replace("<", "\\u003c")
-        (site / "index.html").write_text((HERE / "page.html").read_text().replace("__DATA__", data))
+        tasksync = (ROOT / "tools/tasksync/tasksync.js").read_text().replace("</script", "<\\/script")
+        (site / "index.html").write_text((HERE / "page.html").read_text().replace("__DATA__", data).replace("__TASKSYNC__", tasksync))
         print("site", site, len(files), "files")
     print("README.md, plan.json written;", len(P["posts"]), "posts")

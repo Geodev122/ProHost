@@ -14,7 +14,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 | Android | production: **1.0.57 at 100 %, live 2 Dec** (Android 17 location button); 1.0.58 (Download my data, faster start) in Google review since 3 Dec; testing track closed, every release goes straight to production at 100 % (owner) | 👤 leave the test program on your phone (C8); Android 17 location button before 27 Jan 2027 (C10) |
 | iOS | **1.0.1 live** (approved 1 Dec with the 4 subscriptions); **1.0.2 (build 29, Red December) approved and live** (2 Dec); 1.0.3 (build 30, Download my data) **in App Review** since 3 Dec | 👤 test purchase (B2) → sync proof (B3); 👤 real-iPhone check (B13) |
 | Admin console (web) | live at pro-host.tech/console: all tabs, Bookings, Diagnostics, Change price, header, free Premium grants; listing-wizard web map live 3 Dec, blank until 👤 the key `MAPS_WEB_API_KEY` is added; every admin rules path tested | 👤 walk-through (D7) → fixes (D8, D10) → Android admin removal (D9) |
-| Backend | live (main, strict prodcheck passes); Red December offers in both stores; deploy retries quota and IAM-invoker failures; cold starts ~0.3 s (3 Dec); uptime checks written (👤 one role, E10) | App Check re-measure (E2, ~13 Dec); 👤 security clean-up (E8); cost and resilience backlog (E12) |
+| Backend | live (main, strict prodcheck passes); Red December offers in both stores; deploy retries quota and IAM-invoker failures; cold starts ~0.3 s (3 Dec); uptime checks on (E10, 5 Dec) | App Check re-measure (E2, ~13 Dec); 👤 security clean-up (E8); cost and resilience backlog (E12) |
 | AI agent | own project social-agent-999 since 1 Dec (1-hour check clean); console app is the main console | G4 clean-up 8 Dec; 👤 LinkedIn approval (J3); 👤 try the redesigned console (K7) |
 | Marketing | Red December live everywhere (website, agent, push sent 1 Dec); December video kit delivered (24 videos, 9:16) | 👤 delete the 1 Dec Instagram items and post the kit by hand (L4); end the campaign after 31 Dec (L7) |
 
@@ -49,7 +49,9 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ⏳ **C10** Android 17 location button (Play requirement for API 37): built and released in **1.0.57** (production 100 %, 2 Dec
   23:10 UTC, waiting for Google's review); then 👤 the precise-location declaration in Play Console (C11) uses the text in
   `docs/PLAY_DECLARATIONS.md` §2.
-- ☐ 👤 **C11** Play Console: domain verification and listing deep links (failed while the site was down), fine-location declaration.
+- ◐ 👤 **C11** Play Console: domain verification and listing deep links, credential sharing, fine-location declaration. 5 Dec: owner believes both are done;
+  site side verified (Google reads `handle_all_urls` and `get_login_creds` for all 6 certificates, Play's 3 included; no Play email about location).
+  👤 one look in Play Console (Deep links: credential sharing On; App content: Location permissions completed), then close.
 - ☐ **C12** Baseline Profile (faster start), generated on an emulator in CI.
 
 ### D. Admin console on the web (then out of the Android app)
@@ -76,7 +78,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
   deleting the disabled old key; Essential Contacts, billing profile details, OAuth "secure flows" warning; optional Android Firebase key
   restriction; at the very end remove the temporary remediation access and the read-only audit key (`docs/OWNER_TODO.md`).
 - ⛔ **E9** Google policy restriction on prohost-f766f (stolen key, 25 Oct); appeal received 31 Oct, no answer (3 Dec: web.app still "Site Not Found"). Effects: Hosting off (site on Netlify), quota increases refused. Explained to the owner 3 Dec; nothing to do unless Google writes.
-- ☐ 👤 **E10** Send 2–4 addresses for uptime checks. ✅ **E11** Reminder email sent 2 Dec to 33 of the 34 unfinished sign-ups (1 undeliverable address; Maintenance `profilereminder`).
+- ✅ **E10** Uptime checks on (5 Dec): home, /get, /console every 5 min from 3 regions + alert "ProHost site down" by email (owner granted the role; Maintenance `uptime apply` run 47518006410). ✅ **E11** Reminder email sent 2 Dec to 33 of the 34 unfinished sign-ups (1 undeliverable address; Maintenance `profilereminder`).
 - ◐ **E12** (2 Dec: cache headers already in place: listing share pages 5 min browser / 15 min CDN, sitemap 1 h CDN, images and media 7 days, CSS 1 day) Cost and resilience backlog (`docs/migration/BACKLOG_BACKEND_COST.md`): cache headers, instance limits, CI cost, logs,
   images/CDN, Firestore efficiency, audit-log retention, restore drill, SLOs, DR runbook, Terraform.
 - ◐ **E13** "Download my data": server callable `exportMyData` live (2 Dec); the Profile › Privacy row waits for the owner's OK (DECISIONS 11).
@@ -94,6 +96,9 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
   `lipublish`'s token source (`docs/claude/agent.md`). Meanwhile (5 Dec, no Orshot): 👤 Page kit + 12 Page posts 7–30 Dec posted by hand
   from https://claude.ai/artifact/CwRooQ2drJBLTLhw44c29t (`marketing/linkedin/`); Page location Beirut, Lebanon (Page only); founder post
   only after the Page is complete.
+- ✅ **J6** Content pages ↔ Calendar tasks (5 Dec): ProHost on LinkedIn, ProHost on Instagram and ESPY Donors Management keep the owner's
+  Google Calendar tasks (rollover format) in step at each tick, approval or Posted mark (`tools/tasksync/`); what goes out reaches the
+  social agent through the content desk, Maintenance `contentfeed` and the adapter `knowledge` op (`agentContent.ts`).
 - ✅ **J5** Shorter model replies (29 Nov): only the long fields optional; aitest 42/42, output 440 → 322 tokens per reply, $0.00032 per reply.
 - ✓ **G1/G3** Agent move done 1 Dec 2026 (04:42–05:00 UTC): ProHost's agent paused, 153 documents copied (0 failed), pro-host.tech/ig-webhook, /wa-webhook, /li-webhook and /li-oauth point to social-agent-999, agent active there with lead hand-over; igsmoke and officeleadsmoke green; 1-hour check clean.
 - ⏳ **G4** Clean-up on 8 Dec (scheduled): remove the agent code from ProHost, `agentcleanup` (temporary Owner grant); 👤 asked before ProHost's old `ig_*` data is deleted.
@@ -107,7 +112,8 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ☐ 👤 **K4** Next batches (owner took over the app, 30 Nov): agent settings, rules, knowledge, brand, platforms, simulator, posts.
 - ◐ 👤 **K5** App is the main console since 30 Nov (everything imported); the Sheet is a mirror; the old Control Room retires on your word.
 - ✅ **K7** Console redesigned and live (4 Dec, plan §116 C): Home · Conversations · Configuration · Settings · More, unified inbox, phone and web layouts, three looks. 👤 try it and say what to change.
-- ◐ **K8** WhatsApp front desk live on main (4 Dec): menu first with 3 buttons, crisis check before any choice, Espy on holding, practice Live with AI; crisis text approved; front-desk test 105/105; line in practice mode until the owner's phone test. 👤 send "hello" from your phone, then tap the 3 buttons once Claude switches the line to Live.
+- ✅ **K8** WhatsApp front desk live on main (4 Dec): menu first with 3 buttons, crisis check before any choice, Espy on holding, practice Live with AI; crisis text approved; front-desk test 105/105.
+  5 Dec: owner confirms WhatsApp works. Next (front-desk session): someone tapped all three brands and the agent got lost; better handling of that and similar cases.
   5 Dec: owner says the WABA ID is fixed and approves the practice texts; the front-desk session verified it the same day (read-only `wasetup`): stored ID correct, business verified, webhook active,
   number connected, quality green, messaging available ("send limited" only because calling over SIP is not set up).
 - ◐ **K9** Practice calendar synced with Google Calendar (4 Dec, live): free times offered as a list, holds you confirm (console or "OK A12"), Google event + confirmation, 24 h reminders, two-way sync. 👤 share a "Practice" calendar and your main calendar (free/busy) with run-agent@social-agent-999.iam.gserviceaccount.com, paste both IDs, add places and hours.
@@ -118,8 +124,8 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ✅ **L2** Every other promo off (Play offers, Apple intro offers, PROHOST2026; website and email texts). ✅ **L3** Both stores
   everywhere (website, /get routing, agent texts). ✅ **L6** One push sent 1 Dec (69 accounts, 27 with a device).
 - ✅ **L5** Android 1.0.56 and iOS 1.0.2 live (Red December card and banner). ◐ 👤 **L4** Instagram: the API can't delete the 1 Dec items → delete them in the
-  app; post the December video kit (`marketing/kit-december`, 24 videos 9:16) by hand. 5 Dec: owner approved all 26 items; nothing posted
-  yet, so the plan starts Sun 6 Dec (approval page re-dated).
+  app; post the December video kit (`marketing/kit-december`, 24 videos 9:16) by hand. 5 Dec: owner approved 4 items (3 Dec), 22 wait for
+  his clicks (an "all 26 approved" mark by Claude was undone the same day); nothing posted; plan starts Sun 6 Dec; each day is a Calendar task.
 - ⏳ **L7** (scheduled 1 Jan 07:13 UTC) End the campaign after 31 Dec (Play offer, Apple code, /reddecember page, website texts, agent; the app card/banner stop by themselves).
 - ✅ **L8** Older videos and voiceovers in `marketing/` (folders 01-06, old voiceovers) marked RETIRED (README + RETIRED.txt); post from `kit-december/`.
 

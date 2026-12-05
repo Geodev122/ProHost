@@ -25,6 +25,9 @@ h1{font-weight:800;font-size:clamp(34px,4.4vw,50px);line-height:1.05;letter-spac
 .meter b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .bar{height:8px;background:rgba(255,255,255,.18);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--or);width:0}
 #sync{font-size:13px;color:#b9c4d8;margin-top:10px}
+#calrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:13px;color:#b9c4d8;margin-top:8px}
+#calrow button{font:inherit;font-size:13px;padding:5px 12px;border-radius:999px;border:1px solid #6f86ad;background:transparent;color:#fff;cursor:pointer}
+#calrow button:disabled{opacity:.5;cursor:default}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .cal .dh{font-size:12px;color:#b9c4d8;text-align:center;font-weight:600}
 .cell{aspect-ratio:4/5;border-radius:8px;background:rgba(255,255,255,.06);position:relative;overflow:hidden;font-size:12px;color:#c9d3e4}
@@ -98,6 +101,7 @@ ol{padding-left:1.3em;margin:10px 0 0}ol li{margin:4px 0}
       <div class="meter"><span>Posts live</span><span class="bar"><i id="m3"></i></span><b id="m3t"></b></div>
     </div>
     <div id="sync">Connecting…</div>
+    <div id="calrow"><button type="button" id="calbtn" hidden>Update my Calendar tasks</button><span id="calmsg" aria-live="polite"></span></div>
   </div>
   <div>
     <div class="cal" id="cal" aria-label="December posting calendar"></div>
@@ -142,6 +146,7 @@ ol{padding-left:1.3em;margin:10px 0 0}ol li{margin:4px 0}
 </div></section>
 
 <script type="application/json" id="data">__DATA__</script>
+<script>__TASKSYNC__</script>
 <script>
 {
 const P = JSON.parse(document.getElementById("data").textContent);
@@ -258,8 +263,45 @@ document.addEventListener("change", async (e) => {
   const el = e.target; if (!el.matches("input.tick") || !state.db) return;
   const id = el.dataset.id, prev = state.ticks[id], next = { done: el.checked, at: new Date().toISOString() };
   state.ticks[id] = next; render();
-  try { await state.db.doc("ticks/" + id).set(next); } catch { state.ticks[id] = prev; render(); document.getElementById("sync").textContent = "Couldn't save that tick. Check the connection and try again."; }
+  try { await state.db.doc("ticks/" + id).set(next); } catch { state.ticks[id] = prev; render(); document.getElementById("sync").textContent = "Couldn't save that tick. Check the connection and try again."; return; }
+  calSync(keysFor(id), { reportId: next.done ? id.replace(/-live$/, "") : null });
 });
+
+// ---------- Google Calendar tasks (tools/tasksync): each tick updates its task at once; Live/Scheduled tells the content desk
+const DESK = "trig_01PcC2pkKyfR6yWYZNNdMqoN";
+const TS = window.TaskSync;
+let mcp = null, calBusy = false, calQueue = null;
+function keysFor(id) {
+  if (setupIds.includes(id)) return ["li-setup", "li-founder"];
+  if (id === "F") return ["li-founder"];
+  const p = id.replace(/-live$/, "");
+  return p === "P1" ? ["li-P1", "li-founder"] : ["li-" + p];
+}
+const calMsg = (t) => { document.getElementById("calmsg").textContent = t; };
+function calError(e) {
+  const c = e && e.code;
+  if (c === "server_not_connected" || c === "needs_reauth") return "Google Calendar isn't connected for this page: claude.ai › Settings › Connectors.";
+  if (c === "not_in_manifest" || c === "approval_required") return "Calendar updates are off for this page: press the button to allow them.";
+  return "Couldn't update the Calendar just now; press the button to try again.";
+}
+async function calSync(keys, opts) {
+  if (!mcp || !TS || !state.db || !state.canWrite) return;
+  if (calBusy) { calQueue = Array.from(new Set([...(calQueue || []), ...(keys || [])])); return; }
+  calBusy = true; document.getElementById("calbtn").disabled = true;
+  const tasks = TS.linkedinTasks(P, state.ticks).filter((t) => !keys || keys.includes(t.key));
+  let changed = 0, gone = 0;
+  try {
+    for (const t of tasks) { const r = await TS.sync(mcp, state.db, t); if (r.action === "create" || r.action === "update") changed++; if (r.action === "gone") gone++; }
+    calMsg(changed ? `Calendar updated (${changed} task${changed === 1 ? "" : "s"}) at ${TS.beirutStamp()}.` : "Calendar tasks are up to date." + (gone ? ` ${gone} you deleted stay deleted.` : ""));
+    const rep = opts && opts.reportId && TS.linkedinReport(P, opts.reportId, state.ticks);
+    if (rep && await TS.report(mcp, DESK, rep)) calMsg(document.getElementById("calmsg").textContent + " The AI agent is being told about " + opts.reportId + ".");
+  } catch (e) { calMsg(calError(e)); }
+  finally {
+    calBusy = false; document.getElementById("calbtn").disabled = false;
+    if (calQueue) { const q = calQueue; calQueue = null; calSync(q); }
+  }
+}
+document.getElementById("calbtn").addEventListener("click", () => calSync(null));
 render();
 (async () => {
   const sync = document.getElementById("sync"), claude = window.claude;
@@ -270,10 +312,18 @@ render();
   const user = await claude.use("user").catch(() => null);
   let can = null; try { can = user ? await user.canEdit() : null; } catch { can = null; }
   state.db = db; state.canWrite = can !== false;
+  let firstLoad = true;
+  claude.use("mcp").then(async (m) => {
+    mcp = m; if (!m || !state.canWrite) return;
+    document.getElementById("calbtn").hidden = false;
+    let perm = "prompt"; try { const pm = await claude.use("permissions"); perm = pm ? await pm.state("mcp") : "prompt"; } catch { perm = "prompt"; }
+    calMsg(perm === "granted" ? "Calendar link on." : "Your Google Calendar tasks follow these ticks.");
+  }).catch(() => {});
   const timer = setTimeout(() => { sync.textContent = "Saved ticks can't be reached yet; what you see may be out of date."; }, 10000);
   db.collection("ticks").onSnapshot((snap) => {
     const next = {}; for (const d of snap.docs) next[d.id] = d.data(); state.ticks = next;
-    if (!snap.metadata.fromCache) { clearTimeout(timer); sync.textContent = state.canWrite ? "Your ticks are saved here, and Claude can read them." : "Read-only: only the owner can tick."; }
+    if (!snap.metadata.fromCache) { clearTimeout(timer); sync.textContent = state.canWrite ? "Your ticks are saved here, and Claude can read them." : "Read-only: only the owner can tick.";
+      if (firstLoad) { firstLoad = false; setTimeout(async () => { try { const pm = await claude.use("permissions"); if (mcp && pm && await pm.state("mcp") === "granted") calSync(null); } catch {} }, 1500); } }
     render();
   }, () => { clearTimeout(timer); sync.textContent = "Saved ticks couldn't be loaded."; state.db = null; render(); });
 })();

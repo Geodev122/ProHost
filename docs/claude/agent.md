@@ -1,5 +1,10 @@
 # AI agent (Instagram, WhatsApp, LinkedIn)
 
+- What ProHost has published (5 Dec 2026): the adapter's `knowledge` op returns the release notes plus `contentKnowledge(...)` from the
+  server-only doc `app_config/agent_content` (`functions/src/adapter/agentContent.ts`, cached 5 min), which only Maintenance `contentfeed`
+  writes (fed by the content desk when the owner marks a post live). The agent never reads that doc directly (adapter contract); offers and
+  prices still come only from the live offers. Content management (the owner's LinkedIn/Instagram pages) is separate from the agent.
+
 <!-- Moved verbatim from CLAUDE.md on 29 Nov 2026 (tracker H1). CLAUDE.md keeps the hard rules and points here. -->
 
 - Instagram automation (@prohost.app, `functions/src/instagram/`, `docs/INSTAGRAM.md`): `igWebhook` (`/ig-webhook`) → pure `engine.ts` →

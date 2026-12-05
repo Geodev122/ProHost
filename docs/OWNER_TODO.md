@@ -16,18 +16,19 @@ Last updated: 5 Dec 2026
    English and Arabic texts are on the page; add your own personal line only if you want and only if true.
 3. **K8 WhatsApp:** you said on 5 Dec that you fixed the WABA ID and that you approve the practice texts. The records of 4 Dec show the
    front desk line already live and tested by you; the front-desk session checked on 5 Dec: the stored WABA ID is correct, number connected, quality green,
-   messaging available ("send limited" only means WhatsApp calling is not set up; nothing to do).
-   Still yours from the 4 Dec row: send "hello" from your phone and tap the 3 buttons once Claude switches the line to Live.
-4. **E10 uptime checks: one role (1 min)** (explained in chat 5 Dec). https://console.cloud.google.com/iam-admin/iam?project=prohost-f766f ›
-   row `firebase-adminsdk-fbsvc@prohost-f766f.iam.gserviceaccount.com` › pencil › Add another role › **Monitoring Uptime Check
-   Configuration Editor** › Save; say "E10 done". Claude then turns on the checks (Google opens pro-host.tech, /get and /console every
-   5 minutes from 3 regions and emails you if one is down for 10 minutes; free).
-5. **C11 Play Console declarations (5–10 min)** (explained in chat 5 Dec, texts in `docs/PLAY_DECLARATIONS.md` §1–2): Play Console ›
-   ProHost › Grow users › Deep links › pro-host.tech › Re-check (domain and /listing) › Turn on credential sharing; then the
-   precise-location declaration from the policy notice (App content), with the answers in §2.
-6. **L4 Instagram:** you approved all 26 items on 5 Dec; nothing posted yet, so the plan now starts **Sun 6 Dec** (first item
-   dec_reel_v1_ar) and ends Thu 31 Dec: https://claude.ai/artifact/K3Asx3isdMY76LLzzdcZD8. Post by hand from the page, or tell Claude
-   "publish <id>" for the API (dry run first). Bio link `pro-host.tech/rd` until 31 Dec.
+   messaging available ("send limited" only means WhatsApp calling is not set up; nothing to do). You confirmed on 5 Dec that
+   WhatsApp works: nothing left for you here. The front-desk session is improving how it handles someone who taps all three brands.
+4. ✅ **E10 uptime checks: on (5 Dec).** You granted the role; Claude created the three checks (pro-host.tech, /get, /console, every
+   5 minutes from 3 regions) and the alert "ProHost site down", which emails you if a page fails for 10 minutes. Nothing to do.
+5. **C11 Play Console: a 1-minute look (5 Dec).** You believe credential sharing and the location declaration are done. Claude checked
+   what can be checked from outside: Google reads pro-host.tech's link file and finds both permissions (app links and shared sign-in)
+   for all 6 app certificates, Play's 3 included; no Play email reports a location problem. Play Console has no API for these two
+   switches, so look once: Grow users › Deep links shows credential sharing **On**, and Policy › App content › Location permissions
+   shows **completed**. Say "C11 ok" and Claude closes it.
+6. **L4 Instagram:** you approved 4 items on 3 Dec (dec_post_v1_en, dec_post_v2_ar, dec_post_v3_en, dec_reel_v4_en); the other 22
+   wait for your clicks (5 Dec: Claude had wrongly marked all 26 approved and undid it the same day). Plan dates start **Sun 6 Dec**:
+   https://claude.ai/artifact/K3Asx3isdMY76LLzzdcZD8. Only what you approve goes out: post by hand and press Posted for the day, or
+   tell Claude "publish <id>" (dry run first). Each day is also a task in your Google Calendar, updated by the page.
 7. **D7** walk the 70 console items at pro-host.tech/console — waiting for you: you could not log in to the console from the web yet
    (5 Dec); tell Claude what the login screen shows and Claude helps.
 8. **J3** LinkedIn API: "Under review" on 5 Dec. Claude checks your Gmail every day at 12:47 Beirut and tells you when LinkedIn answers;
@@ -56,7 +57,7 @@ M2 PRs merged.
 | 6 | **Maps API keys**: send Claude the Android package name, SHA-1 and the web domains | Keys are unrestricted; Claude will measure usage first, then restrict | Package is app.geonajjar.prohost; get the SHA-1 from Play Console > App signing. |
 | 7 | **Rotate secrets** (EMAIL_VERIFICATION_SECRET, SMTP password, BOOTSTRAP_SECRET if used) | No rotation yet | Add a new secret version in Console > Secret Manager (never in chat); tell Claude, which redeploys. Rotating EMAIL_VERIFICATION_SECRET invalidates already-sent verification links. |
 | 8 | **Accept the second-owner invitation: psy.geo.elnajjar@gmail.com** (**8 Nov: invitation sent, NOT accepted yet**: IAM shows `projectOwnerInvitee`) | Google refuses adding a Gmail account as Owner through the API (SOLO_MUST_INVITE_OWNERS); it must be an emailed invitation from the console | Console > IAM & Admin > IAM > Grant access > New principal psy.geo.elnajjar@gmail.com > role Owner > Save. The invite arrives by email; that person must open it and Accept. |
-| 9 | **Uptime check URLs** (after item 1) | Chosen 3 Dec: home, /get, /console; checks written (Maintenance `uptime`) | Grant the CI account Monitoring Uptime Check Configuration Editor (see E10 above). |
+| 9 | ✅ **Uptime check URLs** | Done 5 Dec: checks on home, /get, /console and the alert "ProHost site down" (Maintenance `uptime apply`, run 47518006410) | Nothing. |
 | 10 | **Quota increases** (Functions writes 60/min, Cloud Run writes 60/min, Cloud Run instances 100 per project; the 3-hourly watch re-requests 240/240/300 as soon as the restriction lifts) | Claude requested it on 5 Nov; Google blocked it because of the policy restriction (item 1) | Retried automatically by asking Claude after item 1; or Console > IAM & Admin > Quotas. |
 | 11 | **App Check enforcement** decision | Unenforced on every service | Needs 99% verified traffic first (docs/APP_CHECK.md). Claude checks the numbers when asked. |
 | 12 | **At the very end: remove temporary access** | Least privilege | Delete service account claude-remediation@prohost-f766f; remove env secret GOOGLE_REMEDIATION_CREDENTIALS_JSON; then tell Claude to delete the read-only audit key 60ca2966... |

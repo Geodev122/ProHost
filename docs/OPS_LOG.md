@@ -838,6 +838,27 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   60 min a day for all brands, 10 min per person and 3 min per note; notes up to 3 minutes are cut into parts; phrase hints for brand,
   place and help-type names. Details in social-agent docs/OPS_LOG.md.
 
+## 2026-12-05 — Content pages linked to the Calendar tasks; content feed for the social agent; E10 on
+- Owner (5 Dec): link ProHost on LinkedIn, ProHost on Instagram and ESPY Donors Management to his Tasks system so every planned item is a
+  task and every change updates it at once; tell the social agent what goes out (content management stays separate from the agent).
+- `tools/tasksync/tasksync.js` + 8 tests (CI step "TaskSync tests"); LinkedIn page (`plan.py` inlines it) and the Instagram approval
+  page (source moved to `marketing/kit-december/approval/`, new per-day Posted marks, db `posted`) republished with `mcp` (Google
+  Calendar get/create/update_event, Claude Code Remote fire_trigger) and db rules (owner/editors write). Browser tests with a fake
+  runtime: a tick creates/updates its task with the one-tap link; Live/Posted fires the content desk. 33 tasks seeded from the plan
+  and the owner's 4 approvals (cal/<key> docs written to both pages' db).
+- ESPY Donors Management (owner's artifact NN5zyiesh7m4Z4oZRXK2XM, version 11): reminders became rollover tasks (category ESPY) kept in
+  step with each funder (reply, status, next step; ✅ when nothing is left; old reminders adopted through their htmlLink eid); a funder
+  needing action gets a task by itself on page open (only when Calendar is already allowed).
+- Content feed: `functions/src/adapter/agentContent.ts` (+ test), adapter `knowledge` appends it; Maintenance `contentfeed`; content desk
+  session + poke-only scheduled task (ids in `docs/claude/content-studio.md`).
+- E10 done: owner granted Monitoring Uptime Check Configuration Editor; `uptime apply` run 47518006410 created the 3 checks and the
+  alert policy "ProHost site down" (all pages 200); dry run after it to double-check.
+- C11: site side verified with Google's Digital Asset Links API (handle_all_urls + get_login_creds for all 6 certificates); the two
+  Play Console switches have no API, so the owner confirms by sight.
+- K8: owner says WhatsApp works; the "send hello" step is removed. Multi-brand confusion (someone tapped all three brands) passed to the
+  front-desk session.
+- Lesson: never turn an owner's general "OK" into per-item approvals; only his own clicks on the approval page count.
+
 ## 2026-12-05 — LinkedIn audit while J3 waits (no change made)
 - Owner asked what can be done on LinkedIn before the Community Management API is approved. Findings: the app and code are
   ready (`linkedin.ts`, `lipublish`, 6 posts with `linkedin` captions); the request has been pending 6 days.
@@ -858,7 +879,8 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - The kit videos say "Link in bio" in the narration and on an end-card pill. `licut.py` cuts at the pause before that line
   (silencedetect on the line wav), covers the pill with a feathered patch from a pill-free frame, fades the audio and holds the
   last frame 1.4 s. v2's pill comes after the cut, so no patch.
-- Instagram: owner approved all 26 items; the approval page now dates them from Sun 6 Dec. Nothing posted.
+- Instagram: the approval page now dates the plan from Sun 6 Dec. Nothing posted. (Corrected later the same day: Claude had marked all
+  26 approved from a misread message; the owner approved only 4 on 3 Dec. The approvals were restored to his own clicks.)
 - K8: owner says the WhatsApp Business Account ID is fixed and approves the practice texts; the front-desk session was asked to
   verify the stored ID. D7 waits for the owner's console sign-in. Daily Gmail check (scheduled task, 12:47 Beirut) for LinkedIn's answer.
 - K8 verified 5 Dec (front-desk session, read-only `wasetup`): stored WABA ID correct, review approved, business verified, app

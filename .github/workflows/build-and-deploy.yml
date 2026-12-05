@@ -98,6 +98,10 @@ jobs:
           npm run build
           npm test
 
+      # The content pages' Calendar sync (tools/tasksync, inlined into the LinkedIn and Instagram pages).
+      - name: TaskSync tests
+        run: node --test tools/tasksync/*.test.js
+
       # Kotlin and TypeScript share test vectors (tests/vectors): fail if the committed files no longer match the server code.
       - name: Shared test vectors are in sync
         run: node scripts/migration/export_vectors.js --check

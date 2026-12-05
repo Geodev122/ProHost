@@ -4,6 +4,12 @@ One entry per executed step, newest at the bottom. Every step names its evidence
 
 Gate tooling in place (8 Nov 2026): `Parity Gate` workflow (build + unit tests + R8 + 280-render diff vs `refs/design-shots/golden-v1047`, never deploys), `Migration Checks` (shared TS/Kotlin test vectors, parity-table check, diff-tool tests), `scripts/migration/{diff_shots,fetch_ref,compare_android_ios,export_vectors,gen_parity_table,web_smoke}`.
 
+### 5 Dec 2026 — content pages ↔ Calendar tasks, content feed for the social agent
+- LinkedIn, Instagram and ESPY donor pages keep the owner's Google Calendar tasks in step (`tools/tasksync/`, tested); Instagram
+  approval page source in the repo with per-day Posted marks; content desk + Maintenance `contentfeed` + adapter `knowledge`
+  (`agentContent.ts`) tell the social agent what went out. E10 uptime checks on. Records corrected: the owner approved 4 Instagram
+  items, not 26; K8 needs nothing more from him.
+
 ## P0 (freeze, knowledge, tooling) — 8 Nov 2026
 | Step | Result | Evidence |
 |---|---|---|
@@ -550,8 +556,8 @@ C1 step 4 — Storage on iOS: shared `BridgedStorageGateway` (Android paths, con
   (logo, cover, tagline, About, Beirut, Lebanon as the Page location only, button to `/li`, Arabic version), a founder post gated until
   the Page is complete, 12 Page posts 7–30 Dec with media, captions, alt text and steps. Source `marketing/linkedin/plan.py` (writes
   README.md, plan.json and the site); two PDF documents, Page logo and cover, four LinkedIn cuts of the kit videos (`licut.py`: no
-  "Link in bio" in voice or picture) and four `li_post*` images with a comment CTA. Instagram: owner approved all 26 items; plan re-dated
-  from Sun 6 Dec. Tracker J3, L4, K8, D7 updated; daily Gmail check for LinkedIn's answer (12:47 Beirut). Nothing was published.
+  "Link in bio" in voice or picture) and four `li_post*` images with a comment CTA. Instagram: plan re-dated
+  from Sun 6 Dec. (Corrected the same day: the owner approved 4 items, not 26; the other 22 wait for his clicks.) Tracker J3, L4, K8, D7 updated; daily Gmail check for LinkedIn's answer (12:47 Beirut). Nothing was published.
 
 ### 3 Dec 2026 — owner short list and decisions
 Owner list rewritten as numbered steps with direct links (`docs/OWNER_TODO.md` "Your list"); M1/M3/M4/M5 decided (`DECISIONS.md`);

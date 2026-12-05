@@ -19,6 +19,7 @@ import { loadListingRows } from "./listingRows";
 import { leadFromDoc, needsRecording } from "../website/officeLeadSync";
 import { ownerAlertText, recordOfficeLead } from "../website/officeLeads";
 import { RELEASE_KNOWLEDGE } from "../instagram/aiRelease.generated";
+import { readContentKnowledge } from "./agentContent";
 
 export const ADAPTER_DOC = "agent_adapter";
 export const ADAPTER_VERSION = 1;
@@ -108,7 +109,8 @@ const LIVE_DEPS: AdapterDeps = {
     return { ...(await recordOfficeLead(lead, now)), alert: ownerAlertText(lead) };
   },
   health: async () => ({ whatsappAlerts: whatsAppStatusLine((await getFirestore().collection("app_config").doc(WA_DOC).get()).data()) }),
-  knowledge: async () => ({ release: RELEASE_KNOWLEDGE }),
+  // Release notes plus what ProHost has published (agentContent.ts); the agent folds `release` into every brand prompt.
+  knowledge: async () => ({ release: [RELEASE_KNOWLEDGE, await readContentKnowledge()].filter(Boolean).join("\n\n") }),
 };
 
 let cached: { at: number; s: AdapterSettings } | null = null;

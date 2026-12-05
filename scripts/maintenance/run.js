@@ -2945,6 +2945,42 @@ async function smsauth(db, arg) {
   });
 }
 
+// contentfeed (5 Dec 2026): what ProHost has published, for the social agent (functions/src/adapter/agentContent.ts). The content
+// desk session runs it when the owner marks a post Live/Posted. code: empty = what the agent knows today (read-only);
+// "<base64 JSON item>" = dry run; "apply <base64 JSON item>" = upsert; "remove <id>" = dry run; "remove <id> apply" = remove.
+async function contentfeed(db, arg) {
+  const C = require(`${LIB}/adapter/agentContent`);
+  const ref = db.collection("app_config").doc(C.CONTENT_DOC);
+  const items = ((await ref.get()).data() || {}).items || [];
+  const show = (list) => {
+    notice(`contentfeed: ${list.length} item(s) stored: ${list.map((x) => `${x.id} (${x.liveFrom})`).join(", ") || "none"}`);
+    const k = C.contentKnowledge(list, C.beirutDate(Date.now()));
+    notice(`contentfeed: the agent reads today (${k.length} chars): ${k ? k.slice(0, 1500) : "(nothing live yet)"}`);
+  };
+  const words = String(arg || "").trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return show(items);
+  if (words[0] === "remove") {
+    const id = words[1] || "";
+    const next = items.filter((x) => x.id !== id);
+    if (next.length === items.length) return fail(`contentfeed: no item ${id}`);
+    if (words[2] !== "apply") return notice(`contentfeed: dry run, would remove ${id}; code remove ${id} apply`);
+    await ref.set({ items: next, updatedAt: Date.now() }, { merge: true });
+    notice(`contentfeed: removed ${id}`);
+    return show(next);
+  }
+  const apply = words[0] === "apply";
+  const b64 = apply ? words[1] : words[0];
+  let raw;
+  try { raw = JSON.parse(Buffer.from(String(b64 || ""), "base64").toString("utf8")); } catch { return fail("contentfeed: code is not base64 JSON"); }
+  const item = C.normalizeItem(raw, Date.now());
+  if (typeof item === "string") return fail(`contentfeed: refused: ${item}`);
+  const next = C.mergeItems(items, item);
+  if (!apply) { notice(`contentfeed: dry run, would store ${item.id} (${item.platform}, live from ${item.liveFrom}): ${item.explain}; code apply <same>`); return; }
+  await ref.set({ items: next, updatedAt: Date.now() }, { merge: true });
+  notice(`contentfeed: stored ${item.id} (${item.platform}, live from ${item.liveFrom})`);
+  show(next);
+}
+
 (async () => {
   require(`${LIB}/lib/admin`);
   const db = admin.firestore();
@@ -3009,6 +3045,7 @@ async function smsauth(db, arg) {
   else if (task === "applekey") await applekey(db);
   else if (task === "alerts") await alerts(db, arg);
   else if (task === "uptime") await uptime(arg);
+  else if (task === "contentfeed") await contentfeed(db, arg);
   else if (task === "applesync") await applesync(db);
   else if (task === "appcheck") await appcheck(arg);
   else if (task === "reviewaccounts") await reviewaccounts(db, auth, arg);

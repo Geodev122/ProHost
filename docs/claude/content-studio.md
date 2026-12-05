@@ -67,3 +67,21 @@ Maintenance tasks `igmedia`, `igpublish`, `iginsights`. The full list of what th
   2256x382 (the logo covers the bottom left on desktop). PDF documents are 1080x1350 slides from grid-look HTML
   (`projects/2026-12-05-linkedin-page/`, `make-pdf.py`).
 - Captions name no country or city; the Page location field (Beirut, Lebanon) is the only place a place is named.
+
+## Calendar tasks and the content desk (5 Dec 2026)
+- The owner's content pages are linked to his Tasks system (Google Calendar events in the rollover format of the Task Snooze artifact
+  https://claude.ai/artifact/UgKnYzBwpNZyjcXFTDSuCK): ProHost on LinkedIn (14 tasks: Page setup, founder post, P1–P12), ProHost on
+  Instagram (review task + one task per posting day) and ESPY Donors Management (one task per funder that needs action, category ESPY).
+- Shared code `tools/tasksync/tasksync.js` (tests `tasksync.test.js`, run in CI): the pages inline it (`plan.py --site`, the approval page's
+  `assemble.js`) and call Google Calendar through the artifact `mcp` capability as the owner, so a tick, an approval or a Posted mark
+  updates its task at once. Each page keeps `cal/<key>` = {eventId, sig, planDue, done} in its db; an unchanged task costs no call.
+- Rules: the page owns the plan text and its done state; Calendar owns the date (rollover and Postpone move it; the page moves it only
+  when the plan date itself changes); a task the owner closed (✅) in Calendar stays closed until the page reopens it; a deleted event is
+  never re-created; anything a helper appends after the "Sync key" line is kept. Never write ticks, approvals or Posted marks for the owner.
+- Instagram day tasks open the Posted box only when every item of that day is approved by the owner (db `posted/<date>`).
+- Content desk: session `session_01PcAGkiP9kgkxcVkhZUwQwC` (sonnet, ProHost repo) with the poke-only scheduled task
+  `trig_01PcC2pkKyfR6yWYZNNdMqoN`. A LinkedIn Scheduled/Live tick or an Instagram Posted mark fires it with "CONTENT REPORT v1" + JSON; the
+  desk writes a plain explanation and runs Maintenance `contentfeed apply <base64>`, which upserts `app_config/agent_content`. The adapter's
+  `knowledge` op appends the live items to the release notes, so the social agent knows what people saw (Instagram and WhatsApp alike).
+- Lesson: the approval page's source now lives in `marketing/kit-december/approval/` (build.js for media + items.json, assemble.js for
+  the HTML); `site/` is not committed.
