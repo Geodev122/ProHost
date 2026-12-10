@@ -1123,3 +1123,13 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   created in Ads Manager yet. Next owner steps: authorise the ad account on the app, switch it to Live, then the token or the
   manual build.
 
+## 2026-12-10 — Meta campaign set to the owner's brief: Arabic reel, 5 USD over 3 days
+- Owner: ad account linked to the app; "do the campaigns, use the Arabic reel last created, budget is 5 USD over 3 days".
+- Still blocked on the token: read-only `--check` again got Meta code 2500 (no token in the session: no network secret and no
+  `META_ACCESS_TOKEN`). Nothing is created in Ads Manager yet.
+- Kit changed so one `--apply` does the brief: both campaigns run only the Arabic ad (`ad-ar.mp4`, v2), lifetime budgets 3 USD
+  (Android installs) + 2 USD (iPhone traffic) = 5 USD, 3 days from the next Beirut midnight (or `--start`), capped at 31 Dec;
+  any phone language (no locale split with one language). Meta's v27.0 ad set reference: minimum 0.50 USD a day per ad set with
+  lowest-cost bidding billed on impressions (1 USD for accounts in some countries), applied to lifetime budgets per day.
+  `create.js` stops if the ad account isn't in USD or the budgets don't add up to `budget.total`; dates are saved in `state.json`.
+

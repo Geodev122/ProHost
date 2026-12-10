@@ -71,18 +71,24 @@ node marketing/meta-ads/create.js --check
 node marketing/meta-ads/create.js --apply
 ```
 
-`--check` lists the ad account, app, Page and Instagram account the token sees and what is missing. `--apply` uploads the two
-videos and covers, then creates (all PAUSED):
+`--check` lists the ad account, app, Page and Instagram account the token sees and what is missing. `--apply` uploads the
+Arabic video and cover, then creates (all PAUSED). Owner's brief, 10 Dec: **the Arabic reel only, 5 USD in total over 3 days.**
 
-| Campaign | Objective | Ad sets | Ad |
-|---|---|---|---|
-| ProHost · Red December · Android installs | App promotion, Play URL | EN (English locale), AR (Arabic locale); Android, mobile | the EN / AR video, button Install now, deep link above |
-| ProHost · Red December · iPhone (App Store code page) | Traffic | EN, AR; iOS, mobile | the EN / AR video, button Learn more → the Red December page (`utm_content=iphone_en/ar`) |
+| Campaign | Objective | Lifetime budget | Ad set | Ad |
+|---|---|---|---|---|
+| ProHost · Red December · Android installs | App promotion, Play URL | 3 USD | AR; Android, mobile | `ad-ar.mp4`, button Install now, deep link above |
+| ProHost · Red December · iPhone (App Store code page) | Traffic | 2 USD | AR; iOS, mobile | `ad-ar.mp4`, button Learn more → the Red December page (`?lang=ar`, `utm_content=iphone_ar`) |
 
-Placeholders the owner changes in Ads Manager before publishing: country (Lebanon), ages 25-65, daily budget (10 / 5 in the
-account's currency, campaign budget), the end (31 Dec 23:59 Beirut, when the code ends), and Meta's "Advantage+ creative"
-options (the ads already have their own sound and text). Copy: `caption.md` of the studio project (primary text without the
-hashtags) and the headline "Your first year of Premium, free" / "أوّل سنة Premium ببلاش". Created IDs go to `state.json`
-(no secrets); running `--apply` again only adds what is missing.
+- Dates: 3 days from the next midnight in Beirut after `--apply` (or `--start YYYY-MM-DD`), never past 31 Dec 23:59 when the
+  code ends. Saved in `state.json`, so a re-run keeps them. If you publish later than the start, move the dates in Ads Manager.
+- Minimum: Meta asks for at least 0.50 USD a day per ad set with lowest-cost bidding billed on impressions (1 USD for ad accounts
+  registered in some richer countries): 1 and 0.67 USD a day fit. If Meta refuses a budget, raise it or drop the iPhone campaign.
+- Audience: Lebanon, ages 25-65, any phone language (one language, so no locale split; `localeTargeting` in `campaign.json` turns
+  it back on). The English ad and ad sets come back by adding `"en"` to each campaign's `adsets` and a budget for them.
+- The script stops if the ad account's currency isn't USD, or if the campaigns' budgets don't add up to 5.
+
+Before publishing, check in Ads Manager: country, ages, budget, dates and Meta's "Advantage+ creative" options (the ad already
+has its own sound and text). Copy: `caption.md` of the studio project (primary text without the hashtags) and the headline
+"أوّل سنة Premium ببلاش". Created IDs go to `state.json` (no secrets); running `--apply` again only adds what is missing.
 
 If Meta asks for a special ad category: ProHost rents clinics and offices to professionals, not housing; the script sends none.

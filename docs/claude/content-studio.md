@@ -155,3 +155,6 @@ Maintenance tasks `igmedia`, `igpublish`, `iginsights`. The full list of what th
   `create.js` uses by default). Meta's Graph API can't create an app or set its store IDs, ad accounts or Live mode (it updates
   only URLs and emails, with the app secret), so those stay the owner's steps. App Dashboard save errors seen: Bundle ID is a
   tag field (press Enter), and App domains must be empty unless a Website platform with that Site URL exists.
+- Small budgets: Meta's minimum is per ad set per day (v27.0: 0.50 USD with lowest-cost bidding billed on impressions, 1 USD for
+  accounts in some countries, 40 USD if billed on app installs), and it applies to lifetime budgets day by day. Lifetime budgets
+  need fixed start and end times, so `create.js` saves the schedule in `state.json`; with one language, skip the locale split.

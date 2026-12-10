@@ -5,6 +5,7 @@
  * usage: node marketing/meta-ads/create.js --plan     no network: what would be created, with the copy and files
  *        node marketing/meta-ads/create.js --check    read-only: token, ad account, app, Page, Instagram account
  *        node marketing/meta-ads/create.js --apply [--account act_123] [--app 123] [--page 123] [--ig 123] [--only android]
+ *                                                  [--start YYYY-MM-DD]   first day (Beirut); default: tomorrow
  *
  * No token lives in this script or in state.json. The owner saves the Meta token in the cloud environment's settings: as a
  * network secret for graph.facebook.com (the proxy adds it to each request), or as the environment variable META_ACCESS_TOKEN
@@ -26,6 +27,22 @@ const state = fs.existsSync(STATE) ? JSON.parse(fs.readFileSync(STATE, "utf8")) 
 const save = () => fs.writeFileSync(STATE, JSON.stringify(state, null, 1) + "\n");
 const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 const LANGS = ["en", "ar"];
+const camps = C.campaigns.filter((c) => !ONLY || c.key === ONLY);
+const USED = LANGS.filter((l) => camps.some((c) => c.adsets.includes(l)));   // languages the chosen campaigns run in
+const BEIRUT = 2 * 3600e3;   // Beirut is UTC+2 from late October to late March (the whole campaign)
+const beirut = (ms) => new Date(ms + BEIRUT).toISOString().slice(0, 19) + "+0200";
+function schedule() {
+  // Lifetime budgets need fixed dates: start at Beirut midnight (tomorrow, or --start), end budget.days later, never after endTime.
+  const want = opt("start");
+  if (want && !/^\d{4}-\d{2}-\d{2}$/.test(want)) throw new Error("--start takes a date, YYYY-MM-DD");
+  const local = new Date(Date.now() + BEIRUT);
+  const start = want ? Date.parse(want + "T00:00:00Z") - BEIRUT
+    : Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + 1) - BEIRUT;
+  const end = Math.min(start + C.budget.days * 864e5 - 60e3, Date.parse(C.endTime));
+  if (start < Date.now() - 36e5) throw new Error(`--start ${want} is in the past`);
+  if (end - start < 864e5) throw new Error("the schedule is shorter than a day (Meta needs more than 24 hours)");
+  return { start: beirut(start), end: beirut(end) };
+}
 
 // ---- copy: caption.md's first two code blocks are the English and Arabic ad captions; ads drop the hashtag line
 const md = fs.readFileSync(path.join(ROOT, C.captionFile), "utf8");
@@ -34,7 +51,6 @@ const noTags = (t) => t.split("\n").filter((l) => !/^#/.test(l.trim())).join("\n
 const primary = { en: noTags(blocks[0]), ar: noTags(blocks[1]) };
 if (!/REDDECEMBER/.test(primary.en) || !/REDDECEMBER/.test(primary.ar)) throw new Error("caption.md: the first two blocks must be the ad captions");
 const linkFor = (c, lang) => (c.link === "playUrl" ? C.app.playUrl : c.link[lang]);
-const camps = C.campaigns.filter((c) => !ONLY || c.key === ONLY);
 
 // ---- Graph API through curl (curl goes through the session proxy with its CA bundle)
 const enc = (v) => (typeof v === "string" ? v : JSON.stringify(v));
@@ -71,15 +87,17 @@ const byName = (p, name, fields = "id,name,status") =>
 
 // ---- plan (no network)
 function plan() {
-  console.log(`Plan · API ${C.apiVersion} · all PAUSED · ends ${C.endTime} · ${C.audience.countries.join(",")} · ages ${C.audience.ageMin}-${C.audience.ageMax}`);
-  for (const lang of LANGS) {
+  const sch = state.schedule || schedule();
+  console.log(`Plan · API ${C.apiVersion} · all PAUSED · ${C.audience.countries.join(",")} · ages ${C.audience.ageMin}-${C.audience.ageMax}`);
+  console.log(`  budget ${C.budget.total} ${C.budget.currency} in total over ${C.budget.days} days: ${sch.start} → ${sch.end}${state.schedule ? " (saved)" : " (if run now)"}`);
+  for (const lang of USED) {
     const m = C.media[lang];
     for (const f of [m.video, m.thumb]) { const s = fs.statSync(path.join(ROOT, f)); console.log(`  file ${f} (${(s.size / 1048576).toFixed(1)} MB)`); }
   }
   for (const c of camps) {
-    console.log(`\nCampaign "${c.name}"  ${c.objective}  daily budget ${c.dailyBudget} (account currency, placeholder)`);
+    console.log(`\nCampaign "${c.name}"  ${c.objective}  lifetime budget ${c.lifetimeBudget} ${C.budget.currency}`);
     for (const lang of c.adsets) {
-      console.log(`  Ad set ${lang.toUpperCase()}: ${c.os} · locale ${C.audience.locales[lang]} · optimise ${c.optimization.join(" → ")}`);
+      console.log(`  Ad set ${lang.toUpperCase()}: ${c.os} · ${C.audience.localeTargeting ? `locale ${C.audience.locales[lang]}` : "any phone language"} · optimise ${c.optimization.join(" → ")}`);
       console.log(`    Ad: video ${C.media[lang].video} · button ${c.cta} → ${linkFor(c, lang)}` + (c.key === "android" ? ` (opens the app at ${C.app.androidDeepLink} if installed)` : ""));
       console.log(`    Headline: ${C.headline[lang]}`);
       console.log(`    Primary text (${primary[lang].length} chars): ${primary[lang].split("\n")[0]} …`);
@@ -126,7 +144,9 @@ function discover() {
   } catch (e) { console.log(`  instagram_accounts: ${e.message}`); }
   if (ig) { state.ig = ig; console.log(`  Instagram used: ${ig}`); } else console.log("  no Instagram account: ads will show under the Page's name on Instagram");
 
-  for (const lang of LANGS) {
+  if (C.budget.currency && acct.currency !== C.budget.currency)
+    console.log(`  MISMATCH: the ad account is in ${acct.currency}, the budget in campaign.json is in ${C.budget.currency}: --apply stops until they match`);
+  for (const lang of C.audience.localeTargeting ? USED : []) {
     const want = C.audience.locales[lang];
     const hits = list("/search", { type: "adlocale", q: want });
     const hit = hits.find((h) => h.name === `${want} (All)`) || hits.find((h) => h.name === want) || hits[0];
@@ -144,7 +164,7 @@ const minor = (amount) => String(Math.round(amount * (ZERO_DECIMAL.has(state.cur
 
 function uploadMedia(acct) {
   state.videos = state.videos || {}; state.thumbs = state.thumbs || {};
-  for (const lang of LANGS) {
+  for (const lang of USED) {
     if (!state.thumbs[lang]) {
       const r = api("POST", `/${acct.id}/adimages`, {}, { filename: path.join(ROOT, C.media[lang].thumb) });
       state.thumbs[lang] = Object.values(r.images)[0].hash; save();
@@ -167,7 +187,13 @@ function uploadMedia(acct) {
 
 function apply() {
   const { acct, app, page, ig } = discover();
-  if (!page) throw new Error("stopped: a Facebook Page is needed (see README step A2)");
+  if (!page) throw new Error("a Facebook Page is needed (see README step A2)");
+  if (C.budget.currency && acct.currency !== C.budget.currency)
+    throw new Error(`the ad account is in ${acct.currency}, campaign.json's budget is in ${C.budget.currency}: convert lifetimeBudget (and budget.currency) first`);
+  const sum = camps.reduce((n, c) => n + c.lifetimeBudget, 0);
+  if (!ONLY && Math.abs(sum - C.budget.total) > 0.001) throw new Error(`the campaigns' lifetimeBudget add up to ${sum}, budget.total is ${C.budget.total}`);
+  state.schedule = state.schedule || schedule(); save();
+  console.log(`schedule ${state.schedule.start} → ${state.schedule.end} (Beirut), budget ${sum} ${acct.currency} in total`);
   uploadMedia(acct);
   state.campaigns = state.campaigns || {};
   for (const c of camps) {
@@ -176,8 +202,8 @@ function apply() {
     let camp = s.id ? { id: s.id } : byName(`/${acct.id}/campaigns`, c.name);
     if (!camp) {
       camp = api("POST", `/${acct.id}/campaigns`, { name: c.name, objective: c.objective, status: "PAUSED", special_ad_categories: [],
-        daily_budget: minor(c.dailyBudget), bid_strategy: "LOWEST_COST_WITHOUT_CAP" });
-      console.log(`campaign "${c.name}" created (${camp.id})`);
+        lifetime_budget: minor(c.lifetimeBudget), bid_strategy: "LOWEST_COST_WITHOUT_CAP" });
+      console.log(`campaign "${c.name}" created (${camp.id}), lifetime budget ${c.lifetimeBudget} ${acct.currency}`);
     } else console.log(`campaign "${c.name}" exists (${camp.id})`);
     s.id = camp.id; save();
 
@@ -186,8 +212,10 @@ function apply() {
       let as = s.adsets[lang] ? { id: s.adsets[lang] } : byName(`/${acct.id}/adsets`, asName);
       if (!as) {
         const targeting = { geo_locations: { countries: C.audience.countries }, age_min: C.audience.ageMin, age_max: C.audience.ageMax,
-          locales: [state.locales[lang]], user_os: [c.os], device_platforms: ["mobile"], targeting_automation: { advantage_audience: 0 } };
-        const base = { name: asName, campaign_id: camp.id, status: "PAUSED", billing_event: "IMPRESSIONS", end_time: C.endTime, targeting };
+          ...(C.audience.localeTargeting ? { locales: [state.locales[lang]] } : {}),
+          user_os: [c.os], device_platforms: ["mobile"], targeting_automation: { advantage_audience: 0 } };
+        const base = { name: asName, campaign_id: camp.id, status: "PAUSED", billing_event: "IMPRESSIONS",
+          start_time: state.schedule.start, end_time: state.schedule.end, targeting };
         if (c.objective === "OUTCOME_APP_PROMOTION") base.promoted_object = { application_id: app.id, object_store_url: C.app.playUrl };
         else base.destination_type = "WEBSITE";
         let lastErr;
