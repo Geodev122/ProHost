@@ -74,7 +74,8 @@ The agent **reads** app data and **writes only its own collections**. This is en
 `functions/src/instagram/readOnlyAccess.test.ts`, which fails if any agent source writes outside `ig_*` and its
 own config documents (`app_config/instagram`, `instagram_knowledge`, `instagram_offers`).
 **10 Dec 2026 (G4):** the agent and that test moved to Geodev122/social-agent (project social-agent-999). In prohost-f766f the
-`ig_*` collections and `app_config/instagram_*` docs are retired (deleted after the owner's OK, Maintenance `igpurge`);
+`ig_*` collections and `app_config/instagram_*` docs are retired: deleted on 10 Dec 2026 after the owner's OK (Maintenance `igpurge`:
+148 docs in 8 collections, 3 config docs, 9 copied key fields; kept the studio's `ig_stats/published` marker);
 `app_config/instagram` keeps only the content studio's Instagram token (`accessToken`, `igUserId`, `tokenExpiresAt`,
 `tokenRefreshedAt`, `tokenFrom`), written by the agent through `agentAdapter` op `studioToken`.
 

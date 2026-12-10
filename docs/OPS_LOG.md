@@ -893,3 +893,10 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   functions, the Control Room copy, the webhook rewrites and the agent Maintenance tasks removed (deploy deletes the functions).
   J6: Instagram token 20 days left; the 7 Dec renewal failed (fixed in social-agent: daily retries, reason logged; renewed tokens are
   handed to ProHost's content studio through `agentAdapter` op `studioToken`).
+- 10 Dec 2026 — G4 finished. Deploy 48478835849 (1f61bc7) green: 11 agent functions deleted, `agentAdapter` kept. The deploy left
+  `igSheetSync` (ACTIVE + Scheduler job): new Maintenance `fndelete` (allow-list) deleted both, dry run after = 404. social-agent
+  `health` after the deploy: adapter round trip OK; `officeleadsmoke` OK (lead reaches the agent and the contact book); `iginsights`
+  reads the studio token (20 days left). `igpurge apply` (owner chose "Delete old copy", 8 Dec): 148 docs in 8 `ig_*` collections,
+  3 `app_config/instagram_*` docs and 9 copied key fields deleted, `ig_stats/published` and the token fields kept; recount 0.
+  `iamtrim run-ig apply` refused (HTTP 403 "Policy update access denied", like E8): optional owner click, steps in `GCP_IAM.md`.
+  Lesson: a `--force` deploy does not always delete a scheduled function; check prodcheck's `notInCode` after removing exports.

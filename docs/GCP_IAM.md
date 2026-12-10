@@ -181,4 +181,15 @@ Done by Claude with a temporary admin account (`claude-remediation`, to be delet
   Cloud Storage or Secret Manager (no `secrets:` binding, no Storage call on its code path), has no event trigger or schedule and
   calls no other Cloud Run service. Maintenance `iamtrim run-ig apply` removes `roles/storage.objectUser`,
   `roles/secretmanager.secretAccessor`, `roles/eventarc.eventReceiver` and `roles/run.invoker` from it; `iamtrim run-ig rollback` adds
-  them back. Result below.
+  them back.
+- **Result (10 Dec):** dry run (run on branch `claude/sharp-clarke-w4rlh2`) listed `run-ig`'s 11 roles: cloudtrace.agent,
+  datastore.user, eventarc.eventReceiver, firebaseauth.viewer, firebasecloudmessaging.admin, logging.logWriter,
+  monitoring.metricWriter, run.invoker, secretmanager.secretAccessor, serviceusage.serviceUsageConsumer, storage.objectUser.
+  `apply` was refused like E8: HTTP 403 "Policy update access denied" (the CI account cannot set the project IAM policy, by design).
+  Nothing changed. **Owner step (optional, same page as E8):** IAM › `run-ig@prohost-f766f.iam.gserviceaccount.com` › Edit › remove
+  Storage Object User, Secret Manager Secret Accessor, Eventarc Event Receiver and Cloud Run Invoker › Save. Undo: add them back on
+  the same page. After the click: `iamtrim run-ig` dry run, social-agent `health` (adapter round trip), `logerrors 1`.
+- `igSheetSync` (a scheduled function the `--force` deploy left behind, still ACTIVE with its Scheduler job ENABLED) was deleted
+  with Maintenance `fndelete igSheetSync apply` (Scheduler job HTTP 200, function delete started; dry run after: both HTTP 404).
+- Optional owner step: `run-ig` no longer needs the "ProHost IG Automations" Sheet (no ProHost code calls Sheets any more); remove
+  it from the Sheet's sharing if you like.

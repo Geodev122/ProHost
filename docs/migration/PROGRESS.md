@@ -11,7 +11,10 @@ Gate tooling in place (8 Nov 2026): `Parity Gate` workflow (build + unit tests +
   rewrites, Maintenance `igsetup`/`igsmoke`/`igtest`/`aitest`/`lipublish` and `agentmove.js`. Kept `agentAdapter` (types and release
   text moved into `functions/src/adapter/`), new op `studioToken` (the agent hands its renewed Instagram token to the studio).
 - Website leads: hand-over to the agent; on failure recorded directly. `officeleadsmoke` rewritten for that path.
-- `iamtrim run-ig` (storage.objectUser + secretmanager.secretAccessor) and `igpurge` (owner OK 8 Dec) added.
+- `iamtrim run-ig` (storage.objectUser, secretmanager.secretAccessor, eventarc.eventReceiver, run.invoker) and `igpurge` (owner OK
+  8 Dec) added. Deploy 48478835849 green (11 functions deleted); `fndelete` removed the left-over `igSheetSync`; `igpurge apply`
+  deleted 148 docs + 3 config docs + 9 key fields (recount 0); `iamtrim run-ig apply` refused (403, owner click, `GCP_IAM.md`).
+  After the deploy: social-agent `health` adapter round trip OK, `officeleadsmoke` OK, `iginsights` reads the studio token.
 
 ### 5 Dec 2026 — content pages ↔ Calendar tasks, content feed for the social agent
 - LinkedIn, Instagram and ESPY donor pages keep the owner's Google Calendar tasks in step (`tools/tasksync/`, tested); Instagram

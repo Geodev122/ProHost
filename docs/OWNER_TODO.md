@@ -4,7 +4,16 @@
 (newest additions included) until the owner marks them done or decides otherwise. Add new items the moment they arise.
 Update the status column and date when something changes. Never put secrets here.
 
-Last updated: 5 Dec 2026
+Last updated: 10 Dec 2026
+
+## New 10 Dec 2026
+- **J6 Instagram token (20 days left, expires about 30 Dec).** The agent's renewal on 7 Dec failed; it now retries every day from
+  11 Dec 06:00 UTC and Claude checks the result. If you prefer not to wait: social-agent console › Platforms › Instagram › Reconnect.
+  A renewed token reaches the content studio on its own (G4).
+- **Optional, same page as E8:** Google Cloud console › IAM (project prohost-f766f) › `run-ig@…` › Edit › remove Storage Object User,
+  Secret Manager Secret Accessor, Eventarc Event Receiver and Cloud Run Invoker › Save (it now runs only the agent's adapter; Claude
+  cannot change IAM). You may also remove `run-ig` from the "ProHost IG Automations" Sheet's sharing.
+- ✅ G4 done: the agent's old copy left ProHost (code, functions, data); the CI account's access to the agent project is gone.
 
 ## Your list (5 Dec 2026) — only what you do; same IDs as the live tracker and `docs/ROADMAP.md`
 1. **LinkedIn Page, today (J3, posted by hand while LinkedIn reviews the API).** Open https://claude.ai/artifact/CwRooQ2drJBLTLhw44c29t:
@@ -65,7 +74,7 @@ M2 PRs merged.
 | 10 | **Quota increases** (Functions writes 60/min, Cloud Run writes 60/min, Cloud Run instances 100 per project; the 3-hourly watch re-requests 240/240/300 as soon as the restriction lifts) | Claude requested it on 5 Nov; Google blocked it because of the policy restriction (item 1) | Retried automatically by asking Claude after item 1; or Console > IAM & Admin > Quotas. |
 | 11 | **App Check enforcement** decision | Unenforced on every service | Needs 99% verified traffic first (docs/APP_CHECK.md). Claude checks the numbers when asked. |
 | 12 | **At the very end: remove temporary access** | Least privilege | Delete service account claude-remediation@prohost-f766f; remove env secret GOOGLE_REMEDIATION_CREDENTIALS_JSON; then tell Claude to delete the read-only audit key 60ca2966... |
-| 16 | ~~Sheet access cleanup~~ **Done and verified 8 Nov** (only you and run-ig have access) - **Sheet access cleanup** ("ProHost IG Automations") | run-ig now has Editor (done). The default compute account no longer needs it. | Open the Sheet > Share > remove `646730915838-compute@developer.gserviceaccount.com`. Only if you re-run the Maintenance task `igsetup`, also share with firebase-adminsdk-fbsvc@prohost-f766f.iam.gserviceaccount.com as Editor. |
+| 16 | ~~Sheet access cleanup~~ **Done and verified 8 Nov** (only you and run-ig have access) - **Sheet access cleanup** ("ProHost IG Automations") | run-ig now has Editor (done). The default compute account no longer needs it. | Open the Sheet > Share > remove `646730915838-compute@developer.gserviceaccount.com`. (10 Dec: `igsetup` is gone and ProHost no longer uses the Sheet.) |
 | 17 | **Play Console declarations** (answers ready in `docs/PLAY_DECLARATIONS.md`) (from the Play policy notes) | Required by the 29 Oct policy update | Fine-location declaration; Data safety update (no camera/photo-library permissions); trader status (due Nov 2026); Android 17 location button before 27 Jan 2027 (dev task). |
 | 18 | **Create the billing budget with email alerts** | Claude enabled the Budget API but has no permission on billing account 0180BD-0CF1C4-55BA21 | Either: Console > Billing > Budgets & alerts > Create budget > scope project ProHost, amount per month (suggest 50 USD), alerts 50/90/100% + forecast, add email geo.elnajjar@gmail.com. Or: Billing > Account management > Add principal claude-remediation@prohost-f766f.iam.gserviceaccount.com with role Billing Account Costs Manager, tell Claude, and remove it afterwards. |
 | 19 | **BOOTSTRAP_SECRET: disable, then delete** (verified 8 Nov: unused by code and services; the intruder's only reads on 5 Nov were refused) | Nothing uses it; disabling is reversible | Console > Secret Manager > BOOTSTRAP_SECRET > Versions > Disable; delete after a quiet week (docs/OWNER_GUIDE.md C6). |
