@@ -900,3 +900,13 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   3 `app_config/instagram_*` docs and 9 copied key fields deleted, `ig_stats/published` and the token fields kept; recount 0.
   `iamtrim run-ig apply` refused (HTTP 403 "Policy update access denied", like E8): optional owner click, steps in `GCP_IAM.md`.
   Lesson: a `--force` deploy does not always delete a scheduled function; check prodcheck's `notInCode` after removing exports.
+- 10 Dec 2026 — Google reinstated prohost-f766f (9 Dec 17:45 UTC, "fix any outstanding issues"). Read-only checks on `main`
+  (`hostingcheck`, `keysecurity`, `iamaudit`, `activityaudit`): Hosting serves again (live release 10 Dec 05:59), pro-host.tech stays
+  on Netlify; 7-day sensitive activity = CI `SetIamPolicy` at the 3 and 10 Dec deploys (the "Project-IAM-changed" mails), the owner's
+  5 Dec console change and 3 Dec Maps key; nothing unknown. Outstanding owner steps listed in `GCP_IAM.md` and tracker M6.
+  Cloud Run warnings worth a look later: `changeslotprice` 12× `app_check_unverified` (E2 on 13 Dec), `assigninitialrole` 2× "Invalid
+  request" (malformed calls).
+- 10 Dec 2026 — Launch blocker fixed in code (§125 step 1): new listings by Pro Hosts were refused by the rules because the save sent
+  `isActiveSubscription=true`. Host saves now send `toOwnerWriteMap()` (no server-owned flags) as a merge. Rules 61/61, e2e 18/18
+  (one new test goes through the rules with the host's token), functions 218/218, all run locally (the Firestore emulator jar
+  downloads here). Lesson: e2e writes with the Admin SDK skip the rules, so a client payload must also be replayed through the rules.

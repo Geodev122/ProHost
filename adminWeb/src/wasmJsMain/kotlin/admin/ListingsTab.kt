@@ -67,8 +67,8 @@ private fun matchesCategory(space: Json, categoryId: String?): Boolean {
 }
 
 private fun matchesStatus(space: Json, filter: String): Boolean = when (filter) {
-  "ACTIVE_30D" -> space["isActiveSubscription"].bool()
-  "EXPIRED" -> !space["isActiveSubscription"].bool()
+  "ACTIVE_30D" -> space["isActiveSubscription"].bool(true)
+  "EXPIRED" -> !space["isActiveSubscription"].bool(true)
   "VERIFIED" -> space["isVerified"].bool()
   "PENDING_VERIFICATION" -> space["verificationDocUrl"].str().isNotBlank() && !space["isVerified"].bool()
   else -> true
@@ -157,7 +157,7 @@ fun ListingsTab(gateway: AdminGateway) {
       ListingCard(
         space,
         onDocument = { scope.launch { try { openUrl(Json.parse(gateway.call("adminVerificationDocUrl", """{"spaceId":${jsonQuote(space["id"].str())}}"""))["url"].str()) } catch (e: Throwable) { notice = "Couldn't open the document. (${friendlyError(e)})" } } },
-        onToggleActive = { scope.launch { notice = try { gateway.call("setListingSubscriptionActive", """{"spaceId":${jsonQuote(space["id"].str())},"active":${!space["isActiveSubscription"].bool()}}"""); refresh++; "Listing subscription active status toggled" } catch (e: Throwable) { "Failed to toggle subscription status: ${friendlyError(e)}" } } },
+        onToggleActive = { scope.launch { notice = try { gateway.call("setListingSubscriptionActive", """{"spaceId":${jsonQuote(space["id"].str())},"active":${!space["isActiveSubscription"].bool(true)}}"""); refresh++; "Listing subscription active status toggled" } catch (e: Throwable) { "Failed to toggle subscription status: ${friendlyError(e)}" } } },
         onToggleVerified = { scope.launch { notice = try { gateway.call("setListingVerification", """{"spaceId":${jsonQuote(space["id"].str())},"verified":${!space["isVerified"].bool()}}"""); refresh++; "Verification status toggled for space" } catch (e: Throwable) { "Failed to toggle verification status: ${friendlyError(e)}" } } },
         onHost = { profileUid = space["ownerId"].str() },
         onEdit = { editingId = space["id"].str() },
@@ -216,7 +216,7 @@ private fun typeName(raw: String): String = LEGACY_CATEGORIES.firstOrNull { it.f
 @Composable
 private fun ListingCard(space: Json, onDocument: () -> Unit, onToggleActive: () -> Unit, onToggleVerified: () -> Unit, onHost: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
   val verified = space["isVerified"].bool()
-  val active = space["isActiveSubscription"].bool()
+  val active = space["isActiveSubscription"].bool(true)
   val hasDoc = space["verificationDocUrl"].str().isNotBlank()
   val location = listOf(space["city"].str().ifBlank { space["district"].str() }, space["country"].str()).filter { it.isNotBlank() }.joinToString(", ")
   Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {

@@ -397,7 +397,8 @@ class FirestoreService(
      * A narrow merge write of only [fields] on a workspace_listings document — used
      * for the host's own lifecycle actions (Pause/Resume, publishing a Draft) that
      * change just `status`, without re-sending (and risking overwriting) the rest
-     * of the listing the way saveWorkspace()'s full-document write would.
+     * of the listing the way saveWorkspace()'s full-document write would, and (since
+     * 10 Dec 2026) for every host listing save, with SpaceListing.toOwnerWriteMap().
      */
     override suspend fun updateWorkspaceListingFields(spaceId: String, fields: Map<String, Any?>): Boolean {
         return try {

@@ -409,7 +409,7 @@ class ProHostRepository(
         // the whole write denied by firestore.rules' protected-fields check.
         val current = _spaces.value.find { it.id == listing.id }
         val safeListing = listing.keepingServerOwnedFields(current)
-        val success = firestoreService.saveWorkspace(safeListing)
+        val success = firestoreService.updateWorkspaceListingFields(safeListing.id, safeListing.toOwnerWriteMap())
         if (success) {
             // Upserts rather than always prepending — see the comment above on why
             // this id may already be in local state from saveListingDraft;
@@ -456,7 +456,7 @@ class ProHostRepository(
     suspend fun saveListingDraft(listing: SpaceListing): Boolean {
         val current = _spaces.value.find { it.id == listing.id }
         val draft = listing.copy(status = ListingStatus.DRAFT).keepingServerOwnedFields(current)
-        val success = firestoreService.saveWorkspace(draft)
+        val success = firestoreService.updateWorkspaceListingFields(draft.id, draft.toOwnerWriteMap())
         if (success) {
             _spaces.value = if (current != null) {
                 _spaces.value.map { if (it.id == draft.id) draft else it }
@@ -505,7 +505,7 @@ class ProHostRepository(
     suspend fun updateSpaceListing(updated: SpaceListing): Boolean {
         val current = _spaces.value.find { it.id == updated.id }
         val safeUpdate = updated.keepingServerOwnedFields(current)
-        val success = firestoreService.saveWorkspace(safeUpdate)
+        val success = firestoreService.updateWorkspaceListingFields(safeUpdate.id, safeUpdate.toOwnerWriteMap())
         if (success) {
             _spaces.value = _spaces.value.map { if (it.id == safeUpdate.id) safeUpdate else it }
             addAuditLog(
@@ -1044,7 +1044,7 @@ class ProHostRepository(
     suspend fun saveUpdatedSpace(updated: SpaceListing): Boolean {
         val current = _spaces.value.find { it.id == updated.id }
         val safeUpdate = updated.keepingServerOwnedFields(current)
-        val success = firestoreService.saveWorkspace(safeUpdate)
+        val success = firestoreService.updateWorkspaceListingFields(safeUpdate.id, safeUpdate.toOwnerWriteMap())
         if (success) {
             _spaces.value = _spaces.value.map { if (it.id == safeUpdate.id) safeUpdate else it }
         }

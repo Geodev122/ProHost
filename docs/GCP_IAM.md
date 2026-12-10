@@ -193,3 +193,25 @@ Done by Claude with a temporary admin account (`claude-remediation`, to be delet
   with Maintenance `fndelete igSheetSync apply` (Scheduler job HTTP 200, function delete started; dry run after: both HTTP 404).
 - Optional owner step: `run-ig` no longer needs the "ProHost IG Automations" Sheet (no ProHost code calls Sheets any more); remove
   it from the Sheet's sharing if you like.
+
+## 10 Dec 2026 — Google reinstated the project; what is still open
+- Google Cloud Compliance (9 Dec 17:45 UTC): project prohost-f766f **reinstated**, with "please fix any outstanding issues to ensure
+  your project complies with the Terms of Service and Acceptable Use Policy" (no deadline, no item named).
+- Read-only checks on `main` the same day (Maintenance `hostingcheck`, `keysecurity`, `iamaudit`, `activityaudit`):
+  - Firebase Hosting serves again (`prohost-f766f.web.app` and `.firebaseapp.com` 200, live release 10 Dec 05:59 UTC, 76 files).
+    `pro-host.tech` stays on Netlify (A 75.2.60.5; Firebase reports HOST_MISMATCH, expected). No DNS change.
+  - Legal pages (`legalDocumentPage/*`) 200.
+  - IAM: 37 principals, 93 bindings; one human Owner. The temporary `claude-remediation` and `claude-readonly` accounts still exist.
+    The API-key list is refused to the CI account (403, by design), so the disabled `e5b6952d…` key and the Maps key are checked by the owner.
+  - Sensitive activity, last 7 days: project `SetIamPolicy` by the CI account on 3 Dec 11:45 and 10 Dec 05:42 (both at deploy time:
+    the Firebase deploy keeps the service agents' roles; these are the "Project-IAM-changed" mails), one by the owner on 5 Dec
+    (console), and the owner's Maps key creation on 3 Dec (D8). Nothing from an unknown principal.
+  - AI APIs still enabled: `cloudaicompanion`, `geminicloudassist`, `texttospeech` (the incident advice was to turn off the ones not needed).
+- **Outstanding items for Google's request (owner, console; parked in tracker M6 "Remind me later"):**
+  1. Delete the App Engine key `e5b6952d…` (disabled 7 Nov, quiet since).
+  2. E8: remove Editor from the App Engine default account (section above).
+  3. Remove the temporary `claude-remediation` account and the `claude-readonly` key `60ca2966…`.
+  4. Rotate EMAIL_VERIFICATION_SECRET, the SMTP password and BOOTSTRAP_SECRET (names only; values never in docs).
+  5. Set a budget with alerts.
+  6. Optional: turn off `cloudaicompanion` and `geminicloudassist` if unused; the run-ig trim (section above).
+  After the clicks: `iamaudit`, `keysecurity`, `logerrors 1`, `prodcheck`.

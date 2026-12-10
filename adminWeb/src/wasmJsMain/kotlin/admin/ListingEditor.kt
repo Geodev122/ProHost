@@ -25,7 +25,7 @@ import kotlinx.coroutines.launch
  * ADMIN_PARITY item 37: Edit listing with the app's own wizard (`CreateListingDialog` in its admin-edit mode, as
  * `AdminConsoleScreen` opens it): the full listing document is read, the wizard saves through `onListingUpdated`, and the
  * write is the Android one (`ProHostRepository.updateSpaceListing`: server-owned fields kept from the stored listing, then
- * `toFirestoreMap()` merged into `workspace_listings/{id}`, audit `LISTING_UPDATED`). Photos upload through the shared
+ * `toOwnerWriteMap()` merged into `workspace_listings/{id}`, so the server-owned flags are never sent, audit `LISTING_UPDATED`). Photos upload through the shared
  * `BridgedStorageGateway` to the app's paths. Listed difference: the wizard acts as the listing's owner (name, phone, photo
  * stay the host's), where the Android admin edit wrote the admin's own name over them.
  */
@@ -83,7 +83,7 @@ fun ListingEditDialog(gateway: AdminGateway, listingId: String, onDone: (String?
           ownerProfilePictureUrl = current.ownerProfilePictureUrl,
         )
         val result = try {
-          gateway.mergeDoc("workspace_listings/${safe.id}", toJsonText(safe.toFirestoreMap()))
+          gateway.mergeDoc("workspace_listings/${safe.id}", toJsonText(safe.toOwnerWriteMap()))
           audit(gateway, "LISTING_UPDATED", "Admin updated workspace listing #${safe.id} (${safe.title})", "INFO")
           "Listing updated successfully"
         } catch (e: Throwable) {

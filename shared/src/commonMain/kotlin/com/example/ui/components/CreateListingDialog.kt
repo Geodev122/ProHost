@@ -1099,7 +1099,6 @@ fun CreateListingDialog(
                           // optionally earn the badge afterward from the listing card
                           // ("Get Listing Verified").
                           isVerified = false,
-                          isActiveSubscription = true,
                           baseMonthlyRateUsd = monthly,
                           subdivisions = shape.subdivisions,
                           imageUrls = shape.imageUrls,

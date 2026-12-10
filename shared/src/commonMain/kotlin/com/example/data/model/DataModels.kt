@@ -1133,8 +1133,21 @@ data class SpaceListing(
         ) + (if (isDemo) mapOf("isDemo" to true) else emptyMap())
     }
 
+    /**
+     * What a host's own save (wizard, draft auto-save, schedule/price edits) writes: [toFirestoreMap]
+     * without the fields only the server sets. firestore.rules denies a create that carries
+     * isActiveSubscription=true and an update that changes any of them, and the wizard builds a new
+     * listing with the model defaults (isActiveSubscription=true), so a Pro Host's first save of a new
+     * listing used to be refused. Written as a merge, these keys keep whatever the server stored (and
+     * read back with the model defaults when absent).
+     */
+    fun toOwnerWriteMap(): Map<String, Any?> = toFirestoreMap() - SERVER_OWNED_KEYS
+
     companion object {
         const val COLLECTION_PATH = "workspace_listings"
+
+        /** Listing fields only the server (Admin SDK) writes; see [toOwnerWriteMap]. */
+        val SERVER_OWNED_KEYS: Set<String> = setOf("isVerified", "isActiveSubscription", "isOwnerSuspended", "isOwnerPackageLapsed")
 
         fun fromFirestoreMap(docId: String, data: Map<String, Any?>): SpaceListing {
             val spaceTypeStr = data["spaceType"] as? String ?: SpaceType.PRIVATE_OFFICE.name

@@ -4,6 +4,21 @@ One entry per executed step, newest at the bottom. Every step names its evidence
 
 Gate tooling in place (8 Nov 2026): `Parity Gate` workflow (build + unit tests + R8 + 280-render diff vs `refs/design-shots/golden-v1047`, never deploys), `Migration Checks` (shared TS/Kotlin test vectors, parity-table check, diff-tool tests), `scripts/migration/{diff_shots,fetch_ref,compare_android_ios,export_vectors,gen_parity_table,web_smoke}`.
 
+### 10 Dec 2026 — §125 step 0–1: Google reinstated the project; new-listing save fixed (launch blocker)
+- Google (9 Dec): project reinstated; the outstanding items are owner console steps (`GCP_IAM.md` "10 Dec 2026", tracker M6,
+  `OWNER_TODO` "Remind me later"). Read-only `hostingcheck` / `keysecurity` / `iamaudit` / `activityaudit` on `main`: Hosting serves
+  again, no unknown principal in 7 days.
+- **Bug:** a Pro Host's first save of a new listing (draft auto-save or Publish) sent `isActiveSubscription=true` (model default kept by
+  `keepingServerOwnedFields(null)`); the create rule accepts only false, so it was refused. An edit of a listing that never stored the
+  flag was refused for the same reason (echoing `true` changes a server field).
+- **Fix:** `SpaceListing.toOwnerWriteMap()` (map without `SERVER_OWNED_KEYS`) written with `updateWorkspaceListingFields` (merge) by
+  `addSpaceListing`, `saveListingDraft`, `updateSpaceListing`, `saveUpdatedSpace` and the web console editor; the wizard no longer sets
+  the flag; the console reads a missing flag as true. No rules change.
+- **Evidence:** new vector `tests/vectors/listing-owner-write.json` pinned by `ListingWriteVectorTest`; rules tests 61/61 (3 new: draft
+  create → edit → publish, one-save publish, old payload refused, edits of listings storing true or nothing); e2e 18/18 (new: the
+  app's payload through the rules with the host's token: old payload 403, draft 200, publish 200, stays ACTIVE with an L- code);
+  functions 218/218; vectors, parity table and rules index checks OK (all run locally in the emulators).
+
 ### 10 Dec 2026 — G4: the agent code left ProHost
 - Week check (social-agent `health` + `igsmoke`, ProHost `logerrors 168`): agent healthy, no adapter errors.
 - `agentcleanup social-agent-999`: the CI account's temporary Owner removed, re-check refused = access gone.

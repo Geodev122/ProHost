@@ -1,0 +1,126 @@
+{
+  "_comment": "What a host's own listing save writes: SpaceListing.toOwnerWriteMap() for a one-division monthly listing, merged into workspace_listings/{id} (updatedAt fixed here; the app stamps the current time). app/src/test/java/com/example/vectors/ListingWriteVectorTest.kt builds the same listing and fails if the payload changes (it prints the new JSON); tests/rules/firestore.rules.test.js replays it as a Pro Host: draft create, publish (status ACTIVE), an edit of a listing that stores isActiveSubscription=true, and the old payload with isActiveSubscription=true (refused). serverOwnedKeys are never sent by a host save. Update together with SpaceListing.toFirestoreMap().",
+  "serverOwnedKeys": [
+    "isVerified",
+    "isActiveSubscription",
+    "isOwnerSuspended",
+    "isOwnerPackageLapsed"
+  ],
+  "ownerWrite": {
+    "id": "L-VEC",
+    "title": "Vector office",
+    "description": "",
+    "spaceType": "PRIVATE_OFFICE",
+    "spaceCategoryId": null,
+    "spaceCategoryName": null,
+    "governorate": "BEIRUT",
+    "district": "Hamra",
+    "streetAddress": "Main street",
+    "country": "Lebanon",
+    "city": "Beirut",
+    "cityEn": "Beirut",
+    "floorInfo": "Floor 1",
+    "capacity": null,
+    "lat": 33.8938,
+    "lng": 35.5018,
+    "locationPinned": true,
+    "isShared": false,
+    "complementarySpecialties": [],
+    "residentPractitioners": [],
+    "essentialFacilities": [
+      "Wi-Fi"
+    ],
+    "equipment": [],
+    "pricing": {
+      "strategyType": "MONTHLY",
+      "monthly": {
+        "rateUsd": 450.0,
+        "fromMonth": 1,
+        "fromYear": 2026,
+        "isIndefinite": true,
+        "toMonth": null,
+        "toYear": null,
+        "excludedRanges": []
+      },
+      "hourly": null,
+      "shiftBased": null,
+      "dayBased": null
+    },
+    "subdivisions": [
+      {
+        "id": "SUB-VEC",
+        "displayCode": null,
+        "name": "Vector office",
+        "type": "OFFICE",
+        "imageUrls": [
+          "https://example.com/a.jpg"
+        ],
+        "amenities": [],
+        "hashtags": [],
+        "pricing": {
+          "strategyType": "MONTHLY",
+          "monthly": {
+            "rateUsd": 450.0,
+            "fromMonth": 1,
+            "fromYear": 2026,
+            "isIndefinite": true,
+            "toMonth": null,
+            "toYear": null,
+            "excludedRanges": []
+          },
+          "hourly": null,
+          "shiftBased": null,
+          "dayBased": null
+        },
+        "rentalStrategies": [],
+        "scheduleOverride": null,
+        "pricingMode": "STRATEGY_BASED",
+        "capacity": null,
+        "minAttendees": null,
+        "attendeeTiers": []
+      }
+    ],
+    "rules": {
+      "smokingAllowed": false,
+      "foodAllowed": true,
+      "petsAllowed": false,
+      "visitorPolicy": "Clients & visitors welcomed in reception lounge",
+      "offHoursAccess": true,
+      "sharedAmenities": [
+        "Receptionist Desk",
+        "Client Waiting Lounge",
+        "Kitchenette / Coffee Bar",
+        "Restroom & High-Speed Wi-Fi"
+      ]
+    },
+    "schedule": {
+      "openingHour": "08:00",
+      "closingHour": "20:00",
+      "operatingDays": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat"
+      ],
+      "isSundayOperating": false,
+      "blackoutSlots": []
+    },
+    "ownerId": "host1",
+    "ownerName": "Host One",
+    "ownerPhone": "+96170000002",
+    "ownershipProofUrl": null,
+    "ownershipDocRole": null,
+    "verificationDocUrl": null,
+    "verificationDocType": null,
+    "imageUrls": [
+      "https://example.com/a.jpg"
+    ],
+    "videoTourDurationSec": 10,
+    "baseMonthlyRateUsd": 450.0,
+    "ownerProfilePictureUrl": null,
+    "status": "DRAFT",
+    "updatedAt": 1796900000000
+  }
+}

@@ -27,3 +27,9 @@ How the key leaked is unknown. It is not in the repo (searched working tree and 
 2. Add this evidence to the Google appeal (ticket 35DQMHFCOIBXT6BBR6KMUFHCXI): the activity is unauthorized, attributable to third-party servers, and was blocked by Google's own policy check.
 3. Report abuse with the log excerpts to RackNerd (abuse contact in the RDAP record of handle RL-872) and Zappie Host / WEYRO.
 4. Keep the alert `VertexAI-or-Gemini-use` and the 3-hourly watch running.
+
+## 10 Dec 2026 — reinstated
+Google reinstated the project on 9 Dec (17:45 UTC) and asked to fix any outstanding issues. Hosting serves again; the read-only
+checks found no unknown principal in the last 7 days. The remaining actions above (delete the disabled key, remove Editor, the
+temporary accounts, secret rotation, a budget, unused AI APIs) are owner console steps, listed in `docs/GCP_IAM.md` ("10 Dec 2026")
+and in tracker M6.
