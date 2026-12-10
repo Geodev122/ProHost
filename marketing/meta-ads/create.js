@@ -6,8 +6,9 @@
  *        node marketing/meta-ads/create.js --check    read-only: token, ad account, app, Page, Instagram account
  *        node marketing/meta-ads/create.js --apply [--account act_123] [--app 123] [--page 123] [--ig 123] [--only android]
  *
- * No token lives in this script or in state.json. The session's network proxy adds the Meta token, which the owner saves
- * through the secure credential form for graph.facebook.com, to each request; nothing here prints, logs or stores it.
+ * No token lives in this script or in state.json. The owner saves the Meta token in the cloud environment's settings: as a
+ * network secret for graph.facebook.com (the proxy adds it to each request), or as the environment variable META_ACCESS_TOKEN
+ * (handed to curl through stdin). Nothing here prints, logs or stores it.
  * Safe to run again: every object is looked up by name (and in state.json) before anything new is made.
  */
 "use strict";
@@ -49,7 +50,11 @@ function api(method, p, params = {}, files = {}) {
     for (const [k, f] of Object.entries(files)) args.push("-F", `${k}=@${f}`);
   }
   args.push(url);
-  const out = execFileSync("curl", args, { maxBuffer: 1 << 26 }).toString();
+  // Token: normally added by the proxy (network secret for graph.facebook.com). If the environment has META_ACCESS_TOKEN
+  // instead, it goes to curl through stdin as a config line, so it never appears in argv, the process list or a log.
+  const tok = process.env.META_ACCESS_TOKEN;
+  if (tok) args.unshift("-K", "-");
+  const out = execFileSync("curl", args, { maxBuffer: 1 << 26, input: tok ? `header = "Authorization: Bearer ${tok.trim()}"\n` : undefined }).toString();
   const i = out.lastIndexOf("\n"), code = +out.slice(i + 1), body = out.slice(0, i);
   let j; try { j = JSON.parse(body); } catch { j = { raw: body.slice(0, 200) }; }
   if (code >= 400 || j.error) {
@@ -222,6 +227,6 @@ try {
   else apply();
 } catch (e) {
   console.error(`\nstopped: ${e.message}`);
-  if (e.meta && (e.meta.code === 190 || e.meta.code === 2500 || e.meta.code === 104)) console.error("The Meta token is missing or expired: save a fresh one in the secure form for graph.facebook.com.");
+  if (e.meta && (e.meta.code === 190 || e.meta.code === 2500 || e.meta.code === 104)) console.error("The Meta token is missing or expired: save a fresh one in the ProHost environment's settings (network secret for graph.facebook.com, or META_ACCESS_TOKEN).");
   process.exit(1);
 }

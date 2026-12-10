@@ -50,7 +50,11 @@ spends until the owner publishes it in Ads Manager.
 **C. A short-lived token for Claude**
 10. developers.facebook.com/tools/explorer → Meta App **ProHost** → Get User Access Token with `ads_management`, `ads_read`,
     `business_management`, `pages_show_list`, `pages_read_engagement`, `instagram_basic` → Generate.
-11. Paste it only into the secure form Claude opens for `graph.facebook.com` (never in chat). It expires in about an hour.
+11. Make it last: developers.facebook.com/tools/debug/accesstoken → paste it → Debug → "Extend Access Token" (about 60 days).
+12. Save it yourself, never in chat: session title bar → cloud environment "ProHost" → Edit → Network secrets → add host
+    `graph.facebook.com`, header `Authorization`, `Bearer` + the token; add the same for `graph-video.facebook.com` (video
+    uploads). If your app only offers environment variables: name `META_ACCESS_TOKEN`, value the token. A new session may be
+    needed to pick it up; remove it after the campaign is created.
 
 ## Then Claude runs
 

@@ -139,8 +139,10 @@ Maintenance tasks `igmedia`, `igpublish`, `iginsights`. The full list of what th
 - `marketing/meta-ads/` (README, `campaign.json`, `create.js`) turns the finished ads into campaigns in the owner's ad account, all
   PAUSED; the owner edits budget, audience and dates in Ads Manager and publishes. Spending money is always the owner's step.
 - Meta has no API for the setup: the App Dashboard app (Android package + class, iOS bundle + store ID), the authorised ad account,
-  the Facebook Page and the Instagram link are the owner's browser steps. Claude gets a short-lived Graph API Explorer token only
-  through the secure credential form for `graph.facebook.com` (never in chat); the proxy adds it, `create.js` never sees it.
+  the Facebook Page and the Instagram link are the owner's browser steps. The token (Graph API Explorer, extended to ~60 days in
+  the Access Token Debugger) is saved by the owner in the environment's settings, never in chat: a network secret for
+  `graph.facebook.com` (+ `graph-video.facebook.com`) that the proxy adds, or `META_ACCESS_TOKEN`, which `create.js` hands to curl
+  through stdin. The secure credential form (request_credential) was not offered in this session (10 Dec).
 - Network: Meta's hosts are not in the Default environment. This session moved to the personal environment "ProHost" (Meta API,
   video upload and docs hosts added). Meta's docs read as text at `developers.facebook.com/documentation/ads-commerce/…/*.md`
   (index: `…/ads-commerce/llms.txt`); the API was v27.0 on 10 Dec 2026.
