@@ -72,6 +72,30 @@ test("sign up with email + password → registration creates the profile and mai
   await waitFor("verification mail", async () => (await mailsTo(email)).find((m) => /verify/i.test(m.message.subject)));
 });
 
+test("a resumed sign-up (role from an earlier sign-in) records consent once and mails one verification link", async () => {
+  const email = "resumed.user@e2e.test";
+  const { body } = await signUp(email, "Secret123");
+  // First sign-in, profile never finished: the role is assigned, no consent yet.
+  const first = await callable("assignInitialRole", {}, body.idToken);
+  assert.equal(first.result?.assigned, true, JSON.stringify(first));
+  assert.equal((await db.collection("user_profiles").doc(body.localId).get()).data().tosAcceptedAtMillis, undefined);
+  // Back later: the new token carries the role claim, so the existing-role branch runs.
+  const token = (await signIn(email, "Secret123")).body.idToken;
+  const short = await callable("assignInitialRole", { registration: { fullName: "R", email, tosAccepted: true } }, token);
+  assert.equal(short.error?.status, "INVALID_ARGUMENT", "a one-letter name is refused");
+  const reg = await callable("assignInitialRole", { registration: { fullName: "Resumed User", email, tosAccepted: true } }, token);
+  assert.equal(reg.result?.assigned, false, JSON.stringify(reg));
+  const profile = (await db.collection("user_profiles").doc(body.localId).get()).data();
+  assert.ok(profile.tosAcceptedAtMillis > 0, "consent recorded");
+  assert.equal(typeof profile.consentVersion, "string");
+  await waitFor("verification mail", async () => (await mailsTo(email)).find((m) => /verify/i.test(m.message.subject)));
+  // A retry changes nothing and sends no second mail.
+  await callable("assignInitialRole", { registration: { fullName: "Resumed User", email, tosAccepted: true } }, token);
+  assert.equal((await db.collection("user_profiles").doc(body.localId).get()).data().tosAcceptedAtMillis, profile.tosAcceptedAtMillis);
+  await new Promise((r) => setTimeout(r, 1500));
+  assert.equal((await mailsTo(email)).filter((m) => /verify/i.test(m.message.subject)).length, 1);
+});
+
 test("password sign-in: the right password works, a wrong one is refused", async () => {
   const email = "signin@e2e.test";
   await signUp(email, "Secret123");

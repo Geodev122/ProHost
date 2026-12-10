@@ -34,6 +34,10 @@
 - Email verification never blocks (email is not a requirement): `assignInitialRole` mails the verification link to
   password accounts; the app re-checks on resume (`ProHostViewModel.refreshEmailVerification`) and Profile shows
   "Verify your email · Resend" (`needsEmailVerification`).
+- Registration rules live in `functions/src/roles/registrationDraft.ts` (name 2..100, email, explicit terms; consent stamped
+  once; one verification mail with the first consent) and BOTH `assignInitialRole` branches use them. Lesson (10 Dec 2026): a
+  resumed sign-up (role assigned at an earlier sign-in, profile never finished) took the existing-role branch, which recorded no
+  consent and sent no mail; `auth.test.js` "a resumed sign-up…" guards it.
 - Google sign-in hardening (1.0.47): every Credential Manager request carries a per-attempt nonce (`GoogleNonce`, 3 call sites in `LoginAuthScreen`)
   and the ID token's `nonce` claim is checked locally before Firebase sees it; sign-out also calls `GoogleCredentialState.clearInBackground()`.
   Backups are off (`allowBackup=false`, every domain excluded in both XML files; with any `<include>` only that is backed up, which once leaked the

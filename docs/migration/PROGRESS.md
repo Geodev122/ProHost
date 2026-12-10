@@ -4,6 +4,12 @@ One entry per executed step, newest at the bottom. Every step names its evidence
 
 Gate tooling in place (8 Nov 2026): `Parity Gate` workflow (build + unit tests + R8 + 280-render diff vs `refs/design-shots/golden-v1047`, never deploys), `Migration Checks` (shared TS/Kotlin test vectors, parity-table check, diff-tool tests), `scripts/migration/{diff_shots,fetch_ref,compare_android_ios,export_vectors,gen_parity_table,web_smoke}`.
 
+### 10 Dec 2026 — §125 step 1b: consent on a resumed sign-up (server only)
+- `functions/src/roles/registrationDraft.ts` (pure: format check, `consentFields`, `shouldMailVerification`) used by both
+  `assignInitialRole` branches; the existing-role branch (a resumed sign-up) now stamps `tosAcceptedAtMillis` / `consentVersion` once
+  and mails one verification link. Unit tests `registrationDraft.test.ts` (functions 222/222); e2e "a resumed sign-up…" (19/19)
+  failed on the old function ("consent recorded") and passes now. Ships with the next deploy of `main`, no app release.
+
 ### 10 Dec 2026 — §125 step 0–1: Google reinstated the project; new-listing save fixed (launch blocker)
 - Google (9 Dec): project reinstated; the outstanding items are owner console steps (`GCP_IAM.md` "10 Dec 2026", tracker M6,
   `OWNER_TODO` "Remind me later"). Read-only `hostingcheck` / `keysecurity` / `iamaudit` / `activityaudit` on `main`: Hosting serves

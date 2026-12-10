@@ -910,3 +910,5 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   `isActiveSubscription=true`. Host saves now send `toOwnerWriteMap()` (no server-owned flags) as a merge. Rules 61/61, e2e 18/18
   (one new test goes through the rules with the host's token), functions 218/218, all run locally (the Firestore emulator jar
   downloads here). Lesson: e2e writes with the Admin SDK skip the rules, so a client payload must also be replayed through the rules.
+- 10 Dec 2026 — §125 step 1b: `assignInitialRole` records consent and mails the verification link on a resumed sign-up too
+  (`roles/registrationDraft.ts`, both branches). Reproduced first: the new e2e test failed on the old function, passes now.
