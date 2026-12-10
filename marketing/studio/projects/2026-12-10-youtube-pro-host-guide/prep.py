@@ -42,6 +42,7 @@ MANUAL = {
     "drawer_host_ar": [[740, 200, 170, 75], [575, 2192, 100, 60]],
     "manage_listing_ar": [[425, 740, 95, 62]],                 # "0$" in the yield tile's comparison line
     "owner_analytics_yield_ar": [[600, 1632, 510, 72], [688, 478, 100, 55], [688, 665, 100, 55]],   # a city line; "0$" values
+    "owner_analytics_yield_light": [[1019, 2146, 66, 58], [1019, 2311, 66, 58], [301, 2311, 66, 58]],  # "$0" read as "SO"
     # Change price: the dimmed Manage page behind the sheet (OCR misses dimmed text) and the typed new price
     "change_price_light": [CP_YIELD, CP_ZERO, CP_CAL], "change_price_slots_light": [CP_YIELD, CP_ZERO, CP_CAL],
     "change_price_new_light": [CP_YIELD, CP_ZERO, [80, 1998, 115, 72]], "change_price_impact_light": [CP_YIELD, CP_ZERO],
