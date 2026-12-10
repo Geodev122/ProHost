@@ -773,7 +773,7 @@ fun CreateListingDialog(
                                       ) {
                                           Text(appString(Res.string.floor), style = MaterialTheme.typography.bodyMedium)
                                           Row(verticalAlignment = Alignment.CenterVertically) {
-                                              IconButton(onClick = { if (floorNumber > FloorInfo.MIN) { floorNumber--; floorEdited = true; hasUserTyped = true } }) {
+                                              IconButton(onClick = { if (floorNumber > FloorInfo.LOWEST) { floorNumber--; floorEdited = true; hasUserTyped = true } }) {
                                                   Icon(Icons.Default.Remove, contentDescription = appString(Res.string.decrease_floor))
                                               }
                                               Text(
@@ -781,7 +781,7 @@ fun CreateListingDialog(
                                                   style = MaterialTheme.typography.bodyMedium,
                                                   fontWeight = FontWeight.SemiBold
                                               )
-                                              IconButton(onClick = { if (floorNumber < FloorInfo.MAX) { floorNumber++; floorEdited = true; hasUserTyped = true } }) {
+                                              IconButton(onClick = { if (floorNumber < FloorInfo.HIGHEST) { floorNumber++; floorEdited = true; hasUserTyped = true } }) {
                                                   Icon(Icons.Default.Add, contentDescription = appString(Res.string.increase_floor))
                                               }
                                           }

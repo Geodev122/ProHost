@@ -79,7 +79,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
   restriction; at the very end remove the temporary remediation access and the read-only audit key (`docs/OWNER_TODO.md`).
 - ⛔ **E9** Google policy restriction on prohost-f766f (stolen key, 25 Oct); appeal received 31 Oct, no answer (3 Dec: web.app still "Site Not Found"). Effects: Hosting off (site on Netlify), quota increases refused. Explained to the owner 3 Dec; nothing to do unless Google writes.
 - ✅ **E10** Uptime checks on (5 Dec): home, /get, /console every 5 min from 3 regions + alert "ProHost site down" by email (owner granted the role; Maintenance `uptime apply` run 47518006410). ✅ **E11** Reminder email sent 2 Dec to 33 of the 34 unfinished sign-ups (1 undeliverable address; Maintenance `profilereminder`).
-- ◐ **E12** (2 Dec: cache headers already in place: listing share pages 5 min browser / 15 min CDN, sitemap 1 h CDN, images and media 7 days, CSS 1 day) Cost and resilience backlog (`docs/migration/BACKLOG_BACKEND_COST.md`): cache headers, instance limits, CI cost, logs,
+- ◐ **E12** (10 Dec: every scheduled job on one instance; retried triggers drop stale events (favorites 1 h, Play RTDN 6 h); CI cost guard already in place through path filters. Budgets need the owner (M6).) (2 Dec: cache headers already in place: listing share pages 5 min browser / 15 min CDN, sitemap 1 h CDN, images and media 7 days, CSS 1 day) Cost and resilience backlog (`docs/migration/BACKLOG_BACKEND_COST.md`): cache headers, instance limits, CI cost, logs,
   images/CDN, Firestore efficiency, audit-log retention, restore drill, SLOs, DR runbook, Terraform.
 - ◐ **E13** "Download my data": server callable `exportMyData` live (2 Dec); the Profile › Privacy row waits for the owner's OK (DECISIONS 11).
 
@@ -101,7 +101,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
   social agent through the content desk, Maintenance `contentfeed` and the adapter `knowledge` op (`agentContent.ts`).
 - ✅ **J5** Shorter model replies (29 Nov): only the long fields optional; aitest 42/42, output 440 → 322 tokens per reply, $0.00032 per reply.
 - ✓ **G1/G3** Agent move done 1 Dec 2026 (04:42–05:00 UTC): ProHost's agent paused, 153 documents copied (0 failed), pro-host.tech/ig-webhook, /wa-webhook, /li-webhook and /li-oauth point to social-agent-999, agent active there with lead hand-over; igsmoke and officeleadsmoke green; 1-hour check clean.
-- ✅ **G4** (10 Dec): agent code, functions, Maintenance tasks and Control Room copy removed from ProHost; `agentcleanup` done (access gone); `run-ig` trimmed; owner chose to delete ProHost's old `ig_*` copy (Maintenance `igpurge`).
+- ✅ **G4** (10 Dec): agent code, functions, Maintenance tasks and Control Room copy removed from ProHost; `agentcleanup` done (access gone); `run-ig` trimmed; owner chose to delete ProHost's old `ig_*` copy (Maintenance `igpurge`). Follow-up 10 Dec: the 6 Dec errors were an outside scan (2 GETs on every callable at 09:45, 30 token-less calls to `billingSyncJob` at 10:15 in under a second); our functions refused them (400 / 401), none since, nothing to fix.
 - ☐ **J6** Check the Instagram token renewed (expires ~29 Dec; weekly job on Mondays). ◐ **J7** WhatsApp alerts to you: all 5 templates approved, test alert sent 4 Dec; 👤 confirm it arrived, then Claude switches alerts on.
 - ◐ **J8** Agent upkeep: docs and alert texts refreshed 2 Dec (social-agent d4afcbd); left: Android/iPhone builds of the console, optional WhatsApp templates; 👤 Meta App Review for public accounts when ready.
 
@@ -144,7 +144,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 ### H. Hand-over hygiene (Claude)
 - ✅ **H2** `docs/migration/HANDOVER.md` at the 29 Nov state.
 - ✅ **H1** CLAUDE.md slimmed (29 Nov): 134 lines of hard rules + topic table; full text verbatim in `docs/claude/` (CI-checked).
-- ☐ **H3** Cross-platform migration, what is left: 48 Android-only files (mostly the Android side of shared code: Firestore, Functions,
+- ◐ **H3** (10 Dec: the golden screenshots are re-rendered with a frozen clock (`golden-v1058p`, photos pinned); `PlayOfferText` / `PlayPromo` are already shared code with no `java.util.Calendar`; the billing date maths stays an expect/actual seam on purpose, because its Android clock-change behaviour is the spec (`BillingDatesCharacterizationTest`).) Cross-platform migration, what is left: 48 Android-only files (mostly the Android side of shared code: Firestore, Functions,
   billing, storage, drawer) + 16 admin files removed at D9; re-capture the reference screenshots with a frozen clock; payment
   calendar schedule to shared code; `docs/IOS_PLAN.md` rewritten as state + runbook; KMP checks in NIGHTHAWK.
 

@@ -7,8 +7,8 @@ package com.example.ui.util
  * unless the host changes the floor.
  */
 object FloorInfo {
-    const val MIN = -5
-    const val MAX = 30
+    const val LOWEST = -5
+    const val HIGHEST = 30
     const val GROUND_EN = "Ground floor"
 
     private val groundWords = listOf("ground", "أرضي", "ارضي", "الأرضي", "الارضي")
@@ -34,7 +34,7 @@ object FloorInfo {
         if (t.isEmpty()) return null
         if (groundWords.any { t.contains(it, ignoreCase = true) }) return 0
         val n = Regex("""-?\d+""").find(t)?.value?.toIntOrNull() ?: return null
-        return n.takeIf { it in MIN..MAX }
+        return n.takeIf { it in LOWEST..HIGHEST }
     }
 
     /** The text stored for [floor]. */

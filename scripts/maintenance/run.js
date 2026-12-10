@@ -2361,7 +2361,7 @@ async function iginsights(db, nArg) {
   }
   const permitted = !errors.length || posts.some((p) => p.reach !== undefined || p.views !== undefined);
   const permissionNote = permitted ? "insights: READ OK"
-    : errors.some(denied) ? "insights: NOT permitted. Add instagram_business_manage_insights to the Meta app (ProHost-IG → Instagram → API setup with Instagram login → permissions), regenerate the token, then run Maintenance igsetup with the new token."
+    : errors.some(denied) ? "insights: NOT permitted. Add instagram_business_manage_insights to the Meta app (ProHost-IG → Instagram → API setup with Instagram login → permissions), regenerate the token, then run igsetup in the social agent's Maintenance (Geodev122/social-agent); it hands the new token to ProHost."
     : "insights: no metric could be read (see errors)";
   notice(permissionNote);
   posts.forEach((p, i) => notice(`#${i + 1} ${p.type} ${String(p.at).slice(0, 10)} views=${p.views ?? "-"} reach=${p.reach ?? "-"} saved=${p.saved ?? "-"} shares=${p.shares ?? "-"} likes=${p.likes ?? "-"} comments=${p.comments ?? "-"} follows=${p.follows ?? "-"}${p.ig_reels_avg_watch_time !== undefined ? " avgWatchMs=" + p.ig_reels_avg_watch_time : ""} "${p.caption}"`));

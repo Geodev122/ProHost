@@ -32,7 +32,7 @@ class FloorInfoTest {
         assertEquals("Ground floor", FloorInfo.stored(0))
         assertEquals("Floor 5", FloorInfo.stored(5))
         assertEquals("Floor -2", FloorInfo.stored(-2))
-        for (n in FloorInfo.MIN..FloorInfo.MAX) assertEquals(n, FloorInfo.parse(FloorInfo.stored(n)))
+        for (n in FloorInfo.LOWEST..FloorInfo.HIGHEST) assertEquals(n, FloorInfo.parse(FloorInfo.stored(n)))
     }
 
     @Test

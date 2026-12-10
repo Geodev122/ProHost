@@ -929,3 +929,12 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   `ListingDivisions` reworked (`RentMode`, photos from divisions, `withLivePrices`). The web editor uses the shared
   `keepingServerOwnedFields` (now top level) and keeps the owner's email (it wrote "" before). Kotlin can't be compiled here (Google
   Maven is blocked), so CI compiles it. Ships with the sign-up change in 1.0.60 / iOS 1.0.5.
+- 10 Dec 2026 — G4 follow-up (Maintenance `logerrors 120` and `120:billingsyncjob`, read-only): the 6 Dec burst was an outside scan,
+  not our code: every callable got 2 GETs at 09:45-09:47 (HTTP 400 "invalid method", logged by firebase-functions as ERROR) and
+  `billingSyncJob` got 30 calls without a token in under a second at 10:15 (Cloud Run 401). No workflow of ours ran then and none
+  since; the functions refused all of it. Nothing to fix. `changeslotprice` 4× `app_check_unverified` (HTTP 401) is E2 (13 Dec).
+- 10 Dec 2026 — E12: every scheduled job runs on one instance (`ONE_INSTANCE`, `lib/eventAge.ts`); `favoritesSync` drops events older
+  than 1 h and `playBillingRtdn` older than 6 h (v2 event triggers have no `maxRetrySeconds`; Eventarc retries ~24 h). Functions
+  225/225. The CI cost guard (Q7) is already in place via path filters and cancel-in-progress. H3: `PlayOfferText` / `PlayPromo`
+  are already shared with no `java.util.Calendar`; the billing-date seam stays on purpose. Stale `igsetup` hint in `run.js` now
+  points to the social agent's Maintenance.
