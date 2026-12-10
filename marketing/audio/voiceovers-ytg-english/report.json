@@ -1,0 +1,338 @@
+[
+  {
+    "post": "ytg1",
+    "voice": "Achird",
+    "gender": "male",
+    "lines": [
+      {
+        "line": 1,
+        "engine": "chirp3-hd/en-GB",
+        "start": 0.3,
+        "end": 4.43,
+        "sceneEnd": 4.432833333333333,
+        "spoken": 4.14,
+        "tempo": 1.0,
+        "text": "Here's how to list your space on Pro-Host, from sign-up to published, in about a minute."
+      },
+      {
+        "line": 2,
+        "engine": "chirp3-hd/en-GB",
+        "start": 4.93,
+        "end": 7.22,
+        "sceneEnd": 7.219125,
+        "spoken": 2.3,
+        "tempo": 1.0,
+        "text": "Open the app and tap Create an account."
+      },
+      {
+        "line": 3,
+        "engine": "chirp3-hd/en-GB",
+        "start": 7.56,
+        "end": 9.38,
+        "sceneEnd": 9.383958333333332,
+        "spoken": 1.83,
+        "tempo": 1.0,
+        "text": "Continue with Google, or with your email."
+      },
+      {
+        "line": 4,
+        "engine": "chirp3-hd/en-GB",
+        "start": 9.72,
+        "end": 14.56,
+        "sceneEnd": 14.556833333333334,
+        "spoken": 4.84,
+        "tempo": 1.0,
+        "text": "Add your name and WhatsApp number. Renters reach you there, and it's never shown publicly."
+      },
+      {
+        "line": 5,
+        "engine": "chirp3-hd/en-GB",
+        "start": 15.11,
+        "end": 17.8,
+        "sceneEnd": 17.799374999999998,
+        "spoken": 2.7,
+        "tempo": 1.0,
+        "text": "Now go to Profile and tap Become a Pro Host."
+      },
+      {
+        "line": 6,
+        "engine": "chirp3-hd/en-GB",
+        "start": 18.14,
+        "end": 21.1,
+        "sceneEnd": 21.096666666666668,
+        "spoken": 2.97,
+        "tempo": 1.0,
+        "text": "Choose your plan. The store shows you the price before you pay."
+      },
+      {
+        "line": 7,
+        "engine": "chirp3-hd/en-GB",
+        "start": 21.44,
+        "end": 24.23,
+        "sceneEnd": 24.2265,
+        "spoken": 2.79,
+        "tempo": 1.0,
+        "text": "Add a profile photo and your city, just once."
+      },
+      {
+        "line": 8,
+        "engine": "chirp3-hd/en-GB",
+        "start": 24.57,
+        "end": 26.38,
+        "sceneEnd": 26.375375000000002,
+        "spoken": 1.81,
+        "tempo": 1.0,
+        "text": "And that's it: you're a Pro Host!"
+      },
+      {
+        "line": 9,
+        "engine": "chirp3-hd/en-GB",
+        "start": 26.93,
+        "end": 29.03,
+        "sceneEnd": 29.029208333333333,
+        "spoken": 2.1,
+        "tempo": 1.0,
+        "text": "On Listings, tap the orange plus."
+      },
+      {
+        "line": 10,
+        "engine": "chirp3-hd/en-GB",
+        "start": 29.37,
+        "end": 33.53,
+        "sceneEnd": 33.534416666666665,
+        "spoken": 4.17,
+        "tempo": 1.0,
+        "text": "Pick a category, name your space, and move the map until the pin sits on your place."
+      },
+      {
+        "line": 11,
+        "engine": "chirp3-hd/en-GB",
+        "start": 33.87,
+        "end": 38.77,
+        "sceneEnd": 38.772,
+        "spoken": 4.9,
+        "tempo": 1.0,
+        "text": "More details holds your opening hours, facilities and house rules. Your draft saves itself."
+      },
+      {
+        "line": 12,
+        "engine": "chirp3-hd/en-GB",
+        "start": 39.11,
+        "end": 44.95,
+        "sceneEnd": 44.95345833333333,
+        "spoken": 5.85,
+        "tempo": 1.0,
+        "text": "Tap Next. Rent the whole place, or in divisions: rooms, desks or halls, each with its own price."
+      },
+      {
+        "line": 13,
+        "engine": "chirp3-hd/en-GB",
+        "start": 45.29,
+        "end": 50.32,
+        "sceneEnd": 50.31933333333333,
+        "spoken": 5.04,
+        "tempo": 1.0,
+        "text": "Choose by the hour, the shift, the day or the month, set your price, and add a few photos."
+      },
+      {
+        "line": 14,
+        "engine": "chirp3-hd/en-GB",
+        "start": 50.66,
+        "end": 53.03,
+        "sceneEnd": 53.02658333333333,
+        "spoken": 2.37,
+        "tempo": 1.0,
+        "text": "Tap Publish listing... and you're live on Explore!"
+      },
+      {
+        "line": 15,
+        "engine": "chirp3-hd/en-GB",
+        "start": 53.58,
+        "end": 58.38,
+        "sceneEnd": 58.38341666666666,
+        "spoken": 4.81,
+        "tempo": 1.0,
+        "text": "Next up: requests, availability and revenue. See you in part two."
+      }
+    ],
+    "trackSeconds": 59.96,
+    "flow": {
+      "lead": 0.3,
+      "gap": 0.34,
+      "tail": 1.6
+    }
+  },
+  {
+    "post": "ytg2",
+    "voice": "Achird",
+    "gender": "male",
+    "lines": [
+      {
+        "line": 1,
+        "engine": "chirp3-hd/en-GB",
+        "start": 0.3,
+        "end": 3.26,
+        "sceneEnd": 3.260125,
+        "spoken": 2.96,
+        "tempo": 1.0,
+        "text": "Your listing is live. Here's how you run it, day to day."
+      },
+      {
+        "line": 2,
+        "engine": "chirp3-hd/en-GB",
+        "start": 3.76,
+        "end": 6.3,
+        "sceneEnd": 6.29625,
+        "spoken": 2.54,
+        "tempo": 1.0,
+        "text": "When a specialist books, you get a notification."
+      },
+      {
+        "line": 3,
+        "engine": "chirp3-hd/en-GB",
+        "start": 6.64,
+        "end": 9.1,
+        "sceneEnd": 9.101958333333332,
+        "spoken": 2.46,
+        "tempo": 1.0,
+        "text": "Open the menu, then Renting Requests."
+      },
+      {
+        "line": 4,
+        "engine": "chirp3-hd/en-GB",
+        "start": 9.44,
+        "end": 12.19,
+        "sceneEnd": 12.191333333333333,
+        "spoken": 2.76,
+        "tempo": 1.0,
+        "text": "Tap a request to see the room, the schedule and the total."
+      },
+      {
+        "line": 5,
+        "engine": "chirp3-hd/en-GB",
+        "start": 12.53,
+        "end": 15.91,
+        "sceneEnd": 15.907874999999999,
+        "spoken": 3.38,
+        "tempo": 1.0,
+        "text": "Accept it. You can attach your space rules, or skip that."
+      },
+      {
+        "line": 6,
+        "engine": "chirp3-hd/en-GB",
+        "start": 16.25,
+        "end": 21.17,
+        "sceneEnd": 21.170125,
+        "spoken": 4.92,
+        "tempo": 1.0,
+        "text": "Not free? Reject, with a reason if you like. And WhatsApp is always one tap away."
+      },
+      {
+        "line": 7,
+        "engine": "chirp3-hd/en-GB",
+        "start": 21.72,
+        "end": 25.0,
+        "sceneEnd": 25.0035,
+        "spoken": 3.29,
+        "tempo": 1.0,
+        "text": "To watch your availability, go to Listings and tap Manage."
+      },
+      {
+        "line": 8,
+        "engine": "chirp3-hd/en-GB",
+        "start": 25.34,
+        "end": 28.62,
+        "sceneEnd": 28.622875,
+        "spoken": 3.29,
+        "tempo": 1.0,
+        "text": "You'll see each division's occupancy, and this month's yield."
+      },
+      {
+        "line": 9,
+        "engine": "chirp3-hd/en-GB",
+        "start": 28.96,
+        "end": 34.71,
+        "sceneEnd": 34.707,
+        "spoken": 5.75,
+        "tempo": 1.0,
+        "text": "Below, your week at a glance: green is free, red is booked. And the month calendar under it."
+      },
+      {
+        "line": 10,
+        "engine": "chirp3-hd/en-GB",
+        "start": 35.21,
+        "end": 38.54,
+        "sceneEnd": 38.53675,
+        "spoken": 3.33,
+        "tempo": 1.0,
+        "text": "Need to change your hours, days or closed dates? Tap the pencil."
+      },
+      {
+        "line": 11,
+        "engine": "chirp3-hd/en-GB",
+        "start": 38.88,
+        "end": 41.71,
+        "sceneEnd": 41.714708333333334,
+        "spoken": 2.84,
+        "tempo": 1.0,
+        "text": "A booked slot changes price through Change price."
+      },
+      {
+        "line": 12,
+        "engine": "chirp3-hd/en-GB",
+        "start": 42.05,
+        "end": 48.77,
+        "sceneEnd": 48.76770833333333,
+        "spoken": 6.72,
+        "tempo": 1.0,
+        "text": "Pick the slot, set the new price, and choose for each renter: keep, now, or next term. They're all notified."
+      },
+      {
+        "line": 13,
+        "engine": "chirp3-hd/en-GB",
+        "start": 49.32,
+        "end": 54.1,
+        "sceneEnd": 54.10308333333333,
+        "spoken": 4.79,
+        "tempo": 1.0,
+        "text": "Renting Progress tracks your active tenancies. Mark rent as paid, or send a reminder."
+      },
+      {
+        "line": 14,
+        "engine": "chirp3-hd/en-GB",
+        "start": 54.44,
+        "end": 60.08,
+        "sceneEnd": 60.08183333333333,
+        "spoken": 5.64,
+        "tempo": 1.0,
+        "text": "And Financials adds up this month's accepted bookings, what's still pending, and how each listing performs."
+      },
+      {
+        "line": 15,
+        "engine": "chirp3-hd/en-GB",
+        "start": 60.42,
+        "end": 63.62,
+        "sceneEnd": 63.62229166666667,
+        "spoken": 3.21,
+        "tempo": 1.0,
+        "text": "Rent itself is paid directly between you and the renter."
+      },
+      {
+        "line": 16,
+        "engine": "chirp3-hd/en-GB",
+        "start": 64.17,
+        "end": 67.5,
+        "sceneEnd": 67.50483333333334,
+        "spoken": 3.34,
+        "tempo": 1.0,
+        "text": "That's Pro-Host. Download it, and list your space today."
+      }
+    ],
+    "trackSeconds": 69.1,
+    "flow": {
+      "lead": 0.3,
+      "gap": 0.34,
+      "tail": 1.6
+    }
+  }
+]
