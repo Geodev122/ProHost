@@ -1152,3 +1152,12 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   ACTIVE (allowed: only creating ads is blocked) and generated Reels and feed previews from both creatives (no errors). Creating
   the ads still answers code 31, so nothing can deliver until the owner clears Meta's "Authenticate your account" check; delivery
   would start 11 Dec 00:00 Beirut anyway.
+- Later, 10 Dec: the owner asked for an "app download" objective on both campaigns and will build the ads in Ads Manager
+  themselves. A campaign's objective can't change after creation. Android was already App promotion (APP_INSTALLS, Play). For
+  iPhone Claude created "ProHost · Red December · iPhone installs" (52551458870650, App promotion, lifetime 2 USD) with ad set AR
+  (52551458899650, APP_INSTALLS, App Store), both ACTIVE. Meta narrowed its targeting to iOS 2.0-14.4 (no Meta SDK); a test
+  campaign with `is_skadnetwork_attribution` was refused at the ad set (2446981 "SKAdNetwork not ready"; link clicks:
+  2490256) and deleted. Asked, the owner chose to keep the iPhone install campaign; the paused Traffic campaign 52551453642450
+  was deleted. Kit, state and README updated. The owner's ads were still unpublished drafts (the API sees none) and creating ads
+  still answers code 31.
+

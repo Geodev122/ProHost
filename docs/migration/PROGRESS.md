@@ -698,3 +698,5 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
 - 2026-12-10: Meta campaigns created PAUSED in `act_39539665` (Android installs 3 USD, iPhone traffic 2 USD, 11-13 Dec, Arabic reel):
   campaigns, ad sets and creatives exist; the two ads wait for Meta's account security check (code 31), which only the owner can
   clear in Ads Manager. Token (pasted by the owner for this job) to be revoked after the ads are made.
+- 2026-12-10: iPhone campaign changed to App promotion at the owner's request (new campaign 52551458870650; the Traffic one deleted).
+  Meta limits it to iOS 14.4 and older without the Meta SDK (SKAdNetwork), so it will reach very few iPhones; owner's choice.

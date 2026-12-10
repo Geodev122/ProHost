@@ -164,3 +164,6 @@ Maintenance tasks `igmedia`, `igpublish`, `iginsights`. The full list of what th
   code 31 "Please authenticate your account": a security checkpoint only the owner clears in Ads Manager; campaigns, ad sets and
   creatives can still be made, so a re-run then only adds the ads. If the owner pastes a token in chat (their choice), use it from
   a mode-600 scratchpad file, never echo it, and revoke it (`DELETE /me/permissions`) when the job is done.
+- A campaign's objective is fixed at creation: changing it means a new campaign. Without the Meta SDK, an iPhone App promotion
+  ad set is accepted but Meta rewrites its `user_os` to `iOS_ver_2.0_to_14.4` (almost no reach); iOS 14+ campaigns
+  (`is_skadnetwork_attribution`) fail at the ad set with 2446981 "SKAdNetwork not ready". Say so before the owner spends on it.

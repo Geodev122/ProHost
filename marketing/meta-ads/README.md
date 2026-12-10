@@ -25,8 +25,10 @@ spends until the owner publishes it in Ads Manager.
 - **Android**: an app-install campaign works with the Play URL. ProHost has no Meta SDK, so Meta can't see installs: it may
   only optimise for link clicks (the script asks for installs first and falls back to link clicks if Meta refuses).
 - **iPhone**: iOS 14+ app-install campaigns need the Meta SDK 8.0+ or a measurement partner's SDK (Marketing API errors
-  2446693 / 2446694). ProHost has neither, so the iPhone campaign is a traffic campaign to the Red December page, whose top
-  button opens the App Store with the code filled in.
+  2446693 / 2446694; on 10 Dec Meta answered 2446981 "SKAdNetwork not ready"). Without it, Meta accepts an iPhone install
+  ad set but narrows it to iOS 2.0-14.4, which almost no iPhone runs now. The owner chose that anyway (10 Dec, "app download"
+  objective for both); the Traffic campaign to the Red December page (its button opens the App Store with the code filled in)
+  reaches every iPhone and can come back from `trafficLinks` in `campaign.json`.
 - Adding the Meta SDK is a separate decision (new tracking in the app, Play data safety and App Store privacy updates, consent):
   `docs/migration/DECISIONS.md` (10 Dec 2026). Not done.
 
@@ -77,7 +79,7 @@ Arabic video and cover, then creates (all PAUSED). Owner's brief, 10 Dec: **the 
 | Campaign | Objective | Lifetime budget | Ad set | Ad |
 |---|---|---|---|---|
 | ProHost · Red December · Android installs | App promotion, Play URL | 3 USD | AR; Android, mobile | `ad-ar.mp4`, button Install now, deep link above |
-| ProHost · Red December · iPhone (App Store code page) | Traffic | 2 USD | AR; iOS, mobile | `ad-ar.mp4`, button Learn more → the Red December page (`?lang=ar`, `utm_content=iphone_ar`) |
+| ProHost · Red December · iPhone installs | App promotion, App Store | 2 USD | AR; iOS 2.0-14.4 only (Meta, no SDK), mobile | `ad-ar.mp4`, button Install now → the App Store page |
 
 - Dates: 3 days from the next midnight in Beirut after `--apply` (or `--start YYYY-MM-DD`), never past 31 Dec 23:59 when the
   code ends. Saved in `state.json`, so a re-run keeps them. If you publish later than the start, move the dates in Ads Manager.

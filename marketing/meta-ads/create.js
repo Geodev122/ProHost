@@ -50,7 +50,8 @@ const blocks = [...md.matchAll(/```\n([\s\S]*?)\n```/g)].map((m) => m[1].trim())
 const noTags = (t) => t.split("\n").filter((l) => !/^#/.test(l.trim())).join("\n").trim();
 const primary = { en: noTags(blocks[0]), ar: noTags(blocks[1]) };
 if (!/REDDECEMBER/.test(primary.en) || !/REDDECEMBER/.test(primary.ar)) throw new Error("caption.md: the first two blocks must be the ad captions");
-const linkFor = (c, lang) => (c.link === "playUrl" ? C.app.playUrl : c.link[lang]);
+const storeUrl = (c) => (c.os === "iOS" ? C.app.metaItunesUrl : C.app.playUrl);   // the store URL as registered on the Meta app
+const linkFor = (c, lang) => (c.link === "playUrl" ? C.app.playUrl : c.link === "appStoreUrl" ? C.app.appStoreUrl : c.link[lang]);
 
 // ---- Graph API through curl (curl goes through the session proxy with its CA bundle)
 const enc = (v) => (typeof v === "string" ? v : JSON.stringify(v));
@@ -216,7 +217,7 @@ function apply() {
           user_os: [c.os], device_platforms: ["mobile"], targeting_automation: { advantage_audience: 0 } };
         const base = { name: asName, campaign_id: camp.id, status: "PAUSED", billing_event: "IMPRESSIONS",
           start_time: state.schedule.start, end_time: state.schedule.end, targeting };
-        if (c.objective === "OUTCOME_APP_PROMOTION") base.promoted_object = { application_id: app.id, object_store_url: C.app.playUrl };
+        if (c.objective === "OUTCOME_APP_PROMOTION") base.promoted_object = { application_id: app.id, object_store_url: storeUrl(c) };
         else base.destination_type = "WEBSITE";
         let lastErr;
         for (const goal of c.optimization) {
@@ -231,7 +232,7 @@ function apply() {
       if (s.ads[lang] || byName(`/${acct.id}/ads`, adName)) { console.log(`  ad ${lang} exists`); continue; }
       const cta = c.key === "android"
         ? { type: c.cta, value: { link: C.app.playUrl, app_link: C.app.androidDeepLink } }
-        : { type: c.cta, value: { link: linkFor(c, lang) } };
+        : { type: c.cta, value: { link: linkFor(c, lang) } };   // iPhone: the App Store page (no iOS deep link for the code)
       const spec = (withDeep) => ({ page_id: page.id, ...(ig ? { instagram_user_id: ig } : {}), video_data: { video_id: state.videos[lang],
         image_hash: state.thumbs[lang], message: primary[lang], title: C.headline[lang],
         call_to_action: withDeep ? cta : { type: cta.type, value: { link: cta.value.link } } } });

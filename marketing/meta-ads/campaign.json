@@ -9,6 +9,7 @@
     "metaAppId": "2128164094482376",
     "playUrl": "https://play.google.com/store/apps/details?id=app.geonajjar.prohost",
     "appStoreUrl": "https://apps.apple.com/app/id6831983164",
+    "metaItunesUrl": "http://itunes.apple.com/app/id6831983164",
     "androidDeepLink": "prohost://redeem?code=REDDECEMBER"
   },
   "captionFile": "marketing/studio/projects/2026-12-10-red-december-boost/caption.md",
@@ -40,18 +41,19 @@
     },
     {
       "key": "iphone",
-      "name": "ProHost · Red December · iPhone (App Store code page)",
-      "objective": "OUTCOME_TRAFFIC",
+      "name": "ProHost · Red December · iPhone installs",
+      "objective": "OUTCOME_APP_PROMOTION",
       "lifetimeBudget": 2,
       "os": "iOS",
-      "optimization": ["LINK_CLICKS"],
-      "cta": "LEARN_MORE",
-      "link": {
+      "optimization": ["APP_INSTALLS"],
+      "cta": "INSTALL_MOBILE_APP",
+      "link": "appStoreUrl",
+      "adsets": ["ar"],
+      "_why": "Owner's choice, 10 Dec 2026: an App download objective for iPhone too. Without the Meta SDK (SKAdNetwork) Meta limits iPhone install ad sets to iOS 2.0-14.4 (it refused iOS 14+ with 2446981 'SKAdNetwork not ready'), so this one reaches very few iPhones. The earlier Traffic campaign to pro-host.tech/reddecember was deleted at the owner's choice; its links stay in trafficLinks if it is ever wanted again.",
+      "trafficLinks": {
         "en": "https://pro-host.tech/reddecember?utm_source=meta&utm_medium=paid_social&utm_campaign=red_december&utm_content=iphone_en",
         "ar": "https://pro-host.tech/reddecember?lang=ar&utm_source=meta&utm_medium=paid_social&utm_campaign=red_december&utm_content=iphone_ar"
-      },
-      "adsets": ["ar"],
-      "_why": "Meta allows iOS 14+ app install campaigns only for apps with the Meta SDK 8.0+ or a measurement partner SDK (Marketing API error 2446693/2446694); ProHost has neither. This sends iPhone users to the Red December page, whose top button opens the App Store with the code filled in."
+      }
     }
   ],
   "budget": {

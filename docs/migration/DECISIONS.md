@@ -142,4 +142,5 @@ had changed one digit on the profile and Delete account (15 renders, gate run 48
   install campaigns only with its SDK 8.0+ or a measurement partner's SDK (Marketing API errors 2446693 / 2446694). Adding it is new
   tracking (Play data safety, App Store privacy labels, consent; the app removes AD_ID and keeps analytics opt-in), so it is not done
   without the owner's ask. Until then: Android install ads without install measurement, and iPhone ads as traffic to the Red December
-  code page (`marketing/meta-ads/README.md`).
+  code page (`marketing/meta-ads/README.md`). Update 10 Dec: the owner chose an iPhone install campaign anyway; without the SDK Meta
+  limits it to iOS 14.4 and older (2446981 "SKAdNetwork not ready" for iOS 14+), so the SDK is what would give it real reach.
