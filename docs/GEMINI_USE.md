@@ -7,6 +7,8 @@ Kept current for Google Cloud Trust & Safety (Generative AI Prohibited Use Polic
 | Instagram/WhatsApp support assistant for our own accounts (`functions/src/instagram/`) | Claude (Anthropic API, `claude-haiku-5-5`) since 31 Oct 2026; before that Gemini Flash-Lite (`gemini-3.1-flash-lite`) via an AI Studio key | inbound DMs and comments, polled every minute | capped 300 replies/day, 12/person/hour, kill switch, dry-run until `live` |
 | Narration for our own Story/posts | Cloud Text-to-Speech (`scripts/marketing/voiceover*.json`; the Gemini-TTS-on-Vertex path no longer works) | manual workflow | a few runs a month |
 
+Not Google (for completeness): the Arabic narration of the Red December ad v2 (10 Dec 2026) is ElevenLabs (voice Fadi, via Creative Claw), because Cloud TTS has no Lebanese voice; one take, our own script, synthetic narrator over motion graphics, no person shown.
+
 Access: Cloud Functions (europe-west1), GitHub Actions (US). Audience: Lebanon and the wider Middle East; English, Arabic, French, Spanish.
 
 Removed (Oct 2026): the AI-presenter video pipeline (Veo, Gemini image keyframes, lip-sync). It was only used for internal tests; nothing was published.

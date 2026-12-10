@@ -11,6 +11,7 @@
  *     const cam = S.camera("#world");
  *     cam.focus("#card", 2.4, 0.7, { zoom: 1.1, ease: "whip" });
  *     S.count("#stat", 3.0, 1.2, { to: 57, suffix: "%" });
+ *     S.speed((t, dt) => px);             // motion made in S.custom / S.loop (3D turns) reports its on-screen travel for blur
  *   });
  */
 (function (global) {
@@ -108,6 +109,7 @@
   const tracks = [];    // {tg, ch, start, dur, from, to, ease}
   const customs = [];   // {el, start, dur, fn, ease, i}
   const loops = [];
+  const speeds = [];   // S.speed(fn): (t, dt) => px a page's own S.custom / S.loop motion (3D turns, flips) travels, for motion blur
   const cues = [];
   let setupFn = null, ready = false;
 
@@ -524,6 +526,7 @@
       for (const ch of Object.keys(tg.chans)) { a[ch] = valueAt(tg.chans[ch], t, tg, ch); b[ch] = valueAt(tg.chans[ch], t + dt, tg, ch); }
       max = Math.max(max, tg.speed(a, b, t, t + dt));
     }
+    for (const f of speeds) { const v = +f(t, dt); if (Number.isFinite(v)) max = Math.max(max, v); }
     return max;
   }
 
@@ -655,7 +658,7 @@
     });
   }
 
-  const S = { scene, setup: (fn) => { setupFn = fn; }, tween, to, from, set, in: enter, out: exit, split, count, custom, loop, camera, cue, ease, cubicBezier, spring, springs, rand, lerp, META };
+  const S = { scene, setup: (fn) => { setupFn = fn; }, tween, to, from, set, in: enter, out: exit, split, count, custom, loop, speed: (fn) => speeds.push(fn), camera, cue, ease, cubicBezier, spring, springs, rand, lerp, META };
   global.S = S;
   global.META = META;
   global.render = render;

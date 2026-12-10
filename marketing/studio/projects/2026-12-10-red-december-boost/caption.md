@@ -8,22 +8,24 @@ offer. Links are clickable only in the bio, Stories and the ad's button, so the 
 **EN** (first line = hook, 70 characters)
 ```
 Your clinic costs you money every day. Most of the week, it's empty. 🕒
-On ProHost, professionals book the empty hours: by the hour, the shift or the day. You set the price, you say yes.
-🎁 Red December: use code REDDECEMBER and your first year of Premium is free. List your office or clinic before 31 Dec.
+On ProHost, doctors and therapists book the empty hours: by the hour, the shift or the day. You set the price, you say yes.
+Listing your space is the only part you pay for, and this December it's free: code REDDECEMBER gives you your first year of Premium. List your office or clinic before 31 Dec. 🎁
+Looking for a clinic? Booking is always free.
 New hosts · 1 listing, yearly plan · renews yearly unless cancelled.
 #ProHost #RedDecember #ClinicSpace #OfficeSpace #SpaceOwners
 ```
 **AR**
 ```
-عيادتك عم تكلّفك مصاري كلّ يوم، وأغلب الجمعة فاضية. 🕒
+عيادتك عم تكلّفك مصاري كلّ يوم، وأغلب الأسبوع فاضية. 🕒
 عَ ProHost، دكاترة ومعالجين بيحجزوا الساعات الفاضية: بالساعة، بالشيفت أو باليوم. إنت بتحطّ السعر وإنت بتقبل.
-🎁 ديسمبر الأحمر: مع الكود REDDECEMBER أوّل سنة Premium ببلاش. حطّ مكتبك أو عيادتك قبل 31 كانون الأوّل.
+الشي الوحيد اللي بيندفع عليه إنّك تنزّل مساحتك، وبديسمبر صار ببلاش: مع الكود REDDECEMBER أوّل سنة Premium ببلاش. حطّ مكتبك أو عيادتك قبل 31 ديسمبر. 🎁
+وإذا عم تفتّش عَ عيادة؟ الحجز دايماً ببلاش.
 لأصحاب المساحات الجداد · مساحة وحدة، اشتراك سنوي · بيتجدّد كل سنة إلا إذا لغيتو.
 #ProHost #RedDecember #عيادات #مكاتب
 ```
 **Ad button:** "Learn more" or "Download" → `https://pro-host.tech/reddecember?utm_source=instagram&utm_medium=paid_social&utm_campaign=red_december&utm_content=boost_en`
 (`utm_content=boost_ar` for the Arabic ad). **Headline (if asked):** "Your first year of Premium, free" / "أوّل سنة Premium ببلاش".
-**Alt text:** "Animated ad: a week calendar of a clinic goes empty, then fills with bookings by the hour, shift or day; code REDDECEMBER, valid until 31 December, gives new hosts their first year of ProHost Premium free."
+**Alt text:** "Animated 3D ad: a clinic's week board sinks to empty, then fills with orange bookings by the hour, shift or day; a phone shows that listing your space is the only paid part; code REDDECEMBER, to use by 31 December, gives new hosts their first year of ProHost Premium free; booking a clinic is always free."
 
 ## Triptych (3 posts; each caption stands alone because each post can show alone in the feed)
 
@@ -32,7 +34,7 @@ order, so it is the same rule: `triptych-lang-ar-03.jpg` (hook, right) first, th
 
 **EN tile 3 (right, posted first): the code**
 ```
-Use code REDDECEMBER 🎁 Download ProHost and list your office, clinic or studio before 31 December: your first year of Premium is free.
+Use code REDDECEMBER 🎁 Download ProHost and list your office or clinic before 31 December: your first year of Premium is free.
 New hosts · 1 listing, yearly plan · renews yearly unless cancelled. Link in bio.
 #ProHost #RedDecember
 ```
@@ -48,15 +50,15 @@ Alt: "Paper post: Red December, 12 months of Premium, free, above an orange ribb
 
 **EN tile 1 (left, posted last): the hook**
 ```
-Empty half the week? List your office, clinic or studio on ProHost and rent it by the hour, the shift or the day.
+Empty half the week? List your office or clinic on ProHost and rent it by the hour, the shift or the day.
 🎁 This December, code REDDECEMBER gives new hosts their first year of Premium free (1 listing, yearly plan; renews yearly unless cancelled). Link in bio.
 #ProHost #RedDecember #ClinicSpace #OfficeSpace
 ```
-Alt: "Navy post with the ProHost logo: For clinic and office owners. Empty half the week? List your office, clinic or studio on ProHost this December. Orange ribbon: Red December."
+Alt: "Navy post with the ProHost logo: For clinic and office owners. Empty half the week? List your office or clinic on ProHost this December. Orange ribbon: Red December."
 
 **AR tile (right, posted first): the hook**
 ```
-مكتبك فاضي نصّ الجمعة؟ حطّ مكتبك، عيادتك أو الستوديو تبعك على ProHost وأجّره بالساعة، بالشيفت أو باليوم.
+مكتبك فاضي نصّ الأسبوع؟ حطّ مكتبك أو عيادتك على ProHost وأجّره بالساعة، بالشيفت أو باليوم.
 🎁 هالشهر، الكود REDDECEMBER بيعطي أصحاب المساحات الجداد أوّل سنة Premium ببلاش (مساحة وحدة، اشتراك سنوي؛ بيتجدّد كل سنة إلا إذا لغيتو). الرابط بالبايو.
 #ProHost #RedDecember
 ```
@@ -68,7 +70,7 @@ Alt: "Navy post with the ProHost logo: For clinic and office owners. Empty half 
 ```
 **AR tile (left, posted last): the code**
 ```
-استعمل الكود REDDECEMBER 🎁 نزّل ProHost وحطّ مساحتك قبل 31 كانون الأوّل، وأوّل سنة Premium ببلاش.
+استعمل الكود REDDECEMBER 🎁 نزّل ProHost وحطّ مساحتك قبل 31 ديسمبر، وأوّل سنة Premium ببلاش.
 لأصحاب المساحات الجداد · مساحة وحدة، اشتراك سنوي · بيتجدّد كل سنة إلا إذا لغيتو. الرابط بالبايو.
 #ProHost #RedDecember
 ```

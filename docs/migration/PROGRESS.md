@@ -682,3 +682,8 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   The December kit plan on Instagram was cancelled (nothing from it was posted; its 18 Calendar day tasks removed and marked gone). Approval
   page v4 and three Calendar tasks for Fri 11 Dec. Kit: `mix.js --tp -2.5`, SVG blur fix in `motion.js`. TaskSync: `linkLabel`, `selfOnly`.
   Nothing was published. Details: `docs/OPS_LOG.md` 10 Dec.
+- 2026-12-10: Red December ad v2 (owner's notes). Arabic in a Lebanese voice (ElevenLabs Fadi via Creative Claw, owner's OK, 11 credits)
+  and Lebanese words (أسبوع not جمعة, ديسمبر not كانون الأوّل, no "studio"); listing is said to be the only paid part, free this December;
+  "booking is always free" on the end card; new 3D motion. English got the same. EN 24.9 s, lint 0 / 9, -14.13 LUFS / TP -2.15; AR 28.0 s,
+  lint 0 / 6, -14.43 / -1.75. Word fixes also in the grid tiles, cover, captions, voice file, Arabic skill and template. `mix.js` limits
+  premix peaks before loudnorm. Approval page v5. Nothing published. Details: `docs/OPS_LOG.md` 10 Dec.

@@ -11,10 +11,14 @@ hosts (1 listing, yearly plan, renews yearly unless cancelled); the code works u
 
 ## Files
 
+Version 2 (10 Dec 2026, owner's notes): Lebanese voice for the Arabic, أسبوع (never جمعة) and ديسمبر (never كانون الأوّل),
+"listing your space is the only part you pay for, and this December it's free", a light "looking for a clinic? booking is always free",
+and 3D motion (a word prism, a 3D week board, cube turns, an extruded 12, a door-swing end card). The English ad got the same changes.
+
 | File | What | Use |
 |---|---|---|
-| `ad-en.mp4` | Boost ad, English narration, 20.1 s, 1080×1920, -14.6 LUFS, true peak -1.7 dB | Ads Manager (or post as a Reel and Boost) |
-| `ad-ar.mp4` | The same ad, Lebanese Arabic narration, 21.3 s, -14.3 LUFS, true peak -2.2 dB | Ads Manager, Arabic audience |
+| `ad-en.mp4` | Boost ad v2 (3D), English narration, 24.9 s, 1080×1920, -14.1 LUFS, true peak -2.2 dB | Ads Manager (or post as a Reel and Boost) |
+| `ad-ar.mp4` | The same ad, Lebanese voice (Fadi) and Lebanese words, 28.0 s, -14.4 LUFS, true peak -1.8 dB | Ads Manager, Arabic audience |
 | `cover-en.jpg`, `cover-ar.jpg` | Grid-look covers (navy), 1080×1920 | the Reel cover if it is posted |
 | `grid/en-01..03.jpg` | Grid row, English set, 1080×1350 | three single-image posts |
 | `grid/ar-01..03.jpg` | Grid row, Arabic set (mirrored: the hook is on the right) | three single-image posts |

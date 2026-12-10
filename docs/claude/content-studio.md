@@ -103,3 +103,34 @@ Maintenance tasks `igmedia`, `igpublish`, `iginsights`. The full list of what th
   Post right to left (03, then 02, then 01) so the row reads left to right, all three on the same day, one language set, nothing pinned.
 - Boost ads are posted and boosted by the owner (Ads Manager or the Boost button); the page offers no "publish" for them (`selfOnly` in
   TaskSync) and the ad's link line is "Ad link" (`linkLabel`) with `utm_medium=paid_social`.
+
+## Red December ad v2: Lebanese words, Lebanese voice, 3D (10 Dec 2026)
+- The owner's words (now in `voice/prohost.md` and the `arabic-rtl-copy` skill): a week is **أسبوع**, never جمعة (Friday); months as
+  Lebanon says them (**ديسمبر**, never كانون الأوّل); never "studio" / ستوديو (the rolling word is office → space → clinic). The voice
+  file itself had taught "بالجمعة" and "studio": fix the source, not only the post.
+- The offer must say what is paid: "Listing your space is the only part you pay for", then the free year. Add the light aside
+  "Looking for a clinic? Booking is always free." (approved claim "Booking is free. Hosting is Premium.").
+- Lebanese accent: Chirp 3 HD has no Lebanese voice and Gemini-TTS needs Vertex, which stays off. The Arabic ad uses ElevenLabs v4
+  voice **Fadi** (Levantine) through Creative Claw, a paid tool, used with the owner's OK (one take, 11 credits; the estimate said 6
+  because full tashkeel adds characters). Write the lines with full tashkeel and no `language_code` for mixed Arabic/English.
+- ElevenLabs word timings ran ~0.3 s late against the real audio: take line and word times from `ffmpeg silencedetect` on the voice
+  file (-36 dB, 0.06 s finds the gaps between words), never from the provider's timestamps.
+- 3D in the kit (`reel.html` of the project is the example): one `#stage` with `perspective` holds every scene as a full-screen face;
+  a single `S.loop` sets each face's transform from t (cube turn `translateZ(-540px) rotateY(a) translateZ(540px)`, vertical cube with
+  960, fly-through, card flip, door swing with a spring). Hide off-screen faces with `display: none`, not `visibility`: a child that
+  sets `visibility: visible` (pills, coins, blocks) shows through a hidden parent.
+- `overflow: hidden`, `filter`, `opacity` and a 2D transform flatten `preserve-3d`: give each 3D object its own perspective box inside the
+  scene. Tween presets (`S.in`) are 2D and go on an outer wrapper; the 3D transform on an inner one. Extrusion = 7-12 copies behind
+  the face (`translateZ(-k*4px)`, darker the further back), with `data-lint-ignore` on copies that carry text. A `%`-height child of
+  an inline `<span>` gets 0 height: give 3D containers `display: block`.
+- Lint and perspective: a turning face's text boxes are trapezoids whose bounding boxes overlap the next line, so faces carry
+  `data-lint-ignore` only while they turn, fly or flip (and the stamp while it slams in); every settled frame is still checked.
+- Motion blur for 3D: `S.speed((t, dt) => px)` (new in `motion.js`) reports what `S.custom` / `S.loop` moves; the renderer adds
+  sub-frames for it like for tweens and the camera.
+- The lint checks text against text, not against pictures: the 3D clock's top sat on "every day." in the first final render with 0
+  errors. Look at the hook frames yourself (the clock now sits at top 1100); keep dates on one line with `&nbsp;` ("31&nbsp;Dec.").
+- A peaky voice (Fadi's stressed words, up to ~7 dB over the rest) left the Arabic mix at -15.3 LUFS: linear loudnorm stops raising the
+  gain when the loudest peak reaches the ceiling, and a higher `--tp` barely helps. `mix.js` now limits the premix peaks first
+  (lookahead `alimiter`, no auto level) when the linear gain would pass the ceiling, then measures again; it prints how much it took off
+  ("premix peaks limited by up to 5.3 dB") and warns above 6 dB. `--no-pre-limit` turns it off. Quieter effects did not change it: the
+  peaks were the voice.

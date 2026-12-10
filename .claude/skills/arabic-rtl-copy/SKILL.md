@@ -7,8 +7,11 @@ description: Writes ProHost's Arabic social copy in Lebanese dialect (written fo
 
 ## Voice (from `marketing/studio/voice/prohost.md`)
 
-- **Lebanese dialect**, spelled the way it is said: أجّرو، بالجمعة، بدّن، بيستنّى، هيك، شو، إيمتى.
-- Keep the **English words people really use**: office, clinic, studio, app, calendar, requests, bookings, shift, post.
+- **Lebanese dialect**, spelled the way it is said: أجّرو، بالأسبوع، بدّن، بيستنّى، هيك، شو، إيمتى.
+- **The owner's words (10 Dec 2026)**: a week is **أسبوع**, never جمعة (that is Friday); months as Lebanon says them:
+  **ديسمبر**, never كانون الأوّل (and so for every month); never "studio" / ستوديو. Arabic voice-overs need a Lebanese
+  accent: ElevenLabs Fadi via Creative Claw (paid, the owner's OK first), not Chirp 3 HD (no Lebanese voice).
+- Keep the **English words people really use**: office, clinic, app, calendar, requests, bookings, shift, post.
   Write them in Latin letters inside the Arabic sentence ("بلا calendar، ما في requests"), with `بالـ` / `هالـ` before
   them when Lebanese would say it ("بالـ shift", "هالـ post").
 - **Write, don't translate.** Start from the idea, not the English sentence. Usually shorter than the English.

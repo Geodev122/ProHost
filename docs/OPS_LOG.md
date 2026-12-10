@@ -1075,3 +1075,25 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - Calendar: review task 3edaiaq43akkf9v75s2pqtuud0 retitled "review the Red December ad and grid posts (3 of 3 waiting)"; new 18:00
   Beirut tasks Fri 11 Dec: ad EN n7mqa8n0taoftb6b2rageoi82c, ad AR btj7d2475hn7v8qvb2bd2grga4, grid row 9jupam8qvlsoh5adnfo1tg52ss.
   Nothing was published or boosted.
+
+## 2026-12-10 — Red December ad v2: Lebanese words and voice, clearer offer, 3D motion
+- Owner (10 Dec, Arabic): the Arabic ad in a Lebanese accent; never جمعة for a week (أسبوع), never كانون الأوّل (ديسمبر); make clear that
+  listing your space is the only paid part and it is free now; a light "looking for a clinic? booking is always free"; more modern, more
+  3D effects. Voice choice asked once: the owner picked ElevenLabs **Fadi** (Lebanese) through Creative Claw; one take, 11 credits.
+- New lines (both languages): hook rolls office → space → clinic; "Listing your space is the only part you pay for" /
+  "الشي الوحيد اللي بيندفع عليه: إنّك تنزّل مساحتك"; "This December, with code REDDECEMBER, 12 months of Premium, free"; end card chip
+  "Looking for a clinic? Booking is always free." / "عم تفتّش عَ عيادة؟ الحجز دايماً ببلاش." English voice re-made by CI (`voiceover.yml`,
+  `rdad_en.json`, 85b91177); Arabic voice in `marketing/audio/voiceovers-rdad-arabic/` (line times from silencedetect).
+- `reel.html` rewritten in 3D: word prism, 3D clock with falling coins, 3D week board (no day names), cube turns, extruded pills, phone
+  with a swinging "Premium" tag, extruded 12 and a FREE stamp from depth, door-swing end card. The English ad got the same changes.
+- Same word fixes across the campaign: grid tiles (EN s1; AR h1 "نصّ الأسبوع؟", "لغاية 31 ديسمبر"), the Arabic cover, `caption.md`,
+  `hooks.md`, the approval alt texts; "studio" removed everywhere. At the source too: `voice/prohost.md`, the `arabic-rtl-copy` skill,
+  `HOW_TO_USE.md`, `templates/reel-9x16.html`, the example project caption (بالجمعة → بالأسبوع).
+- Checks: EN 24.9 s, lint 0 errors / 9 warnings (too-short words in the roll, fine print repeated on the end card), -14.13 LUFS,
+  TP -2.15 dB; AR 28.0 s, lint 0 / 6, -14.43 LUFS, TP -1.75 dB; grid EN/AR lint 0/0; AR cover lint 0/0. The first final render had the
+  clock on "every day." (not text, so the lint passed it) and "31 / Dec." split: clock moved to top 1100, `&nbsp;`, rendered again.
+- Kit: `motion.js` `S.speed` (motion blur for `S.custom` / `S.loop` movement); `mix.js` limits premix peaks before the linear
+  loudnorm when needed (the Arabic mix stopped at -15.3 LUFS before; now -14.4), `--no-pre-limit` to turn it off.
+- Delivered `marketing/red-december-boost/` (ads, covers, grid tiles, previews, README). Approval page K3Asx3isdMY76LLzzdcZD8 version 5
+  (page and media only; capabilities and db carried forward). No Red December approvals existed, so none needed resetting.
+  Nothing was published or boosted.

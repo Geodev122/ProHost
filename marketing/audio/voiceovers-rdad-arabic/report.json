@@ -1,65 +1,73 @@
 [
   {
     "post": "rdad_reel",
-    "voice": "Zubenelgenubi",
+    "voice": "Fadi (ElevenLabs v4, Lebanese)",
     "gender": "male",
+    "source": "one take, line bounds from silencedetect -38 dB 0.12 s",
     "lines": [
       {
         "line": 1,
-        "engine": "chirp3-hd/ar-XA",
+        "engine": "elevenlabs-v4/Fadi (Creative Claw)",
         "start": 0.25,
-        "end": 2.12,
-        "sceneEnd": 2.1245416666666666,
-        "spoken": 1.88,
+        "end": 2.61,
+        "spoken": 2.36,
         "tempo": 1.0,
-        "text": "عيادتك عم تكلّفك مصاري كلّ يوم."
+        "text": "عيادتك عم تكلّفك مصاري، كلّ يوم."
       },
       {
         "line": 2,
-        "engine": "chirp3-hd/ar-XA",
-        "start": 2.48,
-        "end": 4.24,
-        "sceneEnd": 4.241458333333333,
-        "spoken": 1.77,
+        "engine": "elevenlabs-v4/Fadi (Creative Claw)",
+        "start": 3.05,
+        "end": 4.97,
+        "spoken": 1.92,
         "tempo": 1.0,
-        "text": "بس أغلب الجِمعة، فاضية."
+        "text": "بس أغلب الأسبوع... فاضية."
       },
       {
         "line": 3,
-        "engine": "chirp3-hd/ar-XA",
-        "start": 4.6,
-        "end": 10.65,
-        "sceneEnd": 10.648499999999999,
-        "spoken": 6.05,
+        "engine": "elevenlabs-v4/Fadi (Creative Claw)",
+        "start": 5.39,
+        "end": 11.55,
+        "spoken": 6.16,
         "tempo": 1.0,
-        "text": "عَ Pro-Host، دكاترة ومعالجين بيحجزوا هالساعات الفاضية: بالساعة، بالشيفت أو باليوم."
+        "text": "عَ Pro Host، في دكاترة ومعالجين بيحجزوا هالساعات الفاضية: بالساعة، بالشيفت، أو باليوم."
       },
       {
         "line": 4,
-        "engine": "chirp3-hd/ar-XA",
-        "start": 11.01,
-        "end": 14.76,
-        "sceneEnd": 14.758791666666667,
-        "spoken": 3.75,
+        "engine": "elevenlabs-v4/Fadi (Creative Claw)",
+        "start": 11.9,
+        "end": 14.91,
+        "spoken": 3.01,
         "tempo": 1.0,
-        "text": "وهالشهر، مع الكود رِد ديسِمبِر، أوّل سِني Premium ببلاش."
+        "text": "الشي الوحيد اللي بيندفع عليه، إنّك تنزّل مساحتك."
       },
       {
         "line": 5,
-        "engine": "chirp3-hd/ar-XA",
-        "start": 15.12,
-        "end": 19.25,
-        "sceneEnd": 19.252916666666664,
-        "spoken": 4.13,
+        "engine": "elevenlabs-v4/Fadi (Creative Claw)",
+        "start": 15.23,
+        "end": 19.1,
+        "spoken": 3.87,
         "tempo": 1.0,
-        "text": "نزّل Pro-Host، وحطّ مكتبك أو عيادتك قبل آخر كانون الأوّل."
+        "text": "بس بديسمبر، مع الكود Red December، أوّل سنة ببلاش!"
+      },
+      {
+        "line": 6,
+        "engine": "elevenlabs-v4/Fadi (Creative Claw)",
+        "start": 19.41,
+        "end": 22.93,
+        "spoken": 3.52,
+        "tempo": 1.0,
+        "text": "نزّل Pro Host، وحطّ مكتبك أو عيادتك، قبل آخر ديسمبر."
+      },
+      {
+        "line": 7,
+        "engine": "elevenlabs-v4/Fadi (Creative Claw)",
+        "start": 23.36,
+        "end": 26.43,
+        "spoken": 3.07,
+        "tempo": 1.0,
+        "text": "وإذا عم تفتّش عَ عيادة؟ الحجز دايماً ببلاش."
       }
-    ],
-    "trackSeconds": 20.8,
-    "flow": {
-      "lead": 0.25,
-      "gap": 0.36,
-      "tail": 1.6
-    }
+    ]
   }
 ]

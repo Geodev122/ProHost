@@ -21,6 +21,8 @@ explicit OK per item.
 | Boost ads | a 9:16 ad with narration (EN and AR), hook in the first second, offer from `offerClaims.ts`, cover, caption, UTM ad links; the owner boosts it in Ads Manager | `instagram-agent` · `claude-motion-design` · `render.js` + `mix.js` | "Make an ad we can boost for clinics" |
 | Grid rhythm | checks a new tile against the live grid (navy/paper alternation, readability at tile size) | `covertest.js --grid` (prints `rhythm: OK` or the theme to use) | "Does this fit our grid?" |
 | Motion graphics | kinetic type, camera moves over a big canvas, motion blur, springs, counters, sound effects on cues, -14 LUFS mix | `claude-motion` (taste) · `claude-motion-design` · `kit/motion.js`, `render.js`, `mix.js`, `sfx.js` | "Animate this hook as a 10 s Reel" |
+| 3D motion | CSS 3D scenes on one perspective stage: cube turns, fly-throughs, card flips, door swings, word prisms, extruded slabs and numbers, 3D boards, tumbling coins and confetti, with motion blur (`S.speed`) | `claude-motion-design` · `kit/motion.js` (example: `projects/2026-12-10-red-december-boost/reel.html`) | "Make it more 3D" |
+| Lebanese voice-over | Arabic narration with a Lebanese accent: ElevenLabs voice Fadi through Creative Claw (paid, only with the owner's OK; Chirp 3 HD has no Lebanese voice). English stays on Cloud TTS (`voiceover.yml`) | `creative-claw` · `ffmpeg silencedetect` for timings | "Arabic voice-over in a Lebanese accent" |
 | Voice-led Reels | Remotion explainer with captions synced to a voice, batches from data | `claude-remotion` · `remotion/` | "A 40 s explainer with my voice-over" |
 | Overlays for editors | transparent section titles, comparison cards, animated numbers, lower thirds (ProRes 4444, WebM alpha, PNG) for CapCut, Edits, Premiere… | `remotion-motion-graphics` | "Animated title overlays for my CapCut edit" |
 | Real footage → Reel | trim, reframe 16:9 → 9:16 / 4:5 (crop with focus, navy pad, blurred fill), overlays at set times, loudness, cover frame | `reel-from-footage` · `kit/reframe.js` | "Make this clinic tour video a Reel with titles" |
@@ -63,7 +65,7 @@ explicit OK per item.
 | `carousel.js` | `node kit/carousel.js page.html [--jpg]` | one image per `.slide`, contact sheet with lint boxes, grid crop, lint JSON |
 | `covertest.js` | `node kit/covertest.js still.png --caption "…" --handle prohost.app --grid ../live/post01.jpg,…` | the tile in the grid (light/dark), Reels tab, full screen, feed; the rhythm check |
 | `reframe.js` | `node kit/reframe.js clip.mp4 --aspect 9x16 --mode crop --focus 0.4 --overlay t.mov@0.5 --cover 1` | Instagram-ready MP4 at -14 LUFS + cover JPEG |
-| `mix.js` | `node kit/mix.js out/x.mp4 [--cues …] [--voice v.wav] [--music m.mp3] [--keep-audio]` | sound effects on cues, voice, ducked music, -14 LUFS |
+| `mix.js` | `node kit/mix.js out/x.mp4 [--cues …] [--voice v.wav] [--music m.mp3] [--keep-audio] [--tp -2.5] [--no-pre-limit]` | sound effects on cues, voice, ducked music, -14 LUFS (limits a peaky voice's peaks first so it still reaches -14) |
 | `contact.js` | `node kit/contact.js video.mp4 [--every 1] [--safe vertical]` | contact sheet of any video (alpha on a checkerboard) |
 | `motion.js` · `sfx.js` · `sheet.js` | used by pages and the tools above | the motion engine, procedural sound effects, sheets |
 | `grid.css` · `studio.css` | `<link rel="stylesheet" href="…/kit/grid.css">` | the grid look (stills) · the motion-board palette |

@@ -32,9 +32,9 @@ const ad = (lang, cap, other) => ({
   cover: `media/ad-${lang}_cover.jpg`, coverFull: `media/ad-${lang}_cover-full.jpg`, frames: `media/ad-${lang}_frames.jpg`, video: `media/ad-${lang}.mp4`,
 });
 const AR_ALT = {
-  "03": "منشور كحلي مع شعار ProHost: لأصحاب العيادات والمكاتب. مكتبك فاضي نصّ الجمعة؟ حطّ مكتبك، عيادتك أو الستوديو تبعك على ProHost هالشهر. شريط برتقالي: ديسمبر الأحمر.",
+  "03": "منشور كحلي مع شعار ProHost: لأصحاب العيادات والمكاتب. مكتبك فاضي نصّ الأسبوع؟ حطّ مكتبك أو عيادتك على ProHost هالشهر. شريط برتقالي: ديسمبر الأحمر.",
   "02": "منشور أبيض: ديسمبر الأحمر، 12 شهر Premium ببلاش، فوق شريط برتقالي معقود بفيونكة.",
-  "01": "منشور كحلي: استعمل الكود REDDECEMBER. نزّل ProHost وحطّ مساحتك قبل 31 كانون الأوّل. شريط برتقالي: نزّل ProHost، الرابط بالبايو.",
+  "01": "منشور كحلي: استعمل الكود REDDECEMBER. نزّل ProHost وحطّ مساحتك قبل 31 ديسمبر. شريط برتقالي: نزّل ProHost، الرابط بالبايو.",
 };
 // Posting order 03 → 02 → 01 in both sets: the first post ends up on the right of the row, the last on the left.
 const tile = (lang, n, role, pos, cap, alt) => ({ n, role, pos, file: `marketing/red-december-boost/grid/${lang}-${n}.jpg`,
@@ -42,7 +42,7 @@ const tile = (lang, n, role, pos, cap, alt) => ({ n, role, pos, file: `marketing
 const triptych = {
   id: "rd_triptych", kind: "post", kindName: "3 grid posts", verb: "Post the three tiles of", conceptName: "Red December", lang: "en/ar",
   audience: "Clinic and office owners who open the profile (new hosts)",
-  hook: "Empty half the week? · مكتبك فاضي نصّ الجمعة؟",
+  hook: "Empty half the week? · مكتبك فاضي نصّ الأسبوع؟",
   bioLink: `${LINK}&utm_medium=post&utm_campaign=red_december&utm_content=grid_row`,
   sets: {
     en: [tile("en", "03", "The code", "right", blocks[2], alts[0]), tile("en", "02", "The offer", "middle", blocks[3], alts[1]),

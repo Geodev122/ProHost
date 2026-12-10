@@ -17,8 +17,8 @@ Scored 1–5 on stop power (S), clarity muted (C), fit with the voice file (V) a
 | 11 | Professionals are looking for a few hours of your space. | demand | 3 | 4 | 4 | 4 | 15 |
 | 12 | Free for a year. Yes, a year. | repetition | 4 | 4 | 3 | 5 | 16 |
 
-**Reel:** #1, with #10's roll built in (the word rolls office → studio → clinic on frame 0–0.6 s), then #2 as the second
+**Reel:** #1, with #10's roll built in (the word rolls office → space → clinic on frame 0–0.9 s; v2 10 Dec: "studio" dropped at the owner's word), then #2 as the second
 line ("But most of the week, it's empty"). Frame 0 already reads "For clinic & office owners · Your office" with a clock.
 **Triptych first tile (left; right in Arabic):** #2 "Empty half the week?", the offer (#3) in the middle tile, the code
 (#6) on the last.
-**Arabic:** "عيادتك عم تكلّفك مصاري كلّ يوم." / "مكتبك فاضي نصّ الجمعة؟" (written for itself, Lebanese).
+**Arabic:** "عيادتك عم تكلّفك مصاري كلّ يوم." / "مكتبك فاضي نصّ الأسبوع؟" (written for itself, Lebanese; the owner, 10 Dec: أسبوع not جمعة, ديسمبر not كانون الأوّل).
