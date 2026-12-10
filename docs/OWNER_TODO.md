@@ -28,6 +28,9 @@ Then the other parked items: delete the 42 old GitHub branches (list in `docs/OP
 the console) · B2 iPhone test purchase · B13 a day on the iPhone app with the testers · C11 a 1-minute Play Console look · D7 the console
 walk · J3 LinkedIn (Claude watches Gmail) · J6 only if the daily retry fails · J9 Calendar buttons · K5, K9, K10 · L4 Instagram approvals ·
 K7 say what to change in the console. Items 1–9 of "Your list" below stay valid.
+Four small app questions (`docs/migration/DECISIONS.md`, 10 Dec): the profile card's empty place line (a dash, or hide it); admins in the
+web console changing booked divisions (lock them like the host's own edit?); old phone-only accounts with no email (let them finish, or
+send them to email sign-in); the location text before "Use my current location" for the hosting address.
 
 ## Your list (5 Dec 2026) — only what you do; same IDs as the live tracker and `docs/ROADMAP.md`
 1. **LinkedIn Page, today (J3, posted by hand while LinkedIn reviews the API).** Open https://claude.ai/artifact/CwRooQ2drJBLTLhw44c29t:

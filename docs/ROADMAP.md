@@ -1,6 +1,6 @@
 # ProHost roadmap: to 100 % (Android + iOS in production, admin console on the web)
 
-Updated 2 Dec 2026, 21:00 UTC (records checked against the live tracker, both repos and GitHub). Status keys: ✅ done · ⏳ running · ◐ partly done · ☐ to do · ⛔ blocked (waits on another task) · 👤 needs the owner.
+Updated 10 Dec 2026, 10:30 UTC (Android, iOS and Backend rows; the rest as of 2 Dec unless a row says otherwise). Status keys: ✅ done · ⏳ running · ◐ partly done · ☐ to do · ⛔ blocked (waits on another task) · 👤 needs the owner.
 Each task has an ID (e.g. **B5**) so progress can be reported against it. Detail per unit: `docs/migration/PROGRESS.md`;
 owner items: `docs/OWNER_TODO.md`; history: `docs/OPS_LOG.md`.
 **Live progress page (phone):** https://claude.ai/artifact/EKxcJsvvHzHkxZLV4hQyx3 — source `docs/progress/prohost-progress.html`,
@@ -11,10 +11,10 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 
 | Track | State | What finishes it |
 |---|---|---|
-| Android | production: **1.0.57 at 100 %, live 2 Dec** (Android 17 location button); 1.0.58 (Download my data, faster start) in Google review since 3 Dec; testing track closed, every release goes straight to production at 100 % (owner) | 👤 leave the test program on your phone (C8); Android 17 location button before 27 Jan 2027 (C10) |
-| iOS | **1.0.1 live** (approved 1 Dec with the 4 subscriptions); **1.0.2 (build 29, Red December) approved and live** (2 Dec); 1.0.3 (build 30, Download my data) **in App Review** since 3 Dec | 👤 test purchase (B2) → sync proof (B3); 👤 real-iPhone check (B13) |
+| Android | production: **1.0.58 live**; **1.0.59** (new-listing save fix) on the production track since 10 Dec, in Google review; **1.0.60** (one-screen sign-up, two-step listing, save fixes) releases at 100 % after CI on the release commit; every release goes straight to production at 100 % (owner) | 👤 leave the test program on your phone (C8); Android 17 location button before 27 Jan 2027 (C10) |
+| iOS | **1.0.3 live**; **1.0.4** built again from the 1.0.60 release commit and submitted (new subtitle and What's New); TestFlight build 31 not submitted | 👤 test purchase (B2) → sync proof (B3); 👤 real-iPhone check (B13) |
 | Admin console (web) | live at pro-host.tech/console: all tabs, Bookings, Diagnostics, Change price, header, free Premium grants; listing-wizard web map live 3 Dec, blank until 👤 the key `MAPS_WEB_API_KEY` is added; every admin rules path tested | 👤 walk-through (D7) → fixes (D8, D10) → Android admin removal (D9) |
-| Backend | live (main, strict prodcheck passes); Red December offers in both stores; deploy retries quota and IAM-invoker failures; cold starts ~0.3 s (3 Dec); uptime checks on (E10, 5 Dec) | App Check re-measure (E2, ~13 Dec); 👤 security clean-up (E8); cost and resilience backlog (E12) |
+| Backend | live (main, deployed 10 Dec, strict prodcheck passes; listing saves replace sent fields with `mergeFields`); Red December offers in both stores; deploy retries quota and IAM-invoker failures; cold starts ~0.3 s (3 Dec); uptime checks on (E10, 5 Dec) | App Check re-measure (E2, ~13 Dec); 👤 security clean-up (E8); cost and resilience backlog (E12) |
 | AI agent | own project social-agent-999 since 1 Dec (1-hour check clean); console app is the main console | G4 clean-up done 10 Dec (agent code out of ProHost, temporary access ended); 👤 LinkedIn approval (J3); 👤 try the redesigned console (K7) |
 | Marketing | Red December live everywhere (website, agent, push sent 1 Dec); December video kit delivered (24 videos, 9:16) | 👤 delete the 1 Dec Instagram items and post the kit by hand (L4); end the campaign after 31 Dec (L7) |
 
@@ -135,7 +135,8 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ☑ **M3** Old routines: Reel Studio producer deleted (3 Dec); Lead Engine tasks stay switched off.
 - ☑ **M4** Keep the "iOS sheet" column in `PARITY.md` (owner, 3 Dec).
 - ☑ **M5** Minor defaults approved (owner, 3 Dec): D12, D14 (free only), D15, D17, demo data only in debug builds.
-- ⏸ 👤 **M6** Remind me later (10 Dec): E8, old GitHub branches, Espy website, B2, B13.
+- ⏸ 👤 **M6** Remind me later (10 Dec): Google's console steps (key, E8, temporary accounts, secrets, budget), old GitHub
+  branches, Espy website, B2, B13, C11, D7, J3, J6, J9, K5, K7, K9, K10, L4, and four small app questions (DECISIONS.md, 10 Dec).
 
 ### I. Debug round 28 Nov — ✅ all live
 - ✅ **I2** Slots off only if unused · ✅ **I3** listing creation · ✅ **I4** booking life cycle · ✅ **I5** push cycle ·

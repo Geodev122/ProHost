@@ -3,7 +3,26 @@
 Read this, then CLAUDE.md (hard rules) and the topic file in `docs/claude/` for the area you touch (KMP: `docs/claude/kmp-migration.md`), then the open items in `OWNER_QUEUE.md` and `docs/OWNER_TODO.md`.
 Detailed history: `PROGRESS.md` (newest at the bottom), operations: `docs/OPS_LOG.md`, decisions: `DECISIONS.md`.
 
-## Where things stand (2 Dec 2026) — read this block first; the 29 Nov lines below are history where they differ
+## Where things stand (10 Dec 2026) — read this block first; the older blocks below are history where they differ
+- Google reinstated the project on 9 Dec ("fix any outstanding issues"): the remaining steps are the owner's console steps,
+  parked with every other owner item in tracker **M6 "Remind me later"** (owner: remind him when the dev work is done).
+- Android: 1.0.59 (new-listing save fix) is on the production track since 10 Dec, in Google review (public page still 1.0.58,
+  `published.txt` = 1.0.58 until it is live; check with `release-bundle` `play_track=probe`). 1.0.60 (60) = one-screen sign-up,
+  two-step listing, the save fixes of the 10 Dec reviews; it ships with `release-bundle` production at 100 % once CI is green.
+- iOS: 1.0.3 live. 1.0.4 is built again from the 1.0.60 release commit (`ios-testflight` marketing_version 1.0.4) and submitted
+  with `ios-inspect` `newversion,build,submit` (metadata.json `nextVersion` 1.0.4 carries the What's New and the new subtitle).
+  TestFlight build 31 (the 1.0.4 hotfix) is not submitted.
+- Backend deployed 10 Dec (dd8fde5), `prodcheck` clean (91 functions, 7 indexes, public pages, RTDN self-test). Owner listing
+  saves are `mergeFields` (bookings-listings.md).
+- Website: 3D home page on `/` and `/ar` (`public/home3d.*`, `node scripts/website/check-home3d.js`), no "studio" wording;
+  Netlify is the host (its HTTPS certificate waits for the domain's DNS records).
+- Payments checked read-only 10 Dec: Play 4 base plans active + `red-december`; App Store 4 subscriptions approved + REDDECEMBER.
+  A real purchase on each store is the owner's B2.
+- Open owner questions in `DECISIONS.md` (§125): profile card place line, admins editing booked divisions, phone-only legacy
+  accounts, the location text before "Use my current location".
+- Scheduled: J6 retry check 11 Dec 06:31 UTC; E2 App Check 13 Dec; L7 end Red December 1 Jan; B14 4 Jan.
+
+## Where things stood (2 Dec 2026)
 - Android 1.0.57 live at 100 % (2 Dec, Android 17 location button); `published.txt` = 1.0.57. 1.0.58 (Download my data, Baseline Profile) released to production 3 Dec, in Google review; a check at 22:13 UTC bumps `published.txt` when the public page shows it.
 - iOS 1.0.1 approved and live with the 4 subscriptions (1 Dec; the daily App Review watch was deleted). iOS 1.0.2 (build 29) approved and
   live 2 Dec (tracker B12). A non-first version can be submitted through the API (`ios-inspect` `newversion,build,submit`).
