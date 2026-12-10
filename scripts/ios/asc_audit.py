@@ -4,6 +4,7 @@ introductory offers) so the App Store side can be compared with Google Play (Mai
 
     python3 scripts/ios/asc_audit.py
 """
+import time
 import json
 import os
 import sys
@@ -111,8 +112,12 @@ for g in groups:
             row("OK" if x and A(x, "name") and A(x, "description") else "MISSING", f"   localization [{l}]",
                 f"{A(x, 'name')} — {A(x, 'description')}" if x else "")
         us, uinc = get_all(f"/v1/subscriptions/{sid}/prices?filter[territory]=USA&include=subscriptionPricePoint&limit=10")
-        pp = [i for i in uinc if i["type"] == "subscriptionPricePoints"]
-        row("OK" if pp else "MISSING", "   price USA", ", ".join(A(p, "customerPrice") for p in pp))
+        pp = {i["id"]: A(i, "customerPrice") for i in uinc if i["type"] == "subscriptionPricePoints"}
+        # Each price record has a start date (none = the first price); the one in force is the latest that has started.
+        dated = sorted(((A(x, "startDate") or "", pp.get(((x.get("relationships", {}).get("subscriptionPricePoint", {}).get("data")) or {}).get("id"))) for x in us))
+        today = time.strftime("%Y-%m-%d", time.gmtime())
+        live = [p for d, p in dated if d <= today]
+        row("OK" if dated else "MISSING", "   price USA", (f"now {live[-1]}; " if live else "") + ", ".join(f"{p} from {d or 'the start'}" for d, p in dated))
         allp, _ = get_all(f"/v1/subscriptions/{sid}/prices?limit=200")
         terr = len({(((p.get("relationships") or {}).get("territory") or {}).get("data") or {}).get("id") for p in allp} - {None})
         row("OK" if allp else "MISSING", "   priced territories", terr or len(allp))
