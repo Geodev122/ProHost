@@ -1138,12 +1138,13 @@ data class SpaceListing(
      * without the fields only the server sets. firestore.rules denies a create that carries
      * isActiveSubscription=true and an update that changes any of them, and the wizard builds a new
      * listing with the model defaults (isActiveSubscription=true), so a Pro Host's first save of a new
-     * listing used to be refused. Written as a merge, these keys keep whatever the server stored (and
-     * read back with the model defaults when absent).
+     * listing used to be refused. Written with mergeFields (only the sent keys), these keys keep whatever
+     * the server stored (and read back with the model defaults when absent).
      */
     fun toOwnerWriteMap(): Map<String, Any?> =
-        // The save is a merge, which merges nested maps key by key: a schedule without "closedDates" (left out when empty)
-        // kept the stored dates, so a host could never clear them. The owner write always sends the list (audit R1.0.60, F9).
+        // Every owner save replaces each sent top-level field whole (mergeFields on Android, iOS and the web console), so
+        // nested keys the host removed are deleted. The schedule still always carries "closedDates", even when empty, so the
+        // written document says "no closed dates" explicitly (audit R1.0.60, F9; the shared vector expects it).
         toFirestoreMap() - SERVER_OWNED_KEYS + ("schedule" to (schedule.toFirestoreMap() + ("closedDates" to schedule.closedDates)))
 
     companion object {

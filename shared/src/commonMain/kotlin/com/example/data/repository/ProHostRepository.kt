@@ -1196,6 +1196,9 @@ class ProHostRepository(
  * client write can never change them. isOwnerPackageLapsed/isOwnerSuspended matter most: the server flips them when a plan
  * lapses or an account is suspended, and a wizard-built listing carries the defaults, so echoing those back used to get the
  * whole save denied. Top level so the web console's listing editor uses the same rule.
+ * A division's D- code is server-owned too: one the wizard does not carry (a new listing's rooms got their codes after the
+ * wizard opened) is taken from the stored room with the same id, since the subdivisions array is rewritten whole and a room
+ * saved without its code gets a new one minted.
  */
 fun SpaceListing.keepingServerOwnedFields(current: SpaceListing?): SpaceListing =
     if (current == null) this else copy(
@@ -1204,5 +1207,10 @@ fun SpaceListing.keepingServerOwnedFields(current: SpaceListing?): SpaceListing 
         isActiveSubscription = current.isActiveSubscription,
         isOwnerSuspended = current.isOwnerSuspended,
         isOwnerPackageLapsed = current.isOwnerPackageLapsed,
-        ownerProfilePictureUrl = current.ownerProfilePictureUrl
+        ownerProfilePictureUrl = current.ownerProfilePictureUrl,
+        subdivisions = subdivisions.map { sub ->
+            if (sub.displayCode.isNotBlank()) sub
+            else current.subdivisions.firstOrNull { it.id == sub.id }?.displayCode?.takeIf { it.isNotBlank() }
+                ?.let { sub.copy(displayCode = it) } ?: sub
+        }
     )

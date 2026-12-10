@@ -13,6 +13,14 @@ import com.example.data.model.SpaceType
 import com.example.data.model.Subdivision
 import com.example.util.GeoPoint
 
+/**
+ * The open days as the wizard's day chips show them. Older documents kept Sunday only in isSundayOperating (the separate
+ * Sunday switch is gone), so the Sun chip starts ticked for them; otherwise an edit saved them closed on Sundays.
+ */
+fun SpaceOperatingSchedule.chipDays(): Set<String> =
+    if (isSundayOperating && operatingDays.none { it.equals("Sun", ignoreCase = true) }) operatingDays.toSet() + "Sun"
+    else operatingDays.toSet()
+
 /** Everything the listing wizard collects, as plain values (the wizard's state; ListingBuilder turns it into a listing). */
 data class ListingForm(
     val listingId: String,

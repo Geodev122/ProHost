@@ -95,3 +95,14 @@
   place shows its price read-only with Change price; `EditListingDialog` applies `ListingDivisions.withLivePrices` so a save never
   puts back a price `changeSlotPrice` changed while the wizard was open. New price sets come from `ListingDefaults` (current month,
   shifts 08-12-16-20-24); "One price for every time" is `QuickPrice`. Floors are stored in English (`FloorInfo`), shown localized.
+- Listing saves replace each sent top-level field whole (10 Dec 2026, R1.0.60 review): `updateWorkspaceListingFields` is
+  `set(data, mergeFields = data.keys)` on Android (`SetOptions.mergeFields`), iOS (`FirestoreBridge.setDocumentFields`) and the web
+  console (`AdminGateway.replaceFields`). Never a deep merge (`merge: true`): it kept a removed hourly cell, distribution key or
+  `bookingHorizonMonths` inside `pricing` for ever. Fields not sent (server-owned) stay. e2e "a Pro Host creates a draft…" removes
+  one and checks it is gone.
+- Wizard save safety (same review): an auto-save never starts after Publish/Save is tapped (`isSubmitting`, cleared by the next
+  change); the pin is set when the map stops (`onPinMoved`) and the address lookup runs in the wizard's scope; drafts need the
+  host's own name or address (the built title falls back to "<city> <category>"); Publish/Save wait for photo uploads; a failed
+  edit keeps the wizard open. A room's D- code is kept by the sheet and filled from the stored room by id in
+  `keepingServerOwnedFields` (a room saved without it got a new code minted every time). Old schedules with only
+  `isSundayOperating` open with the Sun chip ticked (`SpaceOperatingSchedule.chipDays()`).

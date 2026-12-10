@@ -282,7 +282,9 @@ test("a Pro Host creates a draft and publishes it through the rules; the server 
     : typeof v === "string" ? { stringValue: v }
     : Array.isArray(v) ? { arrayValue: { values: v.map(value) } }
     : { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, value(x)])) } };
-  const save = async (id, fields) => { // set(fields, merge) = PATCH with an update mask of the sent keys
+  // The apps write set(fields, mergeFields = the sent keys) = PATCH with an update mask of the sent top-level keys:
+  // each sent field is replaced whole, the other fields (the server's) stay.
+  const save = async (id, fields) => {
     const mask = Object.keys(fields).map((k) => `updateMask.fieldPaths=${encodeURIComponent(k)}`).join("&");
     const res = await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/v1/projects/${PROJECT}/databases/(default)/documents/workspace_listings/${id}?${mask}`, {
       method: "PATCH", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
@@ -304,6 +306,16 @@ test("a Pro Host creates a draft and publishes it through the rules; the server 
   assert.equal(after.status, "ACTIVE", `still live; reasons: ${JSON.stringify(after.publishBlockedReasons)}`);
   assert.equal(live.ownerId, OWNER);
   assert.equal(await save(ID, { ...draft, status: "ACTIVE", title: "Vector office, edited", updatedAt: Date.now() }), 200, "a later edit saves");
+
+  // Removing a nested price key must delete it (a deep merge kept removed hourly cells and the booking window for ever).
+  const withExtras = { ...draft.pricing, bookingHorizonMonths: 6, hourly: { cellPrices: { "Mon-9": 10, "Mon-10": 12 } } };
+  assert.equal(await save(ID, { ...draft, status: "ACTIVE", pricing: withExtras, updatedAt: Date.now() }), 200, "an edit with a booking window and two hour prices");
+  const trimmed = { ...draft.pricing, hourly: { cellPrices: { "Mon-9": 10 } } };
+  assert.equal(await save(ID, { ...draft, status: "ACTIVE", pricing: trimmed, updatedAt: Date.now() }), 200, "an edit that removes one hour and the window");
+  const edited = (await db.collection("workspace_listings").doc(ID).get()).data();
+  assert.deepEqual(edited.pricing.hourly.cellPrices, { "Mon-9": 10 }, "the removed hour is gone");
+  assert.equal(edited.pricing.bookingHorizonMonths, undefined, "the removed booking window is gone");
+  assert.match(edited.displayCode || "", /^L-/, "server-owned fields the save did not send stay");
 });
 
 test("1-listing plan: a second publish is moved back to Draft with the plan reason", async () => {

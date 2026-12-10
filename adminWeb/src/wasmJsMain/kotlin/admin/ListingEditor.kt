@@ -79,7 +79,7 @@ fun ListingEditDialog(gateway: AdminGateway, listingId: String, onDone: (String?
         // The app's own rule: server-owned fields come from the stored listing.
         val safe = updated.keepingServerOwnedFields(current)
         val result = try {
-          gateway.mergeDoc("workspace_listings/${safe.id}", toJsonText(safe.toOwnerWriteMap()))
+          gateway.replaceFields("workspace_listings/${safe.id}", toJsonText(safe.toOwnerWriteMap()))
           audit(gateway, "LISTING_UPDATED", "Admin updated workspace listing #${safe.id} (${safe.title})", "INFO")
           "Listing updated successfully"
         } catch (e: Throwable) {
@@ -142,7 +142,7 @@ fun ListingCreateDialog(gateway: AdminGateway, onDone: (String?) -> Unit) {
     val stored = gateway.readDoc("workspace_listings/${listing.id}")?.let { Json.parse(it).toKotlin() as? Map<String, Any?> }
       ?.let { SpaceListing.fromFirestoreMap(listing.id, it) }
     val safe = listing.keepingServerOwnedFields(stored)
-    gateway.mergeDoc("workspace_listings/${safe.id}", toJsonText(safe.toOwnerWriteMap()))
+    gateway.replaceFields("workspace_listings/${safe.id}", toJsonText(safe.toOwnerWriteMap()))
   }
 
   CreateListingDialog(

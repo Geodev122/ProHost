@@ -37,6 +37,8 @@ import com.example.ui.theme.proColors
 import com.example.ui.util.FloorInfo
 import com.example.ui.util.IsoDate
 import com.example.ui.util.ListingBuilder
+import com.example.ui.util.chipDays
+import com.example.shared.resources.uploading
 import com.example.ui.util.ListingDefaults
 import com.example.ui.util.ListingDivisions
 import com.example.ui.util.ListingForm
@@ -258,6 +260,9 @@ fun CreateListingDialog(
     // the server-assigned L- display code.
     val listingId = remember { existingDraft?.id ?: ("SPC-" + com.example.util.Ids.uuid().replace("-", "").take(10).uppercase()) }
     var hasUserTyped by rememberSaveable { mutableStateOf(existingDraft != null) }
+    // Set when the host taps Publish / Save / Save draft: a draft auto-save started after that could land after the
+    // publish and turn the new listing back into a Draft. The next change clears it (a failed publish keeps the wizard open).
+    var isSubmitting by remember { mutableStateOf(false) }
     val isEditing = onListingUpdated != null
     // Anything changed since the wizard opened (set by the snapshot watcher below): closing then keeps the work (a new
     // listing or draft is saved as a draft, an edit asks before discarding).
@@ -332,7 +337,7 @@ fun CreateListingDialog(
     // Opening hours and days: the pricing tables key off them.
     val weekDayOptions = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
     var operatingDays by rememberSaveable(stateSaver = StringSetSaver) {
-        mutableStateOf(existingDraft?.schedule?.operatingDays?.toSet() ?: setOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat"))
+        mutableStateOf(existingDraft?.schedule?.chipDays() ?: setOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat"))
     }
     var openingHour by rememberSaveable { mutableStateOf(existingDraft?.schedule?.openingHour ?: "08:00") }
     var closingHour by rememberSaveable { mutableStateOf(existingDraft?.schedule?.closingHour ?: "20:00") }
@@ -425,6 +430,8 @@ fun CreateListingDialog(
 
     // The one thing still missing before Publish (and before an edit can be saved) — never a silently greyed-out button.
     val publishBlocker: String? = when {
+        // A save while photos upload would leave them out (the upload finishes after the listing is written).
+        isUploadingPhoto -> appString(Res.string.uploading)
         pickedLatLng == null -> appString(Res.string.publish_needs_pin)
         rentMode == RentMode.DIVIDED && divisions.isEmpty() -> appString(Res.string.publish_needs_division)
         !ListingDivisions.hasRealPricing(divisions) -> appString(Res.string.publish_needs_price)
@@ -435,6 +442,8 @@ fun CreateListingDialog(
         when {
             !hasChanges -> onDismiss()
             isEditing -> showDiscardDialog = true
+            // A new listing with neither a name nor an address has nothing worth a draft (the auto-save's own rule).
+            existingDraft == null && title.isBlank() && streetAddress.isBlank() -> onDismiss()
             else -> saveDraftAction[0]() // a new listing or draft keeps the work as a draft (saved, then closed)
         }
     }
@@ -568,6 +577,8 @@ fun CreateListingDialog(
                                           .fillMaxWidth()
                                           .height(240.dp)
                                           .clip(MaterialTheme.shapes.medium),
+                                      onPinMoved = { point -> pickedLatLng = point; hasUserTyped = true },
+                                      lookupScope = coroutineScope,
                                       onLocationConfirmed = { address ->
                                           pickedLatLng = GeoPoint(address.lat, address.lng)
                                           val streetLine = listOf(address.street, address.area).filter { it.isNotBlank() }.joinToString(", ")
@@ -996,7 +1007,7 @@ fun CreateListingDialog(
                   LaunchedEffect(Unit) {
                       snapshotFlow { buildListing(ListingStatus.DRAFT) }
                           .drop(1)
-                          .collect { hasChanges = true; hasUserTyped = true }
+                          .collect { hasChanges = true; hasUserTyped = true; isSubmitting = false }
                   }
                   // Silent draft auto-save, 3 s after the last change, once there is something worth keeping.
                   LaunchedEffect(Unit) {
@@ -1005,7 +1016,9 @@ fun CreateListingDialog(
                           .debounce(3000)
                           .distinctUntilChanged()
                           .collect { draft ->
-                              if (hasUserTyped && (draft.title.isNotBlank() || draft.streetAddress.isNotBlank())) {
+                              // The host's own name or address, not the built title (that falls back to "<city> <category>",
+                              // so a category tap alone used to save a junk draft).
+                              if (!isSubmitting && hasUserTyped && (title.isNotBlank() || streetAddress.isNotBlank())) {
                                   onAutoSaveDraft(draft)
                                   lastAutoSavedAtMillis = com.example.util.nowMillis()
                               }
@@ -1045,6 +1058,7 @@ fun CreateListingDialog(
 
                       // The header's "Save" (edit mode) runs this.
                       saveChangesAction[0] = {
+                          isSubmitting = true
                           coroutineScope.launch {
                               val fallback = resolveFallbackGeocode()
                               onListingUpdated?.invoke(buildListing(existingDraft?.status ?: ListingStatus.ACTIVE, fallback))
@@ -1052,6 +1066,7 @@ fun CreateListingDialog(
                       }
                       // The header's "Save draft" runs this.
                       saveDraftAction[0] = {
+                          isSubmitting = true
                           coroutineScope.launch {
                               val fallback = resolveFallbackGeocode()
                               onSaveDraft(buildListing(ListingStatus.DRAFT, fallback))
@@ -1066,6 +1081,7 @@ fun CreateListingDialog(
                               } else if (onListingUpdated != null) {
                                   saveChangesAction[0]()
                               } else {
+                                  isSubmitting = true
                                   coroutineScope.launch {
                                       val fallback = resolveFallbackGeocode()
                                       onListingCreated(buildListing(ListingStatus.ACTIVE, fallback))

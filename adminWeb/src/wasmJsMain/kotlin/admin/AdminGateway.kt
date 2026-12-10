@@ -54,6 +54,12 @@ interface AdminGateway {
   suspend fun call(name: String, jsonData: String = "{}"): String
   /** `setDoc(path, json, { merge: true })` as the signed-in admin (rules `isAdmin()` decides). */
   suspend fun mergeDoc(path: String, jsonData: String)
+  /**
+   * `setDoc(path, json, { mergeFields: <its top-level keys> })`: each sent field is replaced whole (a nested map is not
+   * deep-merged, so keys the editor removed are deleted) and the document's other fields stay. Listing saves use it,
+   * like the apps' `updateWorkspaceListingFields`.
+   */
+  suspend fun replaceFields(path: String, jsonData: String)
   suspend fun deleteDoc(path: String)
   /** One document as JSON (with its `id`), or null when it does not exist. */
   suspend fun readDoc(path: String): String?
@@ -98,6 +104,7 @@ private fun invoke(callable: JsAny, json: String): Promise<JsString> = js("calla
 private fun parseObj(json: String): JsAny = js("JSON.parse(json)")
 private fun contentTypeMeta(type: String): JsAny = js("({ contentType: type })")
 private fun mergeOption(): JsAny = js("({ merge: true })")
+private fun mergeFieldsOf(data: JsAny): JsAny = js("({ mergeFields: Object.keys(data) })")
 private fun hashtagUse(tag: String, count: JsAny, at: Double, governorate: String): JsAny =
   js("({ tag: tag, count: count, lastUsedAtMillis: at, governorate: governorate })")
 
@@ -163,6 +170,11 @@ class FirebaseWebGateway : AdminGateway {
   override suspend fun call(name: String, jsonData: String): String = invoke(httpsCallable(functions, name), jsonData).await<JsString>().toString()
 
   override suspend fun mergeDoc(path: String, jsonData: String) { setDoc(doc(firestore, path), parseObj(jsonData), mergeOption()).await<JsAny?>() }
+
+  override suspend fun replaceFields(path: String, jsonData: String) {
+    val data = parseObj(jsonData)
+    setDoc(doc(firestore, path), data, mergeFieldsOf(data)).await<JsAny?>()
+  }
 
   override suspend fun deleteDoc(path: String) { deleteDoc(doc(firestore, path)).await<JsAny?>() }
 

@@ -394,18 +394,22 @@ class FirestoreService(
     }
 
     /**
-     * A narrow merge write of only [fields] on a workspace_listings document — used
+     * A narrow write of only [fields] on a workspace_listings document — used
      * for the host's own lifecycle actions (Pause/Resume, publishing a Draft) that
      * change just `status`, without re-sending (and risking overwriting) the rest
      * of the listing the way saveWorkspace()'s full-document write would, and (since
      * 10 Dec 2026) for every host listing save, with SpaceListing.toOwnerWriteMap().
+     * Each sent field is replaced whole (SetOptions.mergeFields), never deep-merged:
+     * a deep merge kept a removed hourly cell, distribution key or booking window
+     * inside `pricing` for ever. Fields not sent (server-owned ones) stay as they are.
      */
     override suspend fun updateWorkspaceListingFields(spaceId: String, fields: Map<String, Any?>): Boolean {
         return try {
             val db = firestore ?: return localOnly
+            val data = fields + ("updatedAt" to System.currentTimeMillis())
             db.collection(FirestoreSchema.Collections.WORKSPACE_LISTINGS)
                 .document(spaceId)
-                .set(fields + ("updatedAt" to System.currentTimeMillis()), SetOptions.merge())
+                .set(data, SetOptions.mergeFields(data.keys.toList()))
                 .await()
             true
         } catch (e: Exception) {

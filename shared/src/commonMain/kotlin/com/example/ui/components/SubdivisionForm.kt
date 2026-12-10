@@ -92,6 +92,7 @@ import com.example.shared.resources.turn_on
 import com.example.shared.resources.use_templates
 import com.example.ui.util.appString
 import com.example.ui.util.sharedText
+import com.example.ui.util.chipDays
 import com.example.shared.resources.division_save_hint
 import com.example.shared.resources.monthly_window_invalid
 
@@ -159,7 +160,7 @@ fun SubdivisionForm(
     var subScheduleOverrideEnabled by remember { mutableStateOf(initialOverride != null) }
     var subOverrideOpeningHour by remember { mutableStateOf(initialOverride?.openingHour ?: openingHour) }
     var subOverrideClosingHour by remember { mutableStateOf(initialOverride?.closingHour ?: closingHour) }
-    var subOverrideDays by remember { mutableStateOf(initialOverride?.operatingDays?.toSet() ?: operatingDays.toSet()) }
+    var subOverrideDays by remember { mutableStateOf(initialOverride?.chipDays() ?: operatingDays.toSet()) }
     var subOverrideBlackouts by remember { mutableStateOf(initialOverride?.blackoutSlots ?: listOf()) }
     var blackoutDay by remember { mutableStateOf(subOverrideDays.firstOrNull() ?: "Mon") }
     var blackoutStart by remember { mutableStateOf("18:00") }
@@ -185,6 +186,8 @@ fun SubdivisionForm(
         capacity = subCapacity,
         minAttendees = subMinAttendees,
         attendeeTiers = if (subPricingMode == SubdivisionPricingMode.PER_ATTENDEE) subAttendeeTiers else emptyList(),
+        // The room's D- code (server-assigned) is kept: a save without it made the server mint a new one every time.
+        displayCode = initial?.displayCode ?: "",
         scheduleOverride = if (subScheduleOverrideEnabled) {
             SpaceOperatingSchedule(
                 openingHour = subOverrideOpeningHour,
@@ -641,7 +644,8 @@ fun SubdivisionForm(
             ProPrimaryButton(
                 text = appString(Res.string.save_division),
                 onClick = { onSave(buildCurrentSubdivision()) },
-                enabled = isSubFormValid,
+                // Not while photos upload: they would be left out of the saved division (the photo grid shows "Uploading…").
+                enabled = isSubFormValid && !isUploadingSubImage,
                 modifier = Modifier.weight(1f)
             )
         }

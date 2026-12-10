@@ -63,7 +63,8 @@ fun EditListingDialog(space: SpaceListing, viewModel: ProHostViewModel, onDone: 
                 // A slot a pending or accepted booking still uses can't be switched off: put such slots back before saving.
                 val checked = SlotUsage.keepUsedSlots(live, withLivePrices, allBookings)
                 val success = viewModel.updateOwnerListing(checked.listing)
-                onDone()
+                // A failed save keeps the edit open (the message shows over it), so the host's changes are not lost.
+                if (success) onDone()
                 UiMessages.show(
                     when {
                         !success -> sharedText("failed_to_update_listing_please_try_again")

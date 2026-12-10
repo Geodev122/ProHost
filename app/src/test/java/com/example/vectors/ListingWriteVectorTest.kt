@@ -10,6 +10,7 @@ import com.example.data.model.RentalStrategyType
 import com.example.data.model.SpaceListing
 import com.example.data.model.SpaceType
 import com.example.data.model.Subdivision
+import com.example.data.repository.keepingServerOwnedFields
 import java.io.File
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -83,6 +84,17 @@ class ListingWriteVectorTest {
         assertEquals(emptyList<String>(), schedule["closedDates"])
         val withDates = vectorListing().let { it.copy(schedule = it.schedule.copy(closedDates = listOf("2026-12-25"))) }
         assertEquals(listOf("2026-12-25"), (withDates.toOwnerWriteMap()["schedule"] as Map<*, *>)["closedDates"])
+    }
+
+    @Test fun `a save keeps each room's stored D- code, matched by room id`() {
+        val room = Subdivision(id = "SUB-A", name = "Room A", type = Level2Type.OFFICE)
+        val other = Subdivision(id = "SUB-B", name = "Room B", type = Level2Type.OFFICE, displayCode = "D-OWNB")
+        val stored = vectorListing().copy(subdivisions = listOf(room.copy(displayCode = "D-AAAAAA"), other.copy(displayCode = "D-STALE")))
+        // The wizard's copy: room A without its code (it was minted after the wizard opened), room B with its own, a new room.
+        val edited = vectorListing().copy(subdivisions = listOf(room, other, room.copy(id = "SUB-NEW", name = "New")))
+        val codes = edited.keepingServerOwnedFields(stored).subdivisions.map { it.displayCode }
+        assertEquals(listOf("D-AAAAAA", "D-OWNB", ""), codes)
+        assertEquals(edited.subdivisions.map { it.displayCode }, edited.keepingServerOwnedFields(null).subdivisions.map { it.displayCode })
     }
 
     @Test fun `server-owned fields are never sent by a host save`() {

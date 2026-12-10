@@ -72,6 +72,15 @@ class ListingBuilderTest {
     )
 
     @Test
+    fun anOlderScheduleOpenOnSundayKeepsItsSunChip() {
+        // Before the Sun chip, Sunday lived only in isSundayOperating: an edit must not save such a place closed on Sundays.
+        val old = com.example.data.model.SpaceOperatingSchedule(operatingDays = listOf("Mon", "Tue"), isSundayOperating = true)
+        assertEquals(setOf("Mon", "Tue", "Sun"), old.chipDays())
+        assertEquals(setOf("Mon", "Tue"), old.copy(isSundayOperating = false).chipDays())
+        assertEquals(setOf("Sun", "Mon"), old.copy(operatingDays = listOf("Sun", "Mon")).chipDays())
+    }
+
+    @Test
     fun aNewWholePlaceListing() {
         val listing = ListingBuilder.build(newForm, existing = null, user = host, status = ListingStatus.ACTIVE)
         assertEquals("SPC-NEW", listing.id)

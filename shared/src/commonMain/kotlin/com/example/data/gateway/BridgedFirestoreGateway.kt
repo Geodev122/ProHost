@@ -46,6 +46,12 @@ interface FirestoreBridge {
     )
     fun getDocument(docPath: String, completion: (DocSnapshot?, String?) -> Unit)
     fun setDocument(docPath: String, data: Map<String, Any?>, merge: Boolean, completion: (String?) -> Unit)
+    /**
+     * Writes [data] replacing each of its top-level fields whole (a nested map is replaced, not deep-merged, so keys the
+     * caller dropped are deleted) and leaving every other field of the document as it is: the SDK's
+     * `setData(_:mergeFields:)` with the keys of [data]. Creates the document when it does not exist.
+     */
+    fun setDocumentFields(docPath: String, data: Map<String, Any?>, completion: (String?) -> Unit)
     fun updateDocument(docPath: String, data: Map<String, Any?>, completion: (String?) -> Unit)
     fun deleteDocument(docPath: String, completion: (String?) -> Unit)
     /** One batch that applies [data] as an update to every document in [docPaths]. */
@@ -238,7 +244,9 @@ class BridgedFirestoreGateway(private val bridge: FirestoreBridge) : FirestoreGa
     }
 
     override suspend fun updateWorkspaceListingFields(spaceId: String, fields: Map<String, Any?>): Boolean = ok {
-        write { bridge.setDocument("${c.WORKSPACE_LISTINGS}/$spaceId", fields + ("updatedAt" to nowMillis()), true, it) }
+        // Each sent field is replaced whole, as on Android (SetOptions.mergeFields): a deep merge would keep a removed
+        // hourly cell, distribution key or booking window inside `pricing` for ever.
+        write { bridge.setDocumentFields("${c.WORKSPACE_LISTINGS}/$spaceId", fields + ("updatedAt" to nowMillis()), it) }
     }
 
     override suspend fun incrementSpaceCounter(spaceId: String, field: String): Boolean = ok {

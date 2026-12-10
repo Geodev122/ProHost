@@ -991,3 +991,13 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 10 Dec 2026 — `logerrors 24` (run 48513250082): 1 error, `deleteOwnAccount` "Could not get operation details" at 07:44, inside
   the 07:35–07:48 deploy (build-and-deploy 48496985672), so a deploy message, not a failed deletion. Warnings: App Check
   unverified / 401 on `changeSlotPrice`, `assignInitialRole`, `recordClientAuditLog` (old clients; E2 decides enforcement 13 Dec).
+- 10 Dec 2026 — **Deploy of the 3D home page**: CI on 6b3d916 all green (Parity Gate 48512762831 "285 compared, 0 not identical,
+  0 extra, 50 approved"; iOS CI 48512762864; Admin Web; Migration Checks). `main` fast-forwarded 4922f2b → dd8fde5 (site deploy
+  to Netlify, backend deploy with the R1.0.60 audit fixes: event-age guards, favorites sync).
+- 10 Dec 2026 — **Listing save review fixed** (code review of the compact wizard, read-only, then fixes): owner saves now replace
+  each sent field (`mergeFields`) instead of deep-merging `pricing`; no draft auto-save after Publish; the pin is kept when Next is
+  tapped right after a drag; division D- codes are no longer re-minted on every save; old Sunday-only schedules keep Sunday; no
+  junk drafts from a category tap; Publish waits for uploads; a failed edit stays open. Owner question: admins editing booked
+  divisions (DECISIONS.md). Lesson: Firestore `merge: true` deep-merges nested maps, so a save that must remove nested keys needs
+  `mergeFields` (or the full map at top level).
+

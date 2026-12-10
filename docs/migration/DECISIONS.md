@@ -112,6 +112,11 @@ had changed one digit on the profile and Delete account (15 renders, gate run 48
   same modal and opens on Divisions; a booked division or whole place shows its price read-only with Change price
   (`changeSlotPrice`). The division sheet leads with photos and name; capacity and amenities fold under More options; the Sunday
   switch (same as the Sun chip) is gone. Approved renders: `listing_wizard*`, `listing_division_sheet*`, `listing_edit*`.
+- **Open, needs the owner: admins reshaping a booked listing.** The web console's listing edit (and the Android admin's, which it
+  matches) passes no active bookings to the wizard, so an admin can delete or reprice a division that has pending or accepted
+  bookings; the host's own edit locks them (price read-only, Change price). Proposal: lock them for admins too, with the same
+  Change price path. Not changed without an OK (it changes what admins can do). The Android admin's edit also closes when its
+  save fails (the hosts' edit now stays open); left as it is, since the Android admin is frozen until the console passes parity.
 - **Floor stored in English** (part of the listing change): the wizard stores "Floor n" / "Ground floor" whatever the host's
   language (before, an Arabic host stored Arabic text, and "2nd Floor, Suite 204" reopened as floor 2204). The listing page shows the
   standard forms in the reader's language; an older listing's own floor text is kept until the host changes the floor.

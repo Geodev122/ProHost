@@ -639,3 +639,13 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   Evidence: `node scripts/website/check-home3d.js` OK (/ and /ar, 320–1280 px, touch and mouse, motion, no-JS).
 - Parity Gate: renders print the golden's version (`GOLDEN_VERSION_NAME` 1.0.58); the profile card's dash for an empty place is
   reverted pending the owner (DECISIONS.md, §125 sign-up). Expected next gate: only the approved prefixes differ.
+
+### 10 Dec 2026 — listing saves: review findings fixed (owner: "make sure listings are saved and published properly")
+- Owner saves are `mergeFields` (each sent field replaced whole) on Android, iOS (`FirestoreBridge.setDocumentFields`) and the web
+  console (`replaceFields`): a deep merge kept removed hour prices, distribution keys and the booking window. Tests:
+  `BridgedFirestoreGatewayTest.ownerListingSavesReplaceEachSentFieldWhole`, e2e removal case.
+- Wizard: no auto-save after Publish/Save (it could turn a just-published listing back into a Draft); pin set when the map stops,
+  address lookup survives Next; division D- codes kept (`ListingWriteVectorTest`); old Sunday flag shows as the Sun chip
+  (`ListingBuilderTest`); drafts need the host's own name or address; Publish/Save wait for uploads ("Uploading…"); a failed edit
+  stays open. Owner question added: admins editing booked divisions (DECISIONS.md).
+

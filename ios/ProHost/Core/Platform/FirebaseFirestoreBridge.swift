@@ -47,6 +47,12 @@ final class FirebaseFirestoreBridge: NSObject, FirestoreBridge {
         db.document(docPath).setData(Self.toFirestore(data), merge: merge) { completion($0?.localizedDescription) }
     }
 
+    /// Replaces each top-level field of `data` whole and leaves the document's other fields alone (mergeFields).
+    func setDocumentFields(docPath: String, data: [String: Any], completion: @escaping (String?) -> Void) {
+        let fields = Self.toFirestore(data)
+        db.document(docPath).setData(fields, mergeFields: Array(fields.keys)) { completion($0?.localizedDescription) }
+    }
+
     func updateDocument(docPath: String, data: [String: Any], completion: @escaping (String?) -> Void) {
         db.document(docPath).updateData(Self.toFirestore(data)) { completion($0?.localizedDescription) }
     }
