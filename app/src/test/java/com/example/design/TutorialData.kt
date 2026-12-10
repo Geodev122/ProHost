@@ -107,9 +107,9 @@ object TutorialData {
         )
 
         val space1 = neutral(mockSpace1, t("Dental Care Suite", "جناح طب الأسنان"),
-            t("Bright treatment room with a dental chair and sterilization.", "غرفة علاج مضوّاية مع كرسي أسنان وتعقيم."))
-        val space2 = neutral(mockSpace2, t("Physio Room", "غرفة العلاج الفيزيائي"),
-            t("Quiet room for physiotherapy sessions.", "غرفة هادية لجلسات العلاج الفيزيائي."))
+            t("A bright treatment suite with a dental chair and sterilisation.", "جناح علاج مضوّا مع كرسي أسنان وتعقيم."))
+        val space2 = neutral(mockSpace2, t("Physio Clinic", "عيادة العلاج الفيزيائي"),
+            t("A quiet clinic for physiotherapy sessions.", "عيادة هادية لجلسات العلاج الفيزيائي."))
         val space3 = neutral(mockSpace3, t("Consultation Office", "مكتب استشارات"),
             t("Private office for consultations.", "مكتب خاص للاستشارات."))
         val spaces = listOf(space1, space2, space3)
