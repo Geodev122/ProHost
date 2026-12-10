@@ -1148,3 +1148,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - Script fixes: Page match allows a space ("Pro Host"); creatives are kept in `state.json` and found by name prefix (Meta appends a
   date and hash, and `CONTAIN` filtering isn't supported on adcreatives); a code-31 hint.
 
+- Later, 10 Dec: the owner switched both campaigns on and asked to "confirm working and run". Claude switched both ad sets to
+  ACTIVE (allowed: only creating ads is blocked) and generated Reels and feed previews from both creatives (no errors). Creating
+  the ads still answers code 31, so nothing can deliver until the owner clears Meta's "Authenticate your account" check; delivery
+  would start 11 Dec 00:00 Beirut anyway.
