@@ -957,3 +957,9 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   only, TestFlight run 48497085221) is not submitted; iOS 1.0.4 is the full release (listing fix, one-step sign-up, two-step listing),
   built again from the release commit, with Android 1.0.60. `ios/store/metadata.json` `nextVersion` now carries the full notes.
   iOS 1.0.3 (with the listing-save bug) stays live until then.
+- 10 Dec 2026 — Integration audit R1.0.60 (`docs/migration/audits/R1.0.60-2026-12-10.md`): 0 critical, 0 high, 2 medium, 12 low;
+  functions, rules, e2e, vectors, parity table, strings and CLAUDE index all pass. Fixed the same day: Play notifications keep their
+  full retry window again (a 6 h cut-off could leave an unacknowledged purchase to be refunded), scheduled jobs run one request at
+  a time, an old listing's cover no longer replaces room 1's photo, a divided listing no longer shows an invented "$500/mo",
+  closed dates can be cleared, the name check trims like the server, web "New listing" counts hashtags, docs. Functions 226/226,
+  rules 63/63, e2e 19/19. Left for the owner: F4 (blank country reads as Lebanon) and F5 (admin edits of booked prices).

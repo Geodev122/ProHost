@@ -153,6 +153,10 @@ fun ListingCreateDialog(gateway: AdminGateway, onDone: (String?) -> Unit) {
         val result = try {
           write(listing)
           audit(gateway, "LISTING_CREATED", "New space created: ${listing.title} (${listing.district}) by ${listing.ownerName}", "INFO")
+          // Like the app's addSpaceListing: counted on publish (not on drafts), and a failed count never fails the publish.
+          if (listing.complementarySpecialties.isNotEmpty()) {
+            runCatching { gateway.recordHashtagUsage(listing.complementarySpecialties, listing.governorate.name) }
+          }
           "Listing published"
         } catch (e: Throwable) {
           "Failed to publish the listing: ${friendlyError(e)}"

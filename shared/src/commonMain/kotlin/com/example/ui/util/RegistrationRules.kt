@@ -8,5 +8,8 @@ object RegistrationRules {
     const val MIN_NAME_LENGTH = 2
     const val MAX_NAME_LENGTH = 100
 
-    fun isValidFullName(name: String): Boolean = name.trim().length in MIN_NAME_LENGTH..MAX_NAME_LENGTH
+    /** Trimmed like JavaScript's `String.prototype.trim` (it also strips U+FEFF, which Kotlin's `trim()` keeps). */
+    fun trimLikeServer(name: String): String = name.trim { it.isWhitespace() || it == '\uFEFF' }
+
+    fun isValidFullName(name: String): Boolean = trimLikeServer(name).length in MIN_NAME_LENGTH..MAX_NAME_LENGTH
 }

@@ -90,7 +90,7 @@
   admin editing someone else's listing keeps the owner's name, email and photo. How the place is rented is `RentMode`: WHOLE = one
   card saved as the listing's own `pricing` / `capacity` / photos with no `subdivisions`; DIVIDED = `subdivisions` (one division
   stays a division). There is no cover: `imageUrls` = the whole place's photos, or each division's first photo
-  (`ListingDivisions.photosOf`); `openForEditing` moves an old listing's own photos to the front of its first division. Publish
+  (`ListingDivisions.photosOf`); `openForEditing` puts an old listing's own photos after its first division's photos (never in front: a logo cover would replace the room's photo on Explore). Publish
   needs a pin, a real price and ≥ 1 photo (the server's `publishValidation` check reads `imageUrls`). A booked division or whole
   place shows its price read-only with Change price; `EditListingDialog` applies `ListingDivisions.withLivePrices` so a save never
   puts back a price `changeSlotPrice` changed while the wizard was open. New price sets come from `ListingDefaults` (current month,

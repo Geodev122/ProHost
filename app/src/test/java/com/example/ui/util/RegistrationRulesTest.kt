@@ -20,6 +20,9 @@ class RegistrationRulesTest {
         assertTrue(RegistrationRules.isValidFullName("  رنا حداد  "))
         assertTrue(RegistrationRules.isValidFullName("x".repeat(100)))
         assertFalse(RegistrationRules.isValidFullName("x".repeat(101)))
+        // Audit R1.0.60 F10: the server's JS trim() also strips U+FEFF, so "\uFEFFR" is one letter there too.
+        assertFalse(RegistrationRules.isValidFullName("\uFEFFR\uFEFF"))
+        assertTrue(RegistrationRules.isValidFullName("\uFEFF" + "x".repeat(100)))
     }
 
     @Test fun `a sign-up saved on a removed step resumes on the one registration screen`() {

@@ -11,7 +11,7 @@ Written by the host's app (Create listing wizard, Manage page) through
 | Field | Meaning |
 |---|---|
 | `title`, `description`, `spaceCategoryId/Name`, `spaceType` | What the place is (category from the admin schema; `spaceType` is the legacy enum) |
-| `imageUrls` | `[0]` is the brand cover (logo or brand photo). An undivided listing's photos follow it |
+| `imageUrls` | The listing's photos (1.0.60: no cover photo): a whole place's own photos, or each division's first photo in order (`ListingDivisions.photosOf`). An older divided listing's own photos (its old cover) move after its first division's photos when it is next edited |
 | `lat`, `lng` | The pin. Required to publish |
 | `streetAddress`, `district`, `city` | Filled from the pin in the app's language (an Arabic app writes Arabic) and editable |
 | `cityEn` | English copy of the city (1.0.45), so search, filters and the Instagram finder match either language |
@@ -22,23 +22,26 @@ Written by the host's app (Create listing wizard, Manage page) through
 | `subdivisions[]` | The divisions of a **divided** listing (see below). Empty for a whole place |
 | `essentialFacilities`, `complementarySpecialties` | Shared facilities, discipline hashtags |
 | `rules` | House rules. `visitorPolicy` is no longer asked; old values are kept |
-| `schedule` | Opening hours and days of the space |
+| `schedule` | Opening hours and days of the space; `closedDates` (ISO dates). An owner save always sends `closedDates` (`[]` when none), because the merge would keep the stored dates otherwise (1.0.60) |
+| `floorInfo` | The floor: the wizard stores English `Floor n` / `Ground floor` (`FloorInfo`, 1.0.60); older free text is kept until the host changes the floor |
+| `baseMonthlyRateUsd` | Legacy rough monthly figure (display only; the server ignores it): a whole place's monthly equivalent, or for a divided listing the lowest of its priced divisions, 0 when none (1.0.60; it was a default 500) |
 | `status` | `DRAFT` / `ACTIVE` / `PAUSED`; the server demotes an ACTIVE listing that fails `validateListingForPublish` |
 | `favoriteCount`, `favoritesByMonth`, `unsavesByMonth`, `lastFavoriteEvents` | Saves (1.0.46, `users/favoritesSync.ts`): people who have it saved now (owner excluded), saves / un-saves per UTC month `yyyymm` (13 kept), and the last 50 trigger event ids so a retried event never counts twice. Maintenance `favrecount` rebuilds `favoriteCount` from `user_profiles.savedSpaceIds`. Since 23 Nov 2026 a saved entry is a room (`"<listingId>#<roomId>"`) or a whole place (`"<listingId>"`); both count for the listing |
 | Server-owned | `isVerified`, `displayCode`, `isOwnerSuspended`, `isOwnerPackageLapsed`, counters, save fields, `searchName`, `ownerEmail` |
 
 ### Whole place or divisions
 
-The wizard always configures divisions (cards in Step 3). `ui/util/ListingDivisions.kt` (unit-tested) maps them:
+The wizard (1.0.60: two steps, Your place · Divisions) asks "The whole place" or "In divisions"
+(`RentMode`); `ui/util/ListingDivisions.kt` (unit-tested) maps the cards:
 
-- **One division** that is not per-person and follows the space's hours → saved as the **whole place**:
-  its pricing becomes `pricing`, its capacity `capacity`, its photos follow the cover, its amenities join
+- **The whole place** → its pricing becomes `pricing`, its capacity `capacity`, its photos `imageUrls`, its amenities join
   `essentialFacilities`, `subdivisions = []`.
-- **A per-person division, one with its own hours, or two or more** → `subdivisions[]`, `pricing` = default.
+- **In divisions** (even a single named one: `keepDivided`) → `subdivisions[]`, `pricing` = default, `imageUrls` = each
+  division's first photo.
 - Opening an undivided listing shows it as one card again.
 
-Server checks (`listings/publishValidation.ts`) accept both shapes: a cover photo, a pin, and a real price on
-the whole place or on at least one division.
+Server checks (`listings/publishValidation.ts`) accept both shapes: at least one photo in `imageUrls`, a pin, and a real
+price on the whole place or on at least one division.
 
 ### Division (`subdivisions[]` item)
 
@@ -56,7 +59,9 @@ price per slot, `PER_ATTENDEE` = price per person from `attendeeTiers`, slots ca
 
 ## People and accounts
 
-- `user_profiles/{uid}`: profile; billing/entitlement mirror fields are server-only. Push: `fcmToken` = the latest device,
+- `user_profiles/{uid}`: profile; the one-screen sign-up (1.0.60) stores the name and WhatsApp with `country: ""`,
+  blank `specialty`, `governorate`, `city` and no photo (a missing `country` key reads back as "Lebanon", so the key is
+  always written); photo, country and city are asked later by the requirements sheet; billing/entitlement mirror fields are server-only. Push: `fcmToken` = the latest device,
   `fcmTokens` = every signed-in device (owner-written arrayUnion; removed on sign-out and by `sendPushToUser` when FCM
   reports a token dead); `lib/push.ts` sends to all of them (`deviceTokens`, max 10). `ownerListingLimit` (server-only):
   1 on the single-listing plan and on the free 1-listing admin grant, absent for Unlimited; the publish trigger enforces it.

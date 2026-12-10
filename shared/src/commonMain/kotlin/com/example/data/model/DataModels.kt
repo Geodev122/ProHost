@@ -1141,7 +1141,10 @@ data class SpaceListing(
      * listing used to be refused. Written as a merge, these keys keep whatever the server stored (and
      * read back with the model defaults when absent).
      */
-    fun toOwnerWriteMap(): Map<String, Any?> = toFirestoreMap() - SERVER_OWNED_KEYS
+    fun toOwnerWriteMap(): Map<String, Any?> =
+        // The save is a merge, which merges nested maps key by key: a schedule without "closedDates" (left out when empty)
+        // kept the stored dates, so a host could never clear them. The owner write always sends the list (audit R1.0.60, F9).
+        toFirestoreMap() - SERVER_OWNED_KEYS + ("schedule" to (schedule.toFirestoreMap() + ("closedDates" to schedule.closedDates)))
 
     companion object {
         const val COLLECTION_PATH = "workspace_listings"

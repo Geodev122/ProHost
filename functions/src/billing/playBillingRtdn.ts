@@ -15,7 +15,6 @@ import { classifyPlayError, PlaySubscription } from "./playSubscription";
 import { parkPendingActivation, resolvePendingActivation } from "./activatePurchase";
 import "../lib/admin";
 import { runAs } from "../lib/runtimeIdentity";
-import { isTooOldToRetry, RTDN_MAX_EVENT_AGE_MS } from "../lib/eventAge";
 
 // Google Play subscription notification types (DeveloperNotification spec)
 const SUBSCRIPTION_RECOVERED = 1;     // payment recovered after a hold
@@ -47,12 +46,9 @@ export const playBillingRtdn = onMessagePublished(
   // clear throw; a malformed or unknown-token message returns so it never loops.
   { ...runAs("billing"), topic: "play-billing-rtdn", retry: true },
   async (event) => {
-    // A notification that kept failing for 6 hours is dropped: the 15-minute retry and the daily sync re-read the
-    // subscription from Google anyway, so it can't retry all day (backlog E12).
-    if (isTooOldToRetry(event.time, RTDN_MAX_EVENT_AGE_MS)) {
-      logger.warn("playBillingRtdn: event too old to retry, dropped", { eventTime: event.time, messageId: event.data?.message?.messageId });
-      return;
-    }
+    // No age limit here (unlike favoritesSync): a notification can be the only record of a purchase that still needs its
+    // acknowledgement (Play refunds an unacknowledged purchase after 3 days), and no scheduled job finds a purchase without a
+    // stored record. So a failing notification keeps its full retry window (integration audit R1.0.60, F1).
     // 1. Decode the DeveloperNotification envelope
     let notification: Record<string, unknown>;
     try {

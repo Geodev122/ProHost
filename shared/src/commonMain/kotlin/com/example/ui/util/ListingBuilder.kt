@@ -65,9 +65,11 @@ object ListingBuilder {
         jitter: () -> Double = { (-20..20).random() / 1000.0 }
     ): SpaceListing {
         val shape = ListingDivisions.toListingShape(form.mode, form.divisions, form.facilities, form.specialties)
-        val monthly = if (shape.subdivisions.isEmpty() && form.divisions.isNotEmpty()) {
-            monthlyEquivalent(shape.pricing)
-        } else existing?.baseMonthlyRateUsd ?: 500.0
+        val monthly = when {
+            shape.subdivisions.isNotEmpty() -> dividedMonthly(shape.subdivisions)
+            form.divisions.isNotEmpty() -> monthlyEquivalent(shape.pricing)
+            else -> existing?.baseMonthlyRateUsd ?: 500.0
+        }
         val pin = form.pin
         val lat = pin?.latitude ?: fallbackPin?.latitude ?: (form.governorate.centerLat + jitter())
         val lng = pin?.longitude ?: fallbackPin?.longitude ?: (form.governorate.centerLng + jitter())
@@ -133,6 +135,15 @@ object ListingBuilder {
             status = status
         )
     }
+
+    /**
+     * `baseMonthlyRateUsd` for a divided listing: the lowest rough monthly figure of its priced divisions (per-person rooms
+     * have none), or 0 when none is priced. Before, a new divided listing kept a default 500, and Explore's map pins and the
+     * host's cards read it as a "$500/mo" no division had (integration audit R1.0.60, F6). 0 is never shown as a price.
+     */
+    fun dividedMonthly(divisions: List<Subdivision>): Double = divisions
+        .filter { !AttendeePricing.isPerAttendee(it) && it.pricing.hasRealPrice() }
+        .minOfOrNull { monthlyEquivalent(it.pricing) } ?: 0.0
 
     /** The rough monthly figure kept in `baseMonthlyRateUsd` for an undivided listing (legacy display field only). */
     fun monthlyEquivalent(p: RentalPricingConfig): Double = when (p.strategyType) {

@@ -162,6 +162,17 @@ describe("user_profiles", () => {
     await assertFails(setDoc(doc(db, "user_profiles", "newbie"), { role: "SPECIALIST", isVerified: false, blockedUserIds: ["host1"] }));
     await assertSucceeds(setDoc(doc(db, "user_profiles", "newbie"), { role: "SPECIALIST", isVerified: false, fullName: "N" }));
   });
+  test("the one-screen sign-up's profile write is accepted (blank place, no photo, no profession)", async () => {
+    // ProfilesRepository.registerMember after assignInitialRole: AppUser.toFirestoreMap() minus PROTECTED_UPDATE_FIELDS,
+    // merged, for a name + WhatsApp sign-up (audit R1.0.60, F11). country stays "" (a missing key reads as Lebanon).
+    const write = {
+      id: SPEC, email: "s@x.com", fullName: "Sam Specialist", specialty: "", phone: "+96170000001",
+      profilePictureUrl: null, country: "", governorate: "", city: "", savedSpaceIds: [], isDemo: false, updatedAt: Date.now(),
+    };
+    await assertSucceeds(setDoc(doc(specCtx(), "user_profiles", SPEC), write, { merge: true }));
+    // The same write with any protected field is refused.
+    await assertFails(setDoc(doc(specCtx(), "user_profiles", SPEC), { ...write, role: "SPECIALIST", isVerified: true }, { merge: true }));
+  });
   test("the WhatsApp contact number stays editable", async () => {
     await assertSucceeds(updateDoc(doc(specCtx(), "user_profiles", SPEC), { phone: "+96179999999" }));
   });

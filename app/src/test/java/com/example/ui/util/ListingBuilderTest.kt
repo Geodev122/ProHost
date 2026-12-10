@@ -118,6 +118,22 @@ class ListingBuilderTest {
     }
 
     @Test
+    fun aDividedListingsMonthlyFigureComesFromItsOwnRooms() {
+        // Audit R1.0.60 F6: a new divided listing used to store a default 500, shown as "$500/mo" on map pins and host cards.
+        val room300 = Subdivision(id = "SUB-1", name = "Room 1", type = Level2Type.ROOMS, imageUrls = listOf("r1"),
+            pricing = RentalPricingConfig(RentalStrategyType.MONTHLY, monthly = MonthlyConfig(rateUsd = 300.0)))
+        val unpriced = room300.copy(id = "SUB-2", pricing = RentalPricingConfig(RentalStrategyType.MONTHLY, monthly = MonthlyConfig(rateUsd = 0.0)))
+        val divided = newForm.copy(mode = RentMode.DIVIDED, divisions = listOf(unpriced, room300))
+        assertEquals(300.0, ListingBuilder.build(divided, null, host, ListingStatus.ACTIVE).baseMonthlyRateUsd, 0.0)
+        // An edit replaces a stored default the same way.
+        val stored = ListingBuilder.build(divided, null, host, ListingStatus.ACTIVE).copy(baseMonthlyRateUsd = 500.0)
+        assertEquals(300.0, ListingBuilder.build(divided, stored, host, ListingStatus.ACTIVE).baseMonthlyRateUsd, 0.0)
+        // Nothing priced yet (a draft): no figure, so no invented price.
+        val draft = newForm.copy(mode = RentMode.DIVIDED, divisions = listOf(unpriced))
+        assertEquals(0.0, ListingBuilder.build(draft, null, host, ListingStatus.DRAFT).baseMonthlyRateUsd, 0.0)
+    }
+
+    @Test
     fun aBlankNameIsTheCityAndCategory() {
         val listing = ListingBuilder.build(newForm.copy(title = "", categoryName = "Clinic"), null, host, ListingStatus.DRAFT)
         assertEquals("Beirut Clinic", listing.title)

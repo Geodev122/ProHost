@@ -94,15 +94,14 @@ class ListingDivisionsTest {
 
     @Test
     fun anOldDividedListingsCoverMovesIntoTheFirstDivision() {
-        // Before 1.0.60 a divided listing had a cover of its own (imageUrls[0]); it now leads the first division's photos,
-        // so the listing's first photo stays the same and nothing disappears.
+        // Before 1.0.60 a divided listing had a cover of its own (imageUrls[0]); it now follows the first division's photos,
+        // so nothing disappears and the first division still leads with its own photo (audit R1.0.60, F2).
         val listing = demoSpaces().first().copy(imageUrls = listOf("cover", "g1", "a1"), subdivisions = listOf(room, roomB))
         val cards = ListingDivisions.openForEditing(listing, Level2Type.ROOMS)
-        assertEquals(listOf("cover", "g1", "a1", "a2"), cards[0].imageUrls)
+        assertEquals(listOf("a1", "a2", "cover", "g1"), cards[0].imageUrls)
         assertEquals(roomB, cards[1])
         val shape = ListingDivisions.toListingShape(RentMode.DIVIDED, cards, emptyList(), emptyList())
-        assertEquals(listOf("cover", "b1"), shape.imageUrls)
-        assertEquals("cover", shape.imageUrls.first())
+        assertEquals(listOf("a1", "b1"), shape.imageUrls)
     }
 
     @Test

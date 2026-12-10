@@ -45,8 +45,9 @@ object ListingDivisions {
 
     /**
      * The cards the wizard edits for an existing listing. A whole place is one card holding every listing photo. A divided
-     * listing keeps its divisions; photos the listing had of its own (the cover asked for before 1.0.60) move to the front of
-     * the first division's photos, so the listing's first photo stays the same and nothing disappears.
+     * listing keeps its divisions; photos the listing had of its own (the cover asked for before 1.0.60) go after the first
+     * division's photos, so nothing disappears and that division's Explore card and room page still lead with its own photo
+     * (integration audit R1.0.60, F2: at the front, a brand-logo cover would replace the room's photo once the edit is saved).
      */
     fun openForEditing(listing: SpaceListing, wholePlaceType: Level2Type): List<Subdivision> {
         if (listing.subdivisions.isEmpty()) {
@@ -56,7 +57,7 @@ object ListingDivisions {
         val own = listing.imageUrls.filter { it !in inDivisions }.distinct()
         if (own.isEmpty()) return listing.subdivisions
         val first = listing.subdivisions.first()
-        return listOf(first.copy(imageUrls = (own + first.imageUrls).distinct())) + listing.subdivisions.drop(1)
+        return listOf(first.copy(imageUrls = (first.imageUrls + own).distinct())) + listing.subdivisions.drop(1)
     }
 
     /** True once at least one division has a real price (per-attendee: configured tiers) — part of the publish gate. */

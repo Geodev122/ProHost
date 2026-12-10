@@ -105,7 +105,8 @@
         "Sat"
       ],
       "isSundayOperating": false,
-      "blackoutSlots": []
+      "blackoutSlots": [],
+      "closedDates": []
     },
     "ownerId": "host1",
     "ownerName": "Host One",

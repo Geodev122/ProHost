@@ -102,8 +102,8 @@ golden-v1047 is kept as the record of the untouched app. A new owner-approved ch
   opening menus, closed dates, facilities with none ticked for a new listing, house rules, floor, description, disciplines) then
   **Divisions** (where Publish is): "The whole place" with its photos, how it is rented and its price on the page, or "In divisions"
   with the division cards and sheet. No cover photo: the listing's photos are the whole place's, or each division's first photo; an
-  older listing's own photos (the cover) move to the front of its first division's photos when it is opened, so nothing
-  disappears. Publish needs a pin, a real price and at least one photo. One price box ("One price for every time") fills every open
+  older listing's own photos (the cover) go after its first division's photos when it is opened, so nothing
+  disappears and that division still leads with its own photo (audit R1.0.60 F2; at the front a logo cover replaced it). Publish needs a pin, a real price and at least one photo. One price box ("One price for every time") fills every open
   hour, shift or day; the table stays one tap away. New price sets start from the current month and four 4-hour shifts. Edit is the
   same modal and opens on Divisions; a booked division or whole place shows its price read-only with Change price
   (`changeSlotPrice`). The division sheet leads with photos and name; capacity and amenities fold under More options; the Sunday

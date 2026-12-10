@@ -77,6 +77,14 @@ class ListingWriteVectorTest {
         assertTrue("the save stamps updatedAt", "updatedAt" in vectorListing().toOwnerWriteMap())
     }
 
+    @Test fun `a save with no closed dates sends an empty list, so the merge clears the stored dates`() {
+        // Audit R1.0.60 F9: the merge write kept the stored schedule.closedDates when the list was left out.
+        val schedule = vectorListing().toOwnerWriteMap()["schedule"] as Map<*, *>
+        assertEquals(emptyList<String>(), schedule["closedDates"])
+        val withDates = vectorListing().let { it.copy(schedule = it.schedule.copy(closedDates = listOf("2026-12-25"))) }
+        assertEquals(listOf("2026-12-25"), (withDates.toOwnerWriteMap()["schedule"] as Map<*, *>)["closedDates"])
+    }
+
     @Test fun `server-owned fields are never sent by a host save`() {
         val serverOwned = doc["serverOwnedKeys"]!!.jsonArray.map { it.jsonPrimitive.content }.toSet()
         assertEquals(SpaceListing.SERVER_OWNED_KEYS, serverOwned)
