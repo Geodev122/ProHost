@@ -3,6 +3,7 @@ import { savedListingOf } from "./savedKeys";
 import { getFirestore } from "firebase-admin/firestore";
 import * as logger from "firebase-functions/logger";
 import { runAs } from "../lib/runtimeIdentity";
+import { FAVORITES_MAX_EVENT_AGE_MS, isTooOldToRetry } from "../lib/eventAge";
 
 /**
  * Denormalizes AppUser.savedSpaceIds (the heart on Explore, the listing page and Saved) into per-listing counters on
@@ -76,6 +77,11 @@ export function recountFavorites(savedBy: string[], ownerId: unknown): number {
 export const onUserFavoritesChanged = onDocumentUpdated(
   { ...runAs("triggers"), document: "user_profiles/{uid}", retry: true },
   async (event) => {
+    // A save that kept failing for an hour is dropped (favrecount rebuilds the counter), so it can't retry all day.
+    if (isTooOldToRetry(event.time, FAVORITES_MAX_EVENT_AGE_MS)) {
+      logger.warn("favorites_event_dropped", { uid: event.params.uid, eventTime: event.time });
+      return;
+    }
     const before = event.data?.before.data();
     const after = event.data?.after.data();
     if (!before || !after) return;
