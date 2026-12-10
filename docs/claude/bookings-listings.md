@@ -85,3 +85,13 @@
   GA4 wishlist events and Undo fire only after the write succeeded.
 - Payment reminders go to the user's own calendar via `PaymentCalendar` (insert intent, monthly
   RRULE) — no calendar permission, no Google Calendar API.
+- Listing wizard (1.0.60, owner 10 Dec 2026): two steps, Your place · Divisions; create, continue a draft and edit are the same
+  `CreateListingDialog` (edit opens on Divisions). Every save is built by `ListingBuilder.build` (pure, `ListingBuilderTest`); an
+  admin editing someone else's listing keeps the owner's name, email and photo. How the place is rented is `RentMode`: WHOLE = one
+  card saved as the listing's own `pricing` / `capacity` / photos with no `subdivisions`; DIVIDED = `subdivisions` (one division
+  stays a division). There is no cover: `imageUrls` = the whole place's photos, or each division's first photo
+  (`ListingDivisions.photosOf`); `openForEditing` moves an old listing's own photos to the front of its first division. Publish
+  needs a pin, a real price and ≥ 1 photo (the server's `publishValidation` check reads `imageUrls`). A booked division or whole
+  place shows its price read-only with Change price; `EditListingDialog` applies `ListingDivisions.withLivePrices` so a save never
+  puts back a price `changeSlotPrice` changed while the wizard was open. New price sets come from `ListingDefaults` (current month,
+  shifts 08-12-16-20-24); "One price for every time" is `QuickPrice`. Floors are stored in English (`FloorInfo`), shown localized.

@@ -613,3 +613,9 @@ Footer copyright on every page names the operator's legal name in Arabic and Eng
 Unsplash re-encoded two mock listing photos, so 25 renders differed from golden-v1058 with no app change. The gate now diffs against
 `golden-v1058p` (same app, re-rendered 10 Dec) and reads the photos from `refs/design-shots/golden-v1058p-photos`
 (`fetch_design_photos.sh`, `design-screenshots.yml` stores them for any frozen golden). No app code changed.
+
+### 10 Dec 2026 — compact sign-up and compact listing flow (§125 steps 2-3)
+Sign-up is one screen (full name + WhatsApp); photo, country and city are asked when first needed. Listing is two steps (Your place ·
+Divisions), no cover photo, edits in the same modal (opens on Divisions), booked prices through Change price. New shared pure code:
+`ListingBuilder`, `ListingDefaults`/`QuickPrice`, `FloorInfo`, `ListingPhotoStrip`; tests `ListingBuilderTest`, `ListingDefaultsTest`,
+`QuickPriceTest`, `FloorInfoTest`, `ListingDivisionsTest`. Approved renders in `approved-changes.json`. Ships in 1.0.60 / iOS 1.0.5.

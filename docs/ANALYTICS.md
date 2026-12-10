@@ -26,7 +26,7 @@ How analytics is wired, what is tracked, and the console steps that only the pro
     `Sheet`/`Dialog`): the staged sign-in steps `auth_welcome`, `auth_providers`, `auth_email`, `auth_password`, `auth_forgot_password`,
     `auth_reset_sent`, registration `registration_profile` (one screen since 10 Dec 2026; `registration_place` / `registration_whatsapp` were 1.0.45–1.0.59), `explore_filters`,
     `availability`, `booking_confirm`, `request_sent`, `requirements` (+ `source` booking/hosting), `change_price`,
-    `listing_wizard_step_1..3`, `listing_division_sheet`, `rebook`, `edit_booking`, `cancel_booking`, `listing_verification`, `legal`,
+    `listing_wizard_step_1..2` (Your place, Divisions; 1..3 before 1.0.60), `listing_division_sheet`, `rebook`, `edit_booking`, `cancel_booking`, `listing_verification`, `legal`,
     `legal_<doc>`, `notifications`, `premium_redeem`, `pro_host_welcome`, `admin_user_dossier`.
   - **Stack:** they stack on the page. When one closes, the screen now visible is reported again, so time is never
     credited to a closed sheet. Every new sheet or dialog gets a `TrackScreen`, never a raw id.

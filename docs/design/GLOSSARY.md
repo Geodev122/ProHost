@@ -8,8 +8,8 @@ word per idea: a listing is never also "workspace listing" or "ad".
 | Listing | إعلان | What a Pro Host publishes. "Create listing" = إنشاء إعلان |
 | Space | مساحة | The place itself (clinic, office, studio…) |
 | Division | قسم | A rentable part of a space (room, desk, hall). Room types keep their own names |
-| Whole place | المكان كاملًا | A listing with one division |
-| Cover photo | صورة الغلاف | The brand cover: logo or brand photo, `imageUrls[0]` |
+| Whole place | المكان كاملًا | A listing rented as one (no divisions); "The whole place" in the wizard |
+| Your place | مكانك | Step 1 of the listing wizard (since 1.0.60; the cover photo it replaced is gone: photos come from the whole place or the divisions) |
 | Category | الفئة | Space category (dropdown) |
 | Facilities | المرافق | Shared by the whole space |
 | Amenities | التجهيزات | Per division |

@@ -13,7 +13,7 @@ import org.junit.Test
 
 /** Sign-up is one screen since 10 Dec 2026: full name (2..100, as the server) and WhatsApp; no place, photo or profession. */
 class RegistrationRulesTest {
-    @Test fun `the name rule matches the server: 2 to 100 characters after trimming`() {
+    @Test fun `the name rule matches the server, 2 to 100 characters after trimming`() {
         assertFalse(RegistrationRules.isValidFullName(""))
         assertFalse(RegistrationRules.isValidFullName(" R "))
         assertTrue(RegistrationRules.isValidFullName("Ra"))

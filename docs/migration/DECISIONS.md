@@ -96,5 +96,18 @@ golden-v1047 is kept as the record of the untouched app. A new owner-approved ch
   booking; country and city, now with "Use my current location", before hosting). The profile screen still edits everything.
   New profiles store `country: ""` (not "Lebanon"); the drawer shows "—" until a place is saved. Approved renders:
   `registration*`, `requirements_host*` (`approved-changes.json`).
-- **Listing flow** (owner: "the space and details steps wrap together, the space doesn't need a cover photo, divisions are the core
-  element; edits use the same modal"): plan §125 step 3, recorded with its renders when it lands.
+- **Listing flow in two steps** (owner: "the space and details steps wrap together, the space doesn't need a cover photo, divisions
+  are the core element; edits use the same modal"): **Your place** (category, name, the pin set where the map stops after a drag or
+  "Locate me", the address on one line with "Edit address", and "More details" folded: WhatsApp line with Change, whole-hour
+  opening menus, closed dates, facilities with none ticked for a new listing, house rules, floor, description, disciplines) then
+  **Divisions** (where Publish is): "The whole place" with its photos, how it is rented and its price on the page, or "In divisions"
+  with the division cards and sheet. No cover photo: the listing's photos are the whole place's, or each division's first photo; an
+  older listing's own photos (the cover) move to the front of its first division's photos when it is opened, so nothing
+  disappears. Publish needs a pin, a real price and at least one photo. One price box ("One price for every time") fills every open
+  hour, shift or day; the table stays one tap away. New price sets start from the current month and four 4-hour shifts. Edit is the
+  same modal and opens on Divisions; a booked division or whole place shows its price read-only with Change price
+  (`changeSlotPrice`). The division sheet leads with photos and name; capacity and amenities fold under More options; the Sunday
+  switch (same as the Sun chip) is gone. Approved renders: `listing_wizard*`, `listing_division_sheet*`, `listing_edit*`.
+- **Floor stored in English** (part of the listing change): the wizard stores "Floor n" / "Ground floor" whatever the host's
+  language (before, an Arabic host stored Arabic text, and "2nd Floor, Suite 204" reopened as floor 2204). The listing page shows the
+  standard forms in the reader's language; an older listing's own floor text is kept until the host changes the floor.

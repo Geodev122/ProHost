@@ -923,3 +923,9 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 10 Dec 2026 — §125 step 2 (owner: "Name + WhatsApp"): sign-up is one screen (full name + WhatsApp, Finish with the terms line);
   photo, country and city are asked when first needed (RequirementsSheet, now with "Use my current location"). Ships in 1.0.60 /
   iOS 1.0.5 (iOS 1.0.3 is live since 4 Dec; the listing-save hotfix is 1.0.59 / iOS 1.0.4).
+- 10 Dec 2026 — §125 step 3 (owner's listing answer): the listing wizard is two steps, Your place · Divisions, with no cover photo;
+  edits use the same modal and open on Divisions; booked prices change only through Change price. New pure helpers with tests:
+  `ListingBuilder` (every save; an admin edit keeps the owner's name, email and photo), `ListingDefaults` / `QuickPrice`, `FloorInfo`;
+  `ListingDivisions` reworked (`RentMode`, photos from divisions, `withLivePrices`). The web editor uses the shared
+  `keepingServerOwnedFields` (now top level) and keeps the owner's email (it wrote "" before). Kotlin can't be compiled here (Google
+  Maven is blocked), so CI compiles it. Ships with the sign-up change in 1.0.60 / iOS 1.0.5.

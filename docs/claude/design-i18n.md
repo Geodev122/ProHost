@@ -29,18 +29,22 @@
   `\u0020` (aapt trims plain spaces, which glued joined sentences together: "AllowProHostto"). Never split a sentence into
   two resources mid-word. One avatar: `ProAvatar(size)`. Phone numbers render LTR (`PhoneNumberField`).
 - Text fields are `InputField` (never a raw `OutlinedTextField` outside admin tools). The listing wizard
-  (`CreateListingDialog`, title "Create listing") is a full-screen page with `WizardStepBar`; Back steps back. Step 1:
-  category `SelectField` (single-choice dropdown, sibling of `MultiSelectDropdownField`), space name, ONE brand cover photo
-  (`imageUrls[0]`), the pin (`ListingLocationMapPicker` → `ResolvedAddress`: street/area/city in the app's language, the
-  country by its English name and `SpaceListing.cityEn`, which Explore search and the Instagram finder also match), address,
-  description. Step 2 has no visitor policy (kept on old listings). Step 3 = division cards (`DivisionCards`), each edited in
-  `DivisionSheet` (`SubdivisionForm`: live `DivisionCard` preview, type chips, `ChoiceGrid` for strategy and fixed vs
-  per-person, amenity chips, capacity, "More options" for hashtags and own hours); one division (not per-attendee, no own hours) is saved as the whole place
-  (`ui/util/ListingDivisions.kt`, unit-tested: its pricing becomes `pricing`, `subdivisions` stays empty) and an undivided
-  listing reopens as one card. One editor everywhere: new listing, Continue draft and Edit (My Listings card and the
-  Manage page's pencil, both `EditListingDialog`) are the same wizard; Edit saves from the header on any step and every step
-  is tappable; closing never loses work (new/draft → saved as a draft, edit → "Discard your changes?"); a division with
-  live bookings can't be deleted and a booked listing keeps its shape (`activeBookingsFor`, `keepDivided`). Terms: `docs/design/GLOSSARY.md` (sentence case, one helper line at most). Dark mode has its own splash art
+  (`CreateListingDialog`, title "Create listing") is a full-screen page with `WizardStepBar`; Back steps back. Since 1.0.60
+  (owner, 10 Dec 2026) it has two steps. Your place: category `SelectField` (single-choice dropdown, sibling of
+  `MultiSelectDropdownField`), space name, the pin (`ListingLocationMapPicker` sets it where the map stops after a drag or
+  "Locate me" → `ResolvedAddress`: street/area/city in the app's language, the country by its English name and
+  `SpaceListing.cityEn`, which Explore search also matches), the address on one line ("Edit address"), and "More details" folded
+  (WhatsApp line, whole-hour opening menus, closed dates, facilities, house rules, floor, description, disciplines; no visitor
+  policy, kept on old listings). No cover photo. Divisions: `ChoiceGrid` "The whole place" (photos via `ListingPhotoStrip`, how it
+  is rented and the price on the page) or "In divisions" (`DivisionCards`, each edited in `DivisionSheet` → `SubdivisionForm`:
+  live `DivisionCard` preview, photos, name, type chips, `ChoiceGrid` for strategy and fixed vs per-person, "More options" for
+  capacity, amenities, booking window, hashtags and own hours). The price editor leads with one price box ("One price for every
+  time", `QuickPrice`) and folds the table. The mapping is `ui/util/ListingDivisions.kt` and `ListingBuilder.kt` (unit-tested).
+  One editor everywhere: new listing, Continue draft and Edit (My Listings card and the Manage page's pencil, both
+  `EditListingDialog`) are the same wizard; Edit opens on Divisions, saves from the header on either step and every step is
+  tappable; closing never loses work (new/draft → saved as a draft, edit → "Discard your changes?"); a division with live
+  bookings can't be deleted, a booked listing keeps its shape (`activeBookingsFor`) and a booked price changes only through
+  Change price. Terms: `docs/design/GLOSSARY.md` (sentence case, one helper line at most). Dark mode has its own splash art
   (`drawable-night-*`, `values-night/colors.xml`).
 - The Design Screenshots harness covers screens and every sheet/dialog/form (`OVERLAYS`, `TAPS` in
   `DesignScreenshotTest`); add a new overlay there when you add one.
