@@ -118,7 +118,9 @@ if info and want("categories"):
     else:
         same("categories")
 if info and want("info"):
-    existing = {i["attributes"]["locale"]: i for i in info_doc.get("included", []) if i["type"] == "appInfoLocalizations"}
+    # Only the chosen (editable) app info's own languages: with a new version there are two app infos, and the live one's
+    # localizations in info_doc["included"] are locked (1.0.4, 10 Dec 2026).
+    existing = {i["attributes"]["locale"]: i for i in get_all(f'/v1/appInfos/{info["id"]}/appInfoLocalizations?limit=50')}
     for locale, text in META["locales"].items():
         attrs = {"name": text["name"], "subtitle": text["subtitle"], "privacyPolicyUrl": META["urls"]["privacy"]}
         cur = existing.get(locale)
