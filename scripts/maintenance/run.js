@@ -23,9 +23,10 @@
 //   node scripts/maintenance/run.js authuser UID     read-only: one account — Auth record, profile, audit log and the
 //                                                    sign-in calls around its creation, with a verdict on how it got in
 //                                                    (no provider = email 6-digit code: custom-token sign-in)
-//   node scripts/maintenance/run.js authconfig [apply|retire] email + password sign-in config: dry run prints it; apply sets
-//                                                    the password policy (8+, lowercase, number) and the authorized
-//                                                    domain; retire turns the old email code / magic link off
+//   node scripts/maintenance/run.js authconfig [apply|retire|retirephone] email + password sign-in config: dry run prints it;
+//                                                    apply sets the password policy (8+, lowercase, number) and the
+//                                                    authorized domain; retire turns the old email code / magic link off;
+//                                                    retirephone turns the unused phone provider off (only if no account uses it)
 //   node scripts/maintenance/run.js passwordinvites [send|resend] accounts from the retired email code / magic link:
 //                                                    dry run counts them; send mails each a 30-day "set your password" link
 //   node scripts/maintenance/run.js integrity [enable] Play Integrity: API state + a dummy decode with the functions'
@@ -1113,6 +1114,25 @@ async function authconfig(db, auth, arg) {
       await db.doc("app_config/auth").set({ legacyEmailSignIn: false, retiredAt: Date.now() }, { merge: true });
       return "magic link off (passwordRequired=true); app_config/auth.legacyEmailSignIn=false";
     });
+  } else if (arg === "retirephone") {
+    // Phone sign-in left the apps long ago (no verifyPhoneNumber anywhere) but the provider stayed on (10 Dec 2026), so the
+    // public API key could still create phone-only accounts and send paid SMS. Owner, 10 Dec: no phone-only accounts.
+    // Undo: PATCH signIn.phoneNumber.enabled=true (Firebase Console › Authentication › Sign-in method › Phone).
+    await step("retirePhone", async () => {
+      const phoneUsers = [];
+      let page;
+      do {
+        const r = await auth.listUsers(1000, page);
+        r.users.forEach((u) => { if ((u.providerData || []).some((p) => p.providerId === "phone")) phoneUsers.push(u.uid); });
+        page = r.pageToken;
+      } while (page);
+      if (phoneUsers.length) return `not changed: ${phoneUsers.length} account(s) still sign in by phone`;
+      const res = await googleApi(`${cfgUrl}?updateMask=signIn.phoneNumber.enabled`, {
+        method: "PATCH", body: JSON.stringify({ signIn: { phoneNumber: { enabled: false } } }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
+      return "phone sign-in provider off (no account used it)";
+    });
   }
   await step("authConfig", async () => {
     const c = await read();
@@ -1121,6 +1141,7 @@ async function authconfig(db, auth, arg) {
     return `signIn.email=${JSON.stringify(c.signIn?.email || {}).replace(/[{}"]/g, "")} ` +
       `authorizedDomains=${(c.authorizedDomains || []).join(",")} ` +
       `enumerationProtection=${c.emailPrivacyConfig?.enableImprovedEmailPrivacy === true} ` +
+      `phoneProvider=${c.signIn?.phoneNumber?.enabled === true ? "on" : "off"} ` +
       `passwordPolicy=${JSON.stringify(pc.passwordPolicyConfig || "none").replace(/"/g, "")} ` +
       `legacyEmailSignIn=${sw.legacyEmailSignIn !== false}${sw.retiredAt ? ` retiredAt=${new Date(sw.retiredAt).toISOString()}` : ""}`;
   });
