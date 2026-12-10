@@ -1006,4 +1006,12 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 10 Dec 2026 — Play probe (release-bundle 48517320872): production track 1.0.59 (59) completed; public store page still 1.0.58,
   so 1.0.59 is not live yet and `published.txt` stays 1.0.58. Site deploy 48516441127: Netlify production, probe 200 on /, legal
   pages, /get, a landing page, assetlinks, robots, sitemap, /console/ (this session cannot reach the site itself).
+- 10 Dec 2026 — `prodcheck` after the deploy (Maintenance 48519432937): functions exported 91 / deployed 92 (plus the mail
+  extension), none missing, all nodejs22; indexes 7 READY; public pages 200; SEO 13 URLs, 7 legacy redirects OK; RTDN self-test
+  delivered in ~5 s; mail last 24 h 3 SUCCESS; listings/bookings all have codes. iOS CI on `main` (48516441115) was cancelled
+  after 15 min without a macOS runner (no build ran); the same code passed iOS CI on the branch (48512762864).
+- 10 Dec 2026 — **Release 1.0.60 (60) / iOS 1.0.4 prepared**: versionCode 60, notes `docs/release/1.0.60-notes.txt` (EN/AR, same
+  text as the App Store's `nextVersion.whatsNew` for 1.0.4). NIGHTHAWK 0 critical / 0 high. Ships after CI is green on the release
+  commit and `main` is fast-forwarded: `release-bundle` production at 100 %, then `ios-testflight` 1.0.4 and `ios-inspect`
+  newversion,build,submit.
 
