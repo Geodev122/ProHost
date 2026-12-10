@@ -7,6 +7,11 @@ Update the status column and date when something changes. Never put secrets here
 Last updated: 10 Dec 2026
 
 ## New 10 Dec 2026
+- **L9 Meta app campaign.** In the browser (steps and exact values: `marketing/meta-ads/README.md`): (A) business portfolio: ad
+  account number, a ProHost Facebook Page, @prohost.app linked; (B) developers.facebook.com: app ProHost, Android
+  `app.geonajjar.prohost` / `com.example.MainActivity` / deep linking on, iOS `app.geonajjar.prohost` / `6831983164`, your ad account
+  under Advanced › Advertising accounts, publish the app; (C) Graph API Explorer token, pasted only into the secure form Claude opens.
+  Claude then creates the campaigns paused; you set budget and audience in Ads Manager and publish.
 - **J6 Instagram token (20 days left, expires about 30 Dec).** The agent's renewal on 7 Dec failed; it now retries every day from
   11 Dec 06:00 UTC and Claude checks the result. If you prefer not to wait: social-agent console › Platforms › Instagram › Reconnect.
   A renewed token reaches the content studio on its own (G4).

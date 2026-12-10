@@ -126,7 +126,10 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ✅ **L5** Android 1.0.56 and iOS 1.0.2 live (Red December card and banner). ◐ 👤 **L4** Instagram: the API can't delete the 1 Dec items → delete them in the
   app. 10 Dec: owner cancelled the December kit plan (nothing from it was posted; its 18 Calendar day tasks removed). New: Red December
   boost ad (EN + AR, 9:16) and a 3-tile grid row (`marketing/red-december-boost/`) on the approval page, Calendar tasks Fri 11 Dec; the
-  owner approves, posts and boosts (Ads Manager).
+  owner approves, posts and boosts (Ads Manager). Ad v2 the same day (Lebanese voice and words, 3D).
+- ☐ 👤 **L9** Meta app campaign (10 Dec): the owner links ProHost in Meta (business portfolio, App Dashboard with Android + iOS IDs,
+  ad account authorised, app published) and saves a token in the secure form; Claude then creates 2 campaigns PAUSED with
+  `marketing/meta-ads/create.js` (Android installs EN + AR; iPhone traffic to the code page, since iPhone install ads need the Meta SDK).
 - ⏳ **L7** (scheduled 1 Jan 07:13 UTC) End the campaign after 31 Dec (Play offer, Apple code, /reddecember page, website texts, agent; the app card/banner stop by themselves).
 - ✅ **L8** Older videos and voiceovers in `marketing/` (folders 01-06, old voiceovers) marked RETIRED (README + RETIRED.txt); post from `kit-december/`.
 

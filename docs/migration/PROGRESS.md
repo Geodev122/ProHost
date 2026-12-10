@@ -687,3 +687,6 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   "booking is always free" on the end card; new 3D motion. English got the same. EN 24.9 s, lint 0 / 9, -14.13 LUFS / TP -2.15; AR 28.0 s,
   lint 0 / 6, -14.43 / -1.75. Word fixes also in the grid tiles, cover, captions, voice file, Arabic skill and template. `mix.js` limits
   premix peaks before loudnorm. Approval page v5. Nothing published. Details: `docs/OPS_LOG.md` 10 Dec.
+- 2026-12-10: Meta app campaign prepared (owner request): `marketing/meta-ads/` (setup steps with exact IDs, campaign spec, `create.js`
+  that creates everything PAUSED once the owner links the app in Meta and saves a token). iPhone install ads need the Meta SDK, so
+  iPhone gets traffic to the code page (SDK = owner decision, DECISIONS.md). LinkedIn plan kept (owner). Tracker L9.

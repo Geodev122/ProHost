@@ -134,3 +134,18 @@ Maintenance tasks `igmedia`, `igpublish`, `iginsights`. The full list of what th
   (lookahead `alimiter`, no auto level) when the linear gain would pass the ceiling, then measures again; it prints how much it took off
   ("premix peaks limited by up to 5.3 dB") and warns above 6 dB. `--no-pre-limit` turns it off. Quieter effects did not change it: the
   peaks were the voice.
+
+## Meta ad campaigns (10 Dec 2026)
+- `marketing/meta-ads/` (README, `campaign.json`, `create.js`) turns the finished ads into campaigns in the owner's ad account, all
+  PAUSED; the owner edits budget, audience and dates in Ads Manager and publishes. Spending money is always the owner's step.
+- Meta has no API for the setup: the App Dashboard app (Android package + class, iOS bundle + store ID), the authorised ad account,
+  the Facebook Page and the Instagram link are the owner's browser steps. Claude gets a short-lived Graph API Explorer token only
+  through the secure credential form for `graph.facebook.com` (never in chat); the proxy adds it, `create.js` never sees it.
+- Network: Meta's hosts are not in the Default environment. This session moved to the personal environment "ProHost" (Meta API,
+  video upload and docs hosts added). Meta's docs read as text at `developers.facebook.com/documentation/ads-commerce/…/*.md`
+  (index: `…/ads-commerce/llms.txt`); the API was v27.0 on 10 Dec 2026.
+- Without the Meta SDK: Android install ads run but Meta can't measure installs (the script asks for install optimisation and falls
+  back to link clicks); iPhone install ads are refused (SDK 8.0+ or a measurement partner needed), so iPhone gets a traffic campaign
+  to pro-host.tech/reddecember, whose top button opens the App Store with the code. App ads need a Facebook Page.
+- `create.js` calls the API through curl (Node's fetch ignores the proxy), sends no token, looks every object up by name and keeps
+  IDs (no secrets) in `state.json`, so `--apply` can run again after a fix without duplicates.

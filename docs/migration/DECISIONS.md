@@ -138,3 +138,8 @@ had changed one digit on the profile and Delete account (15 renders, gate run 48
   "For professionals" picture became a 3D phone with the app's map, cards tilt toward the pointer and sections rise into view. With
   reduced motion there is no auto-turn, tour, bobbing or reveal; without JS the old hero (phone on `/`, photo on `/ar`) stays. The
   booking chips are the old hero's (same texts and example figures); under 1181 px two show, the earnings chip only on wide screens.
+- **Meta SDK in the app: not added; owner to decide** (10 Dec, Meta app campaign): Meta measures app installs and runs iPhone (iOS 14+)
+  install campaigns only with its SDK 8.0+ or a measurement partner's SDK (Marketing API errors 2446693 / 2446694). Adding it is new
+  tracking (Play data safety, App Store privacy labels, consent; the app removes AD_ID and keeps analytics opt-in), so it is not done
+  without the owner's ask. Until then: Android install ads without install measurement, and iPhone ads as traffic to the Red December
+  code page (`marketing/meta-ads/README.md`).

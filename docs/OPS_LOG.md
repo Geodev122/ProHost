@@ -1097,3 +1097,17 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - Delivered `marketing/red-december-boost/` (ads, covers, grid tiles, previews, README). Approval page K3Asx3isdMY76LLzzdcZD8 version 5
   (page and media only; capabilities and db carried forward). No Red December approvals existed, so none needed resetting.
   Nothing was published or boosted.
+
+## 2026-12-10 — Meta app campaign prepared (Red December), LinkedIn plan kept
+- Owner (10 Dec): keep the December LinkedIn plan as it is (answer to "cancel it too?"): nothing changed there.
+- Owner: prepare and link ProHost for a Meta app-install campaign and create it to edit and run from Ads Manager. Checked: both apps
+  live (Android 1.0.58, iOS 1.0.2); the smart link pro-host.tech/reddecember already falls back cleanly (Android `intent://redeem`
+  → Play, iPhone → App Store offer-code page). Meta's docs (read 10 Dec, API v27.0): app ads need the App Dashboard app with the store
+  IDs, the ad account authorised and a Facebook Page; iPhone (iOS 14+) install campaigns need the Meta SDK 8.0+ or an MMP, which the app
+  has not got (decision for the owner in DECISIONS.md, not done).
+- Network: the session moved, with the owner's approval, to a new personal environment "ProHost" (env_01WFAGDxTLSqWJRgeq3SCixS:
+  graph.facebook.com, graph-video.facebook.com, developers.facebook.com, cdn.creativeclaw.co; package registries and MCP on).
+- Built `marketing/meta-ads/`: README (owner's browser steps with exact values), `campaign.json` (Android installs EN + AR with the
+  Play URL and deep link `prohost://redeem?code=REDDECEMBER`; iPhone traffic EN + AR to the code page; Lebanon, 25-65, budgets 10 / 5
+  as placeholders, end 31 Dec 23:59 Beirut), `create.js` (`--plan` ran; `--check` without a token stops with the token message), the
+  1024 icon. Tracker: L4 note updated, new row L9. Nothing was created in Meta yet: it waits for the owner's steps and token.

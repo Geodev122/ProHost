@@ -1,0 +1,55 @@
+{
+  "_about": "Red December app campaign for Meta Ads Manager (10 Dec 2026). Read by create.js. Everything is created PAUSED; the owner edits budget, audience and dates in Ads Manager and publishes. Copy comes from the studio project's caption.md (one source).",
+  "apiVersion": "v27.0",
+  "app": {
+    "androidPackage": "app.geonajjar.prohost",
+    "androidClass": "com.example.MainActivity",
+    "iosBundleId": "app.geonajjar.prohost",
+    "appStoreId": "6831983164",
+    "playUrl": "https://play.google.com/store/apps/details?id=app.geonajjar.prohost",
+    "appStoreUrl": "https://apps.apple.com/app/id6831983164",
+    "androidDeepLink": "prohost://redeem?code=REDDECEMBER"
+  },
+  "captionFile": "marketing/studio/projects/2026-12-10-red-december-boost/caption.md",
+  "headline": { "en": "Your first year of Premium, free", "ar": "أوّل سنة Premium ببلاش" },
+  "media": {
+    "en": { "video": "marketing/red-december-boost/ad-en.mp4", "thumb": "marketing/red-december-boost/cover-en.jpg" },
+    "ar": { "video": "marketing/red-december-boost/ad-ar.mp4", "thumb": "marketing/red-december-boost/cover-ar.jpg" }
+  },
+  "audience": {
+    "_note": "Placeholders the owner changes in Ads Manager: country, age, budget. Locales split the two languages.",
+    "countries": ["LB"],
+    "ageMin": 25,
+    "ageMax": 65,
+    "locales": { "en": "English", "ar": "Arabic" }
+  },
+  "endTime": "2026-12-31T23:59:00+0200",
+  "campaigns": [
+    {
+      "key": "android",
+      "name": "ProHost · Red December · Android installs",
+      "objective": "OUTCOME_APP_PROMOTION",
+      "dailyBudget": 10,
+      "os": "Android",
+      "optimization": ["APP_INSTALLS", "LINK_CLICKS"],
+      "cta": "INSTALL_MOBILE_APP",
+      "link": "playUrl",
+      "adsets": ["en", "ar"]
+    },
+    {
+      "key": "iphone",
+      "name": "ProHost · Red December · iPhone (App Store code page)",
+      "objective": "OUTCOME_TRAFFIC",
+      "dailyBudget": 5,
+      "os": "iOS",
+      "optimization": ["LINK_CLICKS"],
+      "cta": "LEARN_MORE",
+      "link": {
+        "en": "https://pro-host.tech/reddecember?utm_source=meta&utm_medium=paid_social&utm_campaign=red_december&utm_content=iphone_en",
+        "ar": "https://pro-host.tech/reddecember?lang=ar&utm_source=meta&utm_medium=paid_social&utm_campaign=red_december&utm_content=iphone_ar"
+      },
+      "adsets": ["en", "ar"],
+      "_why": "Meta allows iOS 14+ app install campaigns only for apps with the Meta SDK 8.0+ or a measurement partner SDK (Marketing API error 2446693/2446694); ProHost has neither. This sends iPhone users to the Red December page, whose top button opens the App Store with the code filled in."
+    }
+  ]
+}

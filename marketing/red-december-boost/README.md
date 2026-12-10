@@ -28,7 +28,8 @@ Files 01 to 03 are numbered in grid order, left to right, in both sets.
 
 ## Posting
 
-- **The ad.** Boosting is paid, so only the owner starts it. Best: Ads Manager with the video uploaded (no post on the grid, so the row
+- **The ad.** Boosting is paid, so only the owner starts it. Prepared campaigns (paused) and the Meta setup: `../meta-ads/README.md`.
+  Otherwise: Ads Manager with the video uploaded (no post on the grid, so the row
   stays intact); placements Instagram Feed + Reels; one ad per language, each to its own language audience; until 31 Dec at the
   latest. Button "Learn more" or "Download", link
   `https://pro-host.tech/reddecember?utm_source=instagram&utm_medium=paid_social&utm_campaign=red_december&utm_content=boost_en`
