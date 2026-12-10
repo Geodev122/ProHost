@@ -167,3 +167,7 @@ Maintenance tasks `igmedia`, `igpublish`, `iginsights`. The full list of what th
 - A campaign's objective is fixed at creation: changing it means a new campaign. Without the Meta SDK, an iPhone App promotion
   ad set is accepted but Meta rewrites its `user_os` to `iOS_ver_2.0_to_14.4` (almost no reach); iOS 14+ campaigns
   (`is_skadnetwork_attribution`) fail at the ad set with 2446981 "SKAdNetwork not ready". Say so before the owner spends on it.
+- A Graph API Explorer token belongs to whichever Meta app was picked there: on 10 Dec it was the owner's older "ProHost" app
+  (1093510090069240), not 2128164094482376. `DELETE /me/permissions` removes the owner's authorisation of that app; the studio's
+  Instagram-login token (graph.instagram.com) is separate, and `igmedia` proves it still works after a revoke. Ads that are
+  drafts in Ads Manager are invisible to the API until published.

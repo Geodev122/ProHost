@@ -700,3 +700,5 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   clear in Ads Manager. Token (pasted by the owner for this job) to be revoked after the ads are made.
 - 2026-12-10: iPhone campaign changed to App promotion at the owner's request (new campaign 52551458870650; the Traffic one deleted).
   Meta limits it to iOS 14.4 and older without the Meta SDK (SKAdNetwork), so it will reach very few iPhones; owner's choice.
+- 2026-12-10: Meta ads published by the owner and checked (both on the Arabic reel, in review, 11-13 Dec). Token revoked and deleted;
+  Instagram publishing token verified unaffected (`igmedia`).

@@ -19,7 +19,9 @@
    "adsets": {
     "ar": "52551453577850"
    },
-   "ads": {},
+   "ads": {
+    "ar": "52551458106850"
+   },
    "id": "52551453575850",
    "goal": "APP_INSTALLS",
    "creatives": {
@@ -31,9 +33,12 @@
    "adsets": {
     "ar": "52551458899650"
    },
-   "ads": {},
+   "ads": {
+    "ar": "52551460616850"
+   },
    "goal": "APP_INSTALLS",
    "creatives": {}
   }
- }
+ },
+ "_note": "Ads 52551458106850 (Android) and 52551460616850 (iPhone) were built and published by the owner in Ads Manager on 10 Dec 2026 (their own English text, our Arabic reel 1918850425948390)."
 }

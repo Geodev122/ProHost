@@ -1160,4 +1160,14 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   2490256) and deleted. Asked, the owner chose to keep the iPhone install campaign; the paused Traffic campaign 52551453642450
   was deleted. Kit, state and README updated. The owner's ads were still unpublished drafts (the API sees none) and creating ads
   still answers code 31.
+- Evening, 10 Dec: the owner built and published both ads in Ads Manager (which cleared Meta's code-31 block). Checked through
+  the API: "Android installs" 52551458106850 (PENDING_REVIEW) and "IOS Install" 52551460616850 (IN_PROCESS), both ACTIVE in their
+  App promotion ad sets, both on our Arabic reel (video 1918850425948390, cover set), Page "Pro Host" + @prohost.app, button
+  Install now → Google Play / the App Store. The owner wrote short English texts ("Clinics, Offices... by the hour!", "ProHost
+  (Red December) Promotion"): no offer claim and no retired claim; the REDDECEMBER code is only in the video. No Android deep
+  link. Meta's Advantage+ creative options are on (text optimisations, video auto-crop, uncrop, filtering, enhance CTA).
+- Token revoked as agreed (`DELETE /me/permissions`, then `/me` refused with 190) and its scratchpad file deleted. Meta's refusal
+  named app 1093510090069240 (the owner's older "ProHost" app), so the pasted token was issued under that app, and the owner's
+  Facebook authorisation of it is removed. Maintenance `igmedia` right after (run 48622275333): studio Instagram token OK (19 days
+  left), publishing ALLOWED, 9 posts: the Instagram-login token is separate and unaffected.
 

@@ -127,7 +127,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
   app. 10 Dec: owner cancelled the December kit plan (nothing from it was posted; its 18 Calendar day tasks removed). New: Red December
   boost ad (EN + AR, 9:16) and a 3-tile grid row (`marketing/red-december-boost/`) on the approval page, Calendar tasks Fri 11 Dec; the
   owner approves, posts and boosts (Ads Manager). Ad v2 the same day (Lebanese voice and words, 3D).
-- ☐ 👤 **L9** Meta app campaign (10 Dec): the owner links ProHost in Meta (business portfolio, App Dashboard with Android + iOS IDs
+- ☑ **L9** Meta app campaign (10 Dec; done: 2 install ads published on the Arabic reel, 5 USD, 11-13 Dec): the owner links ProHost in Meta (business portfolio, App Dashboard with Android + iOS IDs
   (done: app ProHost, App ID 2128164094482376), ad account authorised, app Live) and saves a token in the environment settings
   (never in chat) or builds the campaigns by hand; Claude otherwise creates 2 campaigns PAUSED with
   `marketing/meta-ads/create.js` (Android installs EN + AR; iPhone traffic to the code page, since iPhone install ads need the Meta SDK).
