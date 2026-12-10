@@ -1026,4 +1026,12 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   `authconfig retirephone` (guarded: refuses while any account uses phone) is on `main` (7eba688) but not run: the session's
   safety check stopped it as a production change, so it waits for the owner's OK (M6). Main deploys of 7c653ee green:
   build-and-deploy 48528493260, site 48528493264. TestFlight run 48528572969 cancelled so 1.0.4 carries the profile-card change.
+- 10 Dec 2026 — Branch 66c1871/6b54982 (profile card, records): Parity Gate 48530570769 285 compared, 0 not identical, 0 extra,
+  60 approved (the 10 profile renders added); Admin Web 48530570764 and Migration Checks 48530733649 green; branch iOS CI was
+  cancelled twice without a macOS runner (infra), the same code passed iOS CI on `main` (48533388782). NIGHTHAWK on 6b54982:
+  0 critical / 0 high (45 medium, 18 low, unchanged). `main` fast-forwarded to 6b54982; backend 48533388909 and site
+  48533388771 deploys green.
+- 10 Dec 2026 — **Android 1.0.60 (60) released on Google Play production at 100 %** (release-bundle 48533410017 from `main`
+  6b54982: bundle, mapping and native symbols uploaded; notes en-GB; the Play listing has no Arabic language). `published.txt`
+  moves when the public store page shows it. iOS 1.0.4 TestFlight build started (ios-testflight 48537402974, run 33).
 
