@@ -242,6 +242,8 @@ tasks.withType<Test>().configureEach {
   systemProperty("design.only", designOnly.get())
   // -PdesignShard=i/n: one slice of the renders (CI runs them as parallel jobs).
   systemProperty("design.shard", providers.gradleProperty("designShard").orElse("").get())
+  // -PdesignData=tutorial: the YouTube guide's screens with neutral sample data (design/TutorialData.kt) instead of the design set.
+  systemProperty("design.data", providers.gradleProperty("designData").orElse("").get())
   // Several screens print today's date or time (Manage listing's next 7 dates, Premium's "regular price starts", a request's
   // "Submitted" time), so renders drifted from the golden as days passed. When libfaketime is installed (the CI render steps
   // install it) the screenshot test JVM, and only it, runs at the golden's capture time; Gradle keeps the real clock.

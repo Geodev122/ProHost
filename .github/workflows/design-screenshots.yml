@@ -19,6 +19,10 @@ on:
         description: "Name of the stored ref (refs/design-shots/<name>); empty = the branch name. Used to freeze the golden baseline (docs/migration)."
         required: false
         default: ""
+      data:
+        description: "Sample data set: empty = the design set (goldens); tutorial = the YouTube guide's screens, light + Arabic (app/src/test/.../design/TutorialData.kt)"
+        required: false
+        default: ""
 
 
 # contents: write only to store the PNGs as a commit under refs/design-shots/ (not a branch), so the images can be
@@ -85,7 +89,7 @@ jobs:
           DESIGN_EXTRA_SETTLE_MS: ${{ inputs.settle }}
         run: |
           set -o pipefail
-          gradle :app:testDebugUnitTest -Proborazzi.test.record=true --tests "com.example.design.*" -PdesignOnly="${{ inputs.only }}" --no-build-cache --no-daemon --stacktrace 2>&1 | tee gradle.log
+          gradle :app:testDebugUnitTest -Proborazzi.test.record=true --tests "com.example.design.*" -PdesignOnly="${{ inputs.only }}" -PdesignData="${{ inputs.data }}" --no-build-cache --no-daemon --stacktrace 2>&1 | tee gradle.log
 
       # Logs aren't readable from every client; surface compile errors as annotations instead.
       - name: Report compile errors

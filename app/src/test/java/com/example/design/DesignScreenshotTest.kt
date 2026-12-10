@@ -116,17 +116,20 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
         // (1.0.58 -> 1.0.59 changed one digit in 15 renders on 10 Dec 2026). Move it with the golden when it is re-baselined.
         com.example.util.AppInfo.versionName = GOLDEN_VERSION_NAME
         try {
-            val vm = signedInViewModel(if (screen in HOST_SCREENS) UserRole.PRO_HOST else UserRole.SPECIALIST)
+            // -PdesignData=tutorial: the YouTube guide's screens with neutral sample data (TutorialData), not the design set.
+            val sample = if (TutorialData.enabled) TutorialData.Sample(ar = variant == "ar") else null
+            val vm = if (sample != null) TutorialData.viewModel(screen, sample)
+                else signedInViewModel(if (screen in HOST_SCREENS) UserRole.PRO_HOST else UserRole.SPECIALIST)
             applyVariantToActivity(variant)
             // A text field inside a Dialog window never reports idle under Robolectric (Material's own field included):
             // those overlays run on a manual clock instead of waiting for idle.
-            val manualClock = screen in FIELD_DIALOGS
+            val manualClock = if (sample != null) screen in TutorialData.MANUAL_CLOCK else screen in FIELD_DIALOGS
             if (manualClock) compose.mainClock.autoAdvance = false
             if (manualClock) {
                 // The rule's setContent waits for idle, which a field in a Dialog never reaches: set it on the activity.
-                compose.runOnUiThread { compose.activity.setContent { Variant(variant) { Screen(screen, vm) } } }
+                compose.runOnUiThread { compose.activity.setContent { Variant(variant) { AnyScreen(screen, vm, sample) } } }
             } else {
-                compose.setContent { Variant(variant) { Screen(screen, vm) } }
+                compose.setContent { Variant(variant) { AnyScreen(screen, vm, sample) } }
             }
             if (manualClock) {
                 compose.mainClock.advanceTimeBy(1_000)
@@ -135,7 +138,7 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
                 Thread.sleep(400) // let async image decoding land before the capture
                 compose.waitForIdle()
             }
-            TAPS[screen]?.forEach { tap(it, manualClock) }
+            (sample?.taps ?: TAPS)[screen]?.forEach { tap(it, manualClock) }
             if (manualClock) compose.mainClock.advanceTimeBy(1_000)
             else System.getenv("DESIGN_EXTRA_SETTLE_MS")?.toLongOrNull()?.takeIf { it > 0 }?.let {
                 // Springs in newer Material sheets/dialogs keep running after the idle check: let them end before the capture.
@@ -148,7 +151,7 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
                 compose.runOnUiThread { vm.billing.clearBillingMessages() }
                 if (manualClock) compose.mainClock.advanceTimeBy(100) else compose.waitForIdle()
             }
-            if (screen in OVERLAYS) captureWithWindows("$OUT_DIR/$name.png")
+            if (screen in OVERLAYS || sample != null) captureWithWindows("$OUT_DIR/$name.png")
             else compose.onRoot().captureRoboImage(filePath = "$OUT_DIR/$name.png")
         } catch (e: Throwable) {
             File(out, "$name.error.txt").writeText(e.stackTraceToString())
@@ -168,9 +171,11 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
             is Tap.Literal -> hasText(target.text, substring = true)
             is Tap.Label -> hasText(com.example.ui.util.localizedLabel(target.english), substring = true)
             is Tap.Desc -> androidx.compose.ui.test.hasContentDescription(com.example.ui.util.UiText.get(target.id))
+            is Tap.Exact -> hasText(com.example.ui.util.UiText.get(target.id), substring = false)
+            is Tap.Scroll -> hasText(com.example.ui.util.UiText.get(target.id), substring = true)
         }
         runCatching { compose.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(matcher) }
-        compose.onAllNodes(matcher, useUnmergedTree = true).onFirst().performClick()
+        if (target !is Tap.Scroll) compose.onAllNodes(matcher, useUnmergedTree = true).onFirst().performClick()
         if (manualClock) {
             compose.mainClock.advanceTimeBy(800)
         } else {
@@ -186,6 +191,10 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
         /** A data-layer English label, shown translated in the Arabic variant. */
         data class Label(val english: String) : Tap
         data class Desc(val id: Int) : Tap
+        /** The whole text, not a part ("Accept", not the "Accepted (1)" filter). */
+        data class Exact(val id: Int) : Tap
+        /** Only scrolls the control into view (a lower section of a long screen); no click. */
+        data class Scroll(val id: Int) : Tap
     }
 
     /**
@@ -255,6 +264,11 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
         }
         repository._hasLoadedBookingsOnce.value = true
         return ProHostViewModel(repository)
+    }
+
+    @Composable
+    private fun AnyScreen(screen: String, vm: ProHostViewModel, sample: TutorialData.Sample?) {
+        if (sample != null) TutorialData.Screen(screen, vm, sample) else Screen(screen, vm)
     }
 
     @Composable
@@ -476,6 +490,8 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
 
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}_{1}")
-        fun params(): List<Array<Any>> = (SCREENS + OVERLAYS).flatMap { s -> VARIANTS.map { v -> arrayOf<Any>(s, v) } }
+        fun params(): List<Array<Any>> =
+            if (TutorialData.enabled) TutorialData.SCREENS.flatMap { s -> TutorialData.VARIANTS.map { v -> arrayOf<Any>(s, v) } }
+            else (SCREENS + OVERLAYS).flatMap { s -> VARIANTS.map { v -> arrayOf<Any>(s, v) } }
     }
 }
