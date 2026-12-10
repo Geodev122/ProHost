@@ -52,12 +52,12 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ◐ 👤 **C11** Play Console: domain verification and listing deep links, credential sharing, fine-location declaration. 5 Dec: owner believes both are done;
   site side verified (Google reads `handle_all_urls` and `get_login_creds` for all 6 certificates, Play's 3 included; no Play email about location).
   👤 one look in Play Console (Deep links: credential sharing On; App content: Location permissions completed), then close.
-- ☐ **C12** Baseline Profile (faster start), generated on an emulator in CI.
+- ✅ **C12** Baseline Profile (faster start), generated on an emulator in CI (31,700 startup rules; live in 1.0.58 on both stores).
 
 ### D. Admin console on the web (then out of the Android app)
 - ✅ **D1** Bookings + Diagnostics tabs. ✅ **D2** Change price. ✅ **D3** Payment reminder. ✅ **D5** Header (badges, notifications, online pill).
 - ✅ **D6** Store and plan per subscription.
-- ◐ **D4** Create / edit listing with the app's own wizard (live; the map in step 1 is blank on the web → D8). Waiting for an admin to try it.
+- ◐ **D4** Create / edit listing with the app's own wizard (edit live; create added 10 Dec, D10 #65; the map in step 1 is blank on the web → D8). Waiting for an admin to try it.
 - ☐ 👤 **D7** Walk the 70 items in `docs/migration/ADMIN_PARITY.md` at pro-host.tech/console; report what is missing or wrong. (5 Dec: the
   owner can't log in to the web console yet; waiting for the owner.)
 - ☑ **D8** Web map in the console wizard: key live and restricted to the website + Maps JavaScript API, tested by the owner (3 Dec).
@@ -81,7 +81,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ✅ **E10** Uptime checks on (5 Dec): home, /get, /console every 5 min from 3 regions + alert "ProHost site down" by email (owner granted the role; Maintenance `uptime apply` run 47518006410). ✅ **E11** Reminder email sent 2 Dec to 33 of the 34 unfinished sign-ups (1 undeliverable address; Maintenance `profilereminder`).
 - ◐ **E12** (10 Dec: every scheduled job on one instance; retried triggers drop stale events (favorites 1 h, Play RTDN 6 h); CI cost guard already in place through path filters. Budgets need the owner (M6).) (2 Dec: cache headers already in place: listing share pages 5 min browser / 15 min CDN, sitemap 1 h CDN, images and media 7 days, CSS 1 day) Cost and resilience backlog (`docs/migration/BACKLOG_BACKEND_COST.md`): cache headers, instance limits, CI cost, logs,
   images/CDN, Firestore efficiency, audit-log retention, restore drill, SLOs, DR runbook, Terraform.
-- ◐ **E13** "Download my data": server callable `exportMyData` live (2 Dec); the Profile › Privacy row waits for the owner's OK (DECISIONS 11).
+- ✅ **E13** "Download my data": server callable `exportMyData` live (2 Dec); the Profile › Privacy row shipped in 1.0.58 / iOS 1.0.3 (owner's OK, DECISIONS 11).
 
 ### F. Legal and store compliance
 - ✅ **F1** Retention sentence approved and published (22 Nov). ✅ **F2** Apple and Play privacy declarations match the app.

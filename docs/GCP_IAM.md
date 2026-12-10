@@ -25,8 +25,8 @@ Done by Claude with a temporary admin account (`claude-remediation`, to be delet
      the function's own credentials (ADC), and only the default compute account is invited in Play Console › Users and permissions. A function that reaches Play must stay on the default
      account until its group account is invited there with the same permissions and Maintenance `playcatalog` / `integrityprobe` pass under it. 19 functions reach Play (list and guard:
      `functions/src/lib/identityGuard.test.ts`, which fails the build if one gets a group account before `PLAY_INVITED_GROUPS` says it may): billing 12 incl. `verifyAndRestorePurchase`, `playBillingRtdn`,
-     `expirePackages`; `assignInitialRole`, `forceProHostUpgrade`, `revokeProHostRole`; `igWebhook`, `igDmPoll`, `igCommentPoll`, `igFollowUps`, `waWebhook`; `onMaintenanceRequest`.
-  2. `igSheetSync` writes the control-room Google Sheet/Drive as its runtime account: share the sheet with `run-ig@…` (Editor) before moving it.
+     `expirePackages`; `assignInitialRole`, `forceProHostUpgrade`, `revokeProHostRole`; `igWebhook`, `igDmPoll`, `igCommentPoll`, `igFollowUps`, `waWebhook`; `onMaintenanceRequest`. *(10 Dec 2026, G4: the five agent functions left ProHost; `agentAdapter` (run-ig) still reads Play offers; the current list is `PLAY_REACHING` in `identityGuard.test.ts`.)*
+  2. `igSheetSync` writes the control-room Google Sheet/Drive as its runtime account: share the sheet with `run-ig@…` (Editor) before moving it. *(Retired 10 Dec 2026: `igSheetSync` was deleted; the Sheet belongs to the social agent now.)*
   3. In firebase-functions v2 the `serviceAccount` option is also the identity Eventarc and Cloud Scheduler use to call the function, so each group account has run.invoker + eventarc.eventReceiver.
   4. CI can attach the new accounts: the deploy account has project-level serviceAccountUser/tokenCreator and an explicit serviceAccountUser binding on every `run-*` account; the Pub/Sub and Eventarc
      service agents hold tokenCreator/serviceAgent. Deny policies could not be read (permission).
