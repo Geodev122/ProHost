@@ -32,13 +32,13 @@
 <body>
 <header>
   <h1>🦅 NIGHTHAWK — ProHost Enhanced Debug Report</h1>
-  <p>94 issues found · 32 checks passed</p>
+  <p>63 issues found · 32 checks passed</p>
 </header>
 <div class="stats">
   <div class="stat crit"><div class="num">0</div><div class="lbl">Critical</div></div>
   <div class="stat high"><div class="num">0</div><div class="lbl">High</div></div>
-  <div class="stat med"><div class="num">77</div><div class="lbl">Medium</div></div>
-  <div class="stat low"><div class="num">17</div><div class="lbl">Low</div></div>
+  <div class="stat med"><div class="num">45</div><div class="lbl">Medium</div></div>
+  <div class="stat low"><div class="num">18</div><div class="lbl">Low</div></div>
   <div class="stat pass"><div class="num">32</div><div class="lbl">Passing</div></div>
 </div>
 <h2>Findings</h2>
@@ -67,6 +67,15 @@
     <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
     <td><code class="tag">consistency</code></td>
     <td><strong>Orphaned Module</strong></td>
+    <td><code>functions/src/adapter/agentContent.ts</code></td>
+    <td>Module &quot;adapter/agentContent&quot; has exports but is not imported from index.ts.</td>
+    <td class="suggestion">Export or remove.</td>
+  </tr>
+
+  <tr style="background:#FFF3E0">
+    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
+    <td><code class="tag">consistency</code></td>
+    <td><strong>Orphaned Module</strong></td>
     <td><code>functions/src/adapter/agentOffers.ts</code></td>
     <td>Module &quot;adapter/agentOffers&quot; has exports but is not imported from index.ts.</td>
     <td class="suggestion">Export or remove.</td>
@@ -78,6 +87,15 @@
     <td><strong>Orphaned Module</strong></td>
     <td><code>functions/src/adapter/listingRows.ts</code></td>
     <td>Module &quot;adapter/listingRows&quot; has exports but is not imported from index.ts.</td>
+    <td class="suggestion">Export or remove.</td>
+  </tr>
+
+  <tr style="background:#FFF3E0">
+    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
+    <td><code class="tag">consistency</code></td>
+    <td><strong>Orphaned Module</strong></td>
+    <td><code>functions/src/adapter/releaseKnowledge.generated.ts</code></td>
+    <td>Module &quot;adapter/releaseKnowledge.generated&quot; has exports but is not imported from index.ts.</td>
     <td class="suggestion">Export or remove.</td>
   </tr>
 
@@ -310,330 +328,6 @@
     <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
     <td><code class="tag">consistency</code></td>
     <td><strong>Orphaned Module</strong></td>
-    <td><code>functions/src/instagram/aiAccountInsight.ts</code></td>
-    <td>Module &quot;instagram/aiAccountInsight&quot; has exports but is not imported from index.ts.</td>
-    <td class="suggestion">Export or remove.</td>
-  </tr>
-
-  <tr style="background:#FFF3E0">
-    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
-    <td><code class="tag">consistency</code></td>
-    <td><strong>Orphaned Module</strong></td>
-    <td><code>functions/src/instagram/aiAgent.ts</code></td>
-    <td>Module &quot;instagram/aiAgent&quot; has exports but is not imported from index.ts.</td>
-    <td class="suggestion">Export or remove.</td>
-  </tr>
-
-  <tr style="background:#FFF3E0">
-    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
-    <td><code class="tag">consistency</code></td>
-    <td><strong>Orphaned Module</strong></td>
-    <td><code>functions/src/instagram/aiComment.ts</code></td>
-    <td>Module &quot;instagram/aiComment&quot; has exports but is not imported from index.ts.</td>
-    <td class="suggestion">Export or remove.</td>
-  </tr>
-
-  <tr style="background:#FFF3E0">
-    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
-    <td><code class="tag">consistency</code></td>
-    <td><strong>Orphaned Module</strong></td>
-    <td><code>functions/src/instagram/aiFlow.ts</code></td>
-    <td>Module &quot;instagram/aiFlow&quot; has exports but is not imported from index.ts.</td>
-    <td class="suggestion">Export or remove.</td>
-  </tr>
-
-  <tr style="background:#FFF3E0">
-    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
-    <td><code class="tag">consistency</code></td>
-    <td><strong>Orphaned Module</strong></td>
-    <td><code>functions/src/instagram/aiKnowledge.ts</code></td>
-    <td>Module &quot;instagram/aiKnowledge&quot; has exports but is not imported from index.ts.</td>
-    <td class="suggestion">Export or remove.</td>
-  </tr>
-
-  <tr style="background:#FFF3E0">
-    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
-    <td><code class="tag">consistency</code></td>
-    <td><strong>Orphaned Module</strong></td>
-    <td><code>functions/src/instagram/aiListings.ts</code></td>
-    <td>Module &quot;instagram/aiListings&quot; has exports but is not imported from index.ts.</td>
-    <td class="suggestion">Export or remove.</td>
-  </tr>
-
-  <tr style="background:#FFF3E0">
-    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
-    <td><code class="tag">consistency</code></td>
-    <td><strong>Orphaned Module</strong></td>
-    <td><code>functions/src/instagram/aiLlm.ts</code></td>
-    <td>Module &quot;instagram/aiLlm&quot; has exports but is not imported from index.ts.</td>
-    <td class="suggestion">Export or remove.</td>
-  </tr>
-
-  <tr style="background:#FFF3E0">
-    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
-    <td><code class="tag">consistency</code></td>
-    <td><strong>Orphaned Module</strong></td>
-    <td><code>functions/src/instagram/aiMemory.ts</code></td>
-    <td>Module &quot;instagram/aiMemory&quot; has exports but is not imported from index.ts.</td>
-    <td class="suggestion">Export or remove.</td>
-  </tr>
-
-  <tr style="background:#FFF3E0">
-    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
-    <td><code class="tag">consistency</code></td>
-    <td><strong>Orphaned Module</strong></td>
-    <td><code>functions/src/instagram/aiOffers.ts</code></td>
-    <td>Module &quot;instagram/aiOffers&quot; has exports but is not imported from index.ts.</td>
-    <td class="suggestion">Export or remove.</td>
-  </tr>
-
-  <tr style="background:#FFF3E0">
-    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
-    <td><code class="tag">consistency</code></td>
-    <td><strong>Orphaned Module</strong></td>
-    <td><code>functions/src/instagram/aiRelease.generated.ts</code></td>
-    <td>Module &quot;instagram/aiRelease.generated&quot; has exports but is not imported from index.ts.</td>
-    <td class="suggestion">Export or remove.</td>
-  </tr>
-
-  <tr style="background:#FFF3E0">
-    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
-    <td><code class="tag">consistency</code></td>
-    <td><strong>Orphaned Module</strong></td>
-    <td><code>functions/src/instagram/aiRuntime.ts</code></td>
-    <td>Module &quot;instagram/aiRuntime&quot; has exports but is not imported from index.ts.</td>
-    <td class="suggestion">Export or remove.</td>
-  </tr>
-
-  <tr style="background:#FFF3E0">
-    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
-    <td><code class="tag">consistency</code></td>
-    <td><strong>Orphaned Module</strong></td>
-    <td><code>functions/src/instagram/aiSpend.ts</code></td>
-    <td>Module &quot;instagram/aiSpend&quot; has exports but is not imported from index.ts.</td>
-    <td class="suggestion">Export or remove.</td>
-  </tr>
-
-  <tr style="background:#FFF3E0">
-    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
-    <td><code class="tag">consistency</code></td>
-    <td><strong>Orphaned Module</strong></td>
-    <td><code>functions/src/instagram/appAdapter.ts</code></td>
-    <td>Module &quot;instagram/appAdapter&quot; has exports but is not imported from index.ts.</td>
-    <td class="suggestion">Export or remove.</td>
-  </tr>
-
-  <tr style="background:#FFF3E0">
-    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
-    <td><code class="tag">consistency</code></td>
-    <td><strong>Orphaned Module</strong></td>
-    <td><code>functions/src/instagram/brands.ts</code></td>
-    <td>Module &quot;instagram/brands&quot; has exports but is not imported from index.ts.</td>
-    <td class="suggestion">Export or remove.</td>
-  </tr>
-
-  <tr style="background:#FFF3E0">
-    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
-    <td><code class="tag">consistency</code></td>
-    <td><strong>Orphaned Module</strong></td>
-    <td><code>functions/src/instagram/commentClass.ts</code></td>
-    <td>Module &quot;instagram/commentClass&quot; has exports but is not imported from index.ts.</td>
-    <td class="suggestion">Export or remove.</td>
-  </tr>
-
-  <tr style="background:#FFF3E0">
-    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
-    <td><code class="tag">consistency</code></td>
-    <td><strong>Orphaned Module</strong></td>
-    <td><code>functions/src/instagram/commentFeed.ts</code></td>
-    <td>Module &quot;instagram/commentFeed&quot; has exports but is not imported from index.ts.</td>
-    <td class="suggestion">Export or remove.</td>
-  </tr>
-
-  <tr style="background:#FFF3E0">
-    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
-    <td><code class="tag">consistency</code></td>
-    <td><strong>Orphaned Module</strong></td>
-    <td><code>functions/src/instagram/config.ts</code></td>
-    <td>Module &quot;instagram/config&quot; has exports but is not imported from index.ts.</td>
-    <td class="suggestion">Export or remove.</td>
-  </tr>
-
-  <tr style="background:#FFF3E0">
-    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
-    <td><code class="tag">consistency</code></td>
-    <td><strong>Orphaned Module</strong></td>
-    <td><code>functions/src/instagram/engine.ts</code></td>
-    <td>Module &quot;instagram/engine&quot; has exports but is not imported from index.ts.</td>
-    <td class="suggestion">Export or remove.</td>
-  </tr>
-
-  <tr style="background:#FFF3E0">
-    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
-    <td><code class="tag">consistency</code></td>
-    <td><strong>Orphaned Module</strong></td>
-    <td><code>functions/src/instagram/graph.ts</code></td>
-    <td>Module &quot;instagram/graph&quot; has exports but is not imported from index.ts.</td>
-    <td class="suggestion">Export or remove.</td>
-  </tr>
-
-  <tr style="background:#FFF3E0">
-    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
-    <td><code class="tag">consistency</code></td>
-    <td><strong>Orphaned Module</strong></td>
-    <td><code>functions/src/instagram/knowledgeBuilder.ts</code></td>
-    <td>Module &quot;instagram/knowledgeBuilder&quot; has exports but is not imported from index.ts.</td>
-    <td class="suggestion">Export or remove.</td>
-  </tr>
-
-  <tr style="background:#FFF3E0">
-    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
-    <td><code class="tag">consistency</code></td>
-    <td><strong>Orphaned Module</strong></td>
-    <td><code>functions/src/instagram/learnSuggest.ts</code></td>
-    <td>Module &quot;instagram/learnSuggest&quot; has exports but is not imported from index.ts.</td>
-    <td class="suggestion">Export or remove.</td>
-  </tr>
-
-  <tr style="background:#FFF3E0">
-    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
-    <td><code class="tag">consistency</code></td>
-    <td><strong>Orphaned Module</strong></td>
-    <td><code>functions/src/instagram/notify.ts</code></td>
-    <td>Module &quot;instagram/notify&quot; has exports but is not imported from index.ts.</td>
-    <td class="suggestion">Export or remove.</td>
-  </tr>
-
-  <tr style="background:#FFF3E0">
-    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
-    <td><code class="tag">consistency</code></td>
-    <td><strong>Orphaned Module</strong></td>
-    <td><code>functions/src/instagram/ownerDm.ts</code></td>
-    <td>Module &quot;instagram/ownerDm&quot; has exports but is not imported from index.ts.</td>
-    <td class="suggestion">Export or remove.</td>
-  </tr>
-
-  <tr style="background:#FFF3E0">
-    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
-    <td><code class="tag">consistency</code></td>
-    <td><strong>Orphaned Module</strong></td>
-    <td><code>functions/src/instagram/parse.ts</code></td>
-    <td>Module &quot;instagram/parse&quot; has exports but is not imported from index.ts.</td>
-    <td class="suggestion">Export or remove.</td>
-  </tr>
-
-  <tr style="background:#FFF3E0">
-    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
-    <td><code class="tag">consistency</code></td>
-    <td><strong>Orphaned Module</strong></td>
-    <td><code>functions/src/instagram/platforms.ts</code></td>
-    <td>Module &quot;instagram/platforms&quot; has exports but is not imported from index.ts.</td>
-    <td class="suggestion">Export or remove.</td>
-  </tr>
-
-  <tr style="background:#FFF3E0">
-    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
-    <td><code class="tag">consistency</code></td>
-    <td><strong>Orphaned Module</strong></td>
-    <td><code>functions/src/instagram/prohostPlaybooks.ts</code></td>
-    <td>Module &quot;instagram/prohostPlaybooks&quot; has exports but is not imported from index.ts.</td>
-    <td class="suggestion">Export or remove.</td>
-  </tr>
-
-  <tr style="background:#FFF3E0">
-    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
-    <td><code class="tag">consistency</code></td>
-    <td><strong>Orphaned Module</strong></td>
-    <td><code>functions/src/instagram/registrySync.ts</code></td>
-    <td>Module &quot;instagram/registrySync&quot; has exports but is not imported from index.ts.</td>
-    <td class="suggestion">Export or remove.</td>
-  </tr>
-
-  <tr style="background:#FFF3E0">
-    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
-    <td><code class="tag">consistency</code></td>
-    <td><strong>Orphaned Module</strong></td>
-    <td><code>functions/src/instagram/registryTabs.ts</code></td>
-    <td>Module &quot;instagram/registryTabs&quot; has exports but is not imported from index.ts.</td>
-    <td class="suggestion">Export or remove.</td>
-  </tr>
-
-  <tr style="background:#FFF3E0">
-    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
-    <td><code class="tag">consistency</code></td>
-    <td><strong>Orphaned Module</strong></td>
-    <td><code>functions/src/instagram/routing.ts</code></td>
-    <td>Module &quot;instagram/routing&quot; has exports but is not imported from index.ts.</td>
-    <td class="suggestion">Export or remove.</td>
-  </tr>
-
-  <tr style="background:#FFF3E0">
-    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
-    <td><code class="tag">consistency</code></td>
-    <td><strong>Orphaned Module</strong></td>
-    <td><code>functions/src/instagram/rulesSheet.ts</code></td>
-    <td>Module &quot;instagram/rulesSheet&quot; has exports but is not imported from index.ts.</td>
-    <td class="suggestion">Export or remove.</td>
-  </tr>
-
-  <tr style="background:#FFF3E0">
-    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
-    <td><code class="tag">consistency</code></td>
-    <td><strong>Orphaned Module</strong></td>
-    <td><code>functions/src/instagram/runtimeSwitch.ts</code></td>
-    <td>Module &quot;instagram/runtimeSwitch&quot; has exports but is not imported from index.ts.</td>
-    <td class="suggestion">Export or remove.</td>
-  </tr>
-
-  <tr style="background:#FFF3E0">
-    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
-    <td><code class="tag">consistency</code></td>
-    <td><strong>Orphaned Module</strong></td>
-    <td><code>functions/src/instagram/sender.ts</code></td>
-    <td>Module &quot;instagram/sender&quot; has exports but is not imported from index.ts.</td>
-    <td class="suggestion">Export or remove.</td>
-  </tr>
-
-  <tr style="background:#FFF3E0">
-    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
-    <td><code class="tag">consistency</code></td>
-    <td><strong>Orphaned Module</strong></td>
-    <td><code>functions/src/instagram/sheetTabs.ts</code></td>
-    <td>Module &quot;instagram/sheetTabs&quot; has exports but is not imported from index.ts.</td>
-    <td class="suggestion">Export or remove.</td>
-  </tr>
-
-  <tr style="background:#FFF3E0">
-    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
-    <td><code class="tag">consistency</code></td>
-    <td><strong>Orphaned Module</strong></td>
-    <td><code>functions/src/instagram/signature.ts</code></td>
-    <td>Module &quot;instagram/signature&quot; has exports but is not imported from index.ts.</td>
-    <td class="suggestion">Export or remove.</td>
-  </tr>
-
-  <tr style="background:#FFF3E0">
-    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
-    <td><code class="tag">consistency</code></td>
-    <td><strong>Orphaned Module</strong></td>
-    <td><code>functions/src/instagram/store.ts</code></td>
-    <td>Module &quot;instagram/store&quot; has exports but is not imported from index.ts.</td>
-    <td class="suggestion">Export or remove.</td>
-  </tr>
-
-  <tr style="background:#FFF3E0">
-    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
-    <td><code class="tag">consistency</code></td>
-    <td><strong>Orphaned Module</strong></td>
-    <td><code>functions/src/instagram/types.ts</code></td>
-    <td>Module &quot;instagram/types&quot; has exports but is not imported from index.ts.</td>
-    <td class="suggestion">Export or remove.</td>
-  </tr>
-
-  <tr style="background:#FFF3E0">
-    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
-    <td><code class="tag">consistency</code></td>
-    <td><strong>Orphaned Module</strong></td>
     <td><code>functions/src/legal/deleteAccountPage.ts</code></td>
     <td>Module &quot;legal/deleteAccountPage&quot; has exports but is not imported from index.ts.</td>
     <td class="suggestion">Export or remove.</td>
@@ -706,6 +400,15 @@
     <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
     <td><code class="tag">consistency</code></td>
     <td><strong>Orphaned Module</strong></td>
+    <td><code>functions/src/roles/registrationDraft.ts</code></td>
+    <td>Module &quot;roles/registrationDraft&quot; has exports but is not imported from index.ts.</td>
+    <td class="suggestion">Export or remove.</td>
+  </tr>
+
+  <tr style="background:#FFF3E0">
+    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
+    <td><code class="tag">consistency</code></td>
+    <td><strong>Orphaned Module</strong></td>
     <td><code>functions/src/users/savedKeys.ts</code></td>
     <td>Module &quot;users/savedKeys&quot; has exports but is not imported from index.ts.</td>
     <td class="suggestion">Export or remove.</td>
@@ -733,9 +436,27 @@
     <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
     <td><code class="tag">consistency</code></td>
     <td><strong>Orphaned Module</strong></td>
+    <td><code>functions/src/website/officeLeadSync.ts</code></td>
+    <td>Module &quot;website/officeLeadSync&quot; has exports but is not imported from index.ts.</td>
+    <td class="suggestion">Export or remove.</td>
+  </tr>
+
+  <tr style="background:#FFF3E0">
+    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
+    <td><code class="tag">consistency</code></td>
+    <td><strong>Orphaned Module</strong></td>
     <td><code>functions/src/website/sitemapXml.ts</code></td>
     <td>Module &quot;website/sitemapXml&quot; has exports but is not imported from index.ts.</td>
     <td class="suggestion">Export or remove.</td>
+  </tr>
+
+  <tr style="background:#E3F2FD">
+    <td><span class="badge" style="background:#1976D2">LOW</span></td>
+    <td><code class="tag">detekt</code></td>
+    <td><strong>Excessive Line Length</strong></td>
+    <td><code>app/src/main/java/com/example/data/auth/FirebaseSignedInUser.kt:7</code></td>
+    <td>Line has 175 characters (&gt;160 limit).</td>
+    <td class="suggestion">Break line into multiple statements for readability.</td>
   </tr>
 
   <tr style="background:#E3F2FD">
@@ -904,7 +625,7 @@
 
   <tr>
     <td><span class="badge" style="background:#388E3C">PASS</span></td>
-    <td colspan="4">All 23 Firestore collections used in Cloud Functions are covered.</td>
+    <td colspan="4">All 14 Firestore collections used in Cloud Functions are covered.</td>
     <td>—</td>
   </tr>
 
