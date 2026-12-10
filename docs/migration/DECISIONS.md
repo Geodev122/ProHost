@@ -121,7 +121,8 @@ had changed one digit on the profile and Delete account (15 renders, gate run 48
   before phone sign-in was removed) has no email, and the server's registration check requires one, so such a person cannot
   finish sign-up and sees "A valid email address is required." Owner: delete the old phone-only accounts (no code change).
   Live check 10 Dec: none left: all 121 Auth accounts sign in with Google, a password, Apple or the old email code, and no
-  profile lacks its Auth account (Maintenance `prodcheck`, `authorphans`). (2) The location explanation now shown before "Use my current location" (hosting address) is the
+  profile lacks its Auth account (Maintenance `prodcheck`, `authorphans`). The unused Firebase phone provider is still on;
+  `authconfig retirephone` turns it off and waits for the owner's OK. (2) The location explanation now shown before "Use my current location" (hosting address) is the
   map's old text ("used only to centre the map"). Owner: keep that text. Also noted, unchanged: the drawer shows "Lebanon market" for a blank country (by design, like Explore).
 - **Floor stored in English** (part of the listing change): the wizard stores "Floor n" / "Ground floor" whatever the host's
   language (before, an Arabic host stored Arabic text, and "2nd Floor, Suite 204" reopened as floor 2204). The listing page shows the

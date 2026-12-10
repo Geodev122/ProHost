@@ -664,5 +664,6 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
 - Phone-only accounts: none left (Maintenance `prodcheck`: 121 Auth accounts, all Google, password, Apple or the old email code;
   `authorphans`: the 37 without a profile all have an email). The phone provider was still on in Firebase Auth (no SMS fraud
   protection, billing on), so new phone-only accounts could still be made with the public key: new Maintenance step
-  `authconfig retirephone` turns it off, refusing while any account still signs in by phone. DECISIONS.md updated.
+  `authconfig retirephone` turns it off, refusing while any account still signs in by phone. Not run yet: it changes production
+  Auth, so it waits for the owner's OK (M6). DECISIONS.md updated.
 

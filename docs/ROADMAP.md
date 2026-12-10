@@ -136,7 +136,8 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ☑ **M4** Keep the "iOS sheet" column in `PARITY.md` (owner, 3 Dec).
 - ☑ **M5** Minor defaults approved (owner, 3 Dec): D12, D14 (free only), D15, D17, demo data only in debug builds.
 - ⏸ 👤 **M6** Remind me later (10 Dec): Google's console steps (key, E8, temporary accounts, secrets, budget), old GitHub
-  branches, Espy website, B2, B13, C11, D7, J3, J6, J9, K5, K7, K9, K10, L4, and four small app questions (DECISIONS.md, 10 Dec).
+  branches, Espy website, B2, B13, C11, D7, J3, J6, J9, K5, K7, K9, K10, L4, and an OK to turn off the unused phone sign-in
+  (`authconfig retirephone`; the four app questions were answered 10 Dec).
 
 ### I. Debug round 28 Nov — ✅ all live
 - ✅ **I2** Slots off only if unused · ✅ **I3** listing creation · ✅ **I4** booking life cycle · ✅ **I5** push cycle ·

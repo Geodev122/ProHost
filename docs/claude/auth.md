@@ -57,8 +57,9 @@
 - `FirebaseAuthService` has no phone methods. Legacy
   phone-auth accounts keep their Firebase `phone_number` claim (rules still tie `isVerified` to it); maintenance `smsauth`
   remains only as a diagnostic. No account signs in by phone any more (checked 10 Dec 2026, 121 accounts) and the owner wants
-  none (10 Dec: delete old phone-only accounts). The Firebase phone provider is turned off with Maintenance
-  `authconfig retirephone` (it refuses while any account still uses phone); never turn it back on.
+  none (10 Dec: delete old phone-only accounts). The Firebase phone provider is still on: Maintenance
+  `authconfig retirephone` turns it off (it refuses while any account still uses phone) and runs only with the owner's OK
+  (a production Auth change); once off, never turn it back on.
 - Diagnose auth mail delivery with the Maintenance task `emailauth` (Auth config, mail queue states, send limits) and the
   password setup with `authconfig` (dry run prints the policy, authorized domains, email sign-in settings).
 - Auth steps draw `AuthBackdrop` (blurred `auth_background.webp` from `scripts/marketing/blur_background.py` + surface scrim)

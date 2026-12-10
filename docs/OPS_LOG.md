@@ -1022,7 +1022,8 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   10 renders approved); admins not locked on booked divisions; location text kept; delete old phone-only accounts. Read-only
   checks: `smsauth` (48529969694): phone provider still enabled, SMS denylist IQ,YE, no reCAPTCHA / toll-fraud protection, 0 test
   numbers; `authorphans` (48529983938): 37 accounts without a profile, all with an email (google 32, password 3, apple 2), none
-  phone-only. `prodcheck` (48519432937): 121 Auth accounts, no phone provider. So there is nothing to delete; the provider is
-  turned off with the new `authconfig retirephone` (guarded: refuses while any account uses phone). Main deploys of 7c653ee green:
+  phone-only. `prodcheck` (48519432937): 121 Auth accounts, no phone provider. So there is nothing to delete. The new
+  `authconfig retirephone` (guarded: refuses while any account uses phone) is on `main` (7eba688) but not run: the session's
+  safety check stopped it as a production change, so it waits for the owner's OK (M6). Main deploys of 7c653ee green:
   build-and-deploy 48528493260, site 48528493264. TestFlight run 48528572969 cancelled so 1.0.4 carries the profile-card change.
 
