@@ -16,6 +16,7 @@ Last updated: 10 Dec 2026
 - ✅ G4 done: the agent's old copy left ProHost (code, functions, data); the CI account's access to the agent project is gone.
 
 ## Remind me later (tracker M6 — your choice 10 Dec: Claude reminds you when the dev work is done)
+**Reminded 10 Dec 2026:** the dev work is released (Android 1.0.60 on Play production at 100 %, iOS 1.0.4 submitted for App Review).
 Google's outstanding items first (console steps; the CI account is not allowed to change IAM or keys; details in `docs/GCP_IAM.md` "10 Dec 2026"):
 1. Delete the disabled key `e5b6952d…` of the App Engine default account (IAM & Admin › Service accounts › App Engine default › Keys).
 2. E8: IAM › App Engine default service account › Edit › remove **Editor** › Save (keep Firebase Extensions Viewer).

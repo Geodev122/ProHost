@@ -1048,3 +1048,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   subtitle "Clinics, offices & coworking" / "عيادات ومكاتب ومساحات عمل", keywords, description and promotional text from
   `metadata.json`, build 33 attached, submitted. What's New is the 1.0.4 text without emoji. Builds 31 and 32 not submitted.
   `asc_prepare.py` info section now edits the editable app info's own languages (cb59abf). Recipe in build-release.md.
+- 10 Dec 2026 — Maintenance `logerrors 24` (48554581317, read-only): 1 error — `deleteOwnAccount` "Could not get operation details"
+  at 07:44 UTC is Google's deploy operation during backend deploy 48496985672 (first pass), redeployed by the retry step
+  ("Successful update operation" 07:45:36); no user call failed. 43 warnings: App Check unverified (E2, not enforced) and
+  unauthenticated 401 probes on `changeSlotPrice` / `assignInitialRole` (09:55, the `prodcheck` run). Nothing to fix.
