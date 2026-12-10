@@ -912,3 +912,8 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   downloads here). Lesson: e2e writes with the Admin SDK skip the rules, so a client payload must also be replayed through the rules.
 - 10 Dec 2026 — §125 step 1b: `assignInitialRole` records consent and mails the verification link on a resumed sign-up too
   (`roles/registrationDraft.ts`, both branches). Reproduced first: the new e2e test failed on the old function, passes now.
+- 10 Dec 2026 — Parity Gate red with no app change: 25 renders (explore_list, saved, space_details, share_menu, listing_edit × 5)
+  differed on 1f61bc7 and bdabc66. Cause: Unsplash re-encoded two of the three mock listing photos since 3 Dec (CI logs: 947211 →
+  934608 and 1975791 → 1915987 bytes). Fix: the golden is re-rendered from the unchanged app as `golden-v1058p`, its photos stored
+  at `refs/design-shots/golden-v1058p-photos`, and every render reads them from there (`DESIGN_PHOTOS_REF`). Lesson: a render input
+  fetched from the internet is part of the golden; store it with the golden.

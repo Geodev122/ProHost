@@ -20,6 +20,10 @@ plan** (`docs/archive/IOS_PLAN_2026-11-07.md` / `IOS_READINESS.md`: their Apple 
   iOS is judged by Android | iOS contact sheets. A unit is done only when its `PARITY.md` row is ticked. Android keeps shipping from the shared code at every phase.
   Since 3 Dec 2026 the Parity Gate diffs against `refs/design-shots/golden-v1058` (the app as of 1.0.58, frozen clock, all owner-approved changes folded in;
   `approved-changes.json` emptied). `golden-v1047` stays as the record of the untouched app.
+  Since 10 Dec 2026 it diffs against `golden-v1058p`: the same app re-rendered after Unsplash re-encoded two of the three mock
+  listing photos (25 renders differed with no app change). The photos it was rendered from are stored at `refs/design-shots/golden-v1058p-photos`
+  and every render reads them from there (`DESIGN_PHOTOS_REF`, `scripts/migration/fetch_design_photos.sh`). A new golden made with
+  `design-screenshots.yml` `store_as=<name>` stores its photos at `<name>-photos` the same way.
 - **Layout (target):** `shared/` (KMP library: theme, components, screens, ViewModels, models, rules, `composeResources`), `androidApp/` (application only),
   `iosApp/` (Xcode host + Swift actuals), `adminWeb/` (Compose for Web, never a dependency of the mobile apps). Platform differences sit behind interfaces in
   `commonMain` (StringProvider, Messenger/`UiMessages`, PlatformActions, MediaPicker with `PickedFile`, Permissions, Location, MapView, Google/Apple sign-in,

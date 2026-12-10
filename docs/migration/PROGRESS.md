@@ -598,3 +598,8 @@ tracker row M6 holds the "remind me later" items (reminder 10 Dec). No app code 
 
 ### 3 Dec 2026 — legal name in the website footer (owner request, Meta business verification)
 Footer copyright on every page names the operator's legal name in Arabic and English (`build-seo-pages.js` footer(), `index.html`).
+
+### 10 Dec 2026 — Parity Gate baseline photos pinned
+Unsplash re-encoded two mock listing photos, so 25 renders differed from golden-v1058 with no app change. The gate now diffs against
+`golden-v1058p` (same app, re-rendered 10 Dec) and reads the photos from `refs/design-shots/golden-v1058p-photos`
+(`fetch_design_photos.sh`, `design-screenshots.yml` stores them for any frozen golden). No app code changed.

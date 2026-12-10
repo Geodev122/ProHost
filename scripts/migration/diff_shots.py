@@ -4,7 +4,7 @@
     python3 scripts/migration/diff_shots.py --golden <dir> --candidate <dir> [--only <prefix>[,<prefix>]]
         [--channel-tol 0] [--max-ratio 0.0] [--masks docs/migration/golden-masks.json] [--report out/diff.html] [--json out/diff.json]
 
-The golden set is the gate baseline (refs/design-shots/golden-v1058 since 3 Dec 2026; was golden-v1047, the untouched app, rendered by the Design Screenshots
+The golden set is the gate baseline (refs/design-shots/golden-v1058p since 10 Dec 2026, golden-v1058 from 3 Dec; was golden-v1047, the untouched app, rendered by the Design Screenshots
 workflow). Exit code 0 = every selected golden file exists in the candidate and differs by no more than
 --max-ratio of its pixels; 1 = at least one missing/changed/resized file. `--only` limits the comparison to file
 names starting with the given prefixes (one unit at a time, see docs/migration/PARITY.md). `--masks` ignores known
