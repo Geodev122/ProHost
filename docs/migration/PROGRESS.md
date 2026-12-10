@@ -618,7 +618,7 @@ Unsplash re-encoded two mock listing photos, so 25 renders differed from golden-
 Sign-up is one screen (full name + WhatsApp); photo, country and city are asked when first needed. Listing is two steps (Your place ·
 Divisions), no cover photo, edits in the same modal (opens on Divisions), booked prices through Change price. New shared pure code:
 `ListingBuilder`, `ListingDefaults`/`QuickPrice`, `FloorInfo`, `ListingPhotoStrip`; tests `ListingBuilderTest`, `ListingDefaultsTest`,
-`QuickPriceTest`, `FloorInfoTest`, `ListingDivisionsTest`. Approved renders in `approved-changes.json`. Ships in 1.0.60 / iOS 1.0.5.
+`QuickPriceTest`, `FloorInfoTest`, `ListingDivisionsTest`. Approved renders in `approved-changes.json`. Ships in 1.0.60 / iOS 1.0.4.
 
 ### 10 Dec 2026 — launch-track work (§125 step 4)
 - D10 web console: create listing (#65, `ListingCreateDialog`: the app's wizard, the signed-in admin as owner, the app's draft and
@@ -627,3 +627,8 @@ Divisions), no cover photo, edits in the same modal (opens on Divisions), booked
 - E12: one instance per scheduled job; stale event retries dropped (favorites 1 h, Play RTDN 6 h); CI cost guard already in place.
 - G4 follow-up: the 6 Dec errors were an outside scan, nothing to fix. H3: `PlayOfferText` needs no change.
 - iOS lesson: `RegistrationRules.NAME_MAX` clashed with the `limits.h` macro in the iOS header; renamed (and `FloorInfo` MIN/MAX).
+
+### 10 Dec 2026 — website: no "studio", coworking page, audience keywords
+`/studio-rental` → `/coworking-space-rental` (301s kept for both old slugs); every page's keywords name the real audience (clinics,
+therapists, doctors, offices, coworking, meeting and training rooms). Generated pages rebuilt from `scripts/website/seo-pages.js`.
+Store texts (Play files, App Store metadata) match. CI: libfaketime install made robust (`install_faketime.sh`).

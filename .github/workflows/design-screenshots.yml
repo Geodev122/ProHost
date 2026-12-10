@@ -63,7 +63,7 @@ jobs:
           key: robolectric-android-all-${{ hashFiles('gradle/libs.versions.toml') }}
           restore-keys: robolectric-android-all-
       - name: Install libfaketime (renders run at the golden's capture date; see app/build.gradle.kts)
-        run: (sudo apt-get update -qq || echo "::warning::apt-get update reported a failing source; installing from the lists that updated") && sudo apt-get install -y -qq libfaketime && ls /usr/lib/x86_64-linux-gnu/faketime/libfaketime.so.1 && bash scripts/migration/fetch_design_photos.sh
+        run: bash scripts/migration/install_faketime.sh && bash scripts/migration/fetch_design_photos.sh
       - name: Warm up Robolectric at the real time (downloads android-all; the frozen clock rejects newer TLS certificates)
         run: |
           # Seven jobs download at once (Maven Central 429s, Robolectric jar fetches): any warm-up failure is retried twice before failing.

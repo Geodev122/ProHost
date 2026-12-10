@@ -16,7 +16,8 @@
 /therapy-room-rental-beirut /therapy-room-rental 301
 /meeting-room-rental-beirut /meeting-room-rental 301
 /training-room-rental-lebanon /training-room-rental 301
-/studio-rental-beirut /studio-rental 301
+/studio-rental-beirut /coworking-space-rental 301
+/studio-rental /coworking-space-rental 301
 /office-space-by-the-hour-lebanon /office-space-by-the-hour 301
 
 # Admin console page (static folder public/console, built in CI)
@@ -37,7 +38,7 @@
 /privacy /privacy.html 200
 /redeem /redeem.html 200
 /reddecember /reddecember.html 200
-/studio-rental /studio-rental.html 200
+/coworking-space-rental /coworking-space-rental.html 200
 /terms /terms.html 200
 /therapy-room-rental /therapy-room-rental.html 200
 /training-room-rental /training-room-rental.html 200

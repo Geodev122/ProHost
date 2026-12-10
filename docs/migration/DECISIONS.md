@@ -111,3 +111,7 @@ golden-v1047 is kept as the record of the untouched app. A new owner-approved ch
 - **Floor stored in English** (part of the listing change): the wizard stores "Floor n" / "Ground floor" whatever the host's
   language (before, an Arabic host stored Arabic text, and "2nd Floor, Suite 204" reopened as floor 2204). The listing page shows the
   standard forms in the reader's language; an older listing's own floor text is kept until the host changes the floor.
+- **No "studio" on the website** (owner, 10 Dec): the word read as a photo, music or yoga studio. The site says clinics, therapy
+  rooms, offices, coworking spaces, meeting and training rooms; the studio landing page is now the coworking page and the old
+  slugs 301 to it. The Studios case card became Therapy practices, and the contact form's "Studio" role became "Therapy
+  practice". The app's own STUDIO space type is unchanged.

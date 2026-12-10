@@ -91,7 +91,12 @@
       },
       {
         "source": "/studio-rental-beirut",
-        "destination": "/studio-rental",
+        "destination": "/coworking-space-rental",
+        "type": 301
+      },
+      {
+        "source": "/studio-rental",
+        "destination": "/coworking-space-rental",
         "type": 301
       },
       {

@@ -922,13 +922,13 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   photo renders that are also red on main (Unsplash re-encode, fixed in bd511be). Production at 100 % (owner rule).
 - 10 Dec 2026 — §125 step 2 (owner: "Name + WhatsApp"): sign-up is one screen (full name + WhatsApp, Finish with the terms line);
   photo, country and city are asked when first needed (RequirementsSheet, now with "Use my current location"). Ships in 1.0.60 /
-  iOS 1.0.5 (iOS 1.0.3 is live since 4 Dec; the listing-save hotfix is 1.0.59 / iOS 1.0.4).
+  iOS 1.0.4 (iOS 1.0.3 is live since 4 Dec; see the release line below).
 - 10 Dec 2026 — §125 step 3 (owner's listing answer): the listing wizard is two steps, Your place · Divisions, with no cover photo;
   edits use the same modal and open on Divisions; booked prices change only through Change price. New pure helpers with tests:
   `ListingBuilder` (every save; an admin edit keeps the owner's name, email and photo), `ListingDefaults` / `QuickPrice`, `FloorInfo`;
   `ListingDivisions` reworked (`RentMode`, photos from divisions, `withLivePrices`). The web editor uses the shared
   `keepingServerOwnedFields` (now top level) and keeps the owner's email (it wrote "" before). Kotlin can't be compiled here (Google
-  Maven is blocked), so CI compiles it. Ships with the sign-up change in 1.0.60 / iOS 1.0.5.
+  Maven is blocked), so CI compiles it. Ships with the sign-up change in 1.0.60 / iOS 1.0.4.
 - 10 Dec 2026 — G4 follow-up (Maintenance `logerrors 120` and `120:billingsyncjob`, read-only): the 6 Dec burst was an outside scan,
   not our code: every callable got 2 GETs at 09:45-09:47 (HTTP 400 "invalid method", logged by firebase-functions as ERROR) and
   `billingSyncJob` got 30 calls without a token in under a second at 10:15 (Cloud Run 401). No workflow of ours ran then and none
@@ -938,3 +938,22 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   225/225. The CI cost guard (Q7) is already in place via path filters and cancel-in-progress. H3: `PlayOfferText` / `PlayPromo`
   are already shared with no `java.util.Calendar`; the billing-date seam stays on purpose. Stale `igsetup` hint in `run.js` now
   points to the social agent's Maintenance.
+- 10 Dec 2026 — Website wording (owner: "studio" is read the wrong way; say clinic, office, coworking space; more audience
+  keywords). The site no longer says "studio": the studio page became `/coworking-space-rental` (hot desks, shared offices, small
+  teams); `/studio-rental` and `/studio-rental-beirut` 301 there (`LEGACY_SLUGS`, `firebase.json`, `public/_redirects`, sitemap
+  and its test). Home, `/get`, `/ar`, `/partner`, `/list-your-office` and every landing page regenerated with wider keywords
+  (clinics, therapists, psychologists, doctors, dentists, coaches, trainers, freelancers, remote workers, startups); the Studios
+  case card is now Therapy practices; the contact form role "Studio" is now "Therapy practice" (address book keeps the old one).
+  Mail footer and share pictures (`og-hero.jpg`, new `og/coworking-space-rental.jpg`) match. The Play listing text
+  (`play/store-listing/*.txt`, pasted by the owner) and the App Store text (`ios/store/metadata.json`, sent with iOS 1.0.4) say
+  coworking instead of studio. Functions 225/225.
+- 10 Dec 2026 — Parity Gate 48501630130 (fcfec86): the diff job's re-render could not start because the ubuntu-26.04 runner image
+  20261207 answers "Unable to locate package libfaketime" (image 20261129 installed it). New `scripts/migration/install_faketime.sh`
+  (the package, then the package with universe enabled, then upstream v0.9.10 built from source to the same path; tested here:
+  the preloaded `date` reads 8 Nov 2026 11:16) used by all three install steps. The first pass showed only the approved prefixes
+  plus 15 small clock-dependent renders (delete_account, profile, profile_verify_email) that the re-render exists for.
+  iOS CI 48501630145 on fcfec86 green: the iOS header compiles again after the NAME_MAX / MIN / MAX renames.
+- 10 Dec 2026 — Owner: "finish before releasing version 60 in Play Store and 104 in iOS". The iOS hotfix build 1.0.4 (listing save
+  only, TestFlight run 48497085221) is not submitted; iOS 1.0.4 is the full release (listing fix, one-step sign-up, two-step listing),
+  built again from the release commit, with Android 1.0.60. `ios/store/metadata.json` `nextVersion` now carries the full notes.
+  iOS 1.0.3 (with the listing-save bug) stays live until then.
