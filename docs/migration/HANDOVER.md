@@ -9,9 +9,9 @@ Detailed history: `PROGRESS.md` (newest at the bottom), operations: `docs/OPS_LO
 - Android: 1.0.60 (60) is on the production track at 100 % since 10 Dec (release-bundle 48533410017: one-screen sign-up,
   two-step listing, the 10 Dec save fixes; it replaced 1.0.59 there). The public store page still shows 1.0.58 while Google
   reviews it; `published.txt` = 1.0.58 until the page shows 1.0.60 (check with `release-bundle` `play_track=probe`).
-- iOS: 1.0.3 live. 1.0.4 is built again from the 1.0.60 release commit (`ios-testflight` marketing_version 1.0.4) and submitted
-  with `ios-inspect` `newversion,build,submit` (metadata.json `nextVersion` 1.0.4 carries the What's New and the new subtitle).
-  TestFlight build 31 (the 1.0.4 hotfix) is not submitted.
+- iOS: 1.0.3 live. 1.0.4 (build 33, from the 1.0.60 release commit) is submitted for App Review since 10 Dec (waiting for
+  review, released after approval) with the new store text (subtitle "Clinics, offices & coworking", no "studio"). TestFlight
+  builds 31 and 32 are not submitted.
 - Backend deployed 10 Dec (dd8fde5), `prodcheck` clean (91 functions, 7 indexes, public pages, RTDN self-test). Owner listing
   saves are `mergeFields` (bookings-listings.md).
 - Website: 3D home page on `/` and `/ar` (`public/home3d.*`, `node scripts/website/check-home3d.js`), no "studio" wording;

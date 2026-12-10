@@ -667,3 +667,10 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   `authconfig retirephone` turns it off, refusing while any account still signs in by phone. Not run yet: it changes production
   Auth, so it waits for the owner's OK (M6). DECISIONS.md updated.
 
+
+### 10 Dec 2026 — releases: Android 1.0.60 and iOS 1.0.4
+- Android 1.0.60 (60) on Google Play production at 100 % (release-bundle 48533410017); probe 48549757659: production track 1.0.60,
+  public store page still 1.0.58 while Google reviews it (`published.txt` stays 1.0.58 until it shows).
+- iOS 1.0.4 (33) built from the release commit (ios-testflight 48537402974) and submitted for App Review with the new store text
+  (no "studio", subtitle "Clinics, offices & coworking"), What's New without emoji (Apple refuses emoji). Fixed on the way:
+  `asc_prepare.py` name/subtitle edits now use the editable app info's own languages.

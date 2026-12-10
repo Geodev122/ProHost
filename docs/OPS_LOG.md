@@ -1042,3 +1042,9 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   INVALID_CHARACTERS) and both locales skipped; `metadata.json` now says "Red December: your first year…" / "ديسمبر الأحمر: سنتك…",
   no emoji anywhere in the store text (scanned). Lesson in `docs/claude/build-release.md` (App Store releases). Snapshot
   48552392498: build 33 VALID, 1.0.3 READY_FOR_SALE, no editable version.
+- 10 Dec 2026 — **iOS 1.0.4 (33) submitted for App Review** (`WAITING_FOR_REVIEW`, release after approval). First submission
+  (ios-inspect 48552886158, `newversion,build,submit`) carried 1.0.3's copied store text ("Clinics, offices, studios", studio in
+  keywords and description); withdrawn (48553380886), dry run (48553659222), then 48553954529 `info,version,build,submit`: new
+  subtitle "Clinics, offices & coworking" / "عيادات ومكاتب ومساحات عمل", keywords, description and promotional text from
+  `metadata.json`, build 33 attached, submitted. What's New is the 1.0.4 text without emoji. Builds 31 and 32 not submitted.
+  `asc_prepare.py` info section now edits the editable app info's own languages (cb59abf). Recipe in build-release.md.
