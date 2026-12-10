@@ -977,3 +977,17 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   renders print the golden's version (`DesignScreenshotTest.GOLDEN_VERSION_NAME`, a harness fix like the clock), and the dash is
   reverted (the card shows an empty place line as before) and proposed to the owner in DECISIONS.md instead of approving it
   without an OK. iOS CI 48507772085 green; Admin Web and Migration Checks green on 46867de.
+- 10 Dec 2026 — **Payments and promo, read-only check before 1.0.60 / iOS 1.0.4** (owner: "check iOS accepts payment, the promo
+  code works, payment works on Play and iOS"). Play (Maintenance `playcatalog` run 48512871652): Unlimited `pro-monthly1` $17.99 and
+  `pro-yearly` $159.99 ACTIVE, 1 listing `single-monthly` $4.49 and `single-yearly` $44.99 ACTIVE (174 regions); offer
+  `red-december` ACTIVE on `single-yearly` (1 year free, new customers, tags promo / code-reddecember / ends-20261231), every other
+  offer INACTIVE; offer lint no warnings; redeem plumbing 0 unlinked, 0 parked. App Store (ios-inspect runs 48512875536,
+  48513063799, 48514394600): all 4 subscriptions APPROVED, offer code REDDECEMBER on `prohost.single.yearly` (ONE_YEAR FREE_TRIAL)
+  with its custom code, PROHOST2026 off; prices in force $17.99 / $159.99 (from 23 Nov) and $4.49 / $44.99. Fixed: `asc_audit` and
+  the `asc_prepare` subscriptions step read the first USA price record, so after the 23 Nov change they reported $8.99 / $79.99 and
+  kept planning the change; both now take the latest record that has started (042c328). App code: iPhone REDDECEMBER opens the
+  App Store redemption page for app 6831983164 (the live app id); other codes open StoreKit's sheet; redeemed purchases arrive
+  through `Transaction.updates` → `verifyAppleTransaction`. A real purchase on each store stays the owner's B2 test.
+- 10 Dec 2026 — `logerrors 24` (run 48513250082): 1 error, `deleteOwnAccount` "Could not get operation details" at 07:44, inside
+  the 07:35–07:48 deploy (build-and-deploy 48496985672), so a deploy message, not a failed deletion. Warnings: App Check
+  unverified / 401 on `changeSlotPrice`, `assignInitialRole`, `recordClientAuditLog` (old clients; E2 decides enforcement 13 Dec).
