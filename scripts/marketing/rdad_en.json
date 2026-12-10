@@ -1,0 +1,46 @@
+{
+ "_about": "Red December boost ad (10 Dec 2026, marketing/studio/projects/2026-12-10-red-december-ad/): one 9:16 Reel per language for owners of clinics and offices. flow: lines placed from their real durations; the scene's timeline is built from report.json. engine chirp3-hd (Gemini-TTS needs the Vertex API, which stays disabled). Offer wording: functions/src/billing/offerClaims.ts.",
+ "dialect": "You are a native British English speaker with a natural, smooth, contemporary London accent (soft Received Pronunciation). You are narrating a short Instagram reel in the second person, talking to one viewer like a friend: relaxed and warm but with a brisk, flowing social-media pace, natural breaths and a smile in your voice; no long pauses. Never theatrical, never a TV advert announcer, never American. Say 'ProHost' as 'Pro-Host'.",
+ "say": "Say exactly this, in natural British English:",
+ "chirpLanguage": "en-GB",
+ "language": "en-GB",
+ "output": "marketing/audio/voiceovers-rdad-english",
+ "length": 22.0,
+ "engine": "chirp3-hd",
+ "flow": {
+  "lead": 0.25,
+  "gap": 0.36,
+  "tail": 1.6
+ },
+ "posts": [
+  {
+   "id": "rdad_reel",
+   "voice": "Achird",
+   "gender": "male",
+   "persona": "Friendly, confident narrator talking to owners of clinics and offices.",
+   "rate": 1.0,
+   "lines": [
+    {
+     "style": "Punchy and curious, a little provocative, straight to the point; natural, not announcer-like.",
+     "text": "Your clinic costs you money every day."
+    },
+    {
+     "style": "Punchy and curious, a little provocative, straight to the point; natural, not announcer-like.",
+     "text": "But most of the week, it's empty."
+    },
+    {
+     "style": "Relaxed, confident and warm, explaining something useful to a friend.",
+     "text": "On Pro-Host, professionals book those empty hours: by the hour, the shift or the day."
+    },
+    {
+     "style": "Warm, smiling invitation; clear and unhurried.",
+     "text": "This December, use code Red December, and your first year of Premium is free."
+    },
+    {
+     "style": "Warm, smiling invitation; clear and unhurried.",
+     "text": "Download Pro-Host, and list your office or clinic before the thirty-first."
+    }
+   ]
+  }
+ ]
+}

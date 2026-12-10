@@ -1,0 +1,43 @@
+{
+ "_about": "Red December boost ad (10 Dec 2026, marketing/studio/projects/2026-12-10-red-december-ad/): one 9:16 Reel per language for owners of clinics and offices. flow: lines placed from their real durations; the scene's timeline is built from report.json. engine chirp3-hd (Gemini-TTS needs the Vertex API, which stays disabled). Offer wording: functions/src/billing/offerClaims.ts.",
+ "dialect": "You are a native Lebanese Arabic speaker from Beirut, narrating an Instagram reel in the second person to the viewer. Speak natural, everyday Lebanese dialect (Levantine), never Egyptian and never Modern Standard Arabic; say ق as a glottal stop like Beirutis do. Sound like a real person talking to a friend: relaxed, warm, conversational rhythm, natural breaths and small pauses, a smile in the voice. Never theatrical, never a TV announcer. English words (ProHost, Premium, app, booking, request, shift, clinic, studio, meeting room, monthly, yearly) are said naturally in English, the way Lebanese professionals say them.",
+ "output": "marketing/audio/voiceovers-rdad-arabic",
+ "length": 22.0,
+ "engine": "chirp3-hd",
+ "flow": {
+  "lead": 0.25,
+  "gap": 0.36,
+  "tail": 1.6
+ },
+ "posts": [
+  {
+   "id": "rdad_reel",
+   "voice": "Zubenelgenubi",
+   "gender": "male",
+   "persona": "Friendly, confident narrator talking to owners of clinics and offices.",
+   "rate": 1.0,
+   "lines": [
+    {
+     "style": "Punchy and curious, a little provocative, straight to the point; natural, not announcer-like.",
+     "text": "عيادتك عم تكلّفك مصاري كلّ يوم."
+    },
+    {
+     "style": "Punchy and curious, a little provocative, straight to the point; natural, not announcer-like.",
+     "text": "بس أغلب الجِمعة، فاضية."
+    },
+    {
+     "style": "Relaxed, confident and warm, explaining something useful to a friend.",
+     "text": "عَ Pro-Host، دكاترة ومعالجين بيحجزوا هالساعات الفاضية: بالساعة، بالشيفت أو باليوم."
+    },
+    {
+     "style": "Warm, smiling invitation; clear and unhurried.",
+     "text": "وهالشهر، مع الكود رِد ديسِمبِر، أوّل سِني Premium ببلاش."
+    },
+    {
+     "style": "Warm, smiling invitation; clear and unhurried.",
+     "text": "نزّل Pro-Host، وحطّ مكتبك أو عيادتك قبل آخر كانون الأوّل."
+    }
+   ]
+  }
+ ]
+}
