@@ -1,0 +1,65 @@
+[
+  {
+    "post": "rdad_reel",
+    "voice": "Achird",
+    "gender": "male",
+    "lines": [
+      {
+        "line": 1,
+        "engine": "chirp3-hd/en-GB",
+        "start": 0.25,
+        "end": 2.3,
+        "sceneEnd": 2.295875,
+        "spoken": 2.05,
+        "tempo": 1.0,
+        "text": "Your clinic costs you money every day."
+      },
+      {
+        "line": 2,
+        "engine": "chirp3-hd/en-GB",
+        "start": 2.66,
+        "end": 4.45,
+        "sceneEnd": 4.447166666666667,
+        "spoken": 1.79,
+        "tempo": 1.0,
+        "text": "But most of the week, it's empty."
+      },
+      {
+        "line": 3,
+        "engine": "chirp3-hd/en-GB",
+        "start": 4.81,
+        "end": 9.47,
+        "sceneEnd": 9.474374999999998,
+        "spoken": 4.67,
+        "tempo": 1.0,
+        "text": "On Pro-Host, professionals book those empty hours: by the hour, the shift or the day."
+      },
+      {
+        "line": 4,
+        "engine": "chirp3-hd/en-GB",
+        "start": 9.83,
+        "end": 14.29,
+        "sceneEnd": 14.288041666666667,
+        "spoken": 4.46,
+        "tempo": 1.0,
+        "text": "This December, use code Red December, and your first year of Premium is free."
+      },
+      {
+        "line": 5,
+        "engine": "chirp3-hd/en-GB",
+        "start": 14.65,
+        "end": 18.05,
+        "sceneEnd": 18.048291666666668,
+        "spoken": 3.4,
+        "tempo": 1.0,
+        "text": "Download Pro-Host, and list your office or clinic before the thirty-first."
+      }
+    ],
+    "trackSeconds": 19.6,
+    "flow": {
+      "lead": 0.25,
+      "gap": 0.36,
+      "tail": 1.6
+    }
+  }
+]
