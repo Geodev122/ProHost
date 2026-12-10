@@ -373,22 +373,7 @@ class ProHostRepository(
     }
 
     // --- Space Listing Management ---
-    /**
-     * Every field firestore.rules protects on a listing update (or the server alone
-     * maintains), taken from the stored listing so a client write can never change
-     * them. isOwnerPackageLapsed/isOwnerSuspended matter most: the server flips them
-     * when a plan lapses or an account is suspended, and a wizard-built listing carries
-     * the defaults, so echoing those back used to get the whole save denied.
-     */
-    fun SpaceListing.keepingServerOwnedFields(current: SpaceListing?): SpaceListing =
-        if (current == null) this else copy(
-            ownerId = current.ownerId,
-            isVerified = current.isVerified,
-            isActiveSubscription = current.isActiveSubscription,
-            isOwnerSuspended = current.isOwnerSuspended,
-            isOwnerPackageLapsed = current.isOwnerPackageLapsed,
-            ownerProfilePictureUrl = current.ownerProfilePictureUrl
-        )
+    // keepingServerOwnedFields (top level, below the class) keeps every server-owned listing field on a save.
 
     /**
      * This only ever mutated the in-memory _spaces list — it never wrote to
@@ -1205,3 +1190,19 @@ class ProHostRepository(
     suspend fun verifyAndRestorePlayPurchase(purchaseToken: String, productId: String, fromCheckout: Boolean = false): Result<Long> =
         functionsClient.verifyAndRestorePurchase(purchaseToken, productId, fromCheckout)
 }
+
+/**
+ * Every field firestore.rules protects on a listing update (or the server alone maintains), taken from the stored listing so a
+ * client write can never change them. isOwnerPackageLapsed/isOwnerSuspended matter most: the server flips them when a plan
+ * lapses or an account is suspended, and a wizard-built listing carries the defaults, so echoing those back used to get the
+ * whole save denied. Top level so the web console's listing editor uses the same rule.
+ */
+fun SpaceListing.keepingServerOwnedFields(current: SpaceListing?): SpaceListing =
+    if (current == null) this else copy(
+        ownerId = current.ownerId,
+        isVerified = current.isVerified,
+        isActiveSubscription = current.isActiveSubscription,
+        isOwnerSuspended = current.isOwnerSuspended,
+        isOwnerPackageLapsed = current.isOwnerPackageLapsed,
+        ownerProfilePictureUrl = current.ownerProfilePictureUrl
+    )

@@ -13,7 +13,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -22,18 +21,18 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import coil3.compose.AsyncImage
 import com.example.data.model.*
 import com.example.ui.theme.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.example.shared.resources.Res
+import com.example.shared.resources.change_price
+import com.example.shared.resources.price_locked_booked
 import com.example.shared.resources.add
 import com.example.shared.resources.add_blocked_time
 import com.example.shared.resources.add_division
 import com.example.shared.resources.add_hashtag
-import com.example.shared.resources.add_room_image
 import com.example.shared.resources.add_tier
 import com.example.shared.resources.add_x
 import com.example.shared.resources.amenities
@@ -69,12 +68,10 @@ import com.example.shared.resources.more_options
 import com.example.shared.resources.no_limit
 import com.example.shared.resources.no_matches
 import com.example.shared.resources.off_follows_the_space_s_hours
-import com.example.shared.resources.open_on_sundays
 import com.example.shared.resources.person
 import com.example.shared.resources.reason_optional_2
 import com.example.shared.resources.remove
 import com.example.shared.resources.remove_blocked_time
-import com.example.shared.resources.remove_image
 import com.example.shared.resources.remove_tier
 import com.example.shared.resources.rent_mode_fixed
 import com.example.shared.resources.rent_mode_fixed_hint
@@ -125,8 +122,11 @@ fun SubdivisionForm(
     // Admin attendee packages — host can copy them as a starting point for tiers.
     attendeeTemplates: List<AttendeePackage> = emptyList(),
     // The division has pending or accepted bookings that have not ended: its rental type stays as it is.
-    hasBookings: Boolean = false
+    hasBookings: Boolean = false,
+    // Booked and editable by its host: prices change only through Change price (changeSlotPrice), which tells the renters.
+    onChangePrice: (() -> Unit)? = null
 ) {
+    val priceLocked = hasBookings && onChangePrice != null
     val coroutineScope = rememberCoroutineScope()
     val storageService = remember { com.example.data.repository.RepositoryDefaults.storage() }
     val initialOverride = initial?.scheduleOverride
@@ -136,7 +136,7 @@ fun SubdivisionForm(
     var subAmenitiesSelected by remember { mutableStateOf(initial?.amenities?.toSet() ?: setOf()) }
     var subHashtags by remember { mutableStateOf(initial?.hashtags ?: listOf()) }
     var hashtagInput by remember { mutableStateOf("") }
-    var showMoreOptions by remember { mutableStateOf(initial?.scheduleOverride != null || initial?.hashtags?.isNotEmpty() == true || initial?.pricing?.bookingHorizonMonths != null) }
+    var showMoreOptions by remember { mutableStateOf(initial?.scheduleOverride != null || initial?.hashtags?.isNotEmpty() == true || initial?.pricing?.bookingHorizonMonths != null || initial?.capacity != null || initial?.amenities?.isNotEmpty() == true) }
     var showAmenityPicker by remember { mutableStateOf(false) }
     var subImageUrls by remember { mutableStateOf(initial?.imageUrls ?: listOf()) }
     var isUploadingSubImage by remember { mutableStateOf(false) }
@@ -160,7 +160,6 @@ fun SubdivisionForm(
     var subOverrideOpeningHour by remember { mutableStateOf(initialOverride?.openingHour ?: openingHour) }
     var subOverrideClosingHour by remember { mutableStateOf(initialOverride?.closingHour ?: closingHour) }
     var subOverrideDays by remember { mutableStateOf(initialOverride?.operatingDays?.toSet() ?: operatingDays.toSet()) }
-    var subOverrideSundayOperating by remember { mutableStateOf(initialOverride?.isSundayOperating ?: false) }
     var subOverrideBlackouts by remember { mutableStateOf(initialOverride?.blackoutSlots ?: listOf()) }
     var blackoutDay by remember { mutableStateOf(subOverrideDays.firstOrNull() ?: "Mon") }
     var blackoutStart by remember { mutableStateOf("18:00") }
@@ -191,7 +190,8 @@ fun SubdivisionForm(
                 openingHour = subOverrideOpeningHour,
                 closingHour = subOverrideClosingHour,
                 operatingDays = subOverrideDays.toList(),
-                isSundayOperating = subOverrideSundayOperating,
+                // Sunday is the Sun chip of the days (the separate Sunday switch is gone).
+                isSundayOperating = "Sun" in subOverrideDays,
                 blackoutSlots = subOverrideBlackouts,
                 // The room's closed dates are edited elsewhere: keep them (a sheet save used to wipe them).
                 closedDates = initialOverride?.closedDates ?: emptyList()
@@ -203,29 +203,17 @@ fun SubdivisionForm(
         coroutineScope.launch {
             isUploadingSubImage = true
             subImageUploadError = null
-            var failureCount = 0
-            files.forEach { file ->
-                val imageId = com.example.util.Ids.uuid().take(8)
-                val bytes = com.example.util.FileAccess.require().readBytes(file)
-                val url = if (bytes != null) {
-                    storageService.uploadSubdivisionImageBytes(
-                        spaceId = spaceId,
-                        subdivisionId = pendingSubId,
-                        imageId = imageId,
-                        rawBytes = bytes,
-                        fileExtension = "jpg"
-                    )
-                } else null
-                if (url != null) subImageUrls = subImageUrls + url else failureCount++
+            val (urls, error) = uploadPickedPhotos(files, storageService) { imageId, bytes ->
+                storageService.uploadSubdivisionImageBytes(
+                    spaceId = spaceId,
+                    subdivisionId = pendingSubId,
+                    imageId = imageId,
+                    rawBytes = bytes,
+                    fileExtension = "jpg"
+                )
             }
-            if (failureCount > 0) {
-                val detail = storageService.lastUploadFailure ?: sharedText("check_your_connection_and_try_again")
-                subImageUploadError = if (failureCount == files.size) {
-                    if (files.size == 1) sharedText("couldnt_upload_that_photo_x", detail) else sharedText("couldnt_upload_those_photos_x", detail)
-                } else {
-                    sharedText("x_of_x_photos_failed_to_upload_x", failureCount, files.size, detail)
-                }
-            }
+            subImageUrls = subImageUrls + urls
+            subImageUploadError = error
             isUploadingSubImage = false
         }
     }
@@ -295,7 +283,25 @@ fun SubdivisionForm(
         // Live preview: the card this division becomes in Step 3.
         DivisionCard(division = buildCurrentSubdivision(), onClick = null, onDelete = null)
 
+        FormSection(title = appString(Res.string.room_photos), hint = appString(Res.string.division_photos_hint)) {
+            ListingPhotoStrip(
+                urls = subImageUrls,
+                isUploading = isUploadingSubImage,
+                error = subImageUploadError,
+                onAdd = { pickDivisionImages() },
+                onRemove = { url -> subImageUrls = subImageUrls - url }
+            )
+        }
+
         FormSection(title = appString(Res.string.division_what_is_it)) {
+            InputField(
+                value = subName,
+                onValueChange = { subName = it },
+                label = appString(Res.string.division_name),
+                placeholder = appString(Res.string.division_name_placeholder, localizedLabel(subType.displayName)),
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 Level2Type.values().forEach { type ->
                     FilterChip(
@@ -306,34 +312,12 @@ fun SubdivisionForm(
                     )
                 }
             }
-            InputField(
-                value = subName,
-                onValueChange = { subName = it },
-                label = appString(Res.string.division_name),
-                placeholder = appString(Res.string.division_name_placeholder, localizedLabel(subType.displayName)),
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true
-            )
-            // Per-person divisions set their max with the tiers below.
-            if (!isPerAttendee) {
-                InputField(
-                    value = subCapacityInput,
-                    onValueChange = { raw ->
-                        val digits = raw.filter { it.isDigit() }.take(4)
-                        subCapacityInput = digits
-                        subCapacity = digits.toIntOrNull()?.takeIf { it > 0 }
-                    },
-                    label = appString(Res.string.division_capacity),
-                    placeholder = appString(Res.string.no_limit),
-                    leadingIcon = Icons.Default.People,
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
         }
 
-        FormSection(title = appString(Res.string.division_how_rented), hint = appString(Res.string.division_how_rented_hint)) {
+        if (priceLocked) FormSection(title = appString(Res.string.division_how_rented)) {
+            Text(appString(Res.string.price_locked_booked), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            CustomButton(text = appString(Res.string.change_price), onClick = { onChangePrice?.invoke() }, variant = CustomButtonVariant.OUTLINED)
+        } else FormSection(title = appString(Res.string.division_how_rented), hint = appString(Res.string.division_how_rented_hint)) {
             RentalPricingConfigEditor(
                 config = subPricing,
                 operatingDays = if (subScheduleOverrideEnabled) subOverrideDays.toList() else operatingDays,
@@ -420,79 +404,50 @@ fun SubdivisionForm(
             }
         }
 
-        FormSection(title = appString(Res.string.room_photos), hint = appString(Res.string.division_photos_hint)) {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                items(subImageUrls) { url ->
-                    Box(modifier = Modifier.size(72.dp)) {
-                        AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                        IconButton(
-                            onClick = { subImageUrls = subImageUrls - url },
-                            modifier = Modifier.align(Alignment.TopEnd).size(32.dp)
-                        ) {
-                            Icon(Icons.Default.Close, contentDescription = appString(Res.string.remove_image), modifier = Modifier.size(14.dp))
-                        }
-                    }
-                }
-                item {
-                    Surface(
-                        modifier = Modifier
-                            .size(72.dp)
-                            .clickable(enabled = !isUploadingSubImage) { pickDivisionImages() },
-                        shape = MaterialTheme.shapes.medium,
-                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            if (isUploadingSubImage) {
-                                CircularProgressIndicator(modifier = Modifier.size(20.dp))
-                            } else {
-                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Icon(
-                                        Icons.Default.AddAPhoto,
-                                        contentDescription = appString(Res.string.add_room_image),
-                                        modifier = Modifier.size(20.dp),
-                                        tint = MaterialTheme.colorScheme.primary
-                                    )
-                                    Text(appString(Res.string.add), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            if (subImageUploadError != null) {
-                Text(subImageUploadError!!, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
-            }
-        }
-
-        FormSection(title = appString(Res.string.amenities)) {
-            val quickAmenities = (amenityCatalog.take(8) + subAmenitiesSelected).distinct()
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                quickAmenities.forEach { amenity ->
-                    val on = amenity in subAmenitiesSelected
-                    FilterChip(
-                        selected = on,
-                        onClick = { subAmenitiesSelected = if (on) subAmenitiesSelected - amenity else subAmenitiesSelected + amenity },
-                        label = { Text(amenity) },
-                        leadingIcon = if (on) {
-                            { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
-                        } else null
-                    )
-                }
-                AssistChip(
-                    onClick = { showAmenityPicker = true },
-                    label = { Text(appString(Res.string.more_amenities)) },
-                    leadingIcon = { Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp)) }
-                )
-            }
-        }
-
         // Rarely needed settings stay folded away.
         TextButton(onClick = { showMoreOptions = !showMoreOptions }) {
             Text(appString(Res.string.more_options), style = MaterialTheme.typography.labelLarge)
             Icon(if (showMoreOptions) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null)
         }
         if (showMoreOptions) {
+            // Per-person divisions set their max with the tiers.
+            if (!isPerAttendee) FormSection(title = appString(Res.string.division_capacity)) {
+                InputField(
+                    value = subCapacityInput,
+                    onValueChange = { raw ->
+                        val digits = raw.filter { it.isDigit() }.take(4)
+                        subCapacityInput = digits
+                        subCapacity = digits.toIntOrNull()?.takeIf { it > 0 }
+                    },
+                    label = appString(Res.string.division_capacity),
+                    placeholder = appString(Res.string.no_limit),
+                    leadingIcon = Icons.Default.People,
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            FormSection(title = appString(Res.string.amenities)) {
+                val quickAmenities = (amenityCatalog.take(8) + subAmenitiesSelected).distinct()
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                    quickAmenities.forEach { amenity ->
+                        val on = amenity in subAmenitiesSelected
+                        FilterChip(
+                            selected = on,
+                            onClick = { subAmenitiesSelected = if (on) subAmenitiesSelected - amenity else subAmenitiesSelected + amenity },
+                            label = { Text(amenity) },
+                            leadingIcon = if (on) {
+                                { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                            } else null
+                        )
+                    }
+                    AssistChip(
+                        onClick = { showAmenityPicker = true },
+                        label = { Text(appString(Res.string.more_amenities)) },
+                        leadingIcon = { Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                    )
+                }
+            }
             if (subPricing.strategyType != RentalStrategyType.MONTHLY) {
                 FormSection(title = appString(Res.string.booking_window), hint = appString(Res.string.booking_window_hint)) {
                     BookingWindowStepper(
@@ -579,14 +534,6 @@ fun SubdivisionForm(
                         selectedDays = subOverrideDays,
                         onDaysChange = { subOverrideDays = it }
                     )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(appString(Res.string.open_on_sundays), style = MaterialTheme.typography.bodySmall)
-                        Switch(checked = subOverrideSundayOperating, onCheckedChange = { subOverrideSundayOperating = it })
-                    }
 
                     // Room-specific blocked time — independent of the whole space's blackout slots.
                     Text(appString(Res.string.blocked_times_optional), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
@@ -620,8 +567,7 @@ fun SubdivisionForm(
                             }
                         }
                     }
-                    val blackoutDayOptions = (subOverrideDays + if (subOverrideSundayOperating) setOf("Sun") else emptySet())
-                        .let { days -> weekDayOrder.filter { it in days } }
+                    val blackoutDayOptions = weekDayOrder.filter { it in subOverrideDays }
                     if (blackoutDayOptions.isNotEmpty()) {
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                             items(blackoutDayOptions) { day ->
@@ -974,7 +920,8 @@ fun DivisionSheet(
     onAddCustomAmenity: ((name: String, divisionTypeId: String) -> Unit)? = null,
     attendeeTemplates: List<AttendeePackage> = emptyList(),
     // The division has pending or accepted bookings that have not ended: its rental type stays as it is.
-    hasBookings: Boolean = false
+    hasBookings: Boolean = false,
+    onChangePrice: (() -> Unit)? = null
 ) {
     TrackScreen("listing_division_sheet", "CreateListingDialog")
     ProHostBottomSheet(
@@ -1005,7 +952,8 @@ fun DivisionSheet(
                 availableAmenities = availableAmenities,
                 onAddCustomAmenity = onAddCustomAmenity,
                 attendeeTemplates = attendeeTemplates,
-                hasBookings = hasBookings
+                hasBookings = hasBookings,
+                onChangePrice = onChangePrice
             )
         }
     }

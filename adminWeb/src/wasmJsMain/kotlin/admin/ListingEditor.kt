@@ -16,6 +16,7 @@ import com.example.data.model.SpaceArchitectureSchema
 import com.example.data.model.SpaceListing
 import com.example.data.model.UserRole
 import com.example.data.repository.createDefaultSchema
+import com.example.data.repository.keepingServerOwnedFields
 import com.example.data.repository.RepositoryDefaults
 import com.example.ui.components.CreateListingDialog
 import com.example.web.WebSeams
@@ -26,8 +27,8 @@ import kotlinx.coroutines.launch
  * `AdminConsoleScreen` opens it): the full listing document is read, the wizard saves through `onListingUpdated`, and the
  * write is the Android one (`ProHostRepository.updateSpaceListing`: server-owned fields kept from the stored listing, then
  * `toOwnerWriteMap()` merged into `workspace_listings/{id}`, so the server-owned flags are never sent, audit `LISTING_UPDATED`). Photos upload through the shared
- * `BridgedStorageGateway` to the app's paths. Listed difference: the wizard acts as the listing's owner (name, phone, photo
- * stay the host's), where the Android admin edit wrote the admin's own name over them.
+ * `BridgedStorageGateway` to the app's paths. The wizard acts as the listing's owner, so the owner's name, email, phone and
+ * photo stay the host's (the Android admin edit keeps them too since 1.0.60: ListingBuilder keeps another owner's details).
  */
 @Composable
 fun ListingEditDialog(gateway: AdminGateway, listingId: String, onDone: (String?) -> Unit) {
@@ -64,7 +65,7 @@ fun ListingEditDialog(gateway: AdminGateway, listingId: String, onDone: (String?
   val current = listing ?: return
   val s = schema ?: return
   val owner = AppUser(
-    id = current.ownerId, email = "", fullName = current.ownerName, role = UserRole.PRO_HOST, specialty = "",
+    id = current.ownerId, email = current.ownerEmail, fullName = current.ownerName, role = UserRole.PRO_HOST, specialty = "",
     phone = current.ownerPhone, profilePictureUrl = current.ownerProfilePictureUrl,
   )
   CreateListingDialog(
@@ -74,14 +75,8 @@ fun ListingEditDialog(gateway: AdminGateway, listingId: String, onDone: (String?
     onListingCreated = {},
     onListingUpdated = { updated ->
       scope.launch {
-        val safe = updated.copy(
-          ownerId = current.ownerId,
-          isVerified = current.isVerified,
-          isActiveSubscription = current.isActiveSubscription,
-          isOwnerSuspended = current.isOwnerSuspended,
-          isOwnerPackageLapsed = current.isOwnerPackageLapsed,
-          ownerProfilePictureUrl = current.ownerProfilePictureUrl,
-        )
+        // The app's own rule: server-owned fields come from the stored listing.
+        val safe = updated.keepingServerOwnedFields(current)
         val result = try {
           gateway.mergeDoc("workspace_listings/${safe.id}", toJsonText(safe.toOwnerWriteMap()))
           audit(gateway, "LISTING_UPDATED", "Admin updated workspace listing #${safe.id} (${safe.title})", "INFO")

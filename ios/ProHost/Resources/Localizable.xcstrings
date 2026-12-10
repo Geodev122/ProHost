@@ -579,23 +579,6 @@
         }
       }
     },
-    "add_cover_photo": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add cover photo"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "إضافة صورة غلاف"
-          }
-        }
-      }
-    },
     "add_division": {
       "extractionState": "manual",
       "localizations": {
@@ -2415,6 +2398,23 @@
         }
       }
     },
+    "booking_requests_whatsapp_x": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Booking requests go to WhatsApp %1$@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تصل طلبات الحجز إلى واتساب %1$@"
+          }
+        }
+      }
+    },
     "booking_window": {
       "extractionState": "manual",
       "localizations": {
@@ -3143,23 +3143,6 @@
         }
       }
     },
-    "change_cover_photo": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Change cover photo"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تغيير صورة الغلاف"
-          }
-        }
-      }
-    },
     "change_price": {
       "extractionState": "manual",
       "localizations": {
@@ -3755,19 +3738,36 @@
         }
       }
     },
-    "closes_hh_mm": {
+    "closes": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Closes (HH:mm)"
+            "value": "Closes"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يغلق (HH:mm)"
+            "value": "يغلق"
+          }
+        }
+      }
+    },
+    "closes_after_opens": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Closing time must be after opening time."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يجب أن يكون وقت الإغلاق بعد وقت الفتح."
           }
         }
       }
@@ -3904,23 +3904,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "الالتزام:"
-          }
-        }
-      }
-    },
-    "communication_setup": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Contact"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "التواصل"
           }
         }
       }
@@ -5064,40 +5047,6 @@
         }
       }
     },
-    "cover_photo": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cover photo"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "صورة الغلاف"
-          }
-        }
-      }
-    },
-    "cover_photo_hint": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your logo or brand photo"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "شعارك أو صورة علامتك التجارية"
-          }
-        }
-      }
-    },
     "covered_by_prohost": {
       "extractionState": "manual",
       "localizations": {
@@ -5792,6 +5741,23 @@
         }
       }
     },
+    "divided_has_bookings": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some divisions have active bookings. Keep the divisions until they end."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لبعض الأقسام حجوزات نشطة. أبقِ الأقسام حتى تنتهي."
+          }
+        }
+      }
+    },
     "division_capacity": {
       "extractionState": "manual",
       "localizations": {
@@ -6142,23 +6108,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "أضف الغرف التي تؤجّرها. قسم واحد يعني المكان كاملًا."
-          }
-        }
-      }
-    },
-    "divisions_whole_place": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rented as one whole place. Add another division to rent rooms separately."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يُؤجَّر كمكان واحد كامل. أضف قسمًا آخر لتأجير الغرف بشكل منفصل."
           }
         }
       }
@@ -6601,6 +6550,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "احصل على شارة التوثيق"
+          }
+        }
+      }
+    },
+    "edit_address": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit address"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعديل العنوان"
           }
         }
       }
@@ -9801,23 +9767,6 @@
         }
       }
     },
-    "mark_pin_location": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mark pin location"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تحديد موقع الدبوس"
-          }
-        }
-      }
-    },
     "mark_read": {
       "extractionState": "manual",
       "localizations": {
@@ -10086,6 +10035,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "عدد حضور أكبر"
+          }
+        }
+      }
+    },
+    "more_details": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More details"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تفاصيل إضافية"
+          }
+        }
+      }
+    },
+    "more_details_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WhatsApp, hours, facilities, house rules, floor and description"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "واتساب، ساعات العمل، المرافق، القواعد، الطابق والوصف"
           }
         }
       }
@@ -12265,23 +12248,6 @@
         }
       }
     },
-    "open_on_sundays": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open on Sundays"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "مفتوح أيام الأحد"
-          }
-        }
-      }
-    },
     "open_settings": {
       "extractionState": "manual",
       "localizations": {
@@ -12333,19 +12299,19 @@
         }
       }
     },
-    "opens_hh_mm": {
+    "opens": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opens (HH:mm)"
+            "value": "Opens"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يفتح (HH:mm)"
+            "value": "يفتح"
           }
         }
       }
@@ -13353,6 +13319,23 @@
         }
       }
     },
+    "pin_drag_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move the map until the pin sits on your place."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حرّك الخريطة حتى يقع الدبوس على مكانك."
+          }
+        }
+      }
+    },
     "plan_x": {
       "extractionState": "manual",
       "localizations": {
@@ -13727,6 +13710,23 @@
         }
       }
     },
+    "price_locked_booked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This has active bookings, so its price changes through Change price, which lets the renters know."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لهذا حجوزات نشطة، لذا يتغيّر سعره عبر «تغيير السعر» الذي يُبلغ المستأجرين."
+          }
+        }
+      }
+    },
     "price_per_day_usd": {
       "extractionState": "manual",
       "localizations": {
@@ -13842,6 +13842,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "تم تحديث السعر: %1$@ ← %2$@"
+          }
+        }
+      }
+    },
+    "prices_vary": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prices differ by time. Set them one by one below."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تختلف الأسعار حسب الوقت. حدّدها واحدًا تلو الآخر أدناه."
           }
         }
       }
@@ -14509,23 +14526,6 @@
         }
       }
     },
-    "publish_needs_cover": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add a cover photo (step 1)."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أضف صورة غلاف (الخطوة 1)."
-          }
-        }
-      }
-    },
     "publish_needs_division": {
       "extractionState": "manual",
       "localizations": {
@@ -14543,19 +14543,36 @@
         }
       }
     },
+    "publish_needs_photo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add at least one photo."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضف صورة واحدة على الأقل."
+          }
+        }
+      }
+    },
     "publish_needs_pin": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mark the location on the map (step 1)."
+            "value": "Put the pin on your place (step 1)."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "حدّد الموقع على الخريطة (الخطوة 1)."
+            "value": "ضع الدبوس على مكانك (الخطوة 1)."
           }
         }
       }
@@ -15478,23 +15495,6 @@
         }
       }
     },
-    "remove_photo": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Remove photo"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "إزالة الصورة"
-          }
-        }
-      }
-    },
     "remove_tier": {
       "extractionState": "manual",
       "localizations": {
@@ -15597,6 +15597,57 @@
         }
       }
     },
+    "rent_how_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How do you rent it?"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف تؤجّره؟"
+          }
+        }
+      }
+    },
+    "rent_in_divisions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In divisions"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "على أقسام"
+          }
+        }
+      }
+    },
+    "rent_in_divisions_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rooms, desks or halls, each with its own price"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غرف أو مكاتب أو قاعات، لكلٍّ منها سعره"
+          }
+        }
+      }
+    },
     "rent_mode_fixed": {
       "extractionState": "manual",
       "localizations": {
@@ -15661,6 +15712,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "السعر مضروبًا بعدد الأشخاص"
+          }
+        }
+      }
+    },
+    "rent_whole_place": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The whole place"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المكان كاملًا"
+          }
+        }
+      }
+    },
+    "rent_whole_place_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guests book all of it"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحجزه الضيف كله"
           }
         }
       }
@@ -17019,6 +17104,23 @@
         }
       }
     },
+    "same_price_everywhere": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One price for every time"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سعر واحد لكل الأوقات"
+          }
+        }
+      }
+    },
     "save": {
       "extractionState": "manual",
       "localizations": {
@@ -17899,6 +18001,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "تعيين"
+          }
+        }
+      }
+    },
+    "set_times_one_by_one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set times and prices one by one"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حدّد الأوقات والأسعار واحدًا تلو الآخر"
           }
         }
       }
@@ -19124,13 +19243,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap “Mark pin location” on the map to continue."
+            "value": "Move the map until the pin sits on your place to continue."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اضغط «تحديد موقع الدبوس» على الخريطة للمتابعة."
+            "value": "حرّك الخريطة حتى يقع الدبوس على مكانك للمتابعة."
           }
         }
       }
@@ -19556,6 +19675,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "فعّل كل يوم تُعرض فيه هذه الغرفة."
+          }
+        }
+      }
+    },
+    "switch_to_whole_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your divisions will be replaced by the whole place. The first division's photos and price are kept."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ستُستبدل أقسامك بالمكان كاملًا. تبقى صور القسم الأول وسعره."
+          }
+        }
+      }
+    },
+    "switch_to_whole_confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rent as a whole"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تأجيره كاملًا"
+          }
+        }
+      }
+    },
+    "switch_to_whole_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rent the whole place?"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تأجير المكان كاملًا؟"
           }
         }
       }
@@ -22110,36 +22280,19 @@
         }
       }
     },
-    "wizard_step_details": {
+    "wizard_step_place": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Details"
+            "value": "Your place"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "التفاصيل"
-          }
-        }
-      }
-    },
-    "wizard_step_space": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Space"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "المساحة"
+            "value": "مكانك"
           }
         }
       }

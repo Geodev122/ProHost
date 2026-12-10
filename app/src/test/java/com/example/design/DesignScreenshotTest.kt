@@ -447,9 +447,10 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
             "redeem_code" to listOf(Tap.Res(R.string.redeem_code)),
             // The list opens the request's sheet; Reject there asks for an optional reason.
             "reject_request" to listOf(Tap.Literal(mockBooking2.spaceTitle), Tap.Res(R.string.reject)),
-            "listing_wizard_2" to listOf(Tap.Res(R.string.next)),
-            "listing_wizard_3" to listOf(Tap.Res(R.string.next), Tap.Res(R.string.next)),
-            "listing_wizard_3_empty" to listOf(Tap.Res(R.string.next), Tap.Res(R.string.next)),
+            // Since 1.0.60 the wizard has two steps: Your place (its folded "More details" opened for _2), then Divisions.
+            "listing_wizard_2" to listOf(Tap.Res(R.string.more_details)),
+            "listing_wizard_3" to listOf(Tap.Res(R.string.next)),
+            "listing_wizard_3_empty" to listOf(Tap.Res(R.string.next)),
             "delete_listing" to listOf(Tap.Desc(R.string.delete_listing_2)),
             "share_menu" to listOf(Tap.Desc(R.string.share)),
             "change_price_slots" to listOf(Tap.Literal(mockSpace1.title)),
