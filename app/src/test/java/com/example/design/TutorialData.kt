@@ -99,7 +99,7 @@ object TutorialData {
     val MANUAL_CLOCK = setOf("reject_request", "accept_booking", "publish_success")
 
     /** The sample listings and requests, in the variant's language (hosts type their own titles). */
-    class Sample(ar: Boolean) {
+    class Sample(private val ar: Boolean) {
         private fun t(en: String, arabic: String) = if (ar) arabic else en
         private fun neutral(space: SpaceListing, title: String, description: String) = space.copy(
             title = title, description = description, district = "", streetAddress = "", city = "",
