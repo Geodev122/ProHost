@@ -6,9 +6,9 @@ Detailed history: `PROGRESS.md` (newest at the bottom), operations: `docs/OPS_LO
 ## Where things stand (10 Dec 2026) — read this block first; the older blocks below are history where they differ
 - Google reinstated the project on 9 Dec ("fix any outstanding issues"): the remaining steps are the owner's console steps,
   parked with every other owner item in tracker **M6 "Remind me later"** (owner: remind him when the dev work is done).
-- Android: 1.0.59 (new-listing save fix) is on the production track since 10 Dec, in Google review (public page still 1.0.58,
-  `published.txt` = 1.0.58 until it is live; check with `release-bundle` `play_track=probe`). 1.0.60 (60) = one-screen sign-up,
-  two-step listing, the save fixes of the 10 Dec reviews; it ships with `release-bundle` production at 100 % once CI is green.
+- Android: 1.0.60 (60) is on the production track at 100 % since 10 Dec (release-bundle 48533410017: one-screen sign-up,
+  two-step listing, the 10 Dec save fixes; it replaced 1.0.59 there). The public store page still shows 1.0.58 while Google
+  reviews it; `published.txt` = 1.0.58 until the page shows 1.0.60 (check with `release-bundle` `play_track=probe`).
 - iOS: 1.0.3 live. 1.0.4 is built again from the 1.0.60 release commit (`ios-testflight` marketing_version 1.0.4) and submitted
   with `ios-inspect` `newversion,build,submit` (metadata.json `nextVersion` 1.0.4 carries the What's New and the new subtitle).
   TestFlight build 31 (the 1.0.4 hotfix) is not submitted.
@@ -18,8 +18,9 @@ Detailed history: `PROGRESS.md` (newest at the bottom), operations: `docs/OPS_LO
   Netlify is the host (its HTTPS certificate waits for the domain's DNS records).
 - Payments checked read-only 10 Dec: Play 4 base plans active + `red-december`; App Store 4 subscriptions approved + REDDECEMBER.
   A real purchase on each store is the owner's B2.
-- Open owner questions in `DECISIONS.md` (§125): profile card place line, admins editing booked divisions, phone-only legacy
-  accounts, the location text before "Use my current location".
+- The four §125 questions are answered (owner, 10 Dec; `DECISIONS.md`): no place line for a member without a place (done),
+  admins keep editing booked divisions, the location text stays, no phone-only accounts exist. One OK is left: turn off the
+  unused Firebase phone sign-in provider (Maintenance `authconfig retirephone`, waits for the owner's OK).
 - Scheduled: J6 retry check 11 Dec 06:31 UTC; E2 App Check 13 Dec; L7 end Red December 1 Jan; B14 4 Jan.
 
 ## Where things stood (2 Dec 2026)

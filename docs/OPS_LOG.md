@@ -1035,3 +1035,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   6b54982: bundle, mapping and native symbols uploaded; notes en-GB; the Play listing has no Arabic language). `published.txt`
   moves when the public store page shows it. iOS 1.0.4 TestFlight build started (ios-testflight 48537402974, run 33).
 
+- 10 Dec 2026 — Play probe (release-bundle 48549757659, read-only): production track 1.0.60 (60) completed at 100 %; the public
+  store page still shows 1.0.58 (updated 2 Dec), so Google is still reviewing and `published.txt` stays 1.0.58. iOS build
+  1.0.4 (33) uploaded to App Store Connect at 12:48 UTC (ios-testflight 48537402974, CFBundleVersion 33 read from the IPA).
