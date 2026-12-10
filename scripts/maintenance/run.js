@@ -2206,6 +2206,33 @@ function studioTokenNotice(cfg) {
 }
 
 /**
+ * G4 (10 Dec 2026): deletes a function the deploy left behind (removed from the code, still deployed) plus its Cloud Scheduler job.
+ * Only names on the list; code empty = dry run (state only), `apply` deletes.
+ */
+async function fndelete(arg) {
+  const ALLOWED = ["igSheetSync"];
+  const { google } = require(path.join(__dirname, "../../functions/node_modules/googleapis"));
+  const auth = new google.auth.GoogleAuth({ scopes: ["https://www.googleapis.com/auth/cloud-platform"] });
+  const call = async (method, url) => {
+    const r = await fetch(url, { method, headers: { Authorization: `Bearer ${await auth.getAccessToken()}` } });
+    const j = await r.json().catch(() => ({}));
+    return { ok: r.ok, status: r.status, j };
+  };
+  const apply = String(arg || "").trim() === "apply";
+  const P = "prohost-f766f", L = "europe-west1";
+  for (const name of ALLOWED) {
+    const fn = await call("GET", `https://cloudfunctions.googleapis.com/v2/projects/${P}/locations/${L}/functions/${name}`);
+    const jobName = `firebase-schedule-${name}-${L}`;
+    const job = await call("GET", `https://cloudscheduler.googleapis.com/v1/projects/${P}/locations/${L}/jobs/${jobName}`);
+    notice(`fndelete: ${name}: function ${fn.ok ? `${fn.j.state} (${fn.j.environment})` : `HTTP ${fn.status}`} · scheduler job ${job.ok ? job.j.state : `HTTP ${job.status}`}`);
+    if (!apply) continue;
+    if (job.ok) { const d = await call("DELETE", job.j.name ? `https://cloudscheduler.googleapis.com/v1/${job.j.name}` : ""); notice(`fndelete: ${name}: scheduler job delete HTTP ${d.status}`); }
+    if (fn.ok) { const d = await call("DELETE", `https://cloudfunctions.googleapis.com/v2/projects/${P}/locations/${L}/functions/${name}`); notice(`fndelete: ${name}: function delete ${d.ok ? "started" : `HTTP ${d.status} ${String((d.j.error && d.j.error.message) || "").slice(0, 160)}`}`); }
+  }
+  if (!apply) notice("fndelete: dry run; code apply deletes");
+}
+
+/**
  * G4 (owner, 8 Dec 2026: "Delete old copy"): ProHost's old copy of the social agent's data, left from before the 1 Dec move. Every
  * root collection starting with `ig_` (with subcollections) and every `app_config/instagram_*` doc is deleted, except the content
  * studio's markers `ig_stats/published` and `ig_stats/li_published`; `app_config/instagram` keeps only the studio's token fields.
@@ -2711,6 +2738,7 @@ async function contentfeed(db, arg) {
   else if (task === "mailingsmoke") await mailingsmoke(db, arg);
   else if (task === "officeleadsmoke") await officeleadsmoke(db);
   else if (task === "igpurge") await igpurge(db, arg);
+  else if (task === "fndelete") await fndelete(arg);
   else if (task === "igmedia") await igmedia(db);
   else if (task === "igpublish") await igpublish(db, (arg || "").trim());
   else if (task === "iginsights") await iginsights(db, arg);
