@@ -83,5 +83,23 @@ Maintenance tasks `igmedia`, `igpublish`, `iginsights`. The full list of what th
   `trig_01PcC2pkKyfR6yWYZNNdMqoN`. A LinkedIn Scheduled/Live tick or an Instagram Posted mark fires it with "CONTENT REPORT v1" + JSON; the
   desk writes a plain explanation and runs Maintenance `contentfeed apply <base64>`, which upserts `app_config/agent_content`. The adapter's
   `knowledge` op appends the live items to the release notes, so the social agent knows what people saw (Instagram and WhatsApp alike).
-- Lesson: the approval page's source now lives in `marketing/kit-december/approval/` (build.js for media + items.json, assemble.js for
-  the HTML); `site/` is not committed.
+- Lesson: the approval page's source lived in `marketing/kit-december/approval/` until 10 Dec; since then it is
+  `marketing/red-december-boost/approval/` (build.js for media + items.json, assemble.js for the HTML, `page.*` sources). `site/` is not
+  committed; build it in the scratchpad.
+
+## Red December boost ad and grid row (10 Dec 2026)
+- Offer wording: the free period is 12 months and only the code ends on 31 Dec. Write "use the code by 31 Dec", never "free until 31 Dec"
+  (the first draft said that and was corrected before delivery).
+- Loudness: the AAC encode adds about 0.5 dB of true peak after loudnorm, so `mix.js` now aims the limiter at `--tp -2.5` and warns when
+  the file still measures above -1.5 dB. Re-measure the delivered copy, not only the mix log.
+- Motion blur: SVG elements have no offsetWidth; `motion.js` measures them with getBoundingClientRect. Before the fix, moves on SVG
+  targets rendered with no blur.
+- Arabic: a rotated stamp mirrored in RTL crossed the right safe line (150 px, physical even in RTL). Give the RTL rule its own
+  transform-origin and margin, then run `--preview --lint` again.
+- Grid row ("triptych"): three 1080x1350 `.slide`s in one page, in grid order left to right (`?lang=ar` mirrors it), exported with
+  `carousel.js --jpg`. Each tile reads alone in the feed; one orange element (a ribbon at the same height on all three, the bow on the
+  middle tile) carries the picture across. Keep it horizontal so the grid's 34 px side crop never breaks it, and alternate navy | paper |
+  navy against the current top row. The row preview crops each tile to 3:4 (x 34-1046) and puts them side by side.
+  Post right to left (03, then 02, then 01) so the row reads left to right, all three on the same day, one language set, nothing pinned.
+- Boost ads are posted and boosted by the owner (Ads Manager or the Boost button); the page offers no "publish" for them (`selfOnly` in
+  TaskSync) and the ad's link line is "Ad link" (`linkLabel`) with `utm_medium=paid_social`.

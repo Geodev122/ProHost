@@ -25,16 +25,17 @@ Last updated: 5 Dec 2026
    for all 6 app certificates, Play's 3 included; no Play email reports a location problem. Play Console has no API for these two
    switches, so look once: Grow users › Deep links shows credential sharing **On**, and Policy › App content › Location permissions
    shows **completed**. Say "C11 ok" and Claude closes it.
-6. **L4 Instagram:** you approved 4 items on 3 Dec (dec_post_v1_en, dec_post_v2_ar, dec_post_v3_en, dec_reel_v4_en); the other 22
-   wait for your clicks (5 Dec: Claude had wrongly marked all 26 approved and undid it the same day). Plan dates start **Sun 6 Dec**:
-   https://claude.ai/artifact/K3Asx3isdMY76LLzzdcZD8. Only what you approve goes out: post by hand and press Posted for the day, or
-   tell Claude "publish <id>" (dry run first). Each day is also a task in your Google Calendar, updated by the page.
+6. **L4 Instagram (10 Dec):** the December kit plan is cancelled. On https://claude.ai/artifact/K3Asx3isdMY76LLzzdcZD8 approve the
+   Red December boost ad (English, Arabic) and the 3-tile grid row (pick English or Arabic). Then on Fri 11 Dec: post the ad and boost it
+   in Ads Manager with its "Ad link"; post the grid tiles 03, then 02, then 01 (one language set, nothing pinned); press Posted for each.
+   Files: `marketing/red-december-boost/`. The three Calendar tasks for Fri 11 Dec are updated by the page. Still open: delete or archive
+   the 3 posts from 1 Dec in the Instagram app (the API can't; their Stories have expired).
 7. **D7** walk the 70 console items at pro-host.tech/console — waiting for you: you could not log in to the console from the web yet
    (5 Dec); tell Claude what the login screen shows and Claude helps.
 8. **J9 Calendar tasks, once per page (5 Dec):** on ProHost on LinkedIn and ProHost on Instagram tap **Update my Calendar tasks**
    once; on ESPY Donors Management use **Create reminders** once; allow Google Calendar when asked. After that each page keeps your
-   Calendar tasks in step whenever you open it and tick, approve, edit or mark Posted. The 33 LinkedIn and Instagram tasks are
-   already in your Calendar (5 Dec).
+   Calendar tasks in step whenever you open it and tick, approve, edit or mark Posted. The LinkedIn tasks and the Instagram
+   review and Fri 11 Dec tasks are in your Calendar (10 Dec: the 18 old Instagram day tasks were removed with the cancelled plan).
 9. **J3** LinkedIn API: "Under review" on 5 Dec. Claude checks your Gmail every day at 12:47 Beirut and tells you when LinkedIn answers;
    then "Connect LinkedIn" in the social-agent console.
 

@@ -130,7 +130,9 @@
       // Approximate on-screen travel of the element between two states (for adaptive motion blur).
       speed(a, b) {
         const g = (o, k) => (k in o ? o[k] : EL_DEF[k]);
-        const w = el.offsetWidth, h = el.offsetHeight, R = Math.max(w, h) / 2;
+        // SVG elements have no offsetWidth: measure their box instead, or a NaN here gives the blur zero samples.
+        const bb = el.offsetWidth === undefined ? el.getBoundingClientRect() : null;
+        const w = bb ? bb.width : el.offsetWidth, h = bb ? bb.height : el.offsetHeight, R = Math.max(w, h) / 2;
         let d = Math.hypot(g(b, "x") - g(a, "x") + ((g(b, "xp") - g(a, "xp")) * w) / 100, g(b, "y") - g(a, "y") + ((g(b, "yp") - g(a, "yp")) * h) / 100);
         d += Math.abs(g(b, "scale") * g(b, "sx") - g(a, "scale") * g(a, "sx")) * R + Math.abs(g(b, "scale") * g(b, "sy") - g(a, "scale") * g(a, "sy")) * R;
         d += ((Math.abs(g(b, "rotate") - g(a, "rotate")) * Math.PI) / 180) * R;

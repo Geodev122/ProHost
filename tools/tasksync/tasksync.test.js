@@ -99,6 +99,43 @@ test("Instagram tasks follow only the owner's approvals and Posted marks", () =>
   assert.deepEqual(r.items.map((x) => x.id), ["dec_reel_v4_en", "dec_story_v4_en"]);
 });
 
+test("Instagram plan with several items on one date: each row keys its own task and Posted mark", () => {
+  const P = { reviewLabel: "the Red December ad and grid posts", reviewDue: "2026-12-10",
+    feed: [{ id: "rd_ad_en", kind: "ad", kindName: "boost ad", verb: "Boost the ad", conceptName: "Red December", lang: "en" },
+      { id: "rd_triptych", kind: "post", kindName: "3 grid posts", verb: "Post the three tiles of", conceptName: "Red December triptych", lang: "en/ar" }],
+    stories: [], schedule: [{ date: "2026-12-11", key: "2026-12-11-ad-en", feed: "rd_ad_en" }, { date: "2026-12-11", feed: "rd_triptych" }] };
+  const approvals = { rd_ad_en: { status: "approved" }, rd_triptych: { status: "approved" } };
+  const posted = { "2026-12-11-ad-en": { done: true, at: "2026-12-11T09:00:00Z" } };
+  const tasks = T.instagramTasks(P, approvals, posted, { today });
+  assert.deepEqual(tasks.map((x) => x.key), ["ig-review", "ig-2026-12-11-ad-en", "ig-2026-12-11"]);
+  assert.equal(tasks[0].due, "2026-12-10");
+  assert.match(tasks[0].title, /Red December ad and grid posts reviewed/);
+  assert.equal(tasks[1].due, "2026-12-11");
+  assert.equal(tasks[1].done, true);
+  assert.equal(tasks[2].done, false);
+  assert.match(tasks[1].what, /^Boost the ad rd_ad_en/);
+  assert.match(tasks[2].title, /3 grid posts "Red December triptych" \(EN\/AR\)/);
+  const r = T.instagramReport(P, approvals, posted, "2026-12-11-ad-en");
+  assert.equal(r.id, "ig-2026-12-11-ad-en");
+  assert.equal(r.liveFrom, "2026-12-11");
+  assert.equal(T.instagramReport(P, approvals, posted, "2026-12-11"), null);
+});
+
+test("Instagram ad row: its own link label, and no 'publish' offer when only the owner can do it", () => {
+  const P = { feed: [{ id: "rd_ad_ar", kind: "ad", kindName: "boost ad", verb: "Boost the ad", conceptName: "Red December", lang: "ar",
+      selfOnly: "boost it yourself in Ads Manager (paid)" }],
+    stories: [], schedule: [{ date: "2026-12-11", key: "2026-12-11-ad-ar", feed: "rd_ad_ar", linkLabel: "Ad link", bio: "pro-host.tech/reddecember" }] };
+  const [, ad] = T.instagramTasks(P, { rd_ad_ar: { status: "approved" } }, {}, { today });
+  assert.match(ad.what, /Ad link: pro-host\.tech\/reddecember\./);
+  assert.doesNotMatch(ad.what, /Bio link/);
+  assert.match(ad.now[0], /^Approved by you: boost it yourself in Ads Manager \(paid\), then press Posted/);
+  assert.doesNotMatch(ad.now[0], /publish/);
+  const [, plain] = T.instagramTasks({ feed: [{ id: "x", kind: "post", conceptName: "c", lang: "en" }], stories: [],
+    schedule: [{ date: "2026-12-12", feed: "x" }] }, { x: { status: "approved" } }, {}, { today });
+  assert.match(plain.what, /Bio link that day: unchanged\./);
+  assert.match(plain.now[0], /tell Claude "publish x"/);
+});
+
 test("sync: creates, then updates with the snooze link, then skips; respects a deleted event", async () => {
   const docs = {};
   const db = { doc: (p) => ({ get: async () => ({ exists: p in docs, data: () => docs[p] }), set: async (v) => { docs[p] = v; } }) };

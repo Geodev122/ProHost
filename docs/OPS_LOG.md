@@ -886,3 +886,26 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - K8 verified 5 Dec (front-desk session, read-only `wasetup`): stored WABA ID correct, review approved, business verified, app
   subscribed, webhook `/wa-webhook` active (messages + smb_message_echoes), number connected, quality green, still on the Business app.
   "Can send: limited" only because WhatsApp calling over SIP is not set up; messaging is available. Nothing changed.
+
+## 2026-12-10 — Red December boost ad (EN + AR), 3-tile grid row, December Instagram plan cancelled
+- Owner (10 Dec): boost ad for clinic and office owners (download, list this December, a year free with REDDECEMBER), English and
+  Arabic narration; "cancel all current posts"; three posts that form one visual. Offer text only from `offerClaims.ts` (12 months free,
+  the code ends 31 Dec; never "free until 31 Dec").
+- Built project `marketing/studio/projects/2026-12-10-red-december-boost/` (brief, hooks, script, caption, `reel.html`, `triptych.html`,
+  `cover.html`). Hook: "Your clinic costs you money every day." Finished media in `marketing/red-december-boost/`: `ad-en.mp4` (20.1 s),
+  `ad-ar.mp4` (21.3 s), covers, `grid/en-01..03.jpg` + `grid/ar-01..03.jpg` (1080x1350) and profile previews. Checks: EN lint 0 errors /
+  5 warnings, -14.57 LUFS, TP -1.66 dB; AR lint 0 / 4, -14.34 LUFS, TP -2.19 dB; triptych lint 0/0, covertest rhythm OK.
+- Kit fixes: `mix.js --tp` (default -2.5: the AAC encode adds ~0.5 dB true peak after loudnorm, and the first EN mix measured -1.08 dB);
+  `motion.js` measures SVG targets with getBoundingClientRect (offsetWidth is undefined on SVG, which broke the motion blur);
+  `render.js` falls back to the full blur count when no movement is measured.
+- Cancel: read as the December kit plan on Instagram (26 items, none posted per the approval db). All 18 open day tasks
+  (ig-2026-12-06…31) were looked at (none ticked), deleted from the owner's Calendar, and their `cal/` docs marked `gone` so they are never
+  re-created. Old `approvals/` docs kept as history. The 3 live 1 Dec posts and the other live posts were not touched (L4: the owner
+  deletes or archives in the app). LinkedIn plan not touched. The content desk was never told about the old plan (nothing was Posted).
+- Approval page K3Asx3isdMY76LLzzdcZD8 v4 ("Red December ad and grid row"): the two ads, the grid row with an EN/AR set picker (saved in
+  `approvals/rd_triptych.set`), a calendar for Fri 11 Dec (ad EN, ad AR, grid row) with Posted per key; 90 old media files removed;
+  capabilities kept. Source `marketing/red-december-boost/approval/` (build.js, assemble.js, page.*). TaskSync: `linkLabel` ("Ad link")
+  and `selfOnly` (boosting is done by the owner in Ads Manager, so no "publish" offer); test added (10/10 pass).
+- Calendar: review task 3edaiaq43akkf9v75s2pqtuud0 retitled "review the Red December ad and grid posts (3 of 3 waiting)"; new 18:00
+  Beirut tasks Fri 11 Dec: ad EN n7mqa8n0taoftb6b2rageoi82c, ad AR btj7d2475hn7v8qvb2bd2grga4, grid row 9jupam8qvlsoh5adnfo1tg52ss.
+  Nothing was published or boosted.

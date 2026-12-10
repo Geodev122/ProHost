@@ -6,7 +6,7 @@ Now you can / Finally…* → the solution in the app → **Download ProHost** +
 `pro-host.tech/reddecember`). Videos aimed at professionals add "Booking is free · Premium is for listing your space".
 
 > **RETIRED, do not post (2 Dec 2026, tracker L8).** The rendered videos in `01`–`06` and the recorded voiceovers in
-> `audio/voiceovers-english/` and `audio/voiceovers-arabic/` still promise launch offers that have ended. **Post from `kit-december/` instead** (24 videos with captions and links, `kit-december/README.md`).
+> `audio/voiceovers-english/` and `audio/voiceovers-arabic/` still promise launch offers that have ended. **Post from `red-december-boost/` instead** (the boost ad in EN and AR and the 3-tile grid row, `red-december-boost/README.md`). The `kit-december/` plan was cancelled by the owner on 10 Dec 2026; its files stay as source material.
 > These files stay only as source material: to reuse one, re-record its voiceover and re-render it first (`source/README.md`),
 > with the offer text from `functions/src/billing/offerClaims.ts` (after 31 December 2026: no offer line at all).
 
@@ -26,6 +26,7 @@ already say Red December; the rendered files in `01`–`06` do not.
 | `audio/` | `voiceovers-english/`, `voiceovers-arabic/` (full 16 s tracks, single lines, timing report) and `music/` (Lyria tracks) | re-mixing |
 | `backgrounds/` | the 13 photo backgrounds (Vertex AI, no people, no brands) | other designs |
 | `source/` | animation templates, `render.py`, `mix.py`, `export.py` | regenerating everything |
+| `red-december-boost/` | the Red December boost ad (EN and AR, 9:16) with covers, the 3-tile grid row (EN and AR) with profile previews, the approval page source | posting now (10 Dec 2026): `red-december-boost/README.md` |
 | `studio/` | the content studio: skills-driven research, hooks, scripts, HTML motion kit (camera, motion blur, lint), Remotion explainer and transparent overlays (`studio/README.md`) | new videos, overlays, carousels and thumbnails |
 
 Every file is numbered the same way in every folder: `01-space-owners`, `02-the-app`, `03-psychologist`,

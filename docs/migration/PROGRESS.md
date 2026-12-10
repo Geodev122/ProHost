@@ -565,3 +565,9 @@ tracker row M6 holds the "remind me later" items (reminder 10 Dec). No app code 
 
 ### 3 Dec 2026 — legal name in the website footer (owner request, Meta business verification)
 Footer copyright on every page names the operator's legal name in Arabic and English (`build-seo-pages.js` footer(), `index.html`).
+- 2026-12-10: Red December boost ad and grid row (owner request). Two 9:16 ads (English and Lebanese Arabic narration, hook "Your clinic
+  costs you money every day.") and a 3-tile grid row that reads as one picture, EN and AR sets, in `marketing/red-december-boost/`
+  (project `marketing/studio/projects/2026-12-10-red-december-boost/`). Lint 0 errors on all; EN -14.57 LUFS / TP -1.66, AR -14.34 / -2.19.
+  The December kit plan on Instagram was cancelled (nothing from it was posted; its 18 Calendar day tasks removed and marked gone). Approval
+  page v4 and three Calendar tasks for Fri 11 Dec. Kit: `mix.js --tp -2.5`, SVG blur fix in `motion.js`. TaskSync: `linkLabel`, `selfOnly`.
+  Nothing was published. Details: `docs/OPS_LOG.md` 10 Dec.

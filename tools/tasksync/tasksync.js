@@ -250,8 +250,9 @@
     const waiting = all.filter((x) => status(x.id) === "waiting"), changes = all.filter((x) => status(x.id) === "changes");
     const approved = all.filter((x) => status(x.id) === "approved");
     const tasks = [{
-      key: "ig-review", source: src, category: "PROHOST", priority: "HIGH", due: "2026-12-06", time: "09:30", minutes: 30,
-      title: waiting.length ? `Instagram: review the December posts (${waiting.length} of ${all.length} waiting)` : "Instagram: December posts reviewed",
+      key: "ig-review", source: src, category: "PROHOST", priority: "HIGH", due: items.reviewDue || "2026-12-06", time: "09:30", minutes: 30,
+      title: waiting.length ? `Instagram: review ${items.reviewLabel || "the December posts"} (${waiting.length} of ${all.length} waiting)`
+        : `Instagram: ${items.reviewLabel || "the December posts"} reviewed`,
       what: "Open the approval page and mark each post and Story Approved or Changes. Only your own clicks count: nothing goes out without your approval.",
       now: [`${approved.length} approved, ${waiting.length} waiting, ${changes.length} with changes asked.`]
         .concat(changes.map((x) => `Changes asked on ${x.id}${st(x.id).note ? `: ${String(st(x.id).note).slice(0, 140)}` : ""}.`)),
@@ -264,20 +265,24 @@
       const parts = (f ? [f] : []).concat(stories);
       if (!parts.length) continue;
       const ds = dayStatus(parts.map((x) => status(x.id)));
-      const p = (posted && posted[day.date]) || {};
+      // A plan can hold several items on one date: each schedule row then names its own `key` (defaults to the date).
+      const dk = day.key || day.date;
+      const p = (posted && posted[dk]) || {};
       const isPosted = !!p.done;
       const now = [isPosted ? `Posted (marked on the page${typeof p.at === "string" ? ` ${p.at.slice(0, 10)}` : ""}).` :
-        ds === "approved" ? `Approved by you: post it on the day${f ? ` from the Instagram app, or tell Claude "publish ${f.id}"` : " from the Instagram app"}, then press Posted on the page.` :
+        ds === "approved" ? (f && f.selfOnly ? `Approved by you: ${f.selfOnly}, then press Posted on the page.`
+          : `Approved by you: post it on the day${f ? ` from the Instagram app, or tell Claude "publish ${f.id}"` : " from the Instagram app"}, then press Posted on the page.`) :
         ds === "changes" ? "You asked for changes on part of this day. Claude reworks it before the date." :
         "Waiting for your approval on the page."];
       for (const x of parts) now.push(`${x.id}: ${status(x.id)}${st(x.id).note ? ` (${String(st(x.id).note).slice(0, 100)})` : ""}.`);
-      const what = f ? `Post the ${f.kind} ${f.id}${stories.length ? ` and the Story ${stories.map((x) => x.id).join(", ")}` : ""}`
+      const what = f ? `${f.verb || "Post the " + f.kind} ${f.id}${stories.length ? ` and the Story ${stories.map((x) => x.id).join(", ")}` : ""}`
         : `Post the Story ${stories.map((x) => x.id).join(" and ")}`;
       tasks.push({
-        key: "ig-" + day.date, source: src, category: "PROHOST", priority: ds === "approved" ? "HIGH" : "NORMAL", due: day.date, time: "18:00", minutes: 30,
-        title: `Instagram ${dayName(day.date)}: ${f ? `${f.kind} "${f.conceptName}" (${String(f.lang).toUpperCase()})` : "Stories (Red December reminder)"}` +
+        key: "ig-" + dk, source: src, category: "PROHOST", priority: ds === "approved" ? "HIGH" : "NORMAL", due: day.date, time: "18:00", minutes: 30,
+        title: `Instagram ${dayName(day.date)}: ${f ? `${f.kindName || f.kind} "${f.conceptName}" (${String(f.lang).toUpperCase()})` : "Stories (Red December reminder)"}` +
           (ds === "approved" ? "" : ds === "changes" ? " · changes asked" : " · needs approval"),
-        what: `${what} on ${dayName(day.date)}, only what you approved. Bio link that day: ${day.bio || "unchanged"}. Then press Posted for this day on the page.`,
+        // An ad row names its own link line (`linkLabel`, e.g. "Ad link"); a feed day keeps the bio link.
+        what: `${what} on ${dayName(day.date)}, only what you approved. ${day.linkLabel || "Bio link that day"}: ${day.bio || "unchanged"}. Then press Posted for this day on the page.`,
         now, links: [[`${dayName(day.date)} on the page`, INSTAGRAM_PAGE + "#cal-h"]],
         done: isPosted, doneOn: isPosted ? (typeof p.at === "string" ? p.at.slice(0, 10) : today) : null,
       });
@@ -290,8 +295,8 @@
   }
 
   /** What the content desk tells the social agent about one Instagram day the owner marked Posted (or null). */
-  function instagramReport(items, approvals, posted, date) {
-    const day = items.schedule.find((d) => d.date === date);
+  function instagramReport(items, approvals, posted, date) {   // date: the schedule row's key (its date unless it names one)
+    const day = items.schedule.find((d) => (d.key || d.date) === date);
     if (!day || !(posted && posted[date] && posted[date].done)) return null;
     const all = [].concat(items.feed, items.stories);
     const byId = Object.fromEntries(all.map((x) => [x.id, x]));
@@ -300,7 +305,7 @@
       caption: x.captionFull || x.caption || "", link: x.bioLink || "" });
     const parts = [].concat(day.feed && ok(day.feed) ? [byId[day.feed]] : [], (day.stories || []).filter(ok).map((id) => byId[id]));
     if (!parts.length) return null;
-    return { platform: "instagram", id: "ig-" + date, status: "live", liveFrom: date, bio: day.bio || "", items: parts.map(one) };
+    return { platform: "instagram", id: "ig-" + date, status: "live", liveFrom: day.date, bio: day.bio || "", items: parts.map(one) };
   }
 
   const api = { CAL, REMOTE, SNOOZE, MARK, beirutToday, beirutStamp, dayName, title, describe, tailOf, signature, startOf, plan, sync, report,

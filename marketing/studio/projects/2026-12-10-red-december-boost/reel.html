@@ -1,0 +1,344 @@
+<!doctype html>
+<!-- Red December boost ad: 9:16 Reel (1080x1920), English or Lebanese Arabic (?lang=ar), timed to the narration in
+     marketing/audio/voiceovers-rdad-{english,arabic}/ (report.json line starts are copied into R below).
+     Beats: A hook (slot-roll word, ticking clock, shake) → whip → B the week drains empty, then fills with bookings
+     (push-in) → whip → C "by the hour · shift · day" pills → circle-iris into D, the Red December offer (typed code,
+     counter, stamp, gold sparkles) → E grid-look end card (logo, store badges, CTA block, fine print).
+     Render: node ../../kit/render.js reel.html --lint --strict --blur auto      ("reel.html?lang=ar")
+     Mix:    node ../../kit/mix.js out/reel.mp4 --voice ../../../audio/voiceovers-rdad-english/rdad_reel_voice.wav --voice-at 0
+             --music ../../../audio/music/post1_hosts.wav -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Red December boost ad</title>
+<link rel="stylesheet" href="../../kit/studio.css">
+<link rel="stylesheet" href="../../kit/grid.css">
+<script src="../../kit/motion.js"></script>
+<style>
+  :root { --nv: #001f4e; --or: #fd631d; --pp: #fefefc; --red: #b3122b; --red-d: #7a0a1b; --gold: #ffc857; }
+  #world { width: 2160px; height: 3840px; }
+  .bd { position: absolute; width: 1080px; height: 1920px; overflow: hidden; }
+  .bd.nv { background: var(--nv); color: #fff; }
+  .bd.pp { background: var(--pp); color: var(--nv); }
+  .glow { position: absolute; border-radius: 50%; filter: blur(120px); }
+  .col { position: absolute; left: 90px; right: 170px; top: 300px; }
+  .kick { display: inline-block; font-weight: 800; font-size: 32px; letter-spacing: 4px; text-transform: uppercase; color: var(--or);
+    padding: 14px 26px; border: 3px solid currentColor; border-radius: 999px; }
+  :root[lang="ar"] .kick { letter-spacing: 0; font-size: 36px; text-transform: none; padding: 8px 28px 12px; }
+  /* A · hook */
+  .hk { font-weight: 800; font-size: 150px; line-height: 1.1; letter-spacing: -6px; color: #fff; }
+  :root[lang="ar"] .hk { letter-spacing: 0; line-height: 1.3; font-size: 128px; }
+  #h1 { margin-top: 46px; }
+  .slot { display: inline-block; height: 1.1em; overflow: hidden; vertical-align: top; color: var(--or); }
+  :root[lang="ar"] .slot { height: 1.3em; }
+  .slot .rl { display: flex; flex-direction: column; }
+  .slot .rl span { display: block; height: 1.1em; line-height: 1.1; }
+  :root[lang="ar"] .slot .rl span { height: 1.3em; line-height: 1.3; }
+  #h3 { position: relative; display: inline-block; }
+  #ul { position: absolute; left: 0; right: 0; bottom: -10px; height: 16px; background: var(--or); }
+  #clock { position: absolute; left: 630px; top: 1110px; width: 290px; height: 290px; }
+  :root[dir="rtl"] #clock { left: 160px; }
+  /* B · the week */
+  .ttl { position: absolute; left: 100px; right: 170px; top: 380px; font-weight: 800; font-size: 96px; line-height: 1.04; letter-spacing: -3.5px; }
+  :root[lang="ar"] .ttl { top: 408px; }
+  #tB2 { font-size: 78px; letter-spacing: -2.5px; line-height: 1.06; }
+  :root[lang="ar"] #tB2 { font-size: 70px; letter-spacing: 0; line-height: 1.3; }
+  :root[lang="ar"] .ttl { letter-spacing: 0; line-height: 1.3; font-size: 92px; }
+  .ttl em { font-style: normal; color: var(--or); }
+  #kB { position: absolute; top: 300px; left: 100px; color: var(--nv); }
+  :root[dir="rtl"] #kB { left: auto; right: 170px; }
+  .wk { position: absolute; left: 100px; /* same physical margins in Arabic: the Reels buttons are on the right */ top: 730px; width: 810px; display: grid; grid-template-columns: repeat(7, 102px); gap: 16px; direction: ltr; }
+  :root[dir="rtl"] .wk { direction: rtl; }
+  .wk .dn { text-align: center; font-weight: 800; font-size: 30px; color: rgba(0, 31, 78, .6); padding-bottom: 6px; }
+  .cell { position: relative; height: 100px; border-radius: 22px; }
+  .cell .e { position: absolute; inset: 0; border-radius: 22px; border: 4px dashed rgba(0, 31, 78, .28); }
+  .cell .f { position: absolute; inset: 0; border-radius: 22px; background: var(--nv); }
+  .cell .b { position: absolute; inset: 0; border-radius: 22px; background: var(--or); display: grid; place-items: center; }
+  .legend { position: absolute; left: 100px; top: 1330px; display: flex; gap: 40px; font-weight: 600; font-size: 32px; color: rgba(0, 31, 78, .7); direction: ltr; }
+  :root[dir="rtl"] .legend { left: auto; right: 170px; direction: rtl; }
+  .legend i { display: inline-block; width: 34px; height: 34px; border-radius: 9px; vertical-align: -6px; margin-inline-end: 12px; }
+  /* C · pills */
+  #tC { position: absolute; left: 110px; top: 380px; font-weight: 800; font-size: 96px; line-height: 1.05; letter-spacing: -3px; color: #fff; }
+  :root[dir="rtl"] #tC { left: auto; right: 170px; letter-spacing: 0; line-height: 1.3; font-size: 90px; }
+  .pills { position: absolute; left: 110px; top: 700px; display: flex; flex-direction: column; gap: 40px; align-items: flex-start; }
+  :root[dir="rtl"] .pills { left: auto; right: 170px; align-items: flex-end; }
+  .pl { display: flex; align-items: center; gap: 30px; background: #fff; color: var(--nv); border-radius: 999px; padding: 22px 52px 22px 24px;
+    font-weight: 800; font-size: 66px; letter-spacing: -2px; }
+  :root[lang="ar"] .pl { letter-spacing: 0; font-size: 64px; padding: 18px 24px 26px 52px; }
+  .pl .ic { width: 110px; height: 110px; border-radius: 50%; background: var(--or); display: grid; place-items: center; flex: none; }
+  /* D · Red December */
+  #red { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; z-index: 4; overflow: hidden; color: #fff;
+    background: radial-gradient(1200px 1100px at 50% 38%, #cf1a3a 0%, var(--red) 46%, var(--red-d) 100%); }
+  #spark i { position: absolute; display: block; background: var(--gold); border-radius: 50%; }
+  #spark i.st { border-radius: 2px; transform: rotate(45deg); }
+  .dcol { position: absolute; left: 90px; right: 150px; top: 290px; display: flex; flex-direction: column; align-items: flex-start; }
+  #kD { color: var(--gold); }
+  #useCode { margin-top: 40px; font-weight: 800; font-size: 104px; letter-spacing: -3.5px; line-height: 1.05; }
+  :root[lang="ar"] #useCode { letter-spacing: 0; line-height: 1.3; font-size: 96px; }
+  .chip { margin-top: 26px; width: 830px; height: 150px; background: var(--gold); color: var(--red-d); border-radius: 28px; display: flex;
+    align-items: center; padding: 0 40px; direction: ltr; font-family: "Inter", sans-serif; font-weight: 800; font-size: 88px; letter-spacing: 2px; }
+  #caret { display: inline-block; width: 8px; height: 92px; background: var(--red-d); margin-left: 8px; }
+  .big { margin-top: 40px; display: flex; align-items: flex-end; gap: 30px; direction: ltr; }
+  :root[dir="rtl"] .big { flex-direction: row-reverse; align-self: flex-end; }
+  #n12 { font-family: "Inter", sans-serif; font-weight: 800; font-size: 330px; line-height: .8; letter-spacing: -16px; width: 420px; }
+  :root[dir="rtl"] #n12 { text-align: right; }
+  .mo { padding-bottom: 14px; font-weight: 800; font-size: 64px; line-height: 1.08; letter-spacing: -1.5px; }
+  :root[lang="ar"] .mo { letter-spacing: 0; line-height: 1.35; font-size: 60px; text-align: right; direction: rtl; }
+  .stw { margin-top: 40px; transform: rotate(-5deg); transform-origin: 30% 50%; }
+  :root[dir="rtl"] .stw { transform: rotate(5deg); transform-origin: 70% 50%; margin-right: 34px; }   /* rotated corner stays inside the right safe line (Reels buttons) */
+  #free { display: inline-block; border: 8px solid var(--gold); color: var(--gold); border-radius: 22px; padding: 6px 40px 12px;
+    font-weight: 800; font-size: 118px; letter-spacing: 6px; line-height: 1.05; text-transform: uppercase; }
+  :root[lang="ar"] #free { letter-spacing: 0; padding: 0 44px 20px; font-size: 112px; line-height: 1.3; }
+  .fp { position: absolute; left: 90px; right: 150px; top: 1380px; font-weight: 600; font-size: 30px; line-height: 1.35; color: rgba(255, 255, 255, .86); }
+  :root[dir="rtl"] .fp { font-size: 31px; line-height: 1.45; top: 1370px; }
+  /* E · end card (grid look) */
+  #end { width: 1080px; height: 1920px; z-index: 5; --logo-top: 300px; --top: 470px; --bottom: 450px; --side: 76px; --side-end: 150px; }
+  :root[dir="rtl"] #end { --side: 150px; --side-end: 76px; }
+  #end .g-h { font-size: 136px; letter-spacing: -5.4px; }
+  :root[lang="ar"] #end .g-h { font-size: 124px; letter-spacing: 0; }
+  #end .g-sub { font-size: 50px; }
+  :root[lang="ar"] #end .g-sub { font-size: 46px; }
+  .badges { margin-top: 44px; display: flex; gap: 22px; direction: ltr; }
+  .badge { display: inline-flex; align-items: center; gap: 16px; background: #000; color: #fff; border-radius: 24px; padding: 16px 30px 18px 22px;
+    border: 2px solid rgba(255, 255, 255, .5); }
+  .badge svg { width: 54px; height: 58px; flex: none; }
+  .badge .t1 { font-family: "Inter", "Cairo", sans-serif; font-size: 30px; font-weight: 600; line-height: 1.1; opacity: .92; }
+  :root[lang="ar"] .badge .t1 { font-family: "Cairo", sans-serif; }
+  .badge .t2 { font-family: "Inter", sans-serif; font-size: 48px; font-weight: 800; line-height: 1.05; letter-spacing: -1px; }
+  #end .fp2 { margin-top: auto; font-weight: 600; font-size: 30px; line-height: 1.35; color: rgba(255, 255, 255, .8); }
+  :root[lang="ar"] #end .fp2 { font-size: 31px; line-height: 1.45; }
+  #end .g-cta { margin-top: 26px; min-height: 130px; font-size: 46px; letter-spacing: -1px; }
+  :root[lang="ar"] #end .g-cta { font-size: 46px; letter-spacing: 0; }
+</style>
+</head>
+<body>
+<div class="world" id="world">
+  <div class="glow" data-depth="0.6" style="left:640px;top:180px;width:620px;height:620px;background:#fd631d;opacity:.22"></div>
+  <div class="glow" data-depth="0.7" style="left:-240px;top:1300px;width:700px;height:700px;background:#2b5a8c;opacity:.45"></div>
+
+  <!-- A · hook -->
+  <section class="bd nv" id="bA" style="left:0;top:0">
+    <div class="col">
+      <div class="kick" id="kA"></div>
+      <div class="hk" id="h1"><span id="your"></span><span class="slot"><span class="rl" id="rl"></span></span></div>
+      <div class="hk" id="h2"></div>
+      <div class="hk"><span id="h3"></span></div>
+    </div>
+    <svg id="clock" viewBox="0 0 290 290" aria-hidden="true">
+      <circle cx="145" cy="145" r="128" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="14"/>
+      <circle id="arc" cx="145" cy="145" r="128" fill="none" stroke="#fd631d" stroke-width="14" stroke-linecap="round"
+        stroke-dasharray="804" stroke-dashoffset="804" transform="rotate(-90 145 145)"/>
+      <g id="ticks"></g>
+      <line id="hrH" x1="145" y1="145" x2="145" y2="88" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+      <line id="mnH" x1="145" y1="145" x2="145" y2="52" stroke="#fd631d" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="145" cy="145" r="14" fill="#fff"/>
+    </svg>
+  </section>
+
+  <!-- B · the week drains, then fills -->
+  <section class="bd pp" id="bB" style="left:0;top:1920px">
+    <div class="kick" id="kB"></div>
+    <div class="ttl" id="tB1"><span id="tB1a"></span><br><em id="tB1b"></em></div>
+    <div class="ttl" id="tB2"></div>
+    <div class="wk" id="wk"></div>
+    <div class="legend" id="lg"></div>
+  </section>
+
+  <!-- C · by the hour / shift / day -->
+  <section class="bd nv" id="bC" style="left:1080px;top:1920px">
+    <div class="glow" style="left:520px;top:1150px;width:700px;height:700px;background:#fd631d;opacity:.18"></div>
+    <div id="tC"></div>
+    <div class="pills" id="pills"></div>
+  </section>
+</div>
+
+<!-- D · Red December (screen space, iris reveal) -->
+<section id="red">
+  <div id="spark"></div>
+  <div class="dcol">
+    <div class="kick" id="kD"></div>
+    <div id="useCode"></div>
+    <div class="chip"><span id="code"></span><i id="caret"></i></div>
+    <div class="big"><div id="n12">0</div><div class="mo" id="mo"></div></div>
+    <div class="stw"><span id="free"></span></div>
+  </div>
+  <div class="fp" id="fpD"></div>
+</section>
+
+<!-- E · end card (grid look) -->
+<section id="end" class="g g-dark">
+  <div class="g-logo"><i class="g-mark"></i><span>ProHost</span></div>
+  <div class="g-stack">
+    <div class="g-eyebrow" id="eE"></div>
+    <div class="g-h" id="hE"></div>
+    <div class="g-rule"></div>
+    <div class="g-sub" id="sE"></div>
+    <div class="badges" id="badges"></div>
+    <div class="fp2" id="fpE"></div>
+    <div class="g-cta" id="ctaE"></div>
+  </div>
+</section>
+
+<script>
+  const lang = new URLSearchParams(location.search).get("lang") === "ar" ? "ar" : "en";
+  const AR = lang === "ar";
+  // Narration line [start, end] from report.json (voice mixed at 0 s) and where words fall inside a line (0..1).
+  const R = {
+    en: { l: [[0.25, 2.3], [2.66, 4.45], [4.81, 9.47], [9.83, 14.29], [14.65, 18.05]], whipC: 0.55, pills: [0.6, 0.74, 0.86],
+      code: [0.2, 0.5], count: 0.56, mo: 0.64, free: 0.9 },
+    ar: { l: [[0.25, 2.12], [2.48, 4.24], [4.6, 10.65], [11.01, 14.76], [15.12, 19.25]], whipC: 0.6, pills: [0.68, 0.8, 0.9],
+      code: [0.18, 0.5], count: 0.58, mo: 0.64, free: 0.88 },
+  }[lang];
+  const at = (i, f) => R.l[i][0] + (R.l[i][1] - R.l[i][0]) * f;
+  // Copy: voice file marketing/studio/voice/prohost.md; offer from functions/src/billing/offerClaims.ts (RED_DECEMBER).
+  const FP = {
+    en: "New hosts · 1 listing, yearly plan · use the code by 31 Dec.<br>After the free year it renews yearly unless cancelled.",
+    ar: "لأصحاب المساحات الجداد · مساحة وحدة، اشتراك سنوي.<br>بيتجدّد كل سنة إلا إذا لغيتو.",
+  }[lang];
+  const C = {
+    en: {
+      kA: "For clinic &amp; office owners", your: "Your ", rl: ["office", "studio", "clinic"], h2: "costs you money", h3: "every day.",
+      kB: "Your week", tB1a: "Most of the week,", tB1b: "it’s empty.", tB2: "On ProHost,<br>professionals book<br><em>the empty hours.</em>",
+      days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], lg: ["Booked", "Empty"],
+      tC: "Rent it", pills: ["by the hour", "by the shift", "by the day"],
+      kD: "Red December", useCode: "Use code", mo: "months of<br>Premium,", free: "free",
+      eE: "Red December", hE: "Download<br>ProHost", sE: "List your office or clinic before 31&nbsp;December.",
+      ctaE: "Code REDDECEMBER · Link in bio", gp1: "GET IT ON", as1: "Download on the",
+    },
+    ar: {
+      kA: "لأصحاب العيادات والمكاتب", your: "", rl: ["مكتبك", "الستوديو", "عيادتك"], h2: "عم تكلّفك مصاري", h3: "كلّ يوم.",
+      kB: "جمعتك", tB1a: "أغلب الجمعة،", tB1b: "فاضية.", tB2: "عَ ProHost،<br>دكاترة ومعالجين بيحجزوا<br><em>الساعات الفاضية.</em>",
+      days: ["اتنين", "تلاتا", "أربعا", "خميس", "جمعة", "سبت", "أحد"], lg: ["محجوز", "فاضي"],
+      tC: "أجّرو", pills: ["بالساعة", "بالشيفت", "باليوم"],
+      kD: "ديسمبر الأحمر", useCode: "هالشهر، مع الكود", mo: "شهر Premium", free: "ببلاش",
+      eE: "ديسمبر الأحمر", hE: "نزّل<br>ProHost", sE: "وحطّ مكتبك أو عيادتك قبل <span dir=\"ltr\">31</span>&nbsp;كانون&nbsp;الأوّل.",
+      ctaE: "الكود REDDECEMBER · الرابط بالبايو", gp1: "احصل عليه من", as1: "حمّله من",
+    },
+  }[lang];
+  const $ = (id) => document.getElementById(id);
+  for (const k of ["kA", "your", "h2", "h3", "kB", "tB1a", "tB1b", "tB2", "tC", "kD", "useCode", "mo", "free", "eE", "hE", "sE", "ctaE"]) $(k).innerHTML = C[k];
+  $("h3").insertAdjacentHTML("beforeend", '<i id="ul"></i>');
+  $("rl").innerHTML = C.rl.map((w) => `<span>${w}</span>`).join("");
+  $("fpD").innerHTML = FP; $("fpE").innerHTML = FP;
+  // clock ticks
+  $("ticks").innerHTML = Array.from({ length: 12 }, (_, i) => `<line x1="145" y1="34" x2="145" y2="${i % 3 ? 46 : 54}" stroke="rgba(255,255,255,.55)" stroke-width="${i % 3 ? 4 : 7}" stroke-linecap="round" transform="rotate(${i * 30} 145 145)"/>`).join("");
+  // the week: 7 days x 4 parts of the day; a few booked, the rest empty
+  const booked = new Set([1, 9, 17, 24, 26]);
+  const chk = '<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#001f4e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+  $("wk").innerHTML = C.days.map((d) => `<div class="dn">${d}</div>`).join("") +
+    Array.from({ length: 28 }, (_, i) => `<div class="cell ${booked.has(i) ? "kept" : "gone"}"><div class="e"></div><div class="f"></div>${booked.has(i) ? "" : `<div class="b">${chk}</div>`}</div>`).join("");
+  $("lg").innerHTML = `<span><i style="background:#001f4e"></i>${C.lg[0]}</span><span><i style="border:4px dashed rgba(0,31,78,.4)"></i>${C.lg[1]}</span>`;
+  const IC = {
+    hour: '<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#001f4e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    shift: '<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#001f4e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18"/><path d="M6 18a6 6 0 0 1 12 0"/><path d="M12 4v3M4.9 8.9l2 2M19.1 8.9l-2 2"/></svg>',
+    day: '<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#001f4e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  };
+  $("pills").innerHTML = C.pills.map((p, i) => `<div class="pl"><span class="ic">${[IC.hour, IC.shift, IC.day][i]}</span><span>${p}</span></div>`).join("");
+  const PLAY = '<svg viewBox="0 0 48 52"><path fill="#00d7fe" d="M2 1.5 27 26 2 50.5C1 50 .5 49 .5 47.6V4.4C.5 3 1 2 2 1.5z"/><path fill="#00f076" d="M2 1.5c.8-.4 1.9-.4 3.1.3L35 18.6 27 26z"/><path fill="#ff3a44" d="M27 26l8 7.4L5.1 50.2c-1.2.7-2.3.7-3.1.3z"/><path fill="#ffd400" d="M35 18.6 45 24.2c2 1.1 2 2.9 0 4L35 33.4 27 26z"/></svg>';
+  const APPLE = '<svg viewBox="0 0 24 24"><path fill="#fff" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>';
+  $("badges").innerHTML = `<div class="badge">${PLAY}<div><div class="t1">${C.gp1}</div><div class="t2">Google Play</div></div></div>` +
+    `<div class="badge">${APPLE}<div><div class="t1">${C.as1}</div><div class="t2">App Store</div></div></div>`;
+  // gold sparkles (deterministic)
+  const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  $("spark").innerHTML = Array.from({ length: 34 }, (_, i) => `<i class="${i % 3 === 0 ? "st" : ""}"></i>`).join("");
+  const sparks = Array.from(document.querySelectorAll("#spark i"));
+
+  const END = R.l[4][1] + 2.0;
+  S.scene({ w: 1080, h: 1920, dur: Math.round(END * 10) / 10, fps: 30, safe: "vertical", lang, dir: AR ? "rtl" : "ltr", bg: "#001f4e", cover: 1.9 });
+
+  S.setup(() => {
+    const cam = S.camera("#world");
+    const L = R.l;
+
+    // A · HOOK. Frame 0 reads: kicker and "Your office" are in before t = 0; the word rolls to "clinic" on the voice.
+    S.in("#kA", -0.7, "rise", { dur: 0.5 });
+    S.in("#h1", -0.5, "rise", { dur: 0.5 });
+    const step = AR ? 1.3 : 1.1, fs = AR ? 128 : 150;
+    S.custom("#rl", 0.05, 0.62, (e, p, el) => { el.style.transform = `translateY(${(-e * 2 * step * fs).toFixed(1)}px)`; }, { ease: "outSoft" });
+    S.cue(0.12, "click", 0.5); S.cue(0.32, "click", 0.5); S.cue(0.58, "click", 0.7);
+    S.in(S.split("#h2"), L[0][0] + 0.55, "mask", { stagger: 0.09, sfx: "swish", sfxGain: 0.45 });
+    S.in(S.split("#h3"), L[0][0] + 1.3, "mask", { stagger: 0.12, ease: "spring.snappy" });
+    S.in("#ul", L[0][0] + 1.55, "wipe", { dir: AR ? "right" : "left", dur: 0.4 });
+    S.cue(L[0][0] + 1.5, "impact", 0.9);
+    cam.shake(L[0][0] + 1.5, 0.45, 12);
+    S.in("#clock", -0.45, "pop", { ease: "spring.bouncy" });
+    S.custom("#arc", 0.3, L[1][0] - 0.3, (e, p, el) => { el.setAttribute("stroke-dashoffset", (804 * (1 - e)).toFixed(1)); }, { ease: "inOut" });
+    S.loop((t) => {
+      $("mnH").setAttribute("transform", `rotate(${(t * 540) % 360} 145 145)`);
+      $("hrH").setAttribute("transform", `rotate(${(t * 45) % 360} 145 145)`);
+    });
+    for (let k = 0; k < 6; k++) S.cue(0.4 + k * 0.33, "tick", 0.35);
+    cam.to(0, L[1][0] - 0.2, { zoom: 1.04 }, { ease: "outSoft" });
+
+    // B · THE WEEK. Whip down; the cells land, then most of them drain to empty on "empty".
+    const tB = L[1][0] - 0.28;
+    cam.focus("#bB", tB, 0.6, { zoom: 1, ease: "whip", sfx: "whoosh" });
+    S.in("#kB", tB + 0.35, "rise");
+    S.in("#tB1a", tB + 0.45, "rise");
+    S.in(".wk .dn", tB + 0.4, "fade", { stagger: 0.03, dur: 0.3 });
+    S.in(".cell", tB + 0.45, "pop", { stagger: 0.018, ease: "spring.snappy", sfx: "pop", sfxGain: 0.5 });
+    const drain = at(1, 0.55);
+    S.out(".cell.gone .f", drain, "fade", { stagger: 0.035, staggerFrom: "random", dur: 0.22 });
+    S.cue(drain, "swish", 0.6);
+    S.in("#tB1b", drain + 0.1, "zoom", { ease: "spring.snappy", sfx: "impact", sfxGain: 0.7 });
+    S.in("#lg", drain + 0.4, "rise");
+    // B2 · the answer on the same board: the title swaps, the empty hours fill with bookings, the camera pushes in.
+    S.out("#tB1a", L[2][0] - 0.15, "rise", { dur: 0.3 }); S.out("#tB1b", L[2][0] - 0.15, "rise", { dur: 0.3 });
+    S.in(S.split("#tB2"), L[2][0] + 0.1, "mask", { stagger: 0.07, sfx: "swish", sfxGain: 0.45 });
+    const fill = L[2][0] + 0.9, whipC = at(2, R.whipC);
+    const gap = Math.min(0.08, (whipC - fill - 0.4) / 23);
+    S.in(".cell .b", fill, "pop", { stagger: gap, staggerFrom: "random", ease: "spring.bouncy" });
+    for (let k = 0; k < 23; k += 3) S.cue(fill + k * gap, "pop", 0.45);
+    S.cue(fill + 23 * gap + 0.1, "chime", 0.7);
+    cam.to(L[2][0], whipC - L[2][0] - 0.05, { x: 543, zoom: 1.05 }, { ease: "inOut" });
+
+    // C · PILLS on the words "by the hour / shift / day".
+    cam.focus("#bC", whipC, 0.55, { zoom: 1, ease: "whip", sfx: "whoosh" });
+    S.in(S.split("#tC"), whipC + 0.3, "mask", { stagger: 0.08 });
+    const pls = Array.from(document.querySelectorAll(".pl"));
+    pls.forEach((p, i) => { S.in(p, at(2, R.pills[i]), "slideStart", { ease: "spring.bouncy", sfx: "pop", sfxGain: 0.8 }); });
+    cam.to(whipC + 0.55, L[3][0] - whipC - 0.6, { zoom: 1.05 }, { ease: "inOut" });
+
+    // D · RED DECEMBER: iris from the middle, riser into an impact; the code types itself, 12 counts up, FREE stamps.
+    const tD = L[3][0] + 0.05;
+    S.cue(tD - 0.7, "riser", 0.6);
+    S.custom("#red", tD, 0.6, (e, p, el) => { el.style.clipPath = e >= 0.999 ? "none" : `circle(${(e * 1260).toFixed(0)}px at 540px 1000px)`; }, { ease: "inOut" });
+    S.cue(tD + 0.55, "impact", 0.8);
+    S.in("#kD", tD + 0.4, "rise", { sfx: "sparkle", sfxGain: 0.6 });
+    S.in(S.split("#useCode"), at(3, R.code[0]) - 0.15, "mask", { stagger: 0.08 });
+    S.in(".chip", at(3, R.code[0]), "pop", { ease: "spring.snappy" });
+    const CODE = "REDDECEMBER", c0 = at(3, R.code[0]) + 0.15, c1 = at(3, R.code[1]);
+    S.custom("#code", c0, c1 - c0, (e, p, el) => { el.textContent = CODE.slice(0, Math.round(p * CODE.length)); });
+    for (let k = 0; k < CODE.length; k++) S.cue(c0 + (k * (c1 - c0)) / CODE.length, "type", 0.5);
+    S.loop((t) => { $("caret").style.opacity = t < c1 ? 1 : (Math.floor(t * 2.4) % 2 ? 0 : 1); });
+    S.in(".big", at(3, R.count) - 0.1, "rise");
+    S.count("#n12", at(3, R.count), 0.85, { from: 0, to: 12, ticks: 6 });
+    S.in(S.split("#mo"), at(3, R.mo), "mask", { stagger: 0.08 });
+    S.in("#free", at(3, R.free) - 0.1, "zoom", { ease: "spring.snappy", sfx: "impact", sfxGain: 0.8 });
+    cam.shake(at(3, R.free) - 0.05, 0.35, 8);
+    S.in("#fpD", at(3, R.count), "fade", { dur: 0.5 });
+    S.loop((t) => sparks.forEach((s, i) => {
+      const sz = 6 + rnd(i + 3) * 12, sp = 30 + rnd(i + 7) * 70;
+      const y = ((rnd(i + 1) * 2100 - t * sp) % 2100 + 2100) % 2100 - 90;
+      const x = rnd(i + 2) * 1080 + Math.sin(t * 0.8 + i) * 24;
+      s.style.width = s.style.height = sz.toFixed(1) + "px";
+      s.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)${s.classList.contains("st") ? " rotate(45deg)" : ""}`;
+      s.style.opacity = (0.35 + 0.55 * Math.abs(Math.sin(t * 2.2 + i))).toFixed(2);
+    }));
+
+    // E · END CARD (grid look): wipes up on "Download ProHost".
+    const tE = L[4][0] - 0.3;
+    S.cue(tE - 0.05, "whoosh", 0.6);
+    S.in("#end", tE, "wipe", { dir: "up", dur: 0.5, ease: "inOut" });
+    S.in("#end .g-logo", tE + 0.25, "pop", { ease: "spring.bouncy", sfx: "sparkle", sfxGain: 0.6 });
+    S.in("#eE", tE + 0.3, "rise");
+    S.in(S.split("#hE"), L[4][0] + 0.05, "mask", { stagger: 0.1 });
+    S.in("#end .g-rule", L[4][0] + 0.5, "wipe", { dir: AR ? "right" : "left", dur: 0.4 });
+    S.in("#sE", at(4, 0.3), "rise");
+    S.in(".badge", at(4, 0.45), "rise", { stagger: 0.12, ease: "spring.gentle", sfx: "pop", sfxGain: 0.6 });
+    S.in("#fpE", at(4, 0.5), "fade");
+    S.in("#ctaE", at(4, 0.8), "pop", { ease: "spring.snappy", sfx: "chime", sfxGain: 0.7 });
+  });
+</script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 The single list of everything this repository's Instagram content studio can do, for people and for any Claude
 session. Just ask in plain words (English or Arabic); the `content-studio` skill routes the job. How-to for people:
-[`HOW_TO_USE.md`](HOW_TO_USE.md). Folder map: [`README.md`](README.md). Updated 5 Dec 2026.
+[`HOW_TO_USE.md`](HOW_TO_USE.md). Folder map: [`README.md`](README.md). Updated 10 Dec 2026.
 
 **Defaults:** Instagram first (@prohost.app); every still in the **grid look** (navy/paper, alternating with the newest
 live tile); English and Lebanese Arabic; files are made here, publishing is a separate step that needs the owner's
@@ -17,6 +17,8 @@ explicit OK per item.
 | Scripts | Reel AV scripts with on-screen text, shots, camera, sound per line (`shots.json`), carousel slides, Story frames with stickers | `instagram-script-writer` | "Script a 20 s Reel from this hook" |
 | Notes → content | voice notes, bullet dumps, transcripts → Reels, carousels, captions, Stories, LinkedIn posts, in your tone | `content-os` · `ideas/` | "Turn these notes into a carousel" |
 | Grid-look stills | Reel covers, single posts, carousels (2-20 slides), Story frames, EN and AR, navy or paper, lint-checked | `instagram-grid` · `templates/*.html` · `kit/grid.css` · `carousel.js` · `render.js` | "Make a cover for this Reel in our grid style" |
+| Grid row (one picture over 3 posts) | a 3-tile row that reads as one visual on the profile, each tile readable alone, EN and AR sets, a profile preview, the posting order | `instagram-grid` · three `.slide`s in one HTML, exported by `carousel.js --jpg` (example: `projects/2026-12-10-red-december-boost/triptych.html`) | "Three posts that form one picture on our grid" |
+| Boost ads | a 9:16 ad with narration (EN and AR), hook in the first second, offer from `offerClaims.ts`, cover, caption, UTM ad links; the owner boosts it in Ads Manager | `instagram-agent` · `claude-motion-design` · `render.js` + `mix.js` | "Make an ad we can boost for clinics" |
 | Grid rhythm | checks a new tile against the live grid (navy/paper alternation, readability at tile size) | `covertest.js --grid` (prints `rhythm: OK` or the theme to use) | "Does this fit our grid?" |
 | Motion graphics | kinetic type, camera moves over a big canvas, motion blur, springs, counters, sound effects on cues, -14 LUFS mix | `claude-motion` (taste) · `claude-motion-design` · `kit/motion.js`, `render.js`, `mix.js`, `sfx.js` | "Animate this hook as a 10 s Reel" |
 | Voice-led Reels | Remotion explainer with captions synced to a voice, batches from data | `claude-remotion` · `remotion/` | "A 40 s explainer with my voice-over" |

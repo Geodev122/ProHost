@@ -1,0 +1,124 @@
+<!doctype html>
+<!-- Red December triptych: three 4:5 feed posts (1080x1350) that read as ONE picture across the profile grid's top row,
+     and each still reads alone in the feed. Grid look (kit/grid.css): navy | paper | navy, so the new row checkers with
+     the current top row (paper | navy | paper). One orange element per tile: the gift ribbon that runs through all three
+     at the same height (horizontal, so the grid's 34 px side crop never breaks it), with the bow on the middle tile.
+     Slides are in GRID order, left to right as the profile shows them (?lang=ar mirrors it: the hook tile is on the right).
+     Post them in the order the README in this folder gives (the top-right tile first, the top-left tile last).
+     Export: node ../../kit/carousel.js triptych.html --jpg        and   "triptych.html?lang=ar" --jpg
+     Row preview: crop each slide to the grid's 3:4 (x 34-1046) and put them side by side (README.md has the ffmpeg line). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Red December triptych</title>
+<link rel="stylesheet" href="../../kit/grid.css">
+<script src="../../kit/motion.js"></script>
+<style>
+  /* the ribbon: same y on every tile, edge to edge */
+  .rb { position: absolute; left: 0; right: 0; top: 1036px; height: 128px; background: var(--g-orange); color: var(--g-navy);
+    display: flex; align-items: center; padding: 0 var(--side-end) 0 var(--side); font-weight: 800; font-size: 44px;
+    letter-spacing: 3px; text-transform: uppercase; white-space: nowrap; }
+  :root[dir="rtl"] .rb { padding: 0 var(--side) 0 var(--side-end); letter-spacing: 0; text-transform: none; font-size: 46px; }
+  .rb .ar { margin-inline-start: 22px; font-weight: 800; }
+  /* the foot under the ribbon */
+  .ft { position: absolute; top: 1194px; left: var(--side); right: var(--side-end); font-weight: 600; font-size: 31px;
+    line-height: 1.32; letter-spacing: -.2px; }
+  :root[dir="rtl"] .ft { left: var(--side-end); right: var(--side); letter-spacing: 0; font-size: 32px; line-height: 1.4; }
+  .g-dark .ft { color: rgba(255, 255, 255, .78); }
+  .g-light .ft { color: rgba(0, 31, 78, .78); }
+  .g-light .g-stack { bottom: auto; }
+  /* stacks end above the ribbon */
+  .g-stack { bottom: auto !important; }
+  /* middle tile: centred around the bow */
+  .mid .g-stack { left: 76px; right: 76px; align-items: center; text-align: center; }
+  .mid .g-eyebrow { color: var(--g-navy); }
+  .big { margin-top: 6px; font-family: "Inter", sans-serif; font-weight: 800; font-size: 340px; line-height: .8; letter-spacing: -18px;
+    direction: ltr; padding-right: 18px; }
+  .mid .g-h { margin-top: 26px; }
+  .mid .ft { left: 76px; right: 76px; text-align: center; }
+  .bow { position: absolute; left: 340px; top: 949px; width: 400px; height: 280px; }
+  /* code tile: a coupon with a dashed edge (white, not a second orange block) */
+  .coupon { margin-top: 44px; padding: 26px 40px 30px; border: 5px dashed rgba(255, 255, 255, .9); font-family: "Inter", sans-serif;
+    font-weight: 800; font-size: 92px; letter-spacing: 3px; line-height: 1; direction: ltr; color: #fff; }
+  :root[dir="rtl"] .coupon { letter-spacing: 3px; }
+  .g-h.lg { font-size: 116px; letter-spacing: -4.6px; }
+  :root[lang="ar"] .g-h.lg { font-size: 104px; letter-spacing: 0; }
+  :root[lang="ar"] .big { letter-spacing: -18px; }
+</style>
+</head>
+<body>
+  <!-- 1 · hook -->
+  <section class="g g-post g-dark slide" id="t1">
+    <div class="g-logo"><i class="g-mark"></i><span>ProHost</span></div>
+    <div class="g-stack">
+      <div class="g-eyebrow" data-k="e1"></div>
+      <div class="g-h" data-k="h1"></div>
+      <div class="g-rule"></div>
+      <div class="g-sub" data-k="s1"></div>
+    </div>
+    <div class="rb"><span data-k="r1"></span></div>
+    <div class="ft" data-k="f1"></div>
+  </section>
+  <!-- 2 · the offer, the bow in the middle of the row -->
+  <section class="g g-post g-light slide mid" id="t2">
+    <div class="g-stack">
+      <div class="g-eyebrow" data-k="e2"></div>
+      <div class="big">12</div>
+      <div class="g-h md" data-k="h2"></div>
+    </div>
+    <div class="rb"></div>
+    <svg class="bow" viewBox="0 0 400 280" aria-hidden="true">
+      <!-- tails -->
+      <path d="M186 150 L146 236 L168 228 L180 244 L204 160 Z" fill="#d94f12"/>
+      <path d="M214 150 L254 236 L232 228 L220 244 L196 160 Z" fill="#d94f12"/>
+      <!-- loops -->
+      <path d="M200 150 C150 70 40 24 22 86 C6 146 104 174 200 150 Z" fill="#fd631d"/>
+      <path d="M200 150 C250 70 360 24 378 86 C394 146 296 174 200 150 Z" fill="#fd631d"/>
+      <path d="M200 150 C160 100 86 76 66 98 C92 112 140 136 200 150 Z" fill="#d94f12"/>
+      <path d="M200 150 C240 100 314 76 334 98 C308 112 260 136 200 150 Z" fill="#d94f12"/>
+      <!-- knot -->
+      <rect x="170" y="112" width="60" height="78" rx="14" fill="#fd631d"/>
+      <rect x="170" y="112" width="60" height="78" rx="14" fill="none" stroke="#001f4e" stroke-opacity=".18" stroke-width="4"/>
+    </svg>
+    <div class="ft" data-k="f2"></div>
+  </section>
+  <!-- 3 · the code and the action -->
+  <section class="g g-post g-dark slide" id="t3">
+    <div class="g-stack">
+      <div class="g-eyebrow" data-k="e3"></div>
+      <div class="g-h lg" data-k="h3"></div>
+      <div class="coupon">REDDECEMBER</div>
+      <div class="g-sub" data-k="s3"></div>
+    </div>
+    <div class="rb"><span data-k="r3"></span></div>
+    <div class="ft" data-k="f3"></div>
+  </section>
+  <script>
+    const q = new URLSearchParams(location.search);
+    const lang = q.get("lang") === "ar" ? "ar" : "en";
+    // Offer from functions/src/billing/offerClaims.ts (RED_DECEMBER: 12 free months, code REDDECEMBER, ends 31 Dec 2026,
+    // new hosts, 1 listing, yearly plan). Voice: marketing/studio/voice/prohost.md. No prices, no places, no links.
+    const C = {
+      en: {
+        e1: "For clinic &amp; office owners", h1: "Empty half<br>the week?", s1: "List your office, clinic or studio on ProHost this December.",
+        r1: "Red December <span class=\"ar\">→</span>", f1: "Rent it by the hour, the shift or the day.<br>You set the price. You say yes.",
+        e2: "Red December", h2: "months of<br>Premium, free.", f2: "New hosts · 1 listing, yearly plan<br>Renews yearly unless cancelled.",
+        e3: "Until 31 December", h3: "Use the code", s3: "Download ProHost and list your space before 31 December.",
+        r3: "Download ProHost · Link in bio", f3: "Your first year of Premium is free.<br>Then it renews yearly unless cancelled.",
+      },
+      ar: {
+        e1: "لأصحاب العيادات والمكاتب", h1: "مكتبك فاضي<br>نصّ الجمعة؟", s1: "حطّ مكتبك، عيادتك أو الستوديو تبعك على ProHost هالشهر.",
+        r1: "ديسمبر الأحمر <span class=\"ar\">←</span>", f1: "أجّره بالساعة، بالشيفت أو باليوم.<br>إنت بتحطّ السعر وإنت بتقبل.",
+        e2: "ديسمبر الأحمر", h2: "شهر Premium<br>ببلاش.", f2: "لأصحاب المساحات الجداد · مساحة وحدة، اشتراك سنوي<br>بيتجدّد كل سنة إلا إذا لغيتو.",
+        e3: "لغاية <span dir=\"ltr\">31</span> كانون الأوّل", h3: "استعمل الكود", s3: "نزّل ProHost وحطّ مساحتك<br>قبل <span dir=\"ltr\">31</span>&nbsp;كانون&nbsp;الأوّل.",
+        r3: "نزّل ProHost · الرابط بالبايو", f3: "أوّل سنة Premium ببلاش.<br>بعدها بيتجدّد كل سنة إلا إذا لغيتو.",
+      },
+    }[lang];
+    for (const el of document.querySelectorAll("[data-k]")) el.innerHTML = C[el.dataset.k];
+    // Arabic reads right to left, so the row is mirrored: the hook tile goes to the right of the grid row.
+    if (lang === "ar") { const b = document.body, t1 = document.getElementById("t1");
+      b.insertBefore(document.getElementById("t3"), t1); b.insertBefore(document.getElementById("t2"), t1); }
+    S.scene({ w: 1080, h: 1350, dur: 1, fps: 30, safe: "feed", lang, dir: lang === "ar" ? "rtl" : "ltr" });
+  </script>
+</body>
+</html>

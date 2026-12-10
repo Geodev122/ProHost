@@ -222,7 +222,7 @@ const show = (p) => { const r = path.relative(process.cwd(), p); return r.starts
     let N = 1;
     if (maxN > 1) {
       const moved = await page.evaluate(([t, dt]) => window.__motion(t, dt), [t, shutter / fps]);
-      N = Math.min(maxN, Math.max(1, Math.ceil(moved / spacing)));
+      N = Number.isFinite(moved) ? Math.min(maxN, Math.max(1, Math.ceil(moved / spacing))) : maxN;   // unknown speed: full blur, never 0 samples
     }
     let buf;
     if (N === 1) {

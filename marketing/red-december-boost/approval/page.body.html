@@ -1,0 +1,78 @@
+<header class="hero">
+  <div class="wrap">
+    <div class="brand"><img src="media/mark.png" alt="" width="30" height="20"><span>ProHost</span></div>
+    <div class="eyebrow">@prohost.app · Instagram · Red December</div>
+    <h1>Red December ad and grid posts, waiting for your OK</h1>
+    <div class="rule"></div>
+    <p id="intro"></p>
+    <div class="tally" id="tally" aria-live="polite"></div>
+    <div class="bar" id="bar" aria-hidden="true"></div>
+    <div class="syncnote" id="syncnote">Connecting to saved approvals…</div>
+    <div class="calrow"><button type="button" class="btn small" id="calbtn" hidden>Update my Calendar tasks</button><span class="syncnote" id="calmsg" aria-live="polite"></span></div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="wrap">
+    <div class="seg" role="group" aria-label="Show items">
+      <button type="button" data-filter="all" aria-pressed="true">All</button>
+      <button type="button" data-filter="waiting" aria-pressed="false">Waiting</button>
+      <button type="button" data-filter="approved" aria-pressed="false">Approved</button>
+      <button type="button" data-filter="changes" aria-pressed="false">Changes asked</button>
+    </div>
+    <div id="bulk"></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <section aria-labelledby="how-h">
+    <h2 id="how-h">How this works</h2>
+    <p class="lede">Nothing has been posted or boosted. Approving here only saves your decision; posting and paying for the ad stay with you.</p>
+    <div class="steps">
+      <div class="step"><b>1 · Look</b><p>Watch both ads with the sound on, then pick the English or the Arabic set of grid posts and read their captions.</p></div>
+      <div class="step"><b>2 · Decide</b><p>Approve each item, or ask for changes with a short note. You can change your mind any time.</p></div>
+      <div class="step"><b>3 · Run it</b><p>Boost the ads in Ads Manager with your own budget, and post the three tiles in order 3, 2, 1. Then tick Posted in the Calendar below: your Google Calendar task closes and the AI assistant learns what went out.</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="grid-h">
+    <h2 id="grid-h">Your profile after the three grid posts</h2>
+    <p class="lede">The three posts form one picture across the top row, with one ribbon tied in a bow running through all of them. The newest live tile is paper, so the row goes navy, paper, navy. Choose the set you will post; the faded tiles are already live.</p>
+    <div class="setpick" role="group" aria-label="Grid set" id="setpick"></div>
+    <div class="phone">
+      <div class="handle">prohost.app <span>newest first</span></div>
+      <div class="tiles" id="tiles"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="cal-h">
+    <h2 id="cal-h">Calendar</h2>
+    <p class="lede">Everything starts on Friday 11 December, so the ad runs for three weeks before Red December ends on 31 December. Let the ads run until 31 December at the latest. Post the grid row in the evening, Beirut time, the three tiles a minute or two apart.</p>
+    <div class="scroll-x"><table id="cal"><thead><tr><th>Date</th><th>Item</th><th>How</th><th>Link</th><th>Posted</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section aria-labelledby="feed-h">
+    <h2 id="feed-h">The boost ad</h2>
+    <p class="lede">One ad, two narrations: English and Lebanese Arabic. 9:16, about 20 seconds, voice, music and sound effects mixed for Instagram. Run each to its own language audience.</p>
+    <div class="list" id="feed"></div>
+  </section>
+
+  <section aria-labelledby="row-h">
+    <h2 id="row-h">The grid row</h2>
+    <p class="lede">Three single-image posts, 1080×1350. Each caption stands on its own, because each post can also appear alone in someone's feed.</p>
+    <div class="list" id="row"></div>
+  </section>
+
+  <section aria-labelledby="not-h">
+    <h2 id="not-h">Not on this page</h2>
+    <div class="notlisted">
+      <ul>
+        <li>The earlier December plan (16 feed videos and 8 Stories from <span class="mono">marketing/kit-december/</span>). You cancelled it on 10 December; nothing from it was posted, and its Calendar tasks were removed. The files stay in the repository.</li>
+        <li>Your 9 live posts. They are not touched.</li>
+        <li>LinkedIn. Its plan has its own page and is unchanged.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>Built on 10 December 2026 from <span class="mono">marketing/studio/projects/2026-12-10-red-december-boost/</span>. The previews here are compressed; the files to post are in the repository under <span class="mono">marketing/red-december-boost/</span>.</footer>
+</main>

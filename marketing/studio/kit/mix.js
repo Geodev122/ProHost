@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /* Score a rendered video: sound effects on the motion cues, optional voice, optional music ducked under the voice,
- * loudness-normalised for social (-14 LUFS, true peak -1.5 dB).
+ * loudness-normalised for social (-14 LUFS, true peak at most -1.5 dB after the AAC encode).
  *
  * usage: node mix.js <video> [--cues <x_cues.json>] [--voice v.wav] [--voice-at 0.2] [--music m.mp3] [--music-db -16]
- *                    [--sfx-db -2] [--no-sfx] [--keep-audio] [--lufs -14] [--out <file>]
+ *                    [--sfx-db -2] [--no-sfx] [--keep-audio] [--lufs -14] [--tp -2.5] [--out <file>]
+ * --tp is the limiter's target; -2.5 leaves room for the encoder so the file measures <= -1.5 dB.
  * --keep-audio keeps the video's own sound (e.g. a Remotion render with its voice and effects) and ducks any music under it.
  * writes <stem>_sfx.wav (the effects alone, for editors) and <stem>_mix.<ext>
  */
@@ -95,7 +96,9 @@ const LUFS = A.lufs ?? -14;
 const tmp = `${base}_premix.wav`;
 execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...inputs, "-filter_complex", f.join(";"), "-map", "[a]", "-c:a", "pcm_s24le", "-t", String(D), tmp], { stdio: "inherit" });
 const m = measure(tmp, "");
-const norm = `loudnorm=I=${LUFS}:TP=-1.5:LRA=11:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true,aresample=48000`;
+// Aim the limiter below -1.5 dB: the AAC encode adds ~0.5 dB of inter-sample peak after loudnorm (Red December ad, 10 Dec 2026).
+const TP = A.tp ?? -2.5;
+const norm = `loudnorm=I=${LUFS}:TP=${TP}:LRA=11:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true,aresample=48000`;
 const outFile = path.resolve(A.out || `${base}_mix.${ext}`);
 const acodec = ext === "mov" ? ["-c:a", "pcm_s16le"] : ext === "webm" ? ["-c:a", "libopus", "-b:a", "160k"] : ["-c:a", "aac", "-b:a", "192k"];
 execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", video, "-i", tmp, "-filter_complex", `[1:a]${norm}[a]`, "-map", "0:v", "-map", "[a]", "-c:v", "copy", ...acodec,
@@ -105,4 +108,5 @@ fs.unlinkSync(tmp);
 // 3. report loudness of the result
 const j = measure(outFile, "");
 console.log(`mix:    ${show(outFile)} · ${cues.length} cues · ${j.input_i} LUFS (target ${LUFS}) · true peak ${j.input_tp} dB`);
+if (Number(j.input_tp) > -1.5) console.log(`warn:   true peak ${j.input_tp} dB is above -1.5 dB: mix again with --tp ${(TP - 0.5).toFixed(1)} or a lower --music-db`);
 console.log(`sfx:    ${show(sfxWav)}`);

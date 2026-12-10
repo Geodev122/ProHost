@@ -8,7 +8,7 @@ Detailed history: `PROGRESS.md` (newest at the bottom), operations: `docs/OPS_LO
 - iOS 1.0.1 approved and live with the 4 subscriptions (1 Dec; the daily App Review watch was deleted). iOS 1.0.2 (build 29) approved and
   live 2 Dec (tracker B12). A non-first version can be submitted through the API (`ios-inspect` `newversion,build,submit`).
 - Red December (only promotion, `offerClaims.ts` RED_DECEMBER, Kotlin `RedDecember`): Play offer + Apple code live, push sent once;
-  end it after 31 Dec (tracker L7). Instagram: the owner posts by hand from `marketing/kit-december`; the API cannot delete media.
+  end it after 31 Dec (tracker L7). Instagram: the owner posts by hand from `marketing/red-december-boost` (10 Dec; the kit-december plan was cancelled); the API cannot delete media.
 - AI agent: runs in its own project social-agent-999 since 1 Dec (repo geodev122/social-agent); G4 clean-up here on 8 Dec (scheduled).
 - Tracker rows added 2 Dec: B12-B14, C10-C12, D10, E8-E13, F3-F4, H3, J6-J8, K7, L7-L8, M1-M5 (area M = owner decisions).
 - Scheduled in this session: G4 clean-up 8 Dec 07:17 UTC; App Check re-measure 13 Dec 10:07 UTC.
