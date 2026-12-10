@@ -1183,7 +1183,10 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - Voice: English Chirp 3 HD Achird (`voiceover.yml`, `ytg_en.json`, bot commit c01e3ac7); Arabic ElevenLabs Fadi through
   Creative Claw: 52 credits used against about 30 approved, 18 left; no more paid generation without the owner's OK.
 - Page `guide.html` + `beats.js` (whole-phone camera, tap rings, highlights, step chips, burned-in captions), titles,
-  descriptions with chapters and tags in `youtube.md`. V1 Shorts EN: lint 0 errors / 2 warnings (store-badge small print),
-  61.7 s, 30 fps, -14.53 LUFS, true peak -2.16 dB. Other cuts rendering. Nothing published; renders are not committed.
+  descriptions with chapters and tags in `youtube.md`. All 8 cuts: lint 0 errors (Shorts keep 2 warnings, the store
+  badges' 28 px small print), 30 fps. V1 EN 61.7 s, -14.53 LUFS, TP -2.16 dB; V1 AR 63.9 s, -14.78, -1.79; V2 EN 68.7 s,
+  -14.53, -2.29; V2 AR 71.7 s, -14.77, -2.00. The final check caught three "$0" on the English yield screen (OCR read "SO");
+  masked and V2's English cuts re-rendered. Delivered to the owner with 4 thumbnails and the YouTube text. Nothing
+  published; renders are not committed.
 - App texts seen in the renders (Arabic «مجانًا» legend, English tabs and pushes in Arabic, the Monthly income tile, "room" and
   "studio" in the app's words) listed in DECISIONS.md; the app is unchanged.
