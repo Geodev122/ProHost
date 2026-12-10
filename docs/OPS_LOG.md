@@ -917,3 +917,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   934608 and 1975791 → 1915987 bytes). Fix: the golden is re-rendered from the unchanged app as `golden-v1058p`, its photos stored
   at `refs/design-shots/golden-v1058p-photos`, and every render reads them from there (`DESIGN_PHOTOS_REF`). Lesson: a render input
   fetched from the internet is part of the golden; store it with the golden.
+- 10 Dec 2026 — Release 1.0.59 (59) / iOS 1.0.4: the new-listing save fix (bdabc66) alone, no UI change. NIGHTHAWK 0 critical /
+  0 high; CI on bdabc66: Migration Checks, Admin Web, Android build + unit tests + R8, iOS CI green; Parity Gate red only for the 25
+  photo renders that are also red on main (Unsplash re-encode, fixed in bd511be). Production at 100 % (owner rule).
