@@ -158,3 +158,9 @@ Maintenance tasks `igmedia`, `igpublish`, `iginsights`. The full list of what th
 - Small budgets: Meta's minimum is per ad set per day (v27.0: 0.50 USD with lowest-cost bidding billed on impressions, 1 USD for
   accounts in some countries, 40 USD if billed on app installs), and it applies to lifetime budgets day by day. Lifetime budgets
   need fixed start and end times, so `create.js` saves the schedule in `state.json`; with one language, skip the locale split.
+- First run lessons (10 Dec): the owner has two ad accounts; `/{app-id}/authorized_adaccounts` shows which one the app is
+  authorised for (`act_39539665`, portfolio "prohost_app"). The Page is "Pro Host" (with a space). Meta appends a date and hash
+  to creative names and refuses `CONTAIN` filters on adcreatives, so creative IDs live in `state.json`. `POST /ads` can answer
+  code 31 "Please authenticate your account": a security checkpoint only the owner clears in Ads Manager; campaigns, ad sets and
+  creatives can still be made, so a re-run then only adds the ads. If the owner pastes a token in chat (their choice), use it from
+  a mode-600 scratchpad file, never echo it, and revoke it (`DELETE /me/permissions`) when the job is done.

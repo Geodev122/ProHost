@@ -1133,3 +1133,18 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   lowest-cost bidding billed on impressions (1 USD for accounts in some countries), applied to lifetime budgets per day.
   `create.js` stops if the ad account isn't in USD or the budgets don't add up to `budget.total`; dates are saved in `state.json`.
 
+## 2026-12-10 — Meta campaigns created (PAUSED); the two ads wait for Meta's security check
+- The owner pasted a long-lived token (app ProHost, valid to 8 Feb 2027) into the chat for this one job, by their own choice. It
+  was used only through a private temporary file in the session's scratchpad (mode 600) and `META_ACCESS_TOKEN`, never printed,
+  logged or committed; it is revoked (`DELETE /me/permissions`) and the file deleted once the ads exist.
+- Found: two USD ad accounts; the app's authorised one is `act_39539665` (business portfolio "prohost_app"; `/{app}/authorized_adaccounts`).
+  Page "Pro Host" (1390753960777185) with Instagram @prohost.app (17841465986024364). Permissions all granted.
+- Created, all PAUSED, schedule 11 Dec 00:00 → 13 Dec 23:59 Beirut: campaign "ProHost · Red December · Android installs"
+  (52551453575850, lifetime 3 USD) with ad set AR (52551453577850, optimising APP_INSTALLS) and creative 1628777391883004 (deep
+  link accepted); campaign "ProHost · Red December · iPhone (App Store code page)" (52551453642450, lifetime 2 USD) with ad set AR
+  (52551453646450, LINK_CLICKS) and creative 1646587623184966. Video AR 1918850425948390. IDs in `marketing/meta-ads/state.json`.
+- Blocked: `POST /ads` answered code 31/3858385 "Please authenticate your account … in Ads Manager" (Meta's security checkpoint on
+  the owner's account). The owner clears it in Ads Manager; then `--apply --account act_39539665` creates only the two ads.
+- Script fixes: Page match allows a space ("Pro Host"); creatives are kept in `state.json` and found by name prefix (Meta appends a
+  date and hash, and `CONTAIN` filtering isn't supported on adcreatives); a code-31 hint.
+

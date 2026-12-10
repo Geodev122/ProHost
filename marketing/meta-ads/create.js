@@ -132,7 +132,7 @@ function discover() {
   try { pages = list(`/${acct.id}/promote_pages`, { fields: "id,name,instagram_business_account{id,username}" }); } catch (e) { console.log(`  promote_pages: ${e.message}`); }
   if (!pages.length) try { pages = list("/me/accounts", { fields: "id,name,instagram_business_account{id,username}" }); } catch (e) { console.log(`  pages: ${e.message}`); }
   for (const p of pages) console.log(`  Page ${p.id} "${p.name}"${p.instagram_business_account ? ` · Instagram @${p.instagram_business_account.username}` : ""}`);
-  const page = opt("page") ? pages.find((p) => p.id === opt("page")) || { id: opt("page") } : pages.find((p) => /prohost/i.test(p.name)) || (pages.length === 1 ? pages[0] : null);
+  const page = opt("page") ? pages.find((p) => p.id === opt("page")) || { id: opt("page") } : pages.find((p) => /pro\s*host/i.test(p.name)) || (pages.length === 1 ? pages[0] : null);
   if (!page) console.log("  MISSING: no Facebook Page to run the ads from (Meta requires one for app ads)");
   else { state.page = page.id; console.log(`  Page used: ${page.id}${page.name ? ` "${page.name}"` : ""}`); }
 
@@ -140,7 +140,7 @@ function discover() {
   if (!ig) try {
     const igs = list(`/${acct.id}/instagram_accounts`, { fields: "id,username" });
     for (const a of igs) console.log(`  Instagram on the ad account: ${a.id} @${a.username}`);
-    ig = (igs.find((a) => /prohost/i.test(a.username)) || igs[0] || {}).id;
+    ig = (igs.find((a) => /pro\s*host/i.test(a.username)) || igs[0] || {}).id;
   } catch (e) { console.log(`  instagram_accounts: ${e.message}`); }
   if (ig) { state.ig = ig; console.log(`  Instagram used: ${ig}`); } else console.log("  no Instagram account: ads will show under the Page's name on Instagram");
 
@@ -235,13 +235,16 @@ function apply() {
       const spec = (withDeep) => ({ page_id: page.id, ...(ig ? { instagram_user_id: ig } : {}), video_data: { video_id: state.videos[lang],
         image_hash: state.thumbs[lang], message: primary[lang], title: C.headline[lang],
         call_to_action: withDeep ? cta : { type: cta.type, value: { link: cta.value.link } } } });
-      let cr;
-      try { cr = api("POST", `/${acct.id}/adcreatives`, { name: `${adName} creative`, object_story_spec: spec(true) }); }
+      s.creatives = s.creatives || {};
+      let cr = s.creatives[lang] ? { id: s.creatives[lang] } : list(`/${acct.id}/adcreatives`, { fields: "id,name" }).find((x) => (x.name || "").startsWith(`${adName} creative`));   // Meta appends a date and hash
+      if (cr) console.log(`  creative ${lang} exists (${cr.id})`);
+      else try { cr = api("POST", `/${acct.id}/adcreatives`, { name: `${adName} creative`, object_story_spec: spec(true) }); }
       catch (e) {
         if (!cta.value.app_link) throw e;
         console.log(`  creative ${lang} with the deep link refused (${e.message}); trying without it`);
         cr = api("POST", `/${acct.id}/adcreatives`, { name: `${adName} creative`, object_story_spec: spec(false) }); s.noDeepLink = true;
       }
+      s.creatives[lang] = cr.id; save();
       const ad = api("POST", `/${acct.id}/ads`, { name: adName, adset_id: as.id, creative: { creative_id: cr.id }, status: "PAUSED" });
       s.ads[lang] = ad.id; save();
       console.log(`  ad ${lang} created (${ad.id}), PAUSED`);
@@ -257,6 +260,7 @@ try {
   else apply();
 } catch (e) {
   console.error(`\nstopped: ${e.message}`);
+  if (e.meta && e.meta.code === 31) console.error("Meta wants the account owner to confirm their identity: open Ads Manager in a browser, follow its security prompt, then run --apply again (it resumes; nothing is duplicated).");
   if (e.meta && (e.meta.code === 190 || e.meta.code === 2500 || e.meta.code === 104)) console.error("The Meta token is missing or expired: save a fresh one in the ProHost environment's settings (network secret for graph.facebook.com, or META_ACCESS_TOKEN).");
   process.exit(1);
 }

@@ -695,3 +695,6 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   API can't create apps or set store IDs (checked in the v27.0 reference). No campaign exists yet: the token hasn't reached the session.
 - 2026-12-10: Meta campaign kit set to the owner's brief (Arabic reel only, 5 USD over 3 days): lifetime budgets 3 USD Android installs
   + 2 USD iPhone traffic, Beirut-midnight start, currency and total checks in `create.js`. Still waiting for the owner's token.
+- 2026-12-10: Meta campaigns created PAUSED in `act_39539665` (Android installs 3 USD, iPhone traffic 2 USD, 11-13 Dec, Arabic reel):
+  campaigns, ad sets and creatives exist; the two ads wait for Meta's account security check (code 31), which only the owner can
+  clear in Ads Manager. Token (pasted by the owner for this job) to be revoked after the ads are made.

@@ -12,8 +12,9 @@ Last updated: 10 Dec 2026
   2128164094482376, Android + iOS saved); still: your ad account under App settings › Advanced › Authorised ad account IDs, switch
   the app to Live; (C) a Graph API Explorer token, saved by you in the ProHost environment settings (never in chat), or build the
   campaigns by hand in Ads Manager with the values Claude gives.
-  Ad account linked (10 Dec). Brief: Arabic reel only, 5 USD over 3 days (Android 3 + iPhone 2, lifetime budgets). Only the token
-  is missing now.
+  Ad account linked (10 Dec). Brief: Arabic reel only, 5 USD over 3 days (Android 3 + iPhone 2, lifetime budgets). Campaigns,
+  ad sets and creatives are created PAUSED in ad account 39539665; **open Ads Manager and complete Meta's "Please authenticate
+  your account" check**, then tell Claude, who adds the two ads; then review and Publish.
   Claude then creates the campaigns paused; you set budget and audience in Ads Manager and publish.
 - **J6 Instagram token (20 days left, expires about 30 Dec).** The agent's renewal on 7 Dec failed; it now retries every day from
   11 Dec 06:00 UTC and Claude checks the result. If you prefer not to wait: social-agent console › Platforms › Instagram › Reconnect.
