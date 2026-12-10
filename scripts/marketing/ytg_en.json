@@ -1,0 +1,168 @@
+{
+ "_about": "Pro Host guide videos for YouTube (10 Dec 2026, marketing/studio/projects/2026-12-10-youtube-pro-host-guide/): video 1 sign-up to a published listing, video 2 requests, availability, price, progress and revenue. One track per video serves the Shorts and the landscape cut. flow: lines placed from their real durations; the video's timeline is built from report.json. No prices, URLs, places or offers (evergreen).",
+ "dialect": "You are a native British English speaker with a natural, smooth, contemporary London accent (soft Received Pronunciation). You are narrating a short YouTube how-to video in the second person, talking to one viewer like a friend who is following along on their phone: relaxed and warm but brisk and flowing, natural breaths and a smile in your voice; no long pauses. Never theatrical, never a TV advert announcer, never American. Say 'ProHost' as 'Pro-Host'.",
+ "say": "Say exactly this, in natural British English:",
+ "chirpLanguage": "en-GB",
+ "language": "en-GB",
+ "output": "marketing/audio/voiceovers-ytg-english",
+ "length": 80.0,
+ "engine": "chirp3-hd",
+ "flow": {
+  "lead": 0.3,
+  "gap": 0.34,
+  "tail": 1.6
+ },
+ "posts": [
+  {
+   "id": "ytg1",
+   "voice": "Achird",
+   "gender": "male",
+   "persona": "Friendly, clear guide showing a new host the app.",
+   "rate": 1.0,
+   "lines": [
+    {
+     "style": "Bright, friendly and quick, a smile in the voice; a how-to host, not an advert announcer.",
+     "text": "Here's how to list your space on Pro-Host, from sign-up to published, in about a minute."
+    },
+    {
+     "style": "Clear, brisk and warm, like showing a friend on their phone; steady pace, no drama.",
+     "text": "Open the app and tap Create an account.",
+     "gap": 0.5
+    },
+    {
+     "style": "Clear, brisk and warm, like showing a friend on their phone; steady pace, no drama.",
+     "text": "Continue with Google, or with your email."
+    },
+    {
+     "style": "Clear, brisk and warm, like showing a friend on their phone; steady pace, no drama.",
+     "text": "Add your name and WhatsApp number. Renters reach you there, and it's never shown publicly."
+    },
+    {
+     "style": "Clear, brisk and warm, like showing a friend on their phone; steady pace, no drama.",
+     "text": "Now go to Profile and tap Become a Pro Host.",
+     "gap": 0.55
+    },
+    {
+     "style": "Clear, brisk and warm, like showing a friend on their phone; steady pace, no drama.",
+     "text": "Choose your plan. The store shows you the price before you pay."
+    },
+    {
+     "style": "Clear, brisk and warm, like showing a friend on their phone; steady pace, no drama.",
+     "text": "Add a profile photo and your city, just once."
+    },
+    {
+     "style": "Light and pleased, a little celebratory, still brisk.",
+     "text": "And that's it: you're a Pro Host!"
+    },
+    {
+     "style": "Clear, brisk and warm, like showing a friend on their phone; steady pace, no drama.",
+     "text": "On Listings, tap the orange plus.",
+     "gap": 0.55
+    },
+    {
+     "style": "Clear, brisk and warm, like showing a friend on their phone; steady pace, no drama.",
+     "text": "Pick a category, name your space, and move the map until the pin sits on your place."
+    },
+    {
+     "style": "Clear, brisk and warm, like showing a friend on their phone; steady pace, no drama.",
+     "text": "More details holds your opening hours, facilities and house rules. Your draft saves itself."
+    },
+    {
+     "style": "Clear, brisk and warm, like showing a friend on their phone; steady pace, no drama.",
+     "text": "Tap Next. Rent the whole place, or in divisions: rooms, desks or halls, each with its own price."
+    },
+    {
+     "style": "Clear, brisk and warm, like showing a friend on their phone; steady pace, no drama.",
+     "text": "Choose by the hour, the shift, the day or the month, set your price, and add a few photos."
+    },
+    {
+     "style": "Light and pleased, a little celebratory, still brisk.",
+     "text": "Tap Publish listing... and you're live on Explore!"
+    },
+    {
+     "style": "Bright, friendly and quick, a smile in the voice; a how-to host, not an advert announcer.",
+     "text": "Next up: requests, availability and revenue. See you in part two.",
+     "gap": 0.55
+    }
+   ]
+  },
+  {
+   "id": "ytg2",
+   "voice": "Achird",
+   "gender": "male",
+   "persona": "Friendly, clear guide showing a host the app.",
+   "rate": 1.0,
+   "lines": [
+    {
+     "style": "Bright, friendly and quick, a smile in the voice; a how-to host, not an advert announcer.",
+     "text": "Your listing is live. Here's how you run it, day to day."
+    },
+    {
+     "style": "Clear, brisk and warm, like showing a friend on their phone; steady pace, no drama.",
+     "text": "When a specialist books, you get a notification.",
+     "gap": 0.5
+    },
+    {
+     "style": "Clear, brisk and warm, like showing a friend on their phone; steady pace, no drama.",
+     "text": "Open the menu, then Renting Requests."
+    },
+    {
+     "style": "Clear, brisk and warm, like showing a friend on their phone; steady pace, no drama.",
+     "text": "Tap a request to see the room, the schedule and the total."
+    },
+    {
+     "style": "Clear, brisk and warm, like showing a friend on their phone; steady pace, no drama.",
+     "text": "Accept it. You can attach your space rules, or skip that."
+    },
+    {
+     "style": "Clear, brisk and warm, like showing a friend on their phone; steady pace, no drama.",
+     "text": "Not free? Reject, with a reason if you like. And WhatsApp is always one tap away."
+    },
+    {
+     "style": "Clear, brisk and warm, like showing a friend on their phone; steady pace, no drama.",
+     "text": "To watch your availability, go to Listings and tap Manage.",
+     "gap": 0.55
+    },
+    {
+     "style": "Clear, brisk and warm, like showing a friend on their phone; steady pace, no drama.",
+     "text": "You'll see each division's occupancy, and this month's yield."
+    },
+    {
+     "style": "Clear, brisk and warm, like showing a friend on their phone; steady pace, no drama.",
+     "text": "Below, your week at a glance: green is free, red is booked. And the month calendar under it."
+    },
+    {
+     "style": "Clear, brisk and warm, like showing a friend on their phone; steady pace, no drama.",
+     "text": "Need to change your hours, days or closed dates? Tap the pencil.",
+     "gap": 0.5
+    },
+    {
+     "style": "Clear, brisk and warm, like showing a friend on their phone; steady pace, no drama.",
+     "text": "A booked slot changes price through Change price."
+    },
+    {
+     "style": "Clear, brisk and warm, like showing a friend on their phone; steady pace, no drama.",
+     "text": "Pick the slot, set the new price, and choose for each renter: keep, now, or next term. They're all notified."
+    },
+    {
+     "style": "Clear, brisk and warm, like showing a friend on their phone; steady pace, no drama.",
+     "text": "Renting Progress tracks your active tenancies. Mark rent as paid, or send a reminder.",
+     "gap": 0.55
+    },
+    {
+     "style": "Clear, brisk and warm, like showing a friend on their phone; steady pace, no drama.",
+     "text": "And Financials adds up this month's accepted bookings, what's still pending, and how each listing performs."
+    },
+    {
+     "style": "Clear, brisk and warm, like showing a friend on their phone; steady pace, no drama.",
+     "text": "Rent itself is paid directly between you and the renter."
+    },
+    {
+     "style": "Bright, friendly and quick, a smile in the voice; a how-to host, not an advert announcer.",
+     "text": "That's Pro-Host. Download it, and list your space today.",
+     "gap": 0.55
+    }
+   ]
+  }
+ ]
+}
