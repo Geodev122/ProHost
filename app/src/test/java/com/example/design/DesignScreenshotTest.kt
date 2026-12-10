@@ -40,6 +40,7 @@ import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performScrollToNode
 import com.example.R
 import com.example.data.model.COUNTRIES
@@ -173,9 +174,14 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
             is Tap.Desc -> androidx.compose.ui.test.hasContentDescription(com.example.ui.util.UiText.get(target.id))
             is Tap.Exact -> hasText(com.example.ui.util.UiText.get(target.id), substring = false)
             is Tap.Scroll -> hasText(com.example.ui.util.UiText.get(target.id), substring = true)
+            is Tap.Type -> androidx.compose.ui.test.hasSetTextAction()
         }
         runCatching { compose.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(matcher) }
-        if (target !is Tap.Scroll) compose.onAllNodes(matcher, useUnmergedTree = true).onFirst().performClick()
+        when (target) {
+            is Tap.Scroll -> Unit
+            is Tap.Type -> compose.onAllNodes(matcher).onFirst().performTextInput(target.text)
+            else -> compose.onAllNodes(matcher, useUnmergedTree = true).onFirst().performClick()
+        }
         if (manualClock) {
             compose.mainClock.advanceTimeBy(800)
         } else {
@@ -195,6 +201,8 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
         data class Exact(val id: Int) : Tap
         /** Only scrolls the control into view (a lower section of a long screen); no click. */
         data class Scroll(val id: Int) : Tap
+        /** Types into the first text field on screen (a price in a sheet). */
+        data class Type(val text: String) : Tap
     }
 
     /**

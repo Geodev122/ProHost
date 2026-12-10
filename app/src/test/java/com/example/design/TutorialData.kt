@@ -87,7 +87,7 @@ object TutorialData {
         // Video 2: requests, availability, price, progress, revenue
         "notifications", "drawer_host", "renting_requests", "request_detail", "accept_booking", "reject_request",
         "owner_hub", "manage_listing", "manage_availability", "listing_edit", "change_price", "change_price_slots",
-        "change_price_new", "renting_progress", "owner_analytics", "owner_analytics_yield"
+        "change_price_new", "change_price_impact", "renting_progress", "owner_analytics", "owner_analytics_yield"
     )
 
     /** Rendered as a Specialist (before the upgrade); every other screen as the Pro Host. */
@@ -148,7 +148,13 @@ object TutorialData {
             "manage_availability" to listOf(DesignScreenshotTest.Tap.Scroll(R.string.availability)),
             "owner_analytics_yield" to listOf(DesignScreenshotTest.Tap.Scroll(R.string.listings_yield)),
             "change_price_slots" to listOf(DesignScreenshotTest.Tap.Literal(space1.title)),
-            "change_price_new" to listOf(DesignScreenshotTest.Tap.Literal(space1.title), DesignScreenshotTest.Tap.Label("Morning"))
+            "change_price_new" to listOf(
+                DesignScreenshotTest.Tap.Literal(space1.title), DesignScreenshotTest.Tap.Exact(R.string.change), DesignScreenshotTest.Tap.Type("400")
+            ),
+            "change_price_impact" to listOf(
+                DesignScreenshotTest.Tap.Literal(space1.title), DesignScreenshotTest.Tap.Exact(R.string.change), DesignScreenshotTest.Tap.Type("400"),
+                DesignScreenshotTest.Tap.Res(R.string.action_continue)
+            )
         )
     }
 
@@ -230,8 +236,11 @@ object TutorialData {
                 "listing_edit" -> CreateListingDialog(
                     currentUser = user, onDismiss = {}, onListingCreated = {}, existingDraft = sample.space1, onListingUpdated = {}
                 )
-                "change_price", "change_price_slots", "change_price_new" ->
+                // over the Manage page, where hosts open it
+                "change_price", "change_price_slots", "change_price_new", "change_price_impact" -> Box {
+                    ManageListingScreen(space = sample.space1, viewModel = vm, onBack = {})
                     ChangePriceSheet(viewModel = vm, onDismiss = {}, initialSpaceId = sample.space1.id)
+                }
                 "renting_progress" -> OwnerRentingProgressScreenContent(
                     ownerSpaces = sample.spaces.take(2), activeBookings = listOf(sample.accepted), currentPlanId = mockPlanId,
                     ownerPackageExpiryMillis = System.currentTimeMillis() + 120 * 86400000L,
