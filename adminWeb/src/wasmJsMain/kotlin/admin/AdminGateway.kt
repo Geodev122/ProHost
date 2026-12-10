@@ -26,6 +26,7 @@ import admin.firebase.doc
 import admin.firebase.getAuth
 import admin.firebase.getFirestore
 import admin.firebase.setDoc
+import admin.firebase.increment
 import admin.firebase.getFunctions
 import admin.firebase.httpsCallable
 import admin.firebase.initializeApp
@@ -53,6 +54,12 @@ interface AdminGateway {
   suspend fun call(name: String, jsonData: String = "{}"): String
   /** `setDoc(path, json, { merge: true })` as the signed-in admin (rules `isAdmin()` decides). */
   suspend fun mergeDoc(path: String, jsonData: String)
+  /**
+   * `setDoc(path, json, { mergeFields: <its top-level keys> })`: each sent field is replaced whole (a nested map is not
+   * deep-merged, so keys the editor removed are deleted) and the document's other fields stay. Listing saves use it,
+   * like the apps' `updateWorkspaceListingFields`.
+   */
+  suspend fun replaceFields(path: String, jsonData: String)
   suspend fun deleteDoc(path: String)
   /** One document as JSON (with its `id`), or null when it does not exist. */
   suspend fun readDoc(path: String): String?
@@ -60,8 +67,12 @@ interface AdminGateway {
   suspend fun reviewQueue(): String
   /** Top 50 hashtags by `count` from `hashtag_usage`, as a JSON array. */
   suspend fun hashtagUsage(): String
+  /** Counts each hashtag of a published listing in `hashtag_usage` (+1 each), as the app's `recordHashtagUsage` does. */
+  suspend fun recordHashtagUsage(tags: List<String>, governorate: String)
   /** The newest 500 `audit_security_logs` (timestamp descending) as a JSON array. */
   suspend fun auditLogs(): String
+  /** The signed-in admin's uid (null when signed out); the owner of a listing the admin creates. */
+  fun currentUid(): String?
   /** The signed-in admin's own in-app notifications (newest 50, `user_profiles/{uid}/notifications`), as a JSON array. */
   suspend fun myNotifications(): String
   /** Marks one of the admin's own notifications read (rules allow only `read` / `readAt`). */
@@ -93,6 +104,9 @@ private fun invoke(callable: JsAny, json: String): Promise<JsString> = js("calla
 private fun parseObj(json: String): JsAny = js("JSON.parse(json)")
 private fun contentTypeMeta(type: String): JsAny = js("({ contentType: type })")
 private fun mergeOption(): JsAny = js("({ merge: true })")
+private fun mergeFieldsOf(data: JsAny): JsAny = js("({ mergeFields: Object.keys(data) })")
+private fun hashtagUse(tag: String, count: JsAny, at: Double, governorate: String): JsAny =
+  js("({ tag: tag, count: count, lastUsedAtMillis: at, governorate: governorate })")
 
 private fun docsJson(snap: JsAny): String = js("JSON.stringify(snap.docs.map(function (d) { var o = d.data(); o.id = d.id; return o; }))")
 private fun docJson(snap: JsAny): String = js("(snap.exists() ? JSON.stringify(Object.assign({ id: snap.id }, snap.data())) : '')")
@@ -157,6 +171,11 @@ class FirebaseWebGateway : AdminGateway {
 
   override suspend fun mergeDoc(path: String, jsonData: String) { setDoc(doc(firestore, path), parseObj(jsonData), mergeOption()).await<JsAny?>() }
 
+  override suspend fun replaceFields(path: String, jsonData: String) {
+    val data = parseObj(jsonData)
+    setDoc(doc(firestore, path), data, mergeFieldsOf(data)).await<JsAny?>()
+  }
+
   override suspend fun deleteDoc(path: String) { deleteDoc(doc(firestore, path)).await<JsAny?>() }
 
   override suspend fun readDoc(path: String): String? = docJson(getDoc(doc(firestore, path)).await<JsAny>()).ifEmpty { null }
@@ -168,6 +187,15 @@ class FirebaseWebGateway : AdminGateway {
   override suspend fun hashtagUsage(): String = docsJson(
     getDocs(query2(collection(firestore, "hashtag_usage"), orderBy("count", "desc"), limit(50))).await<JsAny>()
   )
+
+  override fun currentUid(): String? = auth.currentUser?.uid
+
+  override suspend fun recordHashtagUsage(tags: List<String>, governorate: String) {
+    tags.map { it.trim().lowercase() }.filter { it.isNotBlank() }.distinct().forEach { tag ->
+      setDoc(doc(firestore, "hashtag_usage/$tag"), hashtagUse(tag, increment(1), com.example.util.nowMillis().toDouble(), governorate), mergeOption())
+        .await<JsAny?>()
+    }
+  }
 
   override suspend fun myNotifications(): String {
     val uid = auth.currentUser?.uid ?: return "[]"

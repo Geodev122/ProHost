@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-03T01:44:39.615Z",
+  "generatedAt": "2026-12-10T09:42:52.702Z",
   "trigger": "NIGHTHAWK",
   "summary": {
-    "total": 94,
+    "total": 63,
     "critical": 0,
     "high": 0,
-    "medium": 77,
-    "low": 17,
+    "medium": 45,
+    "low": 18,
     "info": 0,
     "passes": 32
   },
@@ -33,6 +33,15 @@
       "severity": "MEDIUM",
       "category": "consistency",
       "check": "Orphaned Module",
+      "file": "functions/src/adapter/agentContent.ts",
+      "line": null,
+      "message": "Module \"adapter/agentContent\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
       "file": "functions/src/adapter/agentOffers.ts",
       "line": null,
       "message": "Module \"adapter/agentOffers\" has exports but is not imported from index.ts.",
@@ -45,6 +54,15 @@
       "file": "functions/src/adapter/listingRows.ts",
       "line": null,
       "message": "Module \"adapter/listingRows\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
+      "file": "functions/src/adapter/releaseKnowledge.generated.ts",
+      "line": null,
+      "message": "Module \"adapter/releaseKnowledge.generated\" has exports but is not imported from index.ts.",
       "suggestion": "Export or remove."
     },
     {
@@ -276,330 +294,6 @@
       "severity": "MEDIUM",
       "category": "consistency",
       "check": "Orphaned Module",
-      "file": "functions/src/instagram/aiAccountInsight.ts",
-      "line": null,
-      "message": "Module \"instagram/aiAccountInsight\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/aiAgent.ts",
-      "line": null,
-      "message": "Module \"instagram/aiAgent\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/aiComment.ts",
-      "line": null,
-      "message": "Module \"instagram/aiComment\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/aiFlow.ts",
-      "line": null,
-      "message": "Module \"instagram/aiFlow\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/aiKnowledge.ts",
-      "line": null,
-      "message": "Module \"instagram/aiKnowledge\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/aiListings.ts",
-      "line": null,
-      "message": "Module \"instagram/aiListings\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/aiLlm.ts",
-      "line": null,
-      "message": "Module \"instagram/aiLlm\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/aiMemory.ts",
-      "line": null,
-      "message": "Module \"instagram/aiMemory\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/aiOffers.ts",
-      "line": null,
-      "message": "Module \"instagram/aiOffers\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/aiRelease.generated.ts",
-      "line": null,
-      "message": "Module \"instagram/aiRelease.generated\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/aiRuntime.ts",
-      "line": null,
-      "message": "Module \"instagram/aiRuntime\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/aiSpend.ts",
-      "line": null,
-      "message": "Module \"instagram/aiSpend\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/appAdapter.ts",
-      "line": null,
-      "message": "Module \"instagram/appAdapter\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/brands.ts",
-      "line": null,
-      "message": "Module \"instagram/brands\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/commentClass.ts",
-      "line": null,
-      "message": "Module \"instagram/commentClass\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/commentFeed.ts",
-      "line": null,
-      "message": "Module \"instagram/commentFeed\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/config.ts",
-      "line": null,
-      "message": "Module \"instagram/config\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/engine.ts",
-      "line": null,
-      "message": "Module \"instagram/engine\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/graph.ts",
-      "line": null,
-      "message": "Module \"instagram/graph\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/knowledgeBuilder.ts",
-      "line": null,
-      "message": "Module \"instagram/knowledgeBuilder\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/learnSuggest.ts",
-      "line": null,
-      "message": "Module \"instagram/learnSuggest\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/notify.ts",
-      "line": null,
-      "message": "Module \"instagram/notify\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/ownerDm.ts",
-      "line": null,
-      "message": "Module \"instagram/ownerDm\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/parse.ts",
-      "line": null,
-      "message": "Module \"instagram/parse\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/platforms.ts",
-      "line": null,
-      "message": "Module \"instagram/platforms\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/prohostPlaybooks.ts",
-      "line": null,
-      "message": "Module \"instagram/prohostPlaybooks\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/registrySync.ts",
-      "line": null,
-      "message": "Module \"instagram/registrySync\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/registryTabs.ts",
-      "line": null,
-      "message": "Module \"instagram/registryTabs\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/routing.ts",
-      "line": null,
-      "message": "Module \"instagram/routing\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/rulesSheet.ts",
-      "line": null,
-      "message": "Module \"instagram/rulesSheet\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/runtimeSwitch.ts",
-      "line": null,
-      "message": "Module \"instagram/runtimeSwitch\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/sender.ts",
-      "line": null,
-      "message": "Module \"instagram/sender\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/sheetTabs.ts",
-      "line": null,
-      "message": "Module \"instagram/sheetTabs\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/signature.ts",
-      "line": null,
-      "message": "Module \"instagram/signature\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/store.ts",
-      "line": null,
-      "message": "Module \"instagram/store\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/types.ts",
-      "line": null,
-      "message": "Module \"instagram/types\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
       "file": "functions/src/legal/deleteAccountPage.ts",
       "line": null,
       "message": "Module \"legal/deleteAccountPage\" has exports but is not imported from index.ts.",
@@ -672,6 +366,15 @@
       "severity": "MEDIUM",
       "category": "consistency",
       "check": "Orphaned Module",
+      "file": "functions/src/roles/registrationDraft.ts",
+      "line": null,
+      "message": "Module \"roles/registrationDraft\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
       "file": "functions/src/users/savedKeys.ts",
       "line": null,
       "message": "Module \"users/savedKeys\" has exports but is not imported from index.ts.",
@@ -699,10 +402,28 @@
       "severity": "MEDIUM",
       "category": "consistency",
       "check": "Orphaned Module",
+      "file": "functions/src/website/officeLeadSync.ts",
+      "line": null,
+      "message": "Module \"website/officeLeadSync\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
       "file": "functions/src/website/sitemapXml.ts",
       "line": null,
       "message": "Module \"website/sitemapXml\" has exports but is not imported from index.ts.",
       "suggestion": "Export or remove."
+    },
+    {
+      "severity": "LOW",
+      "category": "detekt",
+      "check": "Excessive Line Length",
+      "file": "app/src/main/java/com/example/data/auth/FirebaseSignedInUser.kt",
+      "line": 7,
+      "message": "Line has 175 characters (>160 limit).",
+      "suggestion": "Break line into multiple statements for readability."
     },
     {
       "severity": "LOW",
@@ -865,7 +586,7 @@
     },
     {
       "check": "Firestore Rules Coverage",
-      "message": "All 23 Firestore collections used in Cloud Functions are covered."
+      "message": "All 14 Firestore collections used in Cloud Functions are covered."
     },
     {
       "check": "Empty Catch Block",

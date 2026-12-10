@@ -28,3 +28,14 @@ test("a DM-agent lead reads as a DM lead for the email and the contact book", ()
   assert.equal(l.instagram, "karim.psy");
   assert.equal(leadFromDoc({ ...dm, source: "insta_story_form" }).origin, "form");
 });
+
+test("a website lead whose hand-over failed is recorded directly as a form lead (G4, 10 Dec 2026)", () => {
+  const data = { kind: "office_owner", name: " Rana ", email: "Rana@X.co", whatsapp: "+961 76 701 865", profession: "Psychologist", city: "Test",
+    message: "hi", lang: "ar", instagram: "", source: "insta_story_form", utm: "maintenance" };
+  assert.ok(needsRecording(data), "a complete website lead is recordable");
+  const l = leadFromDoc(data);
+  assert.equal(l.origin, "form");
+  assert.equal(l.email, "rana@x.co");
+  assert.equal(l.whatsapp, "+96176701865");
+  assert.equal(l.lang, "ar");
+});

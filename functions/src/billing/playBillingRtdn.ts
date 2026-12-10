@@ -46,6 +46,9 @@ export const playBillingRtdn = onMessagePublished(
   // clear throw; a malformed or unknown-token message returns so it never loops.
   { ...runAs("billing"), topic: "play-billing-rtdn", retry: true },
   async (event) => {
+    // No age limit here (unlike favoritesSync): a notification can be the only record of a purchase that still needs its
+    // acknowledgement (Play refunds an unacknowledged purchase after 3 days), and no scheduled job finds a purchase without a
+    // stored record. So a failing notification keeps its full retry window (integration audit R1.0.60, F1).
     // 1. Decode the DeveloperNotification envelope
     let notification: Record<string, unknown>;
     try {

@@ -1,6 +1,6 @@
 /**
  * Office-lead fields shared by the website form (website/officeLeads.ts) and the Instagram DM agent's intake
- * (instagram/aiAgent.ts cleanLead). Pure; tested through officeLeads.test.ts and aiAgent.test.ts.
+ * (the social agent's cleanLead in its own repo). Pure; tested through officeLeads.test.ts.
  */
 export const OFFICE_LEAD_TAGS = ["insta-leads-story", "prospect", "office-owner"] as const;
 export const PROFESSIONS = ["Psychologist", "Life coach", "Therapist", "Nutritionist", "Physiotherapist", "Other"] as const;

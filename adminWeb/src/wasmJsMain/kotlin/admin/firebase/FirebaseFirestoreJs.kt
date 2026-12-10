@@ -16,6 +16,9 @@ external fun setDoc(ref: DocRef, data: JsAny, options: JsAny): Promise<JsAny?>
 
 external fun deleteDoc(ref: DocRef): Promise<JsAny?>
 
+/** `increment(n)`: the field transform the app's `FieldValue.increment` sends (hashtag_usage counts). */
+external fun increment(n: Int): JsAny
+
 external fun collection(db: Firestore, path: String): JsAny
 
 external fun where(field: String, op: String, value: JsAny): JsAny

@@ -2,7 +2,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { HttpsError } from "firebase-functions/v2/https";
 import { leadDocId, leadTags, normalizeWhatsApp, officeLeadEmail, ownerAlertText, parseOfficeLead, profession } from "./officeLeads";
-import { LEAD_COLUMNS, leadRow } from "../instagram/rulesSheet";
 
 const form = { name: "Rana K", email: "Rana@Example.com", whatsapp: "00961 76 701 865", profession: "life coach", city: "Beirut", consent: true, utm_source: "instagram", utm_medium: "story" };
 
@@ -40,9 +39,3 @@ test("the admin email escapes the visitor's text and links WhatsApp", () => {
   assert.ok(ownerAlertText(l).includes("+96176701865"));
 });
 
-test("Leads rows carry WhatsApp, source and tags under the header", () => {
-  const row = leadRow("web_x", { name: "Rana", email: "r@x.co", whatsapp: "+96176701865", source: "insta_story_form", tags: ["insta-leads-story", "prospect"], updatedAt: 0, consentAt: 0 }, 1);
-  assert.equal(row.length, LEAD_COLUMNS.length);
-  assert.equal(row[LEAD_COLUMNS.indexOf("whatsapp")], "+96176701865");
-  assert.equal(row[LEAD_COLUMNS.indexOf("tags")], "insta-leads-story, prospect");
-});

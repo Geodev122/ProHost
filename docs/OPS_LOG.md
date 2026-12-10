@@ -886,6 +886,172 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - K8 verified 5 Dec (front-desk session, read-only `wasetup`): stored WABA ID correct, review approved, business verified, app
   subscribed, webhook `/wa-webhook` active (messages + smb_message_echoes), number connected, quality green, still on the Business app.
   "Can send: limited" only because WhatsApp calling over SIP is not set up; messaging is available. Nothing changed.
+- 10 Dec 2026 — G4 (agent clean-up, 9 days after the switch). Week check: social-agent `health` switch on, adapter round trip OK;
+  `igsmoke` all checks pass; ProHost `logerrors 168` has no adapter errors (one burst of HTTP 400 GETs on admin callables on 6 Dec and
+  30 unauthenticated `billingSyncJob` calls, last 6 Dec 10:15: not agent-related, noted for a separate check). `agentcleanup
+  social-agent-999`: Owner removed from the CI account, re-check "policy not readable (403) = access gone". Agent code, its 11
+  functions, the Control Room copy, the webhook rewrites and the agent Maintenance tasks removed (deploy deletes the functions).
+  J6: Instagram token 20 days left; the 7 Dec renewal failed (fixed in social-agent: daily retries, reason logged; renewed tokens are
+  handed to ProHost's content studio through `agentAdapter` op `studioToken`).
+- 10 Dec 2026 — G4 finished. Deploy 48478835849 (1f61bc7) green: 11 agent functions deleted, `agentAdapter` kept. The deploy left
+  `igSheetSync` (ACTIVE + Scheduler job): new Maintenance `fndelete` (allow-list) deleted both, dry run after = 404. social-agent
+  `health` after the deploy: adapter round trip OK; `officeleadsmoke` OK (lead reaches the agent and the contact book); `iginsights`
+  reads the studio token (20 days left). `igpurge apply` (owner chose "Delete old copy", 8 Dec): 148 docs in 8 `ig_*` collections,
+  3 `app_config/instagram_*` docs and 9 copied key fields deleted, `ig_stats/published` and the token fields kept; recount 0.
+  `iamtrim run-ig apply` refused (HTTP 403 "Policy update access denied", like E8): optional owner click, steps in `GCP_IAM.md`.
+  Lesson: a `--force` deploy does not always delete a scheduled function; check prodcheck's `notInCode` after removing exports.
+- 10 Dec 2026 — Google reinstated prohost-f766f (9 Dec 17:45 UTC, "fix any outstanding issues"). Read-only checks on `main`
+  (`hostingcheck`, `keysecurity`, `iamaudit`, `activityaudit`): Hosting serves again (live release 10 Dec 05:59), pro-host.tech stays
+  on Netlify; 7-day sensitive activity = CI `SetIamPolicy` at the 3 and 10 Dec deploys (the "Project-IAM-changed" mails), the owner's
+  5 Dec console change and 3 Dec Maps key; nothing unknown. Outstanding owner steps listed in `GCP_IAM.md` and tracker M6.
+  Cloud Run warnings worth a look later: `changeslotprice` 12× `app_check_unverified` (E2 on 13 Dec), `assigninitialrole` 2× "Invalid
+  request" (malformed calls).
+- 10 Dec 2026 — Launch blocker fixed in code (§125 step 1): new listings by Pro Hosts were refused by the rules because the save sent
+  `isActiveSubscription=true`. Host saves now send `toOwnerWriteMap()` (no server-owned flags) as a merge. Rules 61/61, e2e 18/18
+  (one new test goes through the rules with the host's token), functions 218/218, all run locally (the Firestore emulator jar
+  downloads here). Lesson: e2e writes with the Admin SDK skip the rules, so a client payload must also be replayed through the rules.
+- 10 Dec 2026 — §125 step 1b: `assignInitialRole` records consent and mails the verification link on a resumed sign-up too
+  (`roles/registrationDraft.ts`, both branches). Reproduced first: the new e2e test failed on the old function, passes now.
+- 10 Dec 2026 — Parity Gate red with no app change: 25 renders (explore_list, saved, space_details, share_menu, listing_edit × 5)
+  differed on 1f61bc7 and bdabc66. Cause: Unsplash re-encoded two of the three mock listing photos since 3 Dec (CI logs: 947211 →
+  934608 and 1975791 → 1915987 bytes). Fix: the golden is re-rendered from the unchanged app as `golden-v1058p`, its photos stored
+  at `refs/design-shots/golden-v1058p-photos`, and every render reads them from there (`DESIGN_PHOTOS_REF`). Lesson: a render input
+  fetched from the internet is part of the golden; store it with the golden.
+- 10 Dec 2026 — Release 1.0.59 (59) / iOS 1.0.4: the new-listing save fix (bdabc66) alone, no UI change. NIGHTHAWK 0 critical /
+  0 high; CI on bdabc66: Migration Checks, Admin Web, Android build + unit tests + R8, iOS CI green; Parity Gate red only for the 25
+  photo renders that are also red on main (Unsplash re-encode, fixed in bd511be). Production at 100 % (owner rule).
+- 10 Dec 2026 — §125 step 2 (owner: "Name + WhatsApp"): sign-up is one screen (full name + WhatsApp, Finish with the terms line);
+  photo, country and city are asked when first needed (RequirementsSheet, now with "Use my current location"). Ships in 1.0.60 /
+  iOS 1.0.4 (iOS 1.0.3 is live since 4 Dec; see the release line below).
+- 10 Dec 2026 — §125 step 3 (owner's listing answer): the listing wizard is two steps, Your place · Divisions, with no cover photo;
+  edits use the same modal and open on Divisions; booked prices change only through Change price. New pure helpers with tests:
+  `ListingBuilder` (every save; an admin edit keeps the owner's name, email and photo), `ListingDefaults` / `QuickPrice`, `FloorInfo`;
+  `ListingDivisions` reworked (`RentMode`, photos from divisions, `withLivePrices`). The web editor uses the shared
+  `keepingServerOwnedFields` (now top level) and keeps the owner's email (it wrote "" before). Kotlin can't be compiled here (Google
+  Maven is blocked), so CI compiles it. Ships with the sign-up change in 1.0.60 / iOS 1.0.4.
+- 10 Dec 2026 — G4 follow-up (Maintenance `logerrors 120` and `120:billingsyncjob`, read-only): the 6 Dec burst was an outside scan,
+  not our code: every callable got 2 GETs at 09:45-09:47 (HTTP 400 "invalid method", logged by firebase-functions as ERROR) and
+  `billingSyncJob` got 30 calls without a token in under a second at 10:15 (Cloud Run 401). No workflow of ours ran then and none
+  since; the functions refused all of it. Nothing to fix. `changeslotprice` 4× `app_check_unverified` (HTTP 401) is E2 (13 Dec).
+- 10 Dec 2026 — E12: every scheduled job runs on one instance (`ONE_INSTANCE`, `lib/eventAge.ts`); `favoritesSync` drops events older
+  than 1 h and `playBillingRtdn` older than 6 h (v2 event triggers have no `maxRetrySeconds`; Eventarc retries ~24 h). Functions
+  225/225. The CI cost guard (Q7) is already in place via path filters and cancel-in-progress. H3: `PlayOfferText` / `PlayPromo`
+  are already shared with no `java.util.Calendar`; the billing-date seam stays on purpose. Stale `igsetup` hint in `run.js` now
+  points to the social agent's Maintenance.
+- 10 Dec 2026 — Website wording (owner: "studio" is read the wrong way; say clinic, office, coworking space; more audience
+  keywords). The site no longer says "studio": the studio page became `/coworking-space-rental` (hot desks, shared offices, small
+  teams); `/studio-rental` and `/studio-rental-beirut` 301 there (`LEGACY_SLUGS`, `firebase.json`, `public/_redirects`, sitemap
+  and its test). Home, `/get`, `/ar`, `/partner`, `/list-your-office` and every landing page regenerated with wider keywords
+  (clinics, therapists, psychologists, doctors, dentists, coaches, trainers, freelancers, remote workers, startups); the Studios
+  case card is now Therapy practices; the contact form role "Studio" is now "Therapy practice" (address book keeps the old one).
+  Mail footer and share pictures (`og-hero.jpg`, new `og/coworking-space-rental.jpg`) match. The Play listing text
+  (`play/store-listing/*.txt`, pasted by the owner) and the App Store text (`ios/store/metadata.json`, sent with iOS 1.0.4) say
+  coworking instead of studio. Functions 225/225.
+- 10 Dec 2026 — Parity Gate 48501630130 (fcfec86): the diff job's re-render could not start because the ubuntu-26.04 runner image
+  20261207 answers "Unable to locate package libfaketime" (image 20261129 installed it). New `scripts/migration/install_faketime.sh`
+  (the package, then the package with universe enabled, then upstream v0.9.10 built from source to the same path; tested here:
+  the preloaded `date` reads 8 Nov 2026 11:16) used by all three install steps. The first pass showed only the approved prefixes
+  plus 15 small clock-dependent renders (delete_account, profile, profile_verify_email) that the re-render exists for.
+  iOS CI 48501630145 on fcfec86 green: the iOS header compiles again after the NAME_MAX / MIN / MAX renames.
+- 10 Dec 2026 — Owner: "finish before releasing version 60 in Play Store and 104 in iOS". The iOS hotfix build 1.0.4 (listing save
+  only, TestFlight run 48497085221) is not submitted; iOS 1.0.4 is the full release (listing fix, one-step sign-up, two-step listing),
+  built again from the release commit, with Android 1.0.60. `ios/store/metadata.json` `nextVersion` now carries the full notes.
+  iOS 1.0.3 (with the listing-save bug) stays live until then.
+- 10 Dec 2026 — Integration audit R1.0.60 (`docs/migration/audits/R1.0.60-2026-12-10.md`): 0 critical, 0 high, 2 medium, 12 low;
+  functions, rules, e2e, vectors, parity table, strings and CLAUDE index all pass. Fixed the same day: Play notifications keep their
+  full retry window again (a 6 h cut-off could leave an unacknowledged purchase to be refunded), scheduled jobs run one request at
+  a time, an old listing's cover no longer replaces room 1's photo, a divided listing no longer shows an invented "$500/mo",
+  closed dates can be cleared, the name check trims like the server, web "New listing" counts hashtags, docs. Functions 226/226,
+  rules 63/63, e2e 19/19. Left for the owner: F4 (blank country reads as Lebanon) and F5 (admin edits of booked prices).
+- 10 Dec 2026 — **3D home page** (owner: "redesign the home page more interactively into a 3D interactive website"). The hero of
+  `/` and `/ar` is a turnable three-floor building in pure CSS 3D (`public/home3d.css`, `public/home3d.js`): six rooms (meeting,
+  training, office, coworking, clinic, therapy), drag or arrow keys to turn, tap a room for its card and again for its landing page,
+  a slow sway and room tour when idle; the "For professionals" photo became a 3D phone with the app's map; cards tilt to the
+  pointer and sections rise into view. Reduced motion: none of the motion; no JS: the old hero stays. Lesson: chips placed inside
+  the turning world always met a label somewhere in the sway, so they are a flat layer in spots measured free at every pose and
+  tour lift from 320 to 1920 px. New check `node scripts/website/check-home3d.js` (text-only Playwright, both pages, 7 widths,
+  exit 1 on a problem): OK.
+- 10 Dec 2026 — **Parity Gate run 48507772046 (46867de)**: 15 renders differed in the same way on every re-render, so the frozen
+  clock works (libfaketime installed). Causes, from the gate's text: the 1.0.59 bump changed one version digit on profile and
+  Delete account, and the profile card now showed "—" for a member without a place (from the one-screen sign-up). Fix: the
+  renders print the golden's version (`DesignScreenshotTest.GOLDEN_VERSION_NAME`, a harness fix like the clock), and the dash is
+  reverted (the card shows an empty place line as before) and proposed to the owner in DECISIONS.md instead of approving it
+  without an OK. iOS CI 48507772085 green; Admin Web and Migration Checks green on 46867de.
+- 10 Dec 2026 — **Payments and promo, read-only check before 1.0.60 / iOS 1.0.4** (owner: "check iOS accepts payment, the promo
+  code works, payment works on Play and iOS"). Play (Maintenance `playcatalog` run 48512871652): Unlimited `pro-monthly1` $17.99 and
+  `pro-yearly` $159.99 ACTIVE, 1 listing `single-monthly` $4.49 and `single-yearly` $44.99 ACTIVE (174 regions); offer
+  `red-december` ACTIVE on `single-yearly` (1 year free, new customers, tags promo / code-reddecember / ends-20261231), every other
+  offer INACTIVE; offer lint no warnings; redeem plumbing 0 unlinked, 0 parked. App Store (ios-inspect runs 48512875536,
+  48513063799, 48514394600): all 4 subscriptions APPROVED, offer code REDDECEMBER on `prohost.single.yearly` (ONE_YEAR FREE_TRIAL)
+  with its custom code, PROHOST2026 off; prices in force $17.99 / $159.99 (from 23 Nov) and $4.49 / $44.99. Fixed: `asc_audit` and
+  the `asc_prepare` subscriptions step read the first USA price record, so after the 23 Nov change they reported $8.99 / $79.99 and
+  kept planning the change; both now take the latest record that has started (042c328). App code: iPhone REDDECEMBER opens the
+  App Store redemption page for app 6831983164 (the live app id); other codes open StoreKit's sheet; redeemed purchases arrive
+  through `Transaction.updates` → `verifyAppleTransaction`. A real purchase on each store stays the owner's B2 test.
+- 10 Dec 2026 — `logerrors 24` (run 48513250082): 1 error, `deleteOwnAccount` "Could not get operation details" at 07:44, inside
+  the 07:35–07:48 deploy (build-and-deploy 48496985672), so a deploy message, not a failed deletion. Warnings: App Check
+  unverified / 401 on `changeSlotPrice`, `assignInitialRole`, `recordClientAuditLog` (old clients; E2 decides enforcement 13 Dec).
+- 10 Dec 2026 — **Deploy of the 3D home page**: CI on 6b3d916 all green (Parity Gate 48512762831 "285 compared, 0 not identical,
+  0 extra, 50 approved"; iOS CI 48512762864; Admin Web; Migration Checks). `main` fast-forwarded 4922f2b → dd8fde5 (site deploy
+  to Netlify, backend deploy with the R1.0.60 audit fixes: event-age guards, favorites sync).
+- 10 Dec 2026 — **Listing save review fixed** (code review of the compact wizard, read-only, then fixes): owner saves now replace
+  each sent field (`mergeFields`) instead of deep-merging `pricing`; no draft auto-save after Publish; the pin is kept when Next is
+  tapped right after a drag; division D- codes are no longer re-minted on every save; old Sunday-only schedules keep Sunday; no
+  junk drafts from a category tap; Publish waits for uploads; a failed edit stays open. Owner question: admins editing booked
+  divisions (DECISIONS.md). Lesson: Firestore `merge: true` deep-merges nested maps, so a save that must remove nested keys needs
+  `mergeFields` (or the full map at top level).
+- 10 Dec 2026 — **Sign-up review fixed** (code review of the one-screen sign-up, read-only, then fixes): see PROGRESS "sign-up:
+  review findings fixed". Lesson: an async lookup started on screen open (device country) must not overwrite a value the person
+  set meanwhile; guard it with "only if still untouched".
+- 10 Dec 2026 — Play probe (release-bundle 48517320872): production track 1.0.59 (59) completed; public store page still 1.0.58,
+  so 1.0.59 is not live yet and `published.txt` stays 1.0.58. Site deploy 48516441127: Netlify production, probe 200 on /, legal
+  pages, /get, a landing page, assetlinks, robots, sitemap, /console/ (this session cannot reach the site itself).
+- 10 Dec 2026 — `prodcheck` after the deploy (Maintenance 48519432937): functions exported 91 / deployed 92 (plus the mail
+  extension), none missing, all nodejs22; indexes 7 READY; public pages 200; SEO 13 URLs, 7 legacy redirects OK; RTDN self-test
+  delivered in ~5 s; mail last 24 h 3 SUCCESS; listings/bookings all have codes. iOS CI on `main` (48516441115) was cancelled
+  after 15 min without a macOS runner (no build ran); the same code passed iOS CI on the branch (48512762864).
+- 10 Dec 2026 — **Release 1.0.60 (60) / iOS 1.0.4 prepared**: versionCode 60, notes `docs/release/1.0.60-notes.txt` (EN/AR, same
+  text as the App Store's `nextVersion.whatsNew` for 1.0.4). NIGHTHAWK 0 critical / 0 high. Ships after CI is green on the release
+  commit and `main` is fast-forwarded: `release-bundle` production at 100 %, then `ios-testflight` 1.0.4 and `ios-inspect`
+  newversion,build,submit.
+- 10 Dec 2026 — Parity Gate 48519806867 (release commit 96af8f7): build, unit tests and R8 green, 5 of 6 render shards green;
+  shard 1 ran on a runner image without the libfaketime package and the source fallback failed to compile (`-Werror` on a
+  glibc/gcc where `strchr` keeps `const`). No render ran, no app code involved. `install_faketime.sh` now builds the fallback with
+  `-Wno-error` (checked locally: builds, `date` under it prints the frozen 8 Nov 11:16). Gate re-run by dispatch on the branch head.
+- 10 Dec 2026 — Owner answered the four app questions (DECISIONS.md): hide the empty place line (done on the profile card,
+  10 renders approved); admins not locked on booked divisions; location text kept; delete old phone-only accounts. Read-only
+  checks: `smsauth` (48529969694): phone provider still enabled, SMS denylist IQ,YE, no reCAPTCHA / toll-fraud protection, 0 test
+  numbers; `authorphans` (48529983938): 37 accounts without a profile, all with an email (google 32, password 3, apple 2), none
+  phone-only. `prodcheck` (48519432937): 121 Auth accounts, no phone provider. So there is nothing to delete. The new
+  `authconfig retirephone` (guarded: refuses while any account uses phone) is on `main` (7eba688) but not run: the session's
+  safety check stopped it as a production change, so it waits for the owner's OK (M6). Main deploys of 7c653ee green:
+  build-and-deploy 48528493260, site 48528493264. TestFlight run 48528572969 cancelled so 1.0.4 carries the profile-card change.
+- 10 Dec 2026 — Branch 66c1871/6b54982 (profile card, records): Parity Gate 48530570769 285 compared, 0 not identical, 0 extra,
+  60 approved (the 10 profile renders added); Admin Web 48530570764 and Migration Checks 48530733649 green; branch iOS CI was
+  cancelled twice without a macOS runner (infra), the same code passed iOS CI on `main` (48533388782). NIGHTHAWK on 6b54982:
+  0 critical / 0 high (45 medium, 18 low, unchanged). `main` fast-forwarded to 6b54982; backend 48533388909 and site
+  48533388771 deploys green.
+- 10 Dec 2026 — **Android 1.0.60 (60) released on Google Play production at 100 %** (release-bundle 48533410017 from `main`
+  6b54982: bundle, mapping and native symbols uploaded; notes en-GB; the Play listing has no Arabic language). `published.txt`
+  moves when the public store page shows it. iOS 1.0.4 TestFlight build started (ios-testflight 48537402974, run 33).
+
+- 10 Dec 2026 — Play probe (release-bundle 48549757659, read-only): production track 1.0.60 (60) completed at 100 %; the public
+  store page still shows 1.0.58 (updated 2 Dec), so Google is still reviewing and `published.txt` stays 1.0.58. iOS build
+  1.0.4 (33) uploaded to App Store Connect at 12:48 UTC (ios-testflight 48537402974, CFBundleVersion 33 read from the IPA).
+- 10 Dec 2026 — iOS 1.0.4 What's New: the 🎁 copied from the Android notes (d1644b3) would have been refused by Apple (409
+  INVALID_CHARACTERS) and both locales skipped; `metadata.json` now says "Red December: your first year…" / "ديسمبر الأحمر: سنتك…",
+  no emoji anywhere in the store text (scanned). Lesson in `docs/claude/build-release.md` (App Store releases). Snapshot
+  48552392498: build 33 VALID, 1.0.3 READY_FOR_SALE, no editable version.
+- 10 Dec 2026 — **iOS 1.0.4 (33) submitted for App Review** (`WAITING_FOR_REVIEW`, release after approval). First submission
+  (ios-inspect 48552886158, `newversion,build,submit`) carried 1.0.3's copied store text ("Clinics, offices, studios", studio in
+  keywords and description); withdrawn (48553380886), dry run (48553659222), then 48553954529 `info,version,build,submit`: new
+  subtitle "Clinics, offices & coworking" / "عيادات ومكاتب ومساحات عمل", keywords, description and promotional text from
+  `metadata.json`, build 33 attached, submitted. What's New is the 1.0.4 text without emoji. Builds 31 and 32 not submitted.
+  `asc_prepare.py` info section now edits the editable app info's own languages (cb59abf). Recipe in build-release.md.
+- 10 Dec 2026 — Maintenance `logerrors 24` (48554581317, read-only): 1 error — `deleteOwnAccount` "Could not get operation details"
+  at 07:44 UTC is Google's deploy operation during backend deploy 48496985672 (first pass), redeployed by the retry step
+  ("Successful update operation" 07:45:36); no user call failed. 43 warnings: App Check unverified (E2, not enforced) and
+  unauthenticated 401 probes on `changeSlotPrice` / `assignInitialRole` (09:55, the `prodcheck` run). Nothing to fix.
 
 ## 2026-12-10 — Red December boost ad (EN + AR), 3-tile grid row, December Instagram plan cancelled
 - Owner (10 Dec): boost ad for clinic and office owners (download, list this December, a year free with REDDECEMBER), English and

@@ -112,6 +112,9 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
         val name = "${screen}_$variant"
         File(out, "_last_${System.getProperty("design.shard").orEmpty().replace('/', 'o')}.txt").writeText(name) // the render a hung run was in
         useLocalPhotos()
+        // The profile and Delete account print the app version: render the golden's, so a version bump is never a design change
+        // (1.0.58 -> 1.0.59 changed one digit in 15 renders on 10 Dec 2026). Move it with the golden when it is re-baselined.
+        com.example.util.AppInfo.versionName = GOLDEN_VERSION_NAME
         try {
             val vm = signedInViewModel(if (screen in HOST_SCREENS) UserRole.PRO_HOST else UserRole.SPECIALIST)
             applyVariantToActivity(variant)
@@ -301,8 +304,11 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
             "auth_password_create" -> LoginAuthScreen(onLoginSuccess = {}, authViewModel = AuthViewModel(vm.repository), initialStepName = "PASSWORD", initialEmail = "rana@example.com", initialIntentName = "CREATE")
             "auth_forgot" -> LoginAuthScreen(onLoginSuccess = {}, authViewModel = AuthViewModel(vm.repository), initialStepName = "FORGOT_PASSWORD", initialEmail = "rana@example.com")
             "auth_reset_sent" -> LoginAuthScreen(onLoginSuccess = {}, authViewModel = AuthViewModel(vm.repository), initialStepName = "RESET_SENT", initialEmail = "rana@example.com")
-            "registration_2" -> LoginAuthScreen(onLoginSuccess = {}, authViewModel = AuthViewModel(vm.repository), initialStepName = "REG_PLACE")
-            "registration_3" -> LoginAuthScreen(onLoginSuccess = {}, authViewModel = AuthViewModel(vm.repository), initialStepName = "REG_WHATSAPP")
+            // Sign-up is one screen since 10 Dec 2026: registration = empty, _2 = filled in, _3 = the WhatsApp number error.
+            "registration_2" -> LoginAuthScreen(onLoginSuccess = {}, authViewModel = AuthViewModel(vm.repository), initialStepName = "REG_PROFILE",
+                initialFullName = "Rana Haddad", initialPhone = "71 234 567")
+            "registration_3" -> LoginAuthScreen(onLoginSuccess = {}, authViewModel = AuthViewModel(vm.repository), initialStepName = "REG_PROFILE",
+                initialFullName = "Rana Haddad", initialPhone = "71", initialPhoneError = true)
             "profile_verify_email" -> {
                 LaunchedEffect(Unit) { vm.showEmailVerificationReminderForTest() }
                 SpecialistProfileScreen(viewModel = vm)
@@ -420,6 +426,8 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
 
     companion object {
         const val OUT_DIR = "build/design-shots"
+        /** The app version the golden baseline (golden-v1058p) was rendered at. */
+        const val GOLDEN_VERSION_NAME = "1.0.58"
 
         val SCREENS = listOf(
             "explore_list", "explore_map", "space_details", "saved", "my_rentals", "profile",
@@ -444,9 +452,10 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
             "redeem_code" to listOf(Tap.Res(R.string.redeem_code)),
             // The list opens the request's sheet; Reject there asks for an optional reason.
             "reject_request" to listOf(Tap.Literal(mockBooking2.spaceTitle), Tap.Res(R.string.reject)),
-            "listing_wizard_2" to listOf(Tap.Res(R.string.next)),
-            "listing_wizard_3" to listOf(Tap.Res(R.string.next), Tap.Res(R.string.next)),
-            "listing_wizard_3_empty" to listOf(Tap.Res(R.string.next), Tap.Res(R.string.next)),
+            // Since 1.0.60 the wizard has two steps: Your place (its folded "More details" opened for _2), then Divisions.
+            "listing_wizard_2" to listOf(Tap.Res(R.string.more_details)),
+            "listing_wizard_3" to listOf(Tap.Res(R.string.next)),
+            "listing_wizard_3_empty" to listOf(Tap.Res(R.string.next)),
             "delete_listing" to listOf(Tap.Desc(R.string.delete_listing_2)),
             "share_menu" to listOf(Tap.Desc(R.string.share)),
             "change_price_slots" to listOf(Tap.Literal(mockSpace1.title)),

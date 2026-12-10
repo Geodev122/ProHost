@@ -553,7 +553,10 @@ fun SpaceDetailsScreenContent(
                                 // Area (when it isn't the city itself), then the listing's own "City, Country".
                                 listOf(liveSpace.district.trim().takeIf { it != liveSpace.city.trim() }.orEmpty(), liveSpace.locationLine())
                                     .filter { it.isNotBlank() }.joinToString(", ").takeIf { it.isNotBlank() },
-                                liveSpace.floorInfo.takeIf { it.isNotBlank() },
+                                // Stored in English ("Floor 2"); shown in the app's language.
+                                liveSpace.floorInfo.takeIf { it.isNotBlank() }?.let { floor ->
+                                    com.example.ui.util.FloorInfo.display(floor, sharedText("ground_floor")) { sharedText("floor_x", it) }
+                                },
                                 liveSpace.capacity?.takeIf { liveSpace.subdivisions.isEmpty() }?.let { appString(Res.string.up_to_x, it) }
                             ).joinToString(" • "),
                             style = MaterialTheme.typography.bodySmall,

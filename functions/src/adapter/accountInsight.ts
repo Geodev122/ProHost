@@ -1,9 +1,9 @@
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
 import "../lib/admin";
-import { Insight } from "../instagram/appAdapter";
+import { Insight } from "./types";
 
-/** ProHost side of AppAdapter.lookupInsight (moved out of instagram/aiAccountInsight.ts, P9 step 2). Read-only. */
+/** ProHost side of AppAdapter.lookupInsight (moved out of the agent code, P9 step 2). Read-only. */
 const NOT_FOUND: Insight = { found: false, listings: 0, published: 0, drafts: 0, rentals: 0 };
 
 const days = (ms: number) => Math.floor(ms / 86_400_000);

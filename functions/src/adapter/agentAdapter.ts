@@ -18,7 +18,7 @@ import { lookupAccountInsight } from "./accountInsight";
 import { loadListingRows } from "./listingRows";
 import { leadFromDoc, needsRecording } from "../website/officeLeadSync";
 import { ownerAlertText, recordOfficeLead } from "../website/officeLeads";
-import { RELEASE_KNOWLEDGE } from "../instagram/aiRelease.generated";
+import { RELEASE_KNOWLEDGE } from "./releaseKnowledge.generated";
 import { readContentKnowledge } from "./agentContent";
 
 export const ADAPTER_DOC = "agent_adapter";
@@ -57,6 +57,8 @@ export interface AdapterDeps {
   recordLead: (doc: Record<string, unknown>, now: number) => Promise<unknown>;
   health: () => Promise<unknown>;
   knowledge: () => Promise<unknown>;
+  /** Stores the agent's renewed Instagram token as ProHost's copy (the content studio's igmedia / iginsights / igpublish). */
+  setStudioToken: (t: { accessToken: string; tokenExpiresAt: number; igUserId: string }, now: number) => Promise<unknown>;
 }
 
 export class AdapterError extends Error {
@@ -94,6 +96,16 @@ export async function runOp(op: unknown, rawArgs: unknown, s: AdapterSettings, d
     }
     case "health": return deps.health();
     case "knowledge": return deps.knowledge();
+    // 10 Dec 2026 (G4): the agent is the only one that renews @prohost.app's Instagram token (two renewals of one token could cut
+    // each other off); it hands each renewed token to ProHost for the content studio. Never logged or returned.
+    case "studioToken": {
+      const accessToken = typeof args.accessToken === "string" ? args.accessToken.trim() : "";
+      const igUserId = typeof args.igUserId === "string" ? args.igUserId.trim() : "";
+      const tokenExpiresAt = Number(args.tokenExpiresAt) || 0;
+      if (accessToken.length < 20 || accessToken.length > 2000 || /\s/.test(accessToken) || !igUserId) throw new AdapterError(400, "token and account required");
+      if (tokenExpiresAt <= now) throw new AdapterError(400, "token already expired");
+      return deps.setStudioToken({ accessToken, tokenExpiresAt, igUserId }, now);
+    }
     default: throw new AdapterError(400, "unknown op");
   }
 }
@@ -111,6 +123,14 @@ const LIVE_DEPS: AdapterDeps = {
   health: async () => ({ whatsappAlerts: whatsAppStatusLine((await getFirestore().collection("app_config").doc(WA_DOC).get()).data()) }),
   // Release notes plus what ProHost has published (agentContent.ts); the agent folds `release` into every brand prompt.
   knowledge: async () => ({ release: [RELEASE_KNOWLEDGE, await readContentKnowledge()].filter(Boolean).join("\n\n") }),
+  setStudioToken: async (t, now) => {
+    const ref = getFirestore().collection("app_config").doc("instagram");
+    const cur = String((await ref.get()).get("igUserId") ?? "");
+    // Only for the same Instagram account the studio publishes to.
+    if (cur && cur !== t.igUserId) throw new AdapterError(403, "different Instagram account");
+    await ref.set({ accessToken: t.accessToken, tokenExpiresAt: t.tokenExpiresAt, tokenRefreshedAt: now, tokenFrom: "social-agent", ...(cur ? {} : { igUserId: t.igUserId }) }, { merge: true });
+    return { stored: true, daysLeft: Math.floor((t.tokenExpiresAt - now) / 86_400_000) };
+  },
 };
 
 let cached: { at: number; s: AdapterSettings } | null = null;

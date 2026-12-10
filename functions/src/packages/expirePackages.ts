@@ -18,6 +18,7 @@ import { notifyAdminsOfSubscriptionChange } from "../billing/adminBillingAlerts"
 import "../lib/admin";
 import { sendGa4Event } from "../lib/ga4";
 import { runAs } from "../lib/runtimeIdentity";
+import { ONE_INSTANCE } from "../lib/eventAge";
 
 /**
  * Real, enforced package expiry. ownerPackageExpiryMillis was previously
@@ -39,7 +40,7 @@ import { runAs } from "../lib/runtimeIdentity";
  * hasActivePackage() also checks the live expiry timestamp itself, so a package
  * that's lapsed but not yet swept by this function already blocks publishing.
  */
-export const expirePackages = onSchedule({ ...runAs("billing"), schedule: "0 * * * *", timeoutSeconds: 540 }, async () => {
+export const expirePackages = onSchedule({ ...runAs("billing"), ...ONE_INSTANCE, schedule: "0 * * * *", timeoutSeconds: 540 }, async () => {
   const db = getFirestore();
   const now = Date.now();
 

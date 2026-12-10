@@ -10,6 +10,7 @@ import { SUBSCRIPTIONS, syncSubscription } from "./subscriptionService";
 import { ADMIN_FORCED_PLAN_ID, LEGACY_UNLIMITED_GRANT_PLAN_ID, LIFETIME_EXPIRY_MILLIS, isSupportedProduct } from "./playCatalog";
 import "../lib/admin";
 import { runAs } from "../lib/runtimeIdentity";
+import { ONE_INSTANCE } from "../lib/eventAge";
 
 const OPEN_STATUSES = ["ACTIVE", "GRACE_PERIOD", "ON_HOLD", "PAUSED", "CANCELED", "PENDING"];
 
@@ -131,7 +132,7 @@ export async function runBillingSyncOnce(): Promise<BillingSyncReport> {
   return report;
 }
 
-export const billingSyncJob = onSchedule({ ...runAs("billing"), schedule: "every 24 hours", timeoutSeconds: 540 }, async () => {
+export const billingSyncJob = onSchedule({ ...runAs("billing"), ...ONE_INSTANCE, schedule: "every 24 hours", timeoutSeconds: 540 }, async () => {
   await runBillingSyncOnce();
 });
 

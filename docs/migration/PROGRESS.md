@@ -4,6 +4,49 @@ One entry per executed step, newest at the bottom. Every step names its evidence
 
 Gate tooling in place (8 Nov 2026): `Parity Gate` workflow (build + unit tests + R8 + 280-render diff vs `refs/design-shots/golden-v1047`, never deploys), `Migration Checks` (shared TS/Kotlin test vectors, parity-table check, diff-tool tests), `scripts/migration/{diff_shots,fetch_ref,compare_android_ios,export_vectors,gen_parity_table,web_smoke}`.
 
+### 10 Dec 2026 — §125 step 2: sign-up is one screen (owner: "Name + WhatsApp")
+- `LoginAuthScreen` registration = `REG_PROFILE` "About you" only: full name (prefilled from Google/Apple and, new, from the
+  account's display name on a resumed sign-up: `SignedInUser.displayName`, iOS `AuthBridge.currentDisplayName`) + WhatsApp (SIM
+  picker offered once on Android), Finish, terms line under it. `REG_PLACE` / `REG_WHATSAPP` removed (`authStepFromSaved` maps them
+  to `REG_PROFILE`); `RegistrationRules.isValidFullName` (2..100) gates Finish; profiles store a blank country/city/profession.
+- `RequirementsSheet` (hosting) gains "Use my current location" (`ui/util/PlacePrefill.kt`, moved from sign-up) and starts from the
+  device country. An empty place shows as before (an empty line; a dash is proposed in DECISIONS.md, owner to decide). 2 strings added, 1 reworded, 10 unused removed (EN+AR; Compose resources and
+  the iOS catalog regenerated, parity 0/0). Tests: `RegistrationRulesTest`, `AuthViewModelTest` (one-screen payload),
+  `ScreenNamesTest`. Renders `registration*` and `requirements_host*` approved (`approved-changes.json`, `DECISIONS.md`).
+
+### 10 Dec 2026 — §125 step 1b: consent on a resumed sign-up (server only)
+- `functions/src/roles/registrationDraft.ts` (pure: format check, `consentFields`, `shouldMailVerification`) used by both
+  `assignInitialRole` branches; the existing-role branch (a resumed sign-up) now stamps `tosAcceptedAtMillis` / `consentVersion` once
+  and mails one verification link. Unit tests `registrationDraft.test.ts` (functions 222/222); e2e "a resumed sign-up…" (19/19)
+  failed on the old function ("consent recorded") and passes now. Ships with the next deploy of `main`, no app release.
+
+### 10 Dec 2026 — §125 step 0–1: Google reinstated the project; new-listing save fixed (launch blocker)
+- Google (9 Dec): project reinstated; the outstanding items are owner console steps (`GCP_IAM.md` "10 Dec 2026", tracker M6,
+  `OWNER_TODO` "Remind me later"). Read-only `hostingcheck` / `keysecurity` / `iamaudit` / `activityaudit` on `main`: Hosting serves
+  again, no unknown principal in 7 days.
+- **Bug:** a Pro Host's first save of a new listing (draft auto-save or Publish) sent `isActiveSubscription=true` (model default kept by
+  `keepingServerOwnedFields(null)`); the create rule accepts only false, so it was refused. An edit of a listing that never stored the
+  flag was refused for the same reason (echoing `true` changes a server field).
+- **Fix:** `SpaceListing.toOwnerWriteMap()` (map without `SERVER_OWNED_KEYS`) written with `updateWorkspaceListingFields` (merge) by
+  `addSpaceListing`, `saveListingDraft`, `updateSpaceListing`, `saveUpdatedSpace` and the web console editor; the wizard no longer sets
+  the flag; the console reads a missing flag as true. No rules change.
+- **Evidence:** new vector `tests/vectors/listing-owner-write.json` pinned by `ListingWriteVectorTest`; rules tests 61/61 (3 new: draft
+  create → edit → publish, one-save publish, old payload refused, edits of listings storing true or nothing); e2e 18/18 (new: the
+  app's payload through the rules with the host's token: old payload 403, draft 200, publish 200, stays ACTIVE with an L- code);
+  functions 218/218; vectors, parity table and rules index checks OK (all run locally in the emulators).
+
+### 10 Dec 2026 — G4: the agent code left ProHost
+- Week check (social-agent `health` + `igsmoke`, ProHost `logerrors 168`): agent healthy, no adapter errors.
+- `agentcleanup social-agent-999`: the CI account's temporary Owner removed, re-check refused = access gone.
+- Removed `functions/src/instagram/**` (73 files), 11 functions (agent + `onOfficeLeadSaved`), `tools/control-room/`, the hosting
+  rewrites, Maintenance `igsetup`/`igsmoke`/`igtest`/`aitest`/`lipublish` and `agentmove.js`. Kept `agentAdapter` (types and release
+  text moved into `functions/src/adapter/`), new op `studioToken` (the agent hands its renewed Instagram token to the studio).
+- Website leads: hand-over to the agent; on failure recorded directly. `officeleadsmoke` rewritten for that path.
+- `iamtrim run-ig` (storage.objectUser, secretmanager.secretAccessor, eventarc.eventReceiver, run.invoker) and `igpurge` (owner OK
+  8 Dec) added. Deploy 48478835849 green (11 functions deleted); `fndelete` removed the left-over `igSheetSync`; `igpurge apply`
+  deleted 148 docs + 3 config docs + 9 key fields (recount 0); `iamtrim run-ig apply` refused (403, owner click, `GCP_IAM.md`).
+  After the deploy: social-agent `health` adapter round trip OK, `officeleadsmoke` OK, `iginsights` reads the studio token.
+
 ### 5 Dec 2026 — content pages ↔ Calendar tasks, content feed for the social agent
 - LinkedIn, Instagram and ESPY donor pages keep the owner's Google Calendar tasks in step (`tools/tasksync/`, tested); Instagram
   approval page source in the repo with per-day Posted marks; content desk + Maintenance `contentfeed` + adapter `knowledge`
@@ -565,6 +608,74 @@ tracker row M6 holds the "remind me later" items (reminder 10 Dec). No app code 
 
 ### 3 Dec 2026 — legal name in the website footer (owner request, Meta business verification)
 Footer copyright on every page names the operator's legal name in Arabic and English (`build-seo-pages.js` footer(), `index.html`).
+
+### 10 Dec 2026 — Parity Gate baseline photos pinned
+Unsplash re-encoded two mock listing photos, so 25 renders differed from golden-v1058 with no app change. The gate now diffs against
+`golden-v1058p` (same app, re-rendered 10 Dec) and reads the photos from `refs/design-shots/golden-v1058p-photos`
+(`fetch_design_photos.sh`, `design-screenshots.yml` stores them for any frozen golden). No app code changed.
+
+### 10 Dec 2026 — compact sign-up and compact listing flow (§125 steps 2-3)
+Sign-up is one screen (full name + WhatsApp); photo, country and city are asked when first needed. Listing is two steps (Your place ·
+Divisions), no cover photo, edits in the same modal (opens on Divisions), booked prices through Change price. New shared pure code:
+`ListingBuilder`, `ListingDefaults`/`QuickPrice`, `FloorInfo`, `ListingPhotoStrip`; tests `ListingBuilderTest`, `ListingDefaultsTest`,
+`QuickPriceTest`, `FloorInfoTest`, `ListingDivisionsTest`. Approved renders in `approved-changes.json`. Ships in 1.0.60 / iOS 1.0.4.
+
+### 10 Dec 2026 — launch-track work (§125 step 4)
+- D10 web console: create listing (#65, `ListingCreateDialog`: the app's wizard, the signed-in admin as owner, the app's draft and
+  publish writes), the avatar on user cards and the price on listing cards (shared `ProMemberAvatar`, `lowestPriceSummary`); #56,
+  #58, #66-#70 closed as N/A with reasons in `ADMIN_PARITY.md`. Left: #4 Security ID, #6 analytics events (owner, M6).
+- E12: one instance per scheduled job; stale event retries dropped (favorites 1 h, Play RTDN 6 h); CI cost guard already in place.
+- G4 follow-up: the 6 Dec errors were an outside scan, nothing to fix. H3: `PlayOfferText` needs no change.
+- iOS lesson: `RegistrationRules.NAME_MAX` clashed with the `limits.h` macro in the iOS header; renamed (and `FloorInfo` MIN/MAX).
+
+### 10 Dec 2026 — website: no "studio", coworking page, audience keywords
+`/studio-rental` → `/coworking-space-rental` (301s kept for both old slugs); every page's keywords name the real audience (clinics,
+therapists, doctors, offices, coworking, meeting and training rooms). Generated pages rebuilt from `scripts/website/seo-pages.js`.
+Store texts (Play files, App Store metadata) match. CI: libfaketime install made robust (`install_faketime.sh`).
+
+### 10 Dec 2026 — website: 3D home page; gate determinism
+- `/` and `/ar` hero: interactive CSS 3D building (`public/home3d.css`, `public/home3d.js`, `/ar` via `build-seo-pages.js`
+  `extraHead`/`HOME3D_VERSION`); 3D phone in "For professionals", tilt cards, scroll reveal; reduced-motion and no-JS fallbacks.
+  Evidence: `node scripts/website/check-home3d.js` OK (/ and /ar, 320–1280 px, touch and mouse, motion, no-JS).
+- Parity Gate: renders print the golden's version (`GOLDEN_VERSION_NAME` 1.0.58); the profile card's dash for an empty place is
+  reverted pending the owner (DECISIONS.md, §125 sign-up). Expected next gate: only the approved prefixes differ.
+
+### 10 Dec 2026 — listing saves: review findings fixed (owner: "make sure listings are saved and published properly")
+- Owner saves are `mergeFields` (each sent field replaced whole) on Android, iOS (`FirestoreBridge.setDocumentFields`) and the web
+  console (`replaceFields`): a deep merge kept removed hour prices, distribution keys and the booking window. Tests:
+  `BridgedFirestoreGatewayTest.ownerListingSavesReplaceEachSentFieldWhole`, e2e removal case.
+- Wizard: no auto-save after Publish/Save (it could turn a just-published listing back into a Draft); pin set when the map stops,
+  address lookup survives Next; division D- codes kept (`ListingWriteVectorTest`); old Sunday flag shows as the Sun chip
+  (`ListingBuilderTest`); drafts need the host's own name or address; Publish/Save wait for uploads ("Uploading…"); a failed edit
+  stays open. Owner question added: admins editing booked divisions (DECISIONS.md).
+
+### 10 Dec 2026 — sign-up: review findings fixed
+- Read-only review of c09a3d1 (no blocker; nobody gets stuck). Fixed: Profile details saved "Lebanon" for a blank country (the
+  menu's first entry); a slow device-country lookup could replace the country of a SIM number picked meanwhile (sign-up) or a
+  country chosen in the requirements sheet; "Start over" kept the first account's name and number; on iPhone every sign-up opened
+  with "no number to share" (the SIM picker is Android-only); the name is sent trimmed like the server checks it. iOS now has a
+  device country (Settings region), like Android's locale fallback. Owner questions: phone-only legacy accounts, the location text.
+
+### 10 Dec 2026 — owner's answers to the four app questions
+- Owner: "hide the empty place line; do not lock booked divisions for admins; keep location text; delete old phone-only accounts".
+- Profile card (`DrawerIdentityCard`): a member without a place has no place line; the member ID takes the row (the loading card
+  keeps its dash). The 10 `profile*` / `profile_verify_email*` renders are on `approved-changes.json`.
+- Admins keep the free edit of booked divisions; the location text before "Use my current location" stays. No code change.
+- Phone-only accounts: none left (Maintenance `prodcheck`: 121 Auth accounts, all Google, password, Apple or the old email code;
+  `authorphans`: the 37 without a profile all have an email). The phone provider was still on in Firebase Auth (no SMS fraud
+  protection, billing on), so new phone-only accounts could still be made with the public key: new Maintenance step
+  `authconfig retirephone` turns it off, refusing while any account still signs in by phone. Not run yet: it changes production
+  Auth, so it waits for the owner's OK (M6). DECISIONS.md updated.
+
+
+### 10 Dec 2026 — releases: Android 1.0.60 and iOS 1.0.4
+- Android 1.0.60 (60) on Google Play production at 100 % (release-bundle 48533410017); probe 48549757659: production track 1.0.60,
+  public store page still 1.0.58 while Google reviews it (`published.txt` stays 1.0.58 until it shows).
+- iOS 1.0.4 (33) built from the release commit (ios-testflight 48537402974) and submitted for App Review with the new store text
+  (no "studio", subtitle "Clinics, offices & coworking"), What's New without emoji (Apple refuses emoji). Fixed on the way:
+  `asc_prepare.py` name/subtitle edits now use the editable app info's own languages.
+
+### 10 Dec 2026 — Red December boost ad and grid row
 - 2026-12-10: Red December boost ad and grid row (owner request). Two 9:16 ads (English and Lebanese Arabic narration, hook "Your clinic
   costs you money every day.") and a 3-tile grid row that reads as one picture, EN and AR sets, in `marketing/red-december-boost/`
   (project `marketing/studio/projects/2026-12-10-red-december-boost/`). Lint 0 errors on all; EN -14.57 LUFS / TP -1.66, AR -14.34 / -2.19.

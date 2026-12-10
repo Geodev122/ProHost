@@ -37,6 +37,9 @@ import com.example.shared.resources.strategy_hourly_hint
 import com.example.shared.resources.strategy_monthly
 import com.example.shared.resources.strategy_monthly_hint
 import com.example.shared.resources.strategy_shift
+import com.example.shared.resources.prices_vary
+import com.example.shared.resources.same_price_everywhere
+import com.example.shared.resources.set_times_one_by_one
 import com.example.shared.resources.strategy_shift_hint
 import com.example.shared.resources.switch_on_each_day_this_room_is_offered
 import com.example.shared.resources.t_02d_00
@@ -110,14 +113,14 @@ fun RentalPricingConfigEditor(
                 if (config.strategyType != type && strategyLocked) {
                     UiMessages.show(sharedText("rental_type_locked"), long = true)
                 } else if (config.strategyType != type) {
+                    // A new price set starts from the standard shifts and the current month (ListingDefaults).
+                    val fresh = com.example.ui.util.ListingDefaults.forStrategy(type, com.example.ui.util.IsoDate.todayDate(), config.bookingHorizonMonths)
                     emitConfig(
-                        RentalPricingConfig(
-                            strategyType = type,
-                            monthly = if (type == RentalStrategyType.MONTHLY) config.monthly ?: MonthlyConfig() else null,
-                            hourly = if (type == RentalStrategyType.HOURLY) config.hourly ?: HourlyConfig() else null,
-                            shiftBased = if (type == RentalStrategyType.SHIFT_BASED) config.shiftBased ?: ShiftBasedConfig() else null,
-                            dayBased = if (type == RentalStrategyType.DAY_BASED) config.dayBased ?: DayBasedConfig() else null,
-                            bookingHorizonMonths = config.bookingHorizonMonths
+                        fresh.copy(
+                            monthly = if (type == RentalStrategyType.MONTHLY) config.monthly ?: fresh.monthly else null,
+                            hourly = if (type == RentalStrategyType.HOURLY) config.hourly ?: fresh.hourly else null,
+                            shiftBased = if (type == RentalStrategyType.SHIFT_BASED) config.shiftBased ?: fresh.shiftBased else null,
+                            dayBased = if (type == RentalStrategyType.DAY_BASED) config.dayBased ?: fresh.dayBased else null
                         )
                     )
                 }
@@ -125,7 +128,21 @@ fun RentalPricingConfigEditor(
         )
         afterStrategy?.invoke(this)
 
-        when (config.strategyType) {
+        // One price for every open time, typed once; the table below is for times and prices that differ (folded while the
+        // prices are all the same). Per-person rooms price through their tiers, and Monthly already has one price.
+        val quick = !availabilityOnly && config.strategyType != RentalStrategyType.MONTHLY
+        var showTable by remember(config.strategyType) {
+            mutableStateOf(!quick || (config.hasRealPrice() && com.example.ui.util.QuickPrice.uniformPrice(config) == null))
+        }
+        if (quick) {
+            QuickPriceField(config = config, operatingDays = operatingDays, openingHour = openingHour, closingHour = closingHour, onApply = emitConfig)
+            TextButton(onClick = { showTable = !showTable }) {
+                Text(appString(Res.string.set_times_one_by_one), style = MaterialTheme.typography.labelLarge)
+                Icon(if (showTable) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null)
+            }
+        }
+
+        if (showTable) when (config.strategyType) {
             RentalStrategyType.MONTHLY -> MonthlyStrategyEditor(
                 config = config.monthly ?: MonthlyConfig(),
                 onConfigChange = { emitConfig(config.copy(monthly = it)) }
@@ -153,6 +170,45 @@ fun RentalPricingConfigEditor(
                 availabilityOnly = availabilityOnly
             )
         }
+    }
+}
+
+/**
+ * "Same price at every open time": typing a price fills every open hour, shift or day with it (QuickPrice). Shows a hint when
+ * the prices differ (set in the table), and stays empty then.
+ */
+@Composable
+private fun QuickPriceField(
+    config: RentalPricingConfig,
+    operatingDays: List<String>,
+    openingHour: String,
+    closingHour: String,
+    onApply: (RentalPricingConfig) -> Unit
+) {
+    val uniform = com.example.ui.util.QuickPrice.uniformPrice(config)
+    var text by remember(config.strategyType) {
+        mutableStateOf(uniform?.let { com.example.util.NumberFormats.plainAmount(it) } ?: "")
+    }
+    InputField(
+        value = text,
+        onValueChange = { raw ->
+            text = cleanPrice(raw)
+            text.toDoubleOrNull()?.takeIf { it > 0.0 }?.let { price ->
+                onApply(
+                    com.example.ui.util.QuickPrice.apply(
+                        config, price, operatingDays, openingHour, closingHour, com.example.ui.util.IsoDate.todayDate()
+                    )
+                )
+            }
+        },
+        label = appString(Res.string.same_price_everywhere),
+        prefix = "$",
+        suffix = com.example.ui.util.SpaceCalculationUtils.strategyUnitLabel(config.strategyType),
+        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal),
+        modifier = Modifier.fillMaxWidth()
+    )
+    if (uniform == null && config.hasRealPrice() && text.isBlank()) {
+        Text(appString(Res.string.prices_vary), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

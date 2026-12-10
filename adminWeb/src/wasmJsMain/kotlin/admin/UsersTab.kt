@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.ui.components.ProMemberAvatar
 import com.example.ui.theme.AmberWarning
 import com.example.ui.theme.CarnationOrange
 import com.example.ui.theme.CarnationOrangeContainer
@@ -280,6 +281,9 @@ private fun UserCard(u: Json, onProfile: () -> Unit, onEdit: () -> Unit, onActio
   Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
     Column(Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
       Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        // The Android card's avatar (AdminUsersTab: ProMemberAvatar, 44 dp, the profile photo or the initials).
+        ProMemberAvatar(name = u["fullName"].str(), isVerified = verified, size = 44.dp, imageUrl = u["profilePictureUrl"].str().ifBlank { null })
+        Spacer(Modifier.width(Spacing.md))
         Column(Modifier.weight(1f)) {
           Text(u["fullName"].str(), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
           Text(u["email"].str(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

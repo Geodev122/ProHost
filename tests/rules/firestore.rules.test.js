@@ -1,6 +1,7 @@
 // Firestore security rules tests (run in the emulator: `npm test` in tests/rules).
 // Covers the production-readiness findings: booking creation/transitions, profile
 // server-owned fields and contact details, listing server fields and counters.
+import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { after, before, beforeEach, describe, test } from "node:test";
 import {
@@ -161,6 +162,17 @@ describe("user_profiles", () => {
     await assertFails(setDoc(doc(db, "user_profiles", "newbie"), { role: "SPECIALIST", isVerified: false, blockedUserIds: ["host1"] }));
     await assertSucceeds(setDoc(doc(db, "user_profiles", "newbie"), { role: "SPECIALIST", isVerified: false, fullName: "N" }));
   });
+  test("the one-screen sign-up's profile write is accepted (blank place, no photo, no profession)", async () => {
+    // ProfilesRepository.registerMember after assignInitialRole: AppUser.toFirestoreMap() minus PROTECTED_UPDATE_FIELDS,
+    // merged, for a name + WhatsApp sign-up (audit R1.0.60, F11). country stays "" (a missing key reads as Lebanon).
+    const write = {
+      id: SPEC, email: "s@x.com", fullName: "Sam Specialist", specialty: "", phone: "+96170000001",
+      profilePictureUrl: null, country: "", governorate: "", city: "", savedSpaceIds: [], isDemo: false, updatedAt: Date.now(),
+    };
+    await assertSucceeds(setDoc(doc(specCtx(), "user_profiles", SPEC), write, { merge: true }));
+    // The same write with any protected field is refused.
+    await assertFails(setDoc(doc(specCtx(), "user_profiles", SPEC), { ...write, role: "SPECIALIST", isVerified: true }, { merge: true }));
+  });
   test("the WhatsApp contact number stays editable", async () => {
     await assertSucceeds(updateDoc(doc(specCtx(), "user_profiles", SPEC), { phone: "+96179999999" }));
   });
@@ -217,6 +229,42 @@ describe("workspace_listings", () => {
     await assertFails(setDoc(doc(hostCtx(), "workspace_listings", "L-NEW2"), { ownerId: HOST, status: "DRAFT", title: "X", isActiveSubscription: true }));
     await assertFails(setDoc(doc(hostCtx(), "workspace_listings", "L-NEW3"), { ownerId: HOST, status: "DRAFT", title: "X", adminHidden: false }));
     await assertSucceeds(setDoc(doc(hostCtx(), "workspace_listings", "L-NEW4"), { ownerId: HOST, status: "DRAFT", title: "X", isActiveSubscription: false }));
+  });
+  // tests/vectors/listing-owner-write.json is exactly what the app's listing save sends (ListingWriteVectorTest pins it),
+  // written as a merge (FirestoreService.updateWorkspaceListingFields). Before 10 Dec 2026 the app also sent the
+  // server-owned flags, with isActiveSubscription=true, so a Pro Host's first save of a new listing was refused.
+  const listingWrite = JSON.parse(readFileSync(new URL("../vectors/listing-owner-write.json", import.meta.url), "utf8"));
+  const ownerWrite = (overrides = {}) => ({ ...listingWrite.ownerWrite, ...overrides });
+  test("a Pro Host saves a new listing as the app does: draft create, then publish", async () => {
+    const ref = doc(hostCtx(), "workspace_listings", "L-VEC");
+    await assertSucceeds(setDoc(ref, ownerWrite(), { merge: true }));
+    await assertSucceeds(setDoc(ref, ownerWrite({ title: "Vector office, edited" }), { merge: true }));
+    await assertSucceeds(setDoc(ref, ownerWrite({ status: "ACTIVE" }), { merge: true }));
+  });
+  test("a Pro Host publishes a new listing in one save, and the old payload with the server flags is refused", async () => {
+    await assertSucceeds(setDoc(doc(hostCtx(), "workspace_listings", "L-VEC2"), ownerWrite({ id: "L-VEC2", status: "ACTIVE" }), { merge: true }));
+    const old = ownerWrite({ id: "L-VEC3", isVerified: false, isActiveSubscription: true, isOwnerSuspended: false, isOwnerPackageLapsed: false });
+    await assertFails(setDoc(doc(hostCtx(), "workspace_listings", "L-VEC3"), old, { merge: true }));
+    for (const key of listingWrite.serverOwnedKeys) assert.ok(!(key in listingWrite.ownerWrite), `${key} is server-owned`);
+  });
+  test("an edit keeps the server's flags: a listing storing isActiveSubscription=true, or none at all, saves", async () => {
+    await env.withSecurityRulesDisabled(async (c) => {
+      await setDoc(doc(c.firestore(), "workspace_listings", "L-OLD1"), { ownerId: HOST, status: "ACTIVE", title: "Old", isActiveSubscription: true, isVerified: true, isOwnerSuspended: false, isOwnerPackageLapsed: false });
+      await setDoc(doc(c.firestore(), "workspace_listings", "L-OLD2"), { ownerId: HOST, status: "ACTIVE", title: "Older" });
+    });
+    await assertSucceeds(setDoc(doc(hostCtx(), "workspace_listings", "L-OLD1"), ownerWrite({ id: "L-OLD1", status: "ACTIVE" }), { merge: true }));
+    await assertSucceeds(setDoc(doc(hostCtx(), "workspace_listings", "L-OLD2"), ownerWrite({ id: "L-OLD2", status: "ACTIVE" }), { merge: true }));
+    // Before the fix the app echoed isActiveSubscription=true onto L-OLD2, which changes a server field.
+    await assertFails(setDoc(doc(hostCtx(), "workspace_listings", "L-OLD2"), ownerWrite({ id: "L-OLD2", isActiveSubscription: true }), { merge: true }));
+  });
+  // D10 #65 (10 Dec 2026): the web console's "New listing" saves the app's payload with the signed-in admin as owner.
+  test("an admin creates a listing of their own as the app does (draft, then publish), never one in another person's name", async () => {
+    // A signed-in admin always has a profile (console sign-in runs assignInitialRole); the create rule reads it (isSuspended).
+    await env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), "user_profiles", "admin1"), { role: "ADMIN", fullName: "Admin" }));
+    const ref = doc(adminCtx(), "workspace_listings", "L-ADM");
+    await assertSucceeds(setDoc(ref, ownerWrite({ id: "L-ADM", ownerId: "admin1", status: "DRAFT" }), { merge: true }));
+    await assertSucceeds(setDoc(ref, ownerWrite({ id: "L-ADM", ownerId: "admin1", status: "ACTIVE" }), { merge: true }));
+    await assertFails(setDoc(doc(adminCtx(), "workspace_listings", "L-ADM2"), ownerWrite({ id: "L-ADM2", ownerId: HOST, status: "ACTIVE" }), { merge: true }));
   });
   test("save counts and save history are server-only", async () => {
     await assertFails(updateDoc(doc(hostCtx(), "workspace_listings", "L1"), { favoriteCount: 99 }));

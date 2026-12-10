@@ -1133,8 +1133,25 @@ data class SpaceListing(
         ) + (if (isDemo) mapOf("isDemo" to true) else emptyMap())
     }
 
+    /**
+     * What a host's own save (wizard, draft auto-save, schedule/price edits) writes: [toFirestoreMap]
+     * without the fields only the server sets. firestore.rules denies a create that carries
+     * isActiveSubscription=true and an update that changes any of them, and the wizard builds a new
+     * listing with the model defaults (isActiveSubscription=true), so a Pro Host's first save of a new
+     * listing used to be refused. Written with mergeFields (only the sent keys), these keys keep whatever
+     * the server stored (and read back with the model defaults when absent).
+     */
+    fun toOwnerWriteMap(): Map<String, Any?> =
+        // Every owner save replaces each sent top-level field whole (mergeFields on Android, iOS and the web console), so
+        // nested keys the host removed are deleted. The schedule still always carries "closedDates", even when empty, so the
+        // written document says "no closed dates" explicitly (audit R1.0.60, F9; the shared vector expects it).
+        toFirestoreMap() - SERVER_OWNED_KEYS + ("schedule" to (schedule.toFirestoreMap() + ("closedDates" to schedule.closedDates)))
+
     companion object {
         const val COLLECTION_PATH = "workspace_listings"
+
+        /** Listing fields only the server (Admin SDK) writes; see [toOwnerWriteMap]. */
+        val SERVER_OWNED_KEYS: Set<String> = setOf("isVerified", "isActiveSubscription", "isOwnerSuspended", "isOwnerPackageLapsed")
 
         fun fromFirestoreMap(docId: String, data: Map<String, Any?>): SpaceListing {
             val spaceTypeStr = data["spaceType"] as? String ?: SpaceType.PRIVATE_OFFICE.name

@@ -25,3 +25,13 @@ POST `{ op, args }` with `Authorization: Bearer <Google ID token>`; the token's 
 Which copy runs: `app_config/instagram_runtime.active` (ProHost: missing = active; social-agent: bootstrap writes false). A paused copy
 answers webhook POSTs with 503 (Meta/LinkedIn retry) and its schedules do nothing. Tasks: `agentquiet`, `agentbootstrap`, `agentcopy`,
 `agentcutover status|pause|resume|rollback`, `agentcleanup` (`scripts/maintenance/agentmove.js`).
+
+## G4 (10 Dec 2026): agent code removed from ProHost
+- Removed: `functions/src/instagram/**` (incl. `boundary.test.ts`, `readOnlyAccess.test.ts`), `adapter/prohostAdapter.ts`,
+  `adapter/contract.test.ts`, the `onOfficeLeadSaved` trigger, `tools/control-room/`, the `firebase.json` rewrites to the agent
+  functions, Maintenance `igsetup` / `igsmoke` / `igtest` / `aitest` / `lipublish` and `agentmove.js` (after `agentcleanup`).
+- Kept: `agentAdapter` with its shapes in `adapter/types.ts` (must match the agent's `httpAdapter.ts`) and the release text in
+  `adapter/releaseKnowledge.generated.ts` (written by `scripts/website/gen-agent-release.js`). New op `studioToken`: the agent, the
+  only one that renews @prohost.app's Instagram token, hands each renewed token to ProHost for the content studio.
+- Website leads: forwarded to the agent's `leadIntakeUrl`; if that fails, `websiteOfficeLead` records the lead directly.
+

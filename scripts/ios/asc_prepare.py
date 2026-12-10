@@ -7,6 +7,7 @@ REVIEW_DEMO_USER, REVIEW_DEMO_PASSWORD, REVIEW_NOTES, SUBSCRIPTION_YEARLY_USD. S
 Nothing here submits the app for review or makes anything public.
 """
 import argparse
+import time
 import json
 import os
 import sys
@@ -117,7 +118,9 @@ if info and want("categories"):
     else:
         same("categories")
 if info and want("info"):
-    existing = {i["attributes"]["locale"]: i for i in info_doc.get("included", []) if i["type"] == "appInfoLocalizations"}
+    # Only the chosen (editable) app info's own languages: with a new version there are two app infos, and the live one's
+    # localizations in info_doc["included"] are locked (1.0.4, 10 Dec 2026).
+    existing = {i["attributes"]["locale"]: i for i in get_all(f'/v1/appInfos/{info["id"]}/appInfoLocalizations?limit=50')}
     for locale, text in META["locales"].items():
         attrs = {"name": text["name"], "subtitle": text["subtitle"], "privacyPolicyUrl": META["urls"]["privacy"]}
         cur = existing.get(locale)
@@ -408,7 +411,12 @@ if want("subscriptions"):
                 cur = get_all(f'/v1/subscriptions/{s["id"]}/prices?filter[territory]=USA&include=subscriptionPricePoint&limit=5')
                 status_, raw = api.request("GET", f'/v1/subscriptions/{s["id"]}/prices?filter[territory]=USA&include=subscriptionPricePoint&limit=5')
                 points_ = {x["id"]: x["attributes"].get("customerPrice") for x in (raw or {}).get("included", []) if x.get("type") == "subscriptionPricePoints"}
-                now_usd = next((points_.get(((c.get("relationships", {}).get("subscriptionPricePoint", {}).get("data")) or {}).get("id")) for c in cur), None)
+                # The price in force is the record with the latest start date that has begun (no start date = the first price);
+                # taking the first record read an old price as current after a price change (23 Nov 2026 doubling).
+                today_ = time.strftime("%Y-%m-%d", time.gmtime())
+                started = sorted(((c.get("attributes", {}).get("startDate") or "", points_.get(((c.get("relationships", {}).get("subscriptionPricePoint", {}).get("data")) or {}).get("id"))) for c in cur), key=lambda t: t[0])
+                started = [t for t in started if t[0] <= today_]
+                now_usd = started[-1][1] if started else None
                 # ASC_REPRICE_ALL=1 re-sends every country (a run cut off half way left some on the old price).
                 if now_usd is not None and abs(float(now_usd) - float(usd)) < 0.001 and os.environ.get("ASC_REPRICE_ALL") != "1":
                     same(f'{p["productId"]} prices (USA {now_usd})')

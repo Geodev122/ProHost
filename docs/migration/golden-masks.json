@@ -375,5 +375,5 @@
       60
     ]
   ],
-  "_version_text": "delete_account_small: the profile's update row prints the app version (golden: v1.0.47). The migration test build is 1.0.48; the digit is masked. Remove when the golden is re-baselined at the next version."
+  "_version_text": "delete_account_small: the profile's update row prints the app version. Kept from golden-v1047 (v1.0.47 vs 1.0.48); since 10 Dec 2026 the renders print the golden's version (DesignScreenshotTest.GOLDEN_VERSION_NAME), so this mask can go with the next golden."
 }

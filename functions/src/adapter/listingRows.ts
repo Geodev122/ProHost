@@ -4,9 +4,9 @@ import { isPublicListing } from "../website/sitemapXml";
 import { listingPlace } from "../listings/listingLocation";
 import { listingPricing, lowestPriceFor, roomPrice, unitOfStrategy } from "../listings/listingPrices";
 import { OCCUPANCY_COLLECTION } from "../bookings/occupancyProjection";
-import { ListingRow, RoomRow } from "../instagram/appAdapter";
+import { ListingRow, RoomRow } from "./types";
 
-/** ProHost side of AppAdapter.loadListings: listing documents become the catalogue rows the AI agent reads (moved out of instagram/aiListings.ts, P9 step 2). */
+/** ProHost side of AppAdapter.loadListings: listing documents become the catalogue rows the AI agent reads (moved out of the agent's aiListings.ts, P9 step 2). */
 type Data = Record<string, unknown>;
 
 const ROOM_TYPES: Record<string, string> = {

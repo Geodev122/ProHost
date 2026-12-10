@@ -74,6 +74,9 @@ fun ProfileDetailsPage(viewModel: ProHostViewModel, user: AppUser, onClose: () -
     }
     var phoneLocal by remember(user) { mutableStateOf(user.phone.trim().removePrefix(phoneCountry.dialCode).trim()) }
     var selectedCountry by remember(user) { mutableStateOf(findCountryByName(user.country)) }
+    // A blank country (one-screen sign-up) stays blank until the member picks one: the menu shows its first entry, which
+    // must not be saved as their country (the hosting requirements ask for it, starting from the device's).
+    var countryChosen by remember(user) { mutableStateOf(user.country.isNotBlank()) }
     var governorateArea by remember(user) { mutableStateOf(user.governorate) }
     var city by remember(user) { mutableStateOf(user.city) }
     var isSaving by remember { mutableStateOf(false) }
@@ -143,7 +146,7 @@ fun ProfileDetailsPage(viewModel: ProHostViewModel, user: AppUser, onClose: () -
                                 label = sharedText("whatsapp_contact_number"),
                                 modifier = Modifier.fillMaxWidth()
                             )
-                            CountryDropdownField(selectedCountry = selectedCountry, onCountrySelected = { selectedCountry = it }, modifier = Modifier.fillMaxWidth())
+                            CountryDropdownField(selectedCountry = selectedCountry, onCountrySelected = { selectedCountry = it; countryChosen = true }, modifier = Modifier.fillMaxWidth())
                             InputField(
                                 value = governorateArea, onValueChange = { governorateArea = it }, label = sharedText("governorate_area"),
                                 leadingIcon = Icons.Default.LocationOn, modifier = Modifier.fillMaxWidth(), singleLine = true
@@ -171,7 +174,7 @@ fun ProfileDetailsPage(viewModel: ProHostViewModel, user: AppUser, onClose: () -
                                                 pictureFailed = pictureUrl == null
                                             }
                                             val success = viewModel.updateProfile(
-                                                name, specialty, phone, selectedCountry.name, governorateArea, city, pictureUrl
+                                                name, specialty, phone, if (countryChosen) selectedCountry.name else user.country, governorateArea, city, pictureUrl
                                             )
                                             isSaving = false
                                             when {

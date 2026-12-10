@@ -17,7 +17,7 @@ description: Audit database ↔ backend (Cloud Functions, rules) ↔ frontend (A
    `node scripts/migration/export_vectors.js --check` and the Kotlin `VectorsTest`. Known divergences are listed in DECISIONS.md; do not "fix" them without the owner.
 6. **Flows**: `tests/e2e/flows.test.js` and `auth.test.js` (CI job "End-to-end Backend Flows"; locally the emulators are proxied by HTTPS_PROXY — run in CI).
 7. **Admin web**: every ADMIN_PARITY.md row's callable/collection exists, is admin-gated, and is exercised.
-8. **Agent**: adapter contract tests (agent mocks vs ProHost implementation); `readOnlyAccess.test.ts`; Maintenance `igsmoke`/`officeleadsmoke`.
+8. **Agent** (its own repo since 10 Dec 2026): `adapter/agentAdapter.test.ts`; Maintenance `officeleadsmoke`; social-agent `health` (adapter round trip).
 9. **Live checks** (read-only): Maintenance `prodcheck` (deployed vs exported functions, indexes, billing, public pages), Firebase MCP tools if connected (functions list/logs, rules,
    Crashlytics), `docs/LOG_QUERIES.md`. Never write production data in an audit.
 Report: table of finding · severity · evidence (file:line) · owner decision needed. Findings that change behaviour go to DECISIONS.md, not into the migration commit.

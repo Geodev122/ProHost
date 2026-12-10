@@ -5,7 +5,7 @@
 (all within limits). Screenshots: `../screenshots/phone/`.
 
 Keyword focus (Play indexes the title, short and full description): rent / book · clinic room · therapy room · office ·
-meeting room · training room · studio · by the hour · shift · per attendee · Beirut · Lebanon. Play's metadata policy
+meeting room · training room · coworking space · by the hour · shift · per attendee · Beirut · Lebanon. Play's metadata policy
 forbids ranking/"best"/"#1"/price or promotion claims in the title, icon and short description — keep the one promotion,
 Red December (code REDDECEMBER: the first year of ProHost Premium · 1 listing, yearly, free for new subscribers until
 31 December 2026; link `pro-host.tech/reddecember`; `functions/src/billing/offerClaims.ts`), in promotional content

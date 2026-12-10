@@ -25,8 +25,8 @@ Done by Claude with a temporary admin account (`claude-remediation`, to be delet
      the function's own credentials (ADC), and only the default compute account is invited in Play Console › Users and permissions. A function that reaches Play must stay on the default
      account until its group account is invited there with the same permissions and Maintenance `playcatalog` / `integrityprobe` pass under it. 19 functions reach Play (list and guard:
      `functions/src/lib/identityGuard.test.ts`, which fails the build if one gets a group account before `PLAY_INVITED_GROUPS` says it may): billing 12 incl. `verifyAndRestorePurchase`, `playBillingRtdn`,
-     `expirePackages`; `assignInitialRole`, `forceProHostUpgrade`, `revokeProHostRole`; `igWebhook`, `igDmPoll`, `igCommentPoll`, `igFollowUps`, `waWebhook`; `onMaintenanceRequest`.
-  2. `igSheetSync` writes the control-room Google Sheet/Drive as its runtime account: share the sheet with `run-ig@…` (Editor) before moving it.
+     `expirePackages`; `assignInitialRole`, `forceProHostUpgrade`, `revokeProHostRole`; `igWebhook`, `igDmPoll`, `igCommentPoll`, `igFollowUps`, `waWebhook`; `onMaintenanceRequest`. *(10 Dec 2026, G4: the five agent functions left ProHost; `agentAdapter` (run-ig) still reads Play offers; the current list is `PLAY_REACHING` in `identityGuard.test.ts`.)*
+  2. `igSheetSync` writes the control-room Google Sheet/Drive as its runtime account: share the sheet with `run-ig@…` (Editor) before moving it. *(Retired 10 Dec 2026: `igSheetSync` was deleted; the Sheet belongs to the social agent now.)*
   3. In firebase-functions v2 the `serviceAccount` option is also the identity Eventarc and Cloud Scheduler use to call the function, so each group account has run.invoker + eventarc.eventReceiver.
   4. CI can attach the new accounts: the deploy account has project-level serviceAccountUser/tokenCreator and an explicit serviceAccountUser binding on every `run-*` account; the Pub/Sub and Eventarc
      service agents hold tokenCreator/serviceAgent. Deny policies could not be read (permission).
@@ -169,3 +169,49 @@ Done by Claude with a temporary admin account (`claude-remediation`, to be delet
   IAM policy, by design). The owner removes Editor in the console (IAM › App Engine default service account › Edit › remove
   Editor › Save; keep Firebase Extensions Viewer). Undo: add Editor back on the same page (or `iamtrim appspot-editor rollback` if
   the CI account is ever allowed). After the click: `iamtrim` dry run, `logerrors 1`, `prodcheck`, and this section is updated.
+
+## 10 Dec 2026 — G4: the agent project's temporary access ended; run-ig trimmed
+- Maintenance `agentcleanup social-agent-999` (run 48476819264): removed `roles/owner` from the CI account
+  `firebase-adminsdk-fbsvc@prohost-f766f` on **social-agent-999**; re-check (run after IAM propagation): "policy not readable
+  (HTTP 403) = access already removed". ProHost has no access to the agent project any more. From now on, API or role changes in
+  social-agent-999 need the owner (Cloud console, or a new temporary grant); its deploys run as its own `deploy@` (Workload Identity).
+- The agent code and its functions left ProHost (igWebhook, waWebhook, liWebhook, liCommentPoll, liOauth, liTokenCheck, igSheetSync,
+  igFollowUps, igCommentPoll, igDmPoll, igTokenRefresh, onOfficeLeadSaved). `run-ig` now runs only `agentAdapter`, which uses Firestore,
+  the Auth account lookup (`firebaseauth.viewer`), FCM (admin push on a lead) and Google Play (offers; Play Console invite kept) and no
+  Cloud Storage or Secret Manager (no `secrets:` binding, no Storage call on its code path), has no event trigger or schedule and
+  calls no other Cloud Run service. Maintenance `iamtrim run-ig apply` removes `roles/storage.objectUser`,
+  `roles/secretmanager.secretAccessor`, `roles/eventarc.eventReceiver` and `roles/run.invoker` from it; `iamtrim run-ig rollback` adds
+  them back.
+- **Result (10 Dec):** dry run (run on branch `claude/sharp-clarke-w4rlh2`) listed `run-ig`'s 11 roles: cloudtrace.agent,
+  datastore.user, eventarc.eventReceiver, firebaseauth.viewer, firebasecloudmessaging.admin, logging.logWriter,
+  monitoring.metricWriter, run.invoker, secretmanager.secretAccessor, serviceusage.serviceUsageConsumer, storage.objectUser.
+  `apply` was refused like E8: HTTP 403 "Policy update access denied" (the CI account cannot set the project IAM policy, by design).
+  Nothing changed. **Owner step (optional, same page as E8):** IAM › `run-ig@prohost-f766f.iam.gserviceaccount.com` › Edit › remove
+  Storage Object User, Secret Manager Secret Accessor, Eventarc Event Receiver and Cloud Run Invoker › Save. Undo: add them back on
+  the same page. After the click: `iamtrim run-ig` dry run, social-agent `health` (adapter round trip), `logerrors 1`.
+- `igSheetSync` (a scheduled function the `--force` deploy left behind, still ACTIVE with its Scheduler job ENABLED) was deleted
+  with Maintenance `fndelete igSheetSync apply` (Scheduler job HTTP 200, function delete started; dry run after: both HTTP 404).
+- Optional owner step: `run-ig` no longer needs the "ProHost IG Automations" Sheet (no ProHost code calls Sheets any more); remove
+  it from the Sheet's sharing if you like.
+
+## 10 Dec 2026 — Google reinstated the project; what is still open
+- Google Cloud Compliance (9 Dec 17:45 UTC): project prohost-f766f **reinstated**, with "please fix any outstanding issues to ensure
+  your project complies with the Terms of Service and Acceptable Use Policy" (no deadline, no item named).
+- Read-only checks on `main` the same day (Maintenance `hostingcheck`, `keysecurity`, `iamaudit`, `activityaudit`):
+  - Firebase Hosting serves again (`prohost-f766f.web.app` and `.firebaseapp.com` 200, live release 10 Dec 05:59 UTC, 76 files).
+    `pro-host.tech` stays on Netlify (A 75.2.60.5; Firebase reports HOST_MISMATCH, expected). No DNS change.
+  - Legal pages (`legalDocumentPage/*`) 200.
+  - IAM: 37 principals, 93 bindings; one human Owner. The temporary `claude-remediation` and `claude-readonly` accounts still exist.
+    The API-key list is refused to the CI account (403, by design), so the disabled `e5b6952d…` key and the Maps key are checked by the owner.
+  - Sensitive activity, last 7 days: project `SetIamPolicy` by the CI account on 3 Dec 11:45 and 10 Dec 05:42 (both at deploy time:
+    the Firebase deploy keeps the service agents' roles; these are the "Project-IAM-changed" mails), one by the owner on 5 Dec
+    (console), and the owner's Maps key creation on 3 Dec (D8). Nothing from an unknown principal.
+  - AI APIs still enabled: `cloudaicompanion`, `geminicloudassist`, `texttospeech` (the incident advice was to turn off the ones not needed).
+- **Outstanding items for Google's request (owner, console; parked in tracker M6 "Remind me later"):**
+  1. Delete the App Engine key `e5b6952d…` (disabled 7 Nov, quiet since).
+  2. E8: remove Editor from the App Engine default account (section above).
+  3. Remove the temporary `claude-remediation` account and the `claude-readonly` key `60ca2966…`.
+  4. Rotate EMAIL_VERIFICATION_SECRET, the SMTP password and BOOTSTRAP_SECRET (names only; values never in docs).
+  5. Set a budget with alerts.
+  6. Optional: turn off `cloudaicompanion` and `geminicloudassist` if unused; the run-ig trim (section above).
+  After the clicks: `iamaudit`, `keysecurity`, `logerrors 1`, `prodcheck`.

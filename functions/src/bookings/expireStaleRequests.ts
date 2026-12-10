@@ -7,6 +7,7 @@ import { onSchedule } from "firebase-functions/v2/scheduler";
 import { getFirestore } from "firebase-admin/firestore";
 import { logger } from "firebase-functions/v2";
 import { runAs } from "../lib/runtimeIdentity";
+import { ONE_INSTANCE } from "../lib/eventAge";
 import { bookingTerm, todayIso, TermFields } from "./bookingTerms";
 
 export const STALE_REASON = "The requested dates have passed.";
@@ -20,7 +21,7 @@ export function isStalePending(b: TermFields & { status?: string; bookedSlots?: 
   return first.slice(0, 10) < today;
 }
 
-export const expireStaleBookingRequests = onSchedule({ ...runAs("triggers"), schedule: "every 6 hours", timeoutSeconds: 300 }, async () => {
+export const expireStaleBookingRequests = onSchedule({ ...runAs("triggers"), ...ONE_INSTANCE, schedule: "every 6 hours", timeoutSeconds: 300 }, async () => {
   const db = getFirestore();
   const today = todayIso();
   const snap = await db.collection("booking_requests").where("status", "==", "PENDING").get();

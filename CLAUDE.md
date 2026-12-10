@@ -24,7 +24,7 @@ Hard rules first; the full detail (every rule, path and lesson, moved verbatim o
 | Kotlin and Compose hygiene | `docs/claude/kotlin-compose.md` | any Kotlin |
 | KMP migration (shared/, iOS, admin web) | `docs/claude/kmp-migration.md` | `shared/`, `ios/`, `adminWeb/`, seams, Gradle |
 | Website and SEO | `docs/claude/website.md` | `public/`, `scripts/website/`, legal pages |
-| AI agent (Instagram, WhatsApp, LinkedIn) | `docs/claude/agent.md` | `functions/src/instagram/`, `tools/control-room/`, `marketing/` |
+| AI agent (Instagram, WhatsApp, LinkedIn) | `docs/claude/agent.md` | `functions/src/adapter/`, `website/officeLeads.ts` (the agent itself: repo Geodev122/social-agent) |
 | Instagram content studio | `docs/claude/content-studio.md` | `marketing/studio/`, studio skills, `captions.json`, `igpublish`, `iginsights` |
 | Releases, build and CI | `docs/claude/build-release.md` | Gradle, workflows, release scripts, deploys |
 | Analytics, Crashlytics, App Check | `docs/claude/analytics-appcheck.md` | `analytics/`, `lib/ga4.ts`, `lib/callable.ts` |
@@ -104,11 +104,9 @@ Hard rules first; the full detail (every rule, path and lesson, moved verbatim o
 - Never remove or edit `public/google74844ccf6165ffc0.html`.
 
 ### AI agent — `docs/claude/agent.md`
-- The agent writes only `ig_*` and its `app_config/instagram*` docs (`readOnlyAccess.test.ts`); new code never reads ProHost collections
-  directly (adapter contract).
-- It says it is ProHost's automated AI assistant and never poses as a person. Offers/prices come only from `liveOffersText`.
-- Model calls only through `@anthropic-ai/sdk` in `aiLlm.ts`; never a Vertex or Gemini text provider. Never branch "instagram else
-  whatsapp": use `platforms.ts`.
+- The social agent lives in its own repo and project (Geodev122/social-agent, social-agent-999) since 1 Dec 2026; its code left
+  ProHost on 10 Dec (G4). ProHost keeps only `agentAdapter` (the agent's one way in) and the website lead hand-over; change the agent
+  in its repo. ProHost's CI account has no access to that project any more.
 - No AI-presenter video or synthetic people. Instagram has no API to like comments: never promise likes.
 
 ### Instagram content studio — `docs/claude/content-studio.md`

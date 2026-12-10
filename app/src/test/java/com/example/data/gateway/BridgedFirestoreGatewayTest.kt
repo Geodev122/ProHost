@@ -42,6 +42,9 @@ class BridgedFirestoreGatewayTest {
         override fun setDocument(docPath: String, data: Map<String, Any?>, merge: Boolean, completion: (String?) -> Unit) {
             writes += Triple(if (merge) "merge" else "set", docPath, data); completion(if (failWrites) "denied" else null)
         }
+        override fun setDocumentFields(docPath: String, data: Map<String, Any?>, completion: (String?) -> Unit) {
+            writes += Triple("fields", docPath, data); completion(if (failWrites) "denied" else null)
+        }
         override fun updateDocument(docPath: String, data: Map<String, Any?>, completion: (String?) -> Unit) {
             writes += Triple("update", docPath, data); completion(if (failWrites) "denied" else null)
         }
@@ -104,6 +107,17 @@ class BridgedFirestoreGatewayTest {
         assertEquals(setOf("read", "readAt"), w[5].third.keys)
         assertEquals(Triple("delete", "workspace_listings/s1", emptyMap<String, Any?>()), w[7])
         assertEquals("merge" to "user_profiles/u1", w[8].first to w[8].second); assertEquals(setOf("fcmToken", "fcmTokens", "updatedAt"), w[8].third.keys)
+    }
+
+    @Test fun ownerListingSavesReplaceEachSentFieldWhole() = runBlocking {
+        val r = Rec()
+        val pricing = mapOf("hourly" to mapOf("cellPrices" to mapOf("Mon-9" to 10.0)))
+        assertTrue(BridgedFirestoreGateway(r).updateWorkspaceListingFields("s1", mapOf("title" to "Room", "pricing" to pricing)))
+        val w = r.writes.single()
+        // mergeFields, never a deep merge: a cell the host removed must not survive inside the stored `pricing`.
+        assertEquals("fields" to "workspace_listings/s1", w.first to w.second)
+        assertEquals(setOf("title", "pricing", "updatedAt"), w.third.keys)
+        assertEquals(pricing, w.third["pricing"])
     }
 
     @Test fun readsAndFailuresMatchAndroid() = runBlocking {

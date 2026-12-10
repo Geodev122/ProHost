@@ -76,6 +76,8 @@ harness clock and local photos). Every change the owner approved since golden-v1
 dark-mode contrast, Red December card, Download my data, …) is in it, so `docs/migration/approved-changes.json` is empty again
 (prefixes, files and the `_dark` suffix). Proof: gate run 47021359196 on 23ccba7, 285 compared, 0 not identical, 0 approved.
 golden-v1047 is kept as the record of the untouched app. A new owner-approved change goes on the approved list until the next golden.
+Since 10 Dec 2026 the renders print the golden's app version (`DesignScreenshotTest.GOLDEN_VERSION_NAME` = 1.0.58): the 1.0.59 bump
+had changed one digit on the profile and Delete account (15 renders, gate run 48507772046). Move it with the next golden.
 
 
 ## Owner decisions, 3 Dec 2026 (M1, M3-M5)
@@ -87,3 +89,52 @@ golden-v1047 is kept as the record of the untouched app. A new owner-approved ch
 - **M5 defaults approved:** D12 numbers and times follow the device/app language as today; D14 install attribution only with the free
   Google Play Install Referrer and Apple campaign links, no paid vendor; D15 public listing photos stay on Firebase/Google CDN; D17 listing
   search unchanged (geohash) until the data shows a need; demo data only in Android debug builds, never in store builds.
+
+## Owner decisions, 10 Dec 2026 (§125)
+- **Sign-up is one screen** (owner chose "Name + WhatsApp"): "About you" asks the full name (prefilled from Google/Apple, also on a
+  resumed sign-up) and the WhatsApp number; Finish, with "By tapping Finish you agree to the Terms of Use and Privacy Policy" under
+  it (`tosAccepted` still sent and recorded by the server). Removed from sign-up: photo, profession, country, area/city, "use my
+  location" and the terms checkbox. Collected when first needed by the existing `RequirementsSheet` (photo before a first
+  booking; country and city, now with "Use my current location", before hosting). The profile screen still edits everything.
+  New profiles store `country: ""` (not "Lebanon"). A member without a place has no place line on the profile card: the member
+  ID takes the row (owner, 10 Dec: "hide the empty place line"; the 10 `profile*` / `profile_verify_email*` renders are
+  approved for it). Approved renders: `registration*`, `requirements_host*`, `profile*`, `profile_verify_email*`
+  (`approved-changes.json`).
+- **Listing flow in two steps** (owner: "the space and details steps wrap together, the space doesn't need a cover photo, divisions
+  are the core element; edits use the same modal"): **Your place** (category, name, the pin set where the map stops after a drag or
+  "Locate me", the address on one line with "Edit address", and "More details" folded: WhatsApp line with Change, whole-hour
+  opening menus, closed dates, facilities with none ticked for a new listing, house rules, floor, description, disciplines) then
+  **Divisions** (where Publish is): "The whole place" with its photos, how it is rented and its price on the page, or "In divisions"
+  with the division cards and sheet. No cover photo: the listing's photos are the whole place's, or each division's first photo; an
+  older listing's own photos (the cover) go after its first division's photos when it is opened, so nothing
+  disappears and that division still leads with its own photo (audit R1.0.60 F2; at the front a logo cover replaced it). Publish needs a pin, a real price and at least one photo. One price box ("One price for every time") fills every open
+  hour, shift or day; the table stays one tap away. New price sets start from the current month and four 4-hour shifts. Edit is the
+  same modal and opens on Divisions; a booked division or whole place shows its price read-only with Change price
+  (`changeSlotPrice`). The division sheet leads with photos and name; capacity and amenities fold under More options; the Sunday
+  switch (same as the Sun chip) is gone. Approved renders: `listing_wizard*`, `listing_division_sheet*`, `listing_edit*`.
+- **Decided (owner, 10 Dec: "do not lock booked divisions for admins"): admins reshaping a booked listing stays as it is.** The web console's listing edit (and the Android admin's, which it
+  matches) passes no active bookings to the wizard, so an admin can delete or reprice a division that has pending or accepted
+  bookings; the host's own edit locks them (price read-only, Change price). The proposal to lock them for admins too was
+  declined: admins keep the free edit. The Android admin's edit also closes when its
+  save fails (the hosts' edit now stays open); left as it is, since the Android admin is frozen until the console passes parity.
+- **Decided (owner, 10 Dec): two sign-up leftovers** (review of the one-screen sign-up, 10 Dec). (1) An old phone-only account (from
+  before phone sign-in was removed) has no email, and the server's registration check requires one, so such a person cannot
+  finish sign-up and sees "A valid email address is required." Owner: delete the old phone-only accounts (no code change).
+  Live check 10 Dec: none left: all 121 Auth accounts sign in with Google, a password, Apple or the old email code, and no
+  profile lacks its Auth account (Maintenance `prodcheck`, `authorphans`). The unused Firebase phone provider is still on;
+  `authconfig retirephone` turns it off and waits for the owner's OK. (2) The location explanation now shown before "Use my current location" (hosting address) is the
+  map's old text ("used only to centre the map"). Owner: keep that text. Also noted, unchanged: the drawer shows "Lebanon market" for a blank country (by design, like Explore).
+- **Floor stored in English** (part of the listing change): the wizard stores "Floor n" / "Ground floor" whatever the host's
+  language (before, an Arabic host stored Arabic text, and "2nd Floor, Suite 204" reopened as floor 2204). The listing page shows the
+  standard forms in the reader's language; an older listing's own floor text is kept until the host changes the floor.
+- **No "studio" on the website** (owner, 10 Dec): the word read as a photo, music or yoga studio. The site says clinics, therapy
+  rooms, offices, coworking spaces, meeting and training rooms; the studio landing page is now the coworking page and the old
+  slugs 301 to it. The Studios case card became Therapy practices, and the contact form's "Studio" role became "Therapy
+  practice". The app's own STUDIO space type is unchanged.
+- **3D home page** (owner, 10 Dec: "redesign the home page more interactively into a 3D interactive website"): the hero of `/` and `/ar`
+  is a turnable three-floor building (pure CSS 3D, `public/home3d.css` + `public/home3d.js`, no library) with the six room types
+  (meeting, training, office, coworking, clinic, therapy). Drag or arrow keys turn it; a tap shows a room's card (floor, how it is
+  rented, who rents it) and a second tap opens its landing page; when nobody touches it, it sways slowly and tours the rooms. The
+  "For professionals" picture became a 3D phone with the app's map, cards tilt toward the pointer and sections rise into view. With
+  reduced motion there is no auto-turn, tour, bobbing or reveal; without JS the old hero (phone on `/`, photo on `/ar`) stays. The
+  booking chips are the old hero's (same texts and example figures); under 1181 px two show, the earnings chip only on wide screens.

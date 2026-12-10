@@ -9,6 +9,7 @@
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
 
 // Resolve firebase-admin from the functions package (its exports map needs a package-name import).
 const require = createRequire(new URL("../../functions/package.json", import.meta.url));
@@ -266,6 +267,55 @@ test("dated requests: a valid date + slot stays pending, a wrong price or a day 
   const d3 = await waitFor("day not offered auto-reject", async () => { const b = await get("D3"); return b.status === "REJECTED" && b; });
   assert.equal(d3.rejectedBySystem, true);
   assert.equal((await notifications(HOST)).filter((n) => n.bookingId === "D2" || n.bookingId === "D3").length, 0, "host never sees them");
+});
+
+// A host's own save, as the phone makes it: the app's payload (tests/vectors/listing-owner-write.json, pinned by
+// ListingWriteVectorTest) merged with the host's ID token, so firestore.rules decide, then the server's triggers.
+test("a Pro Host creates a draft and publishes it through the rules; the server keeps it live and gives it an L- code", async () => {
+  const OWNER = "e2e-vector-host";
+  await db.collection("user_profiles").doc(OWNER).set({ role: "PRO_HOST", fullName: "vector", email: `${OWNER}@e2e.test`, phone: "", ownerPackageId: "pro-montly" });
+  const token = await idTokenFor(OWNER, "PRO_HOST");
+  const vector = JSON.parse(readFileSync(new URL("../vectors/listing-owner-write.json", import.meta.url), "utf8"));
+  const value = (v) => v === null ? { nullValue: null }
+    : typeof v === "boolean" ? { booleanValue: v }
+    : typeof v === "number" ? (Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v })
+    : typeof v === "string" ? { stringValue: v }
+    : Array.isArray(v) ? { arrayValue: { values: v.map(value) } }
+    : { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, value(x)])) } };
+  // The apps write set(fields, mergeFields = the sent keys) = PATCH with an update mask of the sent top-level keys:
+  // each sent field is replaced whole, the other fields (the server's) stay.
+  const save = async (id, fields) => {
+    const mask = Object.keys(fields).map((k) => `updateMask.fieldPaths=${encodeURIComponent(k)}`).join("&");
+    const res = await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/v1/projects/${PROJECT}/databases/(default)/documents/workspace_listings/${id}?${mask}`, {
+      method: "PATCH", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ fields: Object.fromEntries(Object.entries(fields).map(([k, x]) => [k, value(x)])) }),
+    });
+    return res.status;
+  };
+  const ID = "E2E-VECTOR-1";
+  const draft = { ...vector.ownerWrite, id: ID, ownerId: OWNER, updatedAt: Date.now() };
+  assert.equal(await save(ID, { ...draft, isActiveSubscription: true }), 403, "the old payload (server flags, isActiveSubscription=true) is refused");
+  assert.equal(await save(ID, draft), 200, "the draft auto-save creates the listing");
+  assert.equal(await save(ID, { ...draft, status: "ACTIVE", updatedAt: Date.now() }), 200, "Publish");
+  const live = await waitFor("an L- code", async () => {
+    const d = (await db.collection("workspace_listings").doc(ID).get()).data();
+    return /^L-/.test(d?.displayCode || "") && d;
+  });
+  await new Promise((r) => setTimeout(r, 3000)); // the publish check runs on the same write
+  const after = (await db.collection("workspace_listings").doc(ID).get()).data();
+  assert.equal(after.status, "ACTIVE", `still live; reasons: ${JSON.stringify(after.publishBlockedReasons)}`);
+  assert.equal(live.ownerId, OWNER);
+  assert.equal(await save(ID, { ...draft, status: "ACTIVE", title: "Vector office, edited", updatedAt: Date.now() }), 200, "a later edit saves");
+
+  // Removing a nested price key must delete it (a deep merge kept removed hourly cells and the booking window for ever).
+  const withExtras = { ...draft.pricing, bookingHorizonMonths: 6, hourly: { cellPrices: { "Mon-9": 10, "Mon-10": 12 } } };
+  assert.equal(await save(ID, { ...draft, status: "ACTIVE", pricing: withExtras, updatedAt: Date.now() }), 200, "an edit with a booking window and two hour prices");
+  const trimmed = { ...draft.pricing, hourly: { cellPrices: { "Mon-9": 10 } } };
+  assert.equal(await save(ID, { ...draft, status: "ACTIVE", pricing: trimmed, updatedAt: Date.now() }), 200, "an edit that removes one hour and the window");
+  const edited = (await db.collection("workspace_listings").doc(ID).get()).data();
+  assert.deepEqual(edited.pricing.hourly.cellPrices, { "Mon-9": 10 }, "the removed hour is gone");
+  assert.equal(edited.pricing.bookingHorizonMonths, undefined, "the removed booking window is gone");
+  assert.match(edited.displayCode || "", /^L-/, "server-owned fields the save did not send stay");
 });
 
 test("1-listing plan: a second publish is moved back to Draft with the plan reason", async () => {

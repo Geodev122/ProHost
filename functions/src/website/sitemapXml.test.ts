@@ -59,7 +59,9 @@ test("retired Lebanon/Beirut slugs are redirected permanently and no longer exis
     "/therapy-room-rental-beirut": "/therapy-room-rental",
     "/meeting-room-rental-beirut": "/meeting-room-rental",
     "/training-room-rental-lebanon": "/training-room-rental",
-    "/studio-rental-beirut": "/studio-rental",
+    "/studio-rental-beirut": "/coworking-space-rental",
+    // 10 Dec 2026 (owner): the studio page became the coworking page
+    "/studio-rental": "/coworking-space-rental",
     "/office-space-by-the-hour-lebanon": "/office-space-by-the-hour",
   };
   const live = new Set(STATIC_PAGES.map(([p]) => p));

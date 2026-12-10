@@ -63,7 +63,7 @@ jobs:
           key: robolectric-android-all-${{ hashFiles('gradle/libs.versions.toml') }}
           restore-keys: robolectric-android-all-
       - name: Install libfaketime (renders run at the golden's capture date; see app/build.gradle.kts)
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq libfaketime && ls /usr/lib/x86_64-linux-gnu/faketime/libfaketime.so.1 && bash scripts/migration/fetch_design_photos.sh
+        run: bash scripts/migration/install_faketime.sh && bash scripts/migration/fetch_design_photos.sh
       - name: Warm up Robolectric at the real time (downloads android-all; the frozen clock rejects newer TLS certificates)
         run: |
           # Seven jobs download at once (Maven Central 429s, Robolectric jar fetches): any warm-up failure is retried twice before failing.
@@ -117,3 +117,20 @@ jobs:
           ref="refs/design-shots/${name}"
           git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${ref}"
           echo "::notice title=design-shots::$(git rev-parse HEAD) ${ref} for ${GITHUB_SHA}"
+
+      # A frozen golden (store_as set) keeps the exact listing photos it was rendered from at refs/design-shots/<name>-photos: the
+      # Parity Gate reads them from there (DESIGN_PHOTOS_REF), so an image host re-encoding a photo can't change the renders.
+      - name: Store the listing photos next to a frozen golden (refs/design-shots/<store_as>-photos)
+        if: always() && inputs.store_as != ''
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          [ -d app/build/design-photos ] && ls app/build/design-photos/*.jpg >/dev/null 2>&1 || exit 0
+          cd app/build/design-photos
+          git init -q
+          git add -A
+          git -c user.name="design-shots" -c user.email="design-shots@users.noreply.github.com" \
+            commit -q -m "Listing photos for the golden ${{ inputs.store_as }} (${GITHUB_SHA})"
+          ref="refs/design-shots/${{ inputs.store_as }}-photos"
+          git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${ref}"
+          echo "::notice title=design-photos::$(git rev-parse HEAD) ${ref}: $(ls | tr '\n' ' ')"

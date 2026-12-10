@@ -1,6 +1,6 @@
 # ProHost roadmap: to 100 % (Android + iOS in production, admin console on the web)
 
-Updated 2 Dec 2026, 21:00 UTC (records checked against the live tracker, both repos and GitHub). Status keys: ✅ done · ⏳ running · ◐ partly done · ☐ to do · ⛔ blocked (waits on another task) · 👤 needs the owner.
+Updated 10 Dec 2026, 10:30 UTC (Android, iOS and Backend rows; the rest as of 2 Dec unless a row says otherwise). Status keys: ✅ done · ⏳ running · ◐ partly done · ☐ to do · ⛔ blocked (waits on another task) · 👤 needs the owner.
 Each task has an ID (e.g. **B5**) so progress can be reported against it. Detail per unit: `docs/migration/PROGRESS.md`;
 owner items: `docs/OWNER_TODO.md`; history: `docs/OPS_LOG.md`.
 **Live progress page (phone):** https://claude.ai/artifact/EKxcJsvvHzHkxZLV4hQyx3 — source `docs/progress/prohost-progress.html`,
@@ -11,11 +11,11 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 
 | Track | State | What finishes it |
 |---|---|---|
-| Android | production: **1.0.57 at 100 %, live 2 Dec** (Android 17 location button); 1.0.58 (Download my data, faster start) in Google review since 3 Dec; testing track closed, every release goes straight to production at 100 % (owner) | 👤 leave the test program on your phone (C8); Android 17 location button before 27 Jan 2027 (C10) |
-| iOS | **1.0.1 live** (approved 1 Dec with the 4 subscriptions); **1.0.2 (build 29, Red December) approved and live** (2 Dec); 1.0.3 (build 30, Download my data) **in App Review** since 3 Dec | 👤 test purchase (B2) → sync proof (B3); 👤 real-iPhone check (B13) |
+| Android | production: **1.0.58 live**; **1.0.60** (one-screen sign-up, two-step listing, save fixes; replaces 1.0.59) on the production track at 100 % since 10 Dec, in Google review; every release goes straight to production at 100 % (owner) | 👤 leave the test program on your phone (C8); Android 17 location button before 27 Jan 2027 (C10) |
+| iOS | **1.0.3 live**; **1.0.4** (build 33, from the 1.0.60 release commit) submitted for App Review 10 Dec, waiting for review (new subtitle "Clinics, offices & coworking", keywords, description, What's New); TestFlight builds 31 and 32 not submitted | 👤 test purchase (B2) → sync proof (B3); 👤 real-iPhone check (B13) |
 | Admin console (web) | live at pro-host.tech/console: all tabs, Bookings, Diagnostics, Change price, header, free Premium grants; listing-wizard web map live 3 Dec, blank until 👤 the key `MAPS_WEB_API_KEY` is added; every admin rules path tested | 👤 walk-through (D7) → fixes (D8, D10) → Android admin removal (D9) |
-| Backend | live (main, strict prodcheck passes); Red December offers in both stores; deploy retries quota and IAM-invoker failures; cold starts ~0.3 s (3 Dec); uptime checks on (E10, 5 Dec) | App Check re-measure (E2, ~13 Dec); 👤 security clean-up (E8); cost and resilience backlog (E12) |
-| AI agent | own project social-agent-999 since 1 Dec (1-hour check clean); console app is the main console | G4 clean-up 8 Dec; 👤 LinkedIn approval (J3); 👤 try the redesigned console (K7) |
+| Backend | live (main, deployed 10 Dec, strict prodcheck passes; listing saves replace sent fields with `mergeFields`); Red December offers in both stores; deploy retries quota and IAM-invoker failures; cold starts ~0.3 s (3 Dec); uptime checks on (E10, 5 Dec) | App Check re-measure (E2, ~13 Dec); 👤 security clean-up (E8); cost and resilience backlog (E12) |
+| AI agent | own project social-agent-999 since 1 Dec (1-hour check clean); console app is the main console | G4 clean-up done 10 Dec (agent code out of ProHost, temporary access ended); 👤 LinkedIn approval (J3); 👤 try the redesigned console (K7) |
 | Marketing | Red December live everywhere (website, agent, push sent 1 Dec); boost ad (EN + AR) and 3-tile grid row ready 10 Dec; December kit plan cancelled | 👤 approve, post and boost the ad and grid row, delete the 1 Dec Instagram items (L4); end the campaign after 31 Dec (L7) |
 
 ---
@@ -52,17 +52,17 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ◐ 👤 **C11** Play Console: domain verification and listing deep links, credential sharing, fine-location declaration. 5 Dec: owner believes both are done;
   site side verified (Google reads `handle_all_urls` and `get_login_creds` for all 6 certificates, Play's 3 included; no Play email about location).
   👤 one look in Play Console (Deep links: credential sharing On; App content: Location permissions completed), then close.
-- ☐ **C12** Baseline Profile (faster start), generated on an emulator in CI.
+- ✅ **C12** Baseline Profile (faster start), generated on an emulator in CI (31,700 startup rules; live in 1.0.58 on both stores).
 
 ### D. Admin console on the web (then out of the Android app)
 - ✅ **D1** Bookings + Diagnostics tabs. ✅ **D2** Change price. ✅ **D3** Payment reminder. ✅ **D5** Header (badges, notifications, online pill).
 - ✅ **D6** Store and plan per subscription.
-- ◐ **D4** Create / edit listing with the app's own wizard (live; the map in step 1 is blank on the web → D8). Waiting for an admin to try it.
+- ◐ **D4** Create / edit listing with the app's own wizard (edit live; create added 10 Dec, D10 #65; the map in step 1 is blank on the web → D8). Waiting for an admin to try it.
 - ☐ 👤 **D7** Walk the 70 items in `docs/migration/ADMIN_PARITY.md` at pro-host.tech/console; report what is missing or wrong. (5 Dec: the
   owner can't log in to the web console yet; waiting for the owner.)
 - ☑ **D8** Web map in the console wizard: key live and restricted to the website + Maps JavaScript API, tested by the owner (3 Dec).
 - ⛔ **D9** Cutover: remove the admin screens from the Android app in one reviewed change; Android admins see "Admin tools are on the web".
-- ☐ **D10** Console gaps (`ADMIN_PARITY.md` Web column: 12 not built, 2 partial): admin profile, messages/error texts, admin analytics
+- ◐ **D10** (10 Dec: create listing on the web (#65, the app's wizard, the admin as owner), the avatar on user cards and the price on listing cards; #56, #58, #66-#70 closed as N/A with reasons; left: #4 Security ID and #6 analytics events, which needs the owner (M6).) Console gaps (`ADMIN_PARITY.md` Web column: 12 not built, 2 partial): admin profile, messages/error texts, admin analytics
   events, demo data (decision M5), GA4 secret screen (stays command line); partial tab badges/filter and admin-as-Pro-Host tools;
   known differences (no avatar, listing price/photos, analytics dates as text, audit log not live); positive admin rules tests.
 
@@ -79,9 +79,9 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
   restriction; at the very end remove the temporary remediation access and the read-only audit key (`docs/OWNER_TODO.md`).
 - ⛔ **E9** Google policy restriction on prohost-f766f (stolen key, 25 Oct); appeal received 31 Oct, no answer (3 Dec: web.app still "Site Not Found"). Effects: Hosting off (site on Netlify), quota increases refused. Explained to the owner 3 Dec; nothing to do unless Google writes.
 - ✅ **E10** Uptime checks on (5 Dec): home, /get, /console every 5 min from 3 regions + alert "ProHost site down" by email (owner granted the role; Maintenance `uptime apply` run 47518006410). ✅ **E11** Reminder email sent 2 Dec to 33 of the 34 unfinished sign-ups (1 undeliverable address; Maintenance `profilereminder`).
-- ◐ **E12** (2 Dec: cache headers already in place: listing share pages 5 min browser / 15 min CDN, sitemap 1 h CDN, images and media 7 days, CSS 1 day) Cost and resilience backlog (`docs/migration/BACKLOG_BACKEND_COST.md`): cache headers, instance limits, CI cost, logs,
+- ◐ **E12** (10 Dec: every scheduled job on one instance; retried triggers drop stale events (favorites 1 h, Play RTDN 6 h); CI cost guard already in place through path filters. Budgets need the owner (M6).) (2 Dec: cache headers already in place: listing share pages 5 min browser / 15 min CDN, sitemap 1 h CDN, images and media 7 days, CSS 1 day) Cost and resilience backlog (`docs/migration/BACKLOG_BACKEND_COST.md`): cache headers, instance limits, CI cost, logs,
   images/CDN, Firestore efficiency, audit-log retention, restore drill, SLOs, DR runbook, Terraform.
-- ◐ **E13** "Download my data": server callable `exportMyData` live (2 Dec); the Profile › Privacy row waits for the owner's OK (DECISIONS 11).
+- ✅ **E13** "Download my data": server callable `exportMyData` live (2 Dec); the Profile › Privacy row shipped in 1.0.58 / iOS 1.0.3 (owner's OK, DECISIONS 11).
 
 ### F. Legal and store compliance
 - ✅ **F1** Retention sentence approved and published (22 Nov). ✅ **F2** Apple and Play privacy declarations match the app.
@@ -101,7 +101,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
   social agent through the content desk, Maintenance `contentfeed` and the adapter `knowledge` op (`agentContent.ts`).
 - ✅ **J5** Shorter model replies (29 Nov): only the long fields optional; aitest 42/42, output 440 → 322 tokens per reply, $0.00032 per reply.
 - ✓ **G1/G3** Agent move done 1 Dec 2026 (04:42–05:00 UTC): ProHost's agent paused, 153 documents copied (0 failed), pro-host.tech/ig-webhook, /wa-webhook, /li-webhook and /li-oauth point to social-agent-999, agent active there with lead hand-over; igsmoke and officeleadsmoke green; 1-hour check clean.
-- ⏳ **G4** Clean-up on 8 Dec (scheduled): remove the agent code from ProHost, `agentcleanup` (temporary Owner grant); 👤 asked before ProHost's old `ig_*` data is deleted.
+- ✅ **G4** (10 Dec): agent code, functions, Maintenance tasks and Control Room copy removed from ProHost; `agentcleanup` done (access gone); `run-ig` trimmed; owner chose to delete ProHost's old `ig_*` copy (Maintenance `igpurge`). Follow-up 10 Dec: the 6 Dec errors were an outside scan (2 GETs on every callable at 09:45, 30 token-less calls to `billingSyncJob` at 10:15 in under a second); our functions refused them (400 / 401), none since, nothing to fix.
 - ☐ **J6** Check the Instagram token renewed (expires ~29 Dec; weekly job on Mondays). ◐ **J7** WhatsApp alerts to you: all 5 templates approved, test alert sent 4 Dec; 👤 confirm it arrived, then Claude switches alerts on.
 - ◐ **J8** Agent upkeep: docs and alert texts refreshed 2 Dec (social-agent d4afcbd); left: Android/iPhone builds of the console, optional WhatsApp templates; 👤 Meta App Review for public accounts when ready.
 
@@ -136,7 +136,9 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ☑ **M3** Old routines: Reel Studio producer deleted (3 Dec); Lead Engine tasks stay switched off.
 - ☑ **M4** Keep the "iOS sheet" column in `PARITY.md` (owner, 3 Dec).
 - ☑ **M5** Minor defaults approved (owner, 3 Dec): D12, D14 (free only), D15, D17, demo data only in debug builds.
-- ⏸ 👤 **M6** Remind me later (10 Dec): E8, old GitHub branches, Espy website, B2, B13.
+- ⏸ 👤 **M6** Remind me later (10 Dec): Google's console steps (key, E8, temporary accounts, secrets, budget), old GitHub
+  branches, Espy website, B2, B13, C11, D7, J3, J6, J9, K5, K7, K9, K10, L4, and an OK to turn off the unused phone sign-in
+  (`authconfig retirephone`; the four app questions were answered 10 Dec).
 
 ### I. Debug round 28 Nov — ✅ all live
 - ✅ **I2** Slots off only if unused · ✅ **I3** listing creation · ✅ **I4** booking life cycle · ✅ **I5** push cycle ·
@@ -145,12 +147,12 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 ### H. Hand-over hygiene (Claude)
 - ✅ **H2** `docs/migration/HANDOVER.md` at the 29 Nov state.
 - ✅ **H1** CLAUDE.md slimmed (29 Nov): 134 lines of hard rules + topic table; full text verbatim in `docs/claude/` (CI-checked).
-- ☐ **H3** Cross-platform migration, what is left: 48 Android-only files (mostly the Android side of shared code: Firestore, Functions,
+- ◐ **H3** (10 Dec: the golden screenshots are re-rendered with a frozen clock (`golden-v1058p`, photos pinned); `PlayOfferText` / `PlayPromo` are already shared code with no `java.util.Calendar`; the billing date maths stays an expect/actual seam on purpose, because its Android clock-change behaviour is the spec (`BillingDatesCharacterizationTest`).) Cross-platform migration, what is left: 48 Android-only files (mostly the Android side of shared code: Firestore, Functions,
   billing, storage, drawer) + 16 admin files removed at D9; re-capture the reference screenshots with a frozen clock; payment
   calendar schedule to shared code; `docs/IOS_PLAN.md` rewritten as state + runbook; KMP checks in NIGHTHAWK.
 
 ## Critical path
-1. **Dated:** G4 clean-up 8 Dec · E2 App Check ~13 Dec · J6 Instagram token ~29 Dec · L7 end Red December 1 Jan · C10 Android 17 button before 27 Jan 2027 · B14 iOS 27 SDK before April 2027.
+1. **Dated:** E2 App Check ~13 Dec · J6 Instagram token ~29 Dec · L7 end Red December 1 Jan · C10 Android 17 button before 27 Jan 2027 · B14 iOS 27 SDK before April 2027.
 2. **Now (owner):** 👤 L4 Instagram (approve, post and boost the Red December ad and grid row; delete 1 Dec items) · 👤 B2 iPhone test purchase · 👤 D7 console walk-through · 👤 C8 · 👤 E8 security clean-up · 👤 M1–M5.
 3. **Now (Claude):** D10, E12, E13, H3 as capacity allows (nothing user-visible without your OK).
 4. **After D7:** D8 → D9 (next Android release without admin).

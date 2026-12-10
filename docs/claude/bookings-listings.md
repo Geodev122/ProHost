@@ -85,3 +85,24 @@
   GA4 wishlist events and Undo fire only after the write succeeded.
 - Payment reminders go to the user's own calendar via `PaymentCalendar` (insert intent, monthly
   RRULE) — no calendar permission, no Google Calendar API.
+- Listing wizard (1.0.60, owner 10 Dec 2026): two steps, Your place · Divisions; create, continue a draft and edit are the same
+  `CreateListingDialog` (edit opens on Divisions). Every save is built by `ListingBuilder.build` (pure, `ListingBuilderTest`); an
+  admin editing someone else's listing keeps the owner's name, email and photo. How the place is rented is `RentMode`: WHOLE = one
+  card saved as the listing's own `pricing` / `capacity` / photos with no `subdivisions`; DIVIDED = `subdivisions` (one division
+  stays a division). There is no cover: `imageUrls` = the whole place's photos, or each division's first photo
+  (`ListingDivisions.photosOf`); `openForEditing` puts an old listing's own photos after its first division's photos (never in front: a logo cover would replace the room's photo on Explore). Publish
+  needs a pin, a real price and ≥ 1 photo (the server's `publishValidation` check reads `imageUrls`). A booked division or whole
+  place shows its price read-only with Change price; `EditListingDialog` applies `ListingDivisions.withLivePrices` so a save never
+  puts back a price `changeSlotPrice` changed while the wizard was open. New price sets come from `ListingDefaults` (current month,
+  shifts 08-12-16-20-24); "One price for every time" is `QuickPrice`. Floors are stored in English (`FloorInfo`), shown localized.
+- Listing saves replace each sent top-level field whole (10 Dec 2026, R1.0.60 review): `updateWorkspaceListingFields` is
+  `set(data, mergeFields = data.keys)` on Android (`SetOptions.mergeFields`), iOS (`FirestoreBridge.setDocumentFields`) and the web
+  console (`AdminGateway.replaceFields`). Never a deep merge (`merge: true`): it kept a removed hourly cell, distribution key or
+  `bookingHorizonMonths` inside `pricing` for ever. Fields not sent (server-owned) stay. e2e "a Pro Host creates a draft…" removes
+  one and checks it is gone.
+- Wizard save safety (same review): an auto-save never starts after Publish/Save is tapped (`isSubmitting`, cleared by the next
+  change); the pin is set when the map stops (`onPinMoved`) and the address lookup runs in the wizard's scope; drafts need the
+  host's own name or address (the built title falls back to "<city> <category>"); Publish/Save wait for photo uploads; a failed
+  edit keeps the wizard open. A room's D- code is kept by the sheet and filled from the stored room by id in
+  `keepingServerOwnedFields` (a room saved without it got a new code minted every time). Old schedules with only
+  `isSundayOperating` open with the Sun chip ticked (`SpaceOperatingSchedule.chipDays()`).

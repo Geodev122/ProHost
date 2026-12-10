@@ -89,13 +89,13 @@ Columns: **Web** = built in adminWeb · **Proof** = emulator test + screenshot v
 | 53 | Live audit log list (newest first, severity chip, timestamp, action, details, actor/IP/ID) | `AdminSecurityTab.kt` | L `audit_security_logs` (≤ 500) | ☑ | ☐ | ☐ |
 | 54 | Audit CSV export with date range (header lines + quoted rows; exports only the loaded rows today) | same, `RepositoryCsv.kt` | client-side | ☑ | ☐ | ☐ |
 | 55 | Legal documents: 4 slots (privacy, terms, revocation: html; re-rental template: pdf), versioned upload to Storage + Firestore, audit `LEGAL_DOCUMENT_PUBLISHED` | same | ST `legal_documents/{docId}/v{n}.{ext}`, FS `legal_documents` + `/versions`, C `recordClientAuditLog` | ☑ | ☐ | ☐ |
-| 56 | System Audit Logs dialog from the drawer (date chips, x of y, export) | `DrawerDialogsHandler.kt` | same as 53 | ☐ | ☐ | ☐ |
+| 56 | System Audit Logs dialog from the drawer (date chips, x of y, export) | `DrawerDialogsHandler.kt` | same as 53 — N/A on web (10 Dec): the console has no drawer; the same list, date range and CSV export are the Security tab (rows 53, 54). | N/A | ☐ | ☐ |
 
 ## Tab 6 — Demo Control
 | # | Feature | Android source | Backend | Web | Proof | Owner |
 |---|---|---|---|---|---|---|
 | 57 | Demo metrics (listings, requests, users) | `AdminDemoTab.kt` | C `adminCounts` | ☑ | ☐ | ☐ |
-| 58 | Generate demo content (debug builds only today; needs a server callable on web or stays mobile-debug) | same, `DemoDataGenerator.kt` | FS writes (decision needed) | ☐ | ☐ | ☐ |
+| 58 | Generate demo content (debug builds only today; needs a server callable on web or stays mobile-debug) | same, `DemoDataGenerator.kt` | FS writes (decision needed) — N/A on web (10 Dec): debug builds only on Android and there is no server writer for demo content; stays mobile-debug. | N/A | ☐ | ☐ |
 | 59 | Purge demo content (confirm with counts) | same | C `purgeDemoContent` | ☑ | ☐ | ☐ |
 | 60 | Assign display codes to existing records | same | C `backfillDisplayCodes` | ☑ | ☐ | ☐ |
 | 61 | Index names for admin search | same | C `backfillSearchNames` | ☑ | ☐ | ☐ |
@@ -106,12 +106,12 @@ Columns: **Web** = built in adminWeb · **Proof** = emulator test + screenshot v
 | # | Feature | Android source | Backend | Web | Proof | Owner |
 |---|---|---|---|---|---|---|
 | 64 | System & Firebase debugger (debug builds only): health score, categories, Re-Run Audit | `SystemDebuggerDialog.kt`, `AppSystemDebugger.kt` | local checks; role claim vs session (web: Diagnostics tab `DiagnosticsTab.kt`, 22 Nov — server-side checks, same score formula) | ☑ | ☐ | ☐ |
-| 65 | Admin-as-Pro-Host tools: all listings, all requests, renting progress, all bookings, change price, payment reminder, create listing | `OwnerHubScreen.kt`, `OwnerRentalRequestsScreen.kt`, `OwnerRentingProgressScreen.kt`, `MyBookingsScreen.kt`, `ChangePriceSheet.kt` | FS, C `changeSlotPrice`, C `sendPaymentReminder` — web (22 Nov): Bookings tab `BookingsTab.kt` = all requests / all bookings / renting progress, search, CSV; Change price (`ChangePriceDialog.kt`, shared `PriceChange`) and Payment reminder on each booking; create/edit listing still to do | ◐ | ☐ | ☐ |
-| 66 | GA4 API secret configuration (callable exists, no UI today) | `functions/src/admin/ga4Config.ts` | C `configureGa4ApiSecret` | ☐ | ☐ | ☐ |
-| 67 | Mailing console: address book, messages, write email, sent emails + retry | `public/admin.html` | C `mailingAdmin*` (code-locked session; stays live as is) | ☐ | ☐ | ☐ |
-| 68 | WhatsApp alerts configuration and test | same | C `mailingAdminWhatsApp` | ☐ | ☐ | ☐ |
-| 69 | Maintenance tasks (CI only: audit, prodcheck, playcatalog, playofferfix, …) — stay CI tasks, listed here so none is lost | `scripts/maintenance/run.js` | Admin SDK, `maintenance_requests` trigger | ☐ | ☐ | ☐ |
-| 70 | IG Control Room — moves with the agent project (P9) | `tools/control-room/` | Google Sheets, `igSheetSync` | ☐ | ☐ | ☐ |
+| 65 | Admin-as-Pro-Host tools: all listings, all requests, renting progress, all bookings, change price, payment reminder, create listing | `OwnerHubScreen.kt`, `OwnerRentalRequestsScreen.kt`, `OwnerRentingProgressScreen.kt`, `MyBookingsScreen.kt`, `ChangePriceSheet.kt` | FS, C `changeSlotPrice`, C `sendPaymentReminder` — web (22 Nov): Bookings tab `BookingsTab.kt` = all requests / all bookings / renting progress, search, CSV; Change price (`ChangePriceDialog.kt`, shared `PriceChange`) and Payment reminder on each booking; edit listing (`ListingEditDialog`) and, 10 Dec, create listing: "New listing" on the Listings tab opens the app's wizard with the signed-in admin as owner (`ListingCreateDialog`, the app's draft/publish writes) | ☑ | ☐ | ☐ |
+| 66 | GA4 API secret configuration (callable exists, no UI today) | `functions/src/admin/ga4Config.ts` | C `configureGa4ApiSecret` — N/A (10 Dec): no UI on Android either; the GA4 secret is the owner's to set (tracker M6 if wanted). | N/A | ☐ | ☐ |
+| 67 | Mailing console: address book, messages, write email, sent emails + retry | `public/admin.html` | C `mailingAdmin*` (code-locked session; stays live as is) — N/A (10 Dec): the mailing console stays at `public/admin.html`, live as is. | N/A | ☐ | ☐ |
+| 68 | WhatsApp alerts configuration and test | same | C `mailingAdminWhatsApp` — N/A (10 Dec): stays in `public/admin.html` with row 67. | N/A | ☐ | ☐ |
+| 69 | Maintenance tasks (CI only: audit, prodcheck, playcatalog, playofferfix, …) — stay CI tasks, listed here so none is lost | `scripts/maintenance/run.js` | Admin SDK, `maintenance_requests` trigger — N/A (10 Dec): Maintenance tasks stay CI tasks (`maintenance.yml`). | N/A | ☐ | ☐ |
+| 70 | IG Control Room — moves with the agent project (P9) | `tools/control-room/` | Google Sheets, `igSheetSync` — N/A (10 Dec): moved with the agent to Geodev122/social-agent (G4 done 10 Dec). | N/A | ☐ | ☐ |
 
 ## Backend facts the web app depends on
 - Admin check everywhere is `request.auth.token.role === "ADMIN"` (functions) / `isAdmin()` claim-only (rules). `grantAdminRole` is the only way to create more admins; the first admin is created out of band.
@@ -128,8 +128,8 @@ Written in `adminWeb/src/wasmJsMain/kotlin/admin/` and compiled in CI (`admin-we
 | Items | Tab | File | Differences from Android (listed, none silent) |
 |---|---|---|---|
 | 8-17 | Packages | `PackagesTab.kt` | none known; plan label text derived from the base-plan id |
-| 18-28 | Users (+ dossier 22) | `UsersTab.kt`, `Dossier.kt` | avatar not drawn; "Payments not active yet" inside the dossier is not shown (Packages tab lists them) |
-| 29-39 | Listings & Bookings | `ListingsTab.kt` | item 37 = the app's own wizard (`ListingEditor.kt`: shared `CreateListingDialog`, photos re-encoded by the browser with Android's 1600 px / JPEG 82 rule, uploads through the shared `BridgedStorageGateway`); on the web the map in step 1 is blank (pin and "Locate me" not available, the stored location is kept) and the wizard acts as the listing's owner (the Android admin edit wrote the admin's name over the host's); price on the listing card missing (needs the shared pricing port, P5); photos not shown |
+| 18-28 | Users (+ dossier 22) | `UsersTab.kt`, `Dossier.kt` | avatar drawn since 10 Dec (shared `ProMemberAvatar`, as Android); "Payments not active yet" inside the dossier is not shown (the Packages tab lists them with the activation flow) |
+| 29-39 | Listings & Bookings | `ListingsTab.kt` | item 37 = the app's own wizard (`ListingEditor.kt`: shared `CreateListingDialog`, photos re-encoded by the browser with Android's 1600 px / JPEG 82 rule, uploads through the shared `BridgedStorageGateway`); on the web the map in step 1 is the Maps JavaScript map since D8 (the pin is set by dragging; only "Locate me" is missing; it needs the maps key, without which no pin can be set and "New listing" can't leave step 1) and the wizard acts as the listing's owner (since 1.0.60 the Android admin edit keeps the owner's details too, `ListingBuilder`; the web save uses the shared `keepingServerOwnedFields`); price on the listing card shown since 10 Dec (shared `SpaceCalculationUtils.lowestPriceSummary`, as Android; the Android card shows no photos either); item 65 create listing since 10 Dec (`ListingCreateDialog`: the signed-in admin is the owner, like the Android admin's Pro Host hub; publishing counts its hashtags in `hashtag_usage` as the app does); admin edits, web and Android, pass no bookings to the wizard, so a booked division's price is not locked there (the admin path predates `changeSlotPrice`; listed for the owner, audit R1.0.60 F5) |
 | 40-44 | Analytics | `AnalyticsTab.kt` | from/to are `yyyy-MM-dd` text fields (no calendar popup); weeks start Sunday (en-US) |
 | 45-52 | Schema | `SchemaTab.kt` | models and default catalogue are the app's own code (`:shared`); package inclusions one per line |
 | 53-55 | Security | `SecurityTab.kt` | audit log loaded on visit + Refresh (no live listener); CSV still only the loaded rows (quirk kept) |

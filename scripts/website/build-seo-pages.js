@@ -7,6 +7,8 @@ const { PAGES, AR, LEGACY_SLUGS } = require("./seo-pages");
 
 const SITE = "https://pro-host.tech";
 const PUB = path.join(__dirname, "..", "..", "public");
+/** Cache-busting version of /home3d.css and /home3d.js (the interactive building on / and /ar); bump it with every change to them. */
+const HOME3D_VERSION = "20261210";
 const PLAY = "https://play.google.com/store/apps/details?id=app.geonajjar.prohost";
 const APP_STORE = "https://apps.apple.com/app/id6831983164";
 const APPLE_APP_ID = "6831983164";
@@ -15,7 +17,7 @@ const strip = (s) => s.replace(/<[^>]+>/g, "");
 const bySlug = Object.fromEntries(PAGES.map((p) => [p.slug, p]));
 const NAV_LABEL = {
   "clinic-room-rental": "Clinic rooms", "therapy-room-rental": "Therapy rooms", "meeting-room-rental": "Meeting rooms",
-  "training-room-rental": "Training rooms", "studio-rental": "Studios", "office-space-by-the-hour": "Offices & desks",
+  "training-room-rental": "Training rooms", "coworking-space-rental": "Coworking spaces", "office-space-by-the-hour": "Offices & desks",
   "list-your-space": "List your space",
 };
 const getUrl = (medium, slug) => `/get?utm_source=website&amp;utm_medium=${medium}&amp;utm_campaign=seo_${slug.replace(/-/g, "_")}`;
@@ -32,7 +34,7 @@ const ORG = { "@type": "Organization", "@id": `${SITE}/#org`, name: "ProHost", u
 
 const WEBSITE = { "@type": "WebSite", "@id": `${SITE}/#site`, url: `${SITE}/`, name: "ProHost", inLanguage: ["en", "ar"], publisher: { "@id": `${SITE}/#org` } };
 
-function head({ lang, dir, title, description, keywords, canonical, image, imageAlt, ld, alternates, robots }) {
+function head({ lang, dir, title, description, keywords, canonical, image, imageAlt, ld, alternates, robots, extraHead }) {
   return `<!DOCTYPE html>
 <html lang="${lang}"${dir ? ` dir="${dir}"` : ""}>
 <head>
@@ -66,7 +68,7 @@ ${(alternates || []).map(([hl, href]) => `<link rel="alternate" hreflang="${hl}"
 <link rel="icon" type="image/png" href="/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600${lang === "ar" ? "&family=Cairo:wght@400;600;700;800" : ""}&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/landing.css">
+<link rel="stylesheet" href="/landing.css">${extraHead || ""}
 <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": ld })}</script>
 </head>`;
 }
@@ -84,7 +86,7 @@ function footer(ar) {
   return `<footer class="site"><div class="wrap">
   <div class="foot">
     <div style="max-width:340px"><a class="brand" href="/"><img class="mark" src="/logo.png" alt="" width="34" height="34"><span>Pro<i>Host</i></span></a>
-      <p style="margin-top:.8rem">${ar ? "احجز وأجّر العيادات والمكاتب والاستوديوهات وقاعات التدريب والاجتماعات، بالساعة أو بالدوام أو باليوم أو بالشهر أو حسب عدد المشاركين." : "Rent and book clinics, therapy rooms, offices, studios, classrooms and meeting rooms, by the hour, shift, day, month or per attendee."}</p></div>
+      <p style="margin-top:.8rem">${ar ? "احجز وأجّر العيادات وغرف العلاج والمكاتب ومساحات العمل المشتركة وقاعات التدريب والاجتماعات، بالساعة أو بالدوام أو باليوم أو بالشهر أو حسب عدد المشاركين." : "Rent and book clinics, therapy rooms, offices, coworking spaces, classrooms and meeting rooms, by the hour, shift, day, month or per attendee."}</p></div>
     <nav aria-label="Popular searches" class="fcol"><b>${ar ? "مساحات" : "Find a space"}</b>${links}<a href="/ar" lang="ar">العربية</a></nav>
     <nav aria-label="Company" class="fcol"><b>ProHost</b><a href="/">Home</a><a href="/#premium">Premium</a><a href="/#contact">Contact</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Use</a><a href="/delete-account">Delete account</a></nav>
   </div>
@@ -189,11 +191,11 @@ function arabic() {
     ["therapy", "غرف علاج نفسي واستشارات", "للمعالجين النفسيين والمستشارين والمدرّبين: غرف هادئة وخاصة تحجزها لساعات جلساتك فقط."],
     ["meeting", "قاعات اجتماعات ومؤتمرات", "قاعات في فنادق ومراكز أعمال ومساحات عمل مشتركة، بالساعة أو باليوم أو حسب عدد المشاركين."],
     ["classroom", "قاعات تدريب وصفوف", "للمدرّبين ومراكز الدورات: صفوف متاحة في المساء وعطلة نهاية الأسبوع، مع تسعير حسب عدد المتدرّبين."],
-    ["yoga", "استوديوهات يوغا ورقص ورياضة", "لمدرّبي اليوغا والبيلاتس والرقص: احجز ساعات صفّك أسبوعياً في استوديو قريب من طلابك."],
+    ["cowork", "مساحات عمل مشتركة (كووركينغ)", "للمستقلين والعاملين عن بُعد والشركات الناشئة: مقعد ليوم واحد أو مكتب ثابت بالشهر، مع إنترنت وكهرباء احتياطية."],
     ["office", "مكاتب خاصة ومكاتب مشتركة", "للمستقلين والاستشاريين والفرق الصغيرة: مكتب باليوم أو مقعد بالشهر من دون عقد طويل."],
   ];
   const html = `${head({ lang: "ar", dir: "rtl", title: AR.title, description: AR.description, keywords: AR.keywords, canonical: url, image: `${SITE}/img/og-hero.jpg`, imageAlt: "ProHost: تأجير العيادات والمكاتب والقاعات بالساعة", ld,
-    alternates: [["ar", url], ["en", `${SITE}/`], ["x-default", `${SITE}/`]] })}
+    alternates: [["ar", url], ["en", `${SITE}/`], ["x-default", `${SITE}/`]], extraHead: `\n<link rel="stylesheet" href="/home3d.css?v=${HOME3D_VERSION}">` })}
 <body class="rtl">
 ${header(true)}
 <main>
@@ -201,14 +203,17 @@ ${header(true)}
   <div>
     <span class="eyebrow">للمهنيين ولأصحاب المساحات</span>
     <h1>عيادة أو مكتب أو قاعة… <em>بالساعة</em> أو بالدوام أو بالشهر</h1>
-    <p class="lead">ProHost تطبيق لحجز وتأجير مساحات العمل: عيادات، غرف علاج نفسي، مكاتب، قاعات اجتماعات وتدريب واستوديوهات. احجز الوقت الذي تحتاجه فقط، أو اعرض غرفك الفارغة واربح منها.</p>
+    <p class="lead">ProHost تطبيق لحجز وتأجير مساحات العمل: عيادات، غرف علاج نفسي، مكاتب، مساحات عمل مشتركة، وقاعات اجتماعات وتدريب. احجز الوقت الذي تحتاجه فقط، أو اعرض غرفك الفارغة واربح منها.</p>
     <div class="ctas">
       ${storeBadges("/get?utm_source=website&amp;utm_medium=hero&amp;utm_campaign=seo_ar", true)}
       <a class="btn btn-outline" href="#hosts">لأصحاب المساحات</a>
     </div>
     <ul class="ticks"><li>مجاني للمهنيين</li><li>أرقام هاتف موثّقة</li><li>توفّر مباشر من دون حجز مزدوج</li></ul>
   </div>
-  <img class="hero-img" src="/img/clinic.jpg" alt="غرفة عيادة للايجار بالساعة عبر ProHost" width="640" height="800" fetchpriority="high">
+  <div class="hero-visual b3-panel" data-building>
+    <!-- /home3d.js puts the interactive 3D building here (the same one as the English home page); without JS the photo stays. -->
+    <img class="hero-img" src="/img/clinic.jpg" alt="غرفة عيادة للايجار بالساعة عبر ProHost" width="640" height="800" loading="lazy">
+  </div>
 </div></section>
 
 <section id="rooms"><div class="wrap">
@@ -226,7 +231,7 @@ ${header(true)}
 
 <section id="hosts"><div class="wrap two">
   <div><span class="eyebrow">لأصحاب المساحات</span><h2 class="h2s">غرفك فارغة جزءاً من الأسبوع؟ أجّرها.</h2>
-    <p class="muted">فنادق ومراكز طبية ومراكز تدريب واستوديوهات ومكاتب تعرض غرفها على ProHost لتملأ الساعات الفارغة مع مهنيين موثّقين. خمس طرق للتأجير لكل غرفة، صندوق طلبات واحد، توفّر مباشر يمنع الحجز المزدوج، وتغيير الأسعار في أي وقت مع إشعار المستأجرين تلقائياً.</p>
+    <p class="muted">مراكز طبية وعيادات خاصة وعيادات علاج نفسي ومساحات عمل مشتركة ومراكز تدريب وفنادق ومكاتب تعرض غرفها على ProHost لتملأ الساعات الفارغة مع مهنيين موثّقين. خمس طرق للتأجير لكل غرفة، صندوق طلبات واحد، توفّر مباشر يمنع الحجز المزدوج، وتغيير الأسعار في أي وقت مع إشعار المستأجرين تلقائياً.</p>
     <a class="btn btn-orange" style="margin-top:1rem" href="${redDecemberUrl("hosts_ar")}">Red December 🎁 السنة الأولى مجانًا</a></div>
   <div><span class="eyebrow">الموقع</span><h2 class="h2s">مساحات قريبة منك</h2>
     <p class="muted">تظهر كل مساحة على خريطة مباشرة، فتبحث في منطقتك وتفلتر حسب نوع المساحة وطريقة التسعير، وترى الغرف المتاحة الآن.</p>
@@ -242,6 +247,7 @@ ${header(true)}
   <a class="btn btn-white" href="/get?utm_source=website&amp;utm_medium=final&amp;utm_campaign=seo_ar">حمّل التطبيق</a></div></div></section>
 </main>
 ${footer(true)}
+<script src="/home3d.js?v=${HOME3D_VERSION}" defer></script>
 </body>
 </html>
 `;

@@ -9,5 +9,7 @@ class SignedInUser(
     val uid: String,
     val email: String?,
     val phoneNumber: String?,
+    /** The account's display name (Google / Apple), used to prefill the sign-up name, also when an unfinished sign-up resumes. */
+    val displayName: String? = null,
     val readRoleClaim: suspend (forceRefresh: Boolean) -> String?,
 )

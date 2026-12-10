@@ -3,7 +3,27 @@
 Read this, then CLAUDE.md (hard rules) and the topic file in `docs/claude/` for the area you touch (KMP: `docs/claude/kmp-migration.md`), then the open items in `OWNER_QUEUE.md` and `docs/OWNER_TODO.md`.
 Detailed history: `PROGRESS.md` (newest at the bottom), operations: `docs/OPS_LOG.md`, decisions: `DECISIONS.md`.
 
-## Where things stand (2 Dec 2026) — read this block first; the 29 Nov lines below are history where they differ
+## Where things stand (10 Dec 2026) — read this block first; the older blocks below are history where they differ
+- Google reinstated the project on 9 Dec ("fix any outstanding issues"): the remaining steps are the owner's console steps,
+  parked with every other owner item in tracker **M6 "Remind me later"** (owner: remind him when the dev work is done).
+- Android: 1.0.60 (60) is on the production track at 100 % since 10 Dec (release-bundle 48533410017: one-screen sign-up,
+  two-step listing, the 10 Dec save fixes; it replaced 1.0.59 there). The public store page still shows 1.0.58 while Google
+  reviews it; `published.txt` = 1.0.58 until the page shows 1.0.60 (check with `release-bundle` `play_track=probe`).
+- iOS: 1.0.3 live. 1.0.4 (build 33, from the 1.0.60 release commit) is submitted for App Review since 10 Dec (waiting for
+  review, released after approval) with the new store text (subtitle "Clinics, offices & coworking", no "studio"). TestFlight
+  builds 31 and 32 are not submitted.
+- Backend deployed 10 Dec (dd8fde5), `prodcheck` clean (91 functions, 7 indexes, public pages, RTDN self-test). Owner listing
+  saves are `mergeFields` (bookings-listings.md).
+- Website: 3D home page on `/` and `/ar` (`public/home3d.*`, `node scripts/website/check-home3d.js`), no "studio" wording;
+  Netlify is the host (its HTTPS certificate waits for the domain's DNS records).
+- Payments checked read-only 10 Dec: Play 4 base plans active + `red-december`; App Store 4 subscriptions approved + REDDECEMBER.
+  A real purchase on each store is the owner's B2.
+- The four §125 questions are answered (owner, 10 Dec; `DECISIONS.md`): no place line for a member without a place (done),
+  admins keep editing booked divisions, the location text stays, no phone-only accounts exist. One OK is left: turn off the
+  unused Firebase phone sign-in provider (Maintenance `authconfig retirephone`, waits for the owner's OK).
+- Scheduled: J6 retry check 11 Dec 06:31 UTC; E2 App Check 13 Dec; L7 end Red December 1 Jan; B14 4 Jan.
+
+## Where things stood (2 Dec 2026)
 - Android 1.0.57 live at 100 % (2 Dec, Android 17 location button); `published.txt` = 1.0.57. 1.0.58 (Download my data, Baseline Profile) released to production 3 Dec, in Google review; a check at 22:13 UTC bumps `published.txt` when the public page shows it.
 - iOS 1.0.1 approved and live with the 4 subscriptions (1 Dec; the daily App Review watch was deleted). iOS 1.0.2 (build 29) approved and
   live 2 Dec (tracker B12). A non-first version can be submitted through the API (`ios-inspect` `newversion,build,submit`).

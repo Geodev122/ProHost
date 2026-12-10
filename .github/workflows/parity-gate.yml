@@ -2,7 +2,8 @@ name: Parity Gate
 
 # Owner rule for the KMP + Compose Multiplatform migration (docs/migration/MASTER_PLAN.md): NO visible change. On every push that touches
 # app code or build files this job (1) compiles the app and runs its unit tests, (2) renders the 280 design screenshots exactly like the
-# Design Screenshots workflow and (3) diffs them pixel by pixel against the golden baseline refs/design-shots/golden-v1058 (the app as of 3 Dec 2026, frozen clock; was golden-v1047 = the untouched v1.0.47 app)
+# Design Screenshots workflow and (3) diffs them pixel by pixel against the golden baseline refs/design-shots/golden-v1058p (the app as of 3 Dec 2026, frozen clock, re-rendered 10 Dec with the
+# listing photos stored next to it at refs/design-shots/golden-v1058p-photos; was golden-v1058, before that golden-v1047 = the untouched v1.0.47 app)
 # (known dynamic regions masked by docs/migration/golden-masks.json). Any difference fails the job and the HTML report shows where.
 # Never deploys. The only write is the Before/After sheets, pushed as a commit under refs/design-shots/parity-<branch> (not a branch),
 # like the Design Screenshots workflow; the full renders are uploaded as an artifact.
@@ -28,6 +29,7 @@ on:
       - "docs/migration/overlay-dim.json"
       - "docs/migration/scroll-offset.json"
       - "scripts/migration/diff_shots.py"
+      - "scripts/migration/fetch_design_photos.sh"
       - "scripts/migration/shots.py"
       - "scripts/migration/before_after.py"
       - ".github/workflows/parity-gate.yml"
@@ -126,7 +128,10 @@ jobs:
           key: robolectric-android-all-${{ hashFiles('gradle/libs.versions.toml') }}
           restore-keys: robolectric-android-all-
       - name: Install libfaketime (renders run at the golden's capture date; see app/build.gradle.kts)
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq libfaketime && ls /usr/lib/x86_64-linux-gnu/faketime/libfaketime.so.1 && bash scripts/migration/fetch_design_photos.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DESIGN_PHOTOS_REF: golden-v1058p-photos # the exact photos the golden was rendered from
+        run: bash scripts/migration/install_faketime.sh && bash scripts/migration/fetch_design_photos.sh
       - name: Warm up Robolectric at the real time (downloads android-all; the frozen clock rejects newer TLS certificates)
         run: |
           # Seven jobs download at once (Maven Central 429s, Robolectric jar fetches): shards start a few seconds apart and any
@@ -169,7 +174,7 @@ jobs:
           if-no-files-found: ignore
 
   diff:
-    name: Diff against golden-v1058
+    name: Diff against golden-v1058p
     needs: [render]
     # Only when every shard rendered: a failed shard (build or download error) is already the answer; re-rendering
     # all its missing screens took 20 minutes and held the concurrency group (21 Nov 2026).
@@ -205,7 +210,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           pip install --quiet pillow numpy
-          python3 scripts/migration/fetch_ref.py golden-v1058 golden
+          python3 scripts/migration/fetch_ref.py golden-v1058p golden
           ls app/build/design-shots | wc -l
           mkdir -p parity
           set +e
@@ -228,7 +233,10 @@ jobs:
           key: robolectric-android-all-${{ hashFiles('gradle/libs.versions.toml') }}
           restore-keys: robolectric-android-all-
       - name: Install libfaketime (renders run at the golden's capture date; see app/build.gradle.kts)
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq libfaketime && ls /usr/lib/x86_64-linux-gnu/faketime/libfaketime.so.1 && bash scripts/migration/fetch_design_photos.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DESIGN_PHOTOS_REF: golden-v1058p-photos # the exact photos the golden was rendered from
+        run: bash scripts/migration/install_faketime.sh && bash scripts/migration/fetch_design_photos.sh
       - name: Warm up Robolectric at the real time (downloads android-all; the frozen clock rejects newer TLS certificates)
         if: steps.diff.outputs.status != '0'
         run: |

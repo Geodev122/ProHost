@@ -4,7 +4,34 @@
 (newest additions included) until the owner marks them done or decides otherwise. Add new items the moment they arise.
 Update the status column and date when something changes. Never put secrets here.
 
-Last updated: 5 Dec 2026
+Last updated: 10 Dec 2026
+
+## New 10 Dec 2026
+- **J6 Instagram token (20 days left, expires about 30 Dec).** The agent's renewal on 7 Dec failed; it now retries every day from
+  11 Dec 06:00 UTC and Claude checks the result. If you prefer not to wait: social-agent console › Platforms › Instagram › Reconnect.
+  A renewed token reaches the content studio on its own (G4).
+- **Optional, same page as E8:** Google Cloud console › IAM (project prohost-f766f) › `run-ig@…` › Edit › remove Storage Object User,
+  Secret Manager Secret Accessor, Eventarc Event Receiver and Cloud Run Invoker › Save (it now runs only the agent's adapter; Claude
+  cannot change IAM). You may also remove `run-ig` from the "ProHost IG Automations" Sheet's sharing.
+- ✅ G4 done: the agent's old copy left ProHost (code, functions, data); the CI account's access to the agent project is gone.
+
+## Remind me later (tracker M6 — your choice 10 Dec: Claude reminds you when the dev work is done)
+**Reminded 10 Dec 2026:** the dev work is released (Android 1.0.60 on Play production at 100 %, iOS 1.0.4 submitted for App Review).
+Google's outstanding items first (console steps; the CI account is not allowed to change IAM or keys; details in `docs/GCP_IAM.md` "10 Dec 2026"):
+1. Delete the disabled key `e5b6952d…` of the App Engine default account (IAM & Admin › Service accounts › App Engine default › Keys).
+2. E8: IAM › App Engine default service account › Edit › remove **Editor** › Save (keep Firebase Extensions Viewer).
+3. Remove the temporary `claude-remediation` service account and the `claude-readonly` key `60ca2966…`.
+4. Rotate EMAIL_VERIFICATION_SECRET, the SMTP password and BOOTSTRAP_SECRET (Claude gives the steps; values never in chat).
+5. Billing › Budgets & alerts › create a monthly budget with email alerts.
+6. Optional: turn off the Gemini/Cloud AI Companion APIs if unused; the `run-ig` trim (above).
+
+Then the other parked items: delete the 42 old GitHub branches (list in `docs/OPS_LOG.md` 3 Dec) · Espy website (then its knowledge in
+the console) · B2 iPhone test purchase · B13 a day on the iPhone app with the testers · C11 a 1-minute Play Console look · D7 the console
+walk · J3 LinkedIn (Claude watches Gmail) · J6 only if the daily retry fails · J9 Calendar buttons · K5, K9, K10 · L4 Instagram approvals ·
+K7 say what to change in the console. Items 1–9 of "Your list" below stay valid.
+The four app questions are answered (10 Dec, `docs/migration/DECISIONS.md`). One OK left from them: no phone-only accounts exist
+(121 checked), but Firebase's phone sign-in is still switched on and unused. Say "OK, turn off phone sign-in" and Claude runs
+Maintenance `authconfig retirephone` (refuses if any account still uses phone; undo is one switch in Firebase › Authentication).
 
 ## Your list (5 Dec 2026) — only what you do; same IDs as the live tracker and `docs/ROADMAP.md`
 1. **LinkedIn Page, today (J3, posted by hand while LinkedIn reviews the API).** Open https://claude.ai/artifact/CwRooQ2drJBLTLhw44c29t:
@@ -39,13 +66,9 @@ Last updated: 5 Dec 2026
 9. **J3** LinkedIn API: "Under review" on 5 Dec. Claude checks your Gmail every day at 12:47 Beirut and tells you when LinkedIn answers;
    then "Connect LinkedIn" in the social-agent console.
 
-**Remind me later (your choice, 3 Dec; Claude reminds you on 10 Dec, tracker row M6):** E8 take Editor off the App Engine account
-(one click, see the E8 row) · delete the 42 old GitHub branches (list with SHAs in `docs/OPS_LOG.md` 3 Dec) · Espy website (then its
-knowledge in the console) · B2 iPhone test purchase · B13 a day on the iPhone app with the testers. (K7: the console was redesigned on 4 Dec; just try it and say what to change.)
-
-**Explained, nothing to do:** E9 is Google's restriction on the Cloud project ProHost (prohost-f766f) after the stolen key of 25 Oct;
-your appeal (ticket 35DQMHFCOIBXT6BBR6KMUFHCXI) was received on 31 Oct and Google has not answered (3 Dec: no new mail, web.app still
-"Site Not Found"). Effects: Firebase Hosting off (the site runs on Netlify) and quota increases refused (not needed today).
+**Explained, nothing to do:** E9 — Google **reinstated** the Cloud project ProHost (prohost-f766f) on 9 Dec (mail from Google Cloud
+Compliance, 17:45 UTC). Firebase Hosting serves again; the website stays on Netlify (no DNS change). Google asks to fix any
+outstanding issues: those are the first five items of "Remind me later" below.
 
 **Done 3 Dec:** D8 (key restricted, map tested by you) · C8 not needed (Play updates again) · F3 · F4 sent · M1 keep the pictures
 (exception to the no-country rule) · M3 Reel Studio producer deleted, Lead Engine stays off · M4 keep the column · M5 all defaults ·
@@ -66,7 +89,7 @@ M2 PRs merged.
 | 10 | **Quota increases** (Functions writes 60/min, Cloud Run writes 60/min, Cloud Run instances 100 per project; the 3-hourly watch re-requests 240/240/300 as soon as the restriction lifts) | Claude requested it on 5 Nov; Google blocked it because of the policy restriction (item 1) | Retried automatically by asking Claude after item 1; or Console > IAM & Admin > Quotas. |
 | 11 | **App Check enforcement** decision | Unenforced on every service | Needs 99% verified traffic first (docs/APP_CHECK.md). Claude checks the numbers when asked. |
 | 12 | **At the very end: remove temporary access** | Least privilege | Delete service account claude-remediation@prohost-f766f; remove env secret GOOGLE_REMEDIATION_CREDENTIALS_JSON; then tell Claude to delete the read-only audit key 60ca2966... |
-| 16 | ~~Sheet access cleanup~~ **Done and verified 8 Nov** (only you and run-ig have access) - **Sheet access cleanup** ("ProHost IG Automations") | run-ig now has Editor (done). The default compute account no longer needs it. | Open the Sheet > Share > remove `646730915838-compute@developer.gserviceaccount.com`. Only if you re-run the Maintenance task `igsetup`, also share with firebase-adminsdk-fbsvc@prohost-f766f.iam.gserviceaccount.com as Editor. |
+| 16 | ~~Sheet access cleanup~~ **Done and verified 8 Nov** (only you and run-ig have access) - **Sheet access cleanup** ("ProHost IG Automations") | run-ig now has Editor (done). The default compute account no longer needs it. | Open the Sheet > Share > remove `646730915838-compute@developer.gserviceaccount.com`. (10 Dec: `igsetup` is gone and ProHost no longer uses the Sheet.) |
 | 17 | **Play Console declarations** (answers ready in `docs/PLAY_DECLARATIONS.md`) (from the Play policy notes) | Required by the 29 Oct policy update | Fine-location declaration; Data safety update (no camera/photo-library permissions); trader status (due Nov 2026); Android 17 location button before 27 Jan 2027 (dev task). |
 | 18 | **Create the billing budget with email alerts** | Claude enabled the Budget API but has no permission on billing account 0180BD-0CF1C4-55BA21 | Either: Console > Billing > Budgets & alerts > Create budget > scope project ProHost, amount per month (suggest 50 USD), alerts 50/90/100% + forecast, add email geo.elnajjar@gmail.com. Or: Billing > Account management > Add principal claude-remediation@prohost-f766f.iam.gserviceaccount.com with role Billing Account Costs Manager, tell Claude, and remove it afterwards. |
 | 19 | **BOOTSTRAP_SECRET: disable, then delete** (verified 8 Nov: unused by code and services; the intruder's only reads on 5 Nov were refused) | Nothing uses it; disabling is reversible | Console > Secret Manager > BOOTSTRAP_SECRET > Versions > Disable; delete after a quiet week (docs/OWNER_GUIDE.md C6). |

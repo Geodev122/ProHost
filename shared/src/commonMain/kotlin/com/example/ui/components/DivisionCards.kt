@@ -51,14 +51,12 @@ import com.example.shared.resources.delete_division
 import com.example.shared.resources.division_needs_price
 import com.example.shared.resources.divisions_count
 import com.example.shared.resources.divisions_empty_hint
-import com.example.shared.resources.divisions_whole_place
 import com.example.ui.util.appPlural
 import com.example.ui.util.appString
 
 /**
- * Step 3 of Create Listing: one card per configured division (photo or type icon, name, type, lowest price) and a dashed
- * "Add division" tile. Tapping a card edits it in [DivisionSheet]. One division is the whole place
- * ([ListingDivisions.isWholePlace]); the caption above the cards says which.
+ * The Divisions step of Create Listing (rented in divisions): one card per division (photo or type icon, name, type, lowest
+ * price) and a dashed "Add division" tile. Tapping a card edits it in [DivisionSheet].
  */
 @Composable
 fun DivisionCards(
@@ -72,7 +70,6 @@ fun DivisionCards(
         Text(
             text = when {
                 divisions.isEmpty() -> appString(Res.string.divisions_empty_hint)
-                ListingDivisions.isWholePlace(divisions) -> appString(Res.string.divisions_whole_place)
                 else -> appPlural(Res.plurals.divisions_count, divisions.size, divisions.size)
             },
             style = MaterialTheme.typography.bodyMedium,

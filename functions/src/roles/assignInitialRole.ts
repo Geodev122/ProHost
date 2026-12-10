@@ -10,6 +10,7 @@ import { sendEmailVerificationInternal } from "../auth/emailVerification";
 import * as logger from "firebase-functions/logger";
 import { emailVerifiedByToken } from "../auth/emailVerifiedRule";
 import "../lib/admin";
+import { checkRegistrationDraftFormat, consentFields, RegistrationDraft, shouldMailVerification } from "./registrationDraft";
 
 /**
  * Called by the client on EVERY sign-in (see AuthFlow.kt's resolveVerifiedRole,
@@ -55,33 +56,8 @@ import "../lib/admin";
  * enforcePlayIntegrity (lib/playIntegrity.ts): user-bound nonce, freshness,
  * app recognition and licensing verdicts.
  */
-interface RegistrationDraft {
-  fullName?: unknown;
-  email?: unknown;
-  tosAccepted?: unknown;
-}
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-// Mirrors LegalContent.EFFECTIVE_DATE (Kotlin) at the moment this was written —
-// Cloud Functions can't import the Kotlin object directly, so this is a small,
-// manually-kept-in-sync literal, same reasoning as lib/roles.ts's AppRole
-// mirroring UserRole. Bump this alongside EFFECTIVE_DATE on any material legal
-// document change so newly recorded acceptances reflect the version actually
-// shown.
-const CURRENT_CONSENT_VERSION = "November 8, 2026";
-
 async function validateRegistrationDraft(draft: RegistrationDraft, callerUid: string): Promise<void> {
-  const fullName = typeof draft.fullName === "string" ? draft.fullName.trim() : "";
-  if (fullName.length < 2 || fullName.length > 100) {
-    throw new HttpsError("invalid-argument", "Full name must be between 2 and 100 characters.");
-  }
-
-  const email = typeof draft.email === "string" ? draft.email.trim() : "";
-  if (!EMAIL_RE.test(email) || email.length > 200) {
-    throw new HttpsError("invalid-argument", "A valid email address is required.");
-  }
-
+  const { email } = checkRegistrationDraftFormat(draft);
   // Email uniqueness: prevent two accounts from sharing the same email.
   try {
     const existing = await getAuth().getUserByEmail(email);
@@ -94,15 +70,20 @@ async function validateRegistrationDraft(draft: RegistrationDraft, callerUid: st
     const code = (e as { code?: string })?.code;
     if (code !== "auth/user-not-found") throw e;
   }
+}
 
-  // The registration screen's Terms of Use / Privacy Policy checkbox used to be
-  // purely cosmetic — nothing recorded whether it was ever actually checked, or
-  // enforced that it was. Required now: a real explicit `true`, not merely
-  // "not false" (a missing/undefined field must fail closed, not pass).
-  // iOS build 22 sends Kotlin booleans as the number 1 (fixed in the iOS bridge); accept that exact form too.
-  if (draft.tosAccepted !== true && (draft.tosAccepted as unknown) !== 1) {
-    throw new HttpsError("invalid-argument", "You must accept the Terms of Use and Privacy Policy to register.");
-  }
+/** One verification mail with the first consent (both branches); never blocks the registration. */
+async function mailVerificationIfFirstConsent(
+  uid: string,
+  token: { email_verified?: unknown; firebase?: unknown },
+  consent: Record<string, unknown>,
+): Promise<void> {
+  const signInProvider = (token.firebase as { sign_in_provider?: string } | undefined)?.sign_in_provider ?? "";
+  if (!shouldMailVerification({ firstConsent: Object.keys(consent).length > 0, emailVerified: token.email_verified === true, signInProvider })) return;
+  // Awaited: work left running after a Cloud Run response is CPU-throttled and could be dropped.
+  await sendEmailVerificationInternal(uid).catch((e) =>
+    logger.warn("email_verification_send_failed", { uid, error: String(e) })
+  );
 }
 
 // No secret binding: sign-in must never depend on EMAIL_VERIFICATION_SECRET (only the legacy verifyEmailLink reads it);
@@ -162,14 +143,22 @@ export const assignInitialRole = onCall(
     const emailUpdate = auth.token.email
       ? { email: auth.token.email }
       : {};
+    // A resumed sign-up (the role came from an earlier sign-in, the profile was never finished) records its consent
+    // and gets its verification mail here, like a brand-new account below.
+    const consent = consentFields(Boolean(registration), profileSnap.data(), now);
     await db.collection("user_profiles").doc(auth.uid).set(
-      { isVerified, lastSignInAtMillis: now, updatedAt: now, ...emailUpdate, ...emailVerifiedUpdate },
+      { isVerified, lastSignInAtMillis: now, updatedAt: now, ...emailUpdate, ...emailVerifiedUpdate, ...consent },
       { merge: true }
     );
+    await mailVerificationIfFirstConsent(auth.uid, auth.token, consent);
     return { role: existingRole, assigned: false };
   }
 
   await getAuth().setCustomUserClaims(auth.uid, { role: DEFAULT_ROLE });
+
+  // Only stamped on the FIRST registration (when the field doesn't exist yet). If completeVerifiedRegistration is retried
+  // after a network error, the original timestamp is preserved — we never overwrite a recorded consent.
+  const consent = consentFields(Boolean(registration), profileSnap.data(), now);
 
   await db.collection("user_profiles").doc(auth.uid).set(
     {
@@ -180,12 +169,7 @@ export const assignInitialRole = onCall(
       ...(auth.token.email ? { email: auth.token.email } : {}),
       createdAtMillis: now,
       lastSignInAtMillis: now,
-      // Only stamped on the FIRST registration (when the field doesn't exist yet).
-      // If completeVerifiedRegistration is retried after a network error, the
-      // original timestamp is preserved — we never overwrite a recorded consent.
-      ...(registration && !profileSnap.data()?.tosAcceptedAtMillis
-        ? { tosAcceptedAtMillis: now, consentVersion: CURRENT_CONSENT_VERSION }
-        : {}),
+      ...consent,
       ...emailVerifiedUpdate,
       updatedAt: now,
     },
@@ -199,17 +183,9 @@ export const assignInitialRole = onCall(
     severity: "INFO",
   });
 
-  // Email + password sign-ups ("password" provider) get a verification link at registration;
-  // it never blocks the app (email is not a requirement). Google accounts arrive verified and
-  // legacy email-link sign-ins ("emailLink") proved the address already. Awaited: work left
-  // running after a Cloud Run response is CPU-throttled and could be dropped.
-  const signInProvider = (auth.token.firebase as { sign_in_provider?: string } | undefined)?.sign_in_provider ?? "";
-  const isEmailLinkUser = signInProvider === "emailLink";
-  if (registration && auth.token.email_verified !== true && !isEmailLinkUser) {
-    await sendEmailVerificationInternal(auth.uid).catch((e) =>
-      logger.warn("email_verification_send_failed", { uid: auth.uid, error: String(e) })
-    );
-  }
+  // Email + password sign-ups get a verification link at registration; it never blocks the app (email is not a
+  // requirement). Google/Apple accounts arrive verified and legacy email-link sign-ins proved the address already.
+  await mailVerificationIfFirstConsent(auth.uid, auth.token, consent);
 
   return { role: DEFAULT_ROLE, assigned: true };
   }

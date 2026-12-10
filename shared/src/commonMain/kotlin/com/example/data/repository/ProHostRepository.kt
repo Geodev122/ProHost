@@ -373,22 +373,7 @@ class ProHostRepository(
     }
 
     // --- Space Listing Management ---
-    /**
-     * Every field firestore.rules protects on a listing update (or the server alone
-     * maintains), taken from the stored listing so a client write can never change
-     * them. isOwnerPackageLapsed/isOwnerSuspended matter most: the server flips them
-     * when a plan lapses or an account is suspended, and a wizard-built listing carries
-     * the defaults, so echoing those back used to get the whole save denied.
-     */
-    fun SpaceListing.keepingServerOwnedFields(current: SpaceListing?): SpaceListing =
-        if (current == null) this else copy(
-            ownerId = current.ownerId,
-            isVerified = current.isVerified,
-            isActiveSubscription = current.isActiveSubscription,
-            isOwnerSuspended = current.isOwnerSuspended,
-            isOwnerPackageLapsed = current.isOwnerPackageLapsed,
-            ownerProfilePictureUrl = current.ownerProfilePictureUrl
-        )
+    // keepingServerOwnedFields (top level, below the class) keeps every server-owned listing field on a save.
 
     /**
      * This only ever mutated the in-memory _spaces list — it never wrote to
@@ -409,7 +394,7 @@ class ProHostRepository(
         // the whole write denied by firestore.rules' protected-fields check.
         val current = _spaces.value.find { it.id == listing.id }
         val safeListing = listing.keepingServerOwnedFields(current)
-        val success = firestoreService.saveWorkspace(safeListing)
+        val success = firestoreService.updateWorkspaceListingFields(safeListing.id, safeListing.toOwnerWriteMap())
         if (success) {
             // Upserts rather than always prepending — see the comment above on why
             // this id may already be in local state from saveListingDraft;
@@ -456,7 +441,7 @@ class ProHostRepository(
     suspend fun saveListingDraft(listing: SpaceListing): Boolean {
         val current = _spaces.value.find { it.id == listing.id }
         val draft = listing.copy(status = ListingStatus.DRAFT).keepingServerOwnedFields(current)
-        val success = firestoreService.saveWorkspace(draft)
+        val success = firestoreService.updateWorkspaceListingFields(draft.id, draft.toOwnerWriteMap())
         if (success) {
             _spaces.value = if (current != null) {
                 _spaces.value.map { if (it.id == draft.id) draft else it }
@@ -505,7 +490,7 @@ class ProHostRepository(
     suspend fun updateSpaceListing(updated: SpaceListing): Boolean {
         val current = _spaces.value.find { it.id == updated.id }
         val safeUpdate = updated.keepingServerOwnedFields(current)
-        val success = firestoreService.saveWorkspace(safeUpdate)
+        val success = firestoreService.updateWorkspaceListingFields(safeUpdate.id, safeUpdate.toOwnerWriteMap())
         if (success) {
             _spaces.value = _spaces.value.map { if (it.id == safeUpdate.id) safeUpdate else it }
             addAuditLog(
@@ -1044,7 +1029,7 @@ class ProHostRepository(
     suspend fun saveUpdatedSpace(updated: SpaceListing): Boolean {
         val current = _spaces.value.find { it.id == updated.id }
         val safeUpdate = updated.keepingServerOwnedFields(current)
-        val success = firestoreService.saveWorkspace(safeUpdate)
+        val success = firestoreService.updateWorkspaceListingFields(safeUpdate.id, safeUpdate.toOwnerWriteMap())
         if (success) {
             _spaces.value = _spaces.value.map { if (it.id == safeUpdate.id) safeUpdate else it }
         }
@@ -1205,3 +1190,27 @@ class ProHostRepository(
     suspend fun verifyAndRestorePlayPurchase(purchaseToken: String, productId: String, fromCheckout: Boolean = false): Result<Long> =
         functionsClient.verifyAndRestorePurchase(purchaseToken, productId, fromCheckout)
 }
+
+/**
+ * Every field firestore.rules protects on a listing update (or the server alone maintains), taken from the stored listing so a
+ * client write can never change them. isOwnerPackageLapsed/isOwnerSuspended matter most: the server flips them when a plan
+ * lapses or an account is suspended, and a wizard-built listing carries the defaults, so echoing those back used to get the
+ * whole save denied. Top level so the web console's listing editor uses the same rule.
+ * A division's D- code is server-owned too: one the wizard does not carry (a new listing's rooms got their codes after the
+ * wizard opened) is taken from the stored room with the same id, since the subdivisions array is rewritten whole and a room
+ * saved without its code gets a new one minted.
+ */
+fun SpaceListing.keepingServerOwnedFields(current: SpaceListing?): SpaceListing =
+    if (current == null) this else copy(
+        ownerId = current.ownerId,
+        isVerified = current.isVerified,
+        isActiveSubscription = current.isActiveSubscription,
+        isOwnerSuspended = current.isOwnerSuspended,
+        isOwnerPackageLapsed = current.isOwnerPackageLapsed,
+        ownerProfilePictureUrl = current.ownerProfilePictureUrl,
+        subdivisions = subdivisions.map { sub ->
+            if (sub.displayCode.isNotBlank()) sub
+            else current.subdivisions.firstOrNull { it.id == sub.id }?.displayCode?.takeIf { it.isNotBlank() }
+                ?.let { sub.copy(displayCode = it) } ?: sub
+        }
+    )

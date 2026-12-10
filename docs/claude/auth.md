@@ -7,8 +7,15 @@
   `phone.isBlank()` gate — email/Google users have no phone until KYC.
 - Sign-in is a staged, intent-first path (1.0.45): Welcome ("Create an account" / "I already have an account") → providers
   (Google, Apple slot behind `AuthProviders.APPLE_ENABLED`, email) → email → password, one `AuthStepScaffold` per step
-  (`ui/screens/auth/AuthSteps.kt`, coordinator `LoginAuthScreen`); registration is three steps (profile, place, WhatsApp +
-  terms). Adding a provider = an `AuthProvider` entry + its gateway call.
+  (`ui/screens/auth/AuthSteps.kt`, coordinator `LoginAuthScreen`); registration is one screen (owner, 10 Dec 2026): full name
+  (`RegistrationRules.isValidFullName`, 2..100 like the server) + WhatsApp, Finish with "By tapping Finish you agree…" under it.
+  The name is sent as `RegistrationRules.trimLikeServer`. A late `CountryLookup.device()` never replaces a country already set
+  (a picked SIM number, the requirements menu or "Use my current location"); "Start over" clears the name and number; the SIM
+  picker opens only where `phoneNumberHintAvailable` (Android). A blank profile country stays blank until the member picks one
+  (Profile details never saves the menu's first entry). iOS `CountryLookup.device` = the Settings region (no SIM country on iOS).
+  Photo, country and city are asked when first needed (`RequirementsSheet`: photo before a first booking, country and city with
+  "Use my current location" before hosting); never put them back into sign-up. A step saved as `REG_PLACE`/`REG_WHATSAPP` resumes
+  on `REG_PROFILE` (`authStepFromSaved`). Adding a provider = an `AuthProvider` entry + its gateway call.
 - Sign-in is **email + password or Google** (1.0.44). Email enumeration protection stays on: wrong email and wrong
   password read the same (`AuthError.INVALID_CREDENTIALS`), and Forgot password always answers "if an account exists…".
   `AuthViewModel` (`signIn`, `createAccount`, `requestPasswordReset`, `startGoogleSignIn`) runs over `AuthGateway`
@@ -34,6 +41,10 @@
 - Email verification never blocks (email is not a requirement): `assignInitialRole` mails the verification link to
   password accounts; the app re-checks on resume (`ProHostViewModel.refreshEmailVerification`) and Profile shows
   "Verify your email · Resend" (`needsEmailVerification`).
+- Registration rules live in `functions/src/roles/registrationDraft.ts` (name 2..100, email, explicit terms; consent stamped
+  once; one verification mail with the first consent) and BOTH `assignInitialRole` branches use them. Lesson (10 Dec 2026): a
+  resumed sign-up (role assigned at an earlier sign-in, profile never finished) took the existing-role branch, which recorded no
+  consent and sent no mail; `auth.test.js` "a resumed sign-up…" guards it.
 - Google sign-in hardening (1.0.47): every Credential Manager request carries a per-attempt nonce (`GoogleNonce`, 3 call sites in `LoginAuthScreen`)
   and the ID token's `nonce` claim is checked locally before Firebase sees it; sign-out also calls `GoogleCredentialState.clearInBackground()`.
   Backups are off (`allowBackup=false`, every domain excluded in both XML files; with any `<include>` only that is backed up, which once leaked the
@@ -45,7 +56,10 @@
   code path marks the Auth user verified; `backfillEmailVerified` (admin) fixes existing profiles.
 - `FirebaseAuthService` has no phone methods. Legacy
   phone-auth accounts keep their Firebase `phone_number` claim (rules still tie `isVerified` to it); maintenance `smsauth`
-  remains only as a diagnostic.
+  remains only as a diagnostic. No account signs in by phone any more (checked 10 Dec 2026, 121 accounts) and the owner wants
+  none (10 Dec: delete old phone-only accounts). The Firebase phone provider is still on: Maintenance
+  `authconfig retirephone` turns it off (it refuses while any account still uses phone) and runs only with the owner's OK
+  (a production Auth change); once off, never turn it back on.
 - Diagnose auth mail delivery with the Maintenance task `emailauth` (Auth config, mail queue states, send limits) and the
   password setup with `authconfig` (dry run prints the policy, authorized domains, email sign-in settings).
 - Auth steps draw `AuthBackdrop` (blurred `auth_background.webp` from `scripts/marketing/blur_background.py` + surface scrim)

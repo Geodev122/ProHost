@@ -83,8 +83,8 @@ This container can't reach Instagram; these run in `.github/workflows/maintenanc
 | `igmedia` | commits `marketing/live/post*.jpg` | latest 12 posts with images, likes, comments; whether the token may publish |
 | `iginsights` | commits `marketing/live/insights.json` + `insights.md` | Insights per post and for the account (code = number of posts, default 12) |
 | `igpublish` | **publishes** (code = item id) | empty code = dry-run plan of every `captions.json` item; with an id, publishes it once (`ig_stats/published`) |
-| `lipublish` | **publishes** to LinkedIn | the same items on the LinkedIn Company Page; empty = plan |
-| `igsetup` · `igsmoke` · `igtest` | setup / checks | store the `IG_*` secrets and subscribe the webhook · webhook live check · DM agent dry run |
+| `lipublish` | **publishes** to LinkedIn | the same items on the LinkedIn Company Page; empty = plan. Runs in Geodev122/social-agent Maintenance (removed from ProHost 10 Dec 2026) |
+| (token) | kept fresh by the social agent | the agent renews the @prohost.app token and hands it to ProHost (`agentAdapter` op `studioToken`); `igsetup` / `igsmoke` / `igtest` left with the agent on 10 Dec 2026 (they run in Geodev122/social-agent) |
 
 The Meta app is **ProHost-IG** (Instagram API with Instagram Login). Its token is a secret: it lives only in GitHub
 secrets and Firestore `app_config/instagram`, never in a session, a file or a chat. Permissions confirmed on 3 Dec

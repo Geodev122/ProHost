@@ -52,6 +52,13 @@
   (isVerified, subscription fields, isOwnerSuspended, isOwnerPackageLapsed, ownerId). Never echo
   those from a wizard-built listing: rules deny any save whose changed keys include them, which
   blocked hosts with a lapsed plan from even saving drafts.
+- A host's listing save writes `SpaceListing.toOwnerWriteMap()` (the map without `SERVER_OWNED_KEYS`: isVerified,
+  isActiveSubscription, isOwnerSuspended, isOwnerPackageLapsed) through `updateWorkspaceListingFields` (a merge), never
+  `saveWorkspace(toFirestoreMap())`. Lesson (10 Dec 2026): `keepingServerOwnedFields(null)` keeps the model default
+  isActiveSubscription=true on a new listing, the create rule accepts only false, so every Pro Host's first save of a new
+  listing was refused, and an edit of a listing that never stored the flag was refused too. The payload is pinned by
+  `tests/vectors/listing-owner-write.json` (`ListingWriteVectorTest`), replayed in the rules tests and in e2e through the rules
+  with the host's token (the rest of e2e writes with the Admin SDK, which skips the rules). The web console editor sends the same map.
 - Never `set(..., merge: true)` / batch-set a counter or flag onto a document that might not exist
   (a deleted listing): it recreates a ghost doc. Use `update()` and skip not-found
   (see `favoritesSync.ts`). Analytics and the admin feed ignore ownerless listing docs.
@@ -74,3 +81,4 @@
   marks read in Firestore (owner may change only `read`/`readAt`), and "Open" routes like a push tap.
 - Data model: `docs/DATA_MODEL.md` (collections, who writes/reads, whole place vs divisions). The Instagram agent reads app
   data and writes only `ig_*` + its `app_config/instagram*` docs — `instagram/readOnlyAccess.test.ts` fails otherwise.
+  Since 10 Dec 2026 (G4) the agent and that test live in Geodev122/social-agent; in ProHost it only calls `agentAdapter`.

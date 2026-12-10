@@ -17,7 +17,7 @@ export const STATIC_PAGES: ReadonlyArray<[string, string, string]> = [
   ["/therapy-room-rental", "weekly", "0.9"],
   ["/meeting-room-rental", "weekly", "0.9"],
   ["/training-room-rental", "weekly", "0.8"],
-  ["/studio-rental", "weekly", "0.8"],
+  ["/coworking-space-rental", "weekly", "0.8"],
   ["/office-space-by-the-hour", "weekly", "0.8"],
   ["/privacy", "yearly", "0.3"],
   ["/terms", "yearly", "0.3"],

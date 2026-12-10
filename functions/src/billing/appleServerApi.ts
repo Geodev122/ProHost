@@ -10,6 +10,7 @@ import { onSchedule } from "firebase-functions/v2/scheduler";
 import { getFirestore } from "firebase-admin/firestore";
 import { APIException, AppStoreServerAPIClient, Environment } from "@apple/app-store-server-library";
 import { runAs } from "../lib/runtimeIdentity";
+import { ONE_INSTANCE } from "../lib/eventAge";
 import { APPLE_BUNDLE_ID, isAppleProduct } from "./appleCatalog";
 import { factsOf, syncAppleSubscription, verifyAppleRenewalJws, verifyAppleTransactionJws } from "./appleSubscription";
 import { AppleSubscriptionFacts } from "./appleCatalog";
@@ -81,6 +82,6 @@ export async function runAppleSync(source: string): Promise<AppleSyncSummary> {
 }
 
 /** Daily, like Play's billingSyncJob (which leaves platform ios to this job). */
-export const appleSyncJob = onSchedule({ ...runAs("billing"), schedule: "every 24 hours", timeoutSeconds: 540 }, async () => {
+export const appleSyncJob = onSchedule({ ...runAs("billing"), ...ONE_INSTANCE, schedule: "every 24 hours", timeoutSeconds: 540 }, async () => {
   await runAppleSync("apple_daily_sync");
 });
