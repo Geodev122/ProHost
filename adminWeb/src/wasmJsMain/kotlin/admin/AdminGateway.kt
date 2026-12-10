@@ -63,6 +63,8 @@ interface AdminGateway {
   /** The newest 500 `audit_security_logs` (timestamp descending) as a JSON array. */
   suspend fun auditLogs(): String
   /** The signed-in admin's own in-app notifications (newest 50, `user_profiles/{uid}/notifications`), as a JSON array. */
+  /** The signed-in admin's uid (null when signed out); the owner of a listing the admin creates. */
+  fun currentUid(): String?
   suspend fun myNotifications(): String
   /** Marks one of the admin's own notifications read (rules allow only `read` / `readAt`). */
   suspend fun markNotificationRead(id: String)
@@ -168,6 +170,8 @@ class FirebaseWebGateway : AdminGateway {
   override suspend fun hashtagUsage(): String = docsJson(
     getDocs(query2(collection(firestore, "hashtag_usage"), orderBy("count", "desc"), limit(50))).await<JsAny>()
   )
+
+  override fun currentUid(): String? = auth.currentUser?.uid
 
   override suspend fun myNotifications(): String {
     val uid = auth.currentUser?.uid ?: return "[]"

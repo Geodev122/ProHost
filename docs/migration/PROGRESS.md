@@ -619,3 +619,11 @@ Sign-up is one screen (full name + WhatsApp); photo, country and city are asked 
 Divisions), no cover photo, edits in the same modal (opens on Divisions), booked prices through Change price. New shared pure code:
 `ListingBuilder`, `ListingDefaults`/`QuickPrice`, `FloorInfo`, `ListingPhotoStrip`; tests `ListingBuilderTest`, `ListingDefaultsTest`,
 `QuickPriceTest`, `FloorInfoTest`, `ListingDivisionsTest`. Approved renders in `approved-changes.json`. Ships in 1.0.60 / iOS 1.0.5.
+
+### 10 Dec 2026 — launch-track work (§125 step 4)
+- D10 web console: create listing (#65, `ListingCreateDialog`: the app's wizard, the signed-in admin as owner, the app's draft and
+  publish writes), the avatar on user cards and the price on listing cards (shared `ProMemberAvatar`, `lowestPriceSummary`); #56,
+  #58, #66-#70 closed as N/A with reasons in `ADMIN_PARITY.md`. Left: #4 Security ID, #6 analytics events (owner, M6).
+- E12: one instance per scheduled job; stale event retries dropped (favorites 1 h, Play RTDN 6 h); CI cost guard already in place.
+- G4 follow-up: the 6 Dec errors were an outside scan, nothing to fix. H3: `PlayOfferText` needs no change.
+- iOS lesson: `RegistrationRules.NAME_MAX` clashed with the `limits.h` macro in the iOS header; renamed (and `FloorInfo` MIN/MAX).

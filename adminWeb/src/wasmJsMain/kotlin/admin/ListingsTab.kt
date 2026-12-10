@@ -31,7 +31,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.data.model.SpaceListing
 import com.example.ui.theme.AmberWarning
+import com.example.ui.util.SpaceCalculationUtils
 import com.example.ui.theme.FreshGreen
 import com.example.ui.theme.Spacing
 import com.example.ui.theme.StatusError
@@ -91,6 +93,7 @@ fun ListingsTab(gateway: AdminGateway) {
   var deleting by remember { mutableStateOf<Json?>(null) }
   var profileUid by remember { mutableStateOf<String?>(null) }
   var editingId by remember { mutableStateOf<String?>(null) }
+  var creating by remember { mutableStateOf(false) }
   val scope = rememberCoroutineScope()
 
   LaunchedEffect(refresh) {
@@ -128,7 +131,10 @@ fun ListingsTab(gateway: AdminGateway) {
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
       Column(Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
         Text("Listings & Bookings", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        Text("Search by title, L-/D-/B- code, id or the host's / renter's email", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+          Text("Search by title, L-/D-/B- code, id or the host's / renter's email", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+          OutlinedButton(onClick = { creating = true }) { Text("New listing") }
+        }
         OutlinedTextField(query, { query = it }, label = { Text("Title, L-/D-/B- code, id or email") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
           FilterChip(selected = category == null, onClick = { category = null }, label = { Text("All categories", style = MaterialTheme.typography.labelSmall) })
@@ -167,6 +173,7 @@ fun ListingsTab(gateway: AdminGateway) {
   }
 
   editingId?.let { id -> ListingEditDialog(gateway, id) { message -> editingId = null; if (message != null) { notice = message; refresh++ } } }
+  if (creating) ListingCreateDialog(gateway) { message -> creating = false; if (message != null) { notice = message; refresh++ } }
 
   deleting?.let { space ->
     AlertDialog(
@@ -221,8 +228,22 @@ private fun ListingCard(space: Json, onDocument: () -> Unit, onToggleActive: () 
   val location = listOf(space["city"].str().ifBlank { space["district"].str() }, space["country"].str()).filter { it.isNotBlank() }.joinToString(", ")
   Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
     Column(Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-      Text(space["title"].str(), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-      Text("$location • ${space["streetAddress"].str()}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+      // The Android card's price (AdminListingsTab: SpaceCalculationUtils.lowestPriceSummary, the same shared code).
+      val price = remember(space) {
+        @Suppress("UNCHECKED_CAST")
+        runCatching {
+          val listing = SpaceListing.fromFirestoreMap(space["id"].str(), space.toKotlin() as? Map<String, Any?> ?: emptyMap())
+          val (amount, unit) = SpaceCalculationUtils.lowestPriceSummary(listing)
+          "$${amount.toInt()}$unit"
+        }.getOrNull()
+      }
+      Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+          Text(space["title"].str(), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+          Text("$location • ${space["streetAddress"].str()}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        price?.let { Text(it, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary) }
+      }
       Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalAlignment = Alignment.CenterVertically) {
         Chip(typeName(space["spaceType"].str()), MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurfaceVariant)
         if (active) Chip("Active", Color(0xFFE3F4EA), FreshGreen) else Chip("Expired", StatusErrorContainer, StatusOnErrorContainer)

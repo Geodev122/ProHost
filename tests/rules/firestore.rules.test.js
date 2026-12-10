@@ -246,6 +246,15 @@ describe("workspace_listings", () => {
     // Before the fix the app echoed isActiveSubscription=true onto L-OLD2, which changes a server field.
     await assertFails(setDoc(doc(hostCtx(), "workspace_listings", "L-OLD2"), ownerWrite({ id: "L-OLD2", isActiveSubscription: true }), { merge: true }));
   });
+  // D10 #65 (10 Dec 2026): the web console's "New listing" saves the app's payload with the signed-in admin as owner.
+  test("an admin creates a listing of their own as the app does (draft, then publish), never one in another person's name", async () => {
+    // A signed-in admin always has a profile (console sign-in runs assignInitialRole); the create rule reads it (isSuspended).
+    await env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), "user_profiles", "admin1"), { role: "ADMIN", fullName: "Admin" }));
+    const ref = doc(adminCtx(), "workspace_listings", "L-ADM");
+    await assertSucceeds(setDoc(ref, ownerWrite({ id: "L-ADM", ownerId: "admin1", status: "DRAFT" }), { merge: true }));
+    await assertSucceeds(setDoc(ref, ownerWrite({ id: "L-ADM", ownerId: "admin1", status: "ACTIVE" }), { merge: true }));
+    await assertFails(setDoc(doc(adminCtx(), "workspace_listings", "L-ADM2"), ownerWrite({ id: "L-ADM2", ownerId: HOST, status: "ACTIVE" }), { merge: true }));
+  });
   test("save counts and save history are server-only", async () => {
     await assertFails(updateDoc(doc(hostCtx(), "workspace_listings", "L1"), { favoriteCount: 99 }));
     await assertFails(updateDoc(doc(hostCtx(), "workspace_listings", "L1"), { favoritesByMonth: { "202610": 99 } }));

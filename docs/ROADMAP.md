@@ -62,7 +62,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
   owner can't log in to the web console yet; waiting for the owner.)
 - ☑ **D8** Web map in the console wizard: key live and restricted to the website + Maps JavaScript API, tested by the owner (3 Dec).
 - ⛔ **D9** Cutover: remove the admin screens from the Android app in one reviewed change; Android admins see "Admin tools are on the web".
-- ☐ **D10** Console gaps (`ADMIN_PARITY.md` Web column: 12 not built, 2 partial): admin profile, messages/error texts, admin analytics
+- ◐ **D10** (10 Dec: create listing on the web (#65, the app's wizard, the admin as owner), the avatar on user cards and the price on listing cards; #56, #58, #66-#70 closed as N/A with reasons; left: #4 Security ID and #6 analytics events, which needs the owner (M6).) Console gaps (`ADMIN_PARITY.md` Web column: 12 not built, 2 partial): admin profile, messages/error texts, admin analytics
   events, demo data (decision M5), GA4 secret screen (stays command line); partial tab badges/filter and admin-as-Pro-Host tools;
   known differences (no avatar, listing price/photos, analytics dates as text, audit log not live); positive admin rules tests.
 

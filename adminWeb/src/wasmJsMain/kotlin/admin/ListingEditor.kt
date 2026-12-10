@@ -12,6 +12,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import com.example.data.gateway.BridgedStorageGateway
 import com.example.data.model.AppUser
+import com.example.data.model.ListingStatus
 import com.example.data.model.SpaceArchitectureSchema
 import com.example.data.model.SpaceListing
 import com.example.data.model.UserRole
@@ -89,5 +90,92 @@ fun ListingEditDialog(gateway: AdminGateway, listingId: String, onDone: (String?
     },
     spaceCategories = s.spaceTypes,
     availableAmenities = s.amenities.filter { it.isEnabled },
+  )
+}
+
+/**
+ * ADMIN_PARITY item 65 (create listing): an admin lists a place of their own with the app's wizard, as the Android admin does
+ * from the Pro Host hub. The signed-in admin is the owner (firestore.rules: a create needs `ownerId` = the caller), drafts save
+ * and auto-save like the app, and every write is the app's (`ProHostRepository.addSpaceListing` / `saveListingDraft`): the
+ * stored copy is read first so its server-owned fields are kept, then `toOwnerWriteMap()` is merged into
+ * `workspace_listings/{id}`, audit `LISTING_CREATED` / `LISTING_DRAFT_SAVED`.
+ */
+@Composable
+fun ListingCreateDialog(gateway: AdminGateway, onDone: (String?) -> Unit) {
+  var me by remember { mutableStateOf<AppUser?>(null) }
+  var schema by remember { mutableStateOf<SpaceArchitectureSchema?>(null) }
+  var error by remember { mutableStateOf<String?>(null) }
+  val scope = rememberCoroutineScope()
+
+  LaunchedEffect(Unit) {
+    try {
+      WebSeams.install()
+      RepositoryDefaults.storage = { BridgedStorageGateway(gateway.storageBridge()) }
+      val uid = gateway.currentUid()
+      if (uid == null) { error = "Sign in again to create a listing."; return@LaunchedEffect }
+      @Suppress("UNCHECKED_CAST")
+      val profile = gateway.readDoc("user_profiles/$uid")?.let { Json.parse(it).toKotlin() as? Map<String, Any?> } ?: emptyMap()
+      @Suppress("UNCHECKED_CAST")
+      schema = gateway.readDoc("schema_architecture/main")?.let { SpaceArchitectureSchema.fromFirestoreMap(Json.parse(it).toKotlin() as? Map<String, Any?> ?: emptyMap()) }
+        ?: createDefaultSchema()
+      me = AppUser.fromFirestoreMap(uid, profile)
+    } catch (e: Throwable) {
+      error = "Couldn't start a new listing: ${friendlyError(e)}"
+    }
+  }
+
+  error?.let { message ->
+    AlertDialog(
+      onDismissRequest = { onDone(null) },
+      title = { Text("New listing") },
+      text = { Text(message) },
+      confirmButton = { TextButton(onClick = { onDone(null) }) { Text("Close") } },
+    )
+    return
+  }
+  val owner = me ?: return
+  val s = schema ?: return
+
+  // The app's write: server-owned fields from the stored copy (a draft may already exist), then the owner's fields merged.
+  suspend fun write(listing: SpaceListing) {
+    @Suppress("UNCHECKED_CAST")
+    val stored = gateway.readDoc("workspace_listings/${listing.id}")?.let { Json.parse(it).toKotlin() as? Map<String, Any?> }
+      ?.let { SpaceListing.fromFirestoreMap(listing.id, it) }
+    val safe = listing.keepingServerOwnedFields(stored)
+    gateway.mergeDoc("workspace_listings/${safe.id}", toJsonText(safe.toOwnerWriteMap()))
+  }
+
+  CreateListingDialog(
+    currentUser = owner,
+    onDismiss = { onDone(null) },
+    onListingCreated = { listing ->
+      scope.launch {
+        val result = try {
+          write(listing)
+          audit(gateway, "LISTING_CREATED", "New space created: ${listing.title} (${listing.district}) by ${listing.ownerName}", "INFO")
+          "Listing published"
+        } catch (e: Throwable) {
+          "Failed to publish the listing: ${friendlyError(e)}"
+        }
+        onDone(result)
+      }
+    },
+    onSaveDraft = { draft ->
+      scope.launch {
+        val result = try {
+          write(draft.copy(status = ListingStatus.DRAFT))
+          audit(gateway, "LISTING_DRAFT_SAVED", "Draft saved: ${draft.title} (${draft.district}) by ${draft.ownerName}", "INFO")
+          "Draft saved"
+        } catch (e: Throwable) {
+          "Couldn't save this draft: ${friendlyError(e)}"
+        }
+        onDone(result)
+      }
+    },
+    // Silent, like the app: never closes the wizard or shows a message.
+    onAutoSaveDraft = { draft -> scope.launch { try { write(draft.copy(status = ListingStatus.DRAFT)) } catch (_: Throwable) {} } },
+    spaceCategories = s.spaceTypes,
+    availableAmenities = s.amenities.filter { it.isEnabled },
+    attendeeTemplates = s.attendeePackages.filter { it.isEnabled },
   )
 }
