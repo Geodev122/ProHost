@@ -5,6 +5,9 @@
 #   1. the package from the runner's lists (a failing extra source such as packages.microsoft.com only warns);
 #   2. the same package after enabling Ubuntu's universe component;
 #   3. the upstream release built from source (github.com/wolfcw/libfaketime, the version Ubuntu packages), copied to the same path.
+#      Built with -Wno-error (appended after the Makefile's -Werror through FAKETIME_COMPILE_CFLAGS): on the image where the package
+#      is missing, the newer glibc makes strchr() keep `const`, and v0.9.10's -Werror turned that warning into a failed shard
+#      (Parity Gate 48519806867, shard 1). The library itself is unchanged.
 set -u
 LIB=/usr/lib/x86_64-linux-gnu/faketime/libfaketime.so.1
 
@@ -23,7 +26,7 @@ if ! have; then
   echo "::warning::libfaketime package unavailable; building v0.9.10 from source"
   tmp=$(mktemp -d)
   git clone -q --depth 1 --branch v0.9.10 https://github.com/wolfcw/libfaketime.git "$tmp/src" \
-    && make -s -C "$tmp/src/src" libfaketime.so.1 \
+    && make -s -C "$tmp/src/src" FAKETIME_COMPILE_CFLAGS="-Wno-error" libfaketime.so.1 \
     && sudo install -D -m 0644 "$tmp/src/src/libfaketime.so.1" "$LIB" || true
 fi
 

@@ -1014,4 +1014,8 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   text as the App Store's `nextVersion.whatsNew` for 1.0.4). NIGHTHAWK 0 critical / 0 high. Ships after CI is green on the release
   commit and `main` is fast-forwarded: `release-bundle` production at 100 %, then `ios-testflight` 1.0.4 and `ios-inspect`
   newversion,build,submit.
+- 10 Dec 2026 — Parity Gate 48519806867 (release commit 96af8f7): build, unit tests and R8 green, 5 of 6 render shards green;
+  shard 1 ran on a runner image without the libfaketime package and the source fallback failed to compile (`-Werror` on a
+  glibc/gcc where `strchr` keeps `const`). No render ran, no app code involved. `install_faketime.sh` now builds the fallback with
+  `-Wno-error` (checked locally: builds, `date` under it prints the frozen 8 Nov 11:16). Gate re-run by dispatch on the branch head.
 
