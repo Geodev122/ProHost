@@ -93,8 +93,11 @@ fun RequirementsSheet(
     var photoError by remember { mutableStateOf<String?>(null) }
     // Sign-up no longer asks for a place (10 Dec 2026): the country starts from the saved one, else the device's, else Lebanon.
     var addressCountry by remember { mutableStateOf(findCountryByName(user.country.ifBlank { "Lebanon" })) }
+    // A country the member chose (menu or "Use my current location") is never replaced by the slower device lookup.
+    var countryChosen by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        if (user.country.isBlank()) runCatching { com.example.util.CountryLookup.device() }.getOrNull()?.let { addressCountry = it }
+        if (user.country.isBlank()) runCatching { com.example.util.CountryLookup.device() }.getOrNull()
+            ?.let { if (!countryChosen) addressCountry = it }
     }
     var addressCity by remember { mutableStateOf(user.city) }
     var savingAddress by remember { mutableStateOf(false) }
@@ -109,7 +112,7 @@ fun RequirementsSheet(
             if (place == null) {
                 com.example.ui.util.UiMessages.show(sharedText("reg_location_failed"))
             } else {
-                place.country?.let { addressCountry = it }
+                place.country?.let { addressCountry = it; countryChosen = true }
                 addressCity = place.city.ifBlank { place.area }
                 addressError = null
             }
@@ -207,7 +210,7 @@ fun RequirementsSheet(
                     }
                     CountryDropdownField(
                         selectedCountry = addressCountry,
-                        onCountrySelected = { addressCountry = it },
+                        onCountrySelected = { addressCountry = it; countryChosen = true },
                         modifier = Modifier.fillMaxWidth()
                     )
                     InputField(

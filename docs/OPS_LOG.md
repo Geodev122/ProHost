@@ -1000,4 +1000,10 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   junk drafts from a category tap; Publish waits for uploads; a failed edit stays open. Owner question: admins editing booked
   divisions (DECISIONS.md). Lesson: Firestore `merge: true` deep-merges nested maps, so a save that must remove nested keys needs
   `mergeFields` (or the full map at top level).
+- 10 Dec 2026 — **Sign-up review fixed** (code review of the one-screen sign-up, read-only, then fixes): see PROGRESS "sign-up:
+  review findings fixed". Lesson: an async lookup started on screen open (device country) must not overwrite a value the person
+  set meanwhile; guard it with "only if still untouched".
+- 10 Dec 2026 — Play probe (release-bundle 48517320872): production track 1.0.59 (59) completed; public store page still 1.0.58,
+  so 1.0.59 is not live yet and `published.txt` stays 1.0.58. Site deploy 48516441127: Netlify production, probe 200 on /, legal
+  pages, /get, a landing page, assetlinks, robots, sitemap, /console/ (this session cannot reach the site itself).
 

@@ -93,6 +93,12 @@ internal object IosSeams {
             PlatformActions.current = IosPlatformActions
             com.example.util.SoundPlayer.current = IosSoundPlayer
             com.example.util.Geocoding.current = IosGeocoding
+            // The device's country, as Android's PhoneCountryDetector falls back to the locale (iOS gives apps no SIM country):
+            // the region in Settings. Starts the sign-up WhatsApp and the hosting address on it instead of always Lebanon.
+            com.example.util.CountryLookup.device = {
+                (NSLocale.currentLocale.objectForKey(NSLocaleCountryCode) as? String)
+                    ?.let { code -> com.example.data.model.COUNTRIES.firstOrNull { it.isoCode.equals(code, ignoreCase = true) } }
+            }
             com.example.legal.LegalPdfs.current = IosLegalPdfs
             com.example.util.KeyValueStores.open = { name -> IosKeyValueStore(name) }
             FileAccess.current = IosFileAccess

@@ -117,6 +117,12 @@ had changed one digit on the profile and Delete account (15 renders, gate run 48
   bookings; the host's own edit locks them (price read-only, Change price). Proposal: lock them for admins too, with the same
   Change price path. Not changed without an OK (it changes what admins can do). The Android admin's edit also closes when its
   save fails (the hosts' edit now stays open); left as it is, since the Android admin is frozen until the console passes parity.
+- **Open, needs the owner: two sign-up leftovers** (review of the one-screen sign-up, 10 Dec). (1) An old phone-only account (from
+  before phone sign-in was removed) has no email, and the server's registration check requires one, so such a person cannot
+  finish sign-up and sees "A valid email address is required." Choice: let a phone-only draft through, or send them to email
+  sign-in with a clear message. (2) The location explanation now shown before "Use my current location" (hosting address) is the
+  map's old text ("used only to centre the map"); proposed: a line that also covers filling in the address (EN + AR). Neither
+  changed without an OK. Also noted, unchanged: the drawer shows "Lebanon market" for a blank country (by design, like Explore).
 - **Floor stored in English** (part of the listing change): the wizard stores "Floor n" / "Ground floor" whatever the host's
   language (before, an Arabic host stored Arabic text, and "2nd Floor, Suite 204" reopened as floor 2204). The listing page shows the
   standard forms in the reader's language; an older listing's own floor text is kept until the host changes the floor.

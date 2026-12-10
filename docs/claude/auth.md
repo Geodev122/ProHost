@@ -9,6 +9,10 @@
   (Google, Apple slot behind `AuthProviders.APPLE_ENABLED`, email) → email → password, one `AuthStepScaffold` per step
   (`ui/screens/auth/AuthSteps.kt`, coordinator `LoginAuthScreen`); registration is one screen (owner, 10 Dec 2026): full name
   (`RegistrationRules.isValidFullName`, 2..100 like the server) + WhatsApp, Finish with "By tapping Finish you agree…" under it.
+  The name is sent as `RegistrationRules.trimLikeServer`. A late `CountryLookup.device()` never replaces a country already set
+  (a picked SIM number, the requirements menu or "Use my current location"); "Start over" clears the name and number; the SIM
+  picker opens only where `phoneNumberHintAvailable` (Android). A blank profile country stays blank until the member picks one
+  (Profile details never saves the menu's first entry). iOS `CountryLookup.device` = the Settings region (no SIM country on iOS).
   Photo, country and city are asked when first needed (`RequirementsSheet`: photo before a first booking, country and city with
   "Use my current location" before hosting); never put them back into sign-up. A step saved as `REG_PLACE`/`REG_WHATSAPP` resumes
   on `REG_PROFILE` (`authStepFromSaved`). Adding a provider = an `AuthProvider` entry + its gateway call.

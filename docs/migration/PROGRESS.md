@@ -649,3 +649,10 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   (`ListingBuilderTest`); drafts need the host's own name or address; Publish/Save wait for uploads ("Uploading…"); a failed edit
   stays open. Owner question added: admins editing booked divisions (DECISIONS.md).
 
+### 10 Dec 2026 — sign-up: review findings fixed
+- Read-only review of c09a3d1 (no blocker; nobody gets stuck). Fixed: Profile details saved "Lebanon" for a blank country (the
+  menu's first entry); a slow device-country lookup could replace the country of a SIM number picked meanwhile (sign-up) or a
+  country chosen in the requirements sheet; "Start over" kept the first account's name and number; on iPhone every sign-up opened
+  with "no number to share" (the SIM picker is Android-only); the name is sent trimmed like the server checks it. iOS now has a
+  device country (Settings region), like Android's locale fallback. Owner questions: phone-only legacy accounts, the location text.
+

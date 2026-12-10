@@ -215,7 +215,8 @@ fun LoginAuthScreen(
         authViewModel.clearStaleAuthMessages()
         // MainActivity already requests all permissions; detect country using available signals
         // (SIM/locale — no duplicate permission request here).
-        com.example.util.CountryLookup.device()?.let { regWhatsAppCountry = it }
+        // The lookup can take seconds: a number picked meanwhile (the SIM picker opens at once) keeps its own country.
+        com.example.util.CountryLookup.device()?.let { if (regPhoneNumber.isBlank()) regWhatsAppCountry = it }
         // Resuming an unfinished sign-up with a number already on the profile: show it, editable.
         resumePhoneE164?.takeIf { it.isNotBlank() && regPhoneNumber.isBlank() }?.let { e164 ->
             val (country, local) = com.example.data.model.splitE164(e164, regWhatsAppCountry)
@@ -256,7 +257,8 @@ fun LoginAuthScreen(
             val accountName = if (isPreview) null else runCatching { com.example.data.auth.SessionAuth.currentUser()?.displayName }.getOrNull()
             prefillGoogleName.ifBlank { accountName.orEmpty() }.trim().takeIf { it.isNotEmpty() }?.let { regFullName = it }
         }
-        if (!isPreview && !phoneHintOffered && regPhoneNumber.isBlank() && resumePhoneE164.isNullOrBlank()) {
+        // Only where the system picker exists (Android): on iPhone it would only say "no number to share".
+        if (!isPreview && com.example.ui.components.phoneNumberHintAvailable && !phoneHintOffered && regPhoneNumber.isBlank() && resumePhoneE164.isNullOrBlank()) {
             phoneHintOffered = true
             com.example.analytics.AnalyticsTracker.phoneHint("offered", "registration")
             pickDeviceNumber()
@@ -322,6 +324,11 @@ fun LoginAuthScreen(
     fun startOver() {
         authViewModel.signOut()
         emailInput = ""
+        // A different account must not inherit the first one's name or number.
+        regFullName = ""
+        regPhoneNumber = ""
+        prefillGoogleName = ""
+        phoneHintOffered = false
         intent = AuthIntent.SIGN_IN
         goTo(AuthStep.WELCOME)
         onCancelResume?.invoke()
@@ -372,7 +379,7 @@ fun LoginAuthScreen(
         }
         authViewModel.completePendingRegistration(
             registration = AuthViewModel.PendingRegistration(
-                fullName = regFullName.trim(),
+                fullName = RegistrationRules.trimLikeServer(regFullName),
                 email = firebaseEmail,
                 phoneE164 = registrationPhoneE164,
                 // Asked when first needed (RequirementsSheet): the photo before a first booking, country and city before hosting.
