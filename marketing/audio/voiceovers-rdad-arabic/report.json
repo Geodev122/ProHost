@@ -1,0 +1,65 @@
+[
+  {
+    "post": "rdad_reel",
+    "voice": "Zubenelgenubi",
+    "gender": "male",
+    "lines": [
+      {
+        "line": 1,
+        "engine": "chirp3-hd/ar-XA",
+        "start": 0.25,
+        "end": 2.12,
+        "sceneEnd": 2.1245416666666666,
+        "spoken": 1.88,
+        "tempo": 1.0,
+        "text": "عيادتك عم تكلّفك مصاري كلّ يوم."
+      },
+      {
+        "line": 2,
+        "engine": "chirp3-hd/ar-XA",
+        "start": 2.48,
+        "end": 4.24,
+        "sceneEnd": 4.241458333333333,
+        "spoken": 1.77,
+        "tempo": 1.0,
+        "text": "بس أغلب الجِمعة، فاضية."
+      },
+      {
+        "line": 3,
+        "engine": "chirp3-hd/ar-XA",
+        "start": 4.6,
+        "end": 10.65,
+        "sceneEnd": 10.648499999999999,
+        "spoken": 6.05,
+        "tempo": 1.0,
+        "text": "عَ Pro-Host، دكاترة ومعالجين بيحجزوا هالساعات الفاضية: بالساعة، بالشيفت أو باليوم."
+      },
+      {
+        "line": 4,
+        "engine": "chirp3-hd/ar-XA",
+        "start": 11.01,
+        "end": 14.76,
+        "sceneEnd": 14.758791666666667,
+        "spoken": 3.75,
+        "tempo": 1.0,
+        "text": "وهالشهر، مع الكود رِد ديسِمبِر، أوّل سِني Premium ببلاش."
+      },
+      {
+        "line": 5,
+        "engine": "chirp3-hd/ar-XA",
+        "start": 15.12,
+        "end": 19.25,
+        "sceneEnd": 19.252916666666664,
+        "spoken": 4.13,
+        "tempo": 1.0,
+        "text": "نزّل Pro-Host، وحطّ مكتبك أو عيادتك قبل آخر كانون الأوّل."
+      }
+    ],
+    "trackSeconds": 20.8,
+    "flow": {
+      "lead": 0.25,
+      "gap": 0.36,
+      "tail": 1.6
+    }
+  }
+]
