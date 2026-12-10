@@ -656,3 +656,13 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   with "no number to share" (the SIM picker is Android-only); the name is sent trimmed like the server checks it. iOS now has a
   device country (Settings region), like Android's locale fallback. Owner questions: phone-only legacy accounts, the location text.
 
+### 10 Dec 2026 — owner's answers to the four app questions
+- Owner: "hide the empty place line; do not lock booked divisions for admins; keep location text; delete old phone-only accounts".
+- Profile card (`DrawerIdentityCard`): a member without a place has no place line; the member ID takes the row (the loading card
+  keeps its dash). The 10 `profile*` / `profile_verify_email*` renders are on `approved-changes.json`.
+- Admins keep the free edit of booked divisions; the location text before "Use my current location" stays. No code change.
+- Phone-only accounts: none left (Maintenance `prodcheck`: 121 Auth accounts, all Google, password, Apple or the old email code;
+  `authorphans`: the 37 without a profile all have an email). The phone provider was still on in Firebase Auth (no SMS fraud
+  protection, billing on), so new phone-only accounts could still be made with the public key: new Maintenance step
+  `authconfig retirephone` turns it off, refusing while any account still signs in by phone. DECISIONS.md updated.
+

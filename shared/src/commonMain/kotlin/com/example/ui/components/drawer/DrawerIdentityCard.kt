@@ -207,22 +207,25 @@ fun DrawerIdentityCard(
                     horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
-                        modifier = Modifier.weight(1f),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
-                    ) {
-                        Icon(Icons.Default.LocationOn, contentDescription = null, tint = pro.onBrandHeader.copy(alpha = 0.8f), modifier = Modifier.size(14.dp))
-                        Text(
-                            // Sign-up no longer asks for a place (10 Dec 2026), so new members show an empty line here until hosting
-                            // asks for it, as members without a place always did. A dash or hiding the line is proposed in DECISIONS.md.
-                            text = user?.city?.ifBlank { user.governorate.ifBlank { user.country } } ?: "—",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = pro.onBrandHeader.copy(alpha = 0.9f),
-                            fontWeight = FontWeight.Medium,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                    // Sign-up no longer asks for a place (10 Dec 2026): a member without one has no place line (owner, 10 Dec),
+                    // and the ID takes the row. No user yet (loading) keeps the dash.
+                    val placeLine = if (user == null) "—" else user.city.ifBlank { user.governorate.ifBlank { user.country } }
+                    if (placeLine.isNotBlank()) {
+                        Row(
+                            modifier = Modifier.weight(1f),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
+                        ) {
+                            Icon(Icons.Default.LocationOn, contentDescription = null, tint = pro.onBrandHeader.copy(alpha = 0.8f), modifier = Modifier.size(14.dp))
+                            Text(
+                                text = placeLine,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = pro.onBrandHeader.copy(alpha = 0.9f),
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     }
 
                     Row(

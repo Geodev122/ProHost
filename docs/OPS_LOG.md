@@ -1018,4 +1018,11 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   shard 1 ran on a runner image without the libfaketime package and the source fallback failed to compile (`-Werror` on a
   glibc/gcc where `strchr` keeps `const`). No render ran, no app code involved. `install_faketime.sh` now builds the fallback with
   `-Wno-error` (checked locally: builds, `date` under it prints the frozen 8 Nov 11:16). Gate re-run by dispatch on the branch head.
+- 10 Dec 2026 — Owner answered the four app questions (DECISIONS.md): hide the empty place line (done on the profile card,
+  10 renders approved); admins not locked on booked divisions; location text kept; delete old phone-only accounts. Read-only
+  checks: `smsauth` (48529969694): phone provider still enabled, SMS denylist IQ,YE, no reCAPTCHA / toll-fraud protection, 0 test
+  numbers; `authorphans` (48529983938): 37 accounts without a profile, all with an email (google 32, password 3, apple 2), none
+  phone-only. `prodcheck` (48519432937): 121 Auth accounts, no phone provider. So there is nothing to delete; the provider is
+  turned off with the new `authconfig retirephone` (guarded: refuses while any account uses phone). Main deploys of 7c653ee green:
+  build-and-deploy 48528493260, site 48528493264. TestFlight run 48528572969 cancelled so 1.0.4 carries the profile-card change.
 

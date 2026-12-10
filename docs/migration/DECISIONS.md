@@ -96,10 +96,10 @@ had changed one digit on the profile and Delete account (15 renders, gate run 48
   it (`tosAccepted` still sent and recorded by the server). Removed from sign-up: photo, profession, country, area/city, "use my
   location" and the terms checkbox. Collected when first needed by the existing `RequirementsSheet` (photo before a first
   booking; country and city, now with "Use my current location", before hosting). The profile screen still edits everything.
-  New profiles store `country: ""` (not "Lebanon"); the profile card and drawer show an empty place line next to the pin
-  until a place is saved, as for any member without a place (**open, needs the owner:** show "—" there or hide the line; either
-  changes the 10 `profile*` / `profile_verify_email*` renders, so it waits for an OK). Approved renders:
-  `registration*`, `requirements_host*` (`approved-changes.json`).
+  New profiles store `country: ""` (not "Lebanon"). A member without a place has no place line on the profile card: the member
+  ID takes the row (owner, 10 Dec: "hide the empty place line"; the 10 `profile*` / `profile_verify_email*` renders are
+  approved for it). Approved renders: `registration*`, `requirements_host*`, `profile*`, `profile_verify_email*`
+  (`approved-changes.json`).
 - **Listing flow in two steps** (owner: "the space and details steps wrap together, the space doesn't need a cover photo, divisions
   are the core element; edits use the same modal"): **Your place** (category, name, the pin set where the map stops after a drag or
   "Locate me", the address on one line with "Edit address", and "More details" folded: WhatsApp line with Change, whole-hour
@@ -112,17 +112,17 @@ had changed one digit on the profile and Delete account (15 renders, gate run 48
   same modal and opens on Divisions; a booked division or whole place shows its price read-only with Change price
   (`changeSlotPrice`). The division sheet leads with photos and name; capacity and amenities fold under More options; the Sunday
   switch (same as the Sun chip) is gone. Approved renders: `listing_wizard*`, `listing_division_sheet*`, `listing_edit*`.
-- **Open, needs the owner: admins reshaping a booked listing.** The web console's listing edit (and the Android admin's, which it
+- **Decided (owner, 10 Dec: "do not lock booked divisions for admins"): admins reshaping a booked listing stays as it is.** The web console's listing edit (and the Android admin's, which it
   matches) passes no active bookings to the wizard, so an admin can delete or reprice a division that has pending or accepted
-  bookings; the host's own edit locks them (price read-only, Change price). Proposal: lock them for admins too, with the same
-  Change price path. Not changed without an OK (it changes what admins can do). The Android admin's edit also closes when its
+  bookings; the host's own edit locks them (price read-only, Change price). The proposal to lock them for admins too was
+  declined: admins keep the free edit. The Android admin's edit also closes when its
   save fails (the hosts' edit now stays open); left as it is, since the Android admin is frozen until the console passes parity.
-- **Open, needs the owner: two sign-up leftovers** (review of the one-screen sign-up, 10 Dec). (1) An old phone-only account (from
+- **Decided (owner, 10 Dec): two sign-up leftovers** (review of the one-screen sign-up, 10 Dec). (1) An old phone-only account (from
   before phone sign-in was removed) has no email, and the server's registration check requires one, so such a person cannot
-  finish sign-up and sees "A valid email address is required." Choice: let a phone-only draft through, or send them to email
-  sign-in with a clear message. (2) The location explanation now shown before "Use my current location" (hosting address) is the
-  map's old text ("used only to centre the map"); proposed: a line that also covers filling in the address (EN + AR). Neither
-  changed without an OK. Also noted, unchanged: the drawer shows "Lebanon market" for a blank country (by design, like Explore).
+  finish sign-up and sees "A valid email address is required." Owner: delete the old phone-only accounts (no code change).
+  Live check 10 Dec: none left: all 121 Auth accounts sign in with Google, a password, Apple or the old email code, and no
+  profile lacks its Auth account (Maintenance `prodcheck`, `authorphans`). (2) The location explanation now shown before "Use my current location" (hosting address) is the
+  map's old text ("used only to centre the map"). Owner: keep that text. Also noted, unchanged: the drawer shows "Lebanon market" for a blank country (by design, like Explore).
 - **Floor stored in English** (part of the listing change): the wizard stores "Floor n" / "Ground floor" whatever the host's
   language (before, an Arabic host stored Arabic text, and "2nd Floor, Suite 204" reopened as floor 2204). The listing page shows the
   standard forms in the reader's language; an older listing's own floor text is kept until the host changes the floor.
