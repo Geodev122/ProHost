@@ -112,6 +112,9 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
         val name = "${screen}_$variant"
         File(out, "_last_${System.getProperty("design.shard").orEmpty().replace('/', 'o')}.txt").writeText(name) // the render a hung run was in
         useLocalPhotos()
+        // The profile and Delete account print the app version: render the golden's, so a version bump is never a design change
+        // (1.0.58 -> 1.0.59 changed one digit in 15 renders on 10 Dec 2026). Move it with the golden when it is re-baselined.
+        com.example.util.AppInfo.versionName = GOLDEN_VERSION_NAME
         try {
             val vm = signedInViewModel(if (screen in HOST_SCREENS) UserRole.PRO_HOST else UserRole.SPECIALIST)
             applyVariantToActivity(variant)
@@ -423,6 +426,8 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
 
     companion object {
         const val OUT_DIR = "build/design-shots"
+        /** The app version the golden baseline (golden-v1058p) was rendered at. */
+        const val GOLDEN_VERSION_NAME = "1.0.58"
 
         val SCREENS = listOf(
             "explore_list", "explore_map", "space_details", "saved", "my_rentals", "profile",

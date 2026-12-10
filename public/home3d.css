@@ -1,0 +1,160 @@
+/* Home page 3D layer (pro-host.tech/, /ar): the interactive building in the hero, the 3D phone, tilt cards and the
+   perspective scroll reveal. Pure CSS 3D + /home3d.js, no library. Without JS (or without CSS 3D) the page keeps its
+   static hero phone. prefers-reduced-motion: no auto-rotation, no intro, no reveal or bobbing; dragging still works. */
+
+/* ---------- the building scene ---------- */
+.hero-visual.has-3d { padding: 0; }
+.hero-visual.has-3d > .phone, .hero-visual.has-3d > .float , .hero-visual.has-3d > .hero-img { display: none; }
+/* /ar has a light hero: the building sits on its own navy panel there. */
+.b3-panel.has-3d { width: 100%; max-width: 491px; justify-self: center; margin-inline: auto; padding: 0 .8rem 1rem; border-radius: 1.4rem;
+  background: radial-gradient(120% 90% at 50% 28%, #24476F 0%, #15304F 55%, #0F2238 100%); box-shadow: 0 30px 60px -30px rgba(16,32,60,.55); }
+.b3 { position: relative; height: 520px; perspective: 1700px; perspective-origin: 50% 38%; overflow: hidden;
+  touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  opacity: 0; transition: opacity .8s ease; }
+.b3.ready { opacity: 1; }
+.b3.is-drag { cursor: grabbing; }
+.b3 .world { position: absolute; left: 50%; top: 79%; width: 0; height: 0; transform-style: preserve-3d;
+  --rx: 58deg; --rz: -38deg; --gap: 140px; --s: 1;
+  transform: scale(var(--s)) rotateX(var(--rx)) rotateZ(var(--rz)); will-change: transform; }
+.b3 .world * { box-sizing: border-box; }
+.b3 i, .b3 b { font-style: normal; }
+
+/* the map under the building */
+.b3 .map { position: absolute; left: -330px; top: -330px; width: 660px; height: 660px; transform: translateZ(-26px);
+  background:
+    radial-gradient(closest-side, rgba(9,16,28,.55), rgba(9,16,28,0) 46%),
+    linear-gradient(90deg, transparent 0 46%, rgba(255,255,255,.10) 46% 54%, transparent 54%),
+    linear-gradient(0deg, transparent 0 62%, rgba(255,255,255,.08) 62% 68%, transparent 68%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.07) 0 1px, transparent 1px 44px),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 1px, transparent 1px 44px);
+  -webkit-mask-image: radial-gradient(closest-side, #000 52%, transparent 100%); mask-image: radial-gradient(closest-side, #000 52%, transparent 100%);
+  border-radius: 50%; }
+
+/* floors: W x D slabs stacked by --gap; back walls on the top and right edges, slab edges on the bottom and left */
+.b3 .fl { position: absolute; left: -150px; top: -105px; width: 300px; height: 210px; transform-style: preserve-3d;
+  transform: translateZ(calc(var(--lvl) * var(--gap))); }
+.b3 .fl > i { position: absolute; display: block; }
+.b3 .fl-back { left: 0; bottom: 100%; width: 100%; height: 54px; transform-origin: bottom; transform: rotateX(-90deg);
+  background: linear-gradient(0deg, #E9EEF6, #FFFFFF); box-shadow: inset 0 -10px 18px -12px rgba(16,32,60,.35); }
+.b3 .fl-right { left: 100%; top: 0; width: 54px; height: 100%; transform-origin: left; transform: rotateY(-90deg);
+  background: linear-gradient(90deg, #DCE4EF, #F3F6FB); }
+.b3 .fl-front { left: 0; top: 100%; width: 100%; height: 12px; transform-origin: top; transform: rotateX(-90deg); background: #2C3E5C; }
+.b3 .fl-left { right: 100%; top: 0; width: 12px; height: 100%; transform-origin: right; transform: rotateY(-90deg); background: #22324D; }
+.b3 .fl-part { left: 50%; top: 0; width: 34px; height: 58%; transform-origin: left; transform: rotateY(-90deg);
+  background: linear-gradient(90deg, #E3E9F2, #FFFFFF); }
+
+/* rooms: the two halves of each floor; links to their landing pages */
+.b3 .rm { position: absolute; top: 0; width: 50%; height: 100%; display: block; transform-style: preserve-3d;
+  transform: translateZ(var(--rl, 1px)); background: var(--tile, #EEF2F8); text-decoration: none; color: inherit; outline: none;
+  transition: transform .35s cubic-bezier(.2,.7,.2,1), background-color .35s, box-shadow .35s; cursor: pointer; }
+.b3 .rm.s0 { left: 0; } .b3 .rm.s1 { left: 50%; }
+.b3 .rm:hover, .b3 .rm.on, .b3 .rm.shown { --rl: 12px; }
+.b3 .rm.on, .b3 .rm.shown { box-shadow: inset 0 0 0 3px rgba(242,95,76,.85); }
+.b3 .rm:focus-visible { --rl: 12px; box-shadow: inset 0 0 0 3px #F25F4C, inset 0 0 0 6px #fff; }
+.b3 .rug { position: absolute; display: block; transform: translateZ(1px); border-radius: 10px;
+  background: repeating-linear-gradient(45deg, rgba(242,95,76,.22) 0 6px, rgba(242,95,76,.12) 6px 12px); }
+
+/* boxes (furniture): top, front (+y) and left (-x) faces; the visible ones for --rz between -90deg and 0 */
+.b3 .bx { position: absolute; display: block; transform-style: preserve-3d; --c1: #FFFFFF; --c2: #D5DDE8; --c3: #E5EBF3; }
+.b3 .bx > i { position: absolute; display: block; }
+.b3 .bx-t { left: 0; top: 0; width: 100%; height: 100%; transform: translateZ(var(--h)); background: var(--c1); border-radius: 2px; }
+.b3 .bx-f { left: 0; top: 100%; width: 100%; height: var(--h); transform-origin: top; transform: rotateX(90deg); background: var(--c2); }
+.b3 .bx-l { right: 100%; top: 0; width: var(--h); height: 100%; transform-origin: right; transform: rotateY(90deg); background: var(--c3); }
+.b3 .bx.wood { --c1: #D9B48F; --c2: #A9825E; --c3: #BF976F; }
+.b3 .bx.seat { --c1: #2B5A8C; --c2: #1A3D63; --c3: #234C77; }
+.b3 .bx.desk { --c1: #FFFFFF; --c2: #C9D3E0; --c3: #DDE4EE; }
+.b3 .bx.shelf { --c1: #8EA3C0; --c2: #5F7594; --c3: #7086A6; }
+.b3 .bx.bed { --c1: #F7FAFD; --c2: #B9C7D8; --c3: #CCD7E4; }
+.b3 .bx.plant { --c1: #52B67A; --c2: #2F8F57; --c3: #3E9F66; }
+.b3 .bx.accent { --c1: #F25F4C; --c2: #C2412F; --c3: #D44432; }
+.b3 .bx.screen { --c1: #1C2A40; --c2: #111A29; --c3: #18243A; }
+
+/* labels and chips stand up and face the viewer: they undo the world's rotation */
+.b3 .bb { position: absolute; display: block; width: 0; height: 0; transform-style: preserve-3d;
+  transform: translateZ(var(--bz, 8px)) rotateZ(calc(var(--rz) * -1)) rotateX(calc(var(--rx) * -1)); pointer-events: none; }
+.b3 .rm .bb { pointer-events: auto; }
+.b3 .lb { position: absolute; left: 0; bottom: 0; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px;
+  white-space: nowrap; background: #fff; color: #1C2A40; border-radius: 999px; padding: 6px 11px 6px 8px;
+  font: 700 12.5px/1 var(--head, sans-serif); box-shadow: 0 10px 22px -10px rgba(9,16,28,.6); transition: background-color .3s, color .3s, transform .3s; }
+.b3 .lb .dot { width: 8px; height: 8px; border-radius: 50%; background: #2F8F57; box-shadow: 0 0 0 3px rgba(47,143,87,.22); transition: background-color .4s, box-shadow .4s; }
+.b3 .lb.busy .dot { background: #F25F4C; box-shadow: 0 0 0 3px rgba(242,95,76,.25); }
+.b3 .rm:hover .lb, .b3 .rm.on .lb, .b3 .rm.shown .lb, .b3 .rm:focus-visible .lb { background: #F25F4C; color: #fff; transform: translateX(-50%) translateY(-4px) scale(1.06); }
+.b3 .rm:hover .lb .dot, .b3 .rm.on .lb .dot, .b3 .rm.shown .lb .dot, .b3 .rm:focus-visible .lb .dot { background: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.3); }
+
+.b3 .b3-chips { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .7s ease; }
+.b3 .b3-chips.in { opacity: 1; }
+.b3 .ch { position: absolute; display: flex; gap: 9px; align-items: center;
+  background: #fff; color: #1F2A37; border-radius: 12px; padding: 7px 11px 7px 7px; white-space: nowrap;
+  box-shadow: 0 22px 40px -18px rgba(5,10,20,.75); font: 500 11px/1.25 Inter, system-ui, sans-serif; animation: b3float 5.5s ease-in-out infinite; }
+.b3 .ch b { display: block; font: 800 12.5px/1.2 var(--head, sans-serif); color: #1C2A40; }
+.b3 .ch small { color: #5D6B7E; font-size: 10.5px; }
+.b3 .ch .ic { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; flex: none; }
+.b3 .ch .ic svg { width: 16px; height: 16px; fill: currentColor; }
+.b3 .ch.c0 { left: 8px; top: 30px; }
+.b3 .ch.c1 { right: 8px; top: 324px; animation-delay: -2.2s; }
+.b3 .ch.c2 { left: 8px; top: 388px; animation-delay: -3.6s; }
+@keyframes b3float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.b3 .pin { position: absolute; left: 0; bottom: 0; transform: translateX(-50%); width: 46px; animation: b3bob 4.2s ease-in-out infinite; filter: drop-shadow(0 14px 14px rgba(5,10,20,.45)); }
+@keyframes b3bob { 0%, 100% { margin-bottom: 0; } 50% { margin-bottom: 9px; } }
+
+/* the card under the scene: what the shown room is, who rents it, its page */
+.b3-card { position: relative; margin: -6px auto 0; max-width: 420px; background: rgba(255,255,255,.97); color: #1F2A37;
+  border-radius: 1.1rem; padding: 1rem 1.1rem 1.05rem; box-shadow: 0 30px 60px -30px rgba(0,0,0,.7); min-height: 132px; }
+.b3-card .k { font: 700 .72rem/1 var(--head, sans-serif); letter-spacing: .12em; text-transform: uppercase; color: #F25F4C; }
+.b3-card h3 { font-size: 1.15rem; margin: .45rem 0 .25rem; color: #1C2A40; }
+.b3-card p { font-size: .9rem; color: #5D6B7E; margin: 0; }
+.b3-card p.m { color: #2B5A8C; font-weight: 700; margin-bottom: .15rem; }
+.b3-card a { display: inline-block; margin-top: .55rem; font-weight: 700; color: #F25F4C; text-decoration: none; }
+.b3-card a:hover { text-decoration: underline; }
+.b3-card .hint { font-size: .78rem; color: #8592A3; margin-top: .55rem; }
+.b3-card .swap { animation: b3in .45s cubic-bezier(.2,.7,.2,1); }
+@keyframes b3in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* Up to 1180px: a smaller building, set 40px lower, so the top band stays free for two chips (the third is hidden). */
+@media (max-width: 1180px) {
+  .b3 { height: 510px; } .b3 .world { --s: .86; top: calc(100% - 94px); }
+  .b3 .ch.c0 { top: 10px; } .b3 .ch.c1 { top: 50px; } .b3 .ch.c2 { display: none; }
+}
+@media (max-width: 600px) {
+  .b3 { height: 420px; } .b3 .world { --s: .66; top: calc(100% - 76px); } .b3-card { margin-top: -10px; }
+  .b3 .ch { gap: 7px; padding: 6px 9px 6px 6px; border-radius: 10px; font-size: 10px; }
+  .b3 .ch b { font-size: 11.5px; } .b3 .ch small { font-size: 10px; }
+  .b3 .ch .ic { width: 24px; height: 24px; border-radius: 8px; } .b3 .ch .ic svg { width: 14px; height: 14px; }
+  .b3 .ch.c1 { top: 48px; }
+}
+@media (max-width: 380px) {
+  .b3 { height: 380px; } .b3 .world { --s: .58; top: calc(100% - 68px); }
+  .b3 .ch.c1 { left: 8px; right: auto; top: 52px; } .b3 .ch.c1 small { display: none; }
+}
+
+/* ---------- 3D phone (For professionals) ---------- */
+.phone3d { position: relative; max-width: 300px; margin-inline: auto; transform-style: preserve-3d; padding: 1.5rem 0;
+  transform: perspective(1200px) rotateY(var(--py, -14deg)) rotateX(var(--px, 6deg)); transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+.phone3d-body { position: relative; border-radius: 2.3rem; background: #0F1520; padding: .6rem; transform-style: preserve-3d;
+  box-shadow: 30px 40px 80px -30px rgba(16,32,60,.55), inset 0 0 0 2px #2A3446; }
+.phone3d .phone3d-body img { border-radius: 1.8rem; width: 100%; height: auto; aspect-ratio: 720/1448; object-fit: cover; object-position: top; box-shadow: none !important; }
+.phone3d-chip { position: absolute; display: flex; gap: .55rem; align-items: center; background: #fff; color: #1F2A37; border-radius: .9rem;
+  padding: .6rem .8rem; font: 700 .85rem/1.2 var(--head, sans-serif); box-shadow: 0 24px 44px -20px rgba(16,32,60,.55); white-space: nowrap; }
+.phone3d-chip i { font-style: normal; width: 28px; height: 28px; border-radius: .6rem; display: grid; place-items: center; flex: none; }
+.phone3d-chip.c1 { left: -12%; top: 18%; transform: translateZ(70px); }
+.phone3d-chip.c2 { right: -10%; bottom: 16%; transform: translateZ(110px); }
+@media (max-width: 520px) { .phone3d { max-width: 250px; } .phone3d-chip.c1 { left: -6%; } .phone3d-chip.c2 { right: -4%; } }
+
+/* ---------- tilt cards ---------- */
+.tilt { position: relative; }
+.tilt .glare { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .35s; z-index: 2;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,.28), rgba(255,255,255,0) 55%); }
+.tilt.tilt-on .glare { opacity: 1; }
+.tilt.tilt-on { box-shadow: 0 30px 60px -28px rgba(16,32,60,.45); }
+
+/* ---------- perspective scroll reveal ---------- */
+.js-reveal .rv { opacity: 0; transform: perspective(1000px) translate3d(0, 34px, 0) rotateX(14deg);
+  transition: opacity .7s ease, transform .85s cubic-bezier(.2,.7,.2,1); transition-delay: var(--rvd, 0ms); }
+.js-reveal .rv.in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .b3 { transition: none; }
+  .b3 .ch, .b3 .pin { animation: none; }
+  .b3 .rm, .b3 .lb, .phone3d { transition: none; }
+  .js-reveal .rv { opacity: 1; transform: none; transition: none; }
+}

@@ -10,7 +10,7 @@ Gate tooling in place (8 Nov 2026): `Parity Gate` workflow (build + unit tests +
   picker offered once on Android), Finish, terms line under it. `REG_PLACE` / `REG_WHATSAPP` removed (`authStepFromSaved` maps them
   to `REG_PROFILE`); `RegistrationRules.isValidFullName` (2..100) gates Finish; profiles store a blank country/city/profession.
 - `RequirementsSheet` (hosting) gains "Use my current location" (`ui/util/PlacePrefill.kt`, moved from sign-up) and starts from the
-  device country. Drawer shows "—" for an empty place. 2 strings added, 1 reworded, 10 unused removed (EN+AR; Compose resources and
+  device country. An empty place shows as before (an empty line; a dash is proposed in DECISIONS.md, owner to decide). 2 strings added, 1 reworded, 10 unused removed (EN+AR; Compose resources and
   the iOS catalog regenerated, parity 0/0). Tests: `RegistrationRulesTest`, `AuthViewModelTest` (one-screen payload),
   `ScreenNamesTest`. Renders `registration*` and `requirements_host*` approved (`approved-changes.json`, `DECISIONS.md`).
 
@@ -632,3 +632,10 @@ Divisions), no cover photo, edits in the same modal (opens on Divisions), booked
 `/studio-rental` → `/coworking-space-rental` (301s kept for both old slugs); every page's keywords name the real audience (clinics,
 therapists, doctors, offices, coworking, meeting and training rooms). Generated pages rebuilt from `scripts/website/seo-pages.js`.
 Store texts (Play files, App Store metadata) match. CI: libfaketime install made robust (`install_faketime.sh`).
+
+### 10 Dec 2026 — website: 3D home page; gate determinism
+- `/` and `/ar` hero: interactive CSS 3D building (`public/home3d.css`, `public/home3d.js`, `/ar` via `build-seo-pages.js`
+  `extraHead`/`HOME3D_VERSION`); 3D phone in "For professionals", tilt cards, scroll reveal; reduced-motion and no-JS fallbacks.
+  Evidence: `node scripts/website/check-home3d.js` OK (/ and /ar, 320–1280 px, touch and mouse, motion, no-JS).
+- Parity Gate: renders print the golden's version (`GOLDEN_VERSION_NAME` 1.0.58); the profile card's dash for an empty place is
+  reverted pending the owner (DECISIONS.md, §125 sign-up). Expected next gate: only the approved prefixes differ.

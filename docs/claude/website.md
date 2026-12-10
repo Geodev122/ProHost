@@ -31,7 +31,14 @@
 - No "studio" (owner, 10 Dec 2026): visitors read "studio" as a photo, music or yoga studio. The site speaks of clinics, therapy
   rooms, offices, coworking spaces (hot desks, shared offices), meeting rooms and training rooms. `/studio-rental` and
   `/studio-rental-beirut` 301 to `/coworking-space-rental` (`LEGACY_SLUGS`, `firebase.json`, `public/_redirects`). The app's own
-  space type STUDIO keeps its name; the store listings still say "studio" until their next text update.
+  space type STUDIO keeps its name; the Play and App Store texts (`play/store-listing/`, `ios/store/metadata.json`) say coworking too.
+- 3D home page (owner, 10 Dec 2026): the hero of `/` and `/ar` is an interactive building in pure CSS 3D (`public/home3d.css`,
+  `public/home3d.js`, no library; `/ar` gets it from `build-seo-pages.js` via `extraHead` and `HOME3D_VERSION`). Never put
+  `opacity`, `filter` or `overflow` on a `preserve-3d` element (it flattens the 3D); fade a flat layer instead. The booking chips
+  are a flat layer (`.b3-chips`), not part of the turning world, in spots no label or the pin crosses during the sway, hover tilt or
+  tour lift. After changing the building, labels, chips or scene sizes run `node scripts/website/check-home3d.js` (text-only
+  Playwright: overlaps, clipping, clickability, taps, overflow, script errors, reduced motion, no-JS fallback; exits 1 on a
+  problem) and bump `?v=` in `index.html` and `HOME3D_VERSION` together.
   Legal text (8 Nov 2026): `public/privacy.html`, `public/terms.html` and `public/delete-account.html` are the single source; the app's in-app Privacy/Terms
   (`shared/.../legal/LegalContent.kt`, between the GENERATED markers) are produced by `python3 scripts/legal/sync_legal_content.py` (CI runs `--check`), the function copy of the
   delete page is `functions/src/legal/deleteAccountPage.ts` (a test keeps it equal), and `EFFECTIVE_DATE` (Kotlin) must equal `CURRENT_CONSENT_VERSION`

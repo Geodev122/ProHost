@@ -76,6 +76,8 @@ harness clock and local photos). Every change the owner approved since golden-v1
 dark-mode contrast, Red December card, Download my data, …) is in it, so `docs/migration/approved-changes.json` is empty again
 (prefixes, files and the `_dark` suffix). Proof: gate run 47021359196 on 23ccba7, 285 compared, 0 not identical, 0 approved.
 golden-v1047 is kept as the record of the untouched app. A new owner-approved change goes on the approved list until the next golden.
+Since 10 Dec 2026 the renders print the golden's app version (`DesignScreenshotTest.GOLDEN_VERSION_NAME` = 1.0.58): the 1.0.59 bump
+had changed one digit on the profile and Delete account (15 renders, gate run 48507772046). Move it with the next golden.
 
 
 ## Owner decisions, 3 Dec 2026 (M1, M3-M5)
@@ -94,7 +96,9 @@ golden-v1047 is kept as the record of the untouched app. A new owner-approved ch
   it (`tosAccepted` still sent and recorded by the server). Removed from sign-up: photo, profession, country, area/city, "use my
   location" and the terms checkbox. Collected when first needed by the existing `RequirementsSheet` (photo before a first
   booking; country and city, now with "Use my current location", before hosting). The profile screen still edits everything.
-  New profiles store `country: ""` (not "Lebanon"); the drawer shows "—" until a place is saved. Approved renders:
+  New profiles store `country: ""` (not "Lebanon"); the profile card and drawer show an empty place line next to the pin
+  until a place is saved, as for any member without a place (**open, needs the owner:** show "—" there or hide the line; either
+  changes the 10 `profile*` / `profile_verify_email*` renders, so it waits for an OK). Approved renders:
   `registration*`, `requirements_host*` (`approved-changes.json`).
 - **Listing flow in two steps** (owner: "the space and details steps wrap together, the space doesn't need a cover photo, divisions
   are the core element; edits use the same modal"): **Your place** (category, name, the pin set where the map stops after a drag or
@@ -115,3 +119,10 @@ golden-v1047 is kept as the record of the untouched app. A new owner-approved ch
   rooms, offices, coworking spaces, meeting and training rooms; the studio landing page is now the coworking page and the old
   slugs 301 to it. The Studios case card became Therapy practices, and the contact form's "Studio" role became "Therapy
   practice". The app's own STUDIO space type is unchanged.
+- **3D home page** (owner, 10 Dec: "redesign the home page more interactively into a 3D interactive website"): the hero of `/` and `/ar`
+  is a turnable three-floor building (pure CSS 3D, `public/home3d.css` + `public/home3d.js`, no library) with the six room types
+  (meeting, training, office, coworking, clinic, therapy). Drag or arrow keys turn it; a tap shows a room's card (floor, how it is
+  rented, who rents it) and a second tap opens its landing page; when nobody touches it, it sways slowly and tours the rooms. The
+  "For professionals" picture became a 3D phone with the app's map, cards tilt toward the pointer and sections rise into view. With
+  reduced motion there is no auto-turn, tour, bobbing or reveal; without JS the old hero (phone on `/`, photo on `/ar`) stays. The
+  booking chips are the old hero's (same texts and example figures); under 1181 px two show, the earnings chip only on wide screens.

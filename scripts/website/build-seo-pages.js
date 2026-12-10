@@ -7,6 +7,8 @@ const { PAGES, AR, LEGACY_SLUGS } = require("./seo-pages");
 
 const SITE = "https://pro-host.tech";
 const PUB = path.join(__dirname, "..", "..", "public");
+/** Cache-busting version of /home3d.css and /home3d.js (the interactive building on / and /ar); bump it with every change to them. */
+const HOME3D_VERSION = "20261210";
 const PLAY = "https://play.google.com/store/apps/details?id=app.geonajjar.prohost";
 const APP_STORE = "https://apps.apple.com/app/id6831983164";
 const APPLE_APP_ID = "6831983164";
@@ -32,7 +34,7 @@ const ORG = { "@type": "Organization", "@id": `${SITE}/#org`, name: "ProHost", u
 
 const WEBSITE = { "@type": "WebSite", "@id": `${SITE}/#site`, url: `${SITE}/`, name: "ProHost", inLanguage: ["en", "ar"], publisher: { "@id": `${SITE}/#org` } };
 
-function head({ lang, dir, title, description, keywords, canonical, image, imageAlt, ld, alternates, robots }) {
+function head({ lang, dir, title, description, keywords, canonical, image, imageAlt, ld, alternates, robots, extraHead }) {
   return `<!DOCTYPE html>
 <html lang="${lang}"${dir ? ` dir="${dir}"` : ""}>
 <head>
@@ -66,7 +68,7 @@ ${(alternates || []).map(([hl, href]) => `<link rel="alternate" hreflang="${hl}"
 <link rel="icon" type="image/png" href="/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600${lang === "ar" ? "&family=Cairo:wght@400;600;700;800" : ""}&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/landing.css">
+<link rel="stylesheet" href="/landing.css">${extraHead || ""}
 <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": ld })}</script>
 </head>`;
 }
@@ -193,7 +195,7 @@ function arabic() {
     ["office", "مكاتب خاصة ومكاتب مشتركة", "للمستقلين والاستشاريين والفرق الصغيرة: مكتب باليوم أو مقعد بالشهر من دون عقد طويل."],
   ];
   const html = `${head({ lang: "ar", dir: "rtl", title: AR.title, description: AR.description, keywords: AR.keywords, canonical: url, image: `${SITE}/img/og-hero.jpg`, imageAlt: "ProHost: تأجير العيادات والمكاتب والقاعات بالساعة", ld,
-    alternates: [["ar", url], ["en", `${SITE}/`], ["x-default", `${SITE}/`]] })}
+    alternates: [["ar", url], ["en", `${SITE}/`], ["x-default", `${SITE}/`]], extraHead: `\n<link rel="stylesheet" href="/home3d.css?v=${HOME3D_VERSION}">` })}
 <body class="rtl">
 ${header(true)}
 <main>
@@ -208,7 +210,10 @@ ${header(true)}
     </div>
     <ul class="ticks"><li>مجاني للمهنيين</li><li>أرقام هاتف موثّقة</li><li>توفّر مباشر من دون حجز مزدوج</li></ul>
   </div>
-  <img class="hero-img" src="/img/clinic.jpg" alt="غرفة عيادة للايجار بالساعة عبر ProHost" width="640" height="800" fetchpriority="high">
+  <div class="hero-visual b3-panel" data-building>
+    <!-- /home3d.js puts the interactive 3D building here (the same one as the English home page); without JS the photo stays. -->
+    <img class="hero-img" src="/img/clinic.jpg" alt="غرفة عيادة للايجار بالساعة عبر ProHost" width="640" height="800" loading="lazy">
+  </div>
 </div></section>
 
 <section id="rooms"><div class="wrap">
@@ -242,6 +247,7 @@ ${header(true)}
   <a class="btn btn-white" href="/get?utm_source=website&amp;utm_medium=final&amp;utm_campaign=seo_ar">حمّل التطبيق</a></div></div></section>
 </main>
 ${footer(true)}
+<script src="/home3d.js?v=${HOME3D_VERSION}" defer></script>
 </body>
 </html>
 `;

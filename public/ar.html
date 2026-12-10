@@ -34,6 +34,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/landing.css">
+<link rel="stylesheet" href="/home3d.css?v=20261210">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://pro-host.tech/#org","name":"ProHost","url":"https://pro-host.tech/","logo":"https://pro-host.tech/logo.png","email":"admin@pro-host.tech","sameAs":["https://play.google.com/store/apps/details?id=app.geonajjar.prohost","https://apps.apple.com/app/id6831983164"]},{"@type":"WebSite","@id":"https://pro-host.tech/#site","url":"https://pro-host.tech/","name":"ProHost","inLanguage":["en","ar"],"publisher":{"@id":"https://pro-host.tech/#org"}},{"@type":"WebPage","@id":"https://pro-host.tech/ar#page","url":"https://pro-host.tech/ar","name":"تأجير عيادات ومكاتب وقاعات اجتماعات بالساعة | ProHost","description":"احجز عيادة أو غرفة علاج أو مكتب أو مساحة عمل مشتركة أو قاعة اجتماعات أو قاعة تدريب بالساعة أو بالدوام أو باليوم أو بالشهر، عبر تطبيق ProHost.","inLanguage":"ar","isPartOf":{"@id":"https://pro-host.tech/#site"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"هل يمكنني استئجار عيادة لبضع ساعات فقط في الأسبوع؟","acceptedAnswer":{"@type":"Answer","text":"نعم. كثير من العيادات على ProHost معروضة بالدوام أو بالساعة، فتحجز مثلاً صباح الاثنين والخميس فقط، ويظهر لك المجموع قبل إرسال الطلب."}},{"@type":"Question","name":"هل الحجز مجاني للمهنيين؟","acceptedAnswer":{"@type":"Answer","text":"نعم. البحث والحجز على ProHost مجانيان للمهنيين، وتدفع ثمن الغرفة مباشرة لصاحب المساحة."}},{"@type":"Question","name":"هل ProHost متاح على iPhone؟","acceptedAnswer":{"@type":"Answer","text":"نعم. ProHost متاح على App Store لأجهزة iPhone وعلى Google Play لأجهزة Android. حمّله من pro-host.tech/get."}},{"@type":"Question","name":"كيف أتواصل مع صاحب المساحة؟","acceptedAnswer":{"@type":"Answer","text":"من صفحة المساحة اضغط على زر واتساب لتسأل عن التجهيزات أو الموقف قبل الحجز، من دون أن يُنشر رقم صاحب المساحة."}},{"@type":"Question","name":"كم يكلّف عرض مساحتي على ProHost؟","acceptedAnswer":{"@type":"Answer","text":"نشر المساحات وإدارتها جزء من اشتراك ProHost Premium الشهري أو السنوي عبر Google Play أو App Store. وفي عرض Red December يحصل المشتركون الجدد على السنة الأولى من ProHost Premium (إعلان واحد، الخطة السنوية) مجانًا مع الكود REDDECEMBER، ثم يتجدّد الاشتراك بالسعر السنوي ما لم تلغِه. الانضمام متاح حتى 31 ديسمبر 2026. يعرض المتجر السعر والتاريخ قبل التأكيد."}},{"@type":"Question","name":"هل يأخذ ProHost عمولة على الحجوزات؟","acceptedAnswer":{"@type":"Answer","text":"لا. ProHost لا يأخذ عمولة ولا يعالج المدفوعات بينك وبين المهني، وتتفقان على الدفع مباشرة."}}]}]}</script>
 </head>
 <body class="rtl">
@@ -55,7 +56,10 @@
     </div>
     <ul class="ticks"><li>مجاني للمهنيين</li><li>أرقام هاتف موثّقة</li><li>توفّر مباشر من دون حجز مزدوج</li></ul>
   </div>
-  <img class="hero-img" src="/img/clinic.jpg" alt="غرفة عيادة للايجار بالساعة عبر ProHost" width="640" height="800" fetchpriority="high">
+  <div class="hero-visual b3-panel" data-building>
+    <!-- /home3d.js puts the interactive 3D building here (the same one as the English home page); without JS the photo stays. -->
+    <img class="hero-img" src="/img/clinic.jpg" alt="غرفة عيادة للايجار بالساعة عبر ProHost" width="640" height="800" loading="lazy">
+  </div>
 </div></section>
 
 <section id="rooms"><div class="wrap">
@@ -97,5 +101,6 @@
   </div>
   <div class="copy"><span>© 2026 ProHost, operated by <span lang="ar" dir="rtl">جورج خليل النجار</span> (Georges Khalil El Najjar) · admin@pro-host.tech</span></div>
 </div></footer>
+<script src="/home3d.js?v=20261210" defer></script>
 </body>
 </html>

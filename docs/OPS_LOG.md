@@ -963,3 +963,17 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   a time, an old listing's cover no longer replaces room 1's photo, a divided listing no longer shows an invented "$500/mo",
   closed dates can be cleared, the name check trims like the server, web "New listing" counts hashtags, docs. Functions 226/226,
   rules 63/63, e2e 19/19. Left for the owner: F4 (blank country reads as Lebanon) and F5 (admin edits of booked prices).
+- 10 Dec 2026 — **3D home page** (owner: "redesign the home page more interactively into a 3D interactive website"). The hero of
+  `/` and `/ar` is a turnable three-floor building in pure CSS 3D (`public/home3d.css`, `public/home3d.js`): six rooms (meeting,
+  training, office, coworking, clinic, therapy), drag or arrow keys to turn, tap a room for its card and again for its landing page,
+  a slow sway and room tour when idle; the "For professionals" photo became a 3D phone with the app's map; cards tilt to the
+  pointer and sections rise into view. Reduced motion: none of the motion; no JS: the old hero stays. Lesson: chips placed inside
+  the turning world always met a label somewhere in the sway, so they are a flat layer in spots measured free at every pose and
+  tour lift from 320 to 1920 px. New check `node scripts/website/check-home3d.js` (text-only Playwright, both pages, 7 widths,
+  exit 1 on a problem): OK.
+- 10 Dec 2026 — **Parity Gate run 48507772046 (46867de)**: 15 renders differed in the same way on every re-render, so the frozen
+  clock works (libfaketime installed). Causes, from the gate's text: the 1.0.59 bump changed one version digit on profile and
+  Delete account, and the profile card now showed "—" for a member without a place (from the one-screen sign-up). Fix: the
+  renders print the golden's version (`DesignScreenshotTest.GOLDEN_VERSION_NAME`, a harness fix like the clock), and the dash is
+  reverted (the card shows an empty place line as before) and proposed to the owner in DECISIONS.md instead of approving it
+  without an OK. iOS CI 48507772085 green; Admin Web and Migration Checks green on 46867de.
