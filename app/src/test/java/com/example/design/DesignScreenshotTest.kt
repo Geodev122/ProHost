@@ -39,6 +39,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performScrollToNode
@@ -170,6 +171,7 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
         val matcher = when (target) {
             is Tap.Res -> hasText(com.example.ui.util.UiText.get(target.id), substring = true)
             is Tap.Literal -> hasText(target.text, substring = true)
+            is Tap.LastLiteral -> hasText(target.text, substring = true)
             is Tap.Label -> hasText(com.example.ui.util.localizedLabel(target.english), substring = true)
             is Tap.Desc -> androidx.compose.ui.test.hasContentDescription(com.example.ui.util.UiText.get(target.id))
             is Tap.Exact -> hasText(com.example.ui.util.UiText.get(target.id), substring = false)
@@ -180,6 +182,7 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
         when (target) {
             is Tap.Scroll -> Unit
             is Tap.Type -> compose.onAllNodes(matcher).onFirst().performTextInput(target.text)
+            is Tap.LastLiteral -> compose.onAllNodes(matcher, useUnmergedTree = true).onLast().performClick()
             else -> compose.onAllNodes(matcher, useUnmergedTree = true).onFirst().performClick()
         }
         if (manualClock) {
@@ -194,6 +197,9 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
     sealed interface Tap {
         data class Res(val id: Int) : Tap
         data class Literal(val text: String) : Tap
+
+        /** Taps the last node with this text: the top layer, when a sheet covers a page that shows the same text. */
+        data class LastLiteral(val text: String) : Tap
         /** A data-layer English label, shown translated in the Arabic variant. */
         data class Label(val english: String) : Tap
         data class Desc(val id: Int) : Tap

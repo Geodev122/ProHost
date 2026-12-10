@@ -147,12 +147,12 @@ object TutorialData {
             "accept_booking" to listOf(DesignScreenshotTest.Tap.Literal(pending.practitionerName), DesignScreenshotTest.Tap.Exact(R.string.accept)),
             "manage_availability" to listOf(DesignScreenshotTest.Tap.Scroll(R.string.availability)),
             "owner_analytics_yield" to listOf(DesignScreenshotTest.Tap.Scroll(R.string.listings_yield)),
-            "change_price_slots" to listOf(DesignScreenshotTest.Tap.Literal(space1.title)),
+            "change_price_slots" to listOf(DesignScreenshotTest.Tap.LastLiteral(space1.title)),
             "change_price_new" to listOf(
-                DesignScreenshotTest.Tap.Literal(space1.title), DesignScreenshotTest.Tap.Exact(R.string.change), DesignScreenshotTest.Tap.Type("400")
+                DesignScreenshotTest.Tap.LastLiteral(space1.title), DesignScreenshotTest.Tap.Exact(R.string.change), DesignScreenshotTest.Tap.Type("400")
             ),
             "change_price_impact" to listOf(
-                DesignScreenshotTest.Tap.Literal(space1.title), DesignScreenshotTest.Tap.Exact(R.string.change), DesignScreenshotTest.Tap.Type("400"),
+                DesignScreenshotTest.Tap.LastLiteral(space1.title), DesignScreenshotTest.Tap.Exact(R.string.change), DesignScreenshotTest.Tap.Type("400"),
                 DesignScreenshotTest.Tap.Res(R.string.action_continue)
             )
         )
