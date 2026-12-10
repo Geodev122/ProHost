@@ -144,3 +144,12 @@ had changed one digit on the profile and Delete account (15 renders, gate run 48
   without the owner's ask. Until then: Android install ads without install measurement, and iPhone ads as traffic to the Red December
   code page (`marketing/meta-ads/README.md`). Update 10 Dec: the owner chose an iPhone install campaign anyway; without the SDK Meta
   limits it to iOS 14.4 and older (2446981 "SKAdNetwork not ready" for iOS 14+), so the SDK is what would give it real reach.
+- **App texts found while making the YouTube Pro Host guide (10 Dec): not changed, owner to decide.** The guide videos show
+  the app as it is; these were seen in the tutorial renders. (1) Manage's availability legend uses the `free` string, whose
+  Arabic is «مجانًا» ("free of charge"); «متاح» would say "available". (2) In Arabic the bottom tabs and top-bar titles stay
+  English (`AppNavTab.kt`: "Listings", "Renting Requests"…), so the Arabic voice names them in English. (3) Push notifications
+  are English only (an Arabic host gets "New Booking Request"). (4) The Profile "Monthly income" tile adds the active
+  listings' base monthly rates (`SpecialistProfileScreen.kt` `estimatedYieldUsd`) while its subtitle says "From accepted
+  bookings". (5) The app's own words still say "room" and "studio" (welcome screen "Rooms, desks or halls" / "Find or list
+  a room by the hour", the division types Room and Studio, a new division's default name "Room"), which the website stopped
+  using on the owner's word; the videos' own voice and captions avoid both.

@@ -171,3 +171,30 @@ Maintenance tasks `igmedia`, `igpublish`, `iginsights`. The full list of what th
   (1093510090069240), not 2128164094482376. `DELETE /me/permissions` removes the owner's authorisation of that app; the studio's
   Instagram-login token (graph.instagram.com) is separate, and `igmedia` proves it still works after a revoke. Ads that are
   drafts in Ads Manager are invisible to the API until published.
+
+## YouTube Pro Host guide videos (10 Dec 2026)
+
+Owner request: short, fast how-to videos for Pro Hosts from real app screens, two topics (sign-in → published listing;
+requests, Manage, edit and price, Renting Progress, revenue), English and Lebanese Arabic, YouTube Shorts 1080×1920 and
+landscape 1920×1080: 8 files. Project `marketing/studio/projects/2026-12-10-youtube-pro-host-guide/` (`guide.html` renders
+any cut from `?v=1|2&fmt=short|wide&lang=en|ar`; `beats.js` holds the shots, `prep.py` masks the screens, `youtube.md` the
+titles, descriptions, chapters and tags).
+- **Real screens come from the Design Screenshots workflow** with `data=tutorial` (test-only `TutorialData.kt`: neutral titles,
+  no place names, no retired offers; four screens exist only in this mode: `pro_host_welcome`, `publish_success`,
+  `drawer_host`, `accept_booking`). Dispatch with `gh api …/design-screenshots.yml/dispatches` (`only`, `store_as`, `data`),
+  fetch with `scripts/migration/fetch_ref.py <name> <dir>`. A failed screen leaves `<screen>_<variant>.error.txt`.
+- A tap on text that also appears on the page behind a sheet hits the page: `Tap.LastLiteral` taps the last match (the sheet's).
+- **Mask before use.** `prep.py ocr` reads each screen three ways (ara+eng page layout; English page layout for Arabic digits
+  and "$"; English sparse, psm 11, for small numbers) and `prep.py build` blurs every amount, place name and phone number.
+  The sparse pass reads Arabic words as "$0555"-like numbers: drop those with `IGNORE` boxes. OCR misses dimmed text (the page
+  behind a sheet) and some Arabic "0$": add `MANUAL` boxes. Re-OCR of the masked images can't prove a mask (it misses the
+  same things): look at a gridded sheet of every masked screen.
+- **Camera: zoom the whole phone, never crop inside the screen** (the first try cut the app's text at the sides). The phone
+  scales and pans vertically inside its region with soft top and bottom fades; Shorts zoom harder (×2.2 of the beat's zoom,
+  max 1.72) than landscape (×1.6, max 1.48). Rings, highlights and notes divide by the zoom so they keep their size.
+- One voice per video and language serves both formats. English: Chirp 3 HD Achird (`voiceover.yml`, `ytg_en.json`).
+  Arabic: ElevenLabs Fadi through Creative Claw (paid; re-takes per line add up: 52 credits used where about 30 were
+  approved, so ask before any re-take). Arabic files start at 0 and are mixed with `--voice-at 0.3`.
+- Our voice and captions never say "room" or "studio" (the app's own text still does; DECISIONS.md, 10 Dec). Tabs and titles
+  that the Arabic app shows in English are said in English. YouTube chapters: first at 0:00, at least three, each ≥ 10 s.
+- Robolectric has no map: the wizard's map placeholder notice is painted over (`PATCH` in `prep.py`).

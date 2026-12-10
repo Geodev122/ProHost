@@ -1171,3 +1171,19 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   Facebook authorisation of it is removed. Maintenance `igmedia` right after (run 48622275333): studio Instagram token OK (19 days
   left), publishing ALLOWED, 9 posts: the Instagram-login token is separate and unaffected.
 
+
+## 2026-12-10 — YouTube Pro Host guide videos (2 topics × EN/AR × Shorts/landscape)
+
+- Owner asked (Arabic) for short, fast, clear guide videos for Pro Hosts from real app screens, two topics, English and
+  Lebanese Arabic, YouTube Shorts and landscape. Plan approved; owner chose real app renders, the Fadi voice and two videos.
+- Screens: Design Screenshots workflow in tutorial mode (test-only `TutorialData.kt`, `-PdesignData=tutorial`), refs
+  `tutorial-v2` and `tutorial-v2b` (run 48656566396 re-rendered the change-price sheet after `Tap.LastLiteral`, commit 35bc71a9).
+- Masking: `prep.py` (three OCR passes, IGNORE boxes for Arabic words the sparse pass reads as numbers, MANUAL boxes for the
+  dimmed page behind a sheet and a few Arabic "0$"), checked on gridded sheets of every masked screen.
+- Voice: English Chirp 3 HD Achird (`voiceover.yml`, `ytg_en.json`, bot commit c01e3ac7); Arabic ElevenLabs Fadi through
+  Creative Claw: 52 credits used against about 30 approved, 18 left; no more paid generation without the owner's OK.
+- Page `guide.html` + `beats.js` (whole-phone camera, tap rings, highlights, step chips, burned-in captions), titles,
+  descriptions with chapters and tags in `youtube.md`. V1 Shorts EN: lint 0 errors / 2 warnings (store-badge small print),
+  61.7 s, 30 fps, -14.53 LUFS, true peak -2.16 dB. Other cuts rendering. Nothing published; renders are not committed.
+- App texts seen in the renders (Arabic «مجانًا» legend, English tabs and pushes in Arabic, the Monthly income tile, "room" and
+  "studio" in the app's words) listed in DECISIONS.md; the app is unchanged.
