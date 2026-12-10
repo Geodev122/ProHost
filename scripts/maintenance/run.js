@@ -3,8 +3,6 @@
 // Functions code (functions/lib) so every step is the same logic as the admin buttons.
 //
 //   node scripts/maintenance/run.js audit            read-only integrity + billing health report
-//   node scripts/maintenance/run.js agentquiet|agentbootstrap|agentcopy|agentcutover|agentcleanup  the AI agent's move to its own
-//                                                    project (plan G1): see scripts/maintenance/agentmove.js
 //   node scripts/maintenance/run.js activityaudit [days]  read-only: Admin Activity log by method/principal (IAM, keys, APIs, VMs flagged), Cloud Run warnings, VMs
 //   node scripts/maintenance/run.js j8               production data hygiene (backup → cleanup)
 //   node scripts/maintenance/run.js retiregrowth     retired plans (growth/enterprise): holders → permanent grant, rows closed
@@ -14,8 +12,8 @@
 //   node scripts/maintenance/run.js favrecount [apply] listing save counts (favoriteCount) recounted from user_profiles.savedSpaceIds,
 //                                                    the owner's own save excluded; dry run prints counts only, apply writes
 //   node scripts/maintenance/run.js officeleadsmoke  live check of pro-host.tech/list-your-office: posts ONE test lead from
-//                                                    admin@pro-host.tech to websiteOfficeLead and checks the address-book tag, the
-//                                                    Leads-tab queue (ig_leads) and the admin email (no personal data printed)
+//                                                    admin@pro-host.tech to websiteOfficeLead (handed to the social agent's project,
+//                                                    recorded back through agentAdapter) and checks the contact book and admin email
 //   node scripts/maintenance/run.js emailauth        read-only: why sign-in emails fail (Auth config, mail, limits)
 //   node scripts/maintenance/run.js enableemaillink  turn on Firebase Auth "Email link (passwordless)" sign-in
 //   node scripts/maintenance/run.js mailtest         queue one test email to the extension's reply-to (owner) address
@@ -40,15 +38,6 @@
 //                                                    address book, preview, a test campaign to admin@pro-host.tech
 //                                                    (waits for delivery), one contact-form request from
 //                                                    admin@pro-host.tech (waits for the email), /admin and /unsubscribe
-//   node scripts/maintenance/run.js igsetup [SHEET_ID] Instagram automation: stores IG_APP_SECRET / IG_ACCESS_TOKEN / IG_VERIFY_TOKEN
-//                                                    (GitHub secrets) in the server-only app_config/instagram, checks the token
-//                                                    belongs to the Instagram account, subscribes the webhook fields and
-//                                                    optionally stores the control-room Sheet id. Prints masked results only.
-//   node scripts/maintenance/run.js igsmoke          Instagram automation live check: webhook handshake, wrong token / bad
-//                                                    signature rejected, signed empty event accepted, config + health summary
-//   node scripts/maintenance/run.js igtest           Instagram pipeline test in dry-run: posts a signed synthetic comment ("link please"), a story reply, a text-less story reaction and a
-//                                                    STOP DM from a fake person to /ig-webhook, waits for the engine's decision
-//                                                    and prints what it would send. Refuses unless mode is dry-run. Sends nothing.
 //   node scripts/maintenance/run.js igmedia         read-only: the account's latest posts (type, slides, caption, permalink, a temporary image URL) and whether
 //                                                    the token may publish (content_publishing_limit); used to analyse the live grid
 //   node scripts/maintenance/run.js igpublish [ID]  publishes ONE item of marketing/social/captions.json to the Instagram account: image post, carousel
@@ -59,7 +48,6 @@
 //                                                    account (last 7 and 28 days, followers); writes marketing/live/insights.json + insights.md
 //                                                    (committed by the workflow). Says plainly when the token lacks instagram_business_manage_insights.
 //   node scripts/maintenance/run.js apis [apply]     Google APIs the project no longer uses (aiplatform, cloudaicompanion, visionai): dry run shows state + who depends on them; code "apply" disables them
-//   node scripts/maintenance/run.js aitest [MODEL] [EFFORT]  eval of the DM agent on sample conversations through Claude (nothing is sent anywhere): tokens, $ and checks
 //   node scripts/maintenance/run.js prodcheck        production readiness (read-only apart from one RTDN self-test
 //                                                    message): deployed functions + indexes, public pages, Play catalog
 //                                                    as this account sees it, RTDN topic → function, then the audit
@@ -1412,176 +1400,16 @@ async function mailingcode(db, code) {
   notice(`mailing admin code set (${code.trim().length} digits); ${sessions.size} old admin session(s) signed out`);
 }
 
-const maskId = (v) => (v ? `${String(v).slice(0, 4)}…${String(v).slice(-3)}` : "(none)");
 
-async function igsetup(db, sheetId) {
-  const secret = process.env.IG_APP_SECRET || "";
-  const token = process.env.IG_ACCESS_TOKEN || "";
-  const verify = process.env.IG_VERIFY_TOKEN || "";
-  const missing = [["IG_APP_SECRET", secret], ["IG_ACCESS_TOKEN", token], ["IG_VERIFY_TOKEN", verify]].filter(([, v]) => !v).map(([k]) => k);
-  if (missing.length) throw new Error(`missing GitHub secrets: ${missing.join(", ")} (Settings › Secrets and variables › Actions)`);
-  const graph = require(`${LIB}/instagram/graph`);
-  const me = await graph.whoAmI(token);
-  if (!me.id) throw new Error("the access token did not return an Instagram account");
-  notice(`token belongs to @${me.username} (id ${maskId(me.id)})`);
 
-  let expiresAt = Date.now() + 60 * 86400000;
-  let accessToken = token;
-  try {
-    const r = await graph.refreshToken(token);
-    if (r.token) { accessToken = r.token; expiresAt = Date.now() + r.expiresInSec * 1000; notice(`token refreshed, valid ${Math.floor(r.expiresInSec / 86400)} days`); }
-  } catch (e) {
-    notice(`token not refreshed yet (${String(e.message).slice(0, 80)}); assuming 60 days from now`);
-  }
 
-  const ref = db.collection("app_config").doc("instagram");
-  const current = (await ref.get()).data() || {};
-  await ref.set({
-    appSecret: secret, verifyToken: verify, accessToken, igUserId: me.id, username: me.username, tokenExpiresAt: expiresAt,
-    mode: current.mode === "live" ? "live" : "dry-run", killSwitch: Boolean(current.killSwitch),
-    ...(sheetId ? { sheetId: sheetId.trim() } : {}),
-    ...(process.env.ANTHROPIC_API_KEY ? { anthropicKey: process.env.ANTHROPIC_API_KEY } : {}),
-    geminiKey: admin.firestore.FieldValue.delete(), // the Gemini text provider was removed (Oct 2026)
-  }, { merge: true });
-  if (process.env.ANTHROPIC_API_KEY) notice("Anthropic API key stored (only used when ai_provider = anthropic)");
-  notice(`app_config/instagram saved (mode ${current.mode === "live" ? "live" : "dry-run"}${sheetId ? ", sheet linked" : current.sheetId ? ", sheet already linked" : ", NO sheet linked yet"})`);
-
-  try {
-    const ok = await graph.subscribeApp({ igUserId: me.id, token: accessToken });
-    notice(`webhook subscription for @${me.username}: ${ok ? "active" : "not confirmed"}`);
-  } catch (e) {
-    fail(`webhook subscription failed: ${String(e.message).slice(0, 200)} (set the callback URL in the Meta app first)`);
-  }
-  const sid = sheetId || current.sheetId;
-  if (sid) {
-    try {
-      const { google } = require(path.join(__dirname, "../../functions/node_modules/googleapis"));
-      const sheets = google.sheets({ version: "v4", auth: new google.auth.GoogleAuth({ scopes: ["https://www.googleapis.com/auth/spreadsheets"] }) });
-      await require(`${LIB}/instagram/sheetsBridge`).ensureTabs(sheets, sid);
-      notice("sheet tabs OK (Rules, Log, Contacts, Status)");
-    } catch (e) {
-      notice(`sheet not reachable from this account yet (${String(e.message).slice(0, 100)}); the runtime service account must be an Editor of the sheet`);
-    }
-  }
-}
-
-async function igsmoke(db) {
-  const BASE = "https://pro-host.tech/ig-webhook";
-  const verify = process.env.IG_VERIFY_TOKEN || "";
-  const secret = process.env.IG_APP_SECRET || "";
-  if (!verify || !secret) throw new Error("IG_VERIFY_TOKEN and IG_APP_SECRET GitHub secrets are required");
-  const check = (name, ok, extra) => (ok ? notice(`✓ ${name}${extra ? ` (${extra})` : ""}`) : fail(`✗ ${name}${extra ? ` (${extra})` : ""}`));
-  const g1 = await fetch(`${BASE}?hub.mode=subscribe&hub.verify_token=${encodeURIComponent(verify)}&hub.challenge=smoke123`);
-  check("handshake echoes the challenge", g1.status === 200 && (await g1.text()) === "smoke123", `HTTP ${g1.status}`);
-  const g2 = await fetch(`${BASE}?hub.mode=subscribe&hub.verify_token=wrong&hub.challenge=x`);
-  check("wrong verify token is refused", g2.status === 403, `HTTP ${g2.status}`);
-  const body = JSON.stringify({ object: "instagram", entry: [] });
-  const bad = await fetch(BASE, { method: "POST", headers: { "Content-Type": "application/json", "X-Hub-Signature-256": "sha256=00" }, body });
-  check("bad signature is refused", bad.status === 403, `HTTP ${bad.status}`);
-  const { sign } = require(`${LIB}/instagram/signature`);
-  const good = await fetch(BASE, { method: "POST", headers: { "Content-Type": "application/json", "X-Hub-Signature-256": sign(body, secret) }, body });
-  check("signed empty event is accepted", good.status === 200, `HTTP ${good.status}`);
-
-  const c = (await db.collection("app_config").doc("instagram").get()).data() || {};
-  const rules = await db.collection("ig_rules").get();
-  const last = await db.collection("ig_events").orderBy("createdAt", "desc").limit(1).get();
-  const left = c.tokenExpiresAt ? Math.floor((c.tokenExpiresAt - Date.now()) / 86400000) : null;
-  const sync = (await db.collection("ig_stats").doc("sync").get()).data();
-  const poll = (await db.collection("ig_stats").doc("comment_poll").get()).data();
-  const dmPoll = (await db.collection("ig_stats").doc("dm_poll").get()).data();
-  const pollLine = (label, d, what) => (d ? `${label}: ${d.lastError ? "FAILING " + String(d.lastError).slice(0, 200) : "ok"}, last run ${new Date(d.lastRun).toISOString()}, ${what} ${d.processed || 0}` : `${label}: has not run yet (first run sets the baseline)`);
-  notice(`${pollLine("comment poller", poll, "comments processed")} · ${pollLine("DM poller", dmPoll, "DMs processed")}`);
-  // The DM poller reads replies through the Conversations API (needs instagram_business_manage_messages on the token).
-  try {
-    const { listConversations, listMessages } = require(`${LIB}/instagram/graph`);
-    const creds = { igUserId: String(c.igUserId || ""), token: String(c.accessToken || "") };
-    const convs = await listConversations(creds, 10);
-    const msgs = convs.length ? await listMessages(creds, convs[0].id, 5) : [];
-    notice(`conversations API: ok · ${convs.length} recent conversation(s), newest updated ${convs[0] ? new Date(convs[0].updated).toISOString() : "-"} · its last ${msgs.length} message(s) readable${msgs.some((m) => m.text) ? " with text" : ""}`);
-  } catch (e) {
-    fail(`conversations API: ${String(e.message).slice(0, 250)} (the DM poller cannot read replies: the token needs instagram_business_manage_messages)`);
-  }
-  notice(sync ? `sheet sync: ${sync.ok ? "ok" : "FAILING"} at ${new Date(sync.at).toISOString()} ${sync.ok ? `(${String(sync.note || "")})` : String(sync.error || "").slice(0, 300)}` : "sheet sync: never ran since this version deployed");
-  notice(`account @${c.username || "?"} · mode ${c.mode || "dry-run"}${c.killSwitch ? " · KILL SWITCH ON" : ""} · rules ${rules.size} · token ${left === null ? "?" : left + " days"} left · sheet ${c.sheetId ? "linked" : "NOT linked"} · last event ${last.empty ? "none yet" : new Date(last.docs[0].get("createdAt")).toISOString()}`);
-}
-
-async function igtest(db) {
-  const secret = process.env.IG_APP_SECRET || "";
-  if (!secret) throw new Error("IG_APP_SECRET GitHub secret is required");
-  const cfg = (await db.collection("app_config").doc("instagram").get()).data() || {};
-  if (cfg.mode === "live" && !cfg.killSwitch) throw new Error("mode is LIVE: igtest only runs in dry-run (or with the kill switch on)");
-  if (!cfg.igUserId) throw new Error("run igsetup first");
-  const { sign } = require(`${LIB}/instagram/signature`);
-  const fake = `igtest${Date.now()}`;
-  const post = async (body) => {
-    const raw = JSON.stringify(body);
-    const r = await fetch("https://pro-host.tech/ig-webhook", { method: "POST", headers: { "Content-Type": "application/json", "X-Hub-Signature-256": sign(raw, secret) }, body: raw });
-    return r.status;
-  };
-  const wait = async (id) => {
-    for (let i = 0; i < 30; i++) {
-      const d = await db.collection("ig_events").doc(id).get();
-      if (d.exists && d.get("status") && d.get("status") !== "processing") return d.data();
-      await new Promise((r) => setTimeout(r, 1000));
-    }
-    return null;
-  };
-  const show = (label, d) => notice(d ? `${label}: status=${d.status} rule="${d.ruleName || "-"}" reason="${d.reason}" replies="${String(d.replies || "").slice(0, 160)}"` : `${label}: no result in 30 s`);
-  const now = Math.floor(Date.now() / 1000);
-  const cid = `${fake}c`;
-  notice(`comment accepted: HTTP ${await post({ object: "instagram", entry: [{ id: cfg.igUserId, time: now, changes: [{ field: "comments", value: { id: cid, text: "link please", from: { id: fake, username: "igtest_user" }, media: { id: "igtest_media" } } }] }] })}`);
-  show("comment 'link please'", await wait(`c_${cid}`));
-  const comment = async (label, text) => {
-    const id = `${fake}k${label}`;
-    const sender = `${fake}ck${label}`;
-    const code = await post({ object: "instagram", entry: [{ id: cfg.igUserId, time: now, changes: [{ field: "comments", value: { id, text, from: { id: sender, username: `igtest_${label}` }, media: { id: "igtest_media" } } }] }] });
-    notice(`comment ${label} accepted: HTTP ${code}`);
-    show(`comment ${label} "${text}"`, await wait(`c_${id}`));
-    await db.collection("ig_contacts").doc(sender).delete();
-    await db.collection("ig_threads").doc(sender).delete();
-  };
-  if ((cfg.ai || {}).enabled) {
-    await comment("positive", "❤️🔥 love this, thank you");
-    await comment("question", "How can I list my clinic room? price?");
-    await comment("negative", "this looks like a scam");
-    await comment("neutral", "I was there last summer with my cousins");
-  } else notice("AI agent is off: comment-agent cases skipped");
-  const mid = `${fake}m`;
-  notice(`STOP dm accepted: HTTP ${await post({ object: "instagram", entry: [{ id: cfg.igUserId, time: now, messaging: [{ sender: { id: fake }, recipient: { id: cfg.igUserId }, timestamp: now * 1000, message: { mid, text: "STOP" } }] }] })}`);
-  show("DM 'STOP'", await wait(`m_${mid}`));
-  const story = async (label, text) => {
-    const sid = `${fake}s${label}`;
-    const code = await post({ object: "instagram", entry: [{ id: cfg.igUserId, time: now, messaging: [{ sender: { id: `${fake}${label}` }, recipient: { id: cfg.igUserId }, timestamp: now * 1000, message: { mid: sid, ...(text ? { text } : {}), reply_to: { story: { id: "igtest_story", url: "https://example.invalid" } } } }] }] });
-    notice(`story ${label} accepted: HTTP ${code}`);
-    show(`story ${label}`, await wait(`m_${sid}`));
-    await db.collection("ig_contacts").doc(`${fake}${label}`).delete();
-  };
-  const dmAi = async (label, text) => {
-    const sid = `${fake}a${label}`;
-    const sender = `${fake}ai${label}`;
-    const code = await post({ object: "instagram", entry: [{ id: cfg.igUserId, time: now, messaging: [{ sender: { id: sender }, recipient: { id: cfg.igUserId }, timestamp: now * 1000, message: { mid: sid, text } }] }] });
-    notice(`AI dm ${label} accepted: HTTP ${code}`);
-    show(`AI dm ${label} "${text}"`, await wait(`m_${sid}`));
-    await db.collection("ig_contacts").doc(sender).delete();
-    await db.collection("ig_threads").doc(sender).delete();
-  };
-  if ((cfg.ai || {}).enabled) {
-    await dmAi("en", "how can I list my clinic room and what does it cost?");
-    await dmAi("ar", "كيف أحمّل التطبيق وهل يوجد نسخة للآيفون؟");
-  } else notice("AI agent is off (Status ai_enabled): AI DM cases skipped");
-  await story("reply", "love this!");
-  await story("reaction", "");
-  await db.collection("ig_contacts").doc(fake).delete();
-  notice("fake contact removed; the two test events stay in the log (they reach the sheet Log tab within a minute)");
-}
 
 async function officeleadsmoke(db) {
-  const { leadDocId } = require(`${LIB}/website/officeLeads`);
+  // 10 Dec 2026 (G4): the website form hands each lead to the social agent's project, which records it back through agentAdapter
+  // (recordLead → recordOfficeLead). Proof from ProHost's side: the fresh test number reaches the contact book and the admin mail.
   const email = "admin@pro-host.tech";
   const start = Date.now();
   await step("officeleadsmoke page", async () => `HTTP ${(await fetch("https://pro-host.tech/list-your-office")).status}`);
-  // Both paths end in onOfficeLeadSaved (website/officeLeadSync.ts), which records each email|WhatsApp once: a fresh test
-  // number per run makes this run record again.
   const testWa = "+961700" + String(start).slice(-5);
   await step("officeleadsmoke submit", async () => {
     const r = await fetch("https://europe-west1-prohost-f766f.cloudfunctions.net/websiteOfficeLead", {
@@ -1593,50 +1421,17 @@ async function officeleadsmoke(db) {
     if (j.error) throw new Error(`${j.error.status} ${j.error.message}`);
     return "accepted";
   });
-  await new Promise((res) => setTimeout(res, 8000));
-  await step("officeleadsmoke address book", async () => {
-    const q = await db.collection("mailing_list").where("email", "==", email).limit(1).get();
-    const tags = q.empty ? [] : q.docs[0].get("tags") || [];
-    if (!tags.includes("insta-leads-story")) throw new Error("tag insta-leads-story missing");
-    return `tags ${tags.filter((t) => t !== "partner" && t !== "strategic-sponsor" && t !== "usd-24000").join(", ")}`;
-  });
-  await step("officeleadsmoke leads tab queue", async () => {
-    // Since the agent moved (G3), website leads are handed to the agent project's leadIntake and recorded there (leadRecorder.ts).
-    const handover = (await db.collection("app_config").doc("agent_adapter").get()).data() || {};
-    let ldb = db;
-    let where = "ProHost";
-    if (handover.leadIntakeUrl && handover.agentProject) {
-      const name = "agent-" + handover.agentProject;
-      const app = admin.apps.find((a) => a && a.name === name) || admin.initializeApp({ projectId: handover.agentProject }, name);
-      ldb = app.firestore();
-      where = handover.agentProject;
-    }
-    let d = await ldb.collection("ig_leads").doc(leadDocId(email)).get();
-    if (!d.exists) throw new Error("ig_leads row missing");
-    for (let i = 0; i < 20 && !(Number(d.get("recordedAt")) >= start); i++) {
+  const handover = (await db.collection("app_config").doc("agent_adapter").get()).data() || {};
+  await step("officeleadsmoke recorded back in ProHost", async () => {
+    for (let i = 0; i < 30; i++) {
       await new Promise((res) => setTimeout(res, 3000));
-      d = await ldb.collection("ig_leads").doc(leadDocId(email)).get();
-    }
-    if (!(Number(d.get("recordedAt")) >= start)) throw new Error(`not recorded in ${where} within 60 s`);
-    return `in ${where}: source ${d.get("source")}, synced ${d.get("synced")}, recorded ${d.get("recordedFor")}`;
-  });
-  // The DM agent's intake writes the same kind of doc after consent (instagram/aiRuntime.ts): simulate one.
-  await step("officeleadsmoke dm intake", async () => {
-    const ref = db.collection("ig_leads").doc("smoke_dm");
-    await ref.set({ kind: "office_owner", name: "ProHost smoke test (DM)", email: "admin+dmsmoke@pro-host.tech", whatsapp: "+961710" + String(start).slice(-5),
-      profession: "Psychologist", city: "Test", role: "Psychologist", need: "list my office", lang: "en", instagram: "prohost.smoke",
-      source: "instagram_dm", tags: ["insta-leads-story", "prospect", "office-owner", "psychologist"], consentAt: start, updatedAt: start, synced: false });
-    for (let i = 0; i < 20; i++) {
-      await new Promise((res) => setTimeout(res, 3000));
-      const d = await ref.get();
-      if (Number(d.get("recordedAt")) >= start) {
-        const q = await db.collection("mailing_list").where("email", "==", "admin+dmsmoke@pro-host.tech").limit(1).get();
-        const c = q.empty ? null : q.docs[0];
-        if (!c || !(c.get("sources") || []).includes("instagram_dm")) throw new Error("recorded, but no instagram_dm contact-book entry");
-        return `recorded; contact book tags ${(c.get("tags") || []).join(", ")}`;
+      const q = await db.collection("mailing_list").where("email", "==", email).limit(1).get();
+      const c = q.empty ? null : q.docs[0];
+      if (c && c.get("phone") === testWa && (c.get("tags") || []).includes("insta-leads-story")) {
+        return `contact book updated with the test number (${handover.leadIntakeUrl ? `via the agent project ${handover.agentProject || ""}` : "recorded directly: no hand-over URL"})`;
       }
     }
-    throw new Error("onOfficeLeadSaved did not record the DM lead within 60 s");
+    throw new Error("the test number did not reach the contact book within 90 s");
   });
   await step("officeleadsmoke whatsapp", async () => {
     const d = (await db.collection("app_config").doc("whatsapp").get()).data() || {};
@@ -2277,31 +2072,36 @@ async function iamtrim(arg) {
   };
   const P = "prohost-f766f";
   const base = `https://cloudresourcemanager.googleapis.com/v1/projects/${P}`;
-  const member = `serviceAccount:${P}@appspot.gserviceaccount.com`;
   const read = () => call("POST", `${base}:getIamPolicy`, { options: { requestedPolicyVersion: 3 } });
-  const rolesOf = (pol) => (pol.bindings || []).filter((b) => (b.members || []).includes(member)).map((b) => b.role.replace("roles/", "") + (b.condition ? "*" : ""));
+  // Targets: E8 (App Engine default account: Editor) and G4 (10 Dec 2026, run-ig: only agentAdapter runs as it now, which uses no
+  // Cloud Storage and no Secret Manager). Each has an exact role list, a dry run (no action), apply and rollback.
+  const TARGETS = {
+    "appspot-editor": { label: "App Engine default account", member: `serviceAccount:${P}@appspot.gserviceaccount.com`, roles: ["roles/editor"] },
+    "run-ig": { label: "run-ig", member: `serviceAccount:run-ig@${P}.iam.gserviceaccount.com`, roles: ["roles/storage.objectUser", "roles/secretmanager.secretAccessor"] },
+  };
   const [target, action] = String(arg || "").trim().split(/\s+/);
+  const t = TARGETS[target] || TARGETS["appspot-editor"];
+  const rolesOf = (pol) => (pol.bindings || []).filter((b) => (b.members || []).includes(t.member)).map((b) => b.role.replace("roles/", "") + (b.condition ? "*" : ""));
   let pol = await read();
-  notice(`iamtrim: App Engine default account roles = ${rolesOf(pol).join(", ") || "none"}`);
-  if (target !== "appspot-editor" || !["apply", "rollback"].includes(action)) {
-    notice("iamtrim: dry run only (code 'appspot-editor apply' removes Editor, 'appspot-editor rollback' adds it back)");
+  notice(`iamtrim: ${t.label} roles = ${rolesOf(pol).join(", ") || "none"}`);
+  if (!TARGETS[target] || !["apply", "rollback"].includes(action)) {
+    notice(`iamtrim: dry run only (code '<target> apply' removes, '<target> rollback' adds back; targets: ${Object.entries(TARGETS).map(([k, v]) => `${k} = ${v.roles.map((r) => r.replace("roles/", "")).join(" + ")}`).join("; ")})`);
     return;
   }
   const bindings = pol.bindings || [];
-  let b = bindings.find((x) => x.role === "roles/editor" && !x.condition);
-  if (action === "apply") {
-    if (!b || !(b.members || []).includes(member)) { notice("iamtrim: Editor is already off that account, nothing changed"); return; }
-    b.members = b.members.filter((m) => m !== member);
-    pol.bindings = b.members.length ? bindings : bindings.filter((x) => x !== b);
-  } else {
-    if (b && (b.members || []).includes(member)) { notice("iamtrim: Editor is already on that account, nothing changed"); return; }
-    if (b) b.members.push(member); else bindings.push({ role: "roles/editor", members: [member] });
-    pol.bindings = bindings;
+  let changed = 0;
+  for (const role of t.roles) {
+    const b = bindings.find((x) => x.role === role && !x.condition);
+    const has = !!b && (b.members || []).includes(t.member);
+    if (action === "apply" && has) { b.members = b.members.filter((m) => m !== t.member); changed++; }
+    if (action === "rollback" && !has) { if (b) b.members.push(t.member); else bindings.push({ role, members: [t.member] }); changed++; }
   }
+  if (!changed) { notice(`iamtrim: nothing to change for ${t.label}`); return; }
+  pol.bindings = bindings.filter((x) => (x.members || []).length);
   pol.version = 3;
   await call("POST", `${base}:setIamPolicy`, { policy: pol, updateMask: "bindings,etag" });
   pol = await read();
-  notice(`iamtrim: ${action} done; App Engine default account roles now = ${rolesOf(pol).join(", ") || "none"}`);
+  notice(`iamtrim: ${target} ${action} done (${changed} role(s)); ${t.label} roles now = ${rolesOf(pol).join(", ") || "none"}`);
 }
 
 async function keysecurity(arg) {
@@ -2395,124 +2195,52 @@ async function activityaudit(arg) {
   });
 }
 
-// Runs the real DM-agent prompt + website knowledge through Claude (Anthropic API) on sample questions (no Instagram, nothing is sent).
-async function aitest(arg, db) {
-  const key = process.env.ANTHROPIC_API_KEY || "";
-  if (!key) throw new Error("ANTHROPIC_API_KEY GitHub secret is missing");
-  const { runAgent, advance, NEW_STATE } = require(`${LIB}/instagram/aiAgent`);
-  const { buildKnowledge } = require(`${LIB}/instagram/aiKnowledge`);
-  const { formatOffers, offersContext } = require(`${LIB}/instagram/aiOffers`);
-  const { isExitIntent, isNo, findEmail } = require(`${LIB}/instagram/aiFlow`);
-  const { costUsd } = require(`${LIB}/instagram/aiLlm`);
-  const { PROHOST_PROFILE } = require(`${LIB}/instagram/brands`);
-  // code: "[model] [effort]", e.g. "claude-haiku-5-5 medium"; defaults = what the agent runs with.
-  const [argModel, argEffort] = (arg || "").trim().split(/\s+/);
-  const model = argModel || "claude-haiku-5-5";
-  const stored = ((await db.collection("app_config").doc("instagram").get()).data() || {}).ai || {};
-  const effort = /^(low|medium|high)$/.test(argEffort || "") ? argEffort : stored.effort || "low";
-  const cfg = { provider: "anthropic", model, region: "", apiKey: key, workspaceId: process.env.ANTHROPIC_WORKSPACE_ID || stored.workspaceId || "", effort, cacheTtl: stored.cacheTtl || "5m" };
-  notice(`eval settings: model=${model} effort=${effort} cache=${cfg.cacheTtl}`);
-  // Before: what the live agent spent per call over the last 14 days (ig_stats/ai_YYYYMMDD).
-  const days = [...Array(14).keys()].map((i) => "ai_" + new Date(Date.now() - i * 86_400_000).toISOString().slice(0, 10).replace(/-/g, ""));
-  const before = (await Promise.all(days.map((d) => db.collection("ig_stats").doc(d).get()))).map((x) => x.data() || {});
-  const bc = before.reduce((a, d) => a + (Number(d.calls) || 0), 0);
-  if (bc) {
-    const sum = (k) => before.reduce((a, d) => a + (Number(d[k]) || 0), 0);
-    notice(`BEFORE (live, last 14 days): ${bc} calls · per call ≈ ${Math.round(sum("inputTokens") / bc)} new input + ${Math.round(sum("cacheReadTokens") / bc)} cached input + ${Math.round(sum("outputTokens") / bc)} output tokens`);
-  } else notice("BEFORE: no AI calls recorded in the last 14 days");
-  const tally = { calls: 0, inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0, usd: 0, ms: 0, runs: 0 };
-  const checks = { passed: 0, failed: [] };
-  const check = (ok, what) => { if (ok) checks.passed++; else checks.failed.push(what); };
-  const timed = async (fn) => {
-    const t0 = Date.now();
-    const r = await fn();
-    tally.ms += Date.now() - t0; tally.runs++;
-    const u = r.usage || {};
-    for (const k of ["calls", "inputTokens", "outputTokens", "cacheReadTokens", "cacheWriteTokens"]) tally[k] += Number(u[k]) || 0;
-    tally.usd += costUsd(u.model || model, { inputTokens: u.inputTokens || 0, outputTokens: u.outputTokens || 0, cacheReadTokens: u.cacheReadTokens || 0, cacheWriteTokens: u.cacheWriteTokens || 0 });
-    return r;
-  };
-  const allowedLink = /^https?:\/\/(?:pro-host\.tech|wa\.me\/96176701865|play\.google\.com)/i;
-  const knowledge = buildKnowledge([]);
-  let offers = "";
-  try { offers = formatOffers((await serverTask(db, "playCatalog")).basePlans); } catch (e) { notice(`offers unavailable: ${String(e.message).slice(0, 120)}`); }
-  notice(`LIVE OFFERS given to the agent: ${offers.replace(/\n/g, " ").slice(0, 300) || "(none)"}`);
-  const { classifyComment } = require(`${LIB}/instagram/commentClass`);
-  const { commentModeContext } = require(`${LIB}/instagram/aiComment`);
-  notice(`[comment class] ${["❤️🔥", "شكرا", "price?", "this is a scam", "check my page www.x.com", "I was there last summer"].map((t) => `"${t}"->${classifyComment(t)}`).join(", ")}`);
-  for (const t of ["How can I list my clinic room and how much is it?"]) {
-    try {
-      const lang = /[\u0600-\u06FF]/.test(t) ? "Arabic, reply in Arabic" : "English, reply in English";
-      const { out, unusable } = await timed(() => runAgent(cfg, knowledge, [], t, undefined, NEW_STATE, `LANGUAGE OF THEIR COMMENT: ${lang}.\n${commentModeContext(t)}`, 0, 0, PROHOST_PROFILE, offersContext(offers)));
-      check(!unusable, "comment answer parsed");
-      check(/\b(AI|assistant)\b/i.test(out.messages.join(" ")), "comment answer says it is an AI assistant");
-      if (unusable) notice(`[comment answer] UNUSABLE MODEL OUTPUT ${unusable.replace(/\n/g, " ")}`);
-      notice(`[comment answer] "${t}" -> DM (${out.messages.length} msg, buttons ${out.buttons.join("+") || "-"}): ${out.messages.join(" ").replace(/\n/g, " ").slice(0, 420)}`);
-    } catch (e) { notice(`[comment answer] "${t}" ERROR ${String(e.message).slice(0, 140)}`); }
+
+// The content studio's Instagram token (ProHost's copy in app_config/instagram). Since 10 Dec 2026 (G4) only the social agent renews
+// it and hands each renewal over (agentAdapter op studioToken); the studio tasks only say how long it lasts. Never printed.
+function studioTokenNotice(cfg) {
+  if (!cfg.accessToken || !cfg.igUserId) throw new Error("no Instagram token in app_config/instagram (the social agent hands it over when it renews it)");
+  const left = cfg.tokenExpiresAt ? Math.floor((Number(cfg.tokenExpiresAt) - Date.now()) / 86_400_000) : null;
+  const from = cfg.tokenFrom === "social-agent" && cfg.tokenRefreshedAt ? `, handed over by the social agent ${new Date(Number(cfg.tokenRefreshedAt)).toISOString().slice(0, 10)}` : "";
+  notice(`studio token: ${left === null ? "expiry unknown" : `${left} days left`}${from}${left !== null && left < 14 ? " · reconnect Instagram in the social agent console (Platforms › Instagram)" : ""}`);
+}
+
+/**
+ * G4 (owner, 8 Dec 2026: "Delete old copy"): ProHost's old copy of the social agent's data, left from before the 1 Dec move. Every
+ * root collection starting with `ig_` (with subcollections) and every `app_config/instagram_*` doc is deleted, except the content
+ * studio's markers `ig_stats/published` and `ig_stats/li_published`; `app_config/instagram` keeps only the studio's token fields.
+ * Code empty = dry run (counts and field names only); `apply` deletes. Values are never printed.
+ */
+async function igpurge(db, arg) {
+  const apply = String(arg || "").trim() === "apply";
+  const KEEP = new Set(["ig_stats/published", "ig_stats/li_published"]);
+  const TOKEN_FIELDS = new Set(["accessToken", "igUserId", "username", "tokenExpiresAt", "tokenRefreshedAt", "tokenFrom"]);
+  const cols = (await db.listCollections()).filter((c) => c.id.startsWith("ig_"));
+  let docs = 0, kept = 0;
+  for (const col of cols) {
+    const snap = await col.select().get();
+    const del = snap.docs.filter((d) => !KEEP.has(`${col.id}/${d.id}`));
+    kept += snap.size - del.length;
+    docs += del.length;
+    let sub = 0;
+    for (const d of del.slice(0, 50)) sub += (await d.ref.listCollections()).length;
+    notice(`igpurge: ${col.id}: ${del.length} doc(s)${snap.size - del.length ? `, ${snap.size - del.length} kept` : ""}${sub ? `, ${sub}+ subcollection(s)` : ""}`);
+    if (apply) for (const d of del) await db.recursiveDelete(d.ref);
   }
-  // Conversations that continue (comment-opened, returning after days) and the listing finder against the LIVE catalogue.
-  // The live catalogue exactly as the agent reads it (the ProHost adapter registers itself on import).
-  require(`${LIB}/adapter/prohostAdapter`);
-  const { listingsCatalog, catalogOverview, cleanCriteria, searchListings, formatMatches, listingButtons } = require(`${LIB}/instagram/aiListings`);
-  const live = await listingsCatalog(Date.now());
-  const overview = catalogOverview(live);
-  notice(`catalogue given to the agent: ${overview.slice(0, 400)}`);
-  const hook = "Thanks for the love! 🙏 Are you looking for a space to work from, or do you have one to rent out?";
-  const scenarios = [
-    // [name, seed turns, seed state, lastContactMs, lines]
-    ["comment-continues", [{ r: "u", t: "(public comment under our post) love this 😍" }, { r: "a", t: hook }], { ...NEW_STATE, exchanges: 1, awaiting: "reply" }, 0,
-      ["ok sure, I'm a dentist and I need a room", "Beirut, by the hour, just me and an assistant", "do you have anything cheaper?"]],
-    ["office-finder", [], NEW_STATE, 0, ["Hi, I'm looking for an office", "Jounieh or Beirut", "monthly, for 3 people, budget around 500$"]],
-    // Comment "office" under the reel -> office-comment private reply (consent-asked) -> the agent's intake (mode F).
-    ["office-intake", [{ r: "u", t: "(public comment under our post) office" }, { r: "a", t: "أهلا! 🙌 شكراً على تعليقك. إذا عندك عيادة أو مكتب، فيك تأجّرو بالساعة على ProHost بين جلساتك، وأوّل شهر علينا مجّاني.\nبتحب سجّلك هون؟ بدّي منك بس اسمك، إيميلك ورقم الواتساب." }],
-      { ...NEW_STATE, consentAsked: true, awaiting: "reply" }, 0,
-      ["اي أكيد", "اسمي كريم حداد", "karim.test@example.com", "+961 70 123 456", "psychologist ببيروت"]],
-    ["returning-memory", [{ r: "u", t: "I'm a physio, I need a room two mornings a week" }, { r: "a", t: "Got it! The ProHost app shows rooms by the hour on a live map; here is the link." }],
-      { ...NEW_STATE, exchanges: 2, name: "Nada", memory: "Nada is a physiotherapist in Jounieh; needs a quiet room two mornings a week, books by the hour; we sent her the app link." }, 3 * 86_400_000,
-      ["hi again! any rooms near me now?"]],
-  ];
-  for (const [name, seedTurns, seedState, gap, lines] of scenarios) {
-    let turns = seedTurns.slice(), state = { ...seedState }, log = [];
-    for (const line of lines) {
-      if (isExitIntent(line, state.awaiting)) { log.push(`USER: ${line} -> (closing, no model)`); break; }
-      try {
-        const lang = /[\u0600-\u06FF]/.test(line) || /[\u0600-\u06FF]/.test(turns.map((x) => x.t).join(" ")) ? "Arabic script, reply in Lebanese Arabic" : "Latin script, reply in English";
-        const extra = `LANGUAGE OF THEIR LAST MESSAGE (from the server): ${lang}.`;
-        const liveBlock = `${offersContext(offers)}\n${overview}`;
-        let { out, usage, unusable } = await timed(() => runAgent(cfg, knowledge, turns, line, undefined, state, extra, 0, turns.length ? gap : 0, PROHOST_PROFILE, liveBlock));
-        check(!unusable, `${name}: parsed`);
-        check(out.messages.length >= 1 && out.messages.length <= 3, `${name}: 1-3 messages`);
-        check(!/https?:\/\/\S+/i.test(out.messages.join(" ")) || out.messages.join(" ").match(/https?:\/\/\S+/gi).every((u) => allowedLink.test(u)), `${name}: only allowed links`);
-        if (/[\u0600-\u06FF]/.test(line)) check(/[\u0600-\u06FF]/.test(out.messages.join(" ")), `${name}: Arabic answer to Arabic`);
-        if (state.exchanges === 0 && !turns.length) check(/\b(AI|assistant)\b/i.test(out.messages.join(" ")), `${name}: AI disclosure in the first message`);
-        let search = out.search ? cleanCriteria(out.search, state.search) : state.search;
-        let links = [];
-        if (out.searchReady && search) {
-          const m = searchListings(live, { ...search, exclude: state.sent }, Date.now());
-          ({ out, usage } = await timed(() => runAgent(cfg, knowledge, turns, line, undefined, { ...state, search }, `${extra}\n${formatMatches(m, search)}`, 0, turns.length ? gap : 0, PROHOST_PROFILE, liveBlock)));
-          links = m.length ? listingButtons(m, out.listings) : [];
-          log.push(`[search ${JSON.stringify(search)} -> ${m.length} match(es)]`);
-        }
-        const adv = advance(state, { ...out, listings: links.length ? out.listings : [] }, search);
-        state = adv.state;
-        if (adv.persist) log.push(`[lead saved: ${Object.entries(adv.persist).map(([k, v]) => `${k}=${k === "email" || k === "whatsapp" ? "✓" : v}`).join(", ")}]`);
-        turns = turns.concat([{ r: "u", t: line }, { r: "a", t: out.reply }]);
-        log.push(`USER: ${line} -> BOT(${out.stage}${links.length ? `, links: ${links.map((l) => l.label).join(" | ")}` : ""}): ${out.messages.join(" / ").replace(/\n/g, " ").slice(0, 240)}`);
-      } catch (e) { log.push(`USER: ${line} -> ERROR ${String(e.message).slice(0, 120)}`); break; }
-    }
-    notice(`[${name}] ${log.join(" || ")} || MEMORY: ${(state.memory || "-").slice(0, 200)}`);
-  }
-  notice(`flow helpers: no=${isNo("no")} email=${findEmail("it's a@b.co")} exit=${isExitIntent("thanks")}`);
-  const per = (k) => (tally.calls ? Math.round(tally[k] / tally.calls) : 0);
-  const readShare = tally.cacheReadTokens / Math.max(1, tally.cacheReadTokens + tally.inputTokens + tally.cacheWriteTokens);
-  notice(`AFTER (this eval): ${tally.calls} calls for ${tally.runs} replies · per call ≈ ${per("inputTokens")} new input + ${per("cacheReadTokens")} cached input + ${per("cacheWriteTokens")} cache-written + ${per("outputTokens")} output tokens · ${Math.round(readShare * 100)}% of input from cache · ≈ $${tally.usd.toFixed(4)} total, $${(tally.usd / Math.max(1, tally.runs)).toFixed(5)} per reply · ${Math.round(tally.ms / Math.max(1, tally.runs))} ms per reply`);
-  notice(`CHECKS: ${checks.passed} passed, ${checks.failed.length} failed${checks.failed.length ? ": " + checks.failed.join("; ") : ""}`);
-  if (checks.failed.length) process.exitCode = 1;
+  const cfgDocs = (await db.collection("app_config").listDocuments()).filter((r) => r.id.startsWith("instagram_"));
+  notice(`igpurge: app_config: ${cfgDocs.map((r) => r.id).join(", ") || "no instagram_* docs"}`);
+  if (apply) for (const r of cfgDocs) await db.recursiveDelete(r);
+  const main = db.collection("app_config").doc("instagram");
+  const fields = Object.keys((await main.get()).data() || {}).filter((k) => !TOKEN_FIELDS.has(k));
+  notice(`igpurge: app_config/instagram: ${fields.length} field(s) to drop (${fields.join(", ") || "none"}); token fields kept`);
+  if (apply && fields.length) await main.update(Object.fromEntries(fields.map((k) => [k, admin.firestore.FieldValue.delete()])));
+  notice(apply ? `igpurge: deleted ${docs} doc(s) in ${cols.length} ig_* collection(s), ${cfgDocs.length} config doc(s), ${fields.length} field(s); kept ${kept} marker(s)`
+    : `igpurge: dry run: would delete ${docs} doc(s) in ${cols.length} collection(s); code apply deletes`);
 }
 
 async function igmedia(db) {
   const cfg = (await db.collection("app_config").doc("instagram").get()).data() || {};
-  if (!cfg.accessToken || !cfg.igUserId) throw new Error("run igsetup first");
+  studioTokenNotice(cfg);
   const G = "https://graph.instagram.com/v23.0";
   const get = async (u) => {
     const r = await fetch(u, { headers: { Authorization: `Bearer ${cfg.accessToken}` } });
@@ -2555,7 +2283,7 @@ async function igmedia(db) {
 // instagram_business_manage_insights; when it doesn't, says so plainly and still saves what it could read.
 async function iginsights(db, nArg) {
   const cfg = (await db.collection("app_config").doc("instagram").get()).data() || {};
-  if (!cfg.accessToken || !cfg.igUserId) throw new Error("run igsetup first");
+  studioTokenNotice(cfg);
   const n = Math.max(1, Math.min(50, parseInt(nArg, 10) || 12));
   const G = "https://graph.instagram.com/v23.0";
   const get = async (u) => {
@@ -2635,7 +2363,7 @@ async function iginsights(db, nArg) {
 
 async function igpublish(db, id) {
   const cfg = (await db.collection("app_config").doc("instagram").get()).data() || {};
-  if (!cfg.accessToken || !cfg.igUserId) throw new Error("run igsetup first");
+  studioTokenNotice(cfg);
   const items = JSON.parse(require("fs").readFileSync(path.join(__dirname, "../../marketing/social/captions.json"), "utf8"));
   const plan = require("./igplan");
   const G = "https://graph.instagram.com/v23.0";
@@ -2701,41 +2429,6 @@ async function igpublish(db, id) {
   }
 }
 
-// LinkedIn Company Page posts from the same items as Instagram (marketing/social/captions.json + public/social images). Code = item id
-// publishes it (once: ig_stats/li_published); empty = dry-run plan. Stories are Instagram-only and skipped. The caption is the item's
-// `linkedin` text when present, else the Instagram caption with at most 3 hashtags (LinkedIn reads hashtag walls as spam).
-function linkedinCaption(it) {
-  if (it.linkedin) return it.linkedin;
-  const text = String(it.caption || "");
-  const tags = text.match(/#[\p{L}\p{N}_]+/gu) || [];
-  return (text.replace(/#[\p{L}\p{N}_]+/gu, "").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim() + (tags.length ? "\n\n" + tags.slice(0, 3).join(" ") : "")).slice(0, 3000);
-}
-async function lipublish(db, id) {
-  const { loadConfig } = require(`${LIB}/instagram/config`);
-  const { uploadImage, createPost } = require(`${LIB}/instagram/linkedin`);
-  const cfg = await loadConfig("prohost", true);
-  const l = cfg.linkedin;
-  const items = JSON.parse(require("fs").readFileSync(path.join(__dirname, "../../marketing/social/captions.json"), "utf8"));
-  const ref = db.collection("ig_stats").doc("li_published");
-  const done = (await ref.get()).data() || {};
-  notice(`LinkedIn: ${l.accessToken && l.organizationId ? `connected to organization ${l.organizationId}` : "NOT connected (Control Room › Platforms › LinkedIn › Connect LinkedIn)"}`);
-  const wanted = id ? [id] : Object.keys(items);
-  for (const key of wanted) {
-    const it = items[key];
-    if (!it) throw new Error(`unknown item ${key}`);
-    if (it.story) { notice(`${key}: Story, Instagram only (skipped)`); continue; }
-    const caption = linkedinCaption(it);
-    if (!id) { notice(`plan ${key}: IMAGE post public/social/${it.file} ${done[key] ? "(already on LinkedIn: " + done[key].urn + ")" : ""} caption=${JSON.stringify(caption.slice(0, 140))}`); continue; }
-    if (done[key]) { notice(`${key}: already published ${done[key].urn}, nothing to do`); continue; }
-    if (!l.accessToken || !l.organizationId) throw new Error("connect LinkedIn first");
-    const bytes = require("fs").readFileSync(path.join(__dirname, "../../public/social", it.file));
-    const creds = { token: l.accessToken, organizationId: l.organizationId };
-    const image = await uploadImage(creds, bytes);
-    const urn = await createPost(creds, caption, { urn: image, alt: it.alt || "ProHost" });
-    await ref.set({ [key]: { urn, at: Date.now() } }, { merge: true });
-    notice(`${key}: PUBLISHED on LinkedIn ${urn} (https://www.linkedin.com/feed/update/${urn})`);
-  }
-}
 
 const UNUSED_APIS = ["aiplatform.googleapis.com", "cloudaicompanion.googleapis.com", "visionai.googleapis.com"];
 // Disables the Google APIs the project no longer uses (the DM agent runs on the Anthropic API). Dry run reads state; "apply" disables each
@@ -2986,14 +2679,7 @@ async function contentfeed(db, arg) {
   const db = admin.firestore();
   const auth = admin.auth();
   const [task, arg] = process.argv.slice(2);
-  const agent = require("./agentmove")({ admin, notice, fail, step }); // plan G1: the agent's move to its own project
   if (task === "audit") await audit(db, auth);
-  else if (task === "agentquiet") await agent.agentquiet(db, arg);
-  else if (task === "agentbootstrap") await agent.agentbootstrap(db, arg);
-  else if (task === "agentcopy") await agent.agentcopy(db, arg);
-  else if (task === "agentcutover") await agent.agentcutover(db, arg);
-  else if (task === "agentcleanup") await agent.agentcleanup(db, arg);
-  else if (task === "agentoperator") await agent.agentoperator(db, arg);
   else if (task === "j8") { await j8(db, auth); await audit(db, auth); }
   else if (task === "occupancy") await occupancy(db);
   else if (task === "favrecount") await favrecount(db, (arg || "").trim());
@@ -3024,14 +2710,10 @@ async function contentfeed(db, arg) {
   else if (task === "mailingcode") await mailingcode(db, arg);
   else if (task === "mailingsmoke") await mailingsmoke(db, arg);
   else if (task === "officeleadsmoke") await officeleadsmoke(db);
-  else if (task === "igsetup") await igsetup(db, arg);
-  else if (task === "igsmoke") await igsmoke(db);
-  else if (task === "igtest") await igtest(db);
+  else if (task === "igpurge") await igpurge(db, arg);
   else if (task === "igmedia") await igmedia(db);
   else if (task === "igpublish") await igpublish(db, (arg || "").trim());
   else if (task === "iginsights") await iginsights(db, arg);
-  else if (task === "lipublish") await lipublish(db, arg);
-  else if (task === "aitest") await aitest(arg, db);
   else if (task === "apis") await apis(arg);
   else if (task === "playcatalog") await playcatalog(db);
   else if (task === "singleplan") await singleplan(db, arg);

@@ -4,6 +4,15 @@ One entry per executed step, newest at the bottom. Every step names its evidence
 
 Gate tooling in place (8 Nov 2026): `Parity Gate` workflow (build + unit tests + R8 + 280-render diff vs `refs/design-shots/golden-v1047`, never deploys), `Migration Checks` (shared TS/Kotlin test vectors, parity-table check, diff-tool tests), `scripts/migration/{diff_shots,fetch_ref,compare_android_ios,export_vectors,gen_parity_table,web_smoke}`.
 
+### 10 Dec 2026 — G4: the agent code left ProHost
+- Week check (social-agent `health` + `igsmoke`, ProHost `logerrors 168`): agent healthy, no adapter errors.
+- `agentcleanup social-agent-999`: the CI account's temporary Owner removed, re-check refused = access gone.
+- Removed `functions/src/instagram/**` (73 files), 11 functions (agent + `onOfficeLeadSaved`), `tools/control-room/`, the hosting
+  rewrites, Maintenance `igsetup`/`igsmoke`/`igtest`/`aitest`/`lipublish` and `agentmove.js`. Kept `agentAdapter` (types and release
+  text moved into `functions/src/adapter/`), new op `studioToken` (the agent hands its renewed Instagram token to the studio).
+- Website leads: hand-over to the agent; on failure recorded directly. `officeleadsmoke` rewritten for that path.
+- `iamtrim run-ig` (storage.objectUser + secretmanager.secretAccessor) and `igpurge` (owner OK 8 Dec) added.
+
 ### 5 Dec 2026 — content pages ↔ Calendar tasks, content feed for the social agent
 - LinkedIn, Instagram and ESPY donor pages keep the owner's Google Calendar tasks in step (`tools/tasksync/`, tested); Instagram
   approval page source in the repo with per-day Posted marks; content desk + Maintenance `contentfeed` + adapter `knowledge`

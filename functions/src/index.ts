@@ -1,6 +1,5 @@
 import { setGlobalOptions } from "firebase-functions/v2";
 import "./lib/admin";
-import "./adapter/prohostAdapter"; // registers ProHost as the AI agent's host app (AppAdapter)
 
 setGlobalOptions({ region: "europe-west1", maxInstances: 10 });
 
@@ -60,17 +59,8 @@ export { sendEmailOtp, verifyEmailOtp, clickEmailOtpLink } from "./auth/emailOtp
 export { sendPasswordResetLink, passwordSetupLink } from "./auth/passwordReset";
 export { websiteContact, websiteSubscribe, mailingUnsubscribe } from "./website/websiteForms";
 export { websiteOfficeLead } from "./website/officeLeads";
-export { onOfficeLeadSaved } from "./website/officeLeadSync";
-export { igWebhook } from "./instagram/webhook";
-export { waWebhook } from "./instagram/whatsappWebhook";
-export { liWebhook, liCommentPoll, liOauth } from "./instagram/linkedinFunctions";
-export { liTokenCheck } from "./instagram/tokenRefresh";
-export { igSheetSync } from "./instagram/sheetsBridge";
-export { igFollowUps } from "./instagram/aiSweeper";
-export { igCommentPoll } from "./instagram/commentPoller";
-export { igDmPoll } from "./instagram/dmPoller";
-export { igTokenRefresh } from "./instagram/tokenRefresh";
-export { agentAdapter } from "./adapter/agentAdapter"; // the agent project's only way into ProHost (plan G1)
+// The social agent lives in its own project (Geodev122/social-agent); this is its only way into ProHost (plan G1, G4 10 Dec 2026).
+export { agentAdapter } from "./adapter/agentAdapter";
 export {
   mailingAdminLogin,
   mailingAdminData,

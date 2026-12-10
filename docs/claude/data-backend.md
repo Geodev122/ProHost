@@ -74,3 +74,4 @@
   marks read in Firestore (owner may change only `read`/`readAt`), and "Open" routes like a push tap.
 - Data model: `docs/DATA_MODEL.md` (collections, who writes/reads, whole place vs divisions). The Instagram agent reads app
   data and writes only `ig_*` + its `app_config/instagram*` docs — `instagram/readOnlyAccess.test.ts` fails otherwise.
+  Since 10 Dec 2026 (G4) the agent and that test live in Geodev122/social-agent; in ProHost it only calls `agentAdapter`.

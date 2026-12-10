@@ -12,8 +12,8 @@ gh api -X POST repos/geodev122/prohost/actions/workflows/maintenance.yml/dispatc
 ```
 `code` = how many recent posts (default 12, max 50). The workflow commits `marketing/live/insights.json` (everything)
 and `marketing/live/insights.md` (tables) to the branch; pull it, read it. The first line says `insights: READ OK` or,
-if the token lacks `instagram_business_manage_insights`, what to do (add it in the Meta app, regenerate the token, run
-`igsetup`). Each metric is read on its own, so one Meta rename never hides the rest; `errors` lists any that failed.
+if the token lacks `instagram_business_manage_insights`, what to do (add it in the Meta app, reconnect Instagram in the social
+agent console; the agent hands the new token to ProHost). Each metric is read on its own, so one Meta rename never hides the rest; `errors` lists any that failed.
 `igmedia` adds the images (`marketing/live/post*.jpg`) when the report needs to show which design did what.
 
 ## What each number means

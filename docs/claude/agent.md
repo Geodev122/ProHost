@@ -1,5 +1,28 @@
 # AI agent (Instagram, WhatsApp, LinkedIn)
 
+**Moved (10 Dec 2026, G4).** The social agent runs in its own repo and Google project: **Geodev122/social-agent**, **social-agent-999**
+(switch 1 Dec 2026; its own CLAUDE.md, docs/AGENT_RULES.md and skills). Its code, functions, Maintenance tasks and the Control Room copy
+were removed from ProHost on 10 Dec, and ProHost's CI account lost its temporary access to the new project. What stays in ProHost:
+- `functions/src/adapter/agentAdapter.ts` (runs as `run-ig`): the agent's only way into ProHost over HTTPS (Google ID token, caller
+  allow-list in `app_config/agent_adapter`). Ops: `readOffers`, `loadListings`, `lookupInsight`, `sendAdminMail`, `recordLead`, `health`,
+  `knowledge` (release notes from `adapter/releaseKnowledge.generated.ts` + `agentContent`), `studioToken` (10 Dec: the agent hands its
+  renewed Instagram token to ProHost's `app_config/instagram` for the content studio; the agent is the only one that renews it).
+  Shapes in `adapter/types.ts` must match the agent's `httpAdapter.ts`.
+- `websiteOfficeLead`: hands each website lead to the agent's `leadIntakeUrl`; if that fails, records it here directly.
+- The content studio's `igmedia`, `iginsights`, `igpublish` (ProHost Maintenance, ProHost's copy of the Instagram token).
+
+The agent's hard rules, kept verbatim from CLAUDE.md (they now apply in the social-agent repo):
+
+- The agent writes only `ig_*` and its `app_config/instagram*` docs (`readOnlyAccess.test.ts`); new code never reads ProHost collections
+  directly (adapter contract).
+- It says it is ProHost's automated AI assistant and never poses as a person. Offers/prices come only from `liveOffersText`.
+- Model calls only through `@anthropic-ai/sdk` in `aiLlm.ts`; never a Vertex or Gemini text provider. Never branch "instagram else
+  whatsapp": use `platforms.ts`.
+
+History below: how the agent worked while it lived in ProHost (paths no longer exist here). The CLAUDE.md index row then read:
+
+| AI agent (Instagram, WhatsApp, LinkedIn) | `docs/claude/agent.md` | `functions/src/instagram/`, `tools/control-room/`, `marketing/` |
+
 - What ProHost has published (5 Dec 2026): the adapter's `knowledge` op returns the release notes plus `contentKnowledge(...)` from the
   server-only doc `app_config/agent_content` (`functions/src/adapter/agentContent.ts`, cached 5 min), which only Maintenance `contentfeed`
   writes (fed by the content desk when the owner marks a post live). The agent never reads that doc directly (adapter contract); offers and

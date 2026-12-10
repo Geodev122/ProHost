@@ -27,6 +27,7 @@ const deps: AdapterDeps = {
   recordLead: async (doc) => { calls.push(`lead:${doc.email}`); return { alert: "x" }; },
   health: async () => ({ whatsappAlerts: "ON" }),
   knowledge: async () => ({ release: "notes" }),
+  setStudioToken: async (t) => { calls.push(`token:${t.igUserId}`); return { stored: true }; },
 };
 
 test("operations dispatch to ProHost and validate their input", async () => {
@@ -49,4 +50,14 @@ test("refused operations", async () => {
   assert.equal(await status("lookupInsight", {}), 400);
   assert.equal(await status("recordLead", { lead: { kind: "office_owner", email: "not-an-email", whatsapp: "+96170123456" } }), 400);
   assert.equal(await status("dropDatabase", {}), 400);
+});
+
+test("the agent hands its renewed Instagram token to ProHost for the content studio; malformed or expired ones are refused", async () => {
+  const now = Date.UTC(2026, 11, 10);
+  const good = { accessToken: "IGAA" + "x".repeat(40), tokenExpiresAt: now + 59 * 86_400_000, igUserId: "1784" };
+  assert.deepEqual(await runOp("studioToken", good, S, deps, now), { stored: true });
+  assert.ok(calls.includes("token:1784"));
+  for (const bad of [{ ...good, accessToken: "short" }, { ...good, accessToken: "has space " + "x".repeat(30) }, { ...good, igUserId: "" }, { ...good, tokenExpiresAt: now - 1 }]) {
+    await assert.rejects(runOp("studioToken", bad, S, deps, now), (e: unknown) => e instanceof AdapterError && e.status === 400);
+  }
 });

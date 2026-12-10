@@ -73,6 +73,10 @@ price per slot, `PER_ATTENDEE` = price per person from `attendeeTiers`, slots ca
 The agent **reads** app data and **writes only its own collections**. This is enforced by
 `functions/src/instagram/readOnlyAccess.test.ts`, which fails if any agent source writes outside `ig_*` and its
 own config documents (`app_config/instagram`, `instagram_knowledge`, `instagram_offers`).
+**10 Dec 2026 (G4):** the agent and that test moved to Geodev122/social-agent (project social-agent-999). In prohost-f766f the
+`ig_*` collections and `app_config/instagram_*` docs are retired (deleted after the owner's OK, Maintenance `igpurge`);
+`app_config/instagram` keeps only the content studio's Instagram token (`accessToken`, `igUserId`, `tokenExpiresAt`,
+`tokenRefreshedAt`, `tokenFrom`), written by the agent through `agentAdapter` op `studioToken`.
 
 | Reads (read-only) | What for |
 |---|---|

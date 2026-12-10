@@ -15,7 +15,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 | iOS | **1.0.1 live** (approved 1 Dec with the 4 subscriptions); **1.0.2 (build 29, Red December) approved and live** (2 Dec); 1.0.3 (build 30, Download my data) **in App Review** since 3 Dec | 👤 test purchase (B2) → sync proof (B3); 👤 real-iPhone check (B13) |
 | Admin console (web) | live at pro-host.tech/console: all tabs, Bookings, Diagnostics, Change price, header, free Premium grants; listing-wizard web map live 3 Dec, blank until 👤 the key `MAPS_WEB_API_KEY` is added; every admin rules path tested | 👤 walk-through (D7) → fixes (D8, D10) → Android admin removal (D9) |
 | Backend | live (main, strict prodcheck passes); Red December offers in both stores; deploy retries quota and IAM-invoker failures; cold starts ~0.3 s (3 Dec); uptime checks on (E10, 5 Dec) | App Check re-measure (E2, ~13 Dec); 👤 security clean-up (E8); cost and resilience backlog (E12) |
-| AI agent | own project social-agent-999 since 1 Dec (1-hour check clean); console app is the main console | G4 clean-up 8 Dec; 👤 LinkedIn approval (J3); 👤 try the redesigned console (K7) |
+| AI agent | own project social-agent-999 since 1 Dec (1-hour check clean); console app is the main console | G4 clean-up done 10 Dec (agent code out of ProHost, temporary access ended); 👤 LinkedIn approval (J3); 👤 try the redesigned console (K7) |
 | Marketing | Red December live everywhere (website, agent, push sent 1 Dec); December video kit delivered (24 videos, 9:16) | 👤 delete the 1 Dec Instagram items and post the kit by hand (L4); end the campaign after 31 Dec (L7) |
 
 ---
@@ -101,7 +101,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
   social agent through the content desk, Maintenance `contentfeed` and the adapter `knowledge` op (`agentContent.ts`).
 - ✅ **J5** Shorter model replies (29 Nov): only the long fields optional; aitest 42/42, output 440 → 322 tokens per reply, $0.00032 per reply.
 - ✓ **G1/G3** Agent move done 1 Dec 2026 (04:42–05:00 UTC): ProHost's agent paused, 153 documents copied (0 failed), pro-host.tech/ig-webhook, /wa-webhook, /li-webhook and /li-oauth point to social-agent-999, agent active there with lead hand-over; igsmoke and officeleadsmoke green; 1-hour check clean.
-- ⏳ **G4** Clean-up on 8 Dec (scheduled): remove the agent code from ProHost, `agentcleanup` (temporary Owner grant); 👤 asked before ProHost's old `ig_*` data is deleted.
+- ✅ **G4** (10 Dec): agent code, functions, Maintenance tasks and Control Room copy removed from ProHost; `agentcleanup` done (access gone); `run-ig` trimmed; owner chose to delete ProHost's old `ig_*` copy (Maintenance `igpurge`).
 - ☐ **J6** Check the Instagram token renewed (expires ~29 Dec; weekly job on Mondays). ◐ **J7** WhatsApp alerts to you: all 5 templates approved, test alert sent 4 Dec; 👤 confirm it arrived, then Claude switches alerts on.
 - ◐ **J8** Agent upkeep: docs and alert texts refreshed 2 Dec (social-agent d4afcbd); left: Android/iPhone builds of the console, optional WhatsApp templates; 👤 Meta App Review for public accounts when ready.
 
@@ -149,7 +149,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
   calendar schedule to shared code; `docs/IOS_PLAN.md` rewritten as state + runbook; KMP checks in NIGHTHAWK.
 
 ## Critical path
-1. **Dated:** G4 clean-up 8 Dec · E2 App Check ~13 Dec · J6 Instagram token ~29 Dec · L7 end Red December 1 Jan · C10 Android 17 button before 27 Jan 2027 · B14 iOS 27 SDK before April 2027.
+1. **Dated:** E2 App Check ~13 Dec · J6 Instagram token ~29 Dec · L7 end Red December 1 Jan · C10 Android 17 button before 27 Jan 2027 · B14 iOS 27 SDK before April 2027.
 2. **Now (owner):** 👤 L4 Instagram (delete 1 Dec items, post the kit) · 👤 B2 iPhone test purchase · 👤 D7 console walk-through · 👤 C8 · 👤 E8 security clean-up · 👤 M1–M5.
 3. **Now (Claude):** D10, E12, E13, H3 as capacity allows (nothing user-visible without your OK).
 4. **After D7:** D8 → D9 (next Android release without admin).

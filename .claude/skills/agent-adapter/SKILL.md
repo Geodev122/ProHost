@@ -5,6 +5,11 @@ description: Move the AI lead and marketing agent (Instagram/WhatsApp DM and com
 
 # Agent project and adapter
 
+**Done (10 Dec 2026, G4).** The agent runs in Geodev122/social-agent (project social-agent-999); its code, functions, Maintenance tasks
+and the Control Room copy left ProHost, and ProHost's CI account no longer has access to that project. What remains here is
+`functions/src/adapter/` (`agentAdapter.ts`, `types.ts`, `releaseKnowledge.generated.ts`) and the website lead hand-over. The notes
+below are the history of the move.
+
 Target: new repo + new Google project; the agent owns channels (Meta/WhatsApp), brands, conversation state, the LLM (Anthropic API only — never Vertex/Gemini), the sheet console,
 the knowledge builder. Each served app implements a versioned HTTPS adapter (OIDC ID tokens, per-app audience + service-account allow-list): `searchListings`, `accountInsight`,
 `offers`, `leadSink`, `adminNotify`, `knowledge`, `health` (`docs/migration/AGENT_ADAPTER.md`). New code never reads ProHost collections directly.

@@ -19,18 +19,15 @@ const PLAY_REACHING = [
   "billingSyncJob",
   "expirePackages",
   "forceProHostUpgrade",
-  "igCommentPoll",
-  "igDmPoll",
-  "igFollowUps",
-  "igWebhook",
   "onMaintenanceRequest",
   "playBillingRtdn",
   "retryPendingPlayActivations",
   "revokeProHostRole",
   "runBillingSync",
-  "verifyAndRestorePurchase",
-  "waWebhook"
+  "verifyAndRestorePurchase"
 ];
+// 10 Dec 2026 (G4): the agent functions (igCommentPoll, igDmPoll, igFollowUps, igWebhook, waWebhook) left with the agent code;
+// agentAdapter (run-ig) still reads Play offers, run-ig stays invited.
 // 4 Nov 2026: run-billing and run-ig were invited in Play Console (all permissions). A function moves only after the
 // maintenance tasks `playcatalog` and `integrity` pass under that account (canary: onMaintenanceRequest; Play access proven for run-billing and run-ig on 4 Nov).
 // 29 Nov 2026: run-admin invited in Play Console (View app information, View financial data, Manage orders and subscriptions);

@@ -11,7 +11,8 @@ show the plan, get the owner's explicit "publish X", then publish one item.
 ## How it is wired
 
 - Meta app **ProHost-IG**, Instagram API with Instagram Login (`graph.instagram.com/v23.0`). The token and the IG user
-  id live in Firestore `app_config/instagram`, stored by Maintenance `igsetup` from the GitHub secrets `IG_*`. Never
+  id live in Firestore `app_config/instagram`; since 10 Dec 2026 the social agent renews the token and hands it over
+  (`agentAdapter` op `studioToken`; `igsetup` left with the agent). Never
   bring the token into a session, print it or put it in a file.
 - This container can't reach Instagram (the proxy blocks `graph.instagram.com`), so every call runs in GitHub Actions:
   ```bash
@@ -38,7 +39,7 @@ show the plan, get the owner's explicit "publish X", then publish one item.
   picks a frame. `"shareToFeed": false` keeps it to the Reels tab.
 - Stories: the API can't add stickers (link, poll, question). A Story that needs one is `"manual": true` and is posted
   by the owner from the app; publishing it via the API posts it without the sticker.
-- LinkedIn reads the same items (`lipublish`; optional `"linkedin"` text).
+- LinkedIn reads the same items (`lipublish`, which runs in the social-agent repo's Maintenance since 10 Dec 2026; optional `"linkedin"` text).
 
 ## Steps
 

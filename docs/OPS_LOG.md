@@ -886,3 +886,10 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - K8 verified 5 Dec (front-desk session, read-only `wasetup`): stored WABA ID correct, review approved, business verified, app
   subscribed, webhook `/wa-webhook` active (messages + smb_message_echoes), number connected, quality green, still on the Business app.
   "Can send: limited" only because WhatsApp calling over SIP is not set up; messaging is available. Nothing changed.
+- 10 Dec 2026 — G4 (agent clean-up, 9 days after the switch). Week check: social-agent `health` switch on, adapter round trip OK;
+  `igsmoke` all checks pass; ProHost `logerrors 168` has no adapter errors (one burst of HTTP 400 GETs on admin callables on 6 Dec and
+  30 unauthenticated `billingSyncJob` calls, last 6 Dec 10:15: not agent-related, noted for a separate check). `agentcleanup
+  social-agent-999`: Owner removed from the CI account, re-check "policy not readable (403) = access gone". Agent code, its 11
+  functions, the Control Room copy, the webhook rewrites and the agent Maintenance tasks removed (deploy deletes the functions).
+  J6: Instagram token 20 days left; the 7 Dec renewal failed (fixed in social-agent: daily retries, reason logged; renewed tokens are
+  handed to ProHost's content studio through `agentAdapter` op `studioToken`).

@@ -169,3 +169,14 @@ Done by Claude with a temporary admin account (`claude-remediation`, to be delet
   IAM policy, by design). The owner removes Editor in the console (IAM › App Engine default service account › Edit › remove
   Editor › Save; keep Firebase Extensions Viewer). Undo: add Editor back on the same page (or `iamtrim appspot-editor rollback` if
   the CI account is ever allowed). After the click: `iamtrim` dry run, `logerrors 1`, `prodcheck`, and this section is updated.
+
+## 10 Dec 2026 — G4: the agent project's temporary access ended; run-ig trimmed
+- Maintenance `agentcleanup social-agent-999` (run 48476819264): removed `roles/owner` from the CI account
+  `firebase-adminsdk-fbsvc@prohost-f766f` on **social-agent-999**; re-check (run after IAM propagation): "policy not readable
+  (HTTP 403) = access already removed". ProHost has no access to the agent project any more. From now on, API or role changes in
+  social-agent-999 need the owner (Cloud console, or a new temporary grant); its deploys run as its own `deploy@` (Workload Identity).
+- The agent code and its functions left ProHost (igWebhook, waWebhook, liWebhook, liCommentPoll, liOauth, liTokenCheck, igSheetSync,
+  igFollowUps, igCommentPoll, igDmPoll, igTokenRefresh, onOfficeLeadSaved). `run-ig` now runs only `agentAdapter`, which uses Firestore,
+  the Auth account lookup (`firebaseauth.viewer`), FCM (admin push on a lead) and Google Play (offers; Play Console invite kept) and no
+  Cloud Storage or Secret Manager (no `secrets:` binding, no Storage call on its code path). Maintenance `iamtrim run-ig apply` removes
+  `roles/storage.objectUser` and `roles/secretmanager.secretAccessor` from it; `iamtrim run-ig rollback` adds them back. Result below.

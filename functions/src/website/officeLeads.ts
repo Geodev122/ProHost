@@ -1,15 +1,13 @@
 /**
  * Office-sourcing leads (1.0.46): practitioners (psychologists, life coaches, therapists…) who want to rent out their own
- * office by the hour. The form at pro-host.tech/list-your-office (linked from the Instagram story's link sticker and from
- * the "OFFICE" DM rule) calls `websiteOfficeLead`, which queues the lead for the "ProHost IG Automations" sheet's Leads
- * tab (`ig_leads/web_<hash>`, kind office_owner, synced by igSheetSync). `recordOfficeLead` (run once per lead by
- * officeLeadSync.ts) then
+ * office by the hour. The form at pro-host.tech/list-your-office calls `websiteOfficeLead`, which hands the lead to the social
+ * agent's project (its Sheet, the owner's DM); the agent records it back through agentAdapter `recordLead`, which calls
+ * `recordOfficeLead`: it
  *   1. saves the person in the website address book (`mailing_list`, /admin) tagged insta-leads-story / prospect / office-owner,
- *   2. alerts the owner: admin push (notification centre), an email to admin@pro-host.tech (reply-to the lead), an
- *      Instagram DM to the owner's personal account (OWNER_INSTAGRAM, only inside Meta's 24 h window) and WhatsApp.
- * WhatsApp alerts go through lib/whatsappAlerts.ts once the owner sets up the WhatsApp Business Cloud API in /admin.
- * Since the DM agent's intake (aiAgent mode F) both paths queue an `ig_leads` doc (kind office_owner) and
- * officeLeadSync.ts (onOfficeLeadSaved) calls recordOfficeLead() once per lead.
+ *   2. alerts the owner: admin push (notification centre), an email to admin@pro-host.tech (reply-to the lead) and WhatsApp
+ *      (lib/whatsappAlerts.ts, once the WhatsApp Business Cloud API is set up in /admin).
+ * If the hand-over fails, websiteOfficeLead records the lead here directly (10 Dec 2026, G4: the old `ig_leads` queue and its
+ * trigger left with the agent code).
  * Pure parts (validation, tags, email) are unit-tested in officeLeads.test.ts.
  */
 import { createHash } from "crypto";
@@ -27,6 +25,7 @@ import { clip, upsertContact } from "./addressBook";
 import { ADMIN_EMAIL } from "./mailTemplates";
 import { leadTags, normalizeWhatsApp, profession } from "../lib/officeLeadFields";
 import { runAs } from "../lib/runtimeIdentity";
+import { leadFromDoc } from "./officeLeadSync";
 export { OFFICE_LEAD_TAGS, PROFESSIONS, leadTags, normalizeWhatsApp, profession } from "../lib/officeLeadFields";
 
 export const OFFICE_LEAD_SOURCE = "insta_story";
@@ -107,7 +106,7 @@ function clientIp(raw: { ip?: string; headers?: Record<string, unknown> } | unde
 }
 
 /**
- * Records one office lead everywhere and alerts the owner (called once per lead by officeLeadSync.ts): the website
+ * Records one office lead everywhere and alerts the owner (agentAdapter recordLead, or websiteOfficeLead's fallback): the website
  * contact book, an admin push, the admin email, an Instagram DM to the owner (24 h window) and WhatsApp (when set up).
  */
 export async function recordOfficeLead(lead: OfficeLead, now: number, channels: OwnerChannels = {}): Promise<Record<string, string>> {
@@ -133,8 +132,8 @@ export async function recordOfficeLead(lead: OfficeLead, now: number, channels: 
 
 /**
  * websiteOfficeLead({ name, email, whatsapp, profession, city, message, consent, lang, utm_source, utm_medium,
- * utm_campaign, website }) — `website` is the honeypot. It only validates and queues the lead (`ig_leads`, kind
- * office_owner); officeLeadSync.ts records it in the contact book and alerts, exactly like a DM-agent lead.
+ * utm_campaign, website }) — `website` is the honeypot. It validates the lead and hands it to the social agent's project
+ * (leadIntakeUrl), which records it back through agentAdapter; if that fails it is recorded here directly.
  */
 export const websiteOfficeLead = onCall({ ...runAs("auth"), cors: true }, async (request) => {
   const d = (request.data ?? {}) as Record<string, unknown>;
@@ -150,14 +149,15 @@ export const websiteOfficeLead = onCall({ ...runAs("auth"), cors: true }, async 
     lang: lead.lang, instagram: "", consentAt: now, source: "insta_story_form", tags: leadTags(lead.profession), utm: lead.utm,
     updatedAt: now, synced: false,
   };
-  // Once the agent runs in its own project (plan G1), its lead queue lives there: hand the lead over, so the sheet, the owner's
-  // DM and the recording back into ProHost (agentAdapter recordLead) work as before. Until then, or if the hand-over fails, queue here.
+  // The agent runs in its own project (plan G1): hand the lead over, so its sheet, the owner's DM and the recording back into
+  // ProHost (agentAdapter recordLead) all happen there. If the hand-over fails, record it here directly (contact book, admin email
+  // and push, WhatsApp alert), so no lead is lost; the old `ig_leads` queue and its trigger were removed on 10 Dec 2026 (G4).
   const intake = await leadIntakeUrl();
   const forwarded = intake ? await forwardLead(intake, docId, data).then(() => true, (e: Error) => {
     logger.error("website_office_lead_forward_failed", { message: e.message.slice(0, 200) });
     return false;
   }) : false;
-  if (!forwarded) await getFirestore().collection("ig_leads").doc(docId).set(data, { merge: true });
+  if (!forwarded) await recordOfficeLead(leadFromDoc(data), now).catch((e: Error) => logger.error("website_office_lead_record_failed", { error: e.message.slice(0, 200) }));
   logger.info("website_office_lead", { email: maskEmail(lead.email), profession: lead.profession, forwarded });
   return { ok: true };
 });
