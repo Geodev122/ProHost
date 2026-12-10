@@ -2074,10 +2074,10 @@ async function iamtrim(arg) {
   const base = `https://cloudresourcemanager.googleapis.com/v1/projects/${P}`;
   const read = () => call("POST", `${base}:getIamPolicy`, { options: { requestedPolicyVersion: 3 } });
   // Targets: E8 (App Engine default account: Editor) and G4 (10 Dec 2026, run-ig: only agentAdapter runs as it now, which uses no
-  // Cloud Storage and no Secret Manager). Each has an exact role list, a dry run (no action), apply and rollback.
+  // Cloud Storage, no Secret Manager, no event trigger and calls no other Cloud Run service). Each has an exact role list, a dry run (no action), apply and rollback.
   const TARGETS = {
     "appspot-editor": { label: "App Engine default account", member: `serviceAccount:${P}@appspot.gserviceaccount.com`, roles: ["roles/editor"] },
-    "run-ig": { label: "run-ig", member: `serviceAccount:run-ig@${P}.iam.gserviceaccount.com`, roles: ["roles/storage.objectUser", "roles/secretmanager.secretAccessor"] },
+    "run-ig": { label: "run-ig", member: `serviceAccount:run-ig@${P}.iam.gserviceaccount.com`, roles: ["roles/storage.objectUser", "roles/secretmanager.secretAccessor", "roles/eventarc.eventReceiver", "roles/run.invoker"] },
   };
   const [target, action] = String(arg || "").trim().split(/\s+/);
   const t = TARGETS[target] || TARGETS["appspot-editor"];

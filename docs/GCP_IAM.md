@@ -178,5 +178,7 @@ Done by Claude with a temporary admin account (`claude-remediation`, to be delet
 - The agent code and its functions left ProHost (igWebhook, waWebhook, liWebhook, liCommentPoll, liOauth, liTokenCheck, igSheetSync,
   igFollowUps, igCommentPoll, igDmPoll, igTokenRefresh, onOfficeLeadSaved). `run-ig` now runs only `agentAdapter`, which uses Firestore,
   the Auth account lookup (`firebaseauth.viewer`), FCM (admin push on a lead) and Google Play (offers; Play Console invite kept) and no
-  Cloud Storage or Secret Manager (no `secrets:` binding, no Storage call on its code path). Maintenance `iamtrim run-ig apply` removes
-  `roles/storage.objectUser` and `roles/secretmanager.secretAccessor` from it; `iamtrim run-ig rollback` adds them back. Result below.
+  Cloud Storage or Secret Manager (no `secrets:` binding, no Storage call on its code path), has no event trigger or schedule and
+  calls no other Cloud Run service. Maintenance `iamtrim run-ig apply` removes `roles/storage.objectUser`,
+  `roles/secretmanager.secretAccessor`, `roles/eventarc.eventReceiver` and `roles/run.invoker` from it; `iamtrim run-ig rollback` adds
+  them back. Result below.
