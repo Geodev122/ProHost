@@ -6,6 +6,7 @@
     "androidClass": "com.example.MainActivity",
     "iosBundleId": "app.geonajjar.prohost",
     "appStoreId": "6831983164",
+    "metaAppId": "2128164094482376",
     "playUrl": "https://play.google.com/store/apps/details?id=app.geonajjar.prohost",
     "appStoreUrl": "https://apps.apple.com/app/id6831983164",
     "androidDeepLink": "prohost://redeem?code=REDDECEMBER"

@@ -151,3 +151,7 @@ Maintenance tasks `igmedia`, `igpublish`, `iginsights`. The full list of what th
   to pro-host.tech/reddecember, whose top button opens the App Store with the code. App ads need a Facebook Page.
 - `create.js` calls the API through curl (Node's fetch ignores the proxy), sends no token, looks every object up by name and keeps
   IDs (no secrets) in `state.json`, so `--apply` can run again after a fix without duplicates.
+- The Meta app is **ProHost, App ID `2128164094482376`** (owner registered it 10 Dec 2026; `campaign.json` `app.metaAppId`, which
+  `create.js` uses by default). Meta's Graph API can't create an app or set its store IDs, ad accounts or Live mode (it updates
+  only URLs and emails, with the app secret), so those stay the owner's steps. App Dashboard save errors seen: Bundle ID is a
+  tag field (press Enter), and App domains must be empty unless a Website platform with that Site URL exists.

@@ -8,6 +8,7 @@ spends until the owner publishes it in Ads Manager.
 | What | Value |
 |---|---|
 | Android package (Google Play) | `app.geonajjar.prohost` · live (1.0.58, `docs/release/published.txt`) |
+| Meta app (App Dashboard) | ProHost · App ID `2128164094482376` (registered by the owner, 10 Dec 2026) |
 | Android class name | `com.example.MainActivity` (the launcher activity) |
 | iOS bundle ID | `app.geonajjar.prohost` · iPhone only (no iPad Store ID) · live (1.0.2) |
 | iPhone Store ID | `6831983164` |
@@ -44,6 +45,10 @@ spends until the owner publishes it in Ads Manager.
 6. Add platform → **Android**: package `app.geonajjar.prohost`, class `com.example.MainActivity`, key hashes empty (only the
    Meta SDK or Facebook Login needs them), Single Sign On off, **Deep linking on**. Save.
 7. Add platform → **iOS**: bundle ID `app.geonajjar.prohost`, iPhone Store ID `6831983164`, Single Sign On off. Save.
+   Lessons from the first save (10 Dec): Bundle ID is a tag field, so type it and press Enter until it becomes a tag, or Meta
+   says "Enter a Bundle ID, iPhone Store ID or iPad Store ID"; delete any extra empty iOS card. Leave **App domains** empty
+   (only Facebook Login on a website needs it); with `pro-host.tech` there and no Website platform, Meta refuses the save
+   ("App domains must match the domain of … Site URL").
 8. App settings → Advanced → Advertising accounts → Authorised ad account IDs: add the ad account number. Save.
 9. Publish the app (Live mode), so Ads Manager can pick it.
 

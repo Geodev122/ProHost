@@ -1111,3 +1111,15 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   Play URL and deep link `prohost://redeem?code=REDDECEMBER`; iPhone traffic EN + AR to the code page; Lebanon, 25-65, budgets 10 / 5
   as placeholders, end 31 Dec 23:59 Beirut), `create.js` (`--plan` ran; `--check` without a token stops with the token message), the
   1024 icon. Tracker: L4 note updated, new row L9. Nothing was created in Meta yet: it waits for the owner's steps and token.
+
+## 2026-12-10 — Meta app registered by the owner (ProHost, App ID 2128164094482376)
+- The owner asked whether Claude could register the app: no. Meta's Graph API (v27.0 reference, Application node) has no call
+  that creates an app, and its update call sets only URLs and emails (with the app secret), not the Android package, the iOS
+  bundle and Store ID, the authorised ad account or Live mode. The owner registered it in the App Dashboard.
+- Two save errors, both fixed by the owner: "Enter a Bundle ID, iPhone Store ID or iPad Store ID" (Bundle ID is a tag field:
+  press Enter; delete extra empty iOS cards) and "App domains must match the domain of … Site URL" (App domains left empty).
+- `campaign.json` now holds `app.metaAppId`; `create.js` looks for that app first and says what is missing if the ad account
+  can't advertise it yet. README lessons added. Still no token in the session (read-only check: Meta code 2500), so nothing is
+  created in Ads Manager yet. Next owner steps: authorise the ad account on the app, switch it to Live, then the token or the
+  manual build.
+

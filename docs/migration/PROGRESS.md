@@ -690,3 +690,6 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
 - 2026-12-10: Meta app campaign prepared (owner request): `marketing/meta-ads/` (setup steps with exact IDs, campaign spec, `create.js`
   that creates everything PAUSED once the owner links the app in Meta and saves a token). iPhone install ads need the Meta SDK, so
   iPhone gets traffic to the code page (SDK = owner decision, DECISIONS.md). LinkedIn plan kept (owner). Tracker L9.
+- 2026-12-10: Meta app registered by the owner (ProHost, App ID `2128164094482376`); recorded in `marketing/meta-ads/campaign.json`
+  (`app.metaAppId`, used by `create.js` by default) and the README, with the two App Dashboard save errors and their fixes. Meta's
+  API can't create apps or set store IDs (checked in the v27.0 reference). No campaign exists yet: the token hasn't reached the session.

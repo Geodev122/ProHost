@@ -99,12 +99,14 @@ function discover() {
   state.account = acct.id; state.currency = acct.currency;
 
   let app = null;
+  const appId = opt("app") || C.app.metaAppId;
   try {
     const apps = list(`/${acct.id}/advertisable_applications`, { fields: "id,name,object_store_urls,supported_platforms" });
     for (const a of apps) console.log(`  app ${a.id} "${a.name}" ${JSON.stringify(a.object_store_urls || {})}`);
-    app = apps.find((a) => (opt("app") && a.id === opt("app")) || JSON.stringify(a.object_store_urls || {}).includes(C.app.androidPackage));
+    app = apps.find((a) => (appId && a.id === appId) || JSON.stringify(a.object_store_urls || {}).includes(C.app.androidPackage));
   } catch (e) { console.log(`  apps: ${e.message}`); }
   if (!app && opt("app")) app = api("GET", `/${opt("app")}`, { fields: "id,name" });
+  if (!app && appId) console.log(`  app ${appId} (ProHost) is not in this ad account's advertisable apps yet: App Dashboard → App settings → Advanced → Authorised ad account IDs, and Live mode`);
   if (!app) console.log(`  MISSING: no app with Play package ${C.app.androidPackage} is authorised for ${acct.id} (App Dashboard → Advanced → Advertising accounts)`);
   else { state.app = app.id; console.log(`  app used: ${app.id} "${app.name}"`); }
 
