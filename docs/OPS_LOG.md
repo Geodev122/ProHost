@@ -1038,3 +1038,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 10 Dec 2026 — Play probe (release-bundle 48549757659, read-only): production track 1.0.60 (60) completed at 100 %; the public
   store page still shows 1.0.58 (updated 2 Dec), so Google is still reviewing and `published.txt` stays 1.0.58. iOS build
   1.0.4 (33) uploaded to App Store Connect at 12:48 UTC (ios-testflight 48537402974, CFBundleVersion 33 read from the IPA).
+- 10 Dec 2026 — iOS 1.0.4 What's New: the 🎁 copied from the Android notes (d1644b3) would have been refused by Apple (409
+  INVALID_CHARACTERS) and both locales skipped; `metadata.json` now says "Red December: your first year…" / "ديسمبر الأحمر: سنتك…",
+  no emoji anywhere in the store text (scanned). Lesson in `docs/claude/build-release.md` (App Store releases). Snapshot
+  48552392498: build 33 VALID, 1.0.3 READY_FOR_SALE, no editable version.

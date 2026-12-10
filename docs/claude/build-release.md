@@ -20,6 +20,14 @@ staged rollouts is history.**
   in Play Console › Users and permissions with release permissions; a 403 names the account. A version code Play has
   seen before is refused: bump `versionCode` for every upload.
 
+## App Store releases
+
+- App Store text (`ios/store/metadata.json`, What's New above all) has no emoji: Apple answers 409 INVALID_CHARACTERS
+  (1.0.3, 3 Dec 2026) and `asc_prepare.py` `store_text_ok` then skips that locale, so the version keeps the previous What's New.
+  Play notes may have emoji; when copying the Android notes into `nextVersion.whatsNew`, drop them (1.0.4, 10 Dec 2026).
+- A new version: `ios-testflight` (`marketing_version`), wait until the build reads `processing=VALID` in the `ios-inspect`
+  snapshot, then `ios-inspect` `prepare=apply`, `only=newversion,build,submit`, `build_number=<n>`.
+
 ## Build & release engineering
 
 - Release build type requires `isMinifyEnabled = true` and `isShrinkResources = true`
