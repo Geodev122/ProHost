@@ -7,8 +7,11 @@
   `phone.isBlank()` gate — email/Google users have no phone until KYC.
 - Sign-in is a staged, intent-first path (1.0.45): Welcome ("Create an account" / "I already have an account") → providers
   (Google, Apple slot behind `AuthProviders.APPLE_ENABLED`, email) → email → password, one `AuthStepScaffold` per step
-  (`ui/screens/auth/AuthSteps.kt`, coordinator `LoginAuthScreen`); registration is three steps (profile, place, WhatsApp +
-  terms). Adding a provider = an `AuthProvider` entry + its gateway call.
+  (`ui/screens/auth/AuthSteps.kt`, coordinator `LoginAuthScreen`); registration is one screen (owner, 10 Dec 2026): full name
+  (`RegistrationRules.isValidFullName`, 2..100 like the server) + WhatsApp, Finish with "By tapping Finish you agree…" under it.
+  Photo, country and city are asked when first needed (`RequirementsSheet`: photo before a first booking, country and city with
+  "Use my current location" before hosting); never put them back into sign-up. A step saved as `REG_PLACE`/`REG_WHATSAPP` resumes
+  on `REG_PROFILE` (`authStepFromSaved`). Adding a provider = an `AuthProvider` entry + its gateway call.
 - Sign-in is **email + password or Google** (1.0.44). Email enumeration protection stays on: wrong email and wrong
   password read the same (`AuthError.INVALID_CREDENTIALS`), and Forgot password always answers "if an account exists…".
   `AuthViewModel` (`signIn`, `createAccount`, `requestPasswordReset`, `startGoogleSignIn`) runs over `AuthGateway`

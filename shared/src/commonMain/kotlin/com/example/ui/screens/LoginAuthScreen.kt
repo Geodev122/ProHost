@@ -35,46 +35,29 @@ import com.example.ui.viewmodel.AuthViewModel
 import kotlinx.coroutines.launch
 
 import com.example.shared.resources.Res
-import com.example.shared.resources.city
-import com.example.shared.resources.e_g_beirut
-import com.example.shared.resources.e_g_dermatologist_architect_coworking_mana
 import com.example.shared.resources.e_g_maya_haddad
-import com.example.shared.resources.e_g_mount_lebanon
 import com.example.shared.resources.full_name
-import com.example.shared.resources.governorate_area
-import com.example.shared.resources.hosts_and_guests_reach_you_here_never_show
-import com.example.shared.resources.next
-import com.example.shared.resources.optional
-import com.example.shared.resources.privacy_policy
-import com.example.shared.resources.profession_job_title_optional
-import com.example.shared.resources.profile_picture_2
-import com.example.shared.resources.reg_place_subtitle
-import com.example.shared.resources.reg_place_title
-import com.example.shared.resources.reg_profile_subtitle
 import com.example.shared.resources.reg_profile_title
-import com.example.shared.resources.reg_terms_agree
-import com.example.shared.resources.reg_whatsapp_title
 import com.example.shared.resources.start_over_with_a_different_account
-import com.example.shared.resources.terms_of_use
 import com.example.shared.resources.use_this_phone_s_number
-import com.example.shared.resources.reg_locating
-import com.example.shared.resources.reg_use_my_location
-import com.example.shared.resources.reg_area
-import com.example.shared.resources.reg_area_choose
 import com.example.shared.resources.whatsapp_number_2
 import com.example.ui.util.appString
 import com.example.ui.util.sharedText
 import com.example.shared.resources.creating_account
 import com.example.shared.resources.finish
+import com.example.shared.resources.reg_about_you_subtitle
+import com.example.shared.resources.reg_finish_terms_note
+import com.example.ui.util.RegistrationRules
 /**
  * Sign in or create an account (1.0.45: staged, "intent first"):
  *  WELCOME (Create an account · I already have one) → PROVIDERS (Google · [Apple] · Email) → EMAIL → PASSWORD,
- *  FORGOT_PASSWORD → RESET_SENT, and after a new sign-up the registration in three steps (REG_PROFILE, REG_PLACE,
- *  REG_WHATSAPP). Every step is one short screen (auth/AuthSteps.kt); this composable keeps the state and the actions.
+ *  FORGOT_PASSWORD → RESET_SENT, and after a new sign-up one registration screen, REG_PROFILE "About you": full name and
+ *  WhatsApp number, Finish (10 Dec 2026, owner: name + WhatsApp only; photo, country and city are asked when first needed,
+ *  RequirementsSheet). Every step is one short screen (auth/AuthSteps.kt); this composable keeps the state and the actions.
  * Email enumeration protection: Forgot password never says whether the address has an account.
  * There is no emailed code, magic link or SMS sign-in.
  */
-enum class AuthStep { WELCOME, PROVIDERS, EMAIL, PASSWORD, FORGOT_PASSWORD, RESET_SENT, REG_PROFILE, REG_PLACE, REG_WHATSAPP }
+enum class AuthStep { WELCOME, PROVIDERS, EMAIL, PASSWORD, FORGOT_PASSWORD, RESET_SENT, REG_PROFILE }
 
 /** What the person chose on the welcome screen. */
 enum class AuthIntent { SIGN_IN, CREATE }
@@ -83,10 +66,15 @@ enum class AuthIntent { SIGN_IN, CREATE }
 private const val EMAIL_RESEND_COOLDOWN_SECONDS = 60
 
 // Savers for rememberSaveable — process death would otherwise lose all in-progress state.
-private val AuthStepSaver = Saver<AuthStep, String>(
-    save = { it.name },
-    restore = { name -> AuthStep.entries.firstOrNull { it.name == name } ?: AuthStep.WELCOME }
-)
+private val AuthStepSaver = Saver<AuthStep, String>(save = { it.name }, restore = ::authStepFromSaved)
+
+/**
+ * The step saved across process death (and the screenshot tests' step names). A sign-up saved by an older version on its
+ * removed place / WhatsApp steps resumes on the one registration screen; anything unknown starts at Welcome.
+ */
+fun authStepFromSaved(name: String): AuthStep =
+    if (name == "REG_PLACE" || name == "REG_WHATSAPP") AuthStep.REG_PROFILE
+    else AuthStep.entries.firstOrNull { it.name == name } ?: AuthStep.WELCOME
 
 private val CountrySaver = Saver<com.example.data.model.Country, String>(
     save = { it.name },
@@ -104,7 +92,11 @@ fun LoginAuthScreen(
     /** Screenshot tests only: open on a given step (AuthStep name) and intent (AuthIntent name) with an email filled in. */
     initialStepName: String? = null,
     initialEmail: String? = null,
-    initialIntentName: String? = null
+    initialIntentName: String? = null,
+    /** Screenshot tests only: the registration screen filled in (name, local WhatsApp digits) and showing the number error. */
+    initialFullName: String? = null,
+    initialPhone: String? = null,
+    initialPhoneError: Boolean = false
 ) {
     val coroutineScope = rememberCoroutineScope()
     var step by rememberSaveable(stateSaver = AuthStepSaver) {
@@ -118,7 +110,7 @@ fun LoginAuthScreen(
 
     var intent by rememberSaveable { mutableStateOf(AuthIntent.entries.firstOrNull { it.name == initialIntentName } ?: AuthIntent.SIGN_IN) }
     val creating = intent == AuthIntent.CREATE
-    // Each step is its own GA4 screen (auth_welcome, auth_providers, auth_email, auth_password, …, registration_profile/place/whatsapp).
+    // Each step is its own GA4 screen (auth_welcome, auth_providers, auth_email, auth_password, …, registration_profile).
     if (!LocalInspectionMode.current) com.example.ui.components.TrackScreen(com.example.analytics.ScreenNames.forAuthStep(step.name), "LoginAuthScreen")
 
     // --- Email + password state (the password is never saved across process death) ---
@@ -138,10 +130,8 @@ fun LoginAuthScreen(
     // Credential Manager (Android) / platform sign-in for Google One Tap and saved passwords
     val authCredentials = rememberAuthCredentials()
 
-    // Pre-fill values extracted from Google credential — applied to the registration form
-    // via LaunchedEffect(step) below, after regFullName/regProfilePic are initialized.
+    // The name from the Google / Apple credential — applied to the registration form via LaunchedEffect(step) below.
     var prefillGoogleName by rememberSaveable { mutableStateOf("") }
-    var prefillGooglePictureUri by rememberSaveable { mutableStateOf<String?>(null) }
 
     // Launches Google sign-in. Tries One Tap (GetGoogleIdOption) first; if that
     // produces NoCredentialException (can happen on fresh devices or after the user
@@ -189,11 +179,9 @@ fun LoginAuthScreen(
                     }
                     val googleName = result.displayName
                         ?: "${result.givenName.orEmpty()} ${result.familyName.orEmpty()}".trim()
-                    val googlePictureUri = result.pictureUri
                     authViewModel.startGoogleSignIn(googleIdToken = result.idToken) { needsRegistration ->
                         if (needsRegistration) {
                             prefillGoogleName = googleName
-                            prefillGooglePictureUri = googlePictureUri
                             step = AuthStep.REG_PROFILE
                         } else {
                             onLoginSuccess()
@@ -218,29 +206,31 @@ fun LoginAuthScreen(
 
     var regWhatsAppCountry by rememberSaveable(stateSaver = CountrySaver) { mutableStateOf(findCountryByName("Lebanon")) }
 
+    // --- Registration form state (one screen: full name + WhatsApp) ---
+    var regFullName by rememberSaveable { mutableStateOf(initialFullName.orEmpty()) }
+    var regPhoneNumber by rememberSaveable { mutableStateOf(initialPhone.orEmpty()) }
+
     LaunchedEffect(Unit) {
         if (isPreview) return@LaunchedEffect
         authViewModel.clearStaleAuthMessages()
         // MainActivity already requests all permissions; detect country using available signals
         // (SIM/locale — no duplicate permission request here).
         com.example.util.CountryLookup.device()?.let { regWhatsAppCountry = it }
+        // Resuming an unfinished sign-up with a number already on the profile: show it, editable.
+        resumePhoneE164?.takeIf { it.isNotBlank() && regPhoneNumber.isBlank() }?.let { e164 ->
+            val (country, local) = com.example.data.model.splitE164(e164, regWhatsAppCountry)
+            regWhatsAppCountry = country
+            regPhoneNumber = local
+        }
     }
-
-    // --- Registration form state ---
-    var regProfilePic by rememberSaveable(stateSaver = com.example.util.PickedFileSaver) { mutableStateOf<com.example.util.PickedFile?>(null) }
-    var regFullName by rememberSaveable { mutableStateOf("") }
-    var regSpecialty by rememberSaveable { mutableStateOf("") }
-    var regPhoneNumber by rememberSaveable { mutableStateOf("") }
-    var regCountry by rememberSaveable(stateSaver = CountrySaver) { mutableStateOf(findCountryByName("Lebanon")) }
-    var regGovernorateArea by rememberSaveable { mutableStateOf("") }
-    var regCity by rememberSaveable { mutableStateOf("") }
-    var tosAccepted by rememberSaveable { mutableStateOf(false) }
 
     // Loading state: isAuthenticating drives each step's CircularProgressIndicator (AuthStepScaffold) and disables its actions.
     val isAuthenticating by authViewModel.isAuthenticating.collectAsState()
     val authErrorMessage by authViewModel.authErrorMessage.collectAsState()
 
-    var localErrorMessage by rememberSaveable { mutableStateOf<String?>(null) }
+    var localErrorMessage by rememberSaveable {
+        mutableStateOf<String?>(if (initialPhoneError) sharedText("please_enter_your_whatsapp_number_with_its") else null)
+    }
     var showLegalDocument by remember { mutableStateOf<com.example.legal.LegalDocument?>(null) }
 
     // The WhatsApp number from Android's own number picker (Phone Number Hint): the person picks
@@ -258,37 +248,18 @@ fun LoginAuthScreen(
     })
     var phoneHintOffered by rememberSaveable { mutableStateOf(false) }
 
-    // Registration step 2: "Use my current location" → platform location (permission through rememberLocationAccess) →
-    // English reverse geocode → country, area (matched to the dropdown's list when it can be) and city.
-    var locatingPlace by remember { mutableStateOf(false) }
-    val requestPlaceLocation = com.example.ui.components.rememberLocationAccess(onReady = {
-        coroutineScope.launch {
-            locatingPlace = true
-            val place = detectRegistrationPlace()
-            locatingPlace = false
-            if (place == null) {
-                com.example.ui.util.UiMessages.show(sharedText("reg_location_failed"))
-            } else {
-                place.country?.let { regCountry = it }
-                regGovernorateArea = place.area
-                regCity = place.city
-                localErrorMessage = null
-            }
-        }
-    })
-
-    // Google pre-fills the first registration step; the SIM-number picker opens once on the WhatsApp step.
+    // Google / Apple pre-fill the name (also when an unfinished sign-up resumes: the account's display name); the
+    // SIM-number picker opens once when the screen opens.
     LaunchedEffect(step) {
-        if (step == AuthStep.REG_PROFILE) {
-            if (prefillGoogleName.isNotBlank() && regFullName.isBlank()) regFullName = prefillGoogleName
-            if (prefillGooglePictureUri != null && regProfilePic == null) regProfilePic = prefillGooglePictureUri?.let { com.example.util.PickedFile(it) }
+        if (step != AuthStep.REG_PROFILE) return@LaunchedEffect
+        if (regFullName.isBlank()) {
+            val accountName = if (isPreview) null else runCatching { com.example.data.auth.SessionAuth.currentUser()?.displayName }.getOrNull()
+            prefillGoogleName.ifBlank { accountName.orEmpty() }.trim().takeIf { it.isNotEmpty() }?.let { regFullName = it }
         }
-        if (step == AuthStep.REG_WHATSAPP) {
-            if (!isPreview && !phoneHintOffered && regPhoneNumber.isBlank() && resumePhoneE164.isNullOrBlank()) {
-                phoneHintOffered = true
-                com.example.analytics.AnalyticsTracker.phoneHint("offered", "registration")
-                pickDeviceNumber()
-            }
+        if (!isPreview && !phoneHintOffered && regPhoneNumber.isBlank() && resumePhoneE164.isNullOrBlank()) {
+            phoneHintOffered = true
+            com.example.analytics.AnalyticsTracker.phoneHint("offered", "registration")
+            pickDeviceNumber()
         }
     }
 
@@ -333,7 +304,6 @@ fun LoginAuthScreen(
                 authViewModel.startGoogleSignIn(credential.idToken) { needsRegistration ->
                     if (needsRegistration) {
                         prefillGoogleName = credential.displayName.orEmpty()
-                        prefillGooglePictureUri = credential.pictureUri
                         step = AuthStep.REG_PROFILE
                     } else onLoginSuccess()
                 }
@@ -366,8 +336,6 @@ fun LoginAuthScreen(
         AuthStep.FORGOT_PASSWORD -> AuthStep.PASSWORD
         AuthStep.RESET_SENT -> AuthStep.PASSWORD
         AuthStep.REG_PROFILE -> null
-        AuthStep.REG_PLACE -> AuthStep.REG_PROFILE
-        AuthStep.REG_WHATSAPP -> AuthStep.REG_PLACE
     }
     PlatformBackHandler(enabled = previous != null && !isAuthenticating) { previous?.let { goTo(it) } }
 
@@ -396,16 +364,10 @@ fun LoginAuthScreen(
     val firebaseEmail = firebaseUser?.email ?: ""
 
     fun finishRegistration() {
-        val registrationPhoneE164 = resumePhoneE164?.takeIf { it.isNotBlank() }
-            ?: com.example.data.model.formatToE164(regWhatsAppCountry, regPhoneNumber)
-        if (regPhoneNumber.filter { it.isDigit() }.length < 6 && resumePhoneE164.isNullOrBlank() ||
-            !com.example.data.model.isPlausibleE164(registrationPhoneE164)
-        ) {
+        val registrationPhoneE164 = com.example.data.model.formatToE164(regWhatsAppCountry, regPhoneNumber)
+        if (!RegistrationRules.isValidFullName(regFullName)) return // Finish is off until the name is valid
+        if (regPhoneNumber.filter { it.isDigit() }.length < 6 || !com.example.data.model.isPlausibleE164(registrationPhoneE164)) {
             localErrorMessage = sharedText("please_enter_your_whatsapp_number_with_its")
-            return
-        }
-        if (!tosAccepted) {
-            localErrorMessage = sharedText("please_agree_to_the_terms_of_use_and_priva")
             return
         }
         authViewModel.completePendingRegistration(
@@ -413,12 +375,14 @@ fun LoginAuthScreen(
                 fullName = regFullName.trim(),
                 email = firebaseEmail,
                 phoneE164 = registrationPhoneE164,
-                specialty = regSpecialty.trim(),
-                country = regCountry.name,
-                governorate = regGovernorateArea.trim(),
-                city = regCity.trim().ifBlank { regGovernorateArea.trim() },
-                profilePicture = regProfilePic,
-                tosAccepted = tosAccepted
+                // Asked when first needed (RequirementsSheet): the photo before a first booking, country and city before hosting.
+                specialty = "",
+                country = "",
+                governorate = "",
+                city = "",
+                profilePicture = null,
+                // "By tapping Finish you agree to the Terms of Use and Privacy Policy" is shown under the button.
+                tosAccepted = true
             ),
             onSuccess = onLoginSuccess
         )
@@ -491,14 +455,15 @@ fun LoginAuthScreen(
         AuthStep.REG_PROFILE -> RegistrationStepScaffold(
             step = 1,
             title = appString(Res.string.reg_profile_title),
-            subtitle = appString(Res.string.reg_profile_subtitle),
+            subtitle = appString(Res.string.reg_about_you_subtitle),
             isBusy = isAuthenticating,
             error = error,
-            primaryText = appString(Res.string.next),
-            primaryEnabled = regFullName.isNotBlank(),
-            onPrimary = { goTo(AuthStep.REG_PLACE) },
+            primaryText = appString(if (isAuthenticating) Res.string.creating_account else Res.string.finish),
+            primaryEnabled = RegistrationRules.isValidFullName(regFullName) && regPhoneNumber.isNotBlank(),
+            onPrimary = { finishRegistration() },
             onBack = { startOver() },
             secondary = {
+                AuthTermsNote(onTerms = showTerms, onPrivacy = showPrivacy, text = appString(Res.string.reg_finish_terms_note))
                 TextButton(onClick = { startOver() }, enabled = !isAuthenticating) {
                     Text(appString(Res.string.start_over_with_a_different_account), style = MaterialTheme.typography.labelLarge)
                 }
@@ -510,13 +475,6 @@ fun LoginAuthScreen(
                 if (firebaseEmail.endsWith("@privaterelay.appleid.com", ignoreCase = true)) sharedText("signed_in_with_apple_hidden_email")
                 else sharedText("signed_in_as_x", firebaseEmail)
             )
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                ProfilePicturePickerField(pictureFile = regProfilePic, onPictureSelected = { regProfilePic = it })
-                Column {
-                    Text(appString(Res.string.profile_picture_2), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                    Text(appString(Res.string.optional), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
             InputField(
                 value = regFullName,
                 onValueChange = { regFullName = it; localErrorMessage = null },
@@ -526,90 +484,6 @@ fun LoginAuthScreen(
                 modifier = Modifier.fillMaxWidth().testTag("registration_full_name"),
                 singleLine = true
             )
-            InputField(
-                value = regSpecialty,
-                onValueChange = { regSpecialty = it },
-                label = appString(Res.string.profession_job_title_optional),
-                placeholder = appString(Res.string.e_g_dermatologist_architect_coworking_mana),
-                leadingIcon = Icons.Default.Badge,
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true
-            )
-        }
-
-        AuthStep.REG_PLACE -> RegistrationStepScaffold(
-            step = 2,
-            title = appString(Res.string.reg_place_title),
-            subtitle = appString(Res.string.reg_place_subtitle),
-            isBusy = isAuthenticating,
-            error = error,
-            primaryText = appString(Res.string.next),
-            primaryEnabled = regGovernorateArea.isNotBlank() && !locatingPlace,
-            onPrimary = { goTo(AuthStep.REG_WHATSAPP) },
-            onBack = { goTo(AuthStep.REG_PROFILE) }
-        ) {
-            // Two ways in: the device's position (country, area and city filled by the platform geocoder), or the country and
-            // area dropdowns. The city is never typed: it comes from the detected position, else the area stands for it.
-            OutlinedButton(
-                onClick = { if (!locatingPlace) requestPlaceLocation() },
-                enabled = !isAuthenticating && !locatingPlace,
-                modifier = Modifier.fillMaxWidth().testTag("registration_use_location")
-            ) {
-                if (locatingPlace) {
-                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                } else {
-                    Icon(Icons.Default.MyLocation, contentDescription = null, modifier = Modifier.size(18.dp))
-                }
-                Spacer(modifier = Modifier.width(Spacing.sm))
-                Text(appString(if (locatingPlace) Res.string.reg_locating else Res.string.reg_use_my_location))
-            }
-            CountryDropdownField(
-                selectedCountry = regCountry,
-                onCountrySelected = {
-                    if (it.isoCode != regCountry.isoCode) { regGovernorateArea = ""; regCity = "" }
-                    regCountry = it
-                    localErrorMessage = null
-                },
-                modifier = Modifier.fillMaxWidth()
-            )
-            val areas = remember(regCountry.isoCode) { com.example.data.model.Regions.of(regCountry.isoCode) }
-            if (areas.isNotEmpty()) {
-                com.example.ui.components.SelectField(
-                    label = appString(Res.string.reg_area),
-                    options = areas,
-                    selected = regGovernorateArea.takeIf { it in areas },
-                    optionLabel = { com.example.data.model.Regions.label(regCountry.isoCode, it, com.example.ui.util.AppLanguage.current()) },
-                    onSelect = { regGovernorateArea = it; regCity = ""; localErrorMessage = null },
-                    placeholder = appString(Res.string.reg_area_choose),
-                    modifier = Modifier.fillMaxWidth().testTag("registration_area")
-                )
-            } else {
-                InputField(
-                    value = regGovernorateArea,
-                    onValueChange = { regGovernorateArea = it; regCity = ""; localErrorMessage = null },
-                    label = appString(Res.string.reg_area),
-                    placeholder = appString(Res.string.reg_area_choose),
-                    leadingIcon = Icons.Default.LocationOn,
-                    modifier = Modifier.fillMaxWidth().testTag("registration_area"),
-                    singleLine = true
-                )
-            }
-            if (regCity.isNotBlank() && regCity != regGovernorateArea) {
-                AuthInfoLine(Icons.Default.LocationCity, regCity)
-            }
-        }
-
-        AuthStep.REG_WHATSAPP -> RegistrationStepScaffold(
-            step = 3,
-            title = appString(Res.string.reg_whatsapp_title),
-            subtitle = appString(Res.string.hosts_and_guests_reach_you_here_never_show),
-            isBusy = isAuthenticating,
-            error = error,
-            primaryText = appString(if (isAuthenticating) Res.string.creating_account else Res.string.finish),
-            primaryEnabled = tosAccepted && (regPhoneNumber.isNotBlank() || !resumePhoneE164.isNullOrBlank()),
-            onPrimary = { finishRegistration() },
-            onBack = { goTo(AuthStep.REG_PLACE) }
-        ) {
             PhoneNumberField(
                 country = regWhatsAppCountry,
                 onCountryChange = { regWhatsAppCountry = it },
@@ -617,7 +491,7 @@ fun LoginAuthScreen(
                 onNumberChange = { regPhoneNumber = it; localErrorMessage = null },
                 label = appString(Res.string.whatsapp_number_2),
                 placeholder = "71 234 567",
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().testTag("registration_whatsapp")
             )
             // iOS gives apps no access to the SIM number: there the keyboard's AutoFill offers the person's own number
             // (PhoneNumberField's phone content type), so the button is shown only where the system picker exists.
@@ -626,46 +500,10 @@ fun LoginAuthScreen(
                 Spacer(modifier = Modifier.width(Spacing.sm))
                 Text(appString(Res.string.use_this_phone_s_number), style = MaterialTheme.typography.labelLarge)
             }
-            Row(
-                modifier = Modifier.fillMaxWidth().clickable { tosAccepted = !tosAccepted }.testTag("registration_terms"),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Checkbox(checked = tosAccepted, onCheckedChange = { tosAccepted = it })
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(appString(Res.string.reg_terms_agree), style = MaterialTheme.typography.bodyMedium)
-                    Row {
-                        TextButton(onClick = showTerms, contentPadding = PaddingValues(horizontal = Spacing.xs)) {
-                            Text(appString(Res.string.terms_of_use), style = MaterialTheme.typography.labelMedium)
-                        }
-                        TextButton(onClick = showPrivacy, contentPadding = PaddingValues(horizontal = Spacing.xs)) {
-                            Text(appString(Res.string.privacy_policy), style = MaterialTheme.typography.labelMedium)
-                        }
-                    }
-                }
-            }
         }
     }
 
     showLegalDocument?.let { doc ->
         com.example.ui.components.LegalDocumentDialog(document = doc, onDismiss = { showLegalDocument = null })
     }
-}
-
-
-/** What "Use my current location" found on registration step 2. */
-private data class RegistrationPlace(val country: com.example.data.model.Country?, val area: String, val city: String)
-
-/** Device position → English address → country, area and city; null when there is no fix or no usable address. */
-private suspend fun detectRegistrationPlace(): RegistrationPlace? {
-    val provider = com.example.util.LocationProvider.current ?: return null
-    val geocoder = com.example.util.Geocoding.current ?: return null
-    val point = (com.example.util.locate(provider, fallbackToLast = true) as? com.example.util.LocateResult.Found)?.point ?: return null
-    val hit = geocoder.reverse(point.latitude, point.longitude, "en") ?: return null
-    val code = hit.countryCode?.uppercase().orEmpty()
-    val country = com.example.data.model.COUNTRIES.firstOrNull { it.isoCode.equals(code, ignoreCase = true) }
-    val rawArea = hit.adminArea ?: hit.subAdminArea
-    val area = com.example.data.model.Regions.match(code, rawArea) ?: rawArea.orEmpty()
-    val city = (hit.locality ?: hit.subAdminArea).orEmpty()
-    if (area.isBlank() && city.isBlank()) return null
-    return RegistrationPlace(country, area.ifBlank { city }, city)
 }

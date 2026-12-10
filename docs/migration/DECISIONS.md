@@ -87,3 +87,14 @@ golden-v1047 is kept as the record of the untouched app. A new owner-approved ch
 - **M5 defaults approved:** D12 numbers and times follow the device/app language as today; D14 install attribution only with the free
   Google Play Install Referrer and Apple campaign links, no paid vendor; D15 public listing photos stay on Firebase/Google CDN; D17 listing
   search unchanged (geohash) until the data shows a need; demo data only in Android debug builds, never in store builds.
+
+## Owner decisions, 10 Dec 2026 (§125)
+- **Sign-up is one screen** (owner chose "Name + WhatsApp"): "About you" asks the full name (prefilled from Google/Apple, also on a
+  resumed sign-up) and the WhatsApp number; Finish, with "By tapping Finish you agree to the Terms of Use and Privacy Policy" under
+  it (`tosAccepted` still sent and recorded by the server). Removed from sign-up: photo, profession, country, area/city, "use my
+  location" and the terms checkbox. Collected when first needed by the existing `RequirementsSheet` (photo before a first
+  booking; country and city, now with "Use my current location", before hosting). The profile screen still edits everything.
+  New profiles store `country: ""` (not "Lebanon"); the drawer shows "—" until a place is saved. Approved renders:
+  `registration*`, `requirements_host*` (`approved-changes.json`).
+- **Listing flow** (owner: "the space and details steps wrap together, the space doesn't need a cover photo, divisions are the core
+  element; edits use the same modal"): plan §125 step 3, recorded with its renders when it lands.

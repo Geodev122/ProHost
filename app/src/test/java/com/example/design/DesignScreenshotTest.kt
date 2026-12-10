@@ -301,8 +301,11 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
             "auth_password_create" -> LoginAuthScreen(onLoginSuccess = {}, authViewModel = AuthViewModel(vm.repository), initialStepName = "PASSWORD", initialEmail = "rana@example.com", initialIntentName = "CREATE")
             "auth_forgot" -> LoginAuthScreen(onLoginSuccess = {}, authViewModel = AuthViewModel(vm.repository), initialStepName = "FORGOT_PASSWORD", initialEmail = "rana@example.com")
             "auth_reset_sent" -> LoginAuthScreen(onLoginSuccess = {}, authViewModel = AuthViewModel(vm.repository), initialStepName = "RESET_SENT", initialEmail = "rana@example.com")
-            "registration_2" -> LoginAuthScreen(onLoginSuccess = {}, authViewModel = AuthViewModel(vm.repository), initialStepName = "REG_PLACE")
-            "registration_3" -> LoginAuthScreen(onLoginSuccess = {}, authViewModel = AuthViewModel(vm.repository), initialStepName = "REG_WHATSAPP")
+            // Sign-up is one screen since 10 Dec 2026: registration = empty, _2 = filled in, _3 = the WhatsApp number error.
+            "registration_2" -> LoginAuthScreen(onLoginSuccess = {}, authViewModel = AuthViewModel(vm.repository), initialStepName = "REG_PROFILE",
+                initialFullName = "Rana Haddad", initialPhone = "71 234 567")
+            "registration_3" -> LoginAuthScreen(onLoginSuccess = {}, authViewModel = AuthViewModel(vm.repository), initialStepName = "REG_PROFILE",
+                initialFullName = "Rana Haddad", initialPhone = "71", initialPhoneError = true)
             "profile_verify_email" -> {
                 LaunchedEffect(Unit) { vm.showEmailVerificationReminderForTest() }
                 SpecialistProfileScreen(viewModel = vm)

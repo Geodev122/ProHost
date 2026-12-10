@@ -214,7 +214,8 @@ fun DrawerIdentityCard(
                     ) {
                         Icon(Icons.Default.LocationOn, contentDescription = null, tint = pro.onBrandHeader.copy(alpha = 0.8f), modifier = Modifier.size(14.dp))
                         Text(
-                            text = user?.city?.ifBlank { user.governorate.ifBlank { user.country } } ?: "—",
+                            // Sign-up no longer asks for a place (10 Dec 2026): until hosting asks for it, show a dash.
+                            text = user?.city?.ifBlank { user.governorate.ifBlank { user.country } }?.ifBlank { "—" } ?: "—",
                             style = MaterialTheme.typography.labelSmall,
                             color = pro.onBrandHeader.copy(alpha = 0.9f),
                             fontWeight = FontWeight.Medium,

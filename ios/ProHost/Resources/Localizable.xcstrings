@@ -6503,23 +6503,6 @@
         }
       }
     },
-    "e_g_dermatologist_architect_coworking_mana": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "e.g. Dermatologist, Architect, Coworking Manager"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "مثلًا طبيب جلدية، مهندس معماري، مدير مساحة عمل مشتركة"
-          }
-        }
-      }
-    },
     "e_g_maya_haddad": {
       "extractionState": "manual",
       "localizations": {
@@ -8624,23 +8607,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "صورة المضيف"
-          }
-        }
-      }
-    },
-    "hosts_and_guests_reach_you_here_never_show": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hosts and guests reach you here. Never shown publicly."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يتواصل معك المضيفون والضيوف هنا. لا يُعرض للعامة أبدًا."
           }
         }
       }
@@ -13421,23 +13387,6 @@
         }
       }
     },
-    "please_agree_to_the_terms_of_use_and_priva": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Please agree to the Terms of Use and Privacy Policy to continue"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يرجى الموافقة على شروط الاستخدام وسياسة الخصوصية للمتابعة"
-          }
-        }
-      }
-    },
     "please_enter_a_valid_email_address": {
       "extractionState": "manual",
       "localizations": {
@@ -15223,36 +15172,36 @@
         }
       }
     },
-    "reg_area": {
+    "reg_about_you_subtitle": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Area"
+            "value": "Hosts and guests reach you on WhatsApp. Your number is never shown publicly."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "المنطقة"
+            "value": "يتواصل معك المضيفون والضيوف عبر واتساب. رقمك لا يُعرض للعامة أبدًا."
           }
         }
       }
     },
-    "reg_area_choose": {
+    "reg_finish_terms_note": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose your area"
+            "value": "By tapping Finish you agree to the Terms of Use and Privacy Policy."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اختر منطقتك"
+            "value": "بالضغط على «إنهاء» توافق على شروط الاستخدام وسياسة الخصوصية."
           }
         }
       }
@@ -15280,64 +15229,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn't detect your location. Choose your country and area below."
+            "value": "Couldn't detect your location. Choose your country and type your city."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعذّر تحديد موقعك. اختر بلدك ومنطقتك أدناه."
-          }
-        }
-      }
-    },
-    "reg_place_subtitle": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "We show you nearby spaces first."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "نعرض لك المساحات القريبة أولاً."
-          }
-        }
-      }
-    },
-    "reg_place_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Where do you work?"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أين تعمل؟"
-          }
-        }
-      }
-    },
-    "reg_profile_subtitle": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hosts and guests see your name and photo."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يرى المضيفون والضيوف اسمك وصورتك."
+            "value": "تعذّر تحديد موقعك. اختر بلدك واكتب مدينتك."
           }
         }
       }
@@ -15359,23 +15257,6 @@
         }
       }
     },
-    "reg_terms_agree": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I agree to the Terms of Use and Privacy Policy"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أوافق على شروط الاستخدام وسياسة الخصوصية"
-          }
-        }
-      }
-    },
     "reg_use_my_location": {
       "extractionState": "manual",
       "localizations": {
@@ -15389,23 +15270,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "استخدم موقعي الحالي"
-          }
-        }
-      }
-    },
-    "reg_whatsapp_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your WhatsApp number"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "رقم واتساب الخاص بك"
           }
         }
       }

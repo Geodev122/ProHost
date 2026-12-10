@@ -251,6 +251,26 @@ class AuthViewModelTest {
     }
 
     @Test
+    fun `the one-screen sign-up sends name, WhatsApp and consent, with no place, profession or photo`() {
+        gateway.signedInUid = "uid-2"
+        var done = false
+        vm.completePendingRegistration(
+            AuthViewModel.PendingRegistration(
+                fullName = "Rana Haddad", email = "rana@example.com", phoneE164 = "+96170123456",
+                specialty = "", country = "", governorate = "", city = "", profilePicture = null, tosAccepted = true
+            )
+        ) { done = true }
+        assertTrue(done)
+        val sent = session.registered!!
+        assertEquals("+96170123456", sent.phone)
+        assertEquals("", sent.country)
+        assertEquals("", sent.city)
+        assertEquals("", sent.specialty)
+        assertNull(sent.profilePictureUrl)
+        assertTrue(sent.tosAccepted)
+    }
+
+    @Test
     fun `registration without a session asks to sign in again`() {
         vm.completePendingRegistration(
             AuthViewModel.PendingRegistration("R", "r@e.co", "", "", "", "", "", null, true)

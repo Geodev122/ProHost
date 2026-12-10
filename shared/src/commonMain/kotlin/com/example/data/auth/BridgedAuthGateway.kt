@@ -36,6 +36,7 @@ interface AuthBridge {
     }
     fun currentEmail(): String? = null
     fun currentPhoneNumber(): String? = null
+    fun currentDisplayName(): String? = null
     /** The ID token's `role` claim, fetching a fresh token first when [forceRefresh] (Android `getIdToken(force)`). */
     fun readRoleClaim(forceRefresh: Boolean, completion: (TokenReply) -> Unit) { completion(TokenReply(null, null)) }
     /** Forces a fresh ID token for the signed-in user (no-op when signed out). */
@@ -48,7 +49,7 @@ class TokenReply(val value: String?, val error: String?)
 /** The signed-in account behind [bridge] as [SignedInUser]; token failures throw, as Firebase's `getIdToken` does on Android. */
 fun signedInUserOf(bridge: AuthBridge): SignedInUser? {
     val uid = bridge.currentUid() ?: return null
-    return SignedInUser(uid = uid, email = bridge.currentEmail(), phoneNumber = bridge.currentPhoneNumber()) { force ->
+    return SignedInUser(uid = uid, email = bridge.currentEmail(), phoneNumber = bridge.currentPhoneNumber(), displayName = bridge.currentDisplayName()) { force ->
         awaitToken { done -> bridge.readRoleClaim(force, done) }
     }
 }

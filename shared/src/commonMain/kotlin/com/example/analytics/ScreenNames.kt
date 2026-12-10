@@ -43,9 +43,7 @@ object ScreenNames {
         "PASSWORD" -> "auth_password"
         "FORGOT_PASSWORD" -> "auth_forgot_password"
         "RESET_SENT" -> "auth_reset_sent"
-        "REG_PROFILE" -> "registration_profile"
-        "REG_PLACE" -> "registration_place"
-        "REG_WHATSAPP" -> "registration_whatsapp"
+        "REG_PROFILE" -> "registration_profile" // the one registration screen since 10 Dec 2026 (was 3 steps)
         else -> "auth_" + step.lowercase()
     }
 

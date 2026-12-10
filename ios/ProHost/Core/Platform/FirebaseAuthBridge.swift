@@ -55,6 +55,8 @@ final class FirebaseAuthBridge: NSObject, AuthBridge {
 
     func currentPhoneNumber() -> String? { Auth.auth().currentUser?.phoneNumber }
 
+    func currentDisplayName() -> String? { Auth.auth().currentUser?.displayName }
+
     func readRoleClaim(forceRefresh: Bool, completion: @escaping (TokenReply) -> Void) {
         guard let user = Auth.auth().currentUser else {
             return completion(TokenReply(value: nil, error: "No signed-in Firebase user"))

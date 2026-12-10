@@ -920,3 +920,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 10 Dec 2026 — Release 1.0.59 (59) / iOS 1.0.4: the new-listing save fix (bdabc66) alone, no UI change. NIGHTHAWK 0 critical /
   0 high; CI on bdabc66: Migration Checks, Admin Web, Android build + unit tests + R8, iOS CI green; Parity Gate red only for the 25
   photo renders that are also red on main (Unsplash re-encode, fixed in bd511be). Production at 100 % (owner rule).
+- 10 Dec 2026 — §125 step 2 (owner: "Name + WhatsApp"): sign-up is one screen (full name + WhatsApp, Finish with the terms line);
+  photo, country and city are asked when first needed (RequirementsSheet, now with "Use my current location"). Ships in 1.0.60 /
+  iOS 1.0.5 (iOS 1.0.3 is live since 4 Dec; the listing-save hotfix is 1.0.59 / iOS 1.0.4).

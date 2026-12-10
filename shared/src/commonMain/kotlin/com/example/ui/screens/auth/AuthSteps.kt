@@ -58,7 +58,6 @@ import com.example.shared.resources.reset_sent_hint
 import com.example.shared.resources.reset_subtitle
 import com.example.shared.resources.reset_title
 import com.example.shared.resources.terms_of_use
-import com.example.shared.resources.wizard_step_x_of_x
 import com.example.shared.resources.you_example_com
 import com.example.ui.util.appString
 import com.example.ui.util.AppImage
@@ -197,10 +196,10 @@ private fun AuthBackdrop() {
 
 /** Small "By continuing you agree to the Terms of Use and Privacy Policy." line with tappable documents. */
 @Composable
-fun AuthTermsNote(onTerms: () -> Unit, onPrivacy: () -> Unit) {
+fun AuthTermsNote(onTerms: () -> Unit, onPrivacy: () -> Unit, text: String = appString(Res.string.auth_terms_note)) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
         Text(
-            appString(Res.string.auth_terms_note),
+            text,
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
@@ -496,24 +495,9 @@ fun ResetSentStep(email: String, countdownSeconds: Int, isBusy: Boolean, onResen
     }
 }
 
-// ---- 6. Registration (three short steps) -------------------------------------------------------
+// ---- 6. Registration (one screen: name + WhatsApp, 10 Dec 2026) ---------------------------------
 
-/** "Step 1 of 3" progress for the registration steps. */
-@Composable
-fun RegistrationProgress(step: Int, total: Int = 3) {
-    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
-        repeat(total) { i ->
-            Surface(
-                color = if (i < step) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
-                shape = MaterialTheme.shapes.extraSmall,
-                modifier = Modifier.height(4.dp).width(28.dp)
-            ) {}
-        }
-        Spacer(Modifier.width(Spacing.sm))
-        Text(appString(Res.string.wizard_step_x_of_x, step, total), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
+/** The registration screen's frame: title, fields, the primary action and what goes under it. */
 @Composable
 fun RegistrationStepScaffold(
     step: Int,
@@ -546,7 +530,6 @@ fun RegistrationStepScaffold(
             secondary?.invoke()
         }
     ) {
-        RegistrationProgress(step)
         content()
     }
 }

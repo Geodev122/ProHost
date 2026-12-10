@@ -205,7 +205,6 @@
     <string name="e_g_1_20_people_at_8_per_person_21_60_at_6">مثلًا 1–20 شخصًا بـ 8$ للشخص، و21–60 بـ 6$. اترك الحد الأقصى للفئة الأخيرة فارغًا لعدم وجود حد.</string>
     <string name="e_g_beirut">مثلًا بيروت</string>
     <string name="e_g_dentalclinic">مثلًا DentalClinic</string>
-    <string name="e_g_dermatologist_architect_coworking_mana">مثلًا طبيب جلدية، مهندس معماري، مدير مساحة عمل مشتركة</string>
     <string name="e_g_maya_haddad">مثلًا مايا حداد</string>
     <string name="e_g_mount_lebanon">مثلًا جبل لبنان</string>
     <string name="e_g_space_already_reserved_for_client_work">مثلًا المساحة محجوزة مسبقًا لورش عمل العملاء</string>
@@ -275,7 +274,6 @@
     <string name="hidden">مخفي</string>
     <string name="hide_navigation">إخفاء شريط التنقّل</string>
     <string name="high_accuracy_gps_locate">تحديد الموقع بدقة عالية</string>
-    <string name="hosts_and_guests_reach_you_here_never_show">يتواصل معك المضيفون والضيوف هنا. لا يُعرض للعامة أبدًا.</string>
     <string name="hosts_and_guests_reach_you_on_whatsapp_it">يتواصل معك المضيفون والضيوف على واتساب. لا يُعرض للعامة أبدًا.</string>
     <string name="hosts_reach_you_here">يتواصل معك المضيفون هنا</string>
     <string name="i_am_the_space_owner">أنا مالك المساحة</string>
@@ -654,9 +652,7 @@
     <string name="phone_hint_unavailable">لا يوجد رقم على هذا الهاتف لمشاركته. اكتب رقم واتساب يدويًا.</string>
     <string name="reg_use_my_location">استخدم موقعي الحالي</string>
     <string name="reg_locating">جارٍ تحديد موقعك…</string>
-    <string name="reg_location_failed">تعذّر تحديد موقعك. اختر بلدك ومنطقتك أدناه.</string>
-    <string name="reg_area">المنطقة</string>
-    <string name="reg_area_choose">اختر منطقتك</string>
+    <string name="reg_location_failed">تعذّر تحديد موقعك. اختر بلدك واكتب مدينتك.</string>
     <string name="listing_requests_summary">طلباتك هنا: %1$d نشط · %2$d قيد الانتظار · %3$d مغلق</string>
     <string name="listing_requests_open">افتح إيجاراتي</string>
     <string name="rooms_title">مساحات للإيجار (%1$d)</string>
@@ -916,7 +912,6 @@
     <string name="person_2">\u0020/ للشخص</string>
     <string name="pick_an_end_date">اختر تاريخ انتهاء</string>
     <string name="pick_at_least_one_hour_shift_or_day_this_r">اختر ساعة أو مناوبة أو يومًا واحدًا على الأقل تُعرض فيه هذه الغرفة (الأوقات المعروضة أعلاه).</string>
-    <string name="please_agree_to_the_terms_of_use_and_priva">يرجى الموافقة على شروط الاستخدام وسياسة الخصوصية للمتابعة</string>
     <string name="please_enter_a_valid_email_address">يرجى إدخال بريد إلكتروني صالح</string>
     <string name="please_enter_a_valid_number_with_its_count">يرجى إدخال رقم صالح مع رمز البلد.</string>
     <string name="please_enter_your_whatsapp_number_with_its">يرجى إدخال رقم واتساب مع رمز البلد</string>
@@ -1178,11 +1173,8 @@
     <string name="auth_password_create_title">اختر كلمة مرور</string>
     <string name="auth_terms_note">بالمتابعة فإنك توافق على</string>
     <string name="reg_profile_title">عرّفنا بنفسك</string>
-    <string name="reg_profile_subtitle">يرى المضيفون والضيوف اسمك وصورتك.</string>
-    <string name="reg_place_title">أين تعمل؟</string>
-    <string name="reg_place_subtitle">نعرض لك المساحات القريبة أولاً.</string>
-    <string name="reg_whatsapp_title">رقم واتساب الخاص بك</string>
-    <string name="reg_terms_agree">أوافق على شروط الاستخدام وسياسة الخصوصية</string>
+    <string name="reg_about_you_subtitle">يتواصل معك المضيفون والضيوف عبر واتساب. رقمك لا يُعرض للعامة أبدًا.</string>
+    <string name="reg_finish_terms_note">بالضغط على «إنهاء» توافق على شروط الاستخدام وسياسة الخصوصية.</string>
     <string name="finish">إنهاء</string>
     <string name="create_listing">إنشاء إعلان</string>
     <string name="space_name">اسم المساحة</string>

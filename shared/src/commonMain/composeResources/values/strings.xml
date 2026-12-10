@@ -206,7 +206,6 @@
     <string name="e_g_1_20_people_at_8_per_person_21_60_at_6">e.g. 1–20 people at $8 per person, 21–60 at $6. Leave the last tier's max empty for no upper limit.</string>
     <string name="e_g_beirut">e.g. Beirut</string>
     <string name="e_g_dentalclinic">e.g. DentalClinic</string>
-    <string name="e_g_dermatologist_architect_coworking_mana">e.g. Dermatologist, Architect, Coworking Manager</string>
     <string name="e_g_maya_haddad">e.g. Maya Haddad</string>
     <string name="e_g_mount_lebanon">e.g. Mount Lebanon</string>
     <string name="e_g_space_already_reserved_for_client_work">e.g., Space already reserved for client workshops</string>
@@ -276,7 +275,6 @@
     <string name="hidden">HIDDEN</string>
     <string name="hide_navigation">Hide navigation</string>
     <string name="high_accuracy_gps_locate">High-Accuracy GPS Locate</string>
-    <string name="hosts_and_guests_reach_you_here_never_show">Hosts and guests reach you here. Never shown publicly.</string>
     <string name="hosts_and_guests_reach_you_on_whatsapp_it">Hosts and guests reach you on WhatsApp. It's never shown publicly.</string>
     <string name="hosts_reach_you_here">Hosts reach you here</string>
     <string name="i_am_the_space_owner">I am the space owner</string>
@@ -655,9 +653,7 @@
     <string name="phone_hint_unavailable">This phone has no number to share. Type your WhatsApp number instead.</string>
     <string name="reg_use_my_location">Use my current location</string>
     <string name="reg_locating">Finding your location…</string>
-    <string name="reg_location_failed">Couldn't detect your location. Choose your country and area below.</string>
-    <string name="reg_area">Area</string>
-    <string name="reg_area_choose">Choose your area</string>
+    <string name="reg_location_failed">Couldn't detect your location. Choose your country and type your city.</string>
     <string name="listing_requests_summary">Your requests here: %1$d active · %2$d pending · %3$d closed</string>
     <string name="listing_requests_open">Open My Rentals</string>
     <string name="rooms_title">Spaces to rent (%1$d)</string>
@@ -917,7 +913,6 @@
     <string name="person_2">\u0020/ person</string>
     <string name="pick_an_end_date">Pick an end date</string>
     <string name="pick_at_least_one_hour_shift_or_day_this_r">Pick at least one hour, shift or day this room is offered (offered times above).</string>
-    <string name="please_agree_to_the_terms_of_use_and_priva">Please agree to the Terms of Use and Privacy Policy to continue</string>
     <string name="please_enter_a_valid_email_address">Please enter a valid email address</string>
     <string name="please_enter_a_valid_number_with_its_count">Please enter a valid number with its country code.</string>
     <string name="please_enter_your_whatsapp_number_with_its">Please enter your WhatsApp number with its country code</string>
@@ -1179,11 +1174,8 @@
     <string name="auth_password_create_title">Choose a password</string>
     <string name="auth_terms_note">By continuing you agree to our</string>
     <string name="reg_profile_title">About you</string>
-    <string name="reg_profile_subtitle">Hosts and guests see your name and photo.</string>
-    <string name="reg_place_title">Where do you work?</string>
-    <string name="reg_place_subtitle">We show you nearby spaces first.</string>
-    <string name="reg_whatsapp_title">Your WhatsApp number</string>
-    <string name="reg_terms_agree">I agree to the Terms of Use and Privacy Policy</string>
+    <string name="reg_about_you_subtitle">Hosts and guests reach you on WhatsApp. Your number is never shown publicly.</string>
+    <string name="reg_finish_terms_note">By tapping Finish you agree to the Terms of Use and Privacy Policy.</string>
     <string name="finish">Finish</string>
     <string name="create_listing">Create listing</string>
     <string name="space_name">Space name</string>

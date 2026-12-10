@@ -4,6 +4,16 @@ One entry per executed step, newest at the bottom. Every step names its evidence
 
 Gate tooling in place (8 Nov 2026): `Parity Gate` workflow (build + unit tests + R8 + 280-render diff vs `refs/design-shots/golden-v1047`, never deploys), `Migration Checks` (shared TS/Kotlin test vectors, parity-table check, diff-tool tests), `scripts/migration/{diff_shots,fetch_ref,compare_android_ios,export_vectors,gen_parity_table,web_smoke}`.
 
+### 10 Dec 2026 — §125 step 2: sign-up is one screen (owner: "Name + WhatsApp")
+- `LoginAuthScreen` registration = `REG_PROFILE` "About you" only: full name (prefilled from Google/Apple and, new, from the
+  account's display name on a resumed sign-up: `SignedInUser.displayName`, iOS `AuthBridge.currentDisplayName`) + WhatsApp (SIM
+  picker offered once on Android), Finish, terms line under it. `REG_PLACE` / `REG_WHATSAPP` removed (`authStepFromSaved` maps them
+  to `REG_PROFILE`); `RegistrationRules.isValidFullName` (2..100) gates Finish; profiles store a blank country/city/profession.
+- `RequirementsSheet` (hosting) gains "Use my current location" (`ui/util/PlacePrefill.kt`, moved from sign-up) and starts from the
+  device country. Drawer shows "—" for an empty place. 2 strings added, 1 reworded, 10 unused removed (EN+AR; Compose resources and
+  the iOS catalog regenerated, parity 0/0). Tests: `RegistrationRulesTest`, `AuthViewModelTest` (one-screen payload),
+  `ScreenNamesTest`. Renders `registration*` and `requirements_host*` approved (`approved-changes.json`, `DECISIONS.md`).
+
 ### 10 Dec 2026 — §125 step 1b: consent on a resumed sign-up (server only)
 - `functions/src/roles/registrationDraft.ts` (pure: format check, `consentFields`, `shouldMailVerification`) used by both
   `assignInitialRole` branches; the existing-role branch (a resumed sign-up) now stamps `tosAcceptedAtMillis` / `consentVersion` once

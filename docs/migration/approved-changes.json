@@ -1,8 +1,14 @@
 {
   "_comment": "Renders that differ from the golden baseline on purpose. The Parity Gate reports them as APPROVED instead of failing. Emptied 3 Dec 2026 when golden-v1058 (the app as of 1.0.58, frozen clock) replaced golden-v1047; add an entry only for an owner-approved change, and remove it at the next golden.",
-  "prefixes": [],
+  "prefixes": [
+    "registration",
+    "requirements_host"
+  ],
   "files": [],
-  "why": {},
+  "why": {
+    "registration": "Owner 10 Dec 2026: sign-up is one screen, full name + WhatsApp (no photo, profession, country or area; terms line under Finish). registration = empty, _2 = filled in, _3 = number error.",
+    "requirements_host": "Owner 10 Dec 2026 (sign-up change): hosting's country-and-city step gains 'Use my current location' (moved from sign-up)."
+  },
   "suffixes": [],
   "_comment_suffixes": "Emptied 3 Dec 2026: golden-v1058 already has the 23 Nov dark-mode contrast, so every _dark render must match it again."
 }
