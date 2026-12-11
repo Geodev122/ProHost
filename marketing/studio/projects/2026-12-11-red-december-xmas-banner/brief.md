@@ -13,3 +13,8 @@
   "New hosts · 1 listing, yearly plan · use the code by 31 Dec". Never "free until 31 Dec". ProHost mark + wordmark once.
 - **Look:** navy #001f4e, orange #fd631d, paper #fefefc, Inter (+ Fraunces display, OFL, `fonts/`), plus Christmas red,
   gold, pine, snow. Gradients, light and shadows allowed for this banner (owner's ask). No people, no AI imagery.
+
+## The pick (11 Dec 2026)
+The owner chose **sample 12, Torn wrapping paper** (`concepts/c12-torn-paper.html`). Tiles exported to
+`public/social/xmas_red_december_1..3.jpg`; captions `rdxmas1..3` in `marketing/social/captions.json`. Published as the new
+top row; the owner archives the old row (rdgrid1-3) in the app.
