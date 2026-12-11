@@ -706,6 +706,10 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
 - 2026-12-11: Red December grid row live on @prohost.app (owner's OK in chat, "to your taste"): English set, bilingual
   EN + Lebanese AR captions (`captions.json` rdgrid3, rdgrid2, rdgrid1; files in `public/social/`), published with `igpublish` 03, 02,
   01; `igmedia` shows it as the top row (12 posts). Approval page, Calendar task and tracker L4 marked done. Details: `docs/OPS_LOG.md` 11 Dec.
+- 2026-12-11: The owner turned that row down (tiles read alone, no Christmas, too plain) and asked for one creative Christmas
+  picture across the three posts, 20+ samples first. Built `kit/banner.js` (panorama → 3 posts, seam lint, profile preview) and 22
+  hand-drawn samples (`marketing/studio/projects/2026-12-11-red-december-xmas-banner/`), all lint-clean; gallery sent for the pick.
+  After the pick: the owner archives rdgrid1-3, then rdxmas3/2/1 are published. Details: `docs/OPS_LOG.md` 11 Dec.
 - 2026-12-10: YouTube Pro Host guide videos (owner request): 2 videos (sign-in → published listing; requests, Manage, edit and
   price, Renting Progress, revenue) × EN and Lebanese AR × Shorts 1080×1920 and landscape 1920×1080, from real app screens
   (Design Screenshots `data=tutorial`, refs tutorial-v2 and tutorial-v2b; `Tap.LastLiteral` for taps behind a sheet) with

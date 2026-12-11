@@ -8,7 +8,7 @@
 6. Key ornament: a giant brass key hanging like a bauble from a red ribbon, tag "REDDECEMBER".
 7. Tree of spaces: a Christmas tree made of stacked isometric rooms, the ProHost pin as the star.
 8. Frosted window: "12 months free" wiped through the frost, a warm lit office inside.
-9. Departure board: split-flap board "2027 · Gate REDDECEMBER · Premium · On time".
+9. Departure board: split-flap board at night, Premium / Office / Clinic / Coworking from gate REDDECEMBER, "12 MO FREE" (no year: it could read as a calendar-year promise).
 10. Gingerbread village: an office, a clinic and a coworking space in gingerbread and icing.
 11. Neon on brick: "Red December" in neon over a snowy brick wall with a wreath.
 12. Torn wrapping paper: Christmas paper torn open across the row, revealing navy and the offer.

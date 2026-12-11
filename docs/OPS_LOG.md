@@ -1217,3 +1217,13 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   Fix written and tested in Geodev122/social-agent (`graph.test.ts` fails on the old code); its push to `main` (= deploy) waits
   for the owner's approval. Token 18 days left in both copies (social-agent `igsmoke` 48883905239; ProHost `iginsights`
   48885517429 "studio token: 18 days left"). Webhook and pollers healthy. Tracker J6 stays open (running).
+- 11 Dec 2026 — **Red December banner redone as one Christmas picture (owner request).** The owner turned down the posted row
+  (rdgrid1-3): each tile read as its own image, nothing said Christmas, and it looked pale and basic like the rest of the grid.
+  They asked for one creative Christmas picture across the three posts, in the brand, and at least 20 samples to choose from.
+  Answers: hand-drawn in code (no paid AI images), short English on the banner, captions EN + Lebanese AR, and the new row
+  replaces the old one (the owner archives rdgrid1-3 in the app; the API can't).
+- New kit tool `marketing/studio/kit/banner.js`: one 3104×1350 panorama → three 1080×1350 posts that meet exactly in the profile's
+  3:4 crops (seams at x 1046 and 2058), plus a row preview, a phone profile mock and a lint (text across a seam, in the bleed, or
+  wider than its box). Project `marketing/studio/projects/2026-12-11-red-december-xmas-banner/` (22 concepts, shared shell,
+  Fraunces OFL display font, gallery page source). Every sample: lint 0 errors. Sample 9's board said "PREMIUM 2027" (could read
+  as a calendar-year promise); changed to "PREMIUM". Nothing published; waiting for the owner's pick.
