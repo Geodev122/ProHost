@@ -1227,3 +1227,5 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   wider than its box). Project `marketing/studio/projects/2026-12-11-red-december-xmas-banner/` (22 concepts, shared shell,
   Fraunces OFL display font, gallery page source). Every sample: lint 0 errors. Sample 9's board said "PREMIUM 2027" (could read
   as a calendar-year promise); changed to "PREMIUM". Nothing published; waiting for the owner's pick.
+- 11 Dec 2026 — J6 fix deployed with the owner's approval: social-agent 3abc77a (Checks 48887442714 and Deploy 48887442792
+  green). Next renewal 12 Dec 06:00 UTC; Claude checks at 06:41 (frontdesk logs, igsmoke, iginsights).
