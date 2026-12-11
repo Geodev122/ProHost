@@ -1,0 +1,3 @@
+Fraunces (Undercase Type, Phaedra Charles, Flavia Zimbardi) — SIL Open Font License 1.1.
+Downloaded 11 Dec 2026 from Google Fonts (latin subset): fraunces-800.woff2 (normal 800, opsz 9..144),
+fraunces-600-italic.woff2 (italic 600). Full licence: https://openfontlicense.org

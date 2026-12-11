@@ -1,0 +1,78 @@
+<title>Red December banner samples</title>
+<meta name="claude:search" content="A gallery of 22 Christmas banner designs for an Instagram profile, each one picture that runs across the top row of three posts. Every sample shows the row as the profile grid shows it and the same row on a phone profile. Pick one by its number. Also: grid banner, triptych, seasonal post options, design proofs.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;800&display=swap">
+<style>
+/* VOICE occasion: a seasonal design review, calm so the samples do the talking
+   IDEA a proof wall at a print studio: numbered proofs pinned in a row, each with its phone check beside it
+   PICTURE the samples themselves, full width; the first one is on the first screen
+   COLOUR night navy ground (the brand's), paper text, one orange accent for numbers
+   TYPE Inter 800 for numbers and title, Inter for text
+   LAYOUT title band, number strip, then one proof per band: row wide + phone beside on laptop, stacked on a phone */
+:root{color-scheme:dark;--bg:#000f29;--card:#061a3d;--edge:#123064;--ink:#f3f6fc;--mute:#a8b6d1;--acc:#fd631d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{padding-block:40px 18px}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;font-weight:800}
+.lede{margin:0;color:var(--mute);max-width:62ch;font-size:17px}
+.lede b{color:var(--ink)}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--edge)}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.strip{display:flex;gap:6px;overflow-x:auto;padding-block:10px;scrollbar-width:none}
+.strip a{flex:0 0 auto;min-width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--edge);border-radius:10px;color:var(--ink);text-decoration:none;font-weight:800;font-variant-numeric:tabular-nums}
+.strip a:hover,.strip a:focus-visible{border-color:var(--acc);color:var(--acc);outline:none}
+main{padding-block:22px 60px}
+.proof{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:20px;align-items:start;padding:22px 0 30px;border-bottom:1px solid var(--edge);scroll-margin-top:80px}
+.head{grid-column:1/-1;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.num{font-size:44px;font-weight:800;color:var(--acc);line-height:1;font-variant-numeric:tabular-nums}
+.name{font-size:26px;font-weight:800;letter-spacing:-.01em;margin:0}
+.desc{grid-column:1/-1;margin:-6px 0 0;color:var(--mute);max-width:80ch}
+figure{margin:0}
+figure img{display:block;width:100%;height:auto;border-radius:6px;background:var(--card)}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.phone img{border:8px solid #0d0d0f;border-radius:26px}
+footer{color:var(--mute);font-size:14px;padding-block:10px 40px}
+@media(max-width:760px){.proof{grid-template-columns:1fr}.phone{max-width:320px}}
+</style>
+
+<header class="wrap">
+  <h1>Red December banner samples</h1>
+  <p class="lede">22 Christmas banners. Each is <b>one picture across the three top posts</b> of @prohost.app. The wide image is the row as the profile grid shows it; the phone shows it above your current posts. <b>Reply with the number you like</b> and it becomes three posts.</p>
+</header>
+<nav><div class="wrap strip" id="strip"></div></nav>
+<main class="wrap" id="list"></main>
+<footer class="wrap">All samples are drawn in code in ProHost's colours with a Christmas palette; no photos or AI images. Offer words: 12 months of Premium free with the code REDDECEMBER, for new hosts, 1 listing, yearly plan, code valid until 31 December.</footer>
+
+<script>
+{
+  const S = [
+    ["Advent city", "A snowy night street whose windows are the 31 doors of an advent calendar. Doors 1 to 11 are already open; door 31 stands open with the gift."],
+    ["Wrapped building", "A whole office building gift-wrapped in an orange satin ribbon, with a giant bow on the roof and the code on the gift tag."]
+  ];
+  const pad = (n) => String(n).padStart(2, "0");
+  const strip = document.getElementById("strip"), list = document.getElementById("list");
+  S.forEach(([name, desc], i) => {
+    const n = i + 1, id = "s" + pad(n);
+    const a = document.createElement("a"); a.href = "#" + id; a.textContent = n; strip.appendChild(a);
+    const sec = document.createElement("section"); sec.className = "proof"; sec.id = id;
+    const head = document.createElement("div"); head.className = "head";
+    const num = document.createElement("span"); num.className = "num"; num.textContent = n;
+    const h = document.createElement("h2"); h.className = "name"; h.textContent = name;
+    head.append(num, h);
+    const p = document.createElement("p"); p.className = "desc"; p.textContent = desc;
+    const f1 = document.createElement("figure");
+    const i1 = document.createElement("img"); i1.src = "img/" + pad(n) + "-row.jpg"; i1.alt = `Sample ${n}, ${name}: the three top posts as one picture`; i1.width = 1620; i1.height = 720; if (n > 2) i1.loading = "lazy";
+    const c1 = document.createElement("figcaption"); c1.textContent = "The top row, as the profile grid shows it";
+    f1.append(i1, c1);
+    const f2 = document.createElement("figure"); f2.className = "phone";
+    const i2 = document.createElement("img"); i2.src = "img/" + pad(n) + "-profile.jpg"; i2.alt = `Sample ${n} on the profile, above the current posts`; i2.width = 1080; i2.height = 1400; i2.loading = "lazy";
+    const c2 = document.createElement("figcaption"); c2.textContent = "On the phone";
+    f2.append(i2, c2);
+    sec.append(head, p, f1, f2);
+    list.appendChild(sec);
+  });
+  const go = () => { const t = location.hash && document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); };
+  window.addEventListener("hashchange", go);
+}
+</script>

@@ -1,0 +1,51 @@
+/* Red December Christmas banner: one panorama (3104 x 1350) cut into three 4:5 posts by kit/banner.js.
+   Grid strips (what the profile shows): x 34-1046 | 1046-2058 | 2058-3070. Text never crosses x 1046 or 2058 (±10) and
+   never sits in the 34 px bleed at either end; the picture runs straight through the seams.
+   Brand: navy #001f4e, orange #fd631d, paper #fefefc, Inter (+ Cairo), the checkmark mark. Christmas: red, gold, pine, snow.
+   Gradients, light and shadows are allowed here (owner, 11 Dec 2026: "more design, more modern, Christmas"). */
+@font-face { font-family: "Inter"; font-weight: 400; src: url("../../../social/assets/fonts/inter-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 600; src: url("../../../social/assets/fonts/inter-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 800; src: url("../../../social/assets/fonts/inter-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Fraunces"; font-weight: 800; font-style: normal; src: url("fonts/fraunces-800.woff2") format("woff2"); }
+@font-face { font-family: "Fraunces"; font-weight: 600; font-style: italic; src: url("fonts/fraunces-600-italic.woff2") format("woff2"); }
+
+:root {
+  --navy: #001f4e; --navy-deep: #000d24; --navy-ink: #00163a; --navy-lift: #0b3470;
+  --orange: #fd631d; --orange-deep: #d94a0c; --paper: #fefefc;
+  --red: #d71f30; --red-bright: #ff3448; --red-deep: #8c0b1d;
+  --gold: #e9b44c; --gold-light: #ffdc8e; --gold-deep: #a8761c;
+  --pine: #0e5a44; --pine-deep: #07392b; --snow: #f3f7ff; --ice: #cfe0f7;
+  --sans: "Inter", "Helvetica Neue", Arial, sans-serif; --serif: "Fraunces", Georgia, serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #111; }
+body { font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+.pano { position: relative; width: 3104px; height: 1350px; overflow: hidden; color: #fff; }
+.pano > svg.art { position: absolute; inset: 0; width: 3104px; height: 1350px; display: block; }
+.layer { position: absolute; inset: 0; }
+
+/* the brand mark + wordmark */
+.logo { position: absolute; display: flex; align-items: center; gap: 20px; font: 800 58px/1 var(--sans); letter-spacing: -2px; color: #fff; }
+.logo i { display: block; width: 92px; height: 62px; background: url("../../../social/assets/mark.png") center / contain no-repeat; }
+.logo.ink { color: var(--navy); }
+
+/* type pieces, placed per concept with inline left/top/width */
+.blk { position: absolute; }
+.kicker { font: 600 30px/1.2 var(--sans); letter-spacing: 6px; text-transform: uppercase; color: var(--gold-light); }
+.rd { font: 800 178px/.9 var(--serif); letter-spacing: -5px; }
+.rd em { font-style: italic; font-weight: 600; color: var(--red-bright); }
+.rd-sans { font: 800 172px/.88 var(--sans); letter-spacing: -8px; }
+.offer { font: 800 84px/1 var(--sans); letter-spacing: -3px; }
+.offer b { color: var(--gold-light); font-weight: 800; }
+.sub { font: 600 34px/1.3 var(--sans); letter-spacing: -.4px; opacity: .9; }
+.fine { font: 600 23px/1.35 var(--sans); letter-spacing: .1px; opacity: .78; }
+.code { display: inline-flex; flex-direction: column; gap: 6px; padding: 20px 30px 22px; border: 4px dashed var(--gold-light); border-radius: 18px; }
+.code small { font: 600 22px/1 var(--sans); letter-spacing: 6px; text-transform: uppercase; color: var(--gold-light); }
+.code span { font: 800 64px/1 var(--sans); letter-spacing: 2px; color: #fff; }
+.code.solid { border: 0; background: var(--paper); color: var(--navy); box-shadow: 0 18px 40px rgba(0, 0, 0, .35); }
+.code.solid small { color: var(--red); }
+.code.solid span { color: var(--navy); }
+
+/* ?guides: the grid strips, seams and bleed, for checking only */
+.guides { position: absolute; inset: 0; pointer-events: none; z-index: 99; }
+.guides div { position: absolute; top: 0; bottom: 0; }
