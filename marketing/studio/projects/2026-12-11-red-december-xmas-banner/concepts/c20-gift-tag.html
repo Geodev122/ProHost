@@ -1,0 +1,119 @@
+<!doctype html>
+<!-- 20 · Gift tag: one giant kraft-paper tag, tied with twine to a red satin ribbon, lies across the whole row on navy
+     wrapping paper with gold stars. "To: every new host · From: ProHost" on the left, the offer in the middle, the code
+     stamped in red ink beside a wax seal with the checkmark on the right. -->
+<html lang="en"><head><meta charset="utf-8"><title>Gift tag</title>
+<link rel="stylesheet" href="../banner.css"><script src="../shell.js"></script>
+<style>
+  .pano { background: #001f4e; color: var(--navy); }
+  .hand { font: 600 italic 104px/1 var(--serif); letter-spacing: -2px; color: #3a210c; }
+  .lab { font: 600 28px/1 var(--sans); letter-spacing: 7px; text-transform: uppercase; color: #8a5a2b; }
+  .rd { color: var(--navy); }
+  .rd em { color: #c8102e; }
+  .offer { color: var(--navy); font-size: 72px; }
+  .offer b { color: #c8102e; }
+  .stamp { position: absolute; left: 2186px; top: 344px; width: 600px; transform: rotate(-7deg); border: 7px double #c8102e; border-radius: 14px;
+    padding: 22px 24px 24px; color: #c8102e; text-align: center; mix-blend-mode: multiply; opacity: .92; }
+  .stamp small { display: block; font: 800 26px/1 var(--sans); letter-spacing: 10px; }
+  .stamp b { display: block; margin-top: 12px; font: 800 64px/1 var(--sans); letter-spacing: 1px; }
+  .fineT { color: #3a210c; opacity: .85; }
+</style></head>
+<body><div class="pano">
+  <svg class="art" id="art" viewBox="0 0 3104 1350" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern id="wrap" width="180" height="180" patternUnits="userSpaceOnUse">
+        <rect width="180" height="180" fill="#001f4e"/>
+        <path d="M45 30 l7 17 l18 1 l-14 11 l5 18 l-16 -10 l-16 10 l5 -18 l-14 -11 l18 -1z" fill="#e9b44c" opacity=".55"/>
+        <path d="M135 120 l5 12 l13 1 l-10 8 l4 13 l-12 -7 l-12 7 l4 -13 l-10 -8 l13 -1z" fill="#e9b44c" opacity=".4"/>
+        <circle cx="135" cy="35" r="4" fill="#e9b44c" opacity=".5"/><circle cx="40" cy="140" r="3" fill="#ffffff" opacity=".35"/><circle cx="95" cy="85" r="2.5" fill="#e9b44c" opacity=".45"/>
+      </pattern>
+      <radialGradient id="vig" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
+      <linearGradient id="kraft" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2bf8c"/><stop offset=".5" stop-color="#d6ad74"/><stop offset="1" stop-color="#c49558"/></linearGradient>
+      <linearGradient id="rib" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7c0716"/><stop offset=".25" stop-color="#c8102e"/><stop offset=".5" stop-color="#ff4a5c"/><stop offset=".72" stop-color="#c8102e"/><stop offset="1" stop-color="#6e0613"/></linearGradient>
+      <radialGradient id="wax" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ff5a68"/><stop offset=".45" stop-color="#c8102e"/><stop offset="1" stop-color="#6e0613"/></radialGradient>
+      <filter id="shadow" x="-5%" y="-10%" width="115%" height="135%"><feGaussianBlur stdDeviation="26"/></filter>
+      <filter id="s8" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="8"/></filter>
+      <filter id="paperN"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="7"/><feColorMatrix type="matrix" values="0 0 0 0 .35  0 0 0 0 .22  0 0 0 0 .08  0 0 0 .22 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+      <clipPath id="tagclip"><path id="tagpath" d=""/></clipPath>
+    </defs>
+    <rect width="3104" height="1350" fill="url(#wrap)"/>
+    <g id="ribbon"></g>
+    <rect width="3104" height="1350" fill="url(#vig)"/>
+    <g id="tag"></g>
+    <g id="twine"></g>
+  </svg>
+  <div class="logo" style="left:98px;top:82px"><i></i>ProHost</div>
+  <div class="blk" style="left:450px;top:372px;width:560px">
+    <div class="lab">To</div>
+    <div class="hand" style="margin-top:12px">every<br>new host</div>
+    <div class="lab" style="margin-top:66px">From</div>
+    <div class="hand" style="margin-top:12px">ProHost</div>
+  </div>
+  <div class="blk" style="left:1108px;top:330px;width:888px;text-align:center">
+    <div class="kicker" style="color:#8a5a2b">Merry Christmas</div>
+    <div class="rd" style="margin-top:24px;font-size:164px"><em>Red</em><br>December</div>
+    <div class="offer" style="margin-top:46px">12 months of Premium, <b>free.</b></div>
+  </div>
+  <div class="stamp"><small>Your code</small><b>REDDECEMBER</b></div>
+  <div class="blk fine fineT" style="left:2210px;top:586px;width:470px">New hosts · 1 listing, yearly plan · use the code by 31 Dec</div>
+</div>
+<script>
+window.bannerReady = false;
+(function () {
+  const $ = (id) => document.getElementById(id);
+  // the red ribbon of the present, running diagonally under the tag across the whole row
+  const R = $("ribbon");
+  el("path", { d: "M-40 1120 L3144 260 L3144 470 L-40 1330 Z", fill: "#000", opacity: .35, filter: "url(#s8)" }, R);
+  const band = el("g", { transform: "rotate(-15.1 1552 795)" }, R);
+  el("rect", { x: -300, y: 700, width: 3704, height: 190, fill: "#c8102e" }, band);
+  el("rect", { x: -300, y: 712, width: 3704, height: 22, fill: "#ff6a78", opacity: .55 }, band);
+  el("rect", { x: -300, y: 850, width: 3704, height: 26, fill: "#6e0613", opacity: .5 }, band);
+  // the tag: notched left end, rounded corners
+  const T = $("tag"), x0 = 170, x1 = 2940, y0 = 230, y1 = 1170, n = 150;
+  const d = `M${x0 + n} ${y0} L${x1 - 30} ${y0} Q${x1} ${y0} ${x1} ${y0 + 30} L${x1} ${y1 - 30} Q${x1} ${y1} ${x1 - 30} ${y1} L${x0 + n} ${y1} L${x0} ${y1 - n * 1.6} L${x0} ${y0 + n * 1.6} Z`;
+  el("path", { d, fill: "#000", opacity: .55, filter: "url(#shadow)", transform: "translate(14 26)" }, T);
+  el("path", { d, fill: "url(#kraft)" }, T);
+  el("path", { d, fill: "#000", filter: "url(#paperN)" }, T);
+  // kraft fibres
+  const fr = rng(12), fg = el("g", {}, T);
+  for (let i = 0; i < 1700; i++) { const x = x0 + 40 + fr() * (x1 - x0 - 60), y = y0 + 20 + fr() * (y1 - y0 - 40), l = 5 + fr() * 18, a = fr() * Math.PI;
+    if (x < x0 + n && Math.abs(y - (y0 + y1) / 2) > (x - x0) * 1.6 + 220) continue;
+    el("line", { x1: x, y1: y, x2: x + Math.cos(a) * l, y2: y + Math.sin(a) * l, stroke: fr() < .5 ? "#a87a43" : "#f0d6aa", "stroke-width": 1.3, opacity: .45 }, fg); }
+  // printed border inside the tag
+  el("path", { d: `M${x0 + n + 20} ${y0 + 30} L${x1 - 30} ${y0 + 30} L${x1 - 30} ${y1 - 30} L${x0 + n + 20} ${y1 - 30} L${x0 + 30} ${y1 - n * 1.6 - 12} L${x0 + 30} ${y0 + n * 1.6 + 12} Z`, fill: "none", stroke: "#8a5a2b", "stroke-width": 3, "stroke-dasharray": "2 12", "stroke-linecap": "round" }, T);
+  // ruled lines under To / From
+  el("line", { x1: 450, y1: 630, x2: 980, y2: 630, stroke: "#8a5a2b", "stroke-width": 2.5 }, T);
+  el("line", { x1: 450, y1: 842, x2: 980, y2: 842, stroke: "#8a5a2b", "stroke-width": 2.5 }, T);
+  // small holly sprig drawn in ink near the title
+  function holly(cx, cy, s, rot) {
+    const g = el("g", { transform: `translate(${cx} ${cy}) rotate(${rot}) scale(${s})` }, T);
+    for (const k of [-1, 1]) el("path", { d: `M0 0 C${k * 30} -10 ${k * 60} -40 ${k * 110} -30 C${k * 96} -20 ${k * 100} -6 ${k * 86} -2 C${k * 96} 8 ${k * 90} 22 ${k * 80} 24 C${k * 60} 26 ${k * 30} 14 0 0 Z`, fill: "#1f6b4a", stroke: "#0e3f2b", "stroke-width": 2 }, g);
+    [[-8, 8], [10, 10], [0, -6]].forEach(([x, y]) => el("circle", { cx: x, cy: y, r: 13, fill: "#c8102e", stroke: "#6e0613", "stroke-width": 2 }, g));
+  }
+  holly(1170, 1080, 1.05, -8); holly(1935, 300, .95, 172);
+  // the eyelet and the twine through it, off to the ribbon
+  const ex = 312, ey = 700;
+  el("circle", { cx: ex, cy: ey, r: 62, fill: "#efe2c6", stroke: "#b48a55", "stroke-width": 4 }, T);
+  el("circle", { cx: ex, cy: ey, r: 40, fill: "#06183a" }, T);
+  el("circle", { cx: ex, cy: ey, r: 40, fill: "none", stroke: "#000", "stroke-width": 8, opacity: .25 }, T);
+  const W = $("twine");
+  const tw = (dd, w) => { el("path", { d: dd, fill: "none", stroke: "#7b5428", "stroke-width": w + 4, "stroke-linecap": "round" }, W); el("path", { d: dd, fill: "none", stroke: "#d9b47a", "stroke-width": w, "stroke-dasharray": "9 7", "stroke-linecap": "round" }, W); };
+  tw(`M${ex - 26} ${ey - 20} C120 520 60 380 -20 300`, 9);
+  tw(`M${ex - 30} ${ey + 16} C150 900 90 1060 -20 1110`, 9);
+  tw(`M${ex + 10} ${ey - 36} C${ex + 60} ${ey - 80} ${ex + 40} ${ey - 130} ${ex - 10} ${ey - 120}`, 8);
+  // the wax seal with the checkmark, beside the stamped code
+  const S = el("g", {}, T), sx = 2780, sy = 830, sr = rng(31);
+  let sd = "";
+  for (let a = 0; a <= 360; a += 10) { const t = a * Math.PI / 180, rr = 150 + sr() * 14 * (a % 30 === 0 ? 1.6 : 1); sd += (a ? " L" : "M") + (sx + Math.cos(t) * rr).toFixed(1) + " " + (sy + Math.sin(t) * rr).toFixed(1); }
+  el("path", { d: sd + " Z", fill: "#000", opacity: .35, filter: "url(#s8)", transform: "translate(8 14)" }, S);
+  el("path", { d: sd + " Z", fill: "url(#wax)" }, S);
+  el("circle", { cx: sx, cy: sy, r: 108, fill: "none", stroke: "#7c0716", "stroke-width": 8 }, S);
+  el("circle", { cx: sx, cy: sy, r: 108, fill: "none", stroke: "#ff7a86", "stroke-width": 3, opacity: .6, transform: "translate(-3 -3)" }, S);
+  el("path", { d: `M${sx - 62} ${sy - 4} L${sx - 18} ${sy + 42} L${sx + 66} ${sy - 54}`, fill: "none", stroke: "#7c0716", "stroke-width": 30, "stroke-linecap": "round", "stroke-linejoin": "round" }, S);
+  el("path", { d: `M${sx - 64} ${sy - 8} L${sx - 20} ${sy + 38} L${sx + 64} ${sy - 58}`, fill: "none", stroke: "#ff6a78", "stroke-width": 10, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: .75 }, S);
+  el("ellipse", { cx: sx - 60, cy: sy - 70, rx: 40, ry: 18, fill: "#fff", opacity: .25, transform: `rotate(-30 ${sx - 60} ${sy - 70})` }, S);
+  // a dusting of snow over everything
+  snow(W, { n: 120, seed: 9, r0: 2, r1: 5, o0: .35, o1: .85 });
+  window.bannerReady = true;
+})();
+</script></body></html>

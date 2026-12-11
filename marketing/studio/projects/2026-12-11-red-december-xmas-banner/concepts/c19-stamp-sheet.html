@@ -1,0 +1,154 @@
+<!doctype html>
+<!-- 19 · Stamp sheet: a se-tenant strip of three vintage Christmas stamps on a navy album page. One engraved winter
+     scene (offices, a great tree in front of the moon, a clinic) runs across all three stamps; the perforations fall
+     exactly on the grid seams, and a 31 DEC postmark with wavy cancellation lines stamps across the right two. -->
+<html lang="en"><head><meta charset="utf-8"><title>Stamp sheet</title>
+<link rel="stylesheet" href="../banner.css"><script src="../shell.js"></script>
+<style>
+  .pano { background: #0a2552; color: var(--navy); }
+  .tab { position: absolute; top: 1036px; height: 166px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+  .micro { position: absolute; top: 262px; font: 600 21px/1 var(--sans); letter-spacing: 7px; text-transform: uppercase; color: var(--navy); }
+  .stm-rd { font: 800 96px/1 var(--serif); letter-spacing: -3px; color: var(--navy); }
+  .stm-rd em { font-style: italic; font-weight: 600; color: #c8102e; }
+  .stm-of { font: 800 56px/1.04 var(--sans); letter-spacing: -2px; color: var(--navy); }
+  .stm-of b { color: #c8102e; }
+  .stm-code { font: 800 60px/1 var(--sans); letter-spacing: 2px; color: #c8102e; }
+  .stm-fine { margin-top: 12px; font: 600 21px/1.3 var(--sans); color: var(--navy); opacity: .8; }
+  .top-k { position: absolute; top: 106px; left: 1110px; width: 884px; text-align: center; }
+</style></head>
+<body><div class="pano">
+  <svg class="art" id="art" viewBox="0 0 3104 1350" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="page" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d2c5e"/><stop offset="1" stop-color="#061a40"/></linearGradient>
+      <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf5e6"/><stop offset="1" stop-color="#f1e6cc"/></linearGradient>
+      <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" stroke="#001f4e" stroke-width="3.2"/></pattern>
+      <pattern id="hatchF" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><line x1="0" y1="0" x2="0" y2="7" stroke="#001f4e" stroke-width="1.6"/></pattern>
+      <pattern id="cross" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 0 L10 10 M10 0 L0 10" stroke="#001f4e" stroke-width="1.6"/></pattern>
+      <clipPath id="pics"><rect x="124" y="312" width="862" height="700"/><rect x="1106" y="312" width="892" height="700"/><rect x="2118" y="312" width="862" height="700"/></clipPath>
+      <filter id="shadow" x="-5%" y="-10%" width="110%" height="130%"><feGaussianBlur stdDeviation="18"/></filter>
+      <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.2 1.45" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter>
+    </defs>
+    <rect width="3104" height="1350" fill="url(#page)"/>
+    <g id="linen" opacity=".08"></g>
+    <rect x="76" y="214" width="2964" height="1066" fill="#000" opacity=".5" filter="url(#shadow)"/>
+    <rect x="64" y="196" width="2976" height="1066" fill="url(#paper)"/>
+    <g id="frames"></g>
+    <g clip-path="url(#pics)"><g id="scene"></g></g>
+    <g id="perf"></g>
+    <g id="mark" filter="url(#ink)" opacity=".86"></g>
+  </svg>
+  <div class="logo" style="left:98px;top:82px"><i></i>ProHost</div>
+  <div class="top-k kicker">Christmas post for new hosts</div>
+  <div class="micro" style="left:150px">ProHost post</div><div class="micro" style="left:880px">2026</div>
+  <div class="micro" style="left:1132px">ProHost post</div><div class="micro" style="left:1892px">2026</div>
+  <div class="micro" style="left:2144px">ProHost post</div>
+  <div class="tab" style="left:124px;width:862px"><div class="stm-rd"><em>Red</em> December</div></div>
+  <div class="tab" style="left:1106px;width:892px"><div class="stm-of">12 months of Premium, <b>free.</b></div></div>
+  <div class="tab" style="left:2118px;width:862px"><div class="stm-code">REDDECEMBER</div><div class="stm-fine">New hosts · 1 listing, yearly plan · use the code by 31 Dec</div></div>
+</div>
+<script>
+window.bannerReady = false;
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const NAVY = "#001f4e", RED = "#c8102e", GOLD = "#d9a441", CREAM = "#f6ecd2";
+  // linen texture on the album page
+  const lr = rng(3);
+  for (let y = 0; y < 1350; y += 4) el("rect", { x: 0, y, width: 3104, height: 1, fill: "#fff", opacity: (.2 + lr() * .6).toFixed(2) }, $("linen"));
+  // stamp frames: outer rule, inner rule, tablet rule
+  const F = $("frames");
+  [[102, 1008], [1084, 2020], [2096, 3002]].forEach(([a, b]) => {
+    el("rect", { x: a, y: 234, width: b - a, height: 990, fill: "none", stroke: NAVY, "stroke-width": 5 }, F);
+    el("rect", { x: a + 12, y: 246, width: b - a - 24, height: 966, fill: "none", stroke: NAVY, "stroke-width": 1.6 }, F);
+    el("rect", { x: a + 22, y: 310, width: b - a - 44, height: 704, fill: "none", stroke: NAVY, "stroke-width": 3 }, F);
+    el("line", { x1: a + 22, y1: 1030, x2: b - 22, y2: 1030, stroke: RED, "stroke-width": 3 }, F);
+    for (const cx of [a + 40, b - 40]) el("path", { d: `M${cx} 1092 l10 26 l26 4 l-20 16 l6 26 l-22 -14 l-22 14 l6 -26 l-20 -16 l26 -4z`, fill: GOLD }, F);
+  });
+  // the engraved scene, one picture across the three stamps
+  const S = $("scene");
+  el("rect", { x: 0, y: 300, width: 3104, height: 760, fill: CREAM }, S);
+  for (let y = 314; y < 800; y += 8) el("line", { x1: 0, y1: y, x2: 3104, y2: y, stroke: NAVY, "stroke-width": (2.9 * (1 - (y - 314) / 520) + .35).toFixed(2) }, S);
+  // the moon behind the tree, with a fine ring
+  el("circle", { cx: 1552, cy: 520, r: 176, fill: CREAM }, S);
+  el("circle", { cx: 1552, cy: 520, r: 176, fill: "none", stroke: NAVY, "stroke-width": 2 }, S);
+  el("circle", { cx: 1552, cy: 520, r: 192, fill: "none", stroke: NAVY, "stroke-width": 1, "stroke-dasharray": "3 7" }, S);
+  // stars
+  const sr = rng(8);
+  for (let i = 0; i < 26; i++) { const x = 140 + sr() * 2820, y = 340 + sr() * 260, s = 8 + sr() * 10; if (Math.abs(x - 1552) < 220 && y > 300) continue;
+    el("path", { d: `M${x} ${y - s} L${x + s * .3} ${y - s * .3} L${x + s} ${y} L${x + s * .3} ${y + s * .3} L${x} ${y + s} L${x - s * .3} ${y + s * .3} L${x - s} ${y} L${x - s * .3} ${y - s * .3} Z`, fill: CREAM, stroke: NAVY, "stroke-width": 1.4 }, S); }
+  // far hills, hatched, with snowy tops
+  let d = "M0 1060 L0 800";
+  for (let x = 0; x <= 3104; x += 40) d += ` L${x} ${790 + 34 * Math.sin(x / 210) + 20 * Math.sin(x / 77)}`;
+  el("path", { d: d + " L3104 1060 Z", fill: "url(#hatchF)" }, S);
+  el("path", { d: d.replace("M0 1060 L0 800", "M0 800") , fill: "none", stroke: NAVY, "stroke-width": 3 }, S);
+  // left: a row of office buildings
+  function office(x, w, top, floors) {
+    el("rect", { x, y: top, width: w, height: 1000 - top, fill: CREAM, stroke: NAVY, "stroke-width": 3 }, S);
+    el("rect", { x: x + w - 26, y: top, width: 26, height: 1000 - top, fill: "url(#hatch)" }, S);
+    el("path", { d: `M${x - 10} ${top} Q${x + w / 2} ${top - 26} ${x + w + 10} ${top} Z`, fill: "#fff", stroke: NAVY, "stroke-width": 2.4 }, S);
+    const cols = Math.floor((w - 40) / 46), fh = (1000 - top - 60) / floors;
+    for (let f = 0; f < floors; f++) for (let c = 0; c < cols; c++) {
+      const wx = x + 18 + c * 46, wy = top + 30 + f * fh;
+      const lit = (f * 7 + c * 3 + x) % 5 === 0;
+      el("rect", { x: wx, y: wy, width: 26, height: fh * .55, fill: lit ? GOLD : "url(#cross)", stroke: NAVY, "stroke-width": 1.6 }, S);
+    }
+  }
+  office(150, 230, 560, 7); office(400, 180, 680, 5); office(600, 260, 470, 8); office(880, 150, 720, 4);
+  // garland of tiny red and gold baubles from the offices across the seam to the tree
+  for (let i = 0; i <= 26; i++) { const t = i / 26, x = 860 + t * 560, y = 600 + Math.sin(t * Math.PI) * 90; el("circle", { cx: x, cy: y, r: 6, fill: i % 2 ? RED : GOLD, stroke: NAVY, "stroke-width": 1.2 }, S); }
+  el("path", { d: "M860 600 Q1140 780 1420 600", fill: "none", stroke: NAVY, "stroke-width": 1.4 }, S);
+  for (let i = 0; i <= 26; i++) { const t = i / 26, x = 1690 + t * 560, y = 600 + Math.sin(t * Math.PI) * 90; el("circle", { cx: x, cy: y, r: 6, fill: i % 2 ? GOLD : RED, stroke: NAVY, "stroke-width": 1.2 }, S); }
+  el("path", { d: "M1690 600 Q1970 780 2250 600", fill: "none", stroke: NAVY, "stroke-width": 1.4 }, S);
+  // the great tree in front of the moon
+  const TX = 1552;
+  for (let k = 0; k < 6; k++) {
+    const y0 = 380 + k * 100, w = 90 + k * 58, h = 150;
+    el("path", { d: `M${TX} ${y0} L${TX + w} ${y0 + h} Q${TX} ${y0 + h - 26} ${TX - w} ${y0 + h} Z`, fill: "url(#hatch)", stroke: NAVY, "stroke-width": 3 }, S);
+    el("path", { d: `M${TX - w * .8} ${y0 + h * .86} Q${TX} ${y0 + h * .55} ${TX + w * .8} ${y0 + h * .86}`, fill: "none", stroke: CREAM, "stroke-width": 7 }, S);
+    for (let b = -2; b <= 2; b++) el("circle", { cx: TX + b * w * .33, cy: y0 + h * .9 + Math.abs(b) * -6, r: 11, fill: (b + k) % 2 ? RED : GOLD, stroke: NAVY, "stroke-width": 2 }, S);
+  }
+  el("rect", { x: TX - 30, y: 950, width: 60, height: 56, fill: "url(#cross)", stroke: NAVY, "stroke-width": 3 }, S);
+  el("path", { d: `M${TX} 300 l17 40 l43 4 l-33 28 l10 42 l-37 -22 l-37 22 l10 -42 l-33 -28 l43 -4z`, fill: GOLD, stroke: NAVY, "stroke-width": 3 }, S);
+  // gifts under the tree
+  [[TX - 170, 60, 50, RED], [TX + 120, 70, 44, GOLD], [TX - 100, 44, 36, GOLD], [TX + 60, 50, 56, RED]].forEach(([x, w, h, c]) => {
+    el("rect", { x, y: 1004 - h, width: w, height: h, fill: c, stroke: NAVY, "stroke-width": 2.4 }, S);
+    el("rect", { x: x + w / 2 - 4, y: 1004 - h, width: 8, height: h, fill: CREAM }, S);
+  });
+  // right: a clinic with a cross, then a coworking hall with tall windows
+  el("rect", { x: 2150, y: 640, width: 340, height: 360, fill: CREAM, stroke: NAVY, "stroke-width": 3 }, S);
+  el("path", { d: "M2130 640 L2320 520 L2510 640 Z", fill: "url(#hatch)", stroke: NAVY, "stroke-width": 3 }, S);
+  el("path", { d: "M2130 640 L2320 520 L2510 640", fill: "none", stroke: "#fff", "stroke-width": 9 }, S);
+  el("path", { d: "M2304 676 h32 v32 h32 v32 h-32 v32 h-32 v-32 h-32 v-32 h32 z", fill: RED, stroke: NAVY, "stroke-width": 2 }, S);
+  for (let c = 0; c < 4; c++) el("rect", { x: 2180 + c * 78, y: 830, width: 44, height: 70, fill: c % 2 ? GOLD : "url(#cross)", stroke: NAVY, "stroke-width": 1.8 }, S);
+  el("rect", { x: 2290, y: 920, width: 60, height: 80, fill: GOLD, stroke: NAVY, "stroke-width": 2.4 }, S);
+  el("rect", { x: 2540, y: 560, width: 420, height: 440, fill: CREAM, stroke: NAVY, "stroke-width": 3 }, S);
+  el("rect", { x: 2540, y: 540, width: 420, height: 22, fill: "url(#hatch)", stroke: NAVY, "stroke-width": 2 }, S);
+  el("path", { d: "M2530 540 Q2750 512 2970 540", fill: "#fff", stroke: NAVY, "stroke-width": 2.4 }, S);
+  for (let c = 0; c < 5; c++) { el("rect", { x: 2566 + c * 78, y: 610, width: 52, height: 300, fill: c === 2 ? GOLD : "url(#cross)", stroke: NAVY, "stroke-width": 2 }, S); el("path", { d: `M${2566 + c * 78} 610 q26 -30 52 0`, fill: "none", stroke: NAVY, "stroke-width": 2 }, S); }
+  // wreath on the hall
+  el("circle", { cx: 2750, cy: 950, r: 30, fill: "none", stroke: "#1f6b4a", "stroke-width": 16 }, S);
+  el("circle", { cx: 2750, cy: 950, r: 30, fill: "none", stroke: NAVY, "stroke-width": 1.5, "stroke-dasharray": "4 6" }, S);
+  el("path", { d: "M2738 978 l12 -10 l12 10 l-4 18 l-8 -10 l-8 10z", fill: RED }, S);
+  // snowy ground with hatched drifts, snowfall
+  el("path", { d: "M0 1000 Q400 980 800 1000 T1600 998 T2400 1000 T3104 996 L3104 1060 L0 1060 Z", fill: "#fffdf6", stroke: NAVY, "stroke-width": 3 }, S);
+  const fr = rng(21);
+  for (let i = 0; i < 260; i++) el("circle", { cx: fr() * 3104, cy: 316 + fr() * 690, r: 2 + fr() * 3.4, fill: "#fff", stroke: NAVY, "stroke-width": .9 }, S);
+  // perforations: outer edges and the two seams (holes show the album page)
+  const P = $("perf"), PG = "#0a2552";
+  for (let x = 64; x <= 3040; x += 22) { el("circle", { cx: x, cy: 196, r: 8, fill: PG }, P); el("circle", { cx: x, cy: 1262, r: 8, fill: PG }, P); }
+  for (const x of [64, 1046, 2058, 3040]) for (let y = 196; y <= 1262; y += 22) el("circle", { cx: x, cy: y, r: 8, fill: PG }, P);
+  // the postmark: double ring, arc text, date, and wavy cancellation lines back across the middle stamp
+  const M = $("mark"), mx = 2770, my = 440;
+  for (let i = 0; i < 6; i++) { let w = `M${mx - 150} ${my - 70 + i * 28}`; for (let x = mx - 150; x > 1760; x -= 60) w += ` q-15 -18 -30 0 t-30 0`; el("path", { d: w, fill: "none", stroke: "#0b1630", "stroke-width": 5 }, M); }
+  el("circle", { cx: mx, cy: my, r: 140, fill: "none", stroke: "#0b1630", "stroke-width": 7 }, M);
+  el("circle", { cx: mx, cy: my, r: 102, fill: "none", stroke: "#0b1630", "stroke-width": 3 }, M);
+  el("path", { id: "arcT", d: `M${mx - 118} ${my} A118 118 0 0 1 ${mx + 118} ${my}`, fill: "none" }, M);
+  el("path", { id: "arcB", d: `M${mx - 124} ${my} A124 124 0 0 0 ${mx + 124} ${my}`, fill: "none" }, M);
+  const t1 = el("text", { "font-family": "Inter", "font-weight": 800, "font-size": 26, "letter-spacing": 5, fill: "#0b1630" }, M);
+  const tp1 = el("textPath", { href: "#arcT", startOffset: "50%", "text-anchor": "middle" }, t1); tp1.textContent = "PROHOST POST";
+  const t2 = el("text", { "font-family": "Inter", "font-weight": 800, "font-size": 24, "letter-spacing": 5, fill: "#0b1630" }, M);
+  const tp2 = el("textPath", { href: "#arcB", startOffset: "50%", "text-anchor": "middle" }, t2); tp2.textContent = "CHRISTMAS";
+  const t3 = el("text", { x: mx, y: my - 6, "text-anchor": "middle", "font-family": "Inter", "font-weight": 800, "font-size": 50, fill: "#0b1630" }, M); t3.textContent = "31 DEC";
+  const t4 = el("text", { x: mx, y: my + 40, "text-anchor": "middle", "font-family": "Inter", "font-weight": 800, "font-size": 34, "letter-spacing": 4, fill: "#0b1630" }, M); t4.textContent = "2026";
+  window.bannerReady = true;
+})();
+</script></body></html>
