@@ -1190,3 +1190,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   published; renders are not committed.
 - App texts seen in the renders (Arabic «مجانًا» legend, English tabs and pushes in Arabic, the Monthly income tile, "room" and
   "studio" in the app's words) listed in DECISIONS.md; the app is unchanged.
+- 11 Dec 2026 — **Both releases live.** Play probe 48762362069: production 1.0.60 (60), public store page "version 1.0.60 · updated
+  on Dec 10, 2026" → `published.txt` 1.0.60, agent release knowledge regenerated (`gen-agent-release.js`). App Store snapshot
+  48762397984: 1.0.4 READY_FOR_SALE (build 33), subtitle "Clinics, offices & coworking" / "عيادات ومكاتب ومساحات عمل" live, the 4
+  subscriptions APPROVED. Tracker C13 and B16 done.
