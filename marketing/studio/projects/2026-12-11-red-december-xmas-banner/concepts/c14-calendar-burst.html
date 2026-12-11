@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- 14 · Calendar burst: a desk calendar on a navy desk in the middle strip, its last page (31 December) still on the rings,
-     and the twelve months of 2027 bursting out of it in a rainbow arc across the whole row, January on the left to
+     and twelve month pages bursting out of it in a rainbow arc across the whole row, January on the left to
      December on the right, with confetti and streamers. Paper ground; title left, offer right, under the arc's ends. -->
 <html lang="en"><head><meta charset="utf-8"><title>Calendar burst</title>
 <link rel="stylesheet" href="../banner.css"><script src="../shell.js"></script>
@@ -112,7 +112,7 @@ window.bannerReady = false;
   el("circle", { cx: OX, cy: 1092, r: 120, fill: "none", stroke: "#fd631d", "stroke-width": 9, opacity: .9, "stroke-dasharray": "620 140", transform: `rotate(-60 ${OX} 1092)` }, C);
   for (let i = 0; i < 9; i++) { const x = 1376 + i * 44; el("rect", { x: x - 6, y: 880, width: 12, height: 46, rx: 6, fill: "url(#ring)" }, C); el("circle", { cx: x, cy: 922, r: 7, fill: "#0b3470" }, C); }
 
-  // the twelve months of 2027, in a rainbow arc, January left to December right
+  // twelve month pages (no year: the free year starts when the host subscribes), in a rainbow arc, January left to December right
   const P = $("pages"), months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
   const cols = ["#001f4e", "#d71f30", "#fd631d", "#0e5a44", "#001f4e", "#d71f30", "#e9b44c", "#001f4e", "#fd631d", "#0e5a44", "#d71f30", "#001f4e"];
   const SEAMS2 = [1046, 2058], rp = rng(17);
@@ -124,7 +124,6 @@ window.bannerReady = false;
     el("rect", { x: -w / 2, y: -h / 2 + h * .2, width: w, height: h * .1, fill: col }, g);
     for (const hx of [-w * .22, w * .22]) el("circle", { cx: hx, cy: -h / 2 + h * .07, r: w * .028, fill: "#fff", opacity: .9 }, g);
     const t = el("text", { x: 0, y: -h / 2 + h * .235, "text-anchor": "middle", class: "pg", "font-weight": 800, "font-size": w * .2, "letter-spacing": w * .012, fill: "#fff" }, g); t.textContent = m;
-    const y2 = el("text", { x: 0, y: -h / 2 + h * .4, "text-anchor": "middle", class: "pg", "font-weight": 600, "font-size": w * .085, "letter-spacing": w * .02, fill: col }, g); y2.textContent = "2027";
     const cw = w * .1, gx = -w / 2 + w * .13, gy = -h / 2 + h * .47;
     for (let r = 0; r < 5; r++) for (let c = 0; c < 7; c++) {
       const on = (r * 7 + c + k) % 11 === 0;

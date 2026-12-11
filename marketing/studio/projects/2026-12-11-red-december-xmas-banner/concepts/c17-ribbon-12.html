@@ -7,6 +7,7 @@
 <style>
   .pano { background: #020a1f; }
   .t1 .rd { font-size: 108px; letter-spacing: -3px; white-space: nowrap; }
+  .t1 .rd em { margin-right: 16px; }
   .code.solid { transform: rotate(-3deg); transform-origin: left top; padding: 18px 28px 20px; }
   .code.solid span { font-size: 56px; }
 </style></head>
@@ -33,12 +34,12 @@
   <div class="blk t1" style="left:100px;top:178px;width:880px">
     <div class="rd"><em>Red</em> December</div>
   </div>
-  <div class="blk" style="left:2186px;top:196px;width:840px">
+  <div class="blk" style="left:2186px;top:300px;width:840px">
     <div class="kicker">A gift for new hosts</div>
     <div class="offer" style="margin-top:18px">12 months of<br>Premium, <b>free.</b></div>
     <div class="fine" style="margin-top:26px">New hosts · 1 listing, yearly plan ·<br>use the code by 31 Dec</div>
   </div>
-  <div class="code solid" style="position:absolute;left:2520px;top:930px"><small>Your code</small><span>REDDECEMBER</span></div>
+  <div class="code solid" style="position:absolute;left:2552px;top:930px"><small>Your code</small><span>REDDECEMBER</span></div>
 </div>
 <script>
 window.bannerReady = false;
@@ -50,13 +51,12 @@ window.bannerReady = false;
   const B = $("bokeh"), rb = rng(23);
   el("ellipse", { cx: 1240, cy: 760, rx: 900, ry: 420, fill: "#ff3448", opacity: .1, filter: "url(#glow)" }, B);
   el("ellipse", { cx: 2400, cy: 1080, rx: 420, ry: 220, fill: "#ffdc8e", opacity: .08, filter: "url(#glow)" }, B);
-  const clear = (x, y, r) => (x > 70 - r && x < 830 + r && y > 50 - r && y < 310 + r) || (x > 2160 - r && x < 3040 + r && y > 170 - r && y < 540 + r) || (x > 2480 - r && x < 3060 + r && y > 900 - r && y < 1110 + r);
-  for (let i = 0; i < 140; i++) {
+  const clear = (x, y, r) => (x > 70 - r && x < 830 + r && y > 50 - r && y < 310 + r) || (x > 2160 - r && x < 3040 + r && y > 270 - r && y < 640 + r) || (x > 2510 - r && x < 3060 + r && y > 900 - r && y < 1110 + r);
+  for (let i = 0; i < 110; i++) {
     const x = rb() * 3104, y = rb() * 1350, r = 10 + Math.pow(rb(), 2) * 90;
     if (clear(x, y, r)) continue;
-    const c = ["#ffdc8e", "#ff3448", "#ffffff", "#e9b44c", "#fd631d"][i % 5];
+    const c = ["#ffdc8e", "#ff3448", "#e9b44c", "#ffdc8e", "#fd631d"][i % 5];
     el("circle", { cx: x, cy: y, r, fill: c, opacity: (.05 + rb() * .16).toFixed(2), filter: "url(#bok)" }, B);
-    if (r > 40) el("circle", { cx: x, cy: y, r: r - 3, fill: "none", stroke: c, "stroke-width": 2, opacity: .12 }, B);
   }
   stars(B, { n: 120, seed: 8, y1: 1350, sparkles: 0, fill: "#ffe7a6" });
 
@@ -86,18 +86,18 @@ window.bannerReady = false;
   tail(1250, 600, 1, 18, 80);
   piece(two);
   el("ellipse", { cx: 1330, cy: 1078, rx: 90, ry: 26, fill: "#000", opacity: .45, filter: "url(#blur6)" }, Rg);
-  // the "1": its flag sweeps in from the left edge, then the stem, the foot and the long base into post 3
-  piece("M-140 930 C150 880 380 640 600 452", { join: "round" });
-  piece("M600 384 L600 1150 L2080 1150 C2190 1150 2250 1120 2300 1080");
-  // creases: where the flag folds into the stem, and at the foot corner
-  el("path", { d: `M${600 - RW / 2} 384 L${600 + RW / 2} 384 L${600 + RW / 2 - 6} 410 L${600 - RW / 2 + 6} 410 Z`, fill: "#000", opacity: .22 }, Rg);
-  el("path", { d: `M${600 + RW / 2 - 7} ${1150 - RW / 2 + 7} L${600 - RW / 2 + 7} ${1150 + RW / 2 - 7}`, stroke: "#5a0612", "stroke-width": 5, opacity: .7 }, Rg);
-  el("path", { d: `M${600 + RW / 2 - 7} ${1150 - RW / 2 + 7} L${600 - RW / 2 + 7} ${1150 + RW / 2 - 7} L${600 + RW / 2 - 7} ${1150 + RW / 2 - 7} Z`, fill: "#000", opacity: .16 }, Rg);
+  // the "1": stem, then its short flag folding down to the left; the stem's foot tucks under the base ribbon
+  piece("M600 430 L600 1150");
+  el("ellipse", { cx: 604, cy: 1080, rx: 70, ry: 24, fill: "#000", opacity: .45, filter: "url(#blur6)" }, Rg);
+  tail(452, 528, -150, 118, 70);
+  piece("M668 366 C600 420 520 476 452 528", { join: "round" });
+  // the base: one ribbon from the bottom-left corner, under both numerals, on into post 3 where it ties the bow
+  piece("M-160 1310 C60 1280 200 1150 420 1150 L2080 1150 C2190 1150 2250 1120 2300 1080", { join: "round" });
 
   // ── the bow in post 3: two loops, a knot and two tails
   const KX = 2330, KY = 1060;
   const loop = (dir, fill) => {
-    const d = `M${KX} ${KY} C${KX + dir * 40} ${KY - 150} ${KX + dir * 230} ${KY - 170} ${KX + dir * 230} ${KY - 60} C${KX + dir * 230} ${KY + 40} ${KX + dir * 110} ${KY + 50} ${KX} ${KY} Z`;
+    const d = `M${KX} ${KY} C${KX + dir * 36} ${KY - 140} ${KX + dir * 205} ${KY - 160} ${KX + dir * 205} ${KY - 58} C${KX + dir * 205} ${KY + 36} ${KX + dir * 100} ${KY + 46} ${KX} ${KY} Z`;
     el("path", { d, fill: "#000", opacity: .45, filter: "url(#shadow)", transform: "translate(18 28)" }, Rg);
     el("path", { d, fill, stroke: "url(#goldEdge)", "stroke-width": 8, "stroke-linejoin": "round" }, Rg);
     el("path", { d: `M${KX + dir * 40} ${KY - 30} C${KX + dir * 80} ${KY - 110} ${KX + dir * 170} ${KY - 120} ${KX + dir * 196} ${KY - 70}`, stroke: "#ff9aa6", "stroke-width": 14, fill: "none", opacity: .45, filter: "url(#blur6)" }, Rg);
@@ -112,8 +112,8 @@ window.bannerReady = false;
   el("rect", { x: KX - 44, y: KY - 42, width: 88, height: 84, rx: 26, fill: "url(#satin)", stroke: "url(#goldEdge)", "stroke-width": 7 }, Rg);
   el("path", { d: `M${KX - 28} ${KY - 28} q22 -8 46 2`, stroke: "#ffb0b9", "stroke-width": 7, fill: "none", opacity: .6, "stroke-linecap": "round" }, Rg);
   // the gold cord from the knot to the tag
-  el("path", { d: `M${KX + 30} ${KY - 10} C2420 1000 2470 980 2532 968`, stroke: "#e9b44c", "stroke-width": 5, fill: "none", "stroke-linecap": "round" }, Rg);
-  el("circle", { cx: 2540, cy: 966, r: 9, fill: "#c98f2a" }, Rg);
+  el("path", { d: `M${KX + 30} ${KY - 10} C2430 1000 2490 982 2560 970`, stroke: "#e9b44c", "stroke-width": 5, fill: "none", "stroke-linecap": "round" }, Rg);
+  el("circle", { cx: 2568, cy: 968, r: 9, fill: "#c98f2a" }, Rg);
 
   // ── sparkles along the ribbon and in the air
   const S = $("spark");
