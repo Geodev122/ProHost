@@ -1,0 +1,102 @@
+<!doctype html>
+<!-- 4 · Light words: one long string of bulbs runs in from the left edge and writes RED DECEMBER in light across the
+     whole row (RED | DECE | MBER, split between letters at the seams), then runs out at the right edge. Red bulbs for
+     RED, warm gold for DECEMBER, a soft neon bloom and a reflection on a dark floor. The offer sits underneath. -->
+<html lang="en"><head><meta charset="utf-8"><title>Light words</title>
+<link rel="stylesheet" href="../banner.css"><script src="../shell.js"></script>
+<style>
+  .pano { background: #000814; }
+  .band { position: absolute; top: 968px; }
+  .c { text-align: center; }
+</style></head>
+<body><div class="pano">
+  <svg class="art" id="art" viewBox="0 0 3104 1350" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00040c"/><stop offset=".555" stop-color="#001233"/><stop offset=".56" stop-color="#000a1f"/><stop offset="1" stop-color="#00163a"/></linearGradient>
+      <radialGradient id="bR" cx=".35" cy=".35" r=".65"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#ffb3bb"/><stop offset="1" stop-color="#ff2a40"/></radialGradient>
+      <radialGradient id="bG" cx=".35" cy=".35" r=".65"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#fff0c4"/><stop offset="1" stop-color="#ffb84a"/></radialGradient>
+      <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <mask id="refl" maskUnits="userSpaceOnUse" x="0" y="744" width="3104" height="190"><rect x="0" y="744" width="3104" height="190" fill="url(#fade)"/></mask>
+      <filter id="halo" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter>
+      <filter id="bloom" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="34"/></filter>
+      <filter id="rb"><feGaussianBlur stdDeviation="5"/></filter>
+      <filter id="b8"><feGaussianBlur stdDeviation="8"/></filter>
+    </defs>
+    <rect width="3104" height="1350" fill="url(#bg)"/>
+    <g id="bokeh" filter="url(#b8)"></g>
+    <rect x="0" y="748" width="3104" height="3" fill="#2a3e66" opacity=".6"/>
+    <g id="bloomG" filter="url(#bloom)"></g>
+    <g id="wire"></g>
+    <g id="sign"></g>
+    <g id="mirror" mask="url(#refl)"><use href="#sign" transform="translate(0 1498) scale(1 -1)" filter="url(#rb)"/></g>
+    <g id="low"></g>
+  </svg>
+  <div class="logo" style="left:98px;top:82px"><i></i>ProHost</div>
+  <div class="band" style="left:98px;width:880px">
+    <div class="kicker">Merry Christmas from ProHost</div>
+    <div class="sub" style="margin-top:20px;font-size:38px;line-height:1.28">List your office or clinic on ProHost this December, and turn the lights on in your empty hours.</div>
+  </div>
+  <div class="band c" style="left:1112px;width:880px">
+    <div class="kicker">A gift for new hosts</div>
+    <div class="offer" style="margin-top:20px">12 months of Premium, <b>free.</b></div>
+  </div>
+  <div class="band" style="left:2130px;width:880px">
+    <div class="code"><small>Your code</small><span>REDDECEMBER</span></div>
+    <div class="fine" style="margin-top:22px">New hosts · 1 listing, yearly plan · use the code by 31 Dec</div>
+  </div>
+</div>
+<script>
+window.bannerReady = false;
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const r0 = rng(41);
+  for (let i = 0; i < 60; i++) el("circle", { cx: r0() * 3104, cy: 60 + r0() * 640, r: 4 + r0() * 22, fill: r0() < .6 ? "#ffcf7a" : "#ff5a6a", opacity: (.05 + r0() * .16).toFixed(2) }, $("bokeh"));
+  const H = 336, BASE = 724, TOP = BASE - H;
+  const arc = (cx, cy, rx, ry, a0, a1, n = 24) => Array.from({ length: n + 1 }, (_, i) => { const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)]; });
+  // monoline capitals as strokes (lists of points), origin x, baseline BASE
+  const L = {
+    R: { w: .6, s: (x, w) => [[[x, BASE], [x, TOP], [x + .5 * w, TOP], ...arc(x + .5 * w, TOP + .27 * H, .5 * w, .27 * H, -90, 90).slice(1), [x, TOP + .54 * H]], [[x + .36 * w, TOP + .54 * H], [x + w, BASE]]] },
+    E: { w: .5, s: (x, w) => [[[x + w, TOP], [x, TOP], [x, BASE], [x + w, BASE]], [[x, TOP + .5 * H], [x + .8 * w, TOP + .5 * H]]] },
+    D: { w: .62, s: (x, w) => [[[x, BASE], [x, TOP], [x + .3 * w, TOP], ...arc(x + .3 * w, TOP + .5 * H, .7 * w, .5 * H, -90, 90, 32).slice(1), [x, BASE]]] },
+    C: { w: .6, s: (x, w) => [arc(x + .52 * w, TOP + .5 * H, .52 * w, .5 * H, -42, -318, 34)] },
+    M: { w: .68, s: (x, w) => [[[x, BASE], [x, TOP], [x + .5 * w, TOP + .6 * H], [x + w, TOP], [x + w, BASE]]] },
+    B: { w: .56, s: (x, w) => [[[x, BASE], [x, TOP], [x + .46 * w, TOP], ...arc(x + .46 * w, TOP + .24 * H, .46 * w, .24 * H, -90, 90).slice(1), ...arc(x + .5 * w, TOP + .74 * H, .5 * w, .26 * H, -90, 90).slice(1), [x, BASE]], [[x, TOP + .48 * H], [x + .46 * w, TOP + .48 * H]]] },
+  };
+  // RED | DECE | MBER, each group centred in its own grid strip
+  const groups = [["RED", 540, 74, "R"], ["DECE", 1552, 54, "G"], ["MBER", 2564, 42, "G"]];
+  const strokes = [];
+  for (const [word, cx, gap, col] of groups) {
+    const ws = [...word].map((c) => L[c].w * H), total = ws.reduce((a, b) => a + b, 0) + gap * (word.length - 1);
+    let x = cx - total / 2;
+    [...word].forEach((c, i) => { for (const s of L[c].s(x, ws[i])) strokes.push({ pts: s, col }); x += ws[i] + gap; });
+  }
+  const pathOf = (pts) => "M" + pts.map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L");
+  // the wire: in from the left edge, through every stroke (slack loops between them), out at the right edge
+  let wd = `M-10 210 C200 210 ${strokes[0].pts[0][0] - 120} ${strokes[0].pts[0][1] - 40} ${strokes[0].pts[0][0]} ${strokes[0].pts[0][1]}`;
+  strokes.forEach((s, i) => {
+    wd += " L" + s.pts.slice(1).map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L");
+    const a = s.pts[s.pts.length - 1], nx = strokes[i + 1];
+    if (nx) { const b = nx.pts[0], sag = Math.max(a[1], b[1]) + 70 + Math.abs(b[0] - a[0]) * .12; wd += ` C${a[0]} ${sag} ${b[0]} ${sag} ${b[0]} ${b[1]}`; }
+    else wd += ` C${a[0] + 120} ${a[1] + 60} 2960 210 3114 210`;
+  });
+  el("path", { d: wd, fill: "none", stroke: "#26324e", "stroke-width": 3, opacity: .8, "stroke-linecap": "round", "stroke-linejoin": "round" }, $("wire"));
+  // neon bloom behind the letters
+  strokes.forEach((s) => el("path", { d: pathOf(s.pts), fill: "none", stroke: s.col === "R" ? "#ff2a40" : "#ffb84a", "stroke-width": 64, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: .3 }, $("bloomG")));
+  // bulbs evenly along every stroke
+  const S = $("sign"), halos = el("g", { filter: "url(#halo)" }, S), bodies = el("g", {}, S), STEP = 27;
+  const probe = el("path", { d: "", fill: "none" }, S);
+  strokes.forEach((s) => {
+    probe.setAttribute("d", pathOf(s.pts));
+    const len = probe.getTotalLength(), n = Math.max(2, Math.round(len / STEP));
+    for (let i = 0; i <= n; i++) {
+      const p = probe.getPointAtLength(len * i / n), red = s.col === "R";
+      el("circle", { cx: p.x, cy: p.y, r: 22, fill: red ? "#ff2a40" : "#ffb84a", opacity: .55 }, halos);
+      el("circle", { cx: p.x, cy: p.y, r: 10.5, fill: red ? "url(#bR)" : "url(#bG)" }, bodies);
+    }
+  });
+  probe.remove();
+  // a low swag of small bulbs along the floor, through both seams
+  bulbs($("low"), -20, 1296, 3124, 1296, 26, { n: 64, r: 6, wire: "#26324e" });
+  window.bannerReady = true;
+})();
+</script></body></html>

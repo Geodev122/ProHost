@@ -1,0 +1,158 @@
+<!doctype html>
+<!-- 9 · Departure board: a grand station hall on Christmas night. One long split-flap board runs across the whole row
+     (destination | gate = the code | remarks), a garland on its top edge, arched windows with falling snow behind and
+     the board reflected in the polished floor. A station clock in a wreath shows five to midnight. -->
+<html lang="en"><head><meta charset="utf-8"><title>Departure board</title>
+<link rel="stylesheet" href="../banner.css"><script src="../shell.js"></script>
+<style>
+  .pano { background: #000d24; }
+  .kicker.a { color: #ffc24a; }
+  .rd.t { font-size: 150px; letter-spacing: -3px; text-align: center; white-space: nowrap; }
+  .offer.o { font-size: 78px; }
+  .fine.f { color: #c8d6ee; }
+</style></head>
+<body><div class="pano">
+  <svg class="art" id="art" viewBox="0 0 3104 1350" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="hall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00081a"/><stop offset=".7" stop-color="#001a44"/><stop offset="1" stop-color="#00102b"/></linearGradient>
+      <linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b2a5e"/><stop offset="1" stop-color="#2b5c9e"/></linearGradient>
+      <linearGradient id="house" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2d35"/><stop offset=".08" stop-color="#16181d"/><stop offset=".92" stop-color="#0d0e11"/><stop offset="1" stop-color="#2a2d35"/></linearGradient>
+      <linearGradient id="flapT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#35363d"/><stop offset="1" stop-color="#202126"/></linearGradient>
+      <linearGradient id="flapB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#18191d"/><stop offset="1" stop-color="#0c0c0f"/></linearGradient>
+      <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1f44"/><stop offset="1" stop-color="#000814"/></linearGradient>
+      <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity=".04"/></linearGradient>
+      <mask id="refl" maskUnits="userSpaceOnUse" x="0" y="1150" width="3104" height="200"><rect x="0" y="1150" width="3104" height="200" fill="url(#fade)"/></mask>
+      <radialGradient id="lamp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient>
+      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+      <filter id="b3"><feGaussianBlur stdDeviation="3"/></filter>
+      <g id="board"></g>
+    </defs>
+    <rect width="3104" height="1350" fill="url(#hall)"/>
+    <g id="windows"></g>
+    <g id="lamps"></g>
+    <rect x="0" y="1150" width="3104" height="200" fill="url(#floor)"/>
+    <g id="tiles"></g>
+    <g mask="url(#refl)"><use href="#board" transform="matrix(1 0 0 -1 0 2312)" filter="url(#b3)"/></g>
+    <use href="#board"/>
+    <g id="garland"></g>
+    <g id="clock"></g>
+    <g id="gifts"></g>
+  </svg>
+  <div class="logo" style="left:98px;top:96px"><i></i>ProHost</div>
+  <div class="blk" style="left:102px;top:214px"><div class="kicker a">Merry Christmas</div></div>
+  <div class="blk" style="left:1100px;top:118px;width:904px;text-align:center"><div class="kicker a">Now boarding · Christmas 2026</div></div>
+  <div class="blk" style="left:1100px;top:176px;width:904px"><div class="rd t"><em>Red</em> December</div></div>
+  <div class="blk" style="left:2120px;top:92px;width:900px">
+    <div class="kicker a">A gift for new hosts</div>
+    <div class="offer o" style="margin-top:16px">12 months of Premium, <b>free.</b></div>
+  </div>
+  <div class="blk" style="left:2122px;top:356px"><div class="fine f">New hosts · 1 listing, yearly plan · use the code by 31 Dec</div></div>
+</div>
+<script>
+window.bannerReady = false;
+(async function () {
+  await Promise.all([document.fonts.load('800 60px Inter'), document.fonts.load('800 100px Fraunces'), document.fonts.load('italic 600 100px Fraunces')]);
+  const $ = (id) => document.getElementById(id);
+  // arched windows of the hall, snow outside
+  const Wn = $("windows"), r = rng(3);
+  for (let i = 0; i < 8; i++) {
+    const x = -40 + i * 400, w = 300, top = 60, bot = 1150;
+    el("path", { d: `M${x} ${bot} L${x} ${top + w / 2} A${w / 2} ${w / 2} 0 0 1 ${x + w} ${top + w / 2} L${x + w} ${bot} Z`, fill: "url(#night)", opacity: .55 }, Wn);
+    const g = el("g", {}, Wn);
+    snow(g, { n: 60, seed: 10 + i, x0: x + 6, x1: x + w - 6, y0: top + 40, y1: bot, r0: 1.4, r1: 4, o0: .4, o1: .9 });
+    el("path", { d: `M${x + w / 2} ${top} L${x + w / 2} ${bot} M${x} ${top + w / 2 + 180} L${x + w} ${top + w / 2 + 180} M${x} ${top + w / 2 + 440} L${x + w} ${top + w / 2 + 440}`, stroke: "#00081a", "stroke-width": 10 }, Wn);
+    el("path", { d: `M${x} ${bot} L${x} ${top + w / 2} A${w / 2} ${w / 2} 0 0 1 ${x + w} ${top + w / 2} L${x + w} ${bot}`, fill: "none", stroke: "#0d2b5c", "stroke-width": 18 }, Wn);
+  }
+  // warm light pooling on the board top from the ceiling
+  for (let i = 0; i < 6; i++) el("ellipse", { cx: 260 + i * 520, cy: 560, rx: 420, ry: 150, fill: "url(#lamp)", opacity: .7 }, $("lamps"));
+
+  // the board
+  const B = $("board"), X0 = 60, X1 = 3044, Y0 = 548, Y1 = 1150;
+  el("rect", { x: X0 - 10, y: Y0 - 10, width: X1 - X0 + 20, height: Y1 - Y0 + 20, rx: 22, fill: "#000", opacity: .5, filter: "url(#glow)" }, B);
+  el("rect", { x: X0, y: Y0, width: X1 - X0, height: Y1 - Y0, rx: 18, fill: "url(#house)", stroke: "#3b3f4a", "stroke-width": 4 }, B);
+  el("rect", { x: X0 + 14, y: Y0 + 14, width: X1 - X0 - 28, height: 66, rx: 8, fill: "#0b0c0f" }, B);
+  const PITCH = 72, FW = 64, FH = 96;
+  const head = (txt, x) => { const t = el("text", { x, y: Y0 + 58, fill: "#ffc24a", "font-family": "Inter", "font-weight": 600, "font-size": 26, "letter-spacing": 6 }, B); t.textContent = txt; };
+  head("DESTINATION", 112); head("GATE · YOUR CODE", 1160); head("REMARKS", 2148);
+  function flap(x, y, ch, color) {
+    el("rect", { x, y, width: FW, height: FH / 2, rx: 6, fill: "url(#flapT)" }, B);
+    el("rect", { x, y: y + FH / 2, width: FW, height: FH / 2, rx: 6, fill: "url(#flapB)" }, B);
+    el("rect", { x, y: y + FH / 2 - 1.5, width: FW, height: 3, fill: "#000" }, B);
+    el("rect", { x: x - 3, y: y + FH / 2 - 6, width: 4, height: 12, rx: 1, fill: "#4a4d57" }, B);
+    el("rect", { x: x + FW - 1, y: y + FH / 2 - 6, width: 4, height: 12, rx: 1, fill: "#4a4d57" }, B);
+    el("rect", { x: x + 3, y: y + 3, width: FW - 6, height: 3, rx: 1.5, fill: "#fff", opacity: .06 }, B);
+    if (ch && ch !== " ") { const t = el("text", { x: x + FW / 2, y: y + FH * .7, "text-anchor": "middle", fill: color, "font-family": "Inter", "font-weight": 800, "font-size": 62 }, B); t.textContent = ch; }
+  }
+  const cell = (txt, x0, n, y, color) => { for (let i = 0; i < n; i++) flap(x0 + i * PITCH, y, txt[i] || " ", color); };
+  const rows = [
+    ["PREMIUM 2027", "REDDECEMBER", "12 MO FREE", "#7dffb0"],
+    ["OFFICE", "REDDECEMBER", "BOARDING", "#7dffb0"],
+    ["CLINIC", "REDDECEMBER", "ON TIME", "#7dffb0"],
+    ["COWORKING", "REDDECEMBER", "BY 31 DEC", "#ffb35a"],
+  ];
+  rows.forEach(([a, b, c, col], j) => {
+    const y = Y0 + 104 + j * 118;
+    cell(a, 110, 12, y, "#f6f0e2");
+    cell(b, 1160, 11, y, "#ffcf5a");
+    el("circle", { cx: 2134, cy: y + FH / 2, r: 11, fill: col }, B);
+    el("circle", { cx: 2134, cy: y + FH / 2, r: 24, fill: col, opacity: .35, filter: "url(#b3)" }, B);
+    cell(c, 2170, 11, y, col);
+  });
+  // the highlighted first row
+  el("rect", { x: X0 + 22, y: Y0 + 96, width: X1 - X0 - 44, height: FH + 16, rx: 10, fill: "none", stroke: "#ffc24a", "stroke-width": 3, opacity: .55 }, B);
+
+  // garland along the top edge, bows at the ends and the middle, lights
+  const G = $("garland"), gr = rng(8);
+  for (let x = 40; x <= 3064; x += 9) { const y = Y0 - 6 + Math.sin(x / 70) * 6; el("ellipse", { cx: x, cy: y, rx: 22, ry: 12, fill: gr() < .5 ? "#0e5a44" : "#13704f", transform: `rotate(${gr() * 180} ${x} ${y})` }, G); }
+  bulbs(G, 40, Y0 - 8, 1046, Y0 - 8, 40, { n: 16, r: 7, wire: "#06362a" });
+  bulbs(G, 1046, Y0 - 8, 2058, Y0 - 8, 40, { n: 16, r: 7, wire: "#06362a" });
+  bulbs(G, 2058, Y0 - 8, 3064, Y0 - 8, 40, { n: 16, r: 7, wire: "#06362a" });
+  const bow = (x, y, k) => {
+    el("path", { d: `M${x} ${y} C${x - 30 * k} ${y - 46 * k} ${x - 78 * k} ${y - 20 * k} ${x - 66 * k} ${y + 10 * k} C${x - 56 * k} ${y + 30 * k} ${x - 20 * k} ${y + 14 * k} ${x} ${y} Z M${x} ${y} C${x + 30 * k} ${y - 46 * k} ${x + 78 * k} ${y - 20 * k} ${x + 66 * k} ${y + 10 * k} C${x + 56 * k} ${y + 30 * k} ${x + 20 * k} ${y + 14 * k} ${x} ${y} Z`, fill: "#d71f30" }, G);
+    el("path", { d: `M${x - 6} ${y} L${x - 34 * k} ${y + 70 * k} L${x - 16 * k} ${y + 64 * k} L${x - 8 * k} ${y + 80 * k} Z M${x + 6} ${y} L${x + 34 * k} ${y + 70 * k} L${x + 16 * k} ${y + 64 * k} L${x + 8 * k} ${y + 80 * k} Z`, fill: "#a8142a" }, G);
+    el("circle", { cx: x, cy: y, r: 14 * k, fill: "#b3172a" }, G);
+  };
+  bow(1046, Y0 - 6, 1.1); bow(2058, Y0 - 6, 1.1);
+
+  // the station clock in a wreath, hanging over the middle strip: five to midnight
+  const C = $("clock"), cx = 840, cy = 236, wr = rng(9);
+  el("path", { d: `M${cx} 0 L${cx} ${cy - 110}`, stroke: "#3b3f4a", "stroke-width": 8 }, C);
+  for (let a = 0; a < 360; a += 6) { const t = a * Math.PI / 180, rr = 96 + (wr() - .5) * 14; el("ellipse", { cx: cx + Math.cos(t) * rr, cy: cy + Math.sin(t) * rr, rx: 24, ry: 12, fill: wr() < .5 ? "#0e5a44" : "#13704f", transform: `rotate(${a + 90 + wr() * 40} ${cx + Math.cos(t) * rr} ${cy + Math.sin(t) * rr})` }, C); }
+  for (let a = 0; a < 360; a += 30) { const t = (a + 15) * Math.PI / 180; el("circle", { cx: cx + Math.cos(t) * 100, cy: cy + Math.sin(t) * 100, r: 8, fill: a % 60 ? "#e9b44c" : "#ff3448" }, C); }
+  el("circle", { cx, cy, r: 80, fill: "#fefefc", stroke: "#1b1d22", "stroke-width": 10 }, C);
+  for (let i = 0; i < 60; i++) { const t = i * 6 * Math.PI / 180, l = i % 5 ? 6 : 16; el("line", { x1: cx + Math.sin(t) * 66, y1: cy - Math.cos(t) * 66, x2: cx + Math.sin(t) * (66 - l), y2: cy - Math.cos(t) * (66 - l), stroke: "#1b1d22", "stroke-width": i % 5 ? 2 : 5 }, C); }
+  const hand = (deg, len, w, col) => { const t = deg * Math.PI / 180; el("line", { x1: cx - Math.sin(t) * 10, y1: cy + Math.cos(t) * 10, x2: cx + Math.sin(t) * len, y2: cy - Math.cos(t) * len, stroke: col, "stroke-width": w, "stroke-linecap": "round" }, C); };
+  hand(-2.5, 40, 9, "#1b1d22"); hand(-30, 60, 6, "#1b1d22"); hand(-30, 62, 2.5, "#d71f30");
+  el("circle", { cx, cy, r: 6, fill: "#d71f30" }, C);
+  bow(cx, cy + 92, 1);
+
+  // polished floor: perspective joints
+  const T = $("tiles");
+  for (let k = -12; k <= 12; k++) el("line", { x1: 1552 + k * 140, y1: 1150, x2: 1552 + k * 420, y2: 1350, stroke: "#5f86c9", "stroke-width": 1.5, opacity: .14 }, T);
+  [1190, 1246, 1318].forEach((y) => el("line", { x1: 0, y1: y, x2: 3104, y2: y, stroke: "#5f86c9", "stroke-width": 1.5, opacity: .12 }, T));
+  // gifts and luggage on the floor
+  const Gf = $("gifts");
+  const gift = (x, w, h, body, rib, base = 1322) => {
+    const y = base - h;
+    el("ellipse", { cx: x + w / 2, cy: base + 4, rx: w * .62, ry: 10, fill: "#000", opacity: .45, filter: "url(#b3)" }, Gf);
+    el("rect", { x, y, width: w, height: h, rx: 6, fill: body }, Gf);
+    el("rect", { x, y, width: w, height: h, rx: 6, fill: "url(#giftShade)" }, Gf);
+    el("rect", { x: x + w / 2 - 9, y, width: 18, height: h, fill: rib }, Gf);
+    el("rect", { x, y: y + h * .42, width: w, height: 16, fill: rib, opacity: .9 }, Gf);
+    el("path", { d: `M${x + w / 2} ${y} c-30 -36 -64 -10 -40 6 c14 9 30 0 40 -6 c10 6 26 15 40 6 c24 -16 -10 -42 -40 -6 z`, fill: rib }, Gf);
+  };
+  const defs = document.querySelector("defs");
+  const gs = el("linearGradient", { id: "giftShade", x1: 0, y1: 0, x2: 1, y2: 0 }, defs);
+  el("stop", { offset: 0, "stop-color": "#fff", "stop-opacity": .16 }, gs); el("stop", { offset: .5, "stop-color": "#fff", "stop-opacity": 0 }, gs); el("stop", { offset: 1, "stop-color": "#000", "stop-opacity": .3 }, gs);
+  // a suitcase with a bow crossing seam 1
+  const suit = (x, w, h, col) => { const y = 1322 - h; el("ellipse", { cx: x + w / 2, cy: 1326, rx: w * .6, ry: 10, fill: "#000", opacity: .45, filter: "url(#b3)" }, Gf);
+    el("path", { d: `M${x + w * .35} ${y} L${x + w * .35} ${y - 30} L${x + w * .65} ${y - 30} L${x + w * .65} ${y}`, fill: "none", stroke: "#1b1d22", "stroke-width": 9 }, Gf);
+    el("rect", { x, y, width: w, height: h, rx: 18, fill: col }, Gf); el("rect", { x, y, width: w, height: h, rx: 18, fill: "url(#giftShade)" }, Gf);
+    [0.25, 0.75].forEach((f) => el("rect", { x: x + w * f - 7, y, width: 14, height: h, fill: "#000", opacity: .22 }, Gf));
+    el("rect", { x: x + 10, y: y + h * .5 - 3, width: w - 20, height: 6, fill: "#000", opacity: .18 }, Gf); };
+  suit(930, 170, 120, "#d71f30"); gift(1080, 92, 84, "#e9b44c", "#d71f30"); gift(1000, 70, 56, "#0e5a44", "#e9b44c", 1328);
+  gift(1960, 110, 104, "#fefefc", "#d71f30"); suit(2050, 150, 106, "#0e5a44"); gift(2190, 76, 66, "#d71f30", "#e9b44c");
+  gift(150, 120, 96, "#d71f30", "#e9b44c"); gift(262, 80, 62, "#e9b44c", "#0e5a44"); suit(2830, 160, 124, "#e9b44c"); gift(2760, 76, 70, "#0e5a44", "#fefefc");
+  window.bannerReady = true;
+})();
+</script></body></html>

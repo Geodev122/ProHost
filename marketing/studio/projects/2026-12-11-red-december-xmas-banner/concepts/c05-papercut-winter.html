@@ -1,0 +1,144 @@
+<!doctype html>
+<!-- 5 · Papercut winter: a winter dusk cut from layers of paper, far mountains to a near navy snowbank, each layer casting a
+     soft shadow on the one behind. A paper town with lit windows sits in the middle layers, paper stars and snowflakes
+     hang on threads from the top, the moon glows on the right. The title is centred on the middle post, the offer and
+     the code sit on the near navy layer at the bottom. -->
+<html lang="en"><head><meta charset="utf-8"><title>Papercut winter</title>
+<link rel="stylesheet" href="../banner.css"><script src="../shell.js"></script>
+<style>
+  .pano { background: #0b2350; }
+  .ctr { text-align: center; }
+  .rd { text-shadow: 0 6px 18px rgba(0, 10, 31, .45); }
+  .rd em { color: #ff4d5e; }
+</style></head>
+<body><div class="pano">
+  <svg class="art" id="art" viewBox="0 0 3104 1350" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#061a40"/><stop offset=".22" stop-color="#14396f"/><stop offset=".34" stop-color="#4a5f9e"/><stop offset=".42" stop-color="#c98a92"/><stop offset=".5" stop-color="#f4b688"/><stop offset="1" stop-color="#f6c28e"/></linearGradient>
+      <radialGradient id="moonG" cx=".42" cy=".4" r=".6"><stop offset="0" stop-color="#fffdf2"/><stop offset="1" stop-color="#f1e3bd"/></radialGradient>
+      <radialGradient id="moonHalo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff4d6" stop-opacity=".5"/><stop offset="1" stop-color="#fff4d6" stop-opacity="0"/></radialGradient>
+      <linearGradient id="lit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a8"/><stop offset="1" stop-color="#ffab4a"/></linearGradient>
+      <filter id="ds" x="-5%" y="-30%" width="110%" height="160%"><feDropShadow dx="0" dy="-5" stdDeviation="10" flood-color="#000a1f" flood-opacity=".5"/></filter>
+      <filter id="dsS" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="6" dy="10" stdDeviation="8" flood-color="#000a1f" flood-opacity=".4"/></filter>
+      <filter id="paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .55 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+    </defs>
+    <rect width="3104" height="1350" fill="url(#sky)"/>
+    <g id="stars"></g>
+    <circle cx="2660" cy="300" r="330" fill="url(#moonHalo)"/>
+    <circle cx="2660" cy="300" r="150" fill="url(#moonG)" filter="url(#dsS)"/>
+    <circle cx="2610" cy="270" r="22" fill="#e8d6a8" opacity=".6"/><circle cx="2710" cy="350" r="30" fill="#e8d6a8" opacity=".5"/><circle cx="2700" cy="240" r="12" fill="#e8d6a8" opacity=".6"/>
+    <g id="layers"></g>
+    <rect width="3104" height="1350" filter="url(#paper)" opacity=".08"/>
+    <g id="hang"></g>
+    <g id="flakes"></g>
+  </svg>
+  <div class="logo" style="left:98px;top:82px"><i></i>ProHost</div>
+  <div class="blk ctr" style="left:1102px;top:150px;width:900px">
+    <div class="kicker">Merry Christmas from ProHost</div>
+    <div class="rd" style="margin-top:22px;font-size:168px"><em>Red</em><br>December</div>
+  </div>
+  <div class="blk" style="left:100px;top:1092px;width:840px">
+    <div class="offer" style="font-size:80px">12 months of Premium, <b>free.</b></div>
+  </div>
+  <div class="blk" style="left:2186px;top:1060px;width:840px">
+    <div class="code"><small>Your code</small><span>REDDECEMBER</span></div>
+    <div class="fine" style="margin-top:18px">New hosts · 1 listing, yearly plan · use the code by 31 Dec</div>
+  </div>
+</div>
+<script>
+window.bannerReady = false;
+(function () {
+  const $ = (id) => document.getElementById(id);
+  stars($("stars"), { n: 150, y1: 520, sparkles: 8, seed: 14, fill: "#fff8e4" });
+  const LY = $("layers");
+  const layer = (d, fill, extra) => el("path", Object.assign({ d, fill, filter: "url(#ds)" }, extra || {}), LY);
+  // 1 · far mountains with snow caps
+  const r1 = rng(2);
+  let d = "M0 1350 L0 700", caps = [];
+  for (let x = 0; x <= 3104;) {
+    const w = 260 + r1() * 280, peak = 560 + r1() * 150 + (x > 1150 && x < 1950 ? 120 : 0);
+    d += ` L${x + w / 2} ${peak} L${x + w} ${700 + r1() * 40}`; caps.push([x + w / 2, peak, w]); x += w;
+  }
+  layer(d + " L3104 1350 Z", "#a9bde0");
+  caps.forEach(([x, y, w]) => el("path", { d: `M${x} ${y} L${x + w * .13} ${y + 46} L${x + w * .05} ${y + 36} L${x} ${y + 54} L${x - w * .06} ${y + 38} L${x - w * .13} ${y + 46} Z`, fill: "#fbfdff" }, LY));
+  // 2 · rolling hills
+  const r2 = rng(5);
+  d = "M0 1350 L0 720";
+  for (let x = 0; x < 3104; x += 340) d += ` Q${x + 170} ${640 + r2() * 50} ${x + 340} ${710 + r2() * 30}`;
+  layer(d + " L3104 1350 Z", "#7f9ccc");
+  // 3 · paper town: offices, a clinic, houses; lit windows
+  const T = [];
+  let x = -20;
+  const r3 = rng(9);
+  while (x < 3124) {
+    const kind = r3(), w = kind < .35 ? 150 + r3() * 70 : 120 + r3() * 120;
+    let h = kind < .35 ? 120 + r3() * 70 : 200 + r3() * 230;
+    if (x + w > 1060 && x < 2040) h = Math.min(h, 230);   // keep the title's area clear
+    T.push({ x, w, h: h * .82, gable: kind < .35 }); x += w + 40 + r3() * 90;
+  }
+  const BASE3 = 900;
+  d = `M0 1350 L0 ${BASE3}`;
+  T.forEach((b) => { d += ` L${b.x} ${BASE3} L${b.x} ${BASE3 - b.h}` + (b.gable ? ` L${b.x + b.w / 2} ${BASE3 - b.h - b.w * .42}` : "") + ` L${b.x + b.w} ${BASE3 - b.h} L${b.x + b.w} ${BASE3}`; });
+  layer(d + ` L3104 ${BASE3} L3104 1350 Z`, "#4568a8");
+  T.forEach((b, i) => { if (i % 2) el("path", { d: `M${b.x} ${BASE3} L${b.x} ${BASE3 - b.h}` + (b.gable ? ` L${b.x + b.w / 2} ${BASE3 - b.h - b.w * .42}` : "") + ` L${b.x + b.w} ${BASE3 - b.h} L${b.x + b.w} ${BASE3} Z`, fill: "#fff", opacity: .09 }, LY); });
+  T.forEach((b, i) => {
+    const rr = rng(i + 30), cols = Math.max(1, Math.floor((b.w - 30) / 44)), rows = Math.max(1, Math.floor((b.h - 40) / 52));
+    for (let j = 0; j < rows; j++) for (let k = 0; k < cols; k++) if (rr() < .5) {
+      const wx = b.x + 20 + k * 44, wy = BASE3 - b.h + 24 + j * 52;
+      el("rect", { x: wx - 4, y: wy - 4, width: 30, height: 36, fill: "#ffb347", opacity: .35, filter: "url(#glow)" }, LY);
+      el("rect", { x: wx, y: wy, width: 22, height: 28, fill: "url(#lit)" }, LY);
+      el("rect", { x: wx, y: wy, width: 22, height: 4, fill: "#7a4a10", opacity: .35 }, LY);
+    }
+  });
+  // 4 · forest of paper pines
+  function firs(base, n, h0, h1, seed, spread) {
+    const rr = rng(seed);
+    let p = `M0 1350 L0 ${base}`;
+    for (let i = 0; i < n; i++) {
+      const cx = (i + .5) * 3104 / n + (rr() - .5) * spread, h = h0 + rr() * (h1 - h0), w = h * .55;
+      p += ` L${cx - w / 2} ${base} L${cx - w * .2} ${base - h * .42} L${cx - w * .34} ${base - h * .42} L${cx - w * .1} ${base - h * .74} L${cx - w * .2} ${base - h * .74} L${cx} ${base - h}`
+        + ` L${cx + w * .2} ${base - h * .74} L${cx + w * .1} ${base - h * .74} L${cx + w * .34} ${base - h * .42} L${cx + w * .2} ${base - h * .42} L${cx + w / 2} ${base}`;
+    }
+    return p + ` L3104 ${base} L3104 1350 Z`;
+  }
+  layer(firs(1000, 26, 120, 240, 7, 60), "#24498a");
+  // 5 · white snow drift
+  const r5 = rng(13);
+  d = "M0 1350 L0 1010";
+  for (let x = 0; x < 3104; x += 260) d += ` Q${x + 130} ${975 + r5() * 30} ${x + 260} ${1005 + r5() * 20}`;
+  layer(d + " L3104 1350 Z", "#f2f6fc");
+  // 6 · near navy bank with big pines at the seams and a lit cabin in the middle
+  d = "M0 1350 L0 1030 Q500 1010 960 1050";
+  const bigPine = (cx, base, h) => { const w = h * .5; return ` L${cx - w / 2} ${base} L${cx - w * .18} ${base - h * .36} L${cx - w * .36} ${base - h * .36} L${cx - w * .12} ${base - h * .66} L${cx - w * .24} ${base - h * .66} L${cx} ${base - h} L${cx + w * .24} ${base - h * .66} L${cx + w * .12} ${base - h * .66} L${cx + w * .36} ${base - h * .36} L${cx + w * .18} ${base - h * .36} L${cx + w / 2} ${base}`; };
+  d += bigPine(1010, 1070, 320) + bigPine(1110, 1080, 240) + " Q1300 1120 1420 1110 L1420 1040 L1552 960 L1684 1040 L1684 1110 Q1820 1120 1980 1080" + bigPine(2020, 1080, 260) + bigPine(2110, 1070, 330) + " Q2600 1010 3104 1030 L3104 1350 Z";
+  layer(d, "#001f4e");
+  el("rect", { x: 1458, y: 1052, width: 46, height: 52, fill: "url(#lit)" }, LY); el("rect", { x: 1600, y: 1052, width: 46, height: 52, fill: "url(#lit)" }, LY);
+  el("circle", { cx: 1552, cy: 1012, r: 20, fill: "none", stroke: "#2e8a5f", "stroke-width": 10 }, LY);
+  el("circle", { cx: 1552, cy: 1012, r: 5, fill: "#ff4d5e" }, LY);
+  [[1010, 1070, 320], [1110, 1080, 240], [2020, 1080, 260], [2110, 1070, 330]].forEach(([cx, base, h], i) => {
+    const rr = rng(40 + i);
+    for (let k = 0; k < 7; k++) { const t = .2 + rr() * .7, y = base - h * (1 - t) - 10, half = h * .5 * t * .42; el("circle", { cx: cx + (rr() - .5) * 2 * half, cy: y, r: 7, fill: k % 2 ? "#e9b44c" : "#ff4d5e" }, LY); }
+    el("path", { d: `M${cx} ${base - h - 26} l7 18 l19 1 l-15 11 l6 18 l-17 -11 l-17 11 l6 -18 l-15 -11 l19 -1z`, fill: "#ffdc8e" }, LY);
+  });
+  el("rect", { x: 1528, y: 1044, width: 48, height: 86, rx: 4, fill: "#d71f30" }, LY); el("circle", { cx: 1566, cy: 1090, r: 4, fill: "#ffdc8e" }, LY);
+  // paper ornaments hanging on threads from the top
+  const HG = $("hang");
+  function star5(cx, cy, R) { let p = ""; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? R * .45 : R; p += (i ? "L" : "M") + (cx + rr * Math.cos(a)).toFixed(1) + " " + (cy + rr * Math.sin(a)).toFixed(1); } return p + "Z"; }
+  [[860, 300, 46, "#f2f6fc"], [1046, 470, 34, "#ff4d5e"], [2058, 420, 40, "#f6c28e"], [2300, 210, 30, "#f2f6fc"], [560, 380, -1, "#d71f30"], [3000, 520, 36, "#ff4d5e"], [2440, 420, -1, "#d71f30"]].forEach(([x, y, R, c]) => {
+    if (!R) return;
+    if (R < 0) {
+      el("line", { x1: x, y1: 0, x2: x, y2: y - 52, stroke: "#e9eef7", "stroke-width": 2, opacity: .7 }, HG);
+      el("rect", { x: x - 12, y: y - 56, width: 24, height: 16, rx: 3, fill: "#e9b44c" }, HG);
+      el("circle", { cx: x, cy: y, r: 44, fill: c, filter: "url(#dsS)" }, HG);
+      el("path", { d: `M${x - 44} ${y} Q${x} ${y + 22} ${x + 44} ${y}`, fill: "none", stroke: "#ffdc8e", "stroke-width": 5 }, HG);
+      el("ellipse", { cx: x - 16, cy: y - 18, rx: 10, ry: 6, fill: "#fff", opacity: .5, transform: `rotate(-35 ${x - 16} ${y - 18})` }, HG);
+      return;
+    }
+    el("line", { x1: x, y1: 0, x2: x, y2: y - R, stroke: "#e9eef7", "stroke-width": 2, opacity: .7 }, HG);
+    el("path", { d: star5(x, y, R), fill: c, filter: "url(#dsS)" }, HG);
+  });
+  snow($("flakes"), { n: 260, seed: 19, r0: 1.4, r1: 4.2, o0: .45, o1: .95 });
+  window.bannerReady = true;
+})();
+</script></body></html>

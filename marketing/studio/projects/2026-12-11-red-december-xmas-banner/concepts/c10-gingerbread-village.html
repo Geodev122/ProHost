@@ -1,0 +1,249 @@
+<!doctype html>
+<!-- 10 · Gingerbread village: a light, sugar-sweet daytime scene. An iced gingerbread office tower, cottages, a hall and a
+     clinic stand in the snow along one peppermint road that winds through all three posts, with candy-cane lamps,
+     gumdrops and an iced cookie tree in the middle. The code is piped in icing on a gingerbread sign. -->
+<html lang="en"><head><meta charset="utf-8"><title>Gingerbread village</title>
+<link rel="stylesheet" href="../banner.css"><script src="../shell.js"></script>
+<style>
+  .pano { background: #dce8f5; }
+  .kicker.r { color: #b3172a; text-align: center; }
+  .kicker.r2 { color: #b3172a; }
+  .rd.t { font-size: 200px; line-height: .86; text-align: center; color: #001f4e; }
+  .offer.o { font-size: 80px; color: #001f4e; }
+  .offer.o b { color: #d71f30; }
+  .plq { position: absolute; text-align: center; color: #fffdf8; }
+  .plq small { display: block; font: 600 26px/1 Inter; letter-spacing: 8px; text-transform: uppercase; color: #ffe3b0; }
+  .plq span { display: block; font: 800 76px/1 Inter; letter-spacing: 5px; margin-top: 14px; text-shadow: 0 4px 0 #6a3412; }
+  .fine.f { color: #0b3470; opacity: .9; }
+</style></head>
+<body><div class="pano">
+  <svg class="art" id="art" viewBox="0 0 3104 1350" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c7dbf1"/><stop offset=".55" stop-color="#eef1f4"/><stop offset=".85" stop-color="#fde8d6"/></linearGradient>
+      <radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6dc"/><stop offset=".6" stop-color="#fff6dc" stop-opacity=".5"/><stop offset="1" stop-color="#fff6dc" stop-opacity="0"/></radialGradient>
+      <linearGradient id="ging" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d08646"/><stop offset=".55" stop-color="#b0652c"/><stop offset="1" stop-color="#8f4a1e"/></linearGradient>
+      <linearGradient id="gside" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7d3f16"/><stop offset="1" stop-color="#5e2d0f"/></linearGradient>
+      <linearGradient id="groof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a5322"/><stop offset="1" stop-color="#6e3612"/></linearGradient>
+      <linearGradient id="win" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3bf"/><stop offset="1" stop-color="#ffb240"/></linearGradient>
+      <linearGradient id="snowG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e2ebf6"/></linearGradient>
+      <linearGradient id="hill1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7fb"/><stop offset="1" stop-color="#dfe8f3"/></linearGradient>
+      <linearGradient id="tree" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1f8a5f"/><stop offset=".6" stop-color="#11694a"/><stop offset="1" stop-color="#0b4e37"/></linearGradient>
+      <pattern id="cane" patternUnits="userSpaceOnUse" width="26" height="26" patternTransform="rotate(40)"><rect width="26" height="26" fill="#fffdf8"/><rect width="11" height="26" fill="#d71f30"/></pattern>
+      <pattern id="road" patternUnits="userSpaceOnUse" width="60" height="60" patternTransform="rotate(-30)"><rect width="60" height="60" fill="#fff6f0"/><rect width="20" height="60" fill="#f0a2a8"/></pattern>
+      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+      <filter id="soft"><feGaussianBlur stdDeviation="6"/></filter>
+      <filter id="drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#5e2d0f" flood-opacity=".35"/></filter>
+    </defs>
+    <rect width="3104" height="1350" fill="url(#sky)"/>
+    <circle cx="1552" cy="760" r="760" fill="url(#sun)"/>
+    <g id="flakes"></g>
+    <g id="hills"></g>
+    <g id="village"></g>
+    <g id="ground"></g>
+    <g id="front"></g>
+    <g id="lights"></g>
+  </svg>
+  <div class="logo ink" style="left:98px;top:96px"><i></i>ProHost</div>
+  <div class="blk" style="left:1100px;top:100px;width:904px"><div class="kicker r">Merry Christmas</div></div>
+  <div class="blk" style="left:1100px;top:156px;width:904px"><div class="rd t"><em>Red</em><br>December</div></div>
+  <div class="blk" style="left:2140px;top:100px;width:880px">
+    <div class="kicker r2">A sweet gift for new hosts</div>
+    <div class="offer o" style="margin-top:16px">12 months of Premium, <b>free.</b></div>
+  </div>
+  <div class="plq" style="left:2230px;top:462px;width:700px"><small>Your code</small><span>REDDECEMBER</span></div>
+  <div class="blk" style="left:2140px;top:1256px"><div class="fine f">New hosts · 1 listing, yearly plan · use the code by 31 Dec</div></div>
+</div>
+<script>
+window.bannerReady = false;
+(async function () {
+  await Promise.all([document.fonts.load('800 60px Inter'), document.fonts.load('800 100px Fraunces'), document.fonts.load('italic 600 100px Fraunces')]);
+  const $ = (id) => document.getElementById(id);
+  const ICE = "#fffdf8", ICE_SH = "#c9d6e8", GROUND = 1110;
+
+  // falling snow + a few big iced snowflakes
+  snow($("flakes"), { n: 260, seed: 4, x0: 0, x1: 3104, y0: 0, y1: 1100, r0: 2, r1: 6, o0: .5, o1: .95, fill: "#fff" });
+  const flake = (x, y, s, rot) => { const g = el("g", { transform: `translate(${x} ${y}) rotate(${rot}) scale(${s})`, opacity: .9 }, $("flakes"));
+    for (let a = 0; a < 6; a++) { const p = el("g", { transform: `rotate(${a * 60})` }, g);
+      el("path", { d: "M0 0 L0 -40 M0 -24 L-10 -34 M0 -24 L10 -34 M0 -12 L-8 -19 M0 -12 L8 -19", stroke: "#a9c3e2", "stroke-width": 6, "stroke-linecap": "round", fill: "none", transform: "translate(2 3)" }, p);
+      el("path", { d: "M0 0 L0 -40 M0 -24 L-10 -34 M0 -24 L10 -34 M0 -12 L-8 -19 M0 -12 L8 -19", stroke: "#fff", "stroke-width": 6, "stroke-linecap": "round", fill: "none" }, p); } };
+  flake(900, 270, 1.3, 10); flake(2010, 560, .9, 25); flake(330, 520, .8, 0); flake(2980, 700, 1, 15);
+
+  // garland of lights across the top, bows at the seams
+  const L = $("lights");
+  bulbs(L, 0, 18, 1046, 18, 70, { n: 18, r: 8, wire: "#0e5a44" });
+  bulbs(L, 1046, 18, 2058, 18, 70, { n: 18, r: 8, wire: "#0e5a44" });
+  bulbs(L, 2058, 18, 3104, 18, 70, { n: 18, r: 8, wire: "#0e5a44" });
+  const bow = (g, x, y, k) => {
+    el("path", { d: `M${x} ${y} C${x - 30 * k} ${y - 46 * k} ${x - 78 * k} ${y - 20 * k} ${x - 66 * k} ${y + 10 * k} C${x - 56 * k} ${y + 30 * k} ${x - 20 * k} ${y + 14 * k} ${x} ${y} Z M${x} ${y} C${x + 30 * k} ${y - 46 * k} ${x + 78 * k} ${y - 20 * k} ${x + 66 * k} ${y + 10 * k} C${x + 56 * k} ${y + 30 * k} ${x + 20 * k} ${y + 14 * k} ${x} ${y} Z`, fill: "#d71f30" }, g);
+    el("path", { d: `M${x - 6} ${y} L${x - 30 * k} ${y + 66 * k} L${x - 14 * k} ${y + 60 * k} L${x - 6 * k} ${y + 76 * k} Z M${x + 6} ${y} L${x + 30 * k} ${y + 66 * k} L${x + 14 * k} ${y + 60 * k} L${x + 6 * k} ${y + 76 * k} Z`, fill: "#a8142a" }, g);
+    el("circle", { cx: x, cy: y, r: 13 * k, fill: "#b3172a" }, g);
+  };
+  bow(L, 1046, 22, .9); bow(L, 2058, 22, .9);
+
+  // distant snowy hills with pale pines
+  const Hh = $("hills"), hr = rng(5);
+  el("path", { d: "M0 900 C300 820 600 860 900 880 C1200 900 1400 830 1700 850 C2000 870 2300 810 2600 840 C2850 865 3000 850 3104 830 L3104 1350 L0 1350 Z", fill: "#e8eff8" }, Hh);
+  for (let i = 0; i < 60; i++) { const x = hr() * 3104, y = 880 + hr() * 70, h = 60 + hr() * 70;
+    el("path", { d: `M${x} ${y - h} L${x - h * .32} ${y} L${x + h * .32} ${y} Z`, fill: hr() < .5 ? "#b8cde0" : "#a9c1d8" }, Hh);
+    el("path", { d: `M${x} ${y - h} L${x - h * .12} ${y - h * .62} L${x + h * .12} ${y - h * .62} Z`, fill: "#fff", opacity: .8 }, Hh); }
+  el("path", { d: "M0 1000 C400 950 700 990 1000 990 C1400 990 1700 950 2100 970 C2500 990 2800 960 3104 960 L3104 1350 L0 1350 Z", fill: "url(#hill1)" }, Hh);
+
+  const V = $("village");
+  // ---------- helpers ----------
+  function drips(g, x0, x1, y, thick, seed, maxL = 34) {
+    const r = rng(seed); let d = `M${x0} ${y - thick} L${x1} ${y - thick} L${x1} ${y}`;
+    for (let x = x1; x > x0 + 4;) { const s = 22 + r() * 18, nx = Math.max(x0, x - s), a = x - s * .3, b = x - s * .7, Ld = r() < .45 ? 6 + r() * 8 : 14 + r() * maxL;
+      d += ` L${a} ${y} C${a} ${y + Ld + 8} ${b} ${y + Ld + 8} ${b} ${y} L${nx} ${y}`; x = nx; }
+    d += " Z";
+    el("path", { d, fill: ICE_SH, transform: "translate(0 5)" }, g); el("path", { d, fill: ICE }, g);
+  }
+  function slopeIcing(g, xa, ya, xb, yb, seed) {
+    const r = rng(seed), n = Math.round(Math.hypot(xb - xa, yb - ya) / 30);
+    for (let i = 1; i < n; i++) { const t = i / n, x = xa + (xb - xa) * t, y = ya + (yb - ya) * t + 8, l = 10 + r() * 28;
+      el("rect", { x: x - 6, y: y - 4, width: 12, height: l, rx: 6, fill: ICE }, g); }
+    el("path", { d: `M${xa} ${ya} L${xb} ${yb}`, stroke: ICE_SH, "stroke-width": 26, "stroke-linecap": "round", transform: "translate(0 5)" }, g);
+    el("path", { d: `M${xa} ${ya} L${xb} ${yb}`, stroke: ICE, "stroke-width": 26, "stroke-linecap": "round" }, g);
+  }
+  function gumdrop(g, x, y, r, col) {
+    el("path", { d: `M${x - r} ${y} Q${x - r} ${y - r * 1.7} ${x} ${y - r * 1.7} Q${x + r} ${y - r * 1.7} ${x + r} ${y} Z`, fill: col }, g);
+    el("ellipse", { cx: x - r * .35, cy: y - r * 1.05, rx: r * .22, ry: r * .38, fill: "#fff", opacity: .55 }, g);
+    for (let i = 0; i < 5; i++) el("circle", { cx: x - r * .6 + i * r * .3, cy: y - r * (.4 + (i % 2) * .4), r: 1.8, fill: "#fff", opacity: .7 }, g);
+  }
+  function peppermint(g, x, y, r) {
+    el("circle", { cx: x, cy: y, r, fill: "#fff" }, g);
+    for (let i = 0; i < 8; i += 2) { const a0 = i * Math.PI / 4, a1 = (i + 1) * Math.PI / 4;
+      el("path", { d: `M${x} ${y} L${x + Math.cos(a0) * r} ${y + Math.sin(a0) * r} A${r} ${r} 0 0 1 ${x + Math.cos(a1) * r} ${y + Math.sin(a1) * r} Z`, fill: "#d71f30" }, g); }
+    el("circle", { cx: x, cy: y, r, fill: "none", stroke: ICE_SH, "stroke-width": 3 }, g);
+    el("circle", { cx: x - r * .3, cy: y - r * .35, r: r * .25, fill: "#fff", opacity: .5 }, g);
+  }
+  function windowP(g, x, y, w, h, shutters) {
+    el("rect", { x: x - 6, y: y - 6, width: w + 12, height: h + 12, rx: 12, fill: "#ffc966", opacity: .45, filter: "url(#glow)" }, g);
+    el("rect", { x, y, width: w, height: h, rx: 10, fill: "url(#win)" }, g);
+    el("path", { d: `M${x + w / 2} ${y} L${x + w / 2} ${y + h} M${x} ${y + h * .5} L${x + w} ${y + h * .5}`, stroke: ICE, "stroke-width": 5 }, g);
+    el("rect", { x, y, width: w, height: h, rx: 10, fill: "none", stroke: ICE, "stroke-width": 7 }, g);
+    if (shutters) { el("rect", { x: x - 22, y, width: 16, height: h, rx: 4, fill: shutters }, g); el("rect", { x: x + w + 6, y, width: 16, height: h, rx: 4, fill: shutters }, g); }
+  }
+  function door(g, x, w, h, col) {
+    const y = GROUND - h;
+    el("path", { d: `M${x} ${GROUND} L${x} ${y + w / 2} A${w / 2} ${w / 2} 0 0 1 ${x + w} ${y + w / 2} L${x + w} ${GROUND} Z`, fill: col }, g);
+    el("path", { d: `M${x} ${GROUND} L${x} ${y + w / 2} A${w / 2} ${w / 2} 0 0 1 ${x + w} ${y + w / 2} L${x + w} ${GROUND}`, fill: "none", stroke: ICE, "stroke-width": 8, "stroke-dasharray": "2 14", "stroke-linecap": "round" }, g);
+    el("circle", { cx: x + w * .78, cy: y + h * .58, r: 6, fill: "#e9b44c" }, g);
+  }
+  function walls(g, x, w, h, side = 0.16) {
+    const y = GROUND - h, sw = w * side;
+    el("path", { d: `M${x + w} ${y} L${x + w + sw} ${y - sw * .5} L${x + w + sw} ${GROUND - sw * .5} L${x + w} ${GROUND} Z`, fill: "url(#gside)" }, g);
+    el("rect", { x, y, width: w, height: h, fill: "url(#ging)" }, g);
+    // piped icing scallops along the base and corners
+    let d = `M${x} ${GROUND - 26}`; for (let xx = x; xx < x + w; xx += 24) d += ` q12 14 24 0`;
+    el("path", { d, fill: "none", stroke: ICE, "stroke-width": 6, "stroke-linecap": "round" }, g);
+    el("rect", { x: x - 8, y, width: 16, height: h, fill: "url(#cane)" }, g);
+    el("rect", { x: x + w - 8, y, width: 16, height: h, fill: "url(#cane)" }, g);
+    return { y, sw };
+  }
+  function gable(g, x, w, h, rh, seed, opts = {}) {
+    el("ellipse", { cx: x + w / 2 + 20, cy: GROUND + 6, rx: w * .62, ry: 16, fill: "#7e94b4", opacity: .35, filter: "url(#soft)" }, g);
+    const { y, sw } = walls(g, x, w, h);
+    const ov = 34, ax = x + w / 2, ay = y - rh;
+    // side roof plane
+    el("path", { d: `M${ax} ${ay} L${ax + sw} ${ay - sw * .5} L${x + w + ov + sw} ${y - sw * .5} L${x + w + ov} ${y} Z`, fill: "#6a3412" }, g);
+    const cp = `cp${seed}`, clip = el("clipPath", { id: cp }, document.querySelector("defs"));
+    el("path", { d: `M${x - ov} ${y} L${ax} ${ay} L${x + w + ov} ${y} Z` }, clip);
+    el("path", { d: `M${x - ov} ${y} L${ax} ${ay} L${x + w + ov} ${y} Z`, fill: "url(#groof)" }, g);
+    const sh = el("g", { "clip-path": `url(#${cp})` }, g);
+    for (let yy = y - 10, row = 0; yy > ay; yy -= 30, row++) { let d = `M${x - ov - (row % 2) * 15} ${yy}`; for (let k = 0; k < (w + 2 * ov) / 30 + 2; k++) d += " q15 18 30 0"; el("path", { d, fill: "none", stroke: "#f3c98f", "stroke-width": 4, opacity: .7 }, sh); }
+    slopeIcing(g, x - ov, y, ax, ay, seed + 1); slopeIcing(g, ax, ay, x + w + ov, y, seed + 2);
+    if (opts.round) { el("circle", { cx: ax, cy: y - rh * .4, r: rh * .2, fill: "url(#win)" }, g); el("circle", { cx: ax, cy: y - rh * .4, r: rh * .2, fill: "none", stroke: ICE, "stroke-width": 7 }, g); }
+    gumdrop(g, ax, ay - 8, 18, opts.top || "#d71f30");
+    return { y, ay };
+  }
+
+  // ---------- A: cottage (strip 1) ----------
+  { const g = el("g", {}, V); const { y } = gable(g, 120, 290, 250, 170, 11, { round: true, top: "#0e5a44" });
+    windowP(g, 156, y + 50, 70, 80, "#0e5a44"); windowP(g, 304, y + 50, 70, 80, "#0e5a44"); door(g, 230, 66, 120, "#d71f30");
+    peppermint(g, 265, y + 30, 18); }
+  // ---------- B: the iced office tower (strip 1) ----------
+  { const g = el("g", {}, V), x = 480, w = 270, h = 650;
+    el("ellipse", { cx: x + w / 2 + 20, cy: GROUND + 6, rx: w * .7, ry: 18, fill: "#7e94b4", opacity: .35, filter: "url(#soft)" }, g);
+    const { y, sw } = walls(g, x, w, h, .17);
+    el("path", { d: `M${x - 14} ${y} L${x + w + 14} ${y} L${x + w + sw + 14} ${y - sw * .5} L${x + sw - 14} ${y - sw * .5} Z`, fill: "#8f4a1e" }, g);
+    drips(g, x - 18, x + w + 18, y + 6, 26, 21, 40);
+    for (let r = 0; r < 7; r++) for (let c = 0; c < 3; c++) windowP(g, x + 30 + c * 80, y + 60 + r * 76, 50, 50);
+    for (let r = 1; r < 7; r += 2) { let d = `M${x} ${y + 40 + r * 76}`; for (let xx = x; xx < x + w; xx += 22) d += " q11 12 22 0"; el("path", { d, fill: "none", stroke: ICE, "stroke-width": 5, "stroke-linecap": "round" }, g); }
+    door(g, x + w / 2 - 40, 80, 100, "#0e5a44");
+    for (let i = 0; i < 5; i++) gumdrop(g, x + 22 + i * 56, y - 14, 15, ["#d71f30", "#e9b44c", "#0e5a44", "#e9b44c", "#d71f30"][i]);
+    // a peppermint "clock" on a little iced cupola
+    el("rect", { x: x + w / 2 - 50, y: y - 120, width: 100, height: 100, rx: 10, fill: "url(#ging)" }, g);
+    drips(g, x + w / 2 - 62, x + w / 2 + 62, y - 116, 20, 23, 16);
+    peppermint(g, x + w / 2, y - 62, 34);
+    el("path", { d: `M${x + w / 2} ${y - 140} L${x + w / 2} ${y - 200}`, stroke: "url(#cane)", "stroke-width": 12 }, g);
+    const sx = x + w / 2, sy = y - 222; let sp = ""; for (let k = 0; k < 10; k++) { const rr = k % 2 ? 12 : 28, a = -Math.PI / 2 + k * Math.PI / 5; sp += `${k ? "L" : "M"}${sx + Math.cos(a) * rr} ${sy + Math.sin(a) * rr} `; }
+    el("path", { d: sp + "Z", fill: "#e9b44c", stroke: "#fff3c4", "stroke-width": 4 }, g); }
+  // ---------- C: the hall across seam 1 ----------
+  { const g = el("g", {}, V); const { y } = gable(g, 830, 440, 320, 220, 31, { round: true });
+    windowP(g, 870, y + 60, 90, 110, "#d71f30"); windowP(g, 1140, y + 60, 90, 110, "#d71f30"); door(g, 1000, 100, 170, "#0e5a44");
+    el("circle", { cx: 1050, cy: y + 72, r: 32, fill: "none", stroke: "#0e5a44", "stroke-width": 18 }, g); for (let a = 0; a < 360; a += 45) el("circle", { cx: 1050 + Math.cos(a * Math.PI / 180) * 32, cy: y + 72 + Math.sin(a * Math.PI / 180) * 32, r: 5, fill: a % 90 ? "#e9b44c" : "#d71f30" }, g); bow(g, 1050, y + 102, .45);
+    peppermint(g, 920, y + 210, 22); peppermint(g, 1180, y + 210, 22); }
+  // ---------- the iced cookie tree in the middle ----------
+  { const g = el("g", {}, V), cx = 1552, base = GROUND + 10, tiers = 5;
+    el("ellipse", { cx: cx + 20, cy: base, rx: 260, ry: 22, fill: "#7e94b4", opacity: .35, filter: "url(#soft)" }, g);
+    el("rect", { x: cx - 34, y: base - 70, width: 68, height: 70, fill: "url(#gside)" }, g);
+    for (let k = 0; k < tiers; k++) { const w = 440 - k * 76, yb = base - 60 - k * 90, yt = yb - 140;
+      el("path", { d: `M${cx} ${yt} L${cx - w / 2} ${yb} Q${cx} ${yb + 26} ${cx + w / 2} ${yb} Z`, fill: "url(#tree)" }, g);
+      let d = `M${cx - w / 2} ${yb}`; const n = Math.round(w / 34); for (let i = 0; i < n; i++) d += ` q${w / n / 2} 20 ${w / n} 0`;
+      el("path", { d, fill: "none", stroke: ICE_SH, "stroke-width": 10, "stroke-linecap": "round", transform: "translate(0 4)" }, g);
+      el("path", { d, fill: "none", stroke: ICE, "stroke-width": 10, "stroke-linecap": "round" }, g);
+      const r = rng(70 + k); for (let i = 0; i < 6 - k * .6; i++) { const t = (i + .5) / (6 - k * .6), x = cx - w * .38 + t * w * .76, y = yb - 30 - r() * 40;
+        if (Math.abs(x - cx) < (yb - y) * (w / 2) / 150 - 14) el("circle", { cx: x, cy: y, r: 9, fill: ["#d71f30", "#e9b44c", "#fff", "#ff3448"][i % 4] }, g); } }
+    const sx = cx, sy = base - 60 - 4 * 90 - 150; let sp = ""; for (let k = 0; k < 10; k++) { const rr = k % 2 ? 18 : 42, a = -Math.PI / 2 + k * Math.PI / 5; sp += `${k ? "L" : "M"}${sx + Math.cos(a) * rr} ${sy + Math.sin(a) * rr} `; }
+    el("circle", { cx: sx, cy: sy + 6, r: 56, fill: "#ffe7a6", opacity: .6, filter: "url(#glow)" }, g);
+    el("path", { d: sp + "Z", fill: "#e9b44c", stroke: "#fff3c4", "stroke-width": 6, "stroke-linejoin": "round" }, g); }
+  // ---------- D: house across seam 2 ----------
+  { const g = el("g", {}, V); const { y } = gable(g, 1840, 370, 250, 160, 41, { top: "#e9b44c" });
+    windowP(g, 1880, y + 54, 70, 80, "#0e5a44"); windowP(g, 2100, y + 54, 70, 80, "#0e5a44"); door(g, 1990, 70, 130, "#d71f30");
+    peppermint(g, 2025, y + 28, 16); }
+  // ---------- the gingerbread sign on candy-cane posts (strip 3) ----------
+  { const g = el("g", {}, V), x = 2210, w = 740, y = 420, h = 260;
+    [x + 70, x + w - 70].forEach((px) => { el("rect", { x: px - 13, y: y + h - 20, width: 26, height: GROUND - y - h + 40, fill: "url(#cane)" }, g); });
+    el("rect", { x, y, width: w, height: h, rx: 48, fill: "url(#ging)", filter: "url(#drop)" }, g);
+    el("rect", { x: x + 18, y: y + 18, width: w - 36, height: h - 36, rx: 34, fill: "none", stroke: ICE, "stroke-width": 7, "stroke-dasharray": "1 16", "stroke-linecap": "round" }, g);
+    el("rect", { x: x + 4, y: y + 4, width: w - 8, height: 30, rx: 15, fill: "#fff", opacity: .12 }, g);
+    drips(g, x + 40, x + w - 40, y + 2, 16, 51, 22);
+    [[x + 10, y + 10], [x + w - 10, y + 10]].forEach(([px, py]) => peppermint(g, px, py, 26));
+    gumdrop(g, x + 140, y + h + 2, 14, "#0e5a44"); gumdrop(g, x + w - 140, y + h + 2, 14, "#d71f30"); }
+  // ---------- E: clinic cottage (strip 3) ----------
+  { const g = el("g", {}, V); const { y } = gable(g, 2560, 330, 200, 130, 61, { top: "#0e5a44" });
+    windowP(g, 2594, y + 44, 66, 70, "#d71f30"); windowP(g, 2790, y + 44, 66, 70, "#d71f30"); door(g, 2690, 66, 110, "#0e5a44");
+    peppermint(g, 2725, y + 24, 16); }
+  // ---------- F: small cottage cut by the right edge ----------
+  { const g = el("g", {}, V); const { y } = gable(g, 2970, 240, 230, 150, 71, { top: "#d71f30" }); windowP(g, 3010, y + 50, 64, 76, "#0e5a44"); }
+
+  // ---------- snow ground, peppermint road, lamps, gumdrops ----------
+  const Gd = $("ground");
+  el("path", { d: "M0 1100 C200 1088 400 1112 600 1100 C800 1088 1000 1114 1250 1102 C1500 1090 1700 1114 1950 1102 C2200 1090 2500 1112 2750 1100 C2900 1094 3000 1104 3104 1098 L3104 1350 L0 1350 Z", fill: "url(#snowG)" }, Gd);
+  [[230, 1104, 170], [620, 1110, 200], [1050, 1110, 260], [1552, 1112, 300], [2025, 1108, 230], [2580, 1108, 260], [2730, 1108, 260], [3080, 1108, 180]].forEach(([x, y, w]) =>
+    el("ellipse", { cx: x, cy: y, rx: w, ry: 26, fill: "#fff" }, Gd));
+  const roadD = "M-60 1340 C300 1300 520 1180 820 1172 C1120 1164 1300 1290 1560 1290 C1820 1290 1900 1176 2200 1168 C2500 1160 2800 1190 3170 1170";
+  el("path", { d: roadD, fill: "none", stroke: "#c4d2e6", "stroke-width": 98, "stroke-linecap": "round", transform: "translate(0 8)" }, Gd);
+  el("path", { d: roadD, fill: "none", stroke: "url(#road)", "stroke-width": 86, "stroke-linecap": "round" }, Gd);
+  el("path", { d: roadD, fill: "none", stroke: "#fff", "stroke-width": 96, "stroke-dasharray": "0", opacity: 0 }, Gd);
+  el("path", { d: roadD, fill: "none", stroke: "#d71f30", "stroke-width": 6, transform: "translate(0 -42)", opacity: .7 }, Gd);
+  el("path", { d: roadD, fill: "none", stroke: "#d71f30", "stroke-width": 6, transform: "translate(0 42)", opacity: .7 }, Gd);
+
+  const F = $("front");
+  const lamp = (x, base, h) => {
+    el("ellipse", { cx: x + 10, cy: base + 4, rx: 40, ry: 8, fill: "#7e94b4", opacity: .4, filter: "url(#soft)" }, F);
+    const top = base - h;
+    el("path", { d: `M${x} ${base} L${x} ${top + 40} Q${x} ${top} ${x + 40} ${top} Q${x + 80} ${top} ${x + 80} ${top + 40}`, fill: "none", stroke: "#b8c6da", "stroke-width": 26, "stroke-linecap": "round", transform: "translate(4 4)" }, F);
+    el("path", { d: `M${x} ${base} L${x} ${top + 40} Q${x} ${top} ${x + 40} ${top} Q${x + 80} ${top} ${x + 80} ${top + 40}`, fill: "none", stroke: "url(#cane)", "stroke-width": 24, "stroke-linecap": "round" }, F);
+    el("circle", { cx: x + 80, cy: top + 76, r: 46, fill: "#ffd77a", opacity: .55, filter: "url(#glow)" }, F);
+    el("path", { d: `M${x + 62} ${top + 52} L${x + 98} ${top + 52} L${x + 104} ${top + 100} L${x + 56} ${top + 100} Z`, fill: "#fff1b8", stroke: "#0e5a44", "stroke-width": 6, "stroke-linejoin": "round" }, F);
+    el("path", { d: `M${x + 54} ${top + 52} L${x + 106} ${top + 52}`, stroke: "#0e5a44", "stroke-width": 10, "stroke-linecap": "round" }, F);
+    el("path", { d: `M${x + 80} ${top + 40} L${x + 80} ${top + 52}`, stroke: "#0e5a44", "stroke-width": 4 }, F);
+  };
+  lamp(700, 1244, 300); lamp(1790, 1250, 290); lamp(2980, 1232, 300);
+  const gr = rng(91); const cols = ["#d71f30", "#0e5a44", "#e9b44c", "#ff3448"];
+  [[120, 1270], [420, 1236], [1000, 1262], [1150, 1240], [1690, 1236], [1990, 1262], [2400, 1226], [2900, 1240]].forEach(([x, y], i) => { gumdrop(F, x, y, 20 + gr() * 8, cols[i % 4]); gumdrop(F, x + 40, y + 6, 14, cols[(i + 1) % 4]); });
+  peppermint(F, 560, 1300, 24); peppermint(F, 1460, 1214, 20); peppermint(F, 2620, 1214, 20);
+  window.bannerReady = true;
+})();
+</script></body></html>
