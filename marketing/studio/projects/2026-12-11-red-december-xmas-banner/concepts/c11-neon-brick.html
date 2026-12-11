@@ -125,11 +125,18 @@ window.bannerReady = false;
   const C = $("cables");
   const cable = (d) => { el("path", { d, fill: "none", stroke: "#000", "stroke-width": 9, opacity: .5, transform: "translate(5 10)", filter: "url(#g5)" }, C); el("path", { d, fill: "none", stroke: "#0b0b0d", "stroke-width": 7, "stroke-linecap": "round" }, C); el("path", { d, fill: "none", stroke: "#5a5e68", "stroke-width": 1.6, opacity: .7, transform: "translate(-1.5 -2)" }, C); };
   cable("M300 1196 C700 1210 900 1186 1300 1196 C1700 1206 1900 1188 2300 1196 C2600 1203 2800 1190 3150 1198");
-  cable("M300 1180 C300 1100 420 1000 520 960");
-  cable("M860 1192 L860 1196");
-  cable("M1300 1180 C1300 1040 1400 900 1470 820");
-  cable("M2300 1180 C2300 1060 2400 960 2470 880");
-  cable("M1640 822 C1700 900 1800 960 1890 980 C2000 1004 2080 1010 2140 1000");
+  cable("M300 1150 C300 1000 250 900 250 790");
+  cable("M1300 1150 C1200 1110 1110 1010 1112 880 C1114 720 1190 590 1294 540");
+  cable("M2870 1156 L2870 1196");
+  cable("M2300 1150 C2300 1110 2340 1080 2380 1068");
+  [[250, 790], [1294, 540], [2380, 1068]].forEach(([x, y]) => standoff(C, x, y));
+  // neon snowflakes filling the quiet patches
+  const flakeN = (cx, cy, R, col) => { const g = el("g", {}, S); let d = "";
+    for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3, c = Math.cos(a), s2 = Math.sin(a), px = (t) => cx + c * t, py = (t) => cy + s2 * t;
+      d += `M${cx} ${cy} L${px(R)} ${py(R)} `;
+      const b = R * .55, l = R * .3; [1, -1].forEach((sg) => { const a2 = a + sg * Math.PI / 4; d += `M${px(b)} ${py(b)} L${px(b) + Math.cos(a2) * l} ${py(b) + Math.sin(a2) * l} `; }); }
+    tube(g, d, col, 6, "#f4fbff"); };
+  flakeN(2470, 1010, 74, "#8fd3ff"); flakeN(800, 300, 62, "#8fd3ff");
   [[300, 1170], [1300, 1170], [2300, 1170]].forEach(([x, y]) => { el("rect", { x: x - 40, y: y - 46, width: 80, height: 62, rx: 6, fill: "#000", opacity: .5, transform: "translate(6 12)", filter: "url(#g5)" }, C); el("rect", { x: x - 40, y: y - 46, width: 80, height: 62, rx: 6, fill: "url(#box)" }, C); [[-30, -36], [30, -36], [-30, 6], [30, 6]].forEach(([dx, dy]) => el("circle", { cx: x + dx, cy: y + dy, r: 3, fill: "#8d929e" }, C)); el("rect", { x: x - 20, y: y - 24, width: 40, height: 14, rx: 3, fill: "#e9b44c", opacity: .8 }, C); });
   for (let x = 120; x < 3104; x += 260) { el("rect", { x: x - 7, y: 1188, width: 14, height: 18, rx: 3, fill: "#6a6e78" }, C); }
 
