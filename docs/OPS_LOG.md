@@ -1211,3 +1211,9 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   (`/reddecember?…utm_content=grid_row`; the API can't change the bio) and nothing pinned above the row.
 - Lesson: the helper script's run-id lookup came back empty for rdgrid1 and it looped on HTTP 400 although the dispatch had gone through.
   Before any second publish dispatch, list the Maintenance runs and read the newest run's log.
+- 11 Dec 2026 — J6 check: the social agent's 06:00 UTC token renewal failed again ("The parameter access_token is required.",
+  social-agent `frontdesk logs 1080 igtokenrefresh` 48883411137). Cause: its `graph.ts` `refreshToken` sent the token only as a
+  Bearer header; `refresh_access_token` reads it from the `access_token` query parameter (ProHost's old copy had the same call).
+  Fix written and tested in Geodev122/social-agent (`graph.test.ts` fails on the old code); its push to `main` (= deploy) waits
+  for the owner's approval. Token 18 days left in both copies (social-agent `igsmoke` 48883905239; ProHost `iginsights`
+  48885517429 "studio token: 18 days left"). Webhook and pollers healthy. Tracker J6 stays open (running).
