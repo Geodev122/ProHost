@@ -19,7 +19,8 @@ Detailed history: `PROGRESS.md` (newest at the bottom), operations: `docs/OPS_LO
 - The four §125 questions are answered (owner, 10 Dec; `DECISIONS.md`): no place line for a member without a place (done),
   admins keep editing booked divisions, the location text stays, no phone-only accounts exist. One OK is left: turn off the
   unused Firebase phone sign-in provider (Maintenance `authconfig retirephone`, waits for the owner's OK).
-- Scheduled: J6 retry check 11 Dec 06:31 UTC; E2 App Check 13 Dec; L7 end Red December 1 Jan; B14 4 Jan.
+- J6: the Instagram token renewal fails because the social agent sends the token in a header (fix tested in social-agent,
+  deploy waits for the owner's approval); 18 days left on 11 Dec. Scheduled: E2 App Check 13 Dec; L7 end Red December 1 Jan; B14 4 Jan.
 
 ## Where things stood (2 Dec 2026)
 - Android 1.0.57 live at 100 % (2 Dec, Android 17 location button); `published.txt` = 1.0.57. 1.0.58 (Download my data, Baseline Profile) released to production 3 Dec, in Google review; a check at 22:13 UTC bumps `published.txt` when the public page shows it.
