@@ -1229,3 +1229,12 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   as a calendar-year promise); changed to "PREMIUM". Nothing published; waiting for the owner's pick.
 - 11 Dec 2026 — J6 fix deployed with the owner's approval: social-agent 3abc77a (Checks 48887442714 and Deploy 48887442792
   green). Next renewal 12 Dec 06:00 UTC; Claude checks at 06:41 (frontdesk logs, igsmoke, iginsights).
+- 12 Dec 2026 — **Christmas banner live (owner's pick: sample 12, torn wrapping paper).** Gallery of 22 samples: artifact
+  29HWGnRceuptJ91KexfEuX; sample 14's month pages lost their "2027" before it went out (same reason as sample 9). Files
+  `public/social/xmas_red_december_1..3.jpg` (= `out/c12-torn-paper-1..3.jpg`), `captions.json` rdxmas3, rdxmas2, rdxmas1 (EN + Lebanese
+  AR, offer words from `offerClaims.ts`). Site deploy 48891433499; dry run 48891475939 (3 clean plan lines); published rdxmas3
+  48892269037 https://www.instagram.com/p/Dg01rt1I_s4/, rdxmas2 48892483579 https://www.instagram.com/p/Dg01199o6Ja/, rdxmas1
+  48892700954 https://www.instagram.com/p/Dg02Bn9GX_C/. Check `igmedia` 48892909606: the new three are the top row in order 1 | 2 | 3,
+  the first row (rdgrid1-3) is row 2; token 18 days left; quota 6 of 50. Published before the old row was archived: removing three
+  posts keeps the grid aligned. Approval page `approvals/rd_triptych` v2, Calendar task 9jupam8qvlsoh5adnfo1tg52ss and tracker L4 (v12)
+  carry the new links. Left for the owner: archive rdgrid1-3 in the app; the bio link.

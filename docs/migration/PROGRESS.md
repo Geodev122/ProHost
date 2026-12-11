@@ -709,7 +709,9 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
 - 2026-12-11: The owner turned that row down (tiles read alone, no Christmas, too plain) and asked for one creative Christmas
   picture across the three posts, 20+ samples first. Built `kit/banner.js` (panorama → 3 posts, seam lint, profile preview) and 22
   hand-drawn samples (`marketing/studio/projects/2026-12-11-red-december-xmas-banner/`), all lint-clean; gallery sent for the pick.
-  After the pick: the owner archives rdgrid1-3, then rdxmas3/2/1 are published. Details: `docs/OPS_LOG.md` 11 Dec.
+  Details: `docs/OPS_LOG.md` 11 Dec.
+- 2026-12-12: The owner picked sample 12 (torn wrapping paper); published as rdxmas3/2/1, now the top row of @prohost.app
+  (`igmedia` 48892909606). The owner archives the first row (rdgrid1-3) in the app. Details: `docs/OPS_LOG.md` 12 Dec.
 - 2026-12-10: YouTube Pro Host guide videos (owner request): 2 videos (sign-in → published listing; requests, Manage, edit and
   price, Renting Progress, revenue) × EN and Lebanese AR × Shorts 1080×1920 and landscape 1920×1080, from real app screens
   (Design Screenshots `data=tutorial`, refs tutorial-v2 and tutorial-v2b; `Tap.LastLiteral` for taps behind a sheet) with

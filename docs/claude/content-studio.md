@@ -112,7 +112,7 @@ Maintenance tasks `igmedia`, `igpublish`, `iginsights`. The full list of what th
 - The owner rejected the first grid row (rdgrid1-3): "each tile reads alone, nothing Christmas, pale and basic, like
   the posts we already have". A grid banner is **one continuous picture**, not three posts that each stand alone, and a
   seasonal banner may leave the flat grid look (gradients, light, shadows, a display face) while keeping the brand
-  colours, the mark and Inter. Show many finished samples (he asked for 20+) and let him pick.
+  colours, the mark and Inter. Show many finished samples (the owner asked for 20+) and let the owner pick.
 - Geometry: draw one `.pano` of 3104 × 1350 and cut it with `kit/banner.js`: post i = x `i*1012 … i*1012+1080`; the
   grid shows each post's centre 3:4 (x 34-1046 of it), so the visible strips meet exactly at x 1046 and 2058. Text
   never crosses a seam (±10 px) or sits in the 34 px bleed; the lint also fails text wider than its box (a clip-path
@@ -120,6 +120,11 @@ Maintenance tasks `igmedia`, `igpublish`, `iginsights`. The full list of what th
 - Concepts are self-contained HTML pages in the project's `concepts/` on the shared `banner.css` + `shell.js` (seeded
   random, snow, stars, bulb strings, `?guides` overlay). Samples go to the owner on an artifact gallery page with the
   row and the phone view of each; renders stay in `out/` (git-ignored).
+- The pick (12 Dec): sample 12, torn wrapping paper (`concepts/c12-torn-paper.html`), posted as rdxmas3/2/1. To replace a
+  row, publish the new three first; the owner then archives the old three in the app (the API can't). Removing exactly three
+  posts moves everything older up one whole row, so the grid stays aligned in either order.
+- Never put a year on the free year ("PREMIUM 2027", month pages marked 2027): it reads as a calendar-year promise, while the
+  free year starts when the host subscribes.
 
 ## Red December ad v2: Lebanese words, Lebanese voice, 3D (10 Dec 2026)
 - The owner's words (now in `voice/prohost.md` and the `arabic-rtl-copy` skill): a week is **أسبوع**, never جمعة (Friday); months as

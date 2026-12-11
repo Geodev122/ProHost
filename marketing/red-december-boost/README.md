@@ -40,3 +40,6 @@ Files 01 to 03 are numbered in grid order, left to right, in both sets.
 - If the ad is posted as a Reel and boosted instead, post it **before** the grid row so the row stays on top.
 - Through the API (`igpublish`) only after the owner's explicit OK for that item. **Posted 11 Dec 2026** (owner's OK in chat): the
   English set as `captions.json` rdgrid3, rdgrid2, rdgrid1 (files `public/social/grid_red_december_1..3.jpg`), bilingual captions.
+- **Replaced 12 Dec 2026** at the owner's request by a Christmas banner, one picture across the row: sample 12 "Torn wrapping
+  paper" of 22 (`marketing/studio/projects/2026-12-11-red-december-xmas-banner/`), posted as `captions.json` rdxmas3, rdxmas2,
+  rdxmas1 (files `public/social/xmas_red_december_1..3.jpg`). The owner archives rdgrid1-3 in the app.

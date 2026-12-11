@@ -31,7 +31,7 @@ Google's outstanding items first (console steps; the CI account is not allowed t
 
 Then the other parked items: delete the 42 old GitHub branches (list in `docs/OPS_LOG.md` 3 Dec) · Espy website (then its knowledge in
 the console) · B2 iPhone test purchase · B13 a day on the iPhone app with the testers · C11 a 1-minute Play Console look · D7 the console
-walk · J3 LinkedIn (Claude watches Gmail) · J6 only if the daily retry fails · J9 Calendar buttons · K5, K9, K10 · Instagram bio link ·
+walk · J3 LinkedIn (Claude watches Gmail) · J6 only if the daily retry fails · J9 Calendar buttons · K5, K9, K10 · Instagram bio link + archive the old Red December row ·
 K7 say what to change in the console. Items 1–9 of "Your list" below stay valid.
 The four app questions are answered (10 Dec, `docs/migration/DECISIONS.md`). One OK left from them: no phone-only accounts exist
 (121 checked), but Firebase's phone sign-in is still switched on and unused. Say "OK, turn off phone sign-in" and Claude runs
@@ -56,8 +56,9 @@ Maintenance `authconfig retirephone` (refuses if any account still uses phone; u
    for all 6 app certificates, Play's 3 included; no Play email reports a location problem. Play Console has no API for these two
    switches, so look once: Grow users › Deep links shows credential sharing **On**, and Policy › App content › Location permissions
    shows **completed**. Say "C11 ok" and Claude closes it.
-6. ✅ **L4 Instagram (11 Dec): done.** The ads run on Meta (Arabic reel, L9). Claude posted the English grid row with your OK in chat
-   (now the top row of @prohost.app); the 1 Dec posts were already gone. One step left for you: Instagram app › Edit profile › Links ›
+6. ✅ **L4 Instagram (12 Dec): done.** The ads run on Meta (Arabic reel, L9). Your Christmas banner (sample 12, torn wrapping paper)
+   is the top row of @prohost.app; the 1 Dec posts were already gone. Two steps left for you: archive or delete the first Red December
+   row (now row 2: Dg0dlVAiVSp, Dg0dY2Co9qW, Dg0dOX_CYXD) in the app, all three; and Instagram app › Edit profile › Links ›
    set `https://pro-host.tech/reddecember?utm_source=instagram&utm_medium=post&utm_campaign=red_december&utm_content=grid_row`
    (the captions say "Link in bio"; the API can't change the bio). Pin nothing above the row.
 7. **D7** walk the 70 console items at pro-host.tech/console — waiting for you: you could not log in to the console from the web yet
