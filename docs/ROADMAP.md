@@ -16,7 +16,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 | Admin console (web) | live at pro-host.tech/console: all tabs, Bookings, Diagnostics, Change price, header, free Premium grants; listing-wizard web map live 3 Dec, blank until 👤 the key `MAPS_WEB_API_KEY` is added; every admin rules path tested | 👤 walk-through (D7) → fixes (D8, D10) → Android admin removal (D9) |
 | Backend | live (main, deployed 10 Dec, strict prodcheck passes; listing saves replace sent fields with `mergeFields`); Red December offers in both stores; deploy retries quota and IAM-invoker failures; cold starts ~0.3 s (3 Dec); uptime checks on (E10, 5 Dec) | App Check re-measure (E2, ~13 Dec); 👤 security clean-up (E8); cost and resilience backlog (E12) |
 | AI agent | own project social-agent-999 since 1 Dec (1-hour check clean); console app is the main console | G4 clean-up done 10 Dec (agent code out of ProHost, temporary access ended); 👤 LinkedIn approval (J3); 👤 try the redesigned console (K7) |
-| Marketing | Red December live everywhere (website, agent, push sent 1 Dec); boost ad (EN + AR) and 3-tile grid row ready 10 Dec; December kit plan cancelled | 👤 approve, post and boost the ad and grid row, delete the 1 Dec Instagram items (L4); end the campaign after 31 Dec (L7) |
+| Marketing | Red December live everywhere (website, agent, push sent 1 Dec); boost ad live on Meta (owner, Arabic reel) and the 3-tile grid row posted 11 Dec (L4 ✅); December kit plan cancelled | 👤 set the bio link; end the campaign after 31 Dec (L7) |
 
 ---
 
@@ -125,10 +125,11 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
   REDDECEMBER (1 year free, new + lapsed, until 31 Dec); one link pro-host.tech/reddecember (/rd).
 - ✅ **L2** Every other promo off (Play offers, Apple intro offers, PROHOST2026; website and email texts). ✅ **L3** Both stores
   everywhere (website, /get routing, agent texts). ✅ **L6** One push sent 1 Dec (69 accounts, 27 with a device).
-- ✅ **L5** Android 1.0.56 and iOS 1.0.2 live (Red December card and banner). ◐ 👤 **L4** Instagram: the API can't delete the 1 Dec items → delete them in the
-  app. 10 Dec: owner cancelled the December kit plan (nothing from it was posted; its 18 Calendar day tasks removed). New: Red December
+- ✅ **L5** Android 1.0.56 and iOS 1.0.2 live (Red December card and banner). ✅ **L4** Instagram (11 Dec): the 1 Dec items were already gone (3 Dec). 10 Dec: owner cancelled the December kit plan (nothing from it was posted; its 18 Calendar day tasks removed). New: Red December
   boost ad (EN + AR, 9:16) and a 3-tile grid row (`marketing/red-december-boost/`) on the approval page, Calendar tasks Fri 11 Dec; the
-  owner approves, posts and boosts (Ads Manager). Ad v2 the same day (Lebanese voice and words, 3D).
+  owner approves, posts and boosts (Ads Manager). Ad v2 the same day (Lebanese voice and words, 3D). 11 Dec: the owner
+  boosted the Arabic reel on Meta (L9); Claude posted the English grid row through `igpublish` with the owner's OK in chat
+  (03, 02, 01; top row checked with `igmedia`). Owner: set the bio link.
 - ☑ **L9** Meta app campaign (10 Dec; done: 2 install ads published on the Arabic reel, 5 USD, 11-13 Dec): the owner links ProHost in Meta (business portfolio, App Dashboard with Android + iOS IDs
   (done: app ProHost, App ID 2128164094482376), ad account authorised, app Live) and saves a token in the environment settings
   (never in chat) or builds the campaigns by hand; Claude otherwise creates 2 campaigns PAUSED with
@@ -159,7 +160,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 
 ## Critical path
 1. **Dated:** E2 App Check ~13 Dec · J6 Instagram token ~29 Dec · L7 end Red December 1 Jan · C10 Android 17 button before 27 Jan 2027 · B14 iOS 27 SDK before April 2027.
-2. **Now (owner):** 👤 L4 Instagram (approve, post and boost the Red December ad and grid row; delete 1 Dec items) · 👤 B2 iPhone test purchase · 👤 D7 console walk-through · 👤 C8 · 👤 E8 security clean-up · 👤 M1–M5.
+2. **Now (owner):** 👤 Instagram bio link for the Red December grid row · 👤 B2 iPhone test purchase · 👤 D7 console walk-through · 👤 C8 · 👤 E8 security clean-up · 👤 M1–M5.
 3. **Now (Claude):** D10, E12, E13, H3 as capacity allows (nothing user-visible without your OK).
 4. **After D7:** D8 → D9 (next Android release without admin).
 5. **Waiting on others:** LinkedIn (J3), Google Trust & Safety (E9).

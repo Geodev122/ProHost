@@ -702,7 +702,11 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
 - 2026-12-10: iPhone campaign changed to App promotion at the owner's request (new campaign 52551458870650; the Traffic one deleted).
   Meta limits it to iOS 14.4 and older without the Meta SDK (SKAdNetwork), so it will reach very few iPhones; owner's choice.
 - 2026-12-10: Meta ads published by the owner and checked (both on the Arabic reel, in review, 11-13 Dec). Token revoked and deleted;
-  Instagram publishing token verified unaffected (`igmedia`).- 2026-12-10: YouTube Pro Host guide videos (owner request): 2 videos (sign-in → published listing; requests, Manage, edit and
+  Instagram publishing token verified unaffected (`igmedia`).
+- 2026-12-11: Red December grid row live on @prohost.app (owner's OK in chat, "to your taste"): English set, bilingual
+  EN + Lebanese AR captions (`captions.json` rdgrid3, rdgrid2, rdgrid1; files in `public/social/`), published with `igpublish` 03, 02,
+  01; `igmedia` shows it as the top row (12 posts). Approval page, Calendar task and tracker L4 marked done. Details: `docs/OPS_LOG.md` 11 Dec.
+- 2026-12-10: YouTube Pro Host guide videos (owner request): 2 videos (sign-in → published listing; requests, Manage, edit and
   price, Renting Progress, revenue) × EN and Lebanese AR × Shorts 1080×1920 and landscape 1920×1080, from real app screens
   (Design Screenshots `data=tutorial`, refs tutorial-v2 and tutorial-v2b; `Tap.LastLiteral` for taps behind a sheet) with
   every amount, place and phone blurred (`prep.py`). Project `marketing/studio/projects/2026-12-10-youtube-pro-host-guide/`.

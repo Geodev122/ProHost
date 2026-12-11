@@ -38,4 +38,5 @@ Files 01 to 03 are numbered in grid order, left to right, in both sets.
   a minute or two apart; nothing pinned above them and nothing else in between, or the picture breaks. Bio link that evening:
   `https://pro-host.tech/reddecember?utm_source=instagram&utm_medium=post&utm_campaign=red_december&utm_content=grid_row`.
 - If the ad is posted as a Reel and boosted instead, post it **before** the grid row so the row stays on top.
-- Through the API (`igpublish`) only after the owner's explicit OK for that item: the tiles would first need `captions.json` entries.
+- Through the API (`igpublish`) only after the owner's explicit OK for that item. **Posted 11 Dec 2026** (owner's OK in chat): the
+  English set as `captions.json` rdgrid3, rdgrid2, rdgrid1 (files `public/social/grid_red_december_1..3.jpg`), bilingual captions.

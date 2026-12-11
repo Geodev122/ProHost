@@ -1194,3 +1194,20 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   on Dec 10, 2026" → `published.txt` 1.0.60, agent release knowledge regenerated (`gen-agent-release.js`). App Store snapshot
   48762397984: 1.0.4 READY_FOR_SALE (build 33), subtitle "Clinics, offices & coworking" / "عيادات ومكاتب ومساحات عمل" live, the 4
   subscriptions APPROVED. Tracker C13 and B16 done.
+
+## 2026-12-11 — Red December grid row live on @prohost.app
+- Owner (11 Dec, Arabic): send back the ad content used on Meta (sent: `marketing/red-december-boost/ad-ar.mp4` + `cover-ar.jpg`; both
+  Meta ads run on the Arabic reel), and post the 3-post banner for Red December, "to your taste", without a separate approval step
+  (taken as the owner's explicit OK for these three items).
+- Chosen: the English set (the profile is English), captions in English and Lebanese Arabic, offer words from `offerClaims.ts`
+  (code REDDECEMBER, first year of Premium free, 1 listing yearly, renews yearly unless cancelled; "before 31 December" only for the code).
+  Files `public/social/grid_red_december_1..3.jpg` (copies of `grid/en-01..03.jpg`), `captions.json` rdgrid3, rdgrid2, rdgrid1 (c38acfb0).
+- Maintenance: `igmedia` 48854208326 (publishing allowed, 9 posts); Site deploy 48854197062; dry run 48855726057 (3 clean plan lines);
+  published rdgrid3 48855999156 https://www.instagram.com/p/Dg0dOX_CYXD/, rdgrid2 48856247877 https://www.instagram.com/p/Dg0dY2Co9qW/,
+  rdgrid1 48856524046 https://www.instagram.com/p/Dg0dlVAiVSp/. Check `igmedia` 48858505578: 12 posts, the new three are the top row
+  in order 1 | 2 | 3; studio token 18 days left; quota 3 of 50.
+- Approval page K3Asx3isdMY76LLzzdcZD8: `approvals/rd_triptych` approved (English set, note: owner's OK in chat), `posted/2026-12-11-grid`
+  done. Calendar task 9jupam8qvlsoh5adnfo1tg52ss ✅ with the links. Tracker L4 done (v11). Left for the owner: the bio link
+  (`/reddecember?…utm_content=grid_row`; the API can't change the bio) and nothing pinned above the row.
+- Lesson: the helper script's run-id lookup came back empty for rdgrid1 and it looped on HTTP 400 although the dispatch had gone through.
+  Before any second publish dispatch, list the Maintenance runs and read the newest run's log.

@@ -104,6 +104,10 @@ Maintenance tasks `igmedia`, `igpublish`, `iginsights`. The full list of what th
 - Boost ads are posted and boosted by the owner (Ads Manager or the Boost button); the page offers no "publish" for them (`selfOnly` in
   TaskSync) and the ad's link line is "Ad link" (`linkLabel`) with `utm_medium=paid_social`.
 
+- Posted 11 Dec through `igpublish` (owner's OK in chat): English set, bilingual captions, 03 then 02 then 01, checked with `igmedia`.
+  If a dispatch helper can't find the new run's id, list the Maintenance runs (`actions/workflows/maintenance.yml/runs`) and read the
+  newest log before dispatching again: a publish that looked lost had gone through.
+
 ## Red December ad v2: Lebanese words, Lebanese voice, 3D (10 Dec 2026)
 - The owner's words (now in `voice/prohost.md` and the `arabic-rtl-copy` skill): a week is **أسبوع**, never جمعة (Friday); months as
   Lebanon says them (**ديسمبر**, never كانون الأوّل); never "studio" / ستوديو (the rolling word is office → space → clinic). The voice
