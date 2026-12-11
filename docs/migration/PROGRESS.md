@@ -674,6 +674,7 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
 - iOS 1.0.4 (33) built from the release commit (ios-testflight 48537402974) and submitted for App Review with the new store text
   (no "studio", subtitle "Clinics, offices & coworking"), What's New without emoji (Apple refuses emoji). Fixed on the way:
   `asc_prepare.py` name/subtitle edits now use the editable app info's own languages.
+- 11 Dec: both live — Google Play 1.0.60 on the public page (`published.txt` 1.0.60) and App Store 1.0.4 READY_FOR_SALE.
 
 ### 10 Dec 2026 — Red December boost ad and grid row
 - 2026-12-10: Red December boost ad and grid row (owner request). Two 9:16 ads (English and Lebanese Arabic narration, hook "Your clinic

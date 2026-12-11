@@ -11,8 +11,8 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 
 | Track | State | What finishes it |
 |---|---|---|
-| Android | production: **1.0.58 live**; **1.0.60** (one-screen sign-up, two-step listing, save fixes; replaces 1.0.59) on the production track at 100 % since 10 Dec, in Google review; every release goes straight to production at 100 % (owner) | 👤 leave the test program on your phone (C8); Android 17 location button before 27 Jan 2027 (C10) |
-| iOS | **1.0.3 live**; **1.0.4** (build 33, from the 1.0.60 release commit) submitted for App Review 10 Dec, waiting for review (new subtitle "Clinics, offices & coworking", keywords, description, What's New); TestFlight builds 31 and 32 not submitted | 👤 test purchase (B2) → sync proof (B3); 👤 real-iPhone check (B13) |
+| Android | production: **1.0.60 live** (11 Dec: one-screen sign-up, two-step listing, save fixes; replaced 1.0.59); every release goes straight to production at 100 % (owner) | 👤 leave the test program on your phone (C8); Android 17 location button before 27 Jan 2027 (C10) |
+| iOS | **1.0.4 live** (build 33, approved and READY_FOR_SALE 11 Dec; subtitle "Clinics, offices & coworking"); the 4 subscriptions APPROVED | 👤 test purchase (B2) → sync proof (B3); 👤 real-iPhone check (B13) |
 | Admin console (web) | live at pro-host.tech/console: all tabs, Bookings, Diagnostics, Change price, header, free Premium grants; listing-wizard web map live 3 Dec, blank until 👤 the key `MAPS_WEB_API_KEY` is added; every admin rules path tested | 👤 walk-through (D7) → fixes (D8, D10) → Android admin removal (D9) |
 | Backend | live (main, deployed 10 Dec, strict prodcheck passes; listing saves replace sent fields with `mergeFields`); Red December offers in both stores; deploy retries quota and IAM-invoker failures; cold starts ~0.3 s (3 Dec); uptime checks on (E10, 5 Dec) | App Check re-measure (E2, ~13 Dec); 👤 security clean-up (E8); cost and resilience backlog (E12) |
 | AI agent | own project social-agent-999 since 1 Dec (1-hour check clean); console app is the main console | G4 clean-up done 10 Dec (agent code out of ProHost, temporary access ended); 👤 LinkedIn approval (J3); 👤 try the redesigned console (K7) |
@@ -31,6 +31,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ✅ **B8** Build 25 attached to 1.0.1. ✅ **B9** 👤 1.0.1 + the 4 subscriptions submitted (28 Nov, Waiting for Review).
 - ✅ **B11** App Review watch: 1.0.1 and the 4 subscriptions approved (READY_FOR_SALE, 1 Dec); the daily check was deleted.
 - ✅ **B12** iOS 1.0.2 (build 29, Red December, What's New EN/AR) approved and READY_FOR_SALE (read 2 Dec 21:30 UTC).
+- ✅ **B16** iOS 1.0.4 (build 33: one-screen sign-up, two-step listing; subtitle "Clinics, offices & coworking") approved and READY_FOR_SALE (read 11 Dec 10:20 UTC).
 - ⏸ 👤 **B13** Use the iPhone app for a day with the testers; report differences → B5. Remind later (owner, 3 Dec; reminder 10 Dec, row M6).
 - ☐ **B14** Build with the iOS 27 SDK before April 2027 (Xcode warning on build 29).
 - ✅ **B4** 👤 Device test on iPhone, build 27 (owner, 29 Nov).
@@ -53,6 +54,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
   site side verified (Google reads `handle_all_urls` and `get_login_creds` for all 6 certificates, Play's 3 included; no Play email about location).
   👤 one look in Play Console (Deep links: credential sharing On; App content: Location permissions completed), then close.
 - ✅ **C12** Baseline Profile (faster start), generated on an emulator in CI (31,700 startup rules; live in 1.0.58 on both stores).
+- ✅ **C13** Android 1.0.60 (one-screen sign-up, two-step listing, save fixes) live on Google Play at 100 % (public page 11 Dec; replaced 1.0.59).
 
 ### D. Admin console on the web (then out of the Android app)
 - ✅ **D1** Bookings + Diagnostics tabs. ✅ **D2** Change price. ✅ **D3** Payment reminder. ✅ **D5** Header (badges, notifications, online pill).
