@@ -10,7 +10,8 @@ Last updated: 12 Dec 2026
 1. **Meta System User token.** Meta Business Settings › Users › System users › Add (Admin) › Assign assets: the ProHost Facebook Page,
    the @prohost.app Instagram account and the app › Generate token (never expires) with `instagram_basic`, `instagram_manage_insights`,
    `pages_show_list`, `pages_read_engagement`, `business_management` › save it as the GitHub secret **`META_SYSTEM_USER_TOKEN`**
-   (never in chat). Claude then runs `researchsetup on`, `researchprobe` and `researchrun`.
+   (never in chat). Claude then runs `researchsetup on`, `researchprobe` and `researchrun`. If `researchsetup` says no Anthropic key
+   is stored (the key may have moved to the social-agent repo with the agent), also add the GitHub secret **`ANTHROPIC_API_KEY`** here.
 2. Check the dry-run digest in both inboxes for three days, then say "go live" (Claude runs `researchsetup live`).
 3. Meta App Review for **Instagram Public Content Access** and **Page Public Metadata Access** (texts ready in `docs/RESEARCH_AGENT.md`);
    until then the agent uses Business Discovery, web search and websites.
