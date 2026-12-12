@@ -1263,3 +1263,5 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   treats that assert as no_account (`isNoAccountError`, 4 new tests, 299/299). Hosting serves (web.app, firebaseapp.com,
   pro-host.tech, legal pages 200). Outstanding: the owner's console steps in `GCP_IAM.md` (M6). Lesson: Google's notices and
   Access Transparency are NOTICE/INFO, below the old WARNING search; Cloud Scheduler fills 10k entries in ~2 days, so exclude it.
+- 12 Dec 2026 — Reset fix deployed (7a9079d): Backend 48967899373 and Migration Checks 48967897113 green; `prodcheck` 48968596915
+  clean (95 exported, missing none, all active, no function errors in 6 h, RTDN self-test delivered).
