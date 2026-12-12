@@ -1050,9 +1050,43 @@ async function logerrors(arg) {
   const [h, needle] = String(arg || "").split(/:(.*)/s);
   const hours = Math.min(Math.max(parseInt(h, 10) || 48, 1), 720);
   const since = new Date(Date.now() - hours * 3600 * 1000).toISOString();
+  if (needle === "logs") {
+    // "HOURS:logs" — which logs exist outside the functions, at every severity (Google's project notices, audit logs, …): counts only.
+    const groups = {};
+    let token = "";
+    let total = 0;
+    for (let page = 0; page < 10; page++) {
+      const res = await googleApi("https://logging.googleapis.com/v2/entries:list", {
+        method: "POST",
+        body: JSON.stringify({
+          resourceNames: [`projects/${process.env.GCLOUD_PROJECT}`],
+          filter: `timestamp>="${since}" AND NOT resource.type=("cloud_run_revision" OR "cloud_function" OR "cloud_run_job" OR "build")`,
+          pageSize: 1000, ...(token ? { pageToken: token } : {}),
+        }),
+      });
+      if (!res.ok) throw new Error(`logs HTTP ${res.status}`);
+      const j = await res.json();
+      for (const e of j.entries || []) {
+        const k = `${decodeURIComponent(String(e.logName || "").split("/logs/").pop())} | ${e.resource?.type || "?"} | ${e.severity || "DEFAULT"}`;
+        groups[k] = groups[k] || { n: 0, last: e.timestamp };
+        groups[k].n++;
+        if (e.timestamp > groups[k].last) groups[k].last = e.timestamp;
+        total++;
+      }
+      token = j.nextPageToken || "";
+      if (!token) break;
+    }
+    const rows = Object.entries(groups).sort((x, y) => y[1].n - x[1].n).map(([k, v]) => `${v.n}x ${k} (last ${String(v.last).slice(5, 16)})`);
+    notice(`logs outside the functions, last ${hours}h: ${total} entries${token ? "+" : ""} in ${rows.length} groups`);
+    for (let i = 0; i < Math.min(rows.length, 48); i += 12) notice(rows.slice(i, i + 12).join(" || "));
+    return;
+  }
   if (needle) {
-    // "HOURS:text" — the full text of a few entries containing `text` (where they come from and what they say).
-    const entries = await logEntries(`timestamp>="${since}" AND severity>=WARNING AND "${needle.replace(/"/g, "")}"`, 200);
+    // "HOURS:text" — the full text of a few entries containing `text` (where they come from and what they say), WARNING and up.
+    // "HOURS:any:text" — the same at every severity (Google's compliance notices are not warnings).
+    const any = needle.startsWith("any:");
+    const text = (any ? needle.slice(4) : needle).replace(/"/g, "");
+    const entries = await logEntries(`timestamp>="${since}"${any ? "" : " AND severity>=WARNING"} AND "${text}"`, 200);
     notice(`matches=${entries.length} for "${needle}"`);
     for (const e of entries.slice(-6)) {
       notice(`${e.timestamp} ${e.severity} log=${String(e.logName || "").split("/").pop()} res=${e.resource?.type} ` +
