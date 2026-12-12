@@ -78,6 +78,14 @@ own config documents (`app_config/instagram`, `instagram_knowledge`, `instagram_
 | `ig_threads`, `ig_events`, `ig_contacts`, `ig_leads`, `ig_learn`, `ig_stats`, `ig_rules` | Conversations, dedupe, contacts, health |
 | `app_config/instagram*` | Mode, knowledge and the 15-min offers cache |
 
+## Prospect research agent (`research_*`, server-only)
+
+`docs/RESEARCH_AGENT.md`. Reads `mailing_list` (unsubscribed addresses are dropped) and the ProHost Premium Leads sheet; writes only its own
+collections and the sheet's `Leads` tab. `research_prospects` (deduped by `keys`, `sheet` status; unwritten ones go after 180 days),
+`research_runs/{day}` (plan, meters, USD, demand, errors, lock), `research_queue` (Business Discovery and website follow-ups), `research_seen`,
+`research_stats/main` (query yields, weights, learned terms), `research_requests` (Maintenance ↔ function). Config `app_config/research`, secrets
+`app_config/research_secrets`. It never writes `ig_leads` (that would trigger `onOfficeLeadSaved`).
+
 ## Other collections
 
 - Server-only (rules deny clients): `mail`, `mailing_*`, `mail_campaigns`, `email_otps`, `email_send_limits`,

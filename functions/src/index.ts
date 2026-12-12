@@ -64,6 +64,8 @@ export { igFollowUps } from "./instagram/aiSweeper";
 export { igCommentPoll } from "./instagram/commentPoller";
 export { igDmPoll } from "./instagram/dmPoller";
 export { igTokenRefresh } from "./instagram/tokenRefresh";
+// Prospect research agent (docs/RESEARCH_AGENT.md): daily Lebanon prospect search → ProHost Premium Leads sheet + evening digest.
+export { researchPlan, researchWork, researchDigest, onResearchRequest } from "./research/jobs";
 export {
   mailingAdminLogin,
   mailingAdminData,

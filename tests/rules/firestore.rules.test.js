@@ -233,6 +233,19 @@ describe("instagram automation collections", () => {
   });
 });
 
+describe("prospect research agent collections", () => {
+  test("prospects, runs, queue, seen, stats, requests and its config/secrets are server-only", async () => {
+    for (const [col, id] of [["research_prospects", "p1"], ["research_runs", "2026-12-12"], ["research_queue", "disc_x"], ["research_seen", "media_1"],
+      ["research_stats", "main"], ["research_requests", "r1"], ["app_config", "research"], ["app_config", "research_secrets"]]) {
+      await assertFails(getDoc(doc(specCtx(), col, id)));
+      await assertFails(setDoc(doc(specCtx(), col, id), { text: "x" }));
+      await assertFails(getDoc(doc(hostCtx(), col, id)));
+      await assertFails(setDoc(doc(hostCtx(), col, id), { text: "x" }));
+      await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), col, id)));
+    }
+  });
+});
+
 describe("instagram multi-brand registry", () => {
   test("brand documents, their sub-collections and secrets are server-only", async () => {
     for (const path of [["ig_brands", "acme", "private", "secrets"], ["ig_brands", "acme", "events", "c_1"], ["ig_brands", "acme", "threads", "u1"]]) {

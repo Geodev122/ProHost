@@ -1,5 +1,9 @@
 # ProHost Lead Engine
 
+> **Replaced (Dec 2026)** by the prospect research agent in `functions/src/research/` (`docs/RESEARCH_AGENT.md`): it runs daily in Cloud
+> Functions, searches Instagram/Facebook through Meta's API plus the web, writes the ProHost Premium Leads sheet and emails a digest every evening.
+> The artifact and its routines are kept for reference only; the routines are disabled.
+
 A claude.ai artifact that finds and qualifies Pro Host prospects (space owners) and writes their outreach, then
 exports an Excel workbook. Source: `lead-engine.html`. Published (private, owner only):
 https://claude.ai/artifact/Q63Xzo5jQwG6cLhcKBh9HN. To update it, republish this same file from a Claude session

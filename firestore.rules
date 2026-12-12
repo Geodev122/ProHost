@@ -562,6 +562,27 @@ service cloud.firestore {
         allow read, write: if false;
       }
     }
+    // Prospect research agent (functions/src/research/*, docs/RESEARCH_AGENT.md): prospects found, daily runs and budget,
+    // follow-up queue, items already read, yields, Maintenance requests. Its settings and Meta token live in
+    // app_config/research and app_config/research_secrets (covered by app_config below). Functions only.
+    match /research_prospects/{id} {
+      allow read, write: if false;
+    }
+    match /research_runs/{id} {
+      allow read, write: if false;
+    }
+    match /research_queue/{id} {
+      allow read, write: if false;
+    }
+    match /research_seen/{id} {
+      allow read, write: if false;
+    }
+    match /research_stats/{id} {
+      allow read, write: if false;
+    }
+    match /research_requests/{id} {
+      allow read, write: if false;
+    }
     // Server-only config (app_config/ga4 holds the GA4 Measurement Protocol API secret,
     // read by functions/src/lib/ga4.ts via the Admin SDK). Set in the Firebase console.
     match /app_config/{key} {

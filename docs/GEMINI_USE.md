@@ -16,3 +16,7 @@ Removed (Oct 2026): the AI-presenter video pipeline (Veo, Gemini image keyframes
 Rules: the assistant always says it is an AI and never claims to be human; no fabricated testimonials or synthetic people; no bulk/cold outreach, scraping, fake reviews, or sexual/violent/deceptive content; opt-out and hand-off are honoured; contact details are saved only after consent.
 
 History: until 31 Oct 2026 the live support assistant ran on Gemini (Status `ai_provider = gemini`). It now runs on Claude through Anthropic's API (key in the `ANTHROPIC_API_KEY` repo secret, workspace id in Status `ai_workspace_id`). The Gemini provider code remains as an unused option. Text generation no longer touches Google Cloud.
+
+Not Google generative AI: the prospect research agent (`functions/src/research/`, `docs/RESEARCH_AGENT.md`, Dec 2026) runs on Claude through
+Anthropic's API (`claude-haiku-5-5`: web search, an intent judge for unclear posts, a weekly term strategist), never on Vertex AI or Gemini. It reads
+official Meta APIs, search results and public business pages, contacts nobody, and only feeds an internal sheet our team reviews by hand.

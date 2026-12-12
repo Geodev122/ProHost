@@ -431,6 +431,15 @@ plan + recurring price + date;
   brand's own app secret (`routing.ts`), WhatsApp channel (`whatsapp.ts`, `waWebhook`, people keyed `wa:`), registry/secrets sync (`registrySync.ts`,
   `registryTabs.ts`, `sheetTabs.ts`), `knowledgeBuilder.ts`. A new brand never inherits ProHost links or wording (`baseSettings`). The prompt's core
   (AI disclosure etc.) is code, not brand data: brands add persona and playbooks only. After changing the console, rebuild and republish the artifact.
+- Prospect research agent (Dec 2026, `functions/src/research/`, `docs/RESEARCH_AGENT.md`; replaced the Lead Engine artifact + routines): Lebanon only,
+  16 segments (`signals.ts`, owner's target/low split), sources Instagram Business Discovery + hashtags and Facebook Pages search (graph.facebook.com,
+  System User token from the GitHub secret `META_SYSTEM_USER_TOKEN` via Maintenance `researchsetup`; hashtags/Pages stay `auto` until `researchprobe`
+  passes, i.e. after Meta App Review), Claude web search and public website contacts (SSRF-guarded, robots.txt). Pure brain (`extract`, `gazetteer`,
+  `classify` → fit High/Medium/Low, `plan` yield rotation, `budget` caps ≤ $0.50/day), Haiku judge only for unclear items. Writes High/Medium rows to the
+  ProHost Premium Leads sheet (`Leads` A–O, ID empty, Status `New`; the functions account must be an Editor) only in `live` mode — dry-run keeps them
+  `pending`; Low goes to the 19:00 digest only. Contacts only as published, never guessed; it never messages anyone, never writes `ig_leads` and runs on
+  the Anthropic API, never Vertex/Gemini (`docs/GEMINI_USE.md`). Collections `research_*` + `app_config/research*` are server-only (rules + rules test).
+  Maintenance: `researchsetup` / `researchprobe` / `researchrun` / `researchstats` / `researchdigest` — logs carry counts, never names or contacts.
 - No AI-presenter video: the Veo / Gemini-image avatar reel pipeline was removed (Oct 2026, Google Cloud Generative AI
   policy warning on prohost-f766f). Never bring back synthetic people, first-person testimonials by an AI character,
   or prompts that make generated media pass as real. Remaining Google generative use (Gemini TTS narration, Lyria music,
@@ -583,7 +592,8 @@ plan + recurring price + date;
 - The "Activating your subscription" banner shows only after Play returns PURCHASED and clears on any
   billing message (cancel, pending, error) or server answer. `toUserMessage` passes a function's own
   UNAVAILABLE message through; only transport failures get the generic connection text.
-- NIGHTHAWK's "Orphaned Module" MEDIUMs (billingHelpers, purchaseLinks, playCatalog, playCatalogLive, offerClaims, sitemapXml, priceChange, …) and "compileSdk below 34" are
+- NIGHTHAWK's "Orphaned Module" MEDIUMs (billingHelpers, purchaseLinks, playCatalog, playCatalogLive, offerClaims, sitemapXml, priceChange, every
+  `research/*` module behind `research/jobs`, …) and "compileSdk below 34" are
   false positives (both are imported by other modules; compileSdk is 37), as is "Screen Loading State" on
   `SpaceDetailsScreen` (the nav graph opens it only with an already-loaded listing).
 - `main` history shows NIGHTHAWK checks are sometimes extended directly on `main` (not always
