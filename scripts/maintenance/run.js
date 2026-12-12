@@ -1060,8 +1060,8 @@ async function logerrors(arg) {
         method: "POST",
         body: JSON.stringify({
           resourceNames: [`projects/${process.env.GCLOUD_PROJECT}`],
-          filter: `timestamp>="${since}" AND NOT resource.type=("cloud_run_revision" OR "cloud_function" OR "cloud_run_job" OR "build")`,
-          pageSize: 1000, ...(token ? { pageToken: token } : {}),
+          filter: `timestamp>="${since}" AND NOT resource.type=("cloud_run_revision" OR "cloud_function" OR "cloud_run_job" OR "build" OR "cloud_scheduler_job")`,
+          orderBy: "timestamp desc", pageSize: 1000, ...(token ? { pageToken: token } : {}),
         }),
       });
       if (!res.ok) throw new Error(`logs HTTP ${res.status}`);
