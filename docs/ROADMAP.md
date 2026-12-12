@@ -104,7 +104,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - ✅ **J5** Shorter model replies (29 Nov): only the long fields optional; aitest 42/42, output 440 → 322 tokens per reply, $0.00032 per reply.
 - ✓ **G1/G3** Agent move done 1 Dec 2026 (04:42–05:00 UTC): ProHost's agent paused, 153 documents copied (0 failed), pro-host.tech/ig-webhook, /wa-webhook, /li-webhook and /li-oauth point to social-agent-999, agent active there with lead hand-over; igsmoke and officeleadsmoke green; 1-hour check clean.
 - ✅ **G4** (10 Dec): agent code, functions, Maintenance tasks and Control Room copy removed from ProHost; `agentcleanup` done (access gone); `run-ig` trimmed; owner chose to delete ProHost's old `ig_*` copy (Maintenance `igpurge`). Follow-up 10 Dec: the 6 Dec errors were an outside scan (2 GETs on every callable at 09:45, 30 token-less calls to `billingSyncJob` at 10:15 in under a second); our functions refused them (400 / 401), none since, nothing to fix.
-- ☐ **J6** Check the Instagram token renewed (expires ~29 Dec; weekly job on Mondays). ◐ **J7** WhatsApp alerts to you: all 5 templates approved, test alert sent 4 Dec; 👤 confirm it arrived, then Claude switches alerts on.
+- ✅ **J6** Instagram token renews itself again (fix 11 Dec: token sent as the access_token parameter); renewed 12 Dec, expires ~10 Feb 2027. ◐ **J7** WhatsApp alerts to you: all 5 templates approved, test alert sent 4 Dec; 👤 confirm it arrived, then Claude switches alerts on.
 - ◐ **J8** Agent upkeep: docs and alert texts refreshed 2 Dec (social-agent d4afcbd); left: Android/iPhone builds of the console, optional WhatsApp templates; 👤 Meta App Review for public accounts when ready.
 
 ### K. Agent console app (owner, 30 Nov)

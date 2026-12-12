@@ -11,9 +11,8 @@ Last updated: 10 Dec 2026
   11-13 Dec). Optional: Advantage+ creative extras (auto-crop, filters, text changes) are on; the text doesn't name REDDECEMBER;
   the iPhone ad set only reaches iOS 14.4 and older without the Meta SDK. Your Facebook authorisation of the older "ProHost" app
   (1093510090069240) was removed with the token; re-authorise in Graph API Explorer only if you use it.
-- **J6 Instagram token (20 days left, expires about 30 Dec).** The agent's renewal on 7 Dec failed; it now retries every day from
-  11 Dec 06:00 UTC and Claude checks the result. If you prefer not to wait: social-agent console › Platforms › Instagram › Reconnect.
-  A renewed token reaches the content studio on its own (G4).
+- ✅ **J6 Instagram token: renewed, nothing to do.** The daily renewal never worked (it sent the token the wrong way); fixed 11 Dec,
+  renewed on 12 Dec 06:00 UTC for 60 days (expires about 10 Feb 2027) and handed to the content studio. It now renews itself.
 - **Optional, same page as E8:** Google Cloud console › IAM (project prohost-f766f) › `run-ig@…` › Edit › remove Storage Object User,
   Secret Manager Secret Accessor, Eventarc Event Receiver and Cloud Run Invoker › Save (it now runs only the agent's adapter; Claude
   cannot change IAM). You may also remove `run-ig` from the "ProHost IG Automations" Sheet's sharing.
@@ -31,7 +30,7 @@ Google's outstanding items first (console steps; the CI account is not allowed t
 
 Then the other parked items: delete the 42 old GitHub branches (list in `docs/OPS_LOG.md` 3 Dec) · Espy website (then its knowledge in
 the console) · B2 iPhone test purchase · B13 a day on the iPhone app with the testers · C11 a 1-minute Play Console look · D7 the console
-walk · J3 LinkedIn (Claude watches Gmail) · J6 only if the daily retry fails · J9 Calendar buttons · K5, K9, K10 · Instagram bio link + archive the old Red December row ·
+walk · J3 LinkedIn (Claude watches Gmail) · J9 Calendar buttons · K5, K9, K10 · Instagram bio link + archive the old Red December row ·
 K7 say what to change in the console. Items 1–9 of "Your list" below stay valid.
 The four app questions are answered (10 Dec, `docs/migration/DECISIONS.md`). One OK left from them: no phone-only accounts exist
 (121 checked), but Firebase's phone sign-in is still switched on and unused. Say "OK, turn off phone sign-in" and Claude runs

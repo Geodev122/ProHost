@@ -1238,3 +1238,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   the first row (rdgrid1-3) is row 2; token 18 days left; quota 6 of 50. Published before the old row was archived: removing three
   posts keeps the grid aligned. Approval page `approvals/rd_triptych` v2, Calendar task 9jupam8qvlsoh5adnfo1tg52ss and tracker L4 (v12)
   carry the new links. Left for the owner: archive rdgrid1-3 in the app; the bio link.
+- 12 Dec 2026 — **J6 done.** The social agent's 06:00 UTC `igTokenRefresh` renewed the Instagram token after the 11 Dec fix
+  (social-agent 3abc77a): "prohost ok, 60 days" and "handed to ProHost" (`frontdesk logs 60 igtokenrefresh` 48942958204);
+  `igsmoke` 48943028778 token 59 days left; ProHost `iginsights` 48943117706 "studio token: 59 days left, handed over by the
+  social agent 2026-12-12". Expires about 10 Feb 2027; renews itself under 45 days left.
