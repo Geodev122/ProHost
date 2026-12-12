@@ -6,6 +6,8 @@ Detailed history: `PROGRESS.md` (newest at the bottom), operations: `docs/OPS_LO
 ## Where things stand (11 Dec 2026) — read this block first; the older blocks below are history where they differ
 - Google reinstated the project on 9 Dec ("fix any outstanding issues"): the remaining steps are the owner's console steps,
   parked with every other owner item in tracker **M6 "Remind me later"** (owner: remind him when the dev work is done).
+  12 Dec: Cloud Logging read at every severity: no new demand (only the reinstatement's Access Transparency entry); Hosting
+  serves; `GCP_IAM.md` 12 Dec. Forgot password no longer crashes for an unknown address (server).
 - Android: **1.0.60 (60) live** on Google Play (public page 11 Dec; one-screen sign-up, two-step listing, the 10 Dec save
   fixes; it replaced 1.0.59, which never went public). `published.txt` = 1.0.60.
 - iOS: **1.0.4 (build 33) live** on the App Store (READY_FOR_SALE, read 11 Dec 10:20 UTC) with the new store text (subtitle

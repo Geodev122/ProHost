@@ -33,6 +33,9 @@
   (it works for provider-less accounts); Maintenance `passwordinvites` (dry run · `send` · `resend`) mails them a 30-day
   `passwordSetupLink` (token hash in server-only `auth_password_invites/{uid}`, GET confirm page, POST → fresh reset link,
   because mail scanners open links; selection = `needsPasswordSetup`, unit-tested).
+  The callable looks the account up (`getUserByEmail`) before asking for a link: with enumeration protection on, Firebase gives
+  no link for an unknown address and the Admin SDK throws "INTERNAL ASSERT FAILED: Unable to create the email action link"
+  (`isNoAccountError`); that is "no_account" and `{ ok: true }`, never an unhandled error (alert mail, 10 Dec 2026).
 - Legacy email sign-in (6-digit code `sendEmailOtp`/`verifyEmailOtp`/`clickEmailOtpLink`, magic link `sendSignInEmailLink`)
   stays only for 1.0.43 apps and is switched off by `app_config/auth.legacyEmailSignIn = false` (Maintenance
   `authconfig retire`, which also sets Identity Toolkit `passwordRequired`): the callables then throw

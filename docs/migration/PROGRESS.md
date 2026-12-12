@@ -723,3 +723,6 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   (Design Screenshots `data=tutorial`, refs tutorial-v2 and tutorial-v2b; `Tap.LastLiteral` for taps behind a sheet) with
   every amount, place and phone blurred (`prep.py`). Project `marketing/studio/projects/2026-12-10-youtube-pro-host-guide/`.
   App text issues seen in the renders listed in DECISIONS.md for the owner. Nothing published. Details: `docs/OPS_LOG.md` 10 Dec.
+- 12 Dec 2026 — Google compliance follow-up: Cloud Logging read at every severity (new read-only `logerrors HOURS:logs` /
+  `HOURS:any:text`); no new demand, only the reinstatement's Access Transparency entry. Hosting serves. Server fix: Forgot password
+  for an address with no account no longer crashes (`isNoAccountError`, account lookup first). Details: `docs/GCP_IAM.md` 12 Dec.

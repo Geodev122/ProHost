@@ -1253,3 +1253,13 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   `researchsetup` / `researchprobe` / `researchrun` / `researchstats` / `researchdigest`, docs `docs/RESEARCH_AGENT.md`. Starts OFF and
   in dry-run. 69 new unit tests; functions suite green; NIGHTHAWK 0 critical / 0 high (new "Orphaned Module" MEDIUMs are false positives).
 - The old Lead Engine routines (10 Claude Code scheduled tasks) stay disabled; delete them after the agent is live (owner OK).
+- 12 Dec 2026 — **Compliance notice read (owner's other chat asked).** `logerrors` gained two read-only forms: `HOURS:logs` (every log
+  outside the functions and Scheduler, any severity, counts; newest first) and `HOURS:any:text` (no WARNING floor, 1500 characters).
+  Runs 48965958970 (logs), 48966205579 (access_transparency), 48966346041 / 48966472882 / 48966603416 (10 Dec alerts), hostingcheck
+  48966882094. Logging holds no new demand: one Access Transparency entry at the reinstatement minute (9 Dec 17:45, Google engineer,
+  read-only List, reason CUSTOMER_INITIATED_SUPPORT = our appeal). 10 Dec alerts: 05:42 a refused CI `SetIamPolicy` (iamtrim run-ig,
+  no change); 13:51 `sendPasswordResetLink` crash for an address with no account ("Unable to create the email action link" under
+  enumeration protection; the app's fallback still showed the neutral message). Fix: the callable looks the account up first and
+  treats that assert as no_account (`isNoAccountError`, 4 new tests, 299/299). Hosting serves (web.app, firebaseapp.com,
+  pro-host.tech, legal pages 200). Outstanding: the owner's console steps in `GCP_IAM.md` (M6). Lesson: Google's notices and
+  Access Transparency are NOTICE/INFO, below the old WARNING search; Cloud Scheduler fills 10k entries in ~2 days, so exclude it.

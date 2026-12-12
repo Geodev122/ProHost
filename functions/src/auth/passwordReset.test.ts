@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import * as assert from "node:assert/strict";
 import { createHash } from "crypto";
-import { inviteTokenValid, inviteUrl, mailPasswordReset, needsPasswordSetup, resetNeedsRetry } from "./passwordReset";
+import { inviteTokenValid, inviteUrl, isNoAccountError, mailPasswordReset, needsPasswordSetup, resetNeedsRetry, ResetDeps } from "./passwordReset";
 import { skipsDelivery } from "../lib/email";
 import { passwordResetTemplate, passwordSetupInviteTemplate } from "../lib/emailTemplates";
 import { legacyEmailSignInFrom, LEGACY_EMAIL_RETIRED_MESSAGE } from "../lib/authConfig";
@@ -67,4 +67,46 @@ test("reset for a reserved test address answers like a missing account, never 't
   assert.equal(resetNeedsRetry("no_account"), false);
   assert.equal(resetNeedsRetry("sent"), false);
   assert.equal(resetNeedsRetry("mail_failed"), true);
+});
+
+// 10 Dec 2026: with email enumeration protection on, a reset for an unknown address made the Admin SDK throw
+// "INTERNAL ASSERT FAILED: Unable to create the email action link"; the callable failed with INTERNAL and the error alert mailed the owner.
+const linkAssert = Object.assign(new Error("INTERNAL ASSERT FAILED: Unable to create the email action link"), { code: "auth/internal-error" });
+
+function fakeDeps(over: Partial<ResetDeps> = {}) {
+  const calls = { link: 0, send: 0 };
+  const deps: ResetDeps = {
+    hasAccount: async () => true,
+    link: async () => { calls.link++; return "https://prohost-f766f.firebaseapp.com/__/auth/action?mode=resetPassword"; },
+    send: async () => { calls.send++; return true; },
+    ...over,
+  };
+  return { deps, calls };
+}
+
+test("reset for an address with no account is 'no_account' without asking Firebase for a link", async () => {
+  const { deps, calls } = fakeDeps({ hasAccount: async () => false, link: async () => { throw linkAssert; } });
+  assert.equal(await mailPasswordReset("nobody@pro-host.tech", deps), "no_account");
+  assert.equal(calls.link + calls.send, 0);
+});
+
+test("the link assert (account gone between lookup and link) is 'no_account', never an unhandled error", async () => {
+  const { deps, calls } = fakeDeps({ link: async () => { throw linkAssert; } });
+  assert.equal(await mailPasswordReset("gone@pro-host.tech", deps), "no_account");
+  assert.equal(calls.send, 0);
+});
+
+test("reset for an existing account is mailed; a queue failure asks to retry; other errors still throw", async () => {
+  assert.equal(await mailPasswordReset("host@pro-host.tech", fakeDeps().deps), "sent");
+  assert.equal(await mailPasswordReset("host@pro-host.tech", fakeDeps({ send: async () => false }).deps), "mail_failed");
+  const quota = Object.assign(new Error("QUOTA_EXCEEDED"), { code: "auth/quota-exceeded" });
+  await assert.rejects(mailPasswordReset("host@pro-host.tech", fakeDeps({ link: async () => { throw quota; } }).deps), /QUOTA_EXCEEDED/);
+});
+
+test("isNoAccountError: user-not-found, email-not-found and only the link assert among internal errors", () => {
+  assert.equal(isNoAccountError({ code: "auth/user-not-found" }), true);
+  assert.equal(isNoAccountError({ code: "auth/email-not-found" }), true);
+  assert.equal(isNoAccountError(linkAssert), true);
+  assert.equal(isNoAccountError(Object.assign(new Error("something else"), { code: "auth/internal-error" })), false);
+  assert.equal(isNoAccountError(new Error("plain")), false);
 });

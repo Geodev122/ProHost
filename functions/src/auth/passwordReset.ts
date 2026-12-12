@@ -48,19 +48,51 @@ export type ResetOutcome = "sent" | "no_account" | "undeliverable" | "mail_faile
 /** Only a real queueing failure asks the person to try again; every other outcome gets the same neutral "if an account exists" answer. */
 export const resetNeedsRetry = (outcome: ResetOutcome): boolean => outcome === "mail_failed";
 
-export async function mailPasswordReset(email: string): Promise<ResetOutcome> {
+const errorCode = (e: unknown): string => (e as { code?: string })?.code ?? "";
+
+/**
+ * True when Firebase says there is no account for the address. With email enumeration protection on, Identity Toolkit answers a
+ * reset-link request for an unknown address with no link, and the Admin SDK then throws "INTERNAL ASSERT FAILED: Unable to create
+ * the email action link" (auth/internal-error) instead of user-not-found (10 Dec 2026: an unhandled error and an alert email).
+ */
+export function isNoAccountError(e: unknown): boolean {
+  const code = errorCode(e);
+  if (code === "auth/user-not-found" || code === "auth/email-not-found") return true;
+  return code === "auth/internal-error" && /Unable to create the email action link/i.test(String((e as Error)?.message ?? ""));
+}
+
+export interface ResetDeps {
+  hasAccount: (email: string) => Promise<boolean>;
+  link: (email: string) => Promise<string>;
+  send: (email: string, link: string) => Promise<boolean>;
+}
+
+const liveResetDeps: ResetDeps = {
+  hasAccount: async (email) => {
+    try {
+      await getAuth().getUserByEmail(email);
+      return true;
+    } catch (e) {
+      if (isNoAccountError(e)) return false;
+      throw e;
+    }
+  },
+  link: passwordResetLink,
+  send: (email, link) => sendEmail({ to: email, ...passwordResetTemplate(email, link) }),
+};
+
+/** Looks the account up first, so an unknown address is a plain "no_account" (the caller still answers { ok: true }). */
+export async function mailPasswordReset(email: string, deps: ResetDeps = liveResetDeps): Promise<ResetOutcome> {
   if (skipsDelivery(email)) return "undeliverable";
+  if (!(await deps.hasAccount(email))) return "no_account";
   let link: string;
   try {
-    link = await passwordResetLink(email);
+    link = await deps.link(email);
   } catch (e) {
-    if ((e as { code?: string })?.code === "auth/user-not-found" || (e as { code?: string })?.code === "auth/email-not-found") {
-      return "no_account";
-    }
+    if (isNoAccountError(e)) return "no_account"; // deleted between the lookup and the link
     throw e;
   }
-  const delivered = await sendEmail({ to: email, ...passwordResetTemplate(email, link) });
-  return delivered ? "sent" : "mail_failed";
+  return (await deps.send(email, link)) ? "sent" : "mail_failed";
 }
 
 // ─── Invites for accounts that never had a password ─────────────────────────────

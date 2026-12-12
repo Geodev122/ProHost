@@ -216,6 +216,28 @@ Done by Claude with a temporary admin account (`claude-remediation`, to be delet
   6. Optional: turn off `cloudaicompanion` and `geminicloudassist` if unused; the run-ig trim (section above).
   After the clicks: `iamaudit`, `keysecurity`, `logerrors 1`, `prodcheck`.
 
+## 12 Dec 2026 — the compliance notice in Cloud Logging, read
+- Asked from the owner's other chat (12 Dec): read the compliance notice in Cloud Logging, fix what Google wants, check Hosting.
+  New read-only Maintenance forms: `logerrors HOURS:logs` (every log outside the functions and Scheduler, any severity, counts) and
+  `logerrors HOURS:any:text` (text search below WARNING). The old searches were WARNING and up, so they could not see it.
+- **What Logging holds (last 100 h): no new demand from Google.** The only compliance-time entry is an Access Transparency record
+  (`cloudaudit.googleapis.com/access_transparency`, 9 Dec 17:45:02 UTC, the minute of the reinstatement mail): a Google LLC
+  engineer did one read-only `List` on the project's Resource Manager entry, reason `CUSTOMER_INITIATED_SUPPORT` (our appeal
+  ticket). It names no issue. The reinstatement mail itself (9 Dec) asks only to "fix any outstanding issues"; the list below
+  (10 Dec section) is still what is outstanding.
+- The 10 Dec alert mails: 05:42 UTC project `SetIamPolicy` **refused** ("Policy update access denied", ERROR) by the CI account:
+  the `iamtrim run-ig apply` attempt (Maintenance run 48481421381, 05:41), nothing changed; the 10 Dec section above put it at the
+  deploy, which was wrong. The "Project-IAM-changed" alert fires on refused attempts too. 13:51 UTC
+  Function-errors on `sendPasswordResetLink`: a reset for an address with no account crashed on "Unable to create the email action
+  link" (enumeration protection gives no link); fixed in code 12 Dec (auth.md). Other logs: Google Service Health events (13,
+  Google-wide incidents), audit reads, Identity Toolkit requests; nothing from an unknown principal.
+- Hosting (`hostingcheck`, 12 Dec): serves. `prohost-f766f.web.app` and `.firebaseapp.com` 200 (live release 12 Dec 11:05 UTC,
+  84 files), `pro-host.tech` 200 on Netlify (HOST_MISMATCH on Firebase is expected, no DNS change), legal pages 200.
+- Still the owner's, unchanged, in this order: (1) delete the disabled App Engine key `e5b6952d…`; (2) E8, remove Editor from the
+  App Engine default account; (3) remove `claude-remediation` and the `claude-readonly` key `60ca2966…`; (4) rotate
+  EMAIL_VERIFICATION_SECRET, the SMTP password and BOOTSTRAP_SECRET; (5) a budget with alerts; (6) optional: turn off
+  `cloudaicompanion` / `geminicloudassist`, the run-ig trim. Then `iamaudit`, `keysecurity`, `logerrors 1`, `prodcheck`.
+
 ## 12 Dec 2026 — prospect research agent runs as run-triggers; no new role
 - New functions `researchPlan`, `researchWork`, `researchDigest` (schedules) and `onResearchRequest` (Firestore trigger) run as
   `run-triggers` (`runAs("triggers")`, `services.map`): the group that already runs schedules and Firestore triggers. They use Firestore
