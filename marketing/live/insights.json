@@ -1,38 +1,38 @@
 {
-  "at": "2026-12-11T22:06:08.596Z",
+  "at": "2026-12-12T06:44:56.858Z",
   "username": "prohost.app",
   "followers": 27,
   "following": 0,
-  "mediaCount": 12,
+  "mediaCount": 24,
   "permitted": true,
   "permissionNote": "insights: READ OK",
   "account": {
     "last7d": {
-      "views": 72,
-      "reach": 43,
+      "views": 93,
+      "reach": 48,
       "accounts_engaged": 4,
-      "total_interactions": 5,
+      "total_interactions": 4,
       "profile_links_taps": 0
     },
     "last28d": {
-      "views": 119,
-      "reach": 53,
+      "views": 140,
+      "reach": 58,
       "accounts_engaged": 180,
-      "total_interactions": 181,
+      "total_interactions": 180,
       "profile_links_taps": 0
     }
   },
   "posts": [
     {
-      "id": "18036444833912192",
+      "id": "18117455752872690",
       "type": "IMAGE/FEED",
-      "at": "2026-12-11T19:18:25+0000",
-      "permalink": "https://www.instagram.com/p/Dg0dlVAiVSp/",
-      "caption": "Empty half the week? List your office or clinic on ProHost and rent it by the hour, the sh",
+      "at": "2026-12-11T22:51:58+0000",
+      "permalink": "https://www.instagram.com/p/Dg02Bn9GX_C/",
+      "caption": "Merry Christmas from ProHost 🎄 This is Red December: list your office or clinic and get y",
       "likes": 0,
       "comments": 0,
-      "views": 2,
-      "reach": 2,
+      "views": 6,
+      "reach": 1,
       "saved": 0,
       "shares": 0,
       "total_interactions": 0,

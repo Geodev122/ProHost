@@ -1,16 +1,16 @@
 # @prohost.app Insights
 
-Snapshot 2026-12-11 22:06 UTC by Maintenance `iginsights` (read-only). insights: READ OK
+Snapshot 2026-12-12 06:44 UTC by Maintenance `iginsights` (read-only). insights: READ OK
 
-Followers **27** · following 0 · posts 12
+Followers **27** · following 0 · posts 24
 
 | Account | views | reach | accounts engaged | interactions | link taps |
 |---|---|---|---|---|---|
-| last 7 days | 72 | 43 | 4 | 5 | 0 |
-| last 28 days | 119 | 53 | 180 | 181 | 0 |
+| last 7 days | 93 | 48 | 4 | 4 | 0 |
+| last 28 days | 140 | 58 | 180 | 180 | 0 |
 
 | # | date | type | views | reach | saves | shares | likes | comments | follows | save % | share % | avg watch (s) | first line |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| [1](https://www.instagram.com/p/Dg0dlVAiVSp/) | 2026-12-11 | IMAGE/FEED | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | – | Empty half the week? List your office or clinic on ProHost and rent it by the hour, the sh |
+| [1](https://www.instagram.com/p/Dg02Bn9GX_C/) | 2026-12-11 | IMAGE/FEED | 6 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | – | Merry Christmas from ProHost 🎄 This is Red December: list your office or clinic and get y |
 
 Read it with the `instagram-insights` skill: compare save % and share % (the signals that travel), not likes alone.
