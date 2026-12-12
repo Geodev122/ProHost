@@ -1,0 +1,173 @@
+<!doctype html>
+<!-- 12 · Torn wrapping paper: the whole row is one red gift wrapped in paper printed with gold stars, snowflakes and little
+     check marks, tied with a gold ribbon and a big bow. One long tear runs through all three posts and opens onto
+     ProHost navy, with curled white flaps. Read left to right inside the tear: Red December → the offer → a gift tag with the code. -->
+<html lang="en"><head><meta charset="utf-8"><title>Torn wrapping paper</title>
+<link rel="stylesheet" href="../banner.css"><script src="../shell.js"></script>
+<style>
+  .pano { background: #001f4e; }
+  .rd.t { font-size: 190px; color: #fefefc; }
+  .kicker.c { text-align: center; }
+  .o1 { font: 800 160px/1 Inter; letter-spacing: -6px; color: #fefefc; text-align: center; }
+  .o2 { font: 800 96px/1.05 Inter; letter-spacing: -3px; color: #fefefc; text-align: center; margin-top: 10px; }
+  .o3 { font: 800 150px/1 Inter; letter-spacing: -6px; color: var(--gold-light); text-align: center; margin-top: 6px; }
+  .tagw { position: absolute; filter: drop-shadow(10px 18px 16px rgba(0,0,0,.45)); }
+  .tag { padding: 34px 40px 34px 118px; background: linear-gradient(170deg, #fffdf8, #f1e7d6);
+    clip-path: polygon(80px 0, 100% 0, 100% 100%, 80px 100%, 0 70%, 0 30%); }
+  .tag small { display: block; font: 600 26px/1 Inter; letter-spacing: 8px; text-transform: uppercase; color: #d71f30; }
+  .tag span { display: block; margin-top: 12px; font: 800 78px/1 Inter; letter-spacing: 1px; color: #001f4e; white-space: nowrap; }
+  .tag .rule { height: 0; border-top: 3px dashed #d7c7ad; margin: 20px 0 16px; }
+  .tag .fine { color: #0b3470; opacity: .9; }
+  .ring { position: absolute; left: 30px; top: 50%; width: 30px; height: 30px; margin-top: -15px; border-radius: 50%; border: 7px solid #e9b44c; box-sizing: border-box; background: #001f4e; }
+</style></head>
+<body><div class="pano">
+  <svg class="art" id="art" viewBox="0 0 3104 1350" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="inside" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#0b3a7c"/><stop offset=".6" stop-color="#001f4e"/><stop offset="1" stop-color="#000f29"/></radialGradient>
+      <radialGradient id="spot" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2b5a8c" stop-opacity=".55"/><stop offset="1" stop-color="#2b5a8c" stop-opacity="0"/></radialGradient>
+      <pattern id="pp" patternUnits="userSpaceOnUse" width="240" height="240" patternTransform="rotate(-12)">
+        <rect width="240" height="240" fill="#c8192b"/>
+        <path d="M50 38 L56 54 L73 54 L59 64 L64 81 L50 71 L36 81 L41 64 L27 54 L44 54 Z" fill="#e9b44c"/>
+        <g stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".92" transform="translate(172 62)">
+          <path d="M0 -24 L0 24 M-21 -12 L21 12 M-21 12 L21 -12"/><path d="M-6 -18 L0 -12 L6 -18 M-6 18 L0 12 L6 18" fill="none"/></g>
+        <path d="M86 168 L104 186 L142 142" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".92"/>
+        <path d="M200 160 L203 170 L213 170 L205 176 L208 186 L200 180 L192 186 L195 176 L187 170 L197 170 Z" fill="#ffdc8e"/>
+        <circle cx="30" cy="196" r="6" fill="#e9b44c"/><circle cx="128" cy="96" r="4" fill="#fff" opacity=".8"/><circle cx="220" cy="234" r="4" fill="#fff" opacity=".8"/>
+      </pattern>
+      <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient>
+      <filter id="crinkle" filterUnits="userSpaceOnUse" x="0" y="0" width="3104" height="1350"><feTurbulence type="fractalNoise" baseFrequency=".006 .018" numOctaves="3" seed="7" result="n"/><feDiffuseLighting in="n" surfaceScale="4" lighting-color="#fff" result="l"><feDistantLight azimuth="235" elevation="58"/></feDiffuseLighting><feComposite in="SourceGraphic" in2="l" operator="arithmetic" k1="1.3" k2="0" k3="0" k4="0"/></filter>
+      <filter id="b8" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="8"/></filter>
+      <filter id="b16" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="16"/></filter>
+      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+      <linearGradient id="flapUp" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#cfc6bb"/><stop offset=".35" stop-color="#f3eee6"/><stop offset=".8" stop-color="#fffdf9"/><stop offset="1" stop-color="#e9e2d8"/></linearGradient>
+      <linearGradient id="flapDn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfc6bb"/><stop offset=".35" stop-color="#f3eee6"/><stop offset=".8" stop-color="#fffdf9"/><stop offset="1" stop-color="#e9e2d8"/></linearGradient>
+      <linearGradient id="rib" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9c6c1c"/><stop offset=".18" stop-color="#e9b44c"/><stop offset=".4" stop-color="#ffe9a8"/><stop offset=".6" stop-color="#e9b44c"/><stop offset=".85" stop-color="#b8862a"/><stop offset="1" stop-color="#8a5c14"/></linearGradient>
+      <linearGradient id="loop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".45" stop-color="#e9b44c"/><stop offset="1" stop-color="#8a5c14"/></linearGradient>
+      <linearGradient id="tipShadeUp" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".05"/><stop offset=".3" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity=".1"/></linearGradient>
+      <linearGradient id="tipShadeDn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".05"/><stop offset=".3" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity=".1"/></linearGradient>
+      <clipPath id="paperClip" clip-rule="evenodd"><path id="paperClipPath" clip-rule="evenodd"/></clipPath>
+      <clipPath id="holeClip"><path id="holeClipPath"/></clipPath>
+    </defs>
+    <rect width="3104" height="1350" fill="url(#inside)"/>
+    <g id="insideArt"></g>
+    <path id="rim" fill="#f7f2ea" fill-rule="evenodd"/>
+    <path id="paper" fill="url(#pp)" fill-rule="evenodd" filter="url(#crinkle)"/>
+    <g clip-path="url(#paperClip)">
+      <rect width="3104" height="1350" fill="url(#sheen)"/>
+    </g>
+    <g id="flaps"></g>
+    <g id="ribbon"></g>
+  </svg>
+  <div class="logo" style="left:132px;top:372px"><i></i>ProHost</div>
+  <div class="blk" style="left:128px;top:478px"><div class="rd t"><em>Red</em><br>December</div></div>
+  <div class="blk" style="left:136px;top:858px"><div class="kicker">Merry Christmas</div></div>
+  <div class="blk" style="left:1110px;top:398px;width:884px">
+    <div class="kicker c">A gift for new hosts</div>
+    <div class="o1" style="margin-top:22px">12 months</div>
+    <div class="o2">of Premium,</div>
+    <div class="o3">free.</div>
+  </div>
+  <div class="tagw" id="tagw" style="left:2176px;top:590px;width:800px;transform:rotate(-3deg)">
+    <div class="tag"><small>Your code</small><span>REDDECEMBER</span><div class="rule"></div><div class="fine">New hosts · 1 listing, yearly plan · use the code by 31 Dec</div></div>
+    <i class="ring" id="ring"></i>
+  </div>
+</div>
+<script>
+window.bannerReady = false;
+(async function () {
+  await Promise.all([document.fonts.load('800 60px Inter'), document.fonts.load('800 100px Fraunces'), document.fonts.load('italic 600 100px Fraunces')]);
+  const $ = (id) => document.getElementById(id);
+  const r = rng(12);
+
+  // ---------- the tear: one long hole through all three posts ----------
+  const X0 = 92, X1 = 3012;
+  const topBase = (x) => 300 + 20 * Math.sin(x / 230) + 10 * Math.sin(x / 71) + (Math.abs(x - 1552) < 300 ? 44 * Math.cos((x - 1552) / 300 * Math.PI / 2) : 0);
+  const botBase = (x) => 1062 + 28 * Math.sin(x / 310 + 1) + 12 * Math.sin(x / 83);
+  const T = [], B = [], Lf = [], Rt = [];
+  for (let x = X0; x < X1;) { T.push([x, topBase(x) + (r() - .5) * 30 + (r() < .12 ? -26 : 0)]); x += 18 + r() * 46; }
+  T.push([X1, topBase(X1)]);
+  for (let x = X1; x > X0;) { B.push([x, botBase(x) + (r() - .5) * 30 + (r() < .12 ? 26 : 0)]); x -= 18 + r() * 46; }
+  B.push([X0, botBase(X0)]);
+  for (let y = botBase(X0) - 40; y > topBase(X0) + 30; y -= 40 + r() * 40) Lf.push([X0 + (r() - .5) * 40, y]);
+  for (let y = topBase(X1) + 40; y < botBase(X1) - 30; y += 40 + r() * 40) Rt.push([X1 + (r() - .5) * 40, y]);
+  const hole = [...T, ...Rt, ...B, ...Lf];
+  const poly = (pts) => "M" + pts.map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L") + " Z";
+  // the red print is torn a little wider than the white paper core, so a ragged white fibre edge shows
+  const out = [...T.map(([x, y]) => [x, y - 4 - r() * 12]), ...Rt.map(([x, y]) => [x + 4 + r() * 10, y]), ...B.map(([x, y]) => [x, y + 4 + r() * 12]), ...Lf.map(([x, y]) => [x - 4 - r() * 10, y])];
+  const frame = "M0 0 H3104 V1350 H0 Z ";
+  $("rim").setAttribute("d", frame + poly(hole));
+  $("paper").setAttribute("d", frame + poly(out));
+  $("paperClipPath").setAttribute("d", frame + poly(out));
+  $("holeClipPath").setAttribute("d", poly(hole));
+
+  // ---------- inside the gift: navy with soft light, sparkles and a rim shadow ----------
+  const I = $("insideArt");
+  el("ellipse", { cx: 520, cy: 680, rx: 560, ry: 360, fill: "url(#spot)" }, I);
+  el("ellipse", { cx: 1552, cy: 680, rx: 520, ry: 380, fill: "url(#spot)" }, I);
+  el("ellipse", { cx: 2560, cy: 680, rx: 560, ry: 360, fill: "url(#spot)" }, I);
+  const sp = el("g", { "clip-path": "url(#holeClip)" }, I);
+  for (let i = 0; i < 120; i++) { const x = 100 + r() * 2900, y = 300 + r() * 780, s = 2 + r() * 7, o = .25 + r() * .6;
+    el("path", { d: `M${x} ${y - s * 2} Q${x} ${y} ${x + s * 2} ${y} Q${x} ${y} ${x} ${y + s * 2} Q${x} ${y} ${x - s * 2} ${y} Q${x} ${y} ${x} ${y - s * 2} Z`, fill: r() < .6 ? "#ffdc8e" : "#fff", opacity: o }, sp); }
+  el("path", { d: poly(hole), fill: "none", stroke: "#000", "stroke-width": 60, opacity: .75, filter: "url(#b16)" }, sp);
+
+  // ---------- paper flaps curled back, white side up, casting shadows ----------
+  const F = $("flaps");
+  let fid = 0;
+  function flap(pts, dir, h, skew) {
+    // pts: hinge points along the torn edge; dir -1 = up (top edge), +1 = down (bottom edge)
+    const a = pts[0], b = pts[pts.length - 1], mx = (a[0] + b[0]) / 2 + skew, w = Math.abs(b[0] - a[0]);
+    const tip = [mx, (a[1] + b[1]) / 2 + dir * h];
+    let edge = ""; const n = 7;
+    for (let i = 1; i < n; i++) { const t = i / n; const x = b[0] + (tip[0] - b[0]) * t + (r() - .5) * 18, y = b[1] + (tip[1] - b[1]) * t + (r() - .5) * 14; edge += ` L${x.toFixed(1)} ${y.toFixed(1)}`; }
+    edge += ` L${tip[0]} ${tip[1]}`;
+    for (let i = 1; i < n; i++) { const t = i / n; const x = tip[0] + (a[0] - tip[0]) * t + (r() - .5) * 18, y = tip[1] + (a[1] - tip[1]) * t + (r() - .5) * 14; edge += ` L${x.toFixed(1)} ${y.toFixed(1)}`; }
+    const d = poly(pts) .replace(" Z", "") + edge + " Z";
+    el("path", { d, fill: "#000", opacity: .42, transform: `translate(${12} ${dir * 14 + 4})`, filter: "url(#b8)" }, F);
+    el("path", { d, fill: dir < 0 ? "url(#flapUp)" : "url(#flapDn)" }, F);
+    el("path", { d: poly(pts).replace(" Z", ""), fill: "none", stroke: "#8c8276", "stroke-width": 3, opacity: .6 }, F);
+    // a sliver of the printed side where the curl rolls over
+    const c1 = [a[0] + (tip[0] - a[0]) * .62, a[1] + (tip[1] - a[1]) * .62], c2 = [b[0] + (tip[0] - b[0]) * .62, b[1] + (tip[1] - b[1]) * .62];
+    // the tip rolls over and shows the printed red side
+    fid++; const cp = el("clipPath", { id: "fc" + fid }, document.querySelector("defs"));
+    const k = 3 * h, cq = (c1[1] + c2[1]) / 2 + dir * 18;
+    el("path", { d: `M${c1[0] - w} ${c1[1]} Q${mx} ${cq} ${c2[0] + w} ${c2[1]} L${c2[0] + w} ${c2[1] + dir * k} L${c1[0] - w} ${c1[1] + dir * k} Z` }, cp);
+    const tg = el("g", { "clip-path": `url(#fc${fid})` }, F);
+    el("path", { d, fill: "url(#pp)" }, tg);
+    el("path", { d, fill: dir < 0 ? "url(#tipShadeUp)" : "url(#tipShadeDn)" }, tg);
+    el("path", { d: `M${c1[0]} ${c1[1]} Q${mx} ${cq} ${c2[0]} ${c2[1]}`, fill: "none", stroke: "#000", "stroke-width": 7, opacity: .22, transform: `translate(0 ${-dir * 4})`, filter: "url(#glow)" }, F);
+    el("path", { d: `M${c1[0]} ${c1[1]} Q${mx} ${cq} ${c2[0]} ${c2[1]}`, fill: "none", stroke: "#fff", "stroke-width": 4, opacity: .85, "stroke-linecap": "round" }, F);
+  }
+  const span = (arr, x0, x1) => arr.filter(([x]) => x >= Math.min(x0, x1) && x <= Math.max(x0, x1));
+  const tO = out.slice(0, T.length), bO = out.slice(T.length + Rt.length, T.length + Rt.length + B.length);
+  [[180, 360, 92, -20], [930, 1170, 104, 14], [1890, 2140, 98, -10], [2760, 2940, 84, 20], [560, 700, 70, 8]].forEach(([x0, x1, h, sk]) => { const p = span(tO, x0, x1); if (p.length > 1) flap(p, -1, h, sk); });
+  [[330, 560, 96, 16], [1160, 1380, 86, -12], [1700, 1930, 104, 10], [2380, 2600, 90, -16], [2860, 3000, 80, 8]].forEach(([x0, x1, h, sk]) => { const p = span(bO, x0, x1); if (p.length > 1) flap(p.reverse(), 1, h, sk); });
+
+  // ---------- gold ribbon across the top, a big bow over post 2 ----------
+  const R = $("ribbon"), ry = 108, rh = 74;
+  el("rect", { x: 0, y: ry + 10, width: 3104, height: rh, fill: "#000", opacity: .35, filter: "url(#b8)" }, R);
+  el("rect", { x: 0, y: ry, width: 3104, height: rh, fill: "url(#rib)" }, R);
+  el("rect", { x: 0, y: ry + 8, width: 3104, height: 3, fill: "#fff3c9", opacity: .6 }, R);
+  el("rect", { x: 0, y: ry + rh - 11, width: 3104, height: 3, fill: "#6e4810", opacity: .5 }, R);
+  const bx = 1552, by = ry + rh / 2;
+  const loop = (sx) => {
+    const d = `M${bx} ${by} C${bx + sx * 60} ${by - 150} ${bx + sx * 300} ${by - 130} ${bx + sx * 270} ${by - 10} C${bx + sx * 250} ${by + 70} ${bx + sx * 120} ${by + 40} ${bx} ${by} Z`;
+    el("path", { d, fill: "#000", opacity: .35, transform: "translate(8 16)", filter: "url(#b8)" }, R);
+    el("path", { d, fill: "url(#loop)" }, R);
+    el("path", { d: `M${bx + sx * 30} ${by - 20} C${bx + sx * 90} ${by - 110} ${bx + sx * 230} ${by - 100} ${bx + sx * 240} ${by - 20}`, fill: "none", stroke: "#fff3c9", "stroke-width": 6, opacity: .55, "stroke-linecap": "round" }, R);
+    el("path", { d: `M${bx + sx * 40} ${by + 6} C${bx + sx * 120} ${by + 30} ${bx + sx * 220} ${by + 40} ${bx + sx * 255} ${by - 4}`, fill: "none", stroke: "#7a5210", "stroke-width": 5, opacity: .45, "stroke-linecap": "round" }, R);
+  };
+  const tail = (sx) => { const d = `M${bx + sx * 10} ${by + 10} L${bx + sx * 150} ${by + 196} L${bx + sx * 112} ${by + 184} L${bx + sx * 104} ${by + 224} L${bx - sx * 26} ${by + 20} Z`;
+    el("path", { d, fill: "#000", opacity: .3, transform: "translate(8 14)", filter: "url(#b8)" }, R); el("path", { d, fill: "url(#loop)" }, R); };
+  tail(-1); tail(1); loop(-1); loop(1);
+  el("ellipse", { cx: bx, cy: by, rx: 50, ry: 44, fill: "url(#loop)" }, R);
+  el("ellipse", { cx: bx - 12, cy: by - 14, rx: 20, ry: 12, fill: "#fff3c9", opacity: .6 }, R);
+
+  // ---------- the tag's string, tied to the ribbon ----------
+  const pano = document.querySelector(".pano").getBoundingClientRect(), rc = $("ring").getBoundingClientRect();
+  const sx = (rc.left + rc.width / 2 - pano.left) * 3104 / pano.width, sy = (rc.top + rc.height / 2 - pano.top) * 1350 / pano.height;
+  el("path", { d: `M${sx} ${sy} C${sx - 60} ${sy - 160} ${2150} ${ry + 220} ${2190} ${ry + rh - 6}`, fill: "none", stroke: "#000", "stroke-width": 6, opacity: .3, transform: "translate(6 10)", filter: "url(#b8)" }, R);
+  el("path", { d: `M${sx} ${sy} C${sx - 60} ${sy - 160} ${2150} ${ry + 220} ${2190} ${ry + rh - 6}`, fill: "none", stroke: "#d71f30", "stroke-width": 5, "stroke-linecap": "round" }, R);
+  el("path", { d: `M${2190} ${ry + rh - 6} c-26 -10 -30 -30 -6 -34 c18 -2 18 22 6 34 c12 -12 38 -12 32 6 c-6 14 -26 6 -32 -6`, fill: "none", stroke: "#d71f30", "stroke-width": 5, "stroke-linecap": "round" }, R);
+  window.bannerReady = true;
+})();
+</script></body></html>

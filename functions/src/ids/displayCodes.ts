@@ -3,8 +3,9 @@ import { HttpsError } from "firebase-functions/v2/https";
 import { logger } from "firebase-functions/v2";
 import { getFirestore, DocumentReference } from "firebase-admin/firestore";
 import { onCall } from "../lib/callable";
-import { isCodeOwnedBy, mintDisplayCode, DisplayCodeKind } from "../lib/displayCode";
+import { claimDisplayCode, isCodeOwnedBy, mintDisplayCode, DisplayCodeKind } from "../lib/displayCode";
 import "../lib/admin";
+import { runAs } from "../lib/runtimeIdentity";
 
 type Data = Record<string, unknown>;
 
@@ -17,20 +18,32 @@ async function ensureDocCode(ref: DocumentReference, data: Data, kind: DisplayCo
 }
 
 /**
+ * The D- code to write for a room, or null to leave it: a freshly minted code replaces the stored one when that is empty or is
+ * still the code found not to belong to this room (a duplicated room carries its source's code). Before 28 Nov 2026 only empty
+ * codes were filled, so a wrong code stayed and a new one was minted on every save. Pure (unit-tested).
+ */
+export function nextSubdivisionCode(current: unknown, checked: unknown, minted: string | undefined): string | null {
+  if (!minted) return null;
+  if (!current) return minted;
+  return current === checked ? minted : null;
+}
+
+/**
  * Listing + every division in one write. The subdivisions array is replaced whole
  * by client saves, so division codes are re-checked on every write; a write that
  * changes nothing is skipped, which is what stops this trigger re-firing forever.
  */
 async function ensureListingCodes(ref: DocumentReference, data: Data): Promise<boolean> {
   // Mint outside the transaction (minting reserves the code in its own transaction).
-  const listingCode = (await isCodeOwnedBy(data.displayCode, ref.path))
+  const listingCode = (await isCodeOwnedBy(data.displayCode, ref.path)) || (await claimDisplayCode(data.displayCode, ref.path))
     ? null
     : await mintDisplayCode("L", ref.path);
   const subs = Array.isArray(data.subdivisions) ? (data.subdivisions as Data[]) : [];
   const subCodes: Record<string, string> = {};
   for (const sub of subs) {
     const id = String(sub.id ?? "");
-    if (id && !(await isCodeOwnedBy(sub.displayCode, `${ref.path}#${id}`))) {
+    // Owned, or unregistered and now claimed: kept. Only a code registered to ANOTHER room (a duplicated room) is replaced.
+    if (id && !(await isCodeOwnedBy(sub.displayCode, `${ref.path}#${id}`)) && !(await claimDisplayCode(sub.displayCode, `${ref.path}#${id}`))) {
       subCodes[id] = await mintDisplayCode("D", `${ref.path}#${id}`);
     }
   }
@@ -47,11 +60,13 @@ async function ensureListingCodes(ref: DocumentReference, data: Data): Promise<b
     if (listingCode && !current.displayCode) update.displayCode = listingCode;
     const currentSubs = Array.isArray(current.subdivisions) ? (current.subdivisions as Data[]) : [];
     let subsChanged = false;
+    const checked = Object.fromEntries(subs.map((s) => [String(s.id ?? ""), s.displayCode]));
     const nextSubs = currentSubs.map((sub) => {
       const id = String(sub.id ?? "");
-      if (id && subCodes[id] && !sub.displayCode) {
+      const code = nextSubdivisionCode(sub.displayCode, checked[id], subCodes[id]);
+      if (id && code) {
         subsChanged = true;
-        return { ...sub, displayCode: subCodes[id] };
+        return { ...sub, displayCode: code };
       }
       return sub;
     });
@@ -62,19 +77,19 @@ async function ensureListingCodes(ref: DocumentReference, data: Data): Promise<b
   });
 }
 
-export const onUserProfileCreatedAssignCode = onDocumentCreated("user_profiles/{uid}", async (event) => {
+export const onUserProfileCreatedAssignCode = onDocumentCreated({ document: "user_profiles/{uid}", ...runAs("triggers") }, async (event) => {
   const snap = event.data;
   if (!snap) return;
   await ensureDocCode(snap.ref, snap.data(), "U");
 });
 
-export const onBookingCreatedAssignCode = onDocumentCreated("booking_requests/{bookingId}", async (event) => {
+export const onBookingCreatedAssignCode = onDocumentCreated({ document: "booking_requests/{bookingId}", ...runAs("triggers") }, async (event) => {
   const snap = event.data;
   if (!snap) return;
   await ensureDocCode(snap.ref, snap.data(), "B");
 });
 
-export const onListingWrittenAssignCodes = onDocumentWritten("workspace_listings/{spaceId}", async (event) => {
+export const onListingWrittenAssignCodes = onDocumentWritten({ document: "workspace_listings/{spaceId}", ...runAs("triggers") }, async (event) => {
   const after = event.data?.after;
   if (!after?.exists) return;
   await ensureListingCodes(after.ref, after.data() ?? {});
@@ -85,7 +100,7 @@ export const onListingWrittenAssignCodes = onDocumentWritten("workspace_listings
  * existed. Safe to run repeatedly — documents that already have a registered
  * code are left alone.
  */
-export const backfillDisplayCodes = onCall({ timeoutSeconds: 540, memory: "512MiB" }, async (request) => {
+export const backfillDisplayCodes = onCall({ ...runAs("admin"), timeoutSeconds: 540, memory: "512MiB" }, async (request) => {
   if (!request.auth) throw new HttpsError("unauthenticated", "Sign in required.");
   if (request.auth.token.role !== "ADMIN") {
     throw new HttpsError("permission-denied", "Only an Admin can run the display-code backfill.");

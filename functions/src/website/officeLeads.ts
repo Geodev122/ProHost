@@ -1,39 +1,44 @@
 /**
  * Office-sourcing leads (1.0.46): practitioners (psychologists, life coaches, therapists…) who want to rent out their own
- * office by the hour. The form at pro-host.tech/list-your-office (linked from the Instagram story's link sticker and from
- * the "OFFICE" DM rule) calls `websiteOfficeLead`, which queues the lead for the "ProHost IG Automations" sheet's Leads
- * tab (`ig_leads/web_<hash>`, kind office_owner, synced by igSheetSync). `recordOfficeLead` (run once per lead by
- * officeLeadSync.ts) then
+ * office by the hour. The form at pro-host.tech/list-your-office calls `websiteOfficeLead`, which hands the lead to the social
+ * agent's project (its Sheet, the owner's DM); the agent records it back through agentAdapter `recordLead`, which calls
+ * `recordOfficeLead`: it
  *   1. saves the person in the website address book (`mailing_list`, /admin) tagged insta-leads-story / prospect / office-owner,
- *   2. alerts the owner: admin push (notification centre), an email to admin@pro-host.tech (reply-to the lead), an
- *      Instagram DM to the owner's personal account (OWNER_INSTAGRAM, only inside Meta's 24 h window) and WhatsApp.
- * WhatsApp alerts go through lib/whatsappAlerts.ts once the owner sets up the WhatsApp Business Cloud API in /admin.
- * Since the DM agent's intake (aiAgent mode F) both paths queue an `ig_leads` doc (kind office_owner) and
- * officeLeadSync.ts (onOfficeLeadSaved) calls recordOfficeLead() once per lead.
+ *   2. alerts the owner: admin push (notification centre), an email to admin@pro-host.tech (reply-to the lead) and WhatsApp
+ *      (lib/whatsappAlerts.ts, once the WhatsApp Business Cloud API is set up in /admin).
+ * If the hand-over fails, websiteOfficeLead records the lead here directly (10 Dec 2026, G4: the old `ig_leads` queue and its
+ * trigger left with the agent code).
  * Pure parts (validation, tags, email) are unit-tested in officeLeads.test.ts.
  */
 import { createHash } from "crypto";
 import * as logger from "firebase-functions/logger";
 import { HttpsError } from "firebase-functions/v2/https";
 import { getFirestore } from "firebase-admin/firestore";
+import { googleApis } from "../lib/googleApis";
 import { onCall } from "../lib/callable";
 import { sendEmail, maskEmail } from "../lib/email";
 import { isPlausibleEmail, takeEmailSendSlot } from "../lib/emailRateLimit";
 import { esc } from "../lib/emailTemplates";
 import { sendPushToAdmins } from "../lib/push";
 import { sendAdminWhatsApp } from "../lib/whatsappAlerts";
-import { canSend, loadConfig } from "../instagram/config";
-import { sendStep } from "../instagram/graph";
 import { clip, upsertContact } from "./addressBook";
 import { ADMIN_EMAIL } from "./mailTemplates";
 import { leadTags, normalizeWhatsApp, profession } from "../lib/officeLeadFields";
+import { runAs } from "../lib/runtimeIdentity";
+import { leadFromDoc } from "./officeLeadSync";
 export { OFFICE_LEAD_TAGS, PROFESSIONS, leadTags, normalizeWhatsApp, profession } from "../lib/officeLeadFields";
 
 export const OFFICE_LEAD_SOURCE = "insta_story";
 export const OFFICE_SUBJECT_TAG = "[ProHost Office lead]";
-/** The owner's personal Instagram account; DMs reach it only inside Meta's 24 h window. */
-export const OWNER_INSTAGRAM = "geo_elnajjat";
-const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Optional owner-alert channels supplied by the caller (the composition root, officeLeadSync.ts). Keeping the Instagram DM out of
+ * this file means the website/ProHost side no longer imports the AI agent (migration plan P9 step 1, docs/migration/AGENT_ADAPTER.md).
+ */
+export interface OwnerChannels {
+  /** Best effort DM to the owner; resolves to a short status text. */
+  dmOwner?: (text: string, now: number) => Promise<string>;
+}
 
 export interface OfficeLead {
   name: string; email: string; whatsapp: string; profession: string; city: string; message: string;
@@ -100,23 +105,11 @@ function clientIp(raw: { ip?: string; headers?: Record<string, unknown> } | unde
   return fwd || raw?.ip || "unknown";
 }
 
-/** Best effort: DM the owner's Instagram account, only inside the 24 h window Meta allows. */
-export async function dmOwner(text: string, now: number): Promise<string> {
-  const config = await loadConfig();
-  if (!canSend(config)) return "instagram not live";
-  const q = await getFirestore().collection("ig_contacts").where("username", "==", OWNER_INSTAGRAM).limit(1).get();
-  const owner = q.docs[0];
-  if (!owner) return "owner never messaged the account";
-  if (now - (Number(owner.get("lastSeenAt")) || 0) > DAY_MS) return "outside the 24 h window";
-  await sendStep({ igUserId: config.igUserId, token: config.accessToken }, { type: "dm", recipientId: owner.id, text });
-  return "sent";
-}
-
 /**
- * Records one office lead everywhere and alerts the owner (called once per lead by officeLeadSync.ts): the website
+ * Records one office lead everywhere and alerts the owner (agentAdapter recordLead, or websiteOfficeLead's fallback): the website
  * contact book, an admin push, the admin email, an Instagram DM to the owner (24 h window) and WhatsApp (when set up).
  */
-export async function recordOfficeLead(lead: OfficeLead, now: number): Promise<Record<string, string>> {
+export async function recordOfficeLead(lead: OfficeLead, now: number, channels: OwnerChannels = {}): Promise<Record<string, string>> {
   const tags = leadTags(lead.profession);
   const message = [`Wants to list their office on ProHost.`, lead.profession && `Profession: ${lead.profession}`,
     lead.city && `City: ${lead.city}`, `WhatsApp: ${lead.whatsapp}`, lead.instagram && `Instagram: @${lead.instagram}`,
@@ -129,7 +122,7 @@ export async function recordOfficeLead(lead: OfficeLead, now: number): Promise<R
   const [queued, , dm, wa] = await Promise.all([
     sendEmail({ to: ADMIN_EMAIL, replyTo: lead.email, ...officeLeadEmail(lead) }),
     sendPushToAdmins("New office lead", alert, { category: "ADMIN_LEAD", targetTab: "admin_console" }),
-    dmOwner(alert, now).catch((e: Error) => `failed: ${e.message.slice(0, 80)}`),
+    channels.dmOwner ? channels.dmOwner(alert, now).catch((e: Error) => `failed: ${e.message.slice(0, 80)}`) : Promise.resolve("not configured"),
     sendAdminWhatsApp(alert),
   ]);
   const out = { adminEmail: queued ? "queued" : "not queued", instagramDm: dm, whatsapp: wa };
@@ -139,22 +132,44 @@ export async function recordOfficeLead(lead: OfficeLead, now: number): Promise<R
 
 /**
  * websiteOfficeLead({ name, email, whatsapp, profession, city, message, consent, lang, utm_source, utm_medium,
- * utm_campaign, website }) — `website` is the honeypot. It only validates and queues the lead (`ig_leads`, kind
- * office_owner); officeLeadSync.ts records it in the contact book and alerts, exactly like a DM-agent lead.
+ * utm_campaign, website }) — `website` is the honeypot. It validates the lead and hands it to the social agent's project
+ * (leadIntakeUrl), which records it back through agentAdapter; if that fails it is recorded here directly.
  */
-export const websiteOfficeLead = onCall({ cors: true }, async (request) => {
+export const websiteOfficeLead = onCall({ ...runAs("auth"), cors: true }, async (request) => {
   const d = (request.data ?? {}) as Record<string, unknown>;
   if (clip(d.website, 100)) return { ok: true }; // honeypot
   const lead = parseOfficeLead(d);
   await takeEmailSendSlot("web_office_ip", clientIp(request.rawRequest), 8);
   await takeEmailSendSlot("web_office_email", lead.email, 5);
   const now = Date.now();
-  await getFirestore().collection("ig_leads").doc(leadDocId(lead.email)).set({
+  const docId = leadDocId(lead.email);
+  const data = {
     kind: "office_owner", name: lead.name, email: lead.email, whatsapp: lead.whatsapp, profession: lead.profession, city: lead.city,
     role: lead.profession || "Office owner", need: `list my office${lead.city ? ` (${lead.city})` : ""}`, message: lead.message,
     lang: lead.lang, instagram: "", consentAt: now, source: "insta_story_form", tags: leadTags(lead.profession), utm: lead.utm,
     updatedAt: now, synced: false,
-  }, { merge: true });
-  logger.info("website_office_lead", { email: maskEmail(lead.email), profession: lead.profession });
+  };
+  // The agent runs in its own project (plan G1): hand the lead over, so its sheet, the owner's DM and the recording back into
+  // ProHost (agentAdapter recordLead) all happen there. If the hand-over fails, record it here directly (contact book, admin email
+  // and push, WhatsApp alert), so no lead is lost; the old `ig_leads` queue and its trigger were removed on 10 Dec 2026 (G4).
+  const intake = await leadIntakeUrl();
+  const forwarded = intake ? await forwardLead(intake, docId, data).then(() => true, (e: Error) => {
+    logger.error("website_office_lead_forward_failed", { message: e.message.slice(0, 200) });
+    return false;
+  }) : false;
+  if (!forwarded) await recordOfficeLead(leadFromDoc(data), now).catch((e: Error) => logger.error("website_office_lead_record_failed", { error: e.message.slice(0, 200) }));
+  logger.info("website_office_lead", { email: maskEmail(lead.email), profession: lead.profession, forwarded });
   return { ok: true };
 });
+
+/** The agent project's lead intake URL (`app_config/agent_adapter.leadIntakeUrl`), set at the switch; empty before it. */
+async function leadIntakeUrl(): Promise<string> {
+  const v = (await getFirestore().collection("app_config").doc("agent_adapter").get().catch(() => undefined))?.get("leadIntakeUrl");
+  return typeof v === "string" && v.startsWith("https://") ? v : "";
+}
+
+/** POSTs { docId, data } with this function's Google ID token (the agent allows ProHost's run-auth account). */
+async function forwardLead(url: string, docId: string, data: Record<string, unknown>): Promise<void> {
+  const client = await new (googleApis().auth).GoogleAuth().getIdTokenClient(url);
+  await client.request({ url, method: "POST", data: { docId, data }, timeout: 20_000 });
+}

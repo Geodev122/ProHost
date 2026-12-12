@@ -3,6 +3,12 @@ name: ProHost CI/CD - Build & Deploy Backend
 on:
   push:
     branches: [main]
+    # Records only (docs, notes) deploy nothing; skip the 15-minute build/test/deploy for them (3 Dec 2026, E12).
+    # Any other file in the same push still runs the whole workflow.
+    paths-ignore:
+      - "docs/**"
+      - "CLAUDE.md"
+      - "README.md"
   pull_request:
     branches: [main]
   workflow_dispatch: {}
@@ -15,6 +21,9 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
+
+      - name: In-app legal text matches the website pages
+        run: python3 scripts/legal/sync_legal_content.py --check
 
       - name: Set up JDK 21 (Temurin)
         uses: actions/setup-java@v4
@@ -47,7 +56,20 @@ jobs:
           APP_CHECK_DEBUG_TOKEN: ${{ secrets.APP_CHECK_DEBUG_TOKEN }}
           # Without it the testers' APK ships an empty Maps key and every map renders blank.
           MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
-        run: gradle :app:testDebugUnitTest :app:assembleDebug :app:compileReleaseKotlin --no-daemon --stacktrace
+        # A crashed test JVM ("Test process encountered an unexpected problem", no failing test) is retried once; a failing test fails at once.
+        run: |
+          set +e
+          for i in 1 2; do
+            gradle :app:testDebugUnitTest :app:assembleDebug :app:compileReleaseKotlin --no-daemon --stacktrace 2>&1 | tee gradle-unit.log
+            code=${PIPESTATUS[0]}
+            [ "$code" = 0 ] && break
+            grep -q "Test process encountered an unexpected problem" gradle-unit.log || break
+            echo "::warning title=unit-tests::test JVM crashed without a failing test (attempt $i); retrying once"
+          done
+          if [ "$code" != 0 ]; then
+            grep -E "^e: |FAILED|unexpected problem" gradle-unit.log | head -30 | while IFS= read -r line; do echo "::error title=unit-tests::${line}"; done
+          fi
+          exit $code
 
       - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
@@ -75,6 +97,18 @@ jobs:
           npm ci
           npm run build
           npm test
+
+      # The content pages' Calendar sync (tools/tasksync, inlined into the LinkedIn and Instagram pages).
+      - name: TaskSync tests
+        run: node --test tools/tasksync/*.test.js
+
+      # Kotlin and TypeScript share test vectors (tests/vectors): fail if the committed files no longer match the server code.
+      - name: Shared test vectors are in sync
+        run: node scripts/migration/export_vectors.js --check
+
+      # docs/migration/PARITY.md must list every Kotlin source file (one row per migration unit).
+      - name: Parity table lists every source file
+        run: python3 scripts/migration/gen_parity_table.py --check
 
   rules-tests:
     name: Security Rules Tests (emulator)
@@ -174,6 +208,50 @@ jobs:
             --project prohost-f766f \
             --only functions,firestore,storage,hosting \
             --non-interactive --force 2>&1 | tee "$RUNNER_TEMP/deploy.log" || {
-            echo "::error title=firebase deploy failed::$(grep -v '^\s*$' "$RUNNER_TEMP/deploy.log" | tail -n 30 | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"
-            exit 1
+            # Quota failures only leave some functions on old code, and a failed IAM invoker write (seen 28 Nov on a scheduled
+            # function) leaves one function half-deployed: the next step redeploys exactly those (and fails the job if any stay
+            # failed). Any other failure stops here.
+            if grep -qiE 'quota exceeded|resource exhausted|429|Unable to set the invoker' "$RUNNER_TEMP/deploy.log"; then
+              echo "::warning title=firebase deploy left functions to retry::the next step redeploys the functions that did not update"
+            else
+              echo "::error title=firebase deploy failed::$(grep -v '^\s*$' "$RUNNER_TEMP/deploy.log" | tail -n 30 | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"
+              exit 1
+            fi
           }
+
+      # Cloud Functions allows only so many updates per minute per region: with ~90 functions some updates fail with
+      # "Quota exceeded" and keep running OLD code while the deploy still exits 0 (22 Nov 2026: 14 functions, incl.
+      # onMaintenanceRequest). Redeploy exactly the functions that didn't report success, in small batches with pauses.
+      - name: Redeploy functions that did not update (quota)
+        run: |
+          set -o pipefail
+          sed 's/\x1b\[[0-9;]*m//g' "$RUNNER_TEMP/deploy.log" > "$RUNNER_TEMP/deploy.clean.log"
+          # 2nd Gen and the one 1st Gen function (onAuthUserDeleted); a function counts as updated only on a
+          # "Successful create/update operation" line (any other functions[...] line can be a failure).
+          started=$(grep -oE '(updating|creating) Node\.js [0-9]+ (\((1st|2nd) Gen\) )?function [A-Za-z0-9_]+\(' "$RUNNER_TEMP/deploy.clean.log" | sed -E 's/.* function ([A-Za-z0-9_]+)\(/\1/' | sort -u || true)
+          ok=$(grep -oE 'functions\[[A-Za-z0-9_]+\([^)]*\)\] Successful (create|update) operation' "$RUNNER_TEMP/deploy.clean.log" | sed -E 's/functions\[([A-Za-z0-9_]+)\(.*/\1/' | sort -u || true)
+          # Functions firebase-tools lists as failed (e.g. "Unable to set the invoker … on the following functions:"), even when
+          # their code update itself reported success.
+          errored=$(awk '/the following functions:/{f=1;next} f&&/^\t[A-Za-z0-9_]+\(/{sub(/^\t/,"");sub(/\(.*/,"");print;next} {f=0}' "$RUNNER_TEMP/deploy.clean.log" | sort -u || true)
+          missing=$( { comm -23 <(echo "$started") <(echo "$ok"); echo "$errored"; } | grep -v '^$' | sort -u || true)
+          # No function changed (e.g. a docs or hosting-only push): grep finds nothing, which is fine.
+          if [ -z "$missing" ]; then echo "every function updated"; exit 0; fi
+          echo "::warning title=functions to redeploy::$(echo $missing | tr ' ' ',')"
+          for attempt in 1 2 3; do
+            [ -z "$missing" ] && break
+            sleep 75
+            still=""
+            for batch in $(echo "$missing" | xargs -n 6 | tr ' ' ',' ); do
+              only=$(echo "$batch" | tr ',' '\n' | sed 's/^/functions:/' | paste -sd, -)
+              if npx --yes firebase-tools@14 deploy --project prohost-f766f --only "$only" --non-interactive --force 2>&1 | tee -a "$RUNNER_TEMP/redeploy.log"; then :; else still="$still $(echo "$batch" | tr ',' ' ')"; fi
+              sleep 30
+            done
+            sed 's/\x1b\[[0-9;]*m//g' "$RUNNER_TEMP/redeploy.log" > "$RUNNER_TEMP/redeploy.clean.log"
+            done_now=$(grep -oE 'functions\[[A-Za-z0-9_]+\([^)]*\)\] Successful (create|update) operation' "$RUNNER_TEMP/redeploy.clean.log" | sed -E 's/functions\[([A-Za-z0-9_]+)\(.*/\1/' | sort -u || true)
+            missing=$(comm -23 <(echo "$missing" | tr ' ' '\n' | sort -u) <(echo "$done_now") | grep -v '^$' || true)
+          done
+          if [ -n "$missing" ]; then
+            echo "::error title=functions still on old code::$(echo $missing | tr ' ' ',')"
+            exit 1
+          fi
+          echo "all redeployed"

@@ -14,16 +14,14 @@ import com.example.ui.navigation.ProHostAppRoot
 import com.example.ui.theme.FontScaleCap
 import com.example.ui.theme.ProHostTheme
 import com.example.util.InAppUpdateManager
-import com.example.util.NotificationPermissionManager
-import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private var targetTab by mutableStateOf<String?>(null)
     private var targetBookingId by mutableStateOf<String?>(null)
     private var targetSpaceId by mutableStateOf<String?>(null)
     private var targetRoomId by mutableStateOf<String?>(null)
+    // One more on every tap / link: the shell routes each tap once, even to the same screen twice.
+    private var targetNonce by mutableStateOf(0L)
     private var emailVerifiedDeepLink by mutableStateOf(false)
     private var inAppUpdateManager: InAppUpdateManager? = null
 
@@ -40,6 +38,7 @@ class MainActivity : ComponentActivity() {
         // Theme.MyApplication.Starting doc comment for the full root cause).
         installSplashScreen()
         super.onCreate(savedInstanceState)
+        com.example.ui.util.AndroidPlatformActions.attach(this) // intents start from this Activity (see PlatformActions)
         // Screenshots and screen recording are allowed on purpose (owner's choice): no FLAG_SECURE.
         enableEdgeToEdge()
         handleIncomingIntent(intent)
@@ -53,20 +52,8 @@ class MainActivity : ComponentActivity() {
             android.util.Log.w("MainActivity", "InAppUpdateManager initialization failed: ${e.message}")
         }
 
-        // Only POST_NOTIFICATIONS is asked up front. Location is requested in context by the map
-        // picker; photos use the system pickers and the camera app, which need no permission.
-        // The system prompt waits until the first-launch analytics choice is made, so the two
-        // prompts never stack on top of each other.
-        try {
-            val notificationPermission = NotificationPermissionManager(this)
-            lifecycleScope.launch {
-                com.example.analytics.AnalyticsConsent.state
-                    .first { it != com.example.analytics.ConsentState.UNKNOWN }
-                notificationPermission.requestIfNeeded()
-            }
-        } catch (e: Exception) {
-            android.util.Log.w("MainActivity", "NotificationPermissionManager request failed: ${e.message}")
-        }
+        // Notifications and location are asked on every start while they are off (LaunchPermissionPrompts in the shared
+        // ProHostAppRoot, after the first-launch analytics choice); photos use the system pickers, which need no permission.
 
         setContent {
             ProHostTheme {
@@ -75,8 +62,10 @@ class MainActivity : ComponentActivity() {
                     deepLinkBookingId = targetBookingId,
                     deepLinkSpaceId = targetSpaceId,
                     deepLinkRoomId = targetRoomId,
+                    deepLinkNonce = targetNonce,
                     emailVerifiedDeepLink = emailVerifiedDeepLink,
-                    inAppUpdateManager = inAppUpdateManager
+                    inAppUpdateManager = inAppUpdateManager,
+                    slots = com.example.ui.navigation.AndroidAppRootSlots
                 )
             }
         }
@@ -93,6 +82,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        com.example.ui.util.AndroidPlatformActions.detach(this)
         try {
             inAppUpdateManager?.onDestroy()
         } catch (e: Exception) {
@@ -118,15 +108,8 @@ class MainActivity : ComponentActivity() {
                 intent.getStringExtra("target_tab")
             )
             data != null -> {
-                val source = when {
-                    data.host == "pro-host.tech" && data.path?.startsWith("/listing/") == true -> "share_link"
-                    data.scheme == "prohost" && data.host == "verify-email" -> "email"
-                    data.scheme == "prohost" && data.host == "redeem" -> "promo_link"
-                    data.scheme == "prohost" -> "prohost_scheme"
-                    else -> "web_link"
-                }
-                val target = if (source == "share_link") "space_details" else data.host
-                com.example.analytics.AnalyticsTracker.deepLinkOpen(source, target)
+                val route = routeOf(data)
+                com.example.analytics.AnalyticsTracker.deepLinkOpen(route.source, route.analyticsTarget)
             }
         }
     }
@@ -134,6 +117,7 @@ class MainActivity : ComponentActivity() {
     private fun handleIncomingIntent(intent: Intent?) {
         if (intent == null) return
         logIncomingIntent(intent)
+        targetNonce += 1
         val tab = intent.getStringExtra("target_tab")
         val bookingId = intent.getStringExtra("booking_id")
         if (!tab.isNullOrBlank()) {
@@ -143,54 +127,33 @@ class MainActivity : ComponentActivity() {
             targetBookingId = bookingId
         }
         intent.getStringExtra("space_id")?.takeIf { it.isNotBlank() }?.let { targetSpaceId = it }
+        // A tapped push marks its inbox copy read, as tapping it in the in-app notification centre does.
+        intent.getStringExtra("notification_id")?.let { com.example.data.repository.ProHostRepository.getInstance().markAlertOpenedFromTray(it) }
 
-        val data = intent.data
-        // A tapped listing share link (pro-host.tech/listing/{spaceId} — see
-        // functions/src/listings/shareLanding.ts) only reaches here when the OS's App Link verification succeeded and the
-        // app is installed; a link-preview crawler or a user without the app never
-        // hits this code path at all, they see the landing page's own HTML instead.
-        // ProHostNavGraph resolves the id against the live spaces list once the user
-        // is signed in and it's loaded.
-        // `?room=` (the Instagram agent's links) opens the details page on that room's card.
-        val listingLink = data?.let {
-            com.example.util.ListingDeepLink.parse(it.scheme, it.host, it.path, it.getQueryParameter("room"))
+        // Link routing is pure and shared with iOS (com.example.util.DeepLinkRouter, cases in tests/vectors/deep-links.json):
+        // listing share links (pro-host.tech/listing/{spaceId}?room=, reached only through a verified App Link),
+        // prohost://verify-email/success, prohost://redeem?code= (the code is only ever handed to Google Play's redeem
+        // page) and prohost://<tab> links from notification action buttons.
+        val route = intent.data?.let(::routeOf) ?: return
+        route.listing?.let {
+            targetSpaceId = it.spaceId
+            targetRoomId = it.roomId
         }
-        if (listingLink != null) {
-            targetSpaceId = listingLink.spaceId
-            targetRoomId = listingLink.roomId
-        }
-
-        // Email verification return: prohost://verify-email/success (from verifyEmailLink
-        // Cloud Function — redirects the browser to this deep link on success).
-        val isEmailVerified = data != null && data.scheme == "prohost" &&
-            data.host == "verify-email" && data.path?.startsWith("/success") == true
-        if (isEmailVerified) {
-            emailVerifiedDeepLink = true
-        }
-
-        // Promo-code links: prohost://redeem?code=XXXX — open Subscriptions with the Redeem
-        // dialog pre-filled (the code is only ever handed to Google Play's redeem page).
-        if (data != null && data.scheme == "prohost" && data.host == "redeem") {
-            com.example.data.billing.PendingPromoCode.offer(data.getQueryParameter("code"))
-            targetTab = "owner_subscriptions"
-        }
-
-        // Tab deep links: prohost://<tabId> — sent by notification action buttons and
-        // external links to navigate directly to a specific tab inside the app.
-        if (data != null && data.scheme == "prohost" && !isEmailVerified) {
-            val tabFromHost = when (data.host) {
-                "owner_subscriptions" -> "owner_subscriptions"
-                "profile" -> "pro_profile"
-                "owner_hub" -> "manage_listings"
-                "my_bookings" -> "pro_rentals"
-                "discovery" -> "search_map"
-                else -> null
-            }
-            if (tabFromHost != null) {
-                targetTab = tabFromHost
-            }
-        }
+        if (route.emailVerified) emailVerifiedDeepLink = true
+        if (route.isRedeem) com.example.data.billing.PendingPromoCode.offer(route.promoCode)
+        route.tab?.let { targetTab = it }
     }
+
+    private fun routeOf(data: android.net.Uri) = com.example.util.DeepLinkRouter.route(
+        com.example.util.DeepLinkRouter.Link(
+            scheme = data.scheme,
+            host = data.host,
+            path = data.path,
+            // getQueryParameter throws on non-hierarchical URIs (mailto:); such links carry no room or code.
+            room = if (data.isHierarchical) data.getQueryParameter("room") else null,
+            code = if (data.isHierarchical) data.getQueryParameter("code") else null,
+        )
+    )
 }
 
 

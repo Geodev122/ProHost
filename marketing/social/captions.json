@@ -1,42 +1,78 @@
 {
-  "post11": {
-    "file": "post11_rent_your_way.jpg",
-    "caption": "Your space doesn’t have to work the same way every day.\n\nOn ProHost you choose how to rent it: by the hour, shift, day or month, or per seat for workshops and training.\n\nSend us a message with the word LIST and we’ll show you how to get started.\n\n#ProHost #SpaceOwners #FlexibleRentals"
-  },
-  "post12": {
-    "file": "post12_add_price_publish.jpg",
-    "caption": "Add it. Price it. Publish it.\n\nUpload photos, set your prices by the hour, shift or day, and publish. Requests arrive in the app and tenants contact you on WhatsApp.\n\nWant a walk-through? Send us a message with the word HOW.\n\n#ProHost #ListYourSpace #WorkspaceRental"
-  },
-  "post13": {
-    "file": "post13_ask_prohost.jpg",
-    "caption": "Questions at 2 am? Our smart assistant replies in seconds, in English, Arabic, French or Spanish.\n\nAsk how to list your space, how to book one, or what’s new in the app.\n\nSend us a DM.\n\n#ProHost #AskProHost #WorkspacesLebanon"
-  },
-  "story_office": {
-    "file": "story_list_your_office.jpg",
-    "story": true,
-    "manual": true,
-    "link": "https://pro-host.tech/list-your-office?utm_source=instagram&utm_medium=story&utm_campaign=office_sourcing"
-  },
-  "story_office_ar": {
-    "file": "story_list_your_office_ar.jpg",
-    "story": true,
-    "manual": true,
-    "link": "https://pro-host.tech/list-your-office?utm_source=instagram&utm_medium=story&utm_campaign=office_sourcing&lang=ar"
-  },
-  "post14": {
-    "file": "post14_psychologists.jpg",
-    "caption": "You see clients two mornings a week. Your room shouldn’t cost five days.\n\nOn ProHost you book calm therapy rooms by the shift or the hour and pay only for the time you use.\n\nMessage us the word ROOM and we’ll help you find one.\n\n#ProHost #PrivatePractice #TherapistLife"
-  },
-  "post15": {
-    "file": "post15_insurance_brokers.jpg",
-    "caption": "Client meetings don’t follow a timetable, so your meeting room shouldn’t either.\n\nBook a professional room by the hour on ProHost, only when you have an appointment.\n\nSend us a message with the word MEET to get started.\n\n#ProHost #InsuranceBroker #MeetingRoom"
-  },
-  "post16": {
-    "file": "post16_coworking_spaces.jpg",
-    "caption": "Quiet hours in your coworking space are income waiting to happen.\n\nList your meeting and training rooms on ProHost and rent them by the hour, the day, or per seat for workshops.\n\nSend us a message with the word LIST and we’ll show you how.\n\n#ProHost #CoworkingSpace #FlexibleWorkspace"
-  },
-  "story": {
-    "file": "story_dm_agent.mp4",
-    "story": true
-  }
+ "post11": {
+  "file": "post11_rent_your_way.jpg",
+  "caption": "Your space doesn’t have to work the same way every day.\n\nOn ProHost you choose how to rent it: by the hour, shift, day or month, or per seat for workshops and training.\n\nSend us a message with the word LIST and we’ll show you how to get started.\n\n#ProHost #SpaceOwners #FlexibleRentals",
+  "linkedin": "Most rooms sit empty for part of the week. They don't have to.\n\nOn ProHost, space owners choose how each room is rented: by the hour, by the shift, by the day or by the month, or per seat for workshops and training. One listing can mix all of them.\n\nQuestions about listing your space? Ask in the comments and our AI assistant will reply.\n\nhttps://pro-host.tech\n\n#ProHost #SpaceOwners #FlexibleWorkspace"
+ },
+ "post12": {
+  "file": "post12_add_price_publish.jpg",
+  "caption": "Add it. Price it. Publish it.\n\nUpload photos, set your prices by the hour, shift or day, and publish. Requests arrive in the app and tenants contact you on WhatsApp.\n\nWant a walk-through? Send us a message with the word HOW.\n\n#ProHost #ListYourSpace #WorkspaceRental",
+  "linkedin": "Add it. Price it. Publish it.\n\nList a room in minutes: upload photos, set a price by the hour, shift or day, and publish. Booking requests arrive in the app, and tenants reach you directly on WhatsApp.\n\nWant a walk-through? Ask in the comments.\n\nhttps://pro-host.tech\n\n#ProHost #ListYourSpace #WorkspaceRental"
+ },
+ "post13": {
+  "file": "post13_ask_prohost.jpg",
+  "caption": "Questions at 2 am? Our smart assistant replies in seconds, in English, Arabic, French or Spanish.\n\nAsk how to list your space, how to book one, or what’s new in the app.\n\nSend us a DM.\n\n#ProHost #AskProHost #WorkspacesLebanon",
+  "linkedin": "Questions at 2 am? ProHost's AI assistant answers in seconds, in English, Arabic, French or Spanish.\n\nAsk how to list a space, how to book one, or what's new in the app. On this Page, just leave a comment.\n\nhttps://pro-host.tech\n\n#ProHost #AIAssistant #Workspaces"
+ },
+ "story_office": {
+  "file": "story_list_your_office.jpg",
+  "story": true,
+  "manual": true,
+  "link": "https://pro-host.tech/list-your-office?utm_source=instagram&utm_medium=story&utm_campaign=office_sourcing"
+ },
+ "story_office_ar": {
+  "file": "story_list_your_office_ar.jpg",
+  "story": true,
+  "manual": true,
+  "link": "https://pro-host.tech/list-your-office?utm_source=instagram&utm_medium=story&utm_campaign=office_sourcing&lang=ar"
+ },
+ "post14": {
+  "file": "post14_psychologists.jpg",
+  "caption": "You see clients two mornings a week. Your room shouldn’t cost five days.\n\nOn ProHost you book calm therapy rooms by the shift or the hour and pay only for the time you use.\n\nMessage us the word ROOM and we’ll help you find one.\n\n#ProHost #PrivatePractice #TherapistLife",
+  "linkedin": "You see clients two mornings a week. Your room shouldn't cost you five days.\n\nOn ProHost, therapists and psychologists book calm, private rooms by the shift or by the hour and pay only for the time they use.\n\nLooking for a room for your practice? Tell us in the comments what you need.\n\nhttps://pro-host.tech\n\n#ProHost #PrivatePractice #Therapists"
+ },
+ "post15": {
+  "file": "post15_insurance_brokers.jpg",
+  "caption": "Client meetings don’t follow a timetable, so your meeting room shouldn’t either.\n\nBook a professional room by the hour on ProHost, only when you have an appointment.\n\nSend us a message with the word MEET to get started.\n\n#ProHost #InsuranceBroker #MeetingRoom",
+  "linkedin": "Client meetings don't follow a timetable, so your meeting room shouldn't either.\n\nBrokers, consultants and advisers book a professional room on ProHost by the hour, only when an appointment is set.\n\nAsk in the comments and we'll point you to rooms that fit.\n\nhttps://pro-host.tech\n\n#ProHost #MeetingRoom #Consultants"
+ },
+ "post16": {
+  "file": "post16_coworking_spaces.jpg",
+  "caption": "Quiet hours in your coworking space are income waiting to happen.\n\nList your meeting and training rooms on ProHost and rent them by the hour, the day, or per seat for workshops.\n\nSend us a message with the word LIST and we’ll show you how.\n\n#ProHost #CoworkingSpace #FlexibleWorkspace",
+  "linkedin": "Quiet hours in a coworking space are income waiting to happen.\n\nCoworking operators list their meeting and training rooms on ProHost and rent them by the hour, by the day, or per seat for workshops, alongside their memberships.\n\nRun a coworking space? Ask in the comments how to start.\n\nhttps://pro-host.tech\n\n#ProHost #CoworkingSpace #FlexibleWorkspace"
+ },
+ "story": {
+  "file": "story_dm_agent.mp4",
+  "story": true
+ },
+ "rdgrid3": {
+  "file": "grid_red_december_3.jpg",
+  "caption": "Use code REDDECEMBER 🎁 Download ProHost and list your office or clinic before 31 December: your first year of Premium is free.\nNew hosts · 1 listing, yearly plan · renews yearly unless cancelled. Link in bio.\n\nاستعمل الكود REDDECEMBER 🎁 نزّل ProHost وحطّ مكتبك أو عيادتك قبل 31 ديسمبر، وأوّل سنة Premium ببلاش.\nلأصحاب المساحات الجداد · مساحة وحدة، اشتراك سنوي · بيتجدّد كل سنة إلا إذا لغيتو. الرابط بالبايو.\n\n#ProHost #RedDecember",
+  "alt": "Navy post: Use the code REDDECEMBER. Download ProHost and list your space before 31 December. Orange ribbon: Download ProHost, link in bio."
+ },
+ "rdgrid2": {
+  "file": "grid_red_december_2.jpg",
+  "caption": "12 months of Premium, free. 🎁 That's Red December on ProHost, for new hosts who list their space this month.\nNew hosts · 1 listing, yearly plan · renews yearly unless cancelled. Code REDDECEMBER, link in bio.\n\n12 شهر Premium ببلاش. 🎁 هيدا ديسمبر الأحمر عَ ProHost، لأصحاب المساحات الجداد يللي بيحطّوا مساحتهن هالشهر.\nمساحة وحدة، اشتراك سنوي · بيتجدّد كل سنة إلا إذا لغيتو. الكود REDDECEMBER، الرابط بالبايو.\n\n#ProHost #RedDecember",
+  "alt": "Paper post: Red December, 12 months of Premium, free, above an orange ribbon tied in a bow."
+ },
+ "rdgrid1": {
+  "file": "grid_red_december_1.jpg",
+  "caption": "Empty half the week? List your office or clinic on ProHost and rent it by the hour, the shift or the day.\n🎁 This December, code REDDECEMBER gives new hosts their first year of Premium free (1 listing, yearly plan; renews yearly unless cancelled). Link in bio.\n\nمكتبك فاضي نصّ الأسبوع؟ حطّ مكتبك أو عيادتك على ProHost وأجّره بالساعة، بالشيفت أو باليوم.\n🎁 هالشهر، الكود REDDECEMBER بيعطي أصحاب المساحات الجداد أوّل سنة Premium ببلاش (مساحة وحدة، اشتراك سنوي؛ بيتجدّد كل سنة إلا إذا لغيتو). الرابط بالبايو.\n\n#ProHost #RedDecember #ClinicSpace #OfficeSpace",
+  "alt": "Navy post with the ProHost logo: For clinic and office owners. Empty half the week? List your office or clinic on ProHost this December. Orange ribbon: Red December."
+ },
+ "rdxmas3": {
+  "file": "xmas_red_december_3.jpg",
+  "caption": "Unwrap it: code REDDECEMBER 🎁 Download ProHost, list your office or clinic and use the code. Your first year of Premium is free.\nNew hosts · 1 listing, yearly plan · renews yearly unless cancelled · use the code by 31 December. Link in bio.\n\nفكّ الهدية: الكود REDDECEMBER 🎁 نزّل ProHost، حطّ مكتبك أو عيادتك واستعمل الكود، وأوّل سنة Premium ببلاش.\nلأصحاب المساحات الجداد · مساحة وحدة، اشتراك سنوي · بيتجدّد كل سنة إلا إذا لغيتو · استعمل الكود قبل 31 ديسمبر. الرابط بالبايو.\n\n#ProHost #RedDecember #MerryChristmas",
+  "alt": "Right part of a three-post Christmas picture: red wrapping paper with gold stars torn open onto a navy night, and a gift tag on a red string that reads: Your code REDDECEMBER. New hosts, 1 listing, yearly plan, use the code by 31 Dec."
+ },
+ "rdxmas2": {
+  "file": "xmas_red_december_2.jpg",
+  "caption": "12 months of Premium, free. 🎁 Our Christmas gift to new hosts who list their space this month.\nNew hosts · 1 listing, yearly plan · renews yearly unless cancelled · use the code by 31 December. Link in bio.\n\n12 شهر Premium ببلاش 🎁 هدية الميلاد منّا لأصحاب المساحات الجداد يللي بيحطّوا مساحتهن هالشهر.\nلأصحاب المساحات الجداد · مساحة وحدة، اشتراك سنوي · بيتجدّد كل سنة إلا إذا لغيتو · استعمل الكود قبل 31 ديسمبر. الرابط بالبايو.\n\n#ProHost #RedDecember #MerryChristmas",
+  "alt": "Middle part of a three-post Christmas picture: red wrapping paper tied with a gold ribbon and bow, torn open onto a navy night that reads: A gift for new hosts. 12 months of Premium, free."
+ },
+ "rdxmas1": {
+  "file": "xmas_red_december_1.jpg",
+  "caption": "Merry Christmas from ProHost 🎄 This is Red December: list your office or clinic and get your first year of Premium free with code REDDECEMBER.\nNew hosts · 1 listing, yearly plan · renews yearly unless cancelled · use the code by 31 December. Link in bio.\n\nميلاد مجيد من ProHost 🎄 هيدا ديسمبر الأحمر: حطّ مكتبك أو عيادتك وخود أوّل سنة Premium ببلاش مع الكود REDDECEMBER.\nلأصحاب المساحات الجداد · مساحة وحدة، اشتراك سنوي · بيتجدّد كل سنة إلا إذا لغيتو · استعمل الكود قبل 31 ديسمبر. الرابط بالبايو.\n\n#ProHost #RedDecember #MerryChristmas #OfficeSpace #ClinicSpace",
+  "alt": "Left part of a three-post Christmas picture: red wrapping paper with gold stars torn open onto a navy night, with the ProHost logo and the words Red December, Merry Christmas."
+ }
 }

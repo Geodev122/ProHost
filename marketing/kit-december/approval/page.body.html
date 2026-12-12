@@ -1,0 +1,78 @@
+<header class="hero">
+  <div class="wrap">
+    <div class="brand"><img src="media/mark.png" alt="" width="30" height="20"><span>ProHost</span></div>
+    <div class="eyebrow">@prohost.app · Instagram · December 2026</div>
+    <h1>December posts, waiting for your OK</h1>
+    <div class="rule"></div>
+    <p id="intro"></p>
+    <div class="tally" id="tally" aria-live="polite"></div>
+    <div class="bar" id="bar" aria-hidden="true"></div>
+    <div class="syncnote" id="syncnote">Connecting to saved approvals…</div>
+    <div class="calrow"><button type="button" class="btn small" id="calbtn" hidden>Update my Calendar tasks</button><span class="syncnote" id="calmsg" aria-live="polite"></span></div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="wrap">
+    <div class="seg" role="group" aria-label="Show items">
+      <button type="button" data-filter="all" aria-pressed="true">All</button>
+      <button type="button" data-filter="waiting" aria-pressed="false">Waiting</button>
+      <button type="button" data-filter="approved" aria-pressed="false">Approved</button>
+      <button type="button" data-filter="changes" aria-pressed="false">Changes asked</button>
+    </div>
+    <div id="bulk"></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <section aria-labelledby="how-h">
+    <h2 id="how-h">How this works</h2>
+    <p class="lede">Nothing has been posted. Approving here only saves your decision; posting stays a separate step.</p>
+    <div class="steps">
+      <div class="step"><b>1 · Look</b><p>Watch each video, read the caption and pick the cover for the feed videos.</p></div>
+      <div class="step"><b>2 · Decide</b><p>Approve it, or ask for changes with a short note. You can change your mind any time.</p></div>
+      <div class="step"><b>3 · Post on the date</b><p>Post from the Instagram app (Stories need it for the link sticker), or ask Claude to publish the approved feed videos through the API. Then tick Posted for that day in the Calendar below: your Google Calendar task closes and the AI assistant learns what went out.</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="grid-h">
+    <h2 id="grid-h">Your profile grid after #16</h2>
+    <p class="lede" id="gridlede"></p>
+    <div class="phone">
+      <div class="handle">prohost.app <span>newest first</span></div>
+      <div class="tiles" id="tiles"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="cal-h">
+    <h2 id="cal-h">Calendar</h2>
+    <p class="lede">The kit's December order, moved forward because nothing went out on 1 or 3 December. One feed video every one to three days, Arabic and English in turn, with a Story the same day. Red December ends on 31 December. Post in the evening, Beirut time.</p>
+    <div class="scroll-x"><table id="cal"><thead><tr><th>Date</th><th>Feed</th><th>Story</th><th>Bio link that day</th><th>Posted</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section aria-labelledby="feed-h">
+    <h2 id="feed-h">Feed videos</h2>
+    <p class="lede">8 Reels and 8 shorter feed videos. All are 9:16 and posted as Reels with <b>Share to feed</b> on. The cover becomes the grid tile.</p>
+    <div class="list" id="feed"></div>
+  </section>
+
+  <section aria-labelledby="story-h">
+    <h2 id="story-h">Stories</h2>
+    <p class="lede">Stories have no caption. Each one gets a link sticker, placed in the empty band under “Tap the link”. Some Stories run on more than one day.</p>
+    <div class="list" id="stories"></div>
+  </section>
+
+  <section aria-labelledby="not-h">
+    <h2 id="not-h">Not on this page</h2>
+    <div class="notlisted">
+      <ul>
+        <li>The Red December stills (feed post 17, the “both stores” post 18, the squares and their Stories). You replaced them with this video kit on 1 December, and their captions were removed from <span class="mono">captions.json</span>.</li>
+        <li>No carousel is ready. The “3 mistakes” carousel in the studio is a worked example, not a planned post.</li>
+        <li>The retired folders <span class="mono">marketing/01–06</span> and <span class="mono">05-covers</span>.</li>
+        <li>Posts 11–16 and the assistant Story are already live.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>Built on 3 December 2026 from <span class="mono">marketing/kit-december/README.md</span> and <span class="mono">marketing/social/captions.json</span>. The previews here are compressed; the files to post are in the repository under <span class="mono">marketing/kit-december/</span>, and the grid covers in <span class="mono">marketing/kit-december/grid-covers/</span>.</footer>
+</main>

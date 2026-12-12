@@ -48,6 +48,21 @@ export async function mintDisplayCode(kind: DisplayCodeKind, targetPath: string)
 }
 
 /** True when [code] is a real, registered code belonging to [targetPath]. */
+/**
+ * A well-formed code that is in no registry entry yet (imported or seeded data, saved before the registry existed) is claimed for
+ * this target instead of being replaced: people may already know it. Returns whether the target owns the code afterwards.
+ */
+export async function claimDisplayCode(code: unknown, targetPath: string): Promise<boolean> {
+  if (typeof code !== "string" || !/^[ULDB]-[0-9A-Z]{6}$/.test(code)) return false;
+  try {
+    await getFirestore().collection(DISPLAY_CODES_COLLECTION).doc(code).create({ kind: code[0], targetPath, createdAt: Date.now(), claimed: true });
+    return true;
+  } catch (err) {
+    if ((err as { code?: number }).code === 6 /* ALREADY_EXISTS: someone else's code */) return isCodeOwnedBy(code, targetPath);
+    throw err;
+  }
+}
+
 export async function isCodeOwnedBy(code: unknown, targetPath: string): Promise<boolean> {
   if (typeof code !== "string" || !/^[ULDB]-[0-9A-Z]{6}$/.test(code)) return false;
   const snap = await getFirestore().collection(DISPLAY_CODES_COLLECTION).doc(code).get();

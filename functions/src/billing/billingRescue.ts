@@ -1,6 +1,6 @@
 import { HttpsError, CallableRequest } from "firebase-functions/v2/https";
 import { getFirestore } from "firebase-admin/firestore";
-import { google } from "googleapis";
+import { googleApis } from "../lib/googleApis";
 import { onCall } from "../lib/callable";
 import { recordAuditLog } from "../lib/auditLog";
 import { sendPushToUser } from "../lib/push";
@@ -12,7 +12,8 @@ import { notifyAdminsOfSubscriptionChange } from "./adminBillingAlerts";
 import { healthFromProbe, hoursUntilRefund, rescueHint } from "./billingRescueLogic";
 import "../lib/admin";
 import { isSupportedProduct, planInterval } from "./playCatalog";
-import { readPlayCatalog } from "./playCatalogLive";
+import { readPlayCatalog, readSinglePlanCatalog } from "./playCatalogLive";
+import { runAs } from "../lib/runtimeIdentity";
 
 /**
  * Admin › Packages: billing health check and "Payments needing attention".
@@ -39,11 +40,11 @@ async function describeUser(uid: string | undefined): Promise<{ uid: string | nu
   };
 }
 
-export const billingHealthCheck = onCall(async (request) => {
+export const billingHealthCheck = onCall(runAs("billing"), async (request) => {
   requireAdmin(request);
   let serviceAccount: string | null = null;
   try {
-    const creds = await new google.auth.GoogleAuth({
+    const creds = await new (googleApis().auth).GoogleAuth({
       scopes: ["https://www.googleapis.com/auth/androidpublisher"],
     }).getCredentials();
     serviceAccount = creds.client_email ?? null;
@@ -71,7 +72,8 @@ export const billingHealthCheck = onCall(async (request) => {
   let catalogError: string | null = null;
   try {
     const live = await readPlayCatalog();
-    catalog = live.basePlans.map((bp) => ({
+    const single = await readSinglePlanCatalog();
+    catalog = [...live.basePlans, ...(single?.basePlans ?? [])].map((bp) => ({
       basePlanId: bp.basePlanId,
       state: bp.state,
       period: bp.period,
@@ -103,7 +105,7 @@ export const billingHealthCheck = onCall(async (request) => {
   };
 });
 
-export const adminBillingPending = onCall(async (request) => {
+export const adminBillingPending = onCall(runAs("billing"), async (request) => {
   requireAdmin(request);
   const db = getFirestore();
   const now = Date.now();
@@ -170,7 +172,7 @@ export const adminActivatePurchase = onCall<{
   id?: string;
   targetUid?: string;
   confirmReassign?: boolean;
-}>(async (request) => {
+}>(runAs("billing"), async (request) => {
   const adminUid = requireAdmin(request);
   const { kind, id } = request.data ?? {};
   if ((kind !== "pending" && kind !== "unlinked") || !id) {
@@ -259,11 +261,11 @@ export const adminActivatePurchase = onCall<{
  * app_config/billing_health.lastSelfTestAt, proving topic → function independently of
  * Play Console (which still has to publish to the same topic — lastRtdnAt).
  */
-export const billingRtdnSelfTest = onCall(async (request) => {
+export const billingRtdnSelfTest = onCall(runAs("billing"), async (request) => {
   requireAdmin(request);
   const projectId = process.env.GCLOUD_PROJECT || process.env.GCP_PROJECT || "prohost-f766f";
-  const auth = new google.auth.GoogleAuth({ scopes: ["https://www.googleapis.com/auth/pubsub"] });
-  const pubsub = google.pubsub({ version: "v1", auth });
+  const auth = new (googleApis().auth).GoogleAuth({ scopes: ["https://www.googleapis.com/auth/pubsub"] });
+  const pubsub = googleApis().pubsub({ version: "v1", auth });
   const message = {
     version: "1.0",
     packageName: PACKAGE_NAME,

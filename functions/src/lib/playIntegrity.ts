@@ -1,6 +1,7 @@
 import * as logger from "firebase-functions/logger";
 import { HttpsError } from "firebase-functions/v2/https";
-import { google } from "googleapis";
+import type { google } from "googleapis";
+import { googleApis } from "./googleApis";
 import "./admin";
 
 // Matches app/build.gradle.kts's applicationId.
@@ -34,7 +35,7 @@ let cachedAuth: InstanceType<typeof google.auth.GoogleAuth> | null = null;
  * so integrity was never actually evaluated. Same pattern as billing/billingHelpers.ts.
  */
 async function integrityAccessToken(): Promise<string | null> {
-  cachedAuth = cachedAuth ?? new google.auth.GoogleAuth({ scopes: [PLAY_INTEGRITY_SCOPE] });
+  cachedAuth = cachedAuth ?? new (googleApis().auth).GoogleAuth({ scopes: [PLAY_INTEGRITY_SCOPE] });
   const token = await cachedAuth.getAccessToken();
   return token ?? null;
 }

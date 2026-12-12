@@ -1,0 +1,421 @@
+<!doctype html>
+<!-- Pro Host guide videos for YouTube (10 Dec 2026). One page, four cuts per video:
+       guide.html?v=1|2&fmt=short|wide&lang=en|ar      Shorts 1080x1920 or landscape 1920x1080
+       guide.html?v=1&fmt=thumb&lang=en                 1280x720 thumbnail (render with --preview --stills 0.5)
+     Screens: real app renders from the Design Screenshots workflow in tutorial mode (data=tutorial; refs tutorial-v2, and
+     tutorial-v2b for the change_price steps), fetched to out/screens/ with scripts/migration/fetch_ref.py, then
+     python3 prep.py ocr && python3 prep.py build  -> out/masked/ (prices, places and phone numbers blurred) and data.js.
+     Beats (screens, taps, zooms, outlines): beats.js. Voice line times and captions: data.js (from each voice report.json).
+     Render: node ../../kit/render.js "guide.html?v=1&fmt=short&lang=en" --lint --strict --blur auto --name ytg1_short_en
+     Mix:    node ../../kit/mix.js out/ytg1_short_en.mp4 --voice ../../../audio/voiceovers-ytg-english/ytg1_voice.wav --voice-at 0
+               --music ../../../audio/music/post1_hosts.wav --tp -2.5        (Arabic: the .mp3 and --voice-at 0.3) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pro Host guide</title>
+<link rel="stylesheet" href="../../kit/grid.css">
+<script src="../../kit/motion.js"></script>
+<style>
+  :root { --nv: #001f4e; --nv2: #0a2d63; --or: #fd631d; --pp: #fefefc; --ink: #fff; }
+  body { background: var(--nv); color: #fff; }
+  #root { position: absolute; left: 0; top: 0; overflow: hidden; background: var(--nv); }
+  .bgg { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.045) 2px, transparent 2px), linear-gradient(90deg, rgba(255,255,255,.045) 2px, transparent 2px);
+    background-size: 120px 120px; }
+  /* phone */
+  #cam { position: absolute; overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 24px, #000 calc(100% - 30px), transparent);
+    mask-image: linear-gradient(transparent, #000 24px, #000 calc(100% - 30px), transparent); }
+  #phone { position: absolute; transform-origin: 0 0; border-radius: 64px; background: #0b0f17; box-shadow: 0 0 0 3px #2a3550 inset, 0 40px 90px rgba(0,0,0,.35); }
+  #scr { position: absolute; overflow: hidden; border-radius: 48px; background: #fff; }
+  .lay { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+  .lay img { display: block; width: 100%; height: 100%; }
+  .blur { position: absolute; border-radius: 14px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); background: rgba(240,243,248,.35); }
+  .note { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; background: var(--nv); color: #fff; border: 4px solid var(--or);
+    border-radius: 999px; font-weight: 800; font-size: 46px; line-height: 1.2; padding: 16px 34px; }
+  :root[lang="ar"] .note { font-size: 46px; padding: 10px 34px 18px; }
+  .hl { position: absolute; border: 9px solid var(--or); border-radius: 30px; }
+  .ring { position: absolute; width: var(--rs); height: var(--rs); margin: calc(var(--rs) / -2) 0 0 calc(var(--rs) / -2); border-radius: 50%; pointer-events: none; }
+  .ring i { position: absolute; inset: 0; border-radius: 50%; }
+  .ring .r1 { border: calc(var(--rs) * .085) solid var(--or); background: rgba(253,99,29,.2); box-shadow: 0 0 0 calc(var(--rs) * .04) rgba(255,255,255,.85); }
+  .ring .r2 { border: calc(var(--rs) * .05) solid var(--or); }
+  /* words */
+  .chip { position: absolute; display: inline-flex; align-items: center; gap: 16px; background: var(--or); color: var(--nv); border-radius: 999px;
+    font-weight: 800; white-space: nowrap; }
+  .chip b { display: inline-grid; place-items: center; background: var(--nv); color: #fff; border-radius: 50%; }
+  .cap { position: absolute; font-weight: 600; color: #fff; }
+  .cap span.c { display: block; }
+  .ttl { position: absolute; font-weight: 800; color: #fff; }
+  .steps { position: absolute; display: flex; gap: 14px; }
+  .steps span { display: flex; align-items: center; gap: 12px; font-weight: 600; white-space: nowrap; color: rgba(255,255,255,.45); }
+  .steps span i { width: 18px; height: 18px; border-radius: 50%; background: currentColor; flex: none; }
+  .steps span.on { color: var(--or); }
+  .steps span.done { color: rgba(255,255,255,.8); }
+  /* cards */
+  .card { position: absolute; inset: 0; background: var(--nv); overflow: hidden; }
+  .card .eb { position: absolute; font-weight: 600; color: var(--or); }
+  .card .h { position: absolute; font-weight: 800; color: #fff; }
+  .card .s { position: absolute; font-weight: 400; color: rgba(255,255,255,.88); }
+  .card .rule { position: absolute; height: 7px; width: 270px; background: var(--or); }
+  .cphone { position: absolute; border-radius: 56px; background: #0b0f17; overflow: hidden; box-shadow: 0 0 0 3px #2a3550 inset; }
+  .cphone img { position: absolute; display: block; border-radius: 42px; }
+  .badges { position: absolute; display: flex; gap: 22px; direction: ltr; }
+  .badge { display: inline-flex; align-items: center; gap: 16px; background: #000; color: #fff; border-radius: 24px; padding: 14px 28px 16px 22px;
+    box-shadow: 0 0 0 3px rgba(255,255,255,.25) inset; }
+  .badge svg { width: 50px; height: 54px; flex: none; }
+  .badge .t1 { font-family: "Inter", "Cairo", sans-serif; font-size: 28px; font-weight: 600; line-height: 1.1; opacity: .92; }
+  :root[lang="ar"] .badge .t1 { font-family: "Cairo", sans-serif; }
+  .badge .t2 { font-family: "Inter", sans-serif; font-size: 44px; font-weight: 800; line-height: 1.05; letter-spacing: -1px; }
+  .logo { position: absolute; display: flex; align-items: center; gap: 18px; direction: ltr; }
+  .logo i { display: block; background: url("../../../social/assets/mark.png") center / contain no-repeat; }
+  .logo span { font-family: "Inter", sans-serif; font-weight: 800; color: #fff; line-height: 1; }
+  :root[lang="ar"] .cap, :root[lang="ar"] .ttl, :root[lang="ar"] .card .h, :root[lang="ar"] .card .s, :root[lang="ar"] .chip, :root[lang="ar"] .steps span,
+  :root[lang="ar"] .card .eb, :root[lang="ar"] .note { letter-spacing: 0 !important; }
+</style>
+</head>
+<body>
+<div id="root">
+  <div class="bgg"></div>
+  <div id="cam"><div id="phone"><div id="scr"></div></div></div>
+  <div class="logo" id="lg"><i></i><span>ProHost</span></div>
+  <div class="chip" id="chip"><b id="chipN">1</b><span id="chipT"></span></div>
+  <div class="ttl" id="stitle"></div>
+  <div class="cap" id="cap"></div>
+  <div class="steps" id="steps"></div>
+  <div class="card" id="cardA"><div class="bgg"></div><div class="logo" id="lgA"><i></i><span>ProHost</span></div><div class="eb" id="ebA"></div>
+    <div class="h" id="hA"></div><div class="rule" id="ruA"></div><div class="s" id="sA"></div><div class="cphone" id="cpA"><img id="cpAi" alt=""></div></div>
+  <div class="card" id="cardZ"><div class="bgg"></div><div class="logo" id="lgZ"><i></i><span>ProHost</span></div><div class="eb" id="ebZ"></div>
+    <div class="h" id="hZ"></div><div class="rule" id="ruZ"></div><div class="s" id="sZ"></div><div class="badges" id="bdZ"></div><div class="cphone" id="cpZ"><img id="cpZi" alt=""></div></div>
+</div>
+<script src="data.js"></script>
+<script src="beats.js"></script>
+<script>
+{
+  const Q = new URLSearchParams(location.search);
+  const lang = Q.get("lang") === "ar" ? "ar" : "en", AR = lang === "ar";
+  const V = Q.get("v") === "2" ? 2 : 1;
+  const FMT = ["short", "wide", "thumb"].includes(Q.get("fmt")) ? Q.get("fmt") : "short";
+  const SHORT = FMT === "short", THUMB = FMT === "thumb";
+  const VAR = AR ? "ar" : "light";
+  const IW = 1170, IH = 2532;                       // render size of every app screen
+  const $ = (id) => document.getElementById(id);
+  // {en, ar} gives each language exactly; a plain value is the English layout, mirrored left-right for Arabic
+  const MIR = (v, box) => (v == null ? v : !Array.isArray(v) ? v[lang] : !AR ? v : box ? [IW - v[0] - v[2], ...v.slice(1)] : [IW - v[0], ...v.slice(1)]);
+
+  // ------------------------------------------------------------------ narration (data.js: report.json line [start, end]; voice mixed at VOFF)
+  const VOFF = AR ? 0.3 : 0;
+  const LINES = window.YTG.lines[lang][V].map(([a, b]) => [a + VOFF, b + VOFF]);
+  const NL = LINES.length;
+  const CAPS = window.YTG.caps[lang][V];
+
+  const C = {
+    en: {
+      eb: ["ProHost guide · Part 1", "ProHost guide · Part 2"][V - 1],
+      h: ["From sign-up<br>to a <span class=o>live listing</span>", "Run your listing<br><span class=o>day to day</span>"][V - 1],
+      s: ["Sign up · become a Pro Host · list your space · publish", "Requests · availability · price · tenancies · revenue"][V - 1],
+      steps: [["Sign up", "Become a Pro Host", "Create your listing", "Publish"], ["Requests", "Availability", "Edit & price", "Tenancies", "Revenue"]][V - 1],
+      stepW: "Step", of: "of",
+      zEb: ["Part 1 done", "That’s ProHost"][V - 1],
+      zH: ["Next: <span class=o>part 2</span>", "Download <span class=o>ProHost</span>"][V - 1],
+      zS: ["Requests, availability and revenue.", "List your space today."][V - 1],
+      gp1: "GET IT ON", as1: "Download on the", price: "Price shown by the store",
+    },
+    ar: {
+      eb: ["دليل ProHost · الجزء 1", "دليل ProHost · الجزء 2"][V - 1],
+      h: ["من التسجيل<br>لـ<span class=o>إعلان منشور</span>", "دير إعلانك<br><span class=o>يوم بيوم</span>"][V - 1],
+      s: ["سجّل · صير Pro Host · زيد مساحتك · انشرها", "الطلبات · التوفّر · السعر · الإيجارات · الإيرادات"][V - 1],
+      steps: [["فتح حساب", "صير Pro Host", "زيد مساحتك", "انشرها"], ["الطلبات", "التوفّر", "تعديل وسعر", "الإيجارات", "الإيرادات"]][V - 1],
+      stepW: "الخطوة", of: "من",
+      zEb: ["خلص الجزء 1", "هيدا ProHost"][V - 1],
+      zH: ["الجاي: <span class=o>الجزء 2</span>", "نزّل <span class=o>ProHost</span>"][V - 1],
+      zS: ["الطلبات، التوفّر، والإيرادات.", "وحطّ مساحتك اليوم."][V - 1],
+      gp1: "احصل عليه من", as1: "حمّله من", price: "السعر بيطلع من الـ store",
+    },
+  }[lang];
+  // Latin words and digits inside Arabic text sit in left-to-right islands
+  const ltr = (s) => AR ? s.replace(/([A-Za-z0-9][A-Za-z0-9 &’'\-]*[A-Za-z0-9]|[A-Za-z0-9])(?![^<]*>)/g, '<span dir="ltr">$1</span>') : s;
+
+  // ------------------------------------------------------------------ the beats: one per voice line
+  // A beat holds shots; a shot holds phases. Shot: s = render, f = start (fraction of the beat), fade = cross-fade in.
+  // Phase (the shot itself is its first phase): z = [x, y, zoom] focus (render px), hl = [x, y, w, h] orange outline,
+  // tap = [x, y] tapped at the end of the phase (or at tapAt, a fraction of it), note = [x, y] "price shown by the store".
+  // A shot with the same render as the one before continues it as a new phase. Any value may be {en, ar}.
+  const BEATS = window.BEATS[V];
+
+  // ------------------------------------------------------------------ layout per format
+  const W = THUMB ? 1280 : SHORT ? 1080 : 1920, H = THUMB ? 720 : SHORT ? 1920 : 1080;
+  const LY = SHORT
+    ? { sw: 470, sx: 500 - 235, sy: 0, bz: 16, reg: [0, 440, 1080, 1090], xr: [60, 940], chip: { x: 70, w: 860, y: 256, fs: 34, b: 50, pad: "12px 30px 12px 12px" },
+        cap: { x: 70, y: 334, w: 860, fs: 44, lh: 1.3 } }
+    : { sw: 436, sx: AR ? 1500 - 218 : 420 - 218, sy: 0, bz: 16, reg: [0, 0, 1920, 1080], xr: AR ? [1180, 1880] : [40, 740], chip: { x: AR ? 96 : 760, w: 1064, y: 262, fs: 30, b: 46, pad: "10px 28px 10px 10px" },
+        ttl: { x: AR ? 96 : 760, y: 336, w: 1064, fs: 92 }, cap: { x: AR ? 96 : 760, y: 470, w: 1000, fs: 50, lh: 1.32 },
+        steps: { x: AR ? 96 : 760, y: 930, w: 1064, fs: 27 }, logo: { x: AR ? 96 : 760, w: 1064, y: 96 } };
+  const SW = LY.sw, SH = Math.round(SW * IH / IW), K = SW / IW;
+  document.documentElement.style.setProperty("--rs", Math.round(SW * 0.18) + "px");
+  const px = (v) => v + "px";
+  const place = (el, o) => { for (const k in o) el.style[k] = typeof o[k] === "number" ? px(o[k]) : o[k]; };
+  const side = (x, w) => AR ? { right: W - x - w, left: "auto" } : { left: x };   // a box at x of width w; Arabic hugs its right edge
+
+  // ------------------------------------------------------------------ captions: split long lines at sentence ends
+  const MAXC = SHORT ? (AR ? 58 : 64) : (AR ? 70 : 78);
+  function chunks(text) {
+    const parts = text.match(/[^.!?؟…]+[.!?؟…]+[”’"]?\s*|[^.!?؟…]+$/g).map((s) => s.trim()).filter(Boolean);
+    const out = [];
+    for (const p of parts) {
+      const last = out[out.length - 1];
+      if (last && (last + " " + p).length <= MAXC) out[out.length - 1] = last + " " + p;
+      else if (p.length > MAXC * 1.1) {             // a long sentence: split at the comma nearest the middle
+        const cs = [...p.matchAll(/[,،:]\s/g)].map((m) => m.index + 1);
+        const mid = p.length / 2, at = cs.sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid))[0];
+        if (at) out.push(p.slice(0, at).trim(), p.slice(at).trim()); else out.push(p);
+      } else out.push(p);
+    }
+    return out;
+  }
+  const CAPT = [];   // [t0, t1, html]
+  CAPS.forEach((text, i) => {
+    const [a, b] = LINES[i], cs = chunks(text), tot = cs.reduce((n, c) => n + c.length, 0);
+    let t = a;
+    cs.forEach((c, k) => { const d = (b - a) * c.length / tot; CAPT.push([k ? t : a - 0.12, k === cs.length - 1 ? b + 0.25 : t + d, ltr(c)]); t += d; });
+  });
+
+  // ------------------------------------------------------------------ timeline of shots and phases
+  const beatStart = (i) => (i === 0 ? 0 : LINES[i][0] - 0.18);
+  const END = LINES[NL - 1][1] + 2.2;
+  const beatEnd = (i) => (i === NL - 1 ? END : beatStart(i + 1));
+  const SHOTS = [];
+  BEATS.forEach((b, i) => {
+    if (!b.shots) return;
+    const a = beatStart(i), e = beatEnd(i);
+    b.shots.forEach((d, k) => {
+      const t0 = a + (e - a) * (d.f || 0), t1 = k < b.shots.length - 1 ? a + (e - a) * b.shots[k + 1].f : e;
+      const ph = { t0, t1, z: MIR(d.z), hl: MIR(d.hl, true), tap: MIR(d.tap), tapAt: d.tapAt, note: MIR(d.note) };
+      const prev = SHOTS[SHOTS.length - 1];
+      if (prev && prev.s === d.s && !d.fade) { prev.phases.push(ph); prev.t1 = t1; return; }
+      SHOTS.push({ s: d.s, fade: !!d.fade, t0, t1, step: b.step, phases: [ph] });
+    });
+  });
+  for (let k = 0; k < SHOTS.length - 1; k++) SHOTS[k].t1 = SHOTS[k + 1].t0;
+  for (const sh of SHOTS) {
+    sh.phases.forEach((p, j) => { p.t1 = j < sh.phases.length - 1 ? sh.phases[j + 1].t0 : sh.t1; });
+    for (const p of sh.phases) if (p.tap) p.tt = p.tapAt != null ? p.t0 + (p.t1 - p.t0) * p.tapAt : p.t1 - 0.3;
+  }
+  const T_A1 = beatEnd(0), T_Z0 = beatStart(NL - 1);
+
+  // ------------------------------------------------------------------ DOM
+  const root = $("root");
+  place(root, { width: W, height: H });
+  S.scene({ w: W, h: H, dur: THUMB ? 1 : Math.round(END * 10) / 10, fps: 30, safe: SHORT ? "vertical" : THUMB ? "none" : "landscape", lang, dir: AR ? "rtl" : "ltr",
+    bg: "#001f4e", cover: 0.9 });
+  const scr = $("scr"), phone = $("phone"), camEl = $("cam");
+  const PW = SW + 2 * LY.bz, PH = SH + 2 * LY.bz, RH = LY.reg[3], PT0 = Math.round((RH - PH) / 2);   // phone box; camera region height
+  place(camEl, { left: LY.reg[0], top: LY.reg[1], width: LY.reg[2], height: RH });
+  place(phone, { left: LY.sx - LY.bz, top: PT0, width: PW, height: PH });
+  place(scr, { left: LY.bz, top: LY.bz, width: SW, height: SH });
+  const src = (s) => `out/masked/${s}_${VAR}.png`;
+  const R = (r) => `left:${r[0] * K}px;top:${r[1] * K}px;width:${r[2] * K}px;height:${r[3] * K}px`;
+  for (const sh of SHOTS) {
+    const d = document.createElement("div");
+    d.className = "lay"; d.style.width = px(SW); d.style.height = px(SH); d.style.display = "none";
+    let h = `<img src="${src(sh.s)}" alt="">`;
+    sh.phases.forEach((p, j) => {
+      if (p.hl) h += `<i class="hl" data-p="${j}" style="${R(p.hl)}"></i>`;
+      if (p.note) h += `<div class="note" data-n="${j}" style="left:${p.note[0] * K}px;top:${p.note[1] * K}px;font-size:${Math.round(SW * 0.072)}px">${ltr(C.price)}</div>`;
+      if (p.tap) h += `<div class="ring" data-r="${j}" style="left:${p.tap[0] * K}px;top:${p.tap[1] * K}px"><i class="r2"></i><i class="r1"></i></div>`;
+    });
+    d.innerHTML = h; scr.appendChild(d); sh.el = d;
+    sh.phases.forEach((p, j) => {
+      p.hlEl = d.querySelector(`[data-p="${j}"]`); p.noteEl = d.querySelector(`[data-n="${j}"]`); p.ring = d.querySelector(`[data-r="${j}"]`);
+    });
+  }
+  const chip = $("chip"), cap = $("cap"), stitle = $("stitle"), steps = $("steps"), lg = $("lg");
+  place(chip, { top: LY.chip.y, fontSize: LY.chip.fs, padding: AR ? LY.chip.pad.split(" ").map((v, i, a) => a[[0, 3, 2, 1][i]]).join(" ") : LY.chip.pad, ...side(LY.chip.x, LY.chip.w) });
+  place($("chipN"), { width: LY.chip.b, height: LY.chip.b, fontSize: LY.chip.fs * 0.9 });
+  place(cap, { top: LY.cap.y, width: LY.cap.w, fontSize: LY.cap.fs, lineHeight: String(AR ? LY.cap.lh + 0.12 : LY.cap.lh), textAlign: AR ? "right" : "left", ...side(LY.cap.x, LY.cap.w) });
+  if (SHORT || THUMB) { stitle.style.display = "none"; steps.style.display = "none"; lg.style.display = "none"; }
+  if (!SHORT && !THUMB) {
+    place(stitle, { top: LY.ttl.y, width: LY.ttl.w, fontSize: LY.ttl.fs, lineHeight: AR ? "1.3" : "1.06", letterSpacing: AR ? "0" : "-3px", textAlign: AR ? "right" : "left", ...side(LY.ttl.x, LY.ttl.w) });
+    place(steps, { top: LY.steps.y, width: LY.steps.w, fontSize: LY.steps.fs, flexWrap: "wrap", columnGap: "34px", ...side(LY.steps.x, LY.steps.w) });
+    steps.innerHTML = C.steps.map((s) => `<span><i></i>${ltr(s)}</span>`).join("");
+    place(lg, { top: LY.logo.y, ...side(LY.logo.x, LY.logo.w) });
+    place(lg.querySelector("i"), { width: 70, height: 48 }); place(lg.querySelector("span"), { fontSize: 50, letterSpacing: "-2px" });
+  }
+  const stepEls = Array.from(steps.children);
+  // cards
+  function card(id, o) {
+    const c = $("card" + id), lgc = $("lg" + id), eb = $("eb" + id), h = $("h" + id), ru = $("ru" + id), s = $("s" + id);
+    const m0 = SHORT ? 70 : THUMB ? 64 : 120, wT = SHORT ? 860 : THUMB ? 700 : 1080;
+    const x0 = SHORT || !AR ? m0 : W - m0 - wT;      // landscape mirrors; Shorts keep the 150 px button margin on the right
+    const big = SHORT ? (AR ? 104 : 112) : THUMB ? (AR ? 84 : 88) : (AR ? 110 : 118);
+    place(lgc, { top: SHORT ? 290 : THUMB ? 52 : 96, ...side(x0, wT) });
+    place(lgc.querySelector("i"), { width: SHORT ? 104 : 70, height: SHORT ? 70 : 48 });
+    place(lgc.querySelector("span"), { fontSize: SHORT ? 76 : 50, letterSpacing: "-2.4px" });
+    place(eb, { top: SHORT ? 470 : THUMB ? 160 : 300, fontSize: SHORT ? 34 : THUMB ? 28 : 32, letterSpacing: AR ? "0" : "4px", textTransform: AR ? "none" : "uppercase",
+      width: wT, textAlign: AR ? "right" : "left", ...side(x0, wT) });
+    place(h, { top: SHORT ? 540 : THUMB ? 210 : 360, width: wT, fontSize: big, lineHeight: AR ? "1.28" : "1.04", letterSpacing: AR ? "0" : "-4px", textAlign: AR ? "right" : "left", ...side(x0, wT) });
+    eb.innerHTML = ltr(o.eb); h.innerHTML = ltr(o.h).replace(/<span class=o>/g, '<span style="color:#fd631d">');
+    s.innerHTML = ltr(o.s);
+    place(s, { width: wT, fontSize: SHORT ? 42 : THUMB ? 30 : 42, lineHeight: AR ? "1.5" : "1.3", textAlign: AR ? "right" : "left", ...side(x0, wT) });
+    return { c, h, ru, s, eb, lgc, x0, wT };
+  }
+  const cA = card("A", { eb: C.eb, h: C.h, s: C.s });
+  const cZ = card("Z", { eb: C.zEb, h: C.zH, s: C.zS });
+  // the hero phone on the title card
+  const cp = $("cpA"), cpi = $("cpAi");
+  const heroW = SHORT ? 560 : THUMB ? 330 : 520, heroH = Math.round(heroW * IH / IW);
+  place(cp, { width: heroW + 28, height: heroH + 28, top: SHORT ? 1180 : THUMB ? 110 : 140, ...(AR ? { left: SHORT ? 60 : THUMB ? 70 : 150 } : { right: SHORT ? 60 : THUMB ? 70 : 150 }) });
+  place(cpi, { left: 14, top: 14, width: heroW, height: heroH });
+  cpi.src = src(BEATS[0].hero);
+  const cpz = $("cpZ"), cpzi = $("cpZi");      // the end card's phone: where the video ends up
+  place(cpz, { width: heroW + 28, height: heroH + 28, top: SHORT ? 1180 : THUMB ? 110 : 140, ...(AR ? { left: SHORT ? 60 : 150 } : { right: SHORT ? 60 : 150 }) });
+  place(cpzi, { left: 14, top: 14, width: heroW, height: heroH });
+  cpzi.src = src(V === 1 ? "publish_success" : "owner_analytics");
+  const PLAY = '<svg viewBox="0 0 48 52"><path fill="#00d7fe" d="M2 1.5 27 26 2 50.5C1 50 .5 49 .5 47.6V4.4C.5 3 1 2 2 1.5z"/><path fill="#00f076" d="M2 1.5c.8-.4 1.9-.4 3.1.3L35 18.6 27 26z"/><path fill="#ff3a44" d="M27 26l8 7.4L5.1 50.2c-1.2.7-2.3.7-3.1.3z"/><path fill="#ffd400" d="M35 18.6 45 24.2c2 1.1 2 2.9 0 4L35 33.4 27 26z"/></svg>';
+  const APPLE = '<svg viewBox="0 0 24 24"><path fill="#fff" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>';
+  $("bdZ").innerHTML = `<div class="badge">${PLAY}<div><div class="t1">${C.gp1}</div><div class="t2">Google Play</div></div></div>` +
+    `<div class="badge">${APPLE}<div><div class="t1">${C.as1}</div><div class="t2">App Store</div></div></div>`;
+  if (THUMB) { $("cardZ").style.display = "none"; ["cam", "chip", "cap"].forEach((i) => ($(i).style.display = "none")); }
+
+  // ------------------------------------------------------------------ motion
+  S.setup(() => {
+    for (const c of [cA, cZ]) {
+      const y = c.h.offsetTop + c.h.offsetHeight;
+      place(c.ru, { top: y + (SHORT ? 44 : THUMB ? 24 : 38), ...side(AR ? c.x0 + c.wT - 270 : c.x0, 270) });
+      place(c.s, { top: y + (SHORT ? 90 : THUMB ? 56 : 84) });
+    }
+    place($("bdZ"), { top: cZ.s.offsetTop + cZ.s.offsetHeight + (SHORT ? 60 : 50), ...side(cZ.x0, cZ.wT) });
+
+    const cl = (v) => Math.max(0, Math.min(1, v));
+    const io = S.ease.inOut, eo = S.ease.out, back = S.ease.back;
+    const P = (t, t0, d, e) => (e || io)(cl((t - t0) / d));
+    const TR = 0.4;                    // screen change
+    const dirS = AR ? -1 : 1;          // pushes come from the reading side
+    let lastStep = -1, lastCap = -1;
+
+    for (const [k, sh] of SHOTS.entries()) {
+      if (k && sh.t0 > T_A1 + 0.05) S.cue(sh.t0 + 0.1, sh.fade ? "pop" : "swish", 0.4);
+      for (const p of sh.phases) if (p.tap) S.cue(p.tt, "click", 0.9);
+    }
+    S.cue(T_A1 - 0.1, "whoosh", 0.6); S.cue(T_Z0 + 0.05, "whoosh", 0.6); S.cue(T_Z0 + 0.6, "chime", 0.5);
+    S.speed((t, dt) => {
+      const c0 = camAt(t), c1 = camAt(t + dt);
+      let v = Math.max(Math.abs(c1[2] - c0[2]), Math.abs(c1[0] - c0[0]) * PH);
+      for (const sh of SHOTS) if (!sh.fade && t > sh.t0 && t < sh.t0 + TR) v = Math.max(v, Math.abs(P(t + dt, sh.t0, TR) - P(t, sh.t0, TR)) * SW);
+      for (const t0 of [T_A1 - 0.45, T_Z0]) if (t > t0 && t < t0 + 0.55) v = Math.max(v, Math.abs(P(t + dt, t0, 0.55) - P(t, t0, 0.55)) * H);
+      return v;
+    });
+
+    // camera: zoom scales the whole phone (text is never cropped at the sides) and pans it up or down to the focus.
+    // One move per phase that gives z; a new shot without z goes back to the whole phone. Moves start from wherever
+    // the camera is, so a short phase never makes it jump.
+    // beats give zoom for the whole-phone view; Shorts have room to zoom more (the phone may span 60–940 px)
+    const ZK = SHORT ? 2.2 : 1.6, ZMAX = SHORT ? 1.72 : 1.48;
+    const CK = [];
+    SHOTS.forEach((sh, k) => sh.phases.forEach((p, j) => {
+      if (j === 0) CK.push({ t: k ? sh.t0 + 0.05 : sh.t0 + 0.35, d: k ? 0.7 : 0.85, to: p.z ? [p.z[1], p.z[2]] : [IH / 2, 1] });
+      else if (p.z) CK.push({ t: p.t0 + 0.05, d: 0.85, to: [p.z[1], p.z[2]] });
+    }));
+    let cv = [IH / 2, 1], prevK = null;
+    const at = (k, t) => { const e = io(cl((t - k.t) / k.d)); return [k.from[0] + (k.to[0] - k.from[0]) * e, k.from[1] + (k.to[1] - k.from[1]) * e]; };
+    for (const k of CK) { k.from = prevK ? at(prevK, k.t) : cv; prevK = k; }
+    function camAt(t) {
+      let k = null;
+      for (const q of CK) if (q.t <= t) k = q;
+      const [fy, z0] = k ? at(k, t) : cv;
+      const z = Math.min(ZMAX, 1 + (z0 - 1) * ZK), hz = PH * z;
+      let top = (RH - hz) / 2;
+      if (hz > RH) top = Math.min(0, Math.max(RH - hz, RH / 2 - (LY.bz + fy * K) * z));
+      const PL = LY.sx - LY.bz, left = Math.min(LY.xr[1] - PW * z, Math.max(LY.xr[0], PL + (PW - PW * z) / 2));
+      return [z, left - PL, top - PT0];
+    }
+
+    S.loop((t) => {
+      const [z, ctx, cty] = camAt(t);
+      phone.style.transform = `translate(${ctx.toFixed(2)}px, ${cty.toFixed(2)}px) scale(${z.toFixed(4)})`;
+      let cur = 0;
+      SHOTS.forEach((sh, k) => { if (t >= sh.t0) cur = k; });
+      SHOTS.forEach((sh, k) => {
+        const el = sh.el;
+        const vis = k === cur || (k === cur - 1 && t < SHOTS[cur].t0 + TR);
+        if (!vis) { el.style.display = "none"; return; }
+        el.style.display = "block";
+        let x = 0, op = 1;
+        if (k === cur && k > 0 && t < sh.t0 + TR) {          // entering
+          const p = P(t, sh.t0, TR);
+          if (sh.fade) op = p; else x = (1 - p) * SW * dirS;
+        } else if (k === cur - 1) {                           // leaving
+          const p = P(t, SHOTS[cur].t0, TR);
+          if (!SHOTS[cur].fade) x = -p * SW * 0.28 * dirS;
+        }
+        el.style.zIndex = k === cur ? 2 : 1;
+        el.style.opacity = op >= 0.999 ? "1" : op.toFixed(3);
+        el.style.transform = `translate(${x.toFixed(2)}px, 0)`;
+        for (const p of sh.phases) {
+          if (p.ring) {          // in 0.55 s before the tap, press at the tap, ripple out
+            const tt = p.tt, a = t - (tt - 0.55);
+            if (a < 0 || t > tt + 0.5) p.ring.style.opacity = "0";
+            else {
+              const pin = eo(cl(a / 0.35)), press = t > tt ? 1 - cl((t - tt) / 0.12) * 0.2 + cl((t - tt - 0.12) / 0.2) * 0.2 : 1;
+              p.ring.style.opacity = (1 - cl((t - tt - 0.22) / 0.28)).toFixed(3);
+              p.ring.style.transform = `scale(${((1.7 - 0.7 * pin) * press / z).toFixed(4)})`;
+              p.ring.children[1].style.opacity = pin.toFixed(3);
+              const rp = cl((t - tt) / 0.45);
+              p.ring.children[0].style.transform = `scale(${(1 + rp * 1.3).toFixed(3)})`;
+              p.ring.children[0].style.opacity = (t > tt ? 1 - rp : 0).toFixed(3);
+            }
+          }
+          if (p.hlEl) {
+            const t0 = p.t0 + (p === sh.phases[0] ? 0.55 : 0.25), q = P(t, t0, 0.35, back);
+            p.hlEl.style.opacity = Math.min(cl((t - t0) / 0.2), 1 - cl((t - p.t1 + 0.15) / 0.2)).toFixed(3);
+            p.hlEl.style.transform = `scale(${(1.06 - 0.06 * q).toFixed(4)})`;
+            p.hlEl.style.borderWidth = px(SW * 0.013);
+          }
+          if (p.noteEl) {
+            const t0 = p.t0 + 0.6;
+            p.noteEl.style.opacity = cl((t - t0) / 0.25).toFixed(3);
+            p.noteEl.style.transform = `translate(-50%, -50%) scale(${((0.9 + 0.1 * P(t, t0, 0.4, back)) / z).toFixed(4)})`;
+          }
+        }
+      });
+      // step chip, title, steps row
+      const step = SHOTS[cur].step;
+      if (step !== lastStep) {
+        lastStep = step;
+        $("chipN").textContent = String(step + 1);
+        $("chipT").innerHTML = SHORT ? ltr(C.steps[step]) : (AR ? `${C.stepW} <span dir="ltr">${step + 1}</span> ${C.of} <span dir="ltr">${C.steps.length}</span>` : `${C.stepW} ${step + 1} ${C.of} ${C.steps.length}`);
+        stitle.innerHTML = ltr(C.steps[step]);
+        stepEls.forEach((e, i) => { e.className = i === step ? "on" : i < step ? "done" : ""; });
+        if (!SHORT && !THUMB) cap.style.top = px(Math.max(LY.cap.y, stitle.offsetTop + stitle.offsetHeight + 30));
+      }
+      const st0 = SHOTS.find((s) => s.step === step).t0;
+      chip.style.transform = `scale(${(0.9 + 0.1 * P(t, st0, 0.45, back)).toFixed(4)})`;
+      stitle.style.opacity = cl((t - st0) / 0.3).toFixed(3);
+      stitle.style.transform = `translateY(${((1 - eo(cl((t - st0) / 0.5))) * 24).toFixed(2)}px)`;
+      // caption
+      let ci = -1;
+      CAPT.forEach((c, i) => { if (t >= c[0] && t < c[1]) ci = i; });
+      if (t < T_A1 - 0.1 || t >= T_Z0) ci = -1;
+      if (ci !== lastCap) { lastCap = ci; cap.innerHTML = ci < 0 ? "" : CAPT[ci][2]; }
+      if (ci >= 0) {
+        const a = t - CAPT[ci][0];
+        cap.style.opacity = cl(a / 0.16).toFixed(3);
+        cap.style.transform = `translateY(${((1 - eo(cl(a / 0.3))) * 14).toFixed(2)}px)`;
+      }
+      // cards: the title card slides up and away; the end card rises in
+      const pa = THUMB ? 0 : P(t, T_A1 - 0.45, 0.55, S.cubicBezier(0.7, 0, 0.2, 1));
+      cA.c.style.display = pa >= 1 ? "none" : "block";
+      cA.c.style.transform = `translateY(${(-pa * H).toFixed(1)}px)`;
+      cA.c.toggleAttribute("data-lint-ignore", pa > 0 && pa < 1);
+      cp.style.transform = `translateY(${(THUMB ? 0 : (1 - eo(cl(t / 1.2))) * 120 + Math.sin(t * 1.3) * 6).toFixed(2)}px) rotate(${AR ? 6 : -6}deg)`;
+      const pz = THUMB ? 0 : P(t, T_Z0, 0.55, S.cubicBezier(0.7, 0, 0.2, 1));
+      cZ.c.style.display = pz <= 0 ? "none" : "block";
+      cZ.c.style.transform = `translateY(${((1 - pz) * H).toFixed(1)}px)`;
+      cZ.c.toggleAttribute("data-lint-ignore", pz > 0 && pz < 1);
+      const bz = $("bdZ");
+      bz.style.opacity = cl((t - T_Z0 - 0.5) / 0.3).toFixed(3);
+      bz.style.transform = `translateY(${((1 - eo(cl((t - T_Z0 - 0.5) / 0.5))) * 30).toFixed(2)}px)`;
+      cpz.style.transform = `translateY(${((1 - eo(cl((t - T_Z0 - 0.3) / 1.2))) * 120 + Math.sin(t * 1.3) * 6).toFixed(2)}px) rotate(${AR ? 6 : -6}deg)`;
+    });
+  });
+}
+</script>
+</body>
+</html>

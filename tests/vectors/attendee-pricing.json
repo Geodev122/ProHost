@@ -1,0 +1,395 @@
+{
+ "description": "Per-attendee pricing (tiers, limits, quotes). Generated from functions/src/lib/attendeePricing.ts (UPDATE_VECTORS=1 npm test); com.example.ui.util.AttendeePricing must produce the same.",
+ "cases": [
+  {
+   "name": "two tiers, room min and capacity",
+   "subdivision": {
+    "id": "R1",
+    "pricingMode": "PER_ATTENDEE",
+    "pricing": {
+     "strategyType": "HOURLY"
+    },
+    "capacity": 50,
+    "minAttendees": 5,
+    "attendeeTiers": [
+     {
+      "id": "L",
+      "name": "L",
+      "pricePerAttendeeUsd": 6,
+      "minAttendees": 21,
+      "maxAttendees": 60,
+      "isEnabled": true
+     },
+     {
+      "id": "S",
+      "name": "S",
+      "pricePerAttendeeUsd": 8,
+      "minAttendees": 1,
+      "maxAttendees": 20,
+      "isEnabled": true
+     }
+    ]
+   },
+   "counts": [
+    4,
+    5,
+    20,
+    21,
+    50,
+    51
+   ],
+   "expected": {
+    "perAttendee": true,
+    "tierOrder": [
+     "S",
+     "L"
+    ],
+    "min": 5,
+    "max": 50,
+    "quotes": [
+     {
+      "count": 4,
+      "tier": null,
+      "totalUsd": null
+     },
+     {
+      "count": 5,
+      "tier": "S",
+      "totalUsd": 40
+     },
+     {
+      "count": 20,
+      "tier": "S",
+      "totalUsd": 160
+     },
+     {
+      "count": 21,
+      "tier": "L",
+      "totalUsd": 126
+     },
+     {
+      "count": 50,
+      "tier": "L",
+      "totalUsd": 300
+     },
+     {
+      "count": 51,
+      "tier": null,
+      "totalUsd": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "open-ended top tier, no capacity",
+   "subdivision": {
+    "id": "R1",
+    "pricingMode": "PER_ATTENDEE",
+    "pricing": {
+     "strategyType": "HOURLY"
+    },
+    "attendeeTiers": [
+     {
+      "id": "A",
+      "name": "A",
+      "pricePerAttendeeUsd": 10,
+      "minAttendees": 1,
+      "maxAttendees": 9,
+      "isEnabled": true
+     },
+     {
+      "id": "B",
+      "name": "B",
+      "pricePerAttendeeUsd": 7.5,
+      "minAttendees": 10,
+      "maxAttendees": null,
+      "isEnabled": true
+     }
+    ]
+   },
+   "counts": [
+    1,
+    9,
+    10,
+    500
+   ],
+   "expected": {
+    "perAttendee": true,
+    "tierOrder": [
+     "A",
+     "B"
+    ],
+    "min": 1,
+    "max": null,
+    "quotes": [
+     {
+      "count": 1,
+      "tier": "A",
+      "totalUsd": 10
+     },
+     {
+      "count": 9,
+      "tier": "A",
+      "totalUsd": 90
+     },
+     {
+      "count": 10,
+      "tier": "B",
+      "totalUsd": 75
+     },
+     {
+      "count": 500,
+      "tier": "B",
+      "totalUsd": 3750
+     }
+    ]
+   }
+  },
+  {
+   "name": "gap between tiers",
+   "subdivision": {
+    "id": "R1",
+    "pricingMode": "PER_ATTENDEE",
+    "pricing": {
+     "strategyType": "HOURLY"
+    },
+    "attendeeTiers": [
+     {
+      "id": "A",
+      "name": "A",
+      "pricePerAttendeeUsd": 10,
+      "minAttendees": 1,
+      "maxAttendees": 5,
+      "isEnabled": true
+     },
+     {
+      "id": "B",
+      "name": "B",
+      "pricePerAttendeeUsd": 8,
+      "minAttendees": 10,
+      "maxAttendees": 20,
+      "isEnabled": true
+     }
+    ]
+   },
+   "counts": [
+    5,
+    6,
+    9,
+    10
+   ],
+   "expected": {
+    "perAttendee": true,
+    "tierOrder": [
+     "A",
+     "B"
+    ],
+    "min": 1,
+    "max": 20,
+    "quotes": [
+     {
+      "count": 5,
+      "tier": "A",
+      "totalUsd": 50
+     },
+     {
+      "count": 6,
+      "tier": null,
+      "totalUsd": null
+     },
+     {
+      "count": 9,
+      "tier": null,
+      "totalUsd": null
+     },
+     {
+      "count": 10,
+      "tier": "B",
+      "totalUsd": 80
+     }
+    ]
+   }
+  },
+  {
+   "name": "disabled and free tiers ignored",
+   "subdivision": {
+    "id": "R1",
+    "pricingMode": "PER_ATTENDEE",
+    "pricing": {
+     "strategyType": "HOURLY"
+    },
+    "attendeeTiers": [
+     {
+      "id": "OFF",
+      "name": "OFF",
+      "pricePerAttendeeUsd": 5,
+      "minAttendees": 1,
+      "maxAttendees": 50,
+      "isEnabled": false
+     },
+     {
+      "id": "FREE",
+      "name": "FREE",
+      "pricePerAttendeeUsd": 0,
+      "minAttendees": 1,
+      "maxAttendees": 50,
+      "isEnabled": true
+     },
+     {
+      "id": "ON",
+      "name": "ON",
+      "pricePerAttendeeUsd": 9,
+      "minAttendees": 2,
+      "maxAttendees": 30,
+      "isEnabled": true
+     }
+    ]
+   },
+   "counts": [
+    1,
+    2,
+    30,
+    31
+   ],
+   "expected": {
+    "perAttendee": true,
+    "tierOrder": [
+     "ON"
+    ],
+    "min": 2,
+    "max": 30,
+    "quotes": [
+     {
+      "count": 1,
+      "tier": null,
+      "totalUsd": null
+     },
+     {
+      "count": 2,
+      "tier": "ON",
+      "totalUsd": 18
+     },
+     {
+      "count": 30,
+      "tier": "ON",
+      "totalUsd": 270
+     },
+     {
+      "count": 31,
+      "tier": null,
+      "totalUsd": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "monthly room is not per-attendee",
+   "subdivision": {
+    "id": "R1",
+    "pricingMode": "PER_ATTENDEE",
+    "pricing": {
+     "strategyType": "MONTHLY"
+    },
+    "attendeeTiers": [
+     {
+      "id": "A",
+      "name": "A",
+      "pricePerAttendeeUsd": 10,
+      "minAttendees": 1,
+      "maxAttendees": 9,
+      "isEnabled": true
+     }
+    ]
+   },
+   "counts": [
+    3
+   ],
+   "expected": {
+    "perAttendee": false,
+    "tierOrder": [
+     "A"
+    ],
+    "min": 1,
+    "max": 9,
+    "quotes": [
+     {
+      "count": 3,
+      "tier": "A",
+      "totalUsd": 30
+     }
+    ]
+   }
+  },
+  {
+   "name": "strategy-priced room",
+   "subdivision": {
+    "id": "R1",
+    "pricingMode": "STRATEGY_BASED",
+    "pricing": {
+     "strategyType": "HOURLY"
+    },
+    "attendeeTiers": [
+     {
+      "id": "A",
+      "name": "A",
+      "pricePerAttendeeUsd": 10,
+      "minAttendees": 1,
+      "maxAttendees": 9,
+      "isEnabled": true
+     }
+    ]
+   },
+   "counts": [
+    3
+   ],
+   "expected": {
+    "perAttendee": false,
+    "tierOrder": [
+     "A"
+    ],
+    "min": 1,
+    "max": 9,
+    "quotes": [
+     {
+      "count": 3,
+      "tier": "A",
+      "totalUsd": 30
+     }
+    ]
+   }
+  },
+  {
+   "name": "no tiers",
+   "subdivision": {
+    "id": "R1",
+    "pricingMode": "PER_ATTENDEE",
+    "pricing": {
+     "strategyType": "HOURLY"
+    },
+    "capacity": 12
+   },
+   "counts": [
+    1,
+    12
+   ],
+   "expected": {
+    "perAttendee": true,
+    "tierOrder": [],
+    "min": 1,
+    "max": 12,
+    "quotes": [
+     {
+      "count": 1,
+      "tier": null,
+      "totalUsd": null
+     },
+     {
+      "count": 12,
+      "tier": null,
+      "totalUsd": null
+     }
+    ]
+   }
+  }
+ ]
+}

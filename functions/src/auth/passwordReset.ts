@@ -12,11 +12,12 @@ import { onRequest, HttpsError } from "firebase-functions/v2/https";
 import { getAuth, UserRecord } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
 import { onCall } from "../lib/callable";
-import { maskEmail, sendEmail } from "../lib/email";
+import { maskEmail, sendEmail, skipsDelivery } from "../lib/email";
 import { esc, passwordResetTemplate, passwordSetupInviteTemplate } from "../lib/emailTemplates";
 import { isPlausibleEmail, takeEmailSendSlot } from "../lib/emailRateLimit";
 import { passwordResetLink } from "../lib/authLinks";
 import "../lib/admin";
+import { runAs } from "../lib/runtimeIdentity";
 
 export const INVITES = "auth_password_invites";
 export const INVITE_TTL_MS = 30 * 24 * 3600 * 1000;
@@ -27,7 +28,7 @@ const TEST_ROBOT_DOMAIN = /cloudtestlabaccounts\.com$/i;
  * Always answers { ok: true } for a plausible address, whether or not an account exists, so the
  * endpoint can't be used to find out who has an account (email enumeration protection).
  */
-export const sendPasswordResetLink = onCall({}, async (request) => {
+export const sendPasswordResetLink = onCall({ ...runAs("auth") }, async (request) => {
   const email = (request.data?.email as string | undefined)?.toLowerCase().trim();
   if (!isPlausibleEmail(email)) {
     throw new HttpsError("invalid-argument", "A valid email address is required.");
@@ -35,15 +36,20 @@ export const sendPasswordResetLink = onCall({}, async (request) => {
   await takeEmailSendSlot("pwreset", email);
   const outcome = await mailPasswordReset(email);
   logger.info("password_reset_requested", { email: maskEmail(email), outcome });
-  if (outcome === "mail_failed") {
+  if (resetNeedsRetry(outcome)) {
     throw new HttpsError("unavailable", "We couldn't send the email right now. Please try again in a minute.");
   }
   return { ok: true };
 });
 
-export type ResetOutcome = "sent" | "no_account" | "mail_failed";
+/** "undeliverable" = a reserved test address (example.com, .test …) that production never mails: answered like a missing account. */
+export type ResetOutcome = "sent" | "no_account" | "undeliverable" | "mail_failed";
+
+/** Only a real queueing failure asks the person to try again; every other outcome gets the same neutral "if an account exists" answer. */
+export const resetNeedsRetry = (outcome: ResetOutcome): boolean => outcome === "mail_failed";
 
 export async function mailPasswordReset(email: string): Promise<ResetOutcome> {
+  if (skipsDelivery(email)) return "undeliverable";
   let link: string;
   try {
     link = await passwordResetLink(email);
@@ -145,7 +151,7 @@ export async function sendPasswordSetupInvite(
  * POST checks the invite and redirects to a fresh Firebase reset link (those only last an hour,
  * the invite lasts 30 days).
  */
-export const passwordSetupLink = onRequest({}, async (req, res) => {
+export const passwordSetupLink = onRequest({ ...runAs("auth") }, async (req, res) => {
   const source = req.method === "POST" ? (req.body ?? {}) : req.query;
   const uid = String(source.u ?? "").trim();
   const token = String(source.t ?? "").trim();

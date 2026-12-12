@@ -1,5 +1,8 @@
 package com.example.design
 
+import com.example.ui.viewmodel.billing
+import coil3.imageDecoderEnabled
+import coil3.request.crossfade
 import android.content.res.Configuration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -36,7 +39,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performScrollToNode
 import com.example.R
 import com.example.data.model.COUNTRIES
@@ -70,26 +75,63 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
 
     @get:Rule val compose = androidx.compose.ui.test.junit4.createAndroidComposeRule<androidx.activity.ComponentActivity>()
 
+    /**
+     * The mock listings' photos are network images. With -Pdesign.photoDir (CI downloads them first, with the real clock) they are
+     * read from that folder instead: the render JVM runs at a frozen date (see app/build.gradle.kts), where TLS certificates issued
+     * since then are "not yet valid", and a local file also removes the network timing the gate had to re-render around.
+     */
+    private fun useLocalPhotos() {
+        val dir = System.getProperty("design.photoDir").orEmpty().takeIf { it.isNotBlank() }?.let(::File)?.takeIf { it.isDirectory } ?: return
+        val context = org.robolectric.RuntimeEnvironment.getApplication()
+        coil3.SingletonImageLoader.setUnsafe(
+            coil3.ImageLoader.Builder(context)
+                // Fetch and decode on the main thread, immediately: the photo is on screen before the capture instead of racing it.
+                .coroutineContext(kotlinx.coroutines.Dispatchers.Main.immediate)
+                .crossfade(false)
+                .imageDecoderEnabled(false) // BitmapFactory, as in the app (ProHostApplication) and Coil 2
+                .components {
+                add(coil3.intercept.Interceptor { chain ->
+                    val url = chain.request.data as? String
+                    val local = url?.takeIf { it.startsWith("https://images.unsplash.com/") }?.let { File(dir, it.substringAfterLast('/') + ".jpg") }
+                    if (local != null && local.isFile) chain.withRequest(chain.request.newBuilder().data(local).build()).proceed() else chain.proceed()
+                })
+            }.build()
+        )
+    }
+
     @Test
     fun capture() {
         Assume.assumeTrue(System.getProperty("roborazzi.test.record") == "true")
         // -PdesignOnly=a,b renders just those screens (quick checks); empty = everything.
         val only = System.getProperty("design.only").orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
         Assume.assumeTrue(only.isEmpty() || only.any { screen.startsWith(it) })
+        // -PdesignShard=i/n renders one slice (all variants of a screen stay together): CI runs the 280 renders as parallel jobs.
+        System.getProperty("design.shard").orEmpty().takeIf { it.contains('/') }?.let { shard ->
+            val (index, count) = shard.split('/').map { it.trim().toInt() }
+            Assume.assumeTrue(Math.floorMod(screen.hashCode(), count) == index)
+        }
         val out = File(OUT_DIR).apply { mkdirs() }
         val name = "${screen}_$variant"
+        File(out, "_last_${System.getProperty("design.shard").orEmpty().replace('/', 'o')}.txt").writeText(name) // the render a hung run was in
+        useLocalPhotos()
+        // The profile and Delete account print the app version: render the golden's, so a version bump is never a design change
+        // (1.0.58 -> 1.0.59 changed one digit in 15 renders on 10 Dec 2026). Move it with the golden when it is re-baselined.
+        com.example.util.AppInfo.versionName = GOLDEN_VERSION_NAME
         try {
-            val vm = signedInViewModel(if (screen in HOST_SCREENS) UserRole.PRO_HOST else UserRole.SPECIALIST)
+            // -PdesignData=tutorial: the YouTube guide's screens with neutral sample data (TutorialData), not the design set.
+            val sample = if (TutorialData.enabled) TutorialData.Sample(ar = variant == "ar") else null
+            val vm = if (sample != null) TutorialData.viewModel(screen, sample)
+                else signedInViewModel(if (screen in HOST_SCREENS) UserRole.PRO_HOST else UserRole.SPECIALIST)
             applyVariantToActivity(variant)
             // A text field inside a Dialog window never reports idle under Robolectric (Material's own field included):
             // those overlays run on a manual clock instead of waiting for idle.
-            val manualClock = screen in FIELD_DIALOGS
+            val manualClock = if (sample != null) screen in TutorialData.MANUAL_CLOCK else screen in FIELD_DIALOGS
             if (manualClock) compose.mainClock.autoAdvance = false
             if (manualClock) {
                 // The rule's setContent waits for idle, which a field in a Dialog never reaches: set it on the activity.
-                compose.runOnUiThread { compose.activity.setContent { Variant(variant) { Screen(screen, vm) } } }
+                compose.runOnUiThread { compose.activity.setContent { Variant(variant) { AnyScreen(screen, vm, sample) } } }
             } else {
-                compose.setContent { Variant(variant) { Screen(screen, vm) } }
+                compose.setContent { Variant(variant) { AnyScreen(screen, vm, sample) } }
             }
             if (manualClock) {
                 compose.mainClock.advanceTimeBy(1_000)
@@ -98,12 +140,25 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
                 Thread.sleep(400) // let async image decoding land before the capture
                 compose.waitForIdle()
             }
-            TAPS[screen]?.forEach { tap(it, manualClock) }
+            (sample?.taps ?: TAPS)[screen]?.forEach { tap(it, manualClock) }
             if (manualClock) compose.mainClock.advanceTimeBy(1_000)
-            if (screen in OVERLAYS) captureWithWindows("$OUT_DIR/$name.png")
+            else System.getenv("DESIGN_EXTRA_SETTLE_MS")?.toLongOrNull()?.takeIf { it > 0 }?.let {
+                // Springs in newer Material sheets/dialogs keep running after the idle check: let them end before the capture.
+                compose.mainClock.advanceTimeBy(it)
+                compose.waitForIdle()
+            }
+            // The real Play Billing client answers "can't load plans" from its own thread at an arbitrary moment under Robolectric;
+            // its banner must never be half-present in a render (the golden has none), so a message that already arrived is dismissed.
+            if (vm.billing.billingError.value != null) {
+                compose.runOnUiThread { vm.billing.clearBillingMessages() }
+                if (manualClock) compose.mainClock.advanceTimeBy(100) else compose.waitForIdle()
+            }
+            if (screen in OVERLAYS || sample != null) captureWithWindows("$OUT_DIR/$name.png")
             else compose.onRoot().captureRoboImage(filePath = "$OUT_DIR/$name.png")
         } catch (e: Throwable) {
             File(out, "$name.error.txt").writeText(e.stackTraceToString())
+        } finally {
+            runCatching { compose.mainClock.autoAdvance = true }
         }
     }
 
@@ -116,11 +171,20 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
         val matcher = when (target) {
             is Tap.Res -> hasText(com.example.ui.util.UiText.get(target.id), substring = true)
             is Tap.Literal -> hasText(target.text, substring = true)
+            is Tap.LastLiteral -> hasText(target.text, substring = true)
             is Tap.Label -> hasText(com.example.ui.util.localizedLabel(target.english), substring = true)
             is Tap.Desc -> androidx.compose.ui.test.hasContentDescription(com.example.ui.util.UiText.get(target.id))
+            is Tap.Exact -> hasText(com.example.ui.util.UiText.get(target.id), substring = false)
+            is Tap.Scroll -> hasText(com.example.ui.util.UiText.get(target.id), substring = true)
+            is Tap.Type -> androidx.compose.ui.test.hasSetTextAction()
         }
         runCatching { compose.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(matcher) }
-        compose.onAllNodes(matcher, useUnmergedTree = true).onFirst().performClick()
+        when (target) {
+            is Tap.Scroll -> Unit
+            is Tap.Type -> compose.onAllNodes(matcher).onFirst().performTextInput(target.text)
+            is Tap.LastLiteral -> compose.onAllNodes(matcher, useUnmergedTree = true).onLast().performClick()
+            else -> compose.onAllNodes(matcher, useUnmergedTree = true).onFirst().performClick()
+        }
         if (manualClock) {
             compose.mainClock.advanceTimeBy(800)
         } else {
@@ -133,9 +197,18 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
     sealed interface Tap {
         data class Res(val id: Int) : Tap
         data class Literal(val text: String) : Tap
+
+        /** Taps the last node with this text: the top layer, when a sheet covers a page that shows the same text. */
+        data class LastLiteral(val text: String) : Tap
         /** A data-layer English label, shown translated in the Arabic variant. */
         data class Label(val english: String) : Tap
         data class Desc(val id: Int) : Tap
+        /** The whole text, not a part ("Accept", not the "Accepted (1)" filter). */
+        data class Exact(val id: Int) : Tap
+        /** Only scrolls the control into view (a lower section of a long screen); no click. */
+        data class Scroll(val id: Int) : Tap
+        /** Types into the first text field on screen (a price in a sheet). */
+        data class Type(val text: String) : Tap
     }
 
     /**
@@ -208,6 +281,11 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
     }
 
     @Composable
+    private fun AnyScreen(screen: String, vm: ProHostViewModel, sample: TutorialData.Sample?) {
+        if (sample != null) TutorialData.Screen(screen, vm, sample) else Screen(screen, vm)
+    }
+
+    @Composable
     private fun Screen(screen: String, vm: ProHostViewModel) {
         when (screen) {
             "explore_list" -> Preview01_DiscoveryScreen()
@@ -227,7 +305,7 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
                         viewModel = vm
                     )
                     "my_rentals" -> MyBookingsScreen(viewModel = vm, onNavigateToDiscovery = {}, onSelectSpace = {})
-                    "saved" -> MyFavoritesScreen(viewModel = vm, onSelectSpace = {})
+                    "saved" -> MyFavoritesScreen(viewModel = vm, onSelectSpace = { _, _ -> })
                     "premium" -> OwnerSubscriptionsScreen(viewModel = vm)
                     "profile" -> SpecialistProfileScreen(viewModel = vm)
                     "owner_analytics" -> OwnerAnalyticsScreen(viewModel = vm)
@@ -254,12 +332,16 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
             "auth_password_create" -> LoginAuthScreen(onLoginSuccess = {}, authViewModel = AuthViewModel(vm.repository), initialStepName = "PASSWORD", initialEmail = "rana@example.com", initialIntentName = "CREATE")
             "auth_forgot" -> LoginAuthScreen(onLoginSuccess = {}, authViewModel = AuthViewModel(vm.repository), initialStepName = "FORGOT_PASSWORD", initialEmail = "rana@example.com")
             "auth_reset_sent" -> LoginAuthScreen(onLoginSuccess = {}, authViewModel = AuthViewModel(vm.repository), initialStepName = "RESET_SENT", initialEmail = "rana@example.com")
-            "registration_2" -> LoginAuthScreen(onLoginSuccess = {}, authViewModel = AuthViewModel(vm.repository), initialStepName = "REG_PLACE")
-            "registration_3" -> LoginAuthScreen(onLoginSuccess = {}, authViewModel = AuthViewModel(vm.repository), initialStepName = "REG_WHATSAPP")
+            // Sign-up is one screen since 10 Dec 2026: registration = empty, _2 = filled in, _3 = the WhatsApp number error.
+            "registration_2" -> LoginAuthScreen(onLoginSuccess = {}, authViewModel = AuthViewModel(vm.repository), initialStepName = "REG_PROFILE",
+                initialFullName = "Rana Haddad", initialPhone = "71 234 567")
+            "registration_3" -> LoginAuthScreen(onLoginSuccess = {}, authViewModel = AuthViewModel(vm.repository), initialStepName = "REG_PROFILE",
+                initialFullName = "Rana Haddad", initialPhone = "71", initialPhoneError = true)
             "profile_verify_email" -> {
                 LaunchedEffect(Unit) { vm.showEmailVerificationReminderForTest() }
                 SpecialistProfileScreen(viewModel = vm)
             }
+            "profile_details" -> user?.let { ProfileDetailsPage(viewModel = vm, user = it, onClose = {}) }
             "registration" -> LoginAuthScreen(onLoginSuccess = {}, resumeAtRegistration = true, authViewModel = AuthViewModel(vm.repository))
             "filters" -> ExploreWithFilters()
             "availability_sheet" -> SpaceDetailsScreenContent(
@@ -372,6 +454,8 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
 
     companion object {
         const val OUT_DIR = "build/design-shots"
+        /** The app version the golden baseline (golden-v1058p) was rendered at. */
+        const val GOLDEN_VERSION_NAME = "1.0.58"
 
         val SCREENS = listOf(
             "explore_list", "explore_map", "space_details", "saved", "my_rentals", "profile",
@@ -381,7 +465,7 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
         val OVERLAYS = listOf(
             "splash", "auth_welcome", "auth_providers_signin", "auth_providers_create", "auth_email", "auth_password_signin",
             "auth_password_create", "auth_forgot", "auth_reset_sent", "registration", "registration_2", "registration_3",
-            "profile_verify_email", "filters", "availability_sheet", "request_sent", "requirements",
+            "profile_verify_email", "profile_details", "filters", "availability_sheet", "request_sent", "requirements",
             "requirements_host", "rebook", "edit_booking", "cancel_booking", "country_picker", "legal_documents", "notifications",
             "analytics_consent", "delete_account", "redeem_code", "reject_request", "request_detail", "change_price",
             "listing_wizard_1", "listing_wizard_2", "listing_wizard_3", "listing_wizard_3_empty", "listing_division_sheet",
@@ -396,9 +480,10 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
             "redeem_code" to listOf(Tap.Res(R.string.redeem_code)),
             // The list opens the request's sheet; Reject there asks for an optional reason.
             "reject_request" to listOf(Tap.Literal(mockBooking2.spaceTitle), Tap.Res(R.string.reject)),
-            "listing_wizard_2" to listOf(Tap.Res(R.string.next)),
-            "listing_wizard_3" to listOf(Tap.Res(R.string.next), Tap.Res(R.string.next)),
-            "listing_wizard_3_empty" to listOf(Tap.Res(R.string.next), Tap.Res(R.string.next)),
+            // Since 1.0.60 the wizard has two steps: Your place (its folded "More details" opened for _2), then Divisions.
+            "listing_wizard_2" to listOf(Tap.Res(R.string.more_details)),
+            "listing_wizard_3" to listOf(Tap.Res(R.string.next)),
+            "listing_wizard_3_empty" to listOf(Tap.Res(R.string.next)),
             "delete_listing" to listOf(Tap.Desc(R.string.delete_listing_2)),
             "share_menu" to listOf(Tap.Desc(R.string.share)),
             "change_price_slots" to listOf(Tap.Literal(mockSpace1.title)),
@@ -419,6 +504,8 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
 
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}_{1}")
-        fun params(): List<Array<Any>> = (SCREENS + OVERLAYS).flatMap { s -> VARIANTS.map { v -> arrayOf<Any>(s, v) } }
+        fun params(): List<Array<Any>> =
+            if (TutorialData.enabled) TutorialData.SCREENS.flatMap { s -> TutorialData.VARIANTS.map { v -> arrayOf<Any>(s, v) } }
+            else (SCREENS + OVERLAYS).flatMap { s -> VARIANTS.map { v -> arrayOf<Any>(s, v) } }
     }
 }

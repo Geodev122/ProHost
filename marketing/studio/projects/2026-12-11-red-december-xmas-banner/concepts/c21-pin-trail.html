@@ -1,0 +1,210 @@
+<!doctype html>
+<!-- 21 · Pin trail: at twilight a glowing map route of ProHost pins rises from a chimney on the left, crosses the whole row
+     above a snowy little town and lands on a gift on an office roof on the right. Three centred headers above the route. -->
+<html lang="en"><head><meta charset="utf-8"><title>Pin trail</title>
+<link rel="stylesheet" href="../banner.css"><script src="../shell.js"></script>
+<style>
+  .pano { background: #030a24; }
+  .ctr { text-align: center; }
+  .rd, .offer { text-shadow: 0 6px 40px rgba(3, 10, 36, .7); }
+  .offer { font-size: 104px; line-height: .98; }
+  .code { background: rgba(3, 10, 36, .72); box-shadow: 0 0 60px rgba(253, 99, 29, .25); }
+</style></head>
+<body><div class="pano">
+  <svg class="art" id="art" viewBox="0 0 3104 1350" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#020823"/><stop offset=".34" stop-color="#0a1d55"/><stop offset=".53" stop-color="#26286c"/><stop offset=".63" stop-color="#5b2f72"/><stop offset=".7" stop-color="#b7445f"/><stop offset=".76" stop-color="#f08446"/><stop offset="1" stop-color="#ffc277"/></linearGradient>
+      <radialGradient id="haze" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffb36b" stop-opacity=".55"/><stop offset="1" stop-color="#ffb36b" stop-opacity="0"/></radialGradient>
+      <linearGradient id="bld" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2d66"/><stop offset=".5" stop-color="#121f4c"/><stop offset="1" stop-color="#0a1434"/></linearGradient>
+      <linearGradient id="bld2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2f6e"/><stop offset=".5" stop-color="#18215a"/><stop offset="1" stop-color="#0c163a"/></linearGradient>
+      <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1638"/><stop offset="1" stop-color="#070f2a"/></linearGradient>
+      <linearGradient id="snowcap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#e6eeff"/><stop offset="1" stop-color="#b9c9ef"/></linearGradient>
+      <linearGradient id="win" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe6a6"/><stop offset="1" stop-color="#ffa94d"/></linearGradient>
+      <linearGradient id="street" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d8cf"/><stop offset=".12" stop-color="#e9effc"/><stop offset="1" stop-color="#a9bde4"/></linearGradient>
+      <linearGradient id="pGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".45" stop-color="#ffcb5c"/><stop offset="1" stop-color="#c98a16"/></linearGradient>
+      <linearGradient id="pOrange" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd0a1"/><stop offset=".45" stop-color="#fd631d"/><stop offset="1" stop-color="#b8380a"/></linearGradient>
+      <linearGradient id="pRed" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9aa3"/><stop offset=".45" stop-color="#ff3448"/><stop offset="1" stop-color="#9e0f20"/></linearGradient>
+      <radialGradient id="pGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffdc8e" stop-opacity=".8"/><stop offset=".4" stop-color="#fd631d" stop-opacity=".25"/><stop offset="1" stop-color="#fd631d" stop-opacity="0"/></radialGradient>
+      <radialGradient id="giftGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff3c9" stop-opacity=".95"/><stop offset=".25" stop-color="#ffcb5c" stop-opacity=".5"/><stop offset=".6" stop-color="#fd631d" stop-opacity=".16"/><stop offset="1" stop-color="#fd631d" stop-opacity="0"/></radialGradient>
+      <linearGradient id="box" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b3101f"/><stop offset=".35" stop-color="#ff3448"/><stop offset=".7" stop-color="#e01b2e"/><stop offset="1" stop-color="#8e0b18"/></linearGradient>
+      <linearGradient id="lid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a6a"/><stop offset="1" stop-color="#c01426"/></linearGradient>
+      <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b9821b"/><stop offset=".5" stop-color="#ffe08a"/><stop offset="1" stop-color="#b9821b"/></linearGradient>
+      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+      <filter id="b6" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+      <filter id="b14" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+      <filter id="b30" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="30"/></filter>
+      <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#020823" flood-opacity=".55"/></filter>
+    </defs>
+    <rect width="3104" height="1350" fill="url(#sky)"/>
+    <ellipse cx="1552" cy="1000" rx="1900" ry="260" fill="url(#haze)"/>
+    <g id="stars"></g>
+    <g id="smoke"></g>
+    <g id="town"></g>
+    <g id="route"></g>
+    <g id="gift"></g>
+    <g id="pins"></g>
+    <g id="flakes"></g>
+  </svg>
+  <div class="logo" style="left:98px;top:82px"><i></i>ProHost</div>
+  <div class="blk ctr" style="left:110px;top:214px;width:880px">
+    <div class="kicker">Merry Christmas</div>
+    <div class="rd" style="margin-top:24px;font-size:170px"><em>Red</em><br>December</div>
+  </div>
+  <div class="blk ctr" style="left:1112px;top:214px;width:880px">
+    <div class="kicker">Delivered to new hosts</div>
+    <div class="offer" style="margin-top:30px">12 months<br>of Premium,<br><b>free.</b></div>
+  </div>
+  <div class="blk ctr" style="left:2124px;top:236px;width:880px">
+    <div class="code"><small>Your code</small><span>REDDECEMBER</span></div>
+    <div class="fine" style="margin:24px auto 0;width:560px">New hosts · 1 listing, yearly plan ·<br>use the code by 31 Dec</div>
+  </div>
+</div>
+<script>
+window.bannerReady = false;
+(function () {
+  const $ = (id) => document.getElementById(id);
+  stars($("stars"), { n: 320, y1: 760, sparkles: 16, seed: 21 });
+
+  // ---------- the town ----------
+  const T = $("town"), wr = rng(77);
+  const GROUND = 1262;
+  function windows(x0, x1, y0, y1, cols, rows, w, h) {
+    const gx = (x1 - x0 - cols * w) / (cols + 1), gy = (y1 - y0 - rows * h) / (rows + 1);
+    for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) {
+      const x = x0 + gx + c * (w + gx), y = y0 + gy + r * (h + gy), lit = wr() < .72;
+      if (lit) el("rect", { x: x - 10, y: y - 10, width: w + 20, height: h + 20, rx: 10, fill: "#ffb347", opacity: .28, filter: "url(#glow)" }, T);
+      el("rect", { x, y, width: w, height: h, rx: 3, fill: lit ? "url(#win)" : "#1f2f68" }, T);
+      el("path", { d: `M${x + w / 2} ${y}V${y + h}M${x} ${y + h * .45}H${x + w}`, stroke: lit ? "#a8571d" : "#0e1a44", "stroke-width": 3, opacity: .7 }, T);
+      el("rect", { x: x - 4, y: y + h - 2, width: w + 8, height: 7, rx: 2, fill: "#e8f0ff", opacity: .9 }, T);
+    }
+  }
+  function snowLine(d) { el("path", { d, fill: "url(#snowcap)" }, T); }
+  function chimney(x, top, base) {
+    el("rect", { x: x - 22, y: top, width: 44, height: base - top, fill: "#5a2433" }, T);
+    el("rect", { x: x - 22, y: top, width: 44, height: base - top, fill: "url(#roof)", opacity: .45 }, T);
+    el("rect", { x: x - 28, y: top - 14, width: 56, height: 18, rx: 6, fill: "url(#snowcap)" }, T);
+  }
+  function house(x0, x1, peak, eave, fill, chim) {
+    const mid = (x0 + x1) / 2;
+    el("rect", { x: x0, y: eave - 4, width: x1 - x0, height: 1350 - eave, fill }, T);
+    if (chim) chimney(chim[0], chim[1], peak + (eave - peak) * Math.abs(chim[0] - mid) / ((x1 - x0) / 2) + 20);
+    el("path", { d: `M${x0 - 18} ${eave + 4}L${mid} ${peak}L${x1 + 18} ${eave + 4}Z`, fill: "url(#roof)" }, T);
+    snowLine(`M${x0 - 24} ${eave + 4}L${mid} ${peak - 14}L${x1 + 24} ${eave + 4}L${x1 + 10} ${eave + 14}L${mid} ${peak + 14}L${x0 - 10} ${eave + 14}Z`);
+    for (let k = 0; k < 7; k++) { const t = (k + .5) / 7, x = x0 - 10 + t * (x1 - x0 + 20); el("path", { d: `M${x - 5} ${eave + 12}L${x + 5} ${eave + 12}L${x} ${eave + 26 + (k % 3) * 8}Z`, fill: "#dfe8ff", opacity: .9 }, T); }
+    const iw = x1 - x0;
+    el("circle", { cx: mid, cy: peak + (eave - peak) * .62, r: 16, fill: "url(#win)" }, T);
+    windows(x0, x1, eave + 30, GROUND - 10, iw > 240 ? 3 : 2, 2, 46, 64);
+  }
+  function block(x0, x1, top, fill, cols, rows, ww, wh) {
+    el("rect", { x: x0, y: top, width: x1 - x0, height: 1350 - top, fill }, T);
+    el("rect", { x: x0 - 10, y: top - 6, width: x1 - x0 + 20, height: 22, fill: "#0b1538" }, T);
+    let d = `M${x0 - 16} ${top + 10}`;
+    for (let x = x0 - 16; x <= x1 + 16; x += 30) d += `Q${x + 15} ${top - 26} ${x + 30} ${top - 8}`;
+    snowLine(d + `L${x1 + 16} ${top + 14}L${x0 - 16} ${top + 14}Z`);
+    windows(x0, x1, top + 34, GROUND - 14, cols, rows, ww, wh);
+  }
+  // left to right; buildings run through both seams
+  house(-20, 250, 900, 1012, "url(#bld)", [190, 905]);
+  house(250, 520, 870, 990, "url(#bld2)");
+  block(512, 770, 930, "url(#bld)", 3, 3, 44, 60);
+  house(770, 1010, 860, 980, "url(#bld2)", [900, 860]);
+  block(996, 1196, 950, "url(#bld)", 2, 3, 46, 58);
+  house(1196, 1440, 890, 1000, "url(#bld2)", [1260, 900]);
+  block(1432, 1712, 850, "url(#bld)", 4, 4, 40, 58);
+  house(1712, 1934, 900, 1010, "url(#bld2)");
+  block(1926, 2196, 905, "url(#bld)", 3, 3, 46, 60);
+  house(2196, 2430, 910, 1016, "url(#bld2)", [2370, 920]);
+  block(2424, 2884, 925, "url(#bld)", 5, 3, 46, 60);
+  house(2884, 3130, 880, 1000, "url(#bld2)", [2960, 880]);
+  // bulb strings through the seams, and over the left street
+  bulbs(T, 870, 1028, 1236, 1040, 60, { n: 16, r: 8 });
+  bulbs(T, 1880, 1046, 2250, 1052, 64, { n: 16, r: 8 });
+  bulbs(T, 300, 1036, 560, 1004, 40, { n: 11, r: 7 });
+  bulbs(T, 2560, 1000, 2860, 1000, 50, { n: 13, r: 7 });
+  // the street, with little lit trees
+  let d = `M0 1350L0 ${GROUND}`;
+  for (let x = 0; x <= 3144; x += 40) d += `L${x} ${GROUND + 6 * Math.sin(x / 90) + 4 * Math.sin(x / 33)}`;
+  el("path", { d: d + "L3104 1350Z", fill: "url(#street)" }, T);
+  function tree(x, base, h) {
+    for (let k = 0; k < 3; k++) { const y0 = base - h + k * h * .26, w = h * (.2 + k * .12); el("path", { d: `M${x} ${y0}L${x + w} ${y0 + h * .4}L${x - w} ${y0 + h * .4}Z`, fill: k % 2 ? "#0b4a3a" : "#0e5a44" }, T); }
+    const tr = rng(x | 0);
+    for (let i = 0; i < 9; i++) { const yy = base - h * .8 + tr() * h * .7, ww = (yy - (base - h)) * .45; el("circle", { cx: x + (tr() - .5) * ww, cy: yy, r: 4.5, fill: ["#ffdc8e", "#ff3448", "#fd631d"][i % 3] }, T); }
+    el("path", { d: `M${x} ${base - h - 18}l6 12l13 2l-10 9l3 13l-12-7l-12 7l3-13l-10-9l13-2z`, fill: "#ffdc8e" }, T);
+  }
+  tree(420, GROUND + 10, 170); tree(1330, GROUND + 12, 150); tree(2120, GROUND + 10, 160); tree(2990, GROUND + 12, 150);
+  const sr = rng(9);
+  for (let i = 0; i < 160; i++) el("circle", { cx: sr() * 3104, cy: GROUND + 14 + sr() * 76, r: 1 + sr() * 1.8, fill: "#fff", opacity: .85 }, T);
+
+  // chimney smoke
+  const S = $("smoke");
+  [[900, 846], [1260, 886], [2370, 906], [2960, 866]].forEach(([x, y], j) => {
+    for (let i = 0; i < 6; i++) el("circle", { cx: x + i * 16 + Math.sin(i + j) * 10, cy: y - 30 - i * 40, r: 18 + i * 8, fill: "#c9b6d8", opacity: .16 - i * .02, filter: "url(#b14)" }, S);
+  });
+
+  // ---------- the route ----------
+  const R = $("route");
+  const routeD = "M190 878 C 420 760, 700 742, 980 752 S 1420 690, 1640 700 S 2080 744, 2300 742 S 2560 690, 2652 720";
+  el("path", { d: routeD, fill: "none", stroke: "#fd631d", "stroke-width": 70, opacity: .28, filter: "url(#b30)" }, R);
+  el("path", { d: routeD, fill: "none", stroke: "#ffcb5c", "stroke-width": 22, opacity: .55, filter: "url(#b14)", "stroke-linecap": "round" }, R);
+  el("path", { d: routeD, fill: "none", stroke: "#fff3d0", "stroke-width": 7, "stroke-dasharray": "22 16", "stroke-linecap": "round" }, R);
+  const path = el("path", { d: routeD, fill: "none" }, R);
+  const L = path.getTotalLength();
+  // glints along the route
+  const gr = rng(4);
+  for (let i = 0; i < 90; i++) {
+    const p = path.getPointAtLength(gr() * L), dx = (gr() - .5) * 120, dy = (gr() - .5) * 90, s = 2 + gr() * 7;
+    const x = p.x + dx, y = p.y + dy;
+    el("path", { d: `M${x} ${y - s}Q${x} ${y} ${x + s} ${y}Q${x} ${y} ${x} ${y + s}Q${x} ${y} ${x - s} ${y}Q${x} ${y} ${x} ${y - s}Z`, fill: "#fff6dc", opacity: (.4 + gr() * .6).toFixed(2) }, R);
+  }
+
+  // ---------- the gift on the roof ----------
+  const G = $("gift"), gx = 2652, roofY = 925;
+  el("circle", { cx: gx, cy: roofY - 110, r: 330, fill: "url(#giftGlow)" }, G);
+  for (let i = 0; i < 14; i++) {
+    const a = -Math.PI + (i + .5) * Math.PI / 14, len = 170 + (i % 3) * 55;
+    el("path", { d: `M${gx} ${roofY - 120}L${gx + Math.cos(a - .04) * len} ${roofY - 120 + Math.sin(a - .04) * len}L${gx + Math.cos(a + .04) * len} ${roofY - 120 + Math.sin(a + .04) * len}Z`, fill: "#ffcb5c", opacity: .16, filter: "url(#b6)" }, G);
+  }
+  el("ellipse", { cx: gx, cy: roofY - 4, rx: 130, ry: 12, fill: "#020823", opacity: .35 }, G);
+  el("rect", { x: gx - 100, y: roofY - 140, width: 200, height: 140, rx: 6, fill: "url(#box)" }, G);
+  el("rect", { x: gx - 100, y: roofY - 140, width: 200, height: 140, rx: 6, fill: "url(#roof)", opacity: .18 }, G);
+  el("rect", { x: gx - 15, y: roofY - 140, width: 30, height: 140, fill: "url(#gold)" }, G);
+  el("rect", { x: gx - 112, y: roofY - 176, width: 224, height: 42, rx: 7, fill: "url(#lid)", filter: "url(#sh)" }, G);
+  el("rect", { x: gx - 15, y: roofY - 176, width: 30, height: 42, fill: "url(#gold)" }, G);
+  el("rect", { x: gx - 104, y: roofY - 172, width: 208, height: 7, rx: 3, fill: "#fff", opacity: .3 }, G);
+  // bow
+  el("path", { d: `M${gx} ${roofY - 180}C${gx - 30} ${roofY - 250} ${gx - 120} ${roofY - 250} ${gx - 100} ${roofY - 196}C${gx - 90} ${roofY - 172} ${gx - 40} ${roofY - 176} ${gx} ${roofY - 180}Z`, fill: "url(#gold)", stroke: "#9c6a12", "stroke-width": 3 }, G);
+  el("path", { d: `M${gx} ${roofY - 180}C${gx + 30} ${roofY - 250} ${gx + 120} ${roofY - 250} ${gx + 100} ${roofY - 196}C${gx + 90} ${roofY - 172} ${gx + 40} ${roofY - 176} ${gx} ${roofY - 180}Z`, fill: "url(#gold)", stroke: "#9c6a12", "stroke-width": 3 }, G);
+  el("path", { d: `M${gx - 8} ${roofY - 176}L${gx - 50} ${roofY - 120}L${gx - 34} ${roofY - 118}L${gx - 20} ${roofY - 130}Z`, fill: "#e0a93a" }, G);
+  el("path", { d: `M${gx + 8} ${roofY - 176}L${gx + 50} ${roofY - 120}L${gx + 34} ${roofY - 118}L${gx + 20} ${roofY - 130}Z`, fill: "#e0a93a" }, G);
+  el("ellipse", { cx: gx, cy: roofY - 182, rx: 20, ry: 16, fill: "#ffd66e", stroke: "#9c6a12", "stroke-width": 3 }, G);
+  // landing sparkle
+  const sx = gx, sy = roofY - 214, ss = 70;
+  el("circle", { cx: sx, cy: sy, r: 60, fill: "#fff3c9", opacity: .55, filter: "url(#glow)" }, G);
+  el("path", { d: `M${sx} ${sy - ss}Q${sx} ${sy} ${sx + ss} ${sy}Q${sx} ${sy} ${sx} ${sy + ss}Q${sx} ${sy} ${sx - ss} ${sy}Q${sx} ${sy} ${sx} ${sy - ss}Z`, fill: "#fffaf0" }, G);
+
+  // ---------- the pins ----------
+  const P = $("pins"), fills = ["url(#pGold)", "url(#pOrange)", "url(#pRed)"];
+  function pin(x, y, r, fill, big) {
+    const cy = y - 1.8 * r;
+    el("circle", { cx: x, cy, r: r * 3, fill: "url(#pGlow)" }, P);
+    el("ellipse", { cx: x, cy: y + 2, rx: r * .7, ry: r * .2, fill: "#020823", opacity: .35 }, P);
+    el("path", { d: `M${x} ${y}C${x - .48 * r} ${y - .65 * r} ${x - r} ${cy + .65 * r} ${x - r} ${cy}A${r} ${r} 0 1 1 ${x + r} ${cy}C${x + r} ${cy + .65 * r} ${x + .48 * r} ${y - .65 * r} ${x} ${y}Z`, fill, filter: "url(#sh)" }, P);
+    el("circle", { cx: x, cy, r: r * .46, fill: "#001f4e" }, P);
+    if (big) el("path", { d: `M${x - r * .24} ${cy + r * .02}L${x - r * .06} ${cy + r * .2}L${x + r * .28} ${cy - r * .2}`, fill: "none", stroke: "#fd631d", "stroke-width": r * .12, "stroke-linecap": "round", "stroke-linejoin": "round" }, P);
+    else el("circle", { cx: x, cy, r: r * .16, fill: "#ffdc8e" }, P);
+    el("ellipse", { cx: x - r * .42, cy: cy - r * .44, rx: r * .22, ry: r * .13, fill: "#fff", opacity: .7, transform: `rotate(-40 ${x - r * .42} ${cy - r * .44})` }, P);
+  }
+  const N = 15;
+  for (let i = 0; i < N; i++) {
+    const t = i / (N - 1), at = L * (.02 + .9 * Math.pow(t, .92));
+    let p = path.getPointAtLength(at);
+    // keep pins clear of the seams so none is split by the grid gap
+    for (const s of SEAMS) if (Math.abs(p.x - s) < 36) p = path.getPointAtLength(at + (p.x < s ? -40 : 40));
+    const r = 13 + 27 * Math.pow(t, 1.15);
+    pin(p.x, p.y, r, fills[i % 3], i === N - 1);
+  }
+
+  snow($("flakes"), { n: 200, seed: 31, r0: 1.2, r1: 3.6, o0: .25, o1: .8 });
+  window.bannerReady = true;
+})();
+</script></body></html>

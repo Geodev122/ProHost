@@ -1,0 +1,85 @@
+[
+  {
+    "post": "rdad_reel",
+    "voice": "Achird",
+    "gender": "male",
+    "lines": [
+      {
+        "line": 1,
+        "engine": "chirp3-hd/en-GB",
+        "start": 0.25,
+        "end": 1.99,
+        "sceneEnd": 1.9921666666666666,
+        "spoken": 1.75,
+        "tempo": 1.0,
+        "text": "Your clinic costs you money every day."
+      },
+      {
+        "line": 2,
+        "engine": "chirp3-hd/en-GB",
+        "start": 2.35,
+        "end": 4.23,
+        "sceneEnd": 4.230166666666667,
+        "spoken": 1.88,
+        "tempo": 1.0,
+        "text": "But most of the week, it's empty."
+      },
+      {
+        "line": 3,
+        "engine": "chirp3-hd/en-GB",
+        "start": 4.59,
+        "end": 9.99,
+        "sceneEnd": 9.985333333333333,
+        "spoken": 5.4,
+        "tempo": 1.0,
+        "text": "On Pro-Host, doctors and therapists book those empty hours: by the hour, the shift or the day."
+      },
+      {
+        "line": 4,
+        "engine": "chirp3-hd/en-GB",
+        "start": 10.35,
+        "end": 12.75,
+        "sceneEnd": 12.752583333333334,
+        "spoken": 2.41,
+        "tempo": 1.0,
+        "text": "Listing your space is the only part you pay for."
+      },
+      {
+        "line": 5,
+        "engine": "chirp3-hd/en-GB",
+        "start": 13.11,
+        "end": 16.8,
+        "sceneEnd": 16.796499999999998,
+        "spoken": 3.69,
+        "tempo": 1.0,
+        "text": "This December, with code Red December, your first year is free."
+      },
+      {
+        "line": 6,
+        "engine": "chirp3-hd/en-GB",
+        "start": 17.16,
+        "end": 20.61,
+        "sceneEnd": 20.610333333333333,
+        "spoken": 3.45,
+        "tempo": 1.0,
+        "text": "Download Pro-Host and list your office or clinic before the end of December."
+      },
+      {
+        "line": 7,
+        "engine": "chirp3-hd/en-GB",
+        "start": 20.97,
+        "end": 23.23,
+        "sceneEnd": 23.229541666666666,
+        "spoken": 2.26,
+        "tempo": 1.0,
+        "text": "Looking for a clinic? Booking is always free."
+      }
+    ],
+    "trackSeconds": 24.76,
+    "flow": {
+      "lead": 0.25,
+      "gap": 0.36,
+      "tail": 1.6
+    }
+  }
+]

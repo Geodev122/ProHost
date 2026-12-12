@@ -79,7 +79,7 @@ What changed:
 2. **Plan switches.** Monthly → yearly uses `CHARGE_FULL_PRICE`: the yearly price is charged now and Google Play turns the
    unused part of the paid month into extra days on the year (renews ≈ 1 year + those days). Yearly → monthly uses
    `DEFERRED` (takes effect at the yearly renewal date).
-3. **Remove the hard-coded GA4 secret** from `functions/src/admin/ga4Config.ts` and `scripts/seed-ga4-config.mjs` (it now lives in `app_config/ga4`).
+3. ~~**Remove the hard-coded GA4 secret**~~ Done: the code reads it from `app_config/ga4` / the environment (checked 2 Dec 2026).
 
 ## 2. How to check billing & monetization health
 
@@ -271,7 +271,7 @@ Code shared as https://pro-host.tech/redeem?code=XXXX   (or in-app: prohost://re
 
 | # | Recommendation | Status |
 |---|---|---|
-| 1 | Baseline Profile | **Partly done.** A hand-written startup profile (`app/src/main/baseline-prof.txt`) covers the launch → Explore path and is compiled into release builds. Compose, Firebase and Coil ship their own library profiles. **Still to do in Android Studio:** add a `:baselineprofile` module (`androidx.baselineprofile` + macrobenchmark), run *Generate Baseline Profile* on a device or emulator, and replace the hand-written file with the generated one. |
+| 1 | Baseline Profile | **Done (3 Dec 2026, C12).** `app/src/main/baseline-prof.txt` = the hand-written launch → Explore rules plus 31,700 startup rules generated on an emulator by the opt-in `:baselineprofile` module (Macrobenchmark 1.5.0, `BaselineProfileRule`). Regenerate with Actions → **Baseline Profile** (it commits the merged file back to the branch). Ships with the next Android release. |
 | 2 | Stable list keys | **Done.** Every live, data-backed list is keyed by its id: Explore, My Bookings, Favorites, Owner Hub, Renting Progress, Analytics, admin users and listings, plus the admin and drawer audit logs and push alerts. The remaining unkeyed `items()` iterate fixed option lists (weekdays, months, enum values, colour presets), where keys make no difference. |
 | 3 | Image sizes | **Already correct.** Listing and map cards request sized images (800 / 200 px), and avatars request 256 px. The other thumbnails use Coil 2.7 `AsyncImage`, which decodes at the composable's own size when none is given. |
 | 4 | Firestore pagination | **Deferred on purpose.** Explore filters and searches client-side over the full live list, so paging it means moving search and filters server-side. Revisit at about 1,000 listings or users. Firestore's offline cache already makes repeat loads cheap. |

@@ -1,0 +1,50 @@
+<!doctype html>
+<!-- Studio template: Reel cover (1080x1920) in the @prohost.app grid look (kit/grid.css), the default for every cover.
+     ?theme=dark (navy + orange CTA block) or ?theme=light (paper + orange band); ?lang=ar for Arabic.
+     Pick the theme that alternates with the newest tile on the grid (covertest.js --grid warns when two in a row match).
+     The grid shows the middle 1080x1440 (y 240-1680) as a 3:4 tile; the Reels UI covers the top 250, bottom 450 and right
+     150. All text sits in y 300-1470, x 76-930, so it reads in both. The light band runs to the bottom edge; its text is
+     above y 1470, so it holds one line.
+     Still: node ../../kit/render.js cover.html --preview --stills 0      ("cover.html?theme=light&lang=ar")
+     Test:  node ../../kit/covertest.js out/cover_t00.00.png --grid ../../../live/post01.jpg,../../../live/post02.jpg,../../../live/post03.jpg
+     Copy into a project with: node ../../kit/new.js reel "<slug>"  (the copy points to the kit by itself). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reel cover</title>
+<link rel="stylesheet" href="../../kit/grid.css">
+<script src="../../kit/motion.js"></script>
+</head>
+<body>
+  <section class="g g-cover" id="f">
+    <div class="g-logo"><i class="g-mark"></i><span>ProHost</span></div>
+    <div class="g-stack">
+      <div class="g-eyebrow" id="eyebrow"></div>
+      <div class="g-h" id="h"></div>
+      <div class="g-rule"></div>
+      <div class="g-sub" id="sub"></div>
+      <div class="g-cta" id="cta"></div>
+    </div>
+    <div class="g-band" id="band"><div class="t" id="bt"></div></div>
+  </section>
+  <script>
+    const q = new URLSearchParams(location.search);
+    const lang = q.get("lang") === "ar" ? "ar" : "en";
+    const theme = q.get("theme") === "light" ? "light" : "dark";
+    // Copy: at most ~6 words in the headline, the voice file decides the words (marketing/studio/voice/prohost.md).
+    // Arabic is Lebanese and written for itself, not translated.
+    const C = {
+      en: { eyebrow: "Red December", h: "Your first<br>year, free.", sub: "List your office or clinic on ProHost before 31 December.",
+        cta: "Code REDDECEMBER", bt: "Code REDDECEMBER" },
+      ar: { eyebrow: "ديسمبر الأحمر", h: "أوّل سنة<br>ببلاش.", sub: "حطّ مكتبك أو عيادتك على ProHost قبل <span dir=\"ltr\">31</span>&nbsp;ديسمبر.",
+        cta: "الكود REDDECEMBER", bt: "الكود REDDECEMBER" },
+    }[lang];
+    for (const k of Object.keys(C)) document.getElementById(k).innerHTML = C[k];
+    const f = document.getElementById("f");
+    f.classList.add(theme === "light" ? "g-light" : "g-dark");
+    // One orange block per frame: the CTA block on navy, the band on paper.
+    document.getElementById(theme === "light" ? "cta" : "band").remove();
+    S.scene({ w: 1080, h: 1920, dur: 1, fps: 30, safe: "vertical", lang, dir: lang === "ar" ? "rtl" : "ltr" });
+  </script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!doctype html>
+<!-- 8 · Frosted window: one wide three-pane window seen from the snowy street at night. The glass is frosted over; the
+     words were wiped through the frost with a finger, so a warm, lit office (bokeh lights, a desk lamp, a Christmas
+     tree) shows through the letters and a round peephole. The mullions sit on the grid's seams, the garland, the
+     frost and the room behind run straight across. -->
+<html lang="en"><head><meta charset="utf-8"><title>Frosted window</title>
+<link rel="stylesheet" href="../banner.css"><script src="../shell.js"></script>
+<style>
+  .pano { background: #000d24; color: var(--navy); }
+  .kicker.k { color: #b3172a; letter-spacing: 5px; }
+  .offer.o { color: var(--navy); font-size: 80px; }
+  .offer.o b { color: #c2410c; }
+  .note { position: absolute; left: 2150px; top: 812px; width: 600px; padding: 34px 36px 30px; transform: rotate(-2.5deg);
+    background: linear-gradient(170deg, #fffdf4, #f4ecd8); box-shadow: 0 22px 36px rgba(0, 13, 36, .35); color: var(--navy); }
+  .note small { display: block; font: 600 22px/1 var(--sans); letter-spacing: 6px; text-transform: uppercase; color: #b3172a; }
+  .note b { display: block; margin-top: 12px; font: 800 66px/1 var(--sans); letter-spacing: 1px; }
+  .tape { position: absolute; width: 150px; height: 46px; background: rgba(255, 244, 214, .72); box-shadow: 0 2px 4px rgba(0,0,0,.12); }
+  .fine.f { color: #0b3470; opacity: .9; }
+</style></head>
+<body><div class="pano">
+  <svg class="art" id="art" viewBox="0 0 3104 1350" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f0f08"/><stop offset=".45" stop-color="#86280f"/><stop offset="1" stop-color="#c9561c"/></linearGradient>
+      <linearGradient id="outer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#001f4e"/><stop offset="1" stop-color="#000d24"/></linearGradient>
+      <linearGradient id="frost" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f8fe"/><stop offset=".5" stop-color="#e3ecf8"/><stop offset="1" stop-color="#f6f9ff"/></linearGradient>
+      <radialGradient id="edge" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".9"/></radialGradient>
+      <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#062754"/><stop offset=".3" stop-color="#1a4d93"/><stop offset=".55" stop-color="#0c3470"/><stop offset="1" stop-color="#041b40"/></linearGradient>
+      <linearGradient id="woodH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a4d93"/><stop offset=".5" stop-color="#0c3470"/><stop offset="1" stop-color="#041b40"/></linearGradient>
+      <linearGradient id="pineG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#14704f"/><stop offset="1" stop-color="#073b2c"/></linearGradient>
+      <linearGradient id="gift1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3313f"/><stop offset="1" stop-color="#8c0b1d"/></linearGradient>
+      <linearGradient id="gift2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b5aa8"/><stop offset="1" stop-color="#062754"/></linearGradient>
+      <filter id="b6"><feGaussianBlur stdDeviation="6"/></filter>
+      <filter id="b24" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="24"/></filter>
+      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+      <filter id="wipeEdge"><feGaussianBlur stdDeviation="2.6"/></filter>
+      <filter id="speck" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4"/>
+        <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.5 0 0 0 -.62"/></filter>
+      <filter id="cloud" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".0035 .006" numOctaves="3" seed="9"/>
+        <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 1.1 0 -.35"/></filter>
+      <g id="room"></g>
+      <mask id="wipe" maskUnits="userSpaceOnUse" x="0" y="0" width="3104" height="1350"><rect width="3104" height="1350" fill="#fff"/><g id="wipes" filter="url(#wipeEdge)"></g></mask>
+      <clipPath id="glass"><rect x="100" y="132" width="2904" height="1050"/></clipPath>
+    </defs>
+    <rect width="3104" height="1350" fill="url(#outer)"/>
+    <g clip-path="url(#glass)">
+      <use href="#room"/>
+      <g mask="url(#wipe)">
+        <use href="#room" filter="url(#b24)"/>
+        <rect x="100" y="132" width="2904" height="1050" fill="url(#frost)" opacity=".86"/>
+        <rect x="100" y="132" width="2904" height="1050" filter="url(#cloud)" opacity=".55"/>
+        <rect x="100" y="132" width="2904" height="1050" filter="url(#speck)" opacity=".5"/>
+        <g id="paneEdges"></g>
+      </g>
+    </g>
+    <g id="frame"></g>
+    <g id="deco"></g>
+    <g id="flakes"></g>
+  </svg>
+
+  <div class="logo ink" style="left:150px;top:214px"><i></i>ProHost</div>
+  <div class="blk" style="left:154px;top:318px"><div class="kicker k">Merry Christmas from ProHost</div></div>
+  <div class="blk" style="left:2152px;top:214px"><div class="kicker k">A gift for new hosts</div></div>
+  <div class="blk" style="left:2150px;top:676px;width:860px"><div class="offer o">of Premium, <b>free.</b></div></div>
+  <div class="note"><small>Your code</small><b>REDDECEMBER</b>
+    <div class="tape" style="left:-40px;top:-18px;transform:rotate(-24deg)"></div><div class="tape" style="right:-36px;top:-16px;transform:rotate(18deg)"></div></div>
+  <div class="blk" style="left:2160px;top:1010px"><div class="fine f">New hosts · 1 listing, yearly plan · use the code by 31 Dec</div></div>
+</div>
+<script>
+window.bannerReady = false;
+(async function () {
+  await Promise.all([document.fonts.load('800 100px Fraunces'), document.fonts.load('italic 600 100px Fraunces')]);
+  const $ = (id) => document.getElementById(id);
+  const cv = document.createElement("canvas").getContext("2d");
+  const fit = (txt, font, size, maxW) => { cv.font = font.replace("{s}", "100px"); return Math.min(size, maxW / (cv.measureText(txt).width / 100)); };
+
+  // ---------- the warm room behind the glass
+  const R = $("room"), r = rng(17);
+  el("rect", { x: 0, y: 0, width: 3104, height: 1350, fill: "url(#wall)" }, R);
+  const bok = el("g", { filter: "url(#b6)" }, R);
+  for (let i = 0; i < 90; i++) el("circle", { cx: 100 + r() * 2904, cy: 140 + r() * 980, r: 10 + r() * 46,
+    fill: ["#ffd27a", "#ffb347", "#ff6a3a", "#fff0c2"][i % 4], opacity: (.3 + r() * .55).toFixed(2) }, bok);
+  bulbs(R, 100, 250, 3004, 250, 70, { n: 64, r: 8, wire: "#2a0a05" });
+  // the tree (middle)
+  const cx = 1552, base = 1150;
+  el("ellipse", { cx, cy: 760, rx: 360, ry: 380, fill: "#2a0a05", opacity: .55, filter: "url(#b24)" }, R);
+  el("ellipse", { cx, cy: 720, rx: 260, ry: 320, fill: "#ffb347", opacity: .35, filter: "url(#b24)" }, R);
+  for (let k = 0; k < 5; k++) {
+    const y0 = 450 + k * 104, w = 120 + k * 62;
+    el("path", { d: `M${cx} ${y0} L${cx + w} ${y0 + 200} Q${cx} ${y0 + 226} ${cx - w} ${y0 + 200} Z`, fill: "url(#pineG)" }, R);
+  }
+  el("rect", { x: cx - 22, y: 1050, width: 44, height: 50, fill: "#3a1a08" }, R);
+  for (let i = 0; i < 70; i++) {
+    const t = r(), y = 500 + t * 520, half = 90 + t * 330, x = cx + (r() * 2 - 1) * half * .8;
+    const big = r() < .35;
+    if (big) el("circle", { cx: x, cy: y, r: 13, fill: ["#e3313f", "#e9b44c", "#1b5aa8"][i % 3] }, R);
+    else { el("circle", { cx: x, cy: y, r: 14, fill: "#ffd98a", opacity: .4, filter: "url(#glow)" }, R); el("circle", { cx: x, cy: y, r: 4.5, fill: "#fff3c4" }, R); }
+  }
+  el("circle", { cx, cy: 432, r: 60, fill: "#ffdc8e", opacity: .6, filter: "url(#glow)" }, R);
+  el("path", { d: `M${cx} 384 L${cx + 13} 420 L${cx + 50} 422 L${cx + 20} 444 L${cx + 31} 480 L${cx} 458 L${cx - 31} 480 L${cx - 20} 444 L${cx - 50} 422 L${cx - 13} 420 Z`, fill: "#ffdc8e" }, R);
+  [[cx - 250, 1010, 120, 90, "url(#gift1)"], [cx - 120, 1040, 96, 64, "url(#gift2)"], [cx + 40, 1020, 130, 84, "url(#gift2)"], [cx + 180, 1036, 90, 66, "url(#gift1)"]].forEach(([x, y, w, h, f]) => {
+    el("rect", { x, y, width: w, height: h, rx: 4, fill: f }, R); el("rect", { x: x + w / 2 - 8, y, width: 16, height: h, fill: "#e9b44c" }, R); el("rect", { x, y: y + h * .35, width: w, height: 14, fill: "#e9b44c" }, R);
+  });
+
+  // ---------- the wipes: finger-wide letters, the peephole, a few drips
+  const Wp = $("wipes");
+  const wipeText = (txt, x, y, font, size, maxW) => {
+    const s = fit(txt, font, size, maxW);
+    const [w, st] = font.startsWith("italic") ? ["600", "italic"] : ["800", "normal"];
+    const t = el("text", { x, y, fill: "#000", stroke: "#000", "stroke-width": Math.max(8, s * .06), "stroke-linejoin": "round",
+      "font-family": "Fraunces", "font-weight": w, "font-style": st, "font-size": s.toFixed(1) }, Wp);
+    t.textContent = txt;
+    cv.font = font.replace("{s}", s + "px");
+    return { x0: x, x1: x + cv.measureText(txt).width, y, s };
+  };
+  const drip = (x, y, len, w) => el("path", { d: `M${x - w / 2} ${y} L${x - w / 2 + 1} ${y + len} Q${x} ${y + len + w} ${x + w / 2 - 1} ${y + len} L${x + w / 2} ${y} Z`, fill: "#000" }, Wp);
+  const red = wipeText("Red", 150, 590, "italic 600 {s} Fraunces", 250, 820);
+  const dec = wipeText("December", 150, 790, "800 {s} Fraunces", 200, 830);
+  const twelve = wipeText("12", 2140, 500, "800 {s} Fraunces", 300, 800);
+  const months = wipeText("months", 2148, 646, "800 {s} Fraunces", 150, 820);
+  const dr = rng(29);
+  [[dec, 7], [months, 5], [red, 3], [twelve, 3]].forEach(([b, n]) => { for (let i = 0; i < n; i++) drip(b.x0 + 30 + dr() * (b.x1 - b.x0 - 60), b.y - 6, 30 + dr() * 110, 9 + dr() * 6); });
+  // peephole in the middle pane, a hand-wiped oval with a ragged rim
+  let d = "", pr = rng(41);
+  for (let a = 0; a <= 360; a += 6) { const t = a * Math.PI / 180, rr = 1 + (pr() - .5) * .06; d += (a ? "L" : "M") + (1552 + Math.cos(t) * 410 * rr).toFixed(1) + " " + (760 + Math.sin(t) * 370 * rr).toFixed(1); }
+  el("path", { d: d + "Z", fill: "#000" }, Wp);
+  for (let i = 0; i < 5; i++) drip(1380 + dr() * 340, 1112 + dr() * 6, 24 + dr() * 40, 10);
+  // finger doodles: a zigzag tree and a star in the left pane, a small heart in the right
+  const doodle = (d, w) => el("path", { d, fill: "none", stroke: "#000", "stroke-width": w, "stroke-linecap": "round", "stroke-linejoin": "round" }, Wp);
+  doodle("M330 880 L250 960 L300 960 L210 1050 L270 1050 L170 1140 L490 1140 L390 1050 L450 1050 L360 960 L410 960 Z M330 1140 L330 1150", 22);
+  doodle("M690 900 L716 970 L790 972 L732 1016 L754 1088 L690 1046 L626 1088 L648 1016 L590 972 L664 970 Z", 20);
+  // whiter frost in every pane's corners
+  [[100, 1024], [1068, 2036], [2080, 3004]].forEach(([a, b]) => el("rect", { x: a, y: 132, width: b - a, height: 1050, fill: "url(#edge)" }, $("paneEdges")));
+
+  // ---------- the frame: outer wood, mullions on the seams, the sill with snow
+  const F = $("frame");
+  el("rect", { x: 50, y: 82, width: 3004, height: 54, fill: "url(#woodH)" }, F);
+  el("rect", { x: 50, y: 82, width: 54, height: 1120, fill: "url(#wood)" }, F);
+  el("rect", { x: 3000, y: 82, width: 54, height: 1120, fill: "url(#wood)" }, F);
+  [1046, 2058].forEach((x) => { el("rect", { x: x - 24, y: 132, width: 48, height: 1052, fill: "url(#wood)" }, F); el("rect", { x: x - 24, y: 132, width: 48, height: 10, fill: "#000d24", opacity: .4 }, F); });
+  el("rect", { x: 104, y: 132, width: 2896, height: 10, fill: "#000d24", opacity: .35 }, F);
+  // snow piled in the bottom corners of each pane
+  [[104, 1022], [1070, 2034], [2082, 3000]].forEach(([a, b]) => {
+    el("path", { d: `M${a} 1182 L${a} 1150 Q${a + 40} 1140 ${a + 90} 1158 Q${(a + b) / 2} 1176 ${b - 90} 1158 Q${b - 40} 1140 ${b} 1150 L${b} 1182 Z`, fill: "#f6f9ff" }, F);
+  });
+  el("rect", { x: 20, y: 1182, width: 3064, height: 60, fill: "url(#woodH)" }, F);
+  el("rect", { x: 0, y: 1242, width: 3104, height: 18, fill: "#000d24", opacity: .6 }, F);
+  const sr = rng(5);
+  let s = "M16 1190";
+  for (let x = 16; x <= 3088; x += 64) s += ` Q${x + 32} ${1150 + sr() * 18} ${x + 64} ${1174 + sr() * 10}`;
+  el("path", { d: s + " L3088 1198 Q1552 1212 16 1198 Z", fill: "#f6f9ff" }, F);
+  for (let x = 40; x < 3080; x += 52 + sr() * 70) { const l = 10 + sr() * 26; el("path", { d: `M${x} 1196 Q${x + 4} ${1196 + l} ${x + 8} 1196 Z`, fill: "#dfeaf9" }, F); }
+  // the snowdrift in front of the house
+  let g = "M0 1350 L0 1290";
+  for (let x = 0; x <= 3104; x += 160) g += ` Q${x + 80} ${1250 + sr() * 30} ${x + 160} ${1282 + sr() * 16}`;
+  el("path", { d: g + " L3104 1350 Z", fill: "#eef4fd" }, F);
+  el("path", { d: g.replace("M0 1350 L0 1290", "M0 1290") , fill: "none", stroke: "#ffffff", "stroke-width": 4, opacity: .8 }, F);
+
+  // ---------- outside, on top of the glass: the garland with bows, the wreath, snowfall
+  const D = $("deco");
+  const swag = (x0, x1, y, sag) => {
+    const cxs = (x0 + x1) / 2;
+    for (let i = 0; i <= 120; i++) {
+      const t = i / 120, x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cxs + t * t * x1, yy = (1 - t) * (1 - t) * y + 2 * (1 - t) * t * (y + sag * 2) + t * t * y;
+      el("ellipse", { cx: x, cy: yy, rx: 26, ry: 15, fill: i % 2 ? "#0e5a44" : "#13704f", transform: `rotate(${(i * 37) % 180} ${x} ${yy})` }, D);
+    }
+  };
+  swag(60, 1046, 110, 46); swag(1046, 2058, 110, 46); swag(2058, 3044, 110, 46);
+  bulbs(D, 60, 112, 1046, 112, 92, { n: 14, r: 7, wire: "#06362a" });
+  bulbs(D, 1046, 112, 2058, 112, 92, { n: 14, r: 7, wire: "#06362a" });
+  bulbs(D, 2058, 112, 3044, 112, 92, { n: 14, r: 7, wire: "#06362a" });
+  const bow = (x, y, k) => {
+    el("path", { d: `M${x} ${y} C${x - 30 * k} ${y - 46 * k} ${x - 78 * k} ${y - 20 * k} ${x - 66 * k} ${y + 10 * k} C${x - 56 * k} ${y + 30 * k} ${x - 20 * k} ${y + 14 * k} ${x} ${y} Z`, fill: "#d71f30" }, D);
+    el("path", { d: `M${x} ${y} C${x + 30 * k} ${y - 46 * k} ${x + 78 * k} ${y - 20 * k} ${x + 66 * k} ${y + 10 * k} C${x + 56 * k} ${y + 30 * k} ${x + 20 * k} ${y + 14 * k} ${x} ${y} Z`, fill: "#d71f30" }, D);
+    el("path", { d: `M${x - 6} ${y} L${x - 34 * k} ${y + 70 * k} L${x - 16 * k} ${y + 64 * k} L${x - 8 * k} ${y + 80 * k} Z M${x + 6} ${y} L${x + 34 * k} ${y + 70 * k} L${x + 16 * k} ${y + 64 * k} L${x + 8 * k} ${y + 80 * k} Z`, fill: "#a8142a" }, D);
+    el("circle", { cx: x, cy: y, r: 14 * k, fill: "#b3172a" }, D);
+  };
+  bow(1046, 118, 1.2); bow(2058, 118, 1.2);
+  snow($("flakes"), { n: 200, seed: 7, r0: 1.4, r1: 4, o0: .35, o1: .85 });
+  window.bannerReady = true;
+})();
+</script></body></html>

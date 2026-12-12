@@ -1,7 +1,8 @@
 // Content for the pro-host.tech search landing pages. Each page targets one search intent (who is searching, for
 // which room) with its own copy, FAQ (also emitted as FAQPage structured data) and related links.
 // Build: node scripts/website/build-seo-pages.js  →  public/<slug>.html (served at /<slug> via cleanUrls).
-// Rules: no rankings/"best/#1", no invented listings or prices, offer wording matches the Premium terms.
+// Rules: no rankings/"best/#1", no invented listings or prices, offer wording matches the Premium terms and
+// functions/src/billing/offerClaims.ts (Red December is the only promotion; offerClaims.test.ts checks the pages).
 // Positioning: ProHost is open to every market, so slugs, copy and structured data name no country or city.
 // (The pre-2026-10-18 slugs ending in -lebanon / -beirut are 301-redirected in firebase.json, see LEGACY_SLUGS.)
 
@@ -11,8 +12,10 @@ const LEGACY_SLUGS = {
   "therapy-room-rental-beirut": "therapy-room-rental",
   "meeting-room-rental-beirut": "meeting-room-rental",
   "training-room-rental-lebanon": "training-room-rental",
-  "studio-rental-beirut": "studio-rental",
+  "studio-rental-beirut": "coworking-space-rental",
   "office-space-by-the-hour-lebanon": "office-space-by-the-hour",
+  // 10 Dec 2026 (owner): "studio" read as a studio flat or a photo studio; the page became the coworking page.
+  "studio-rental": "coworking-space-rental",
 };
 
 const PAGES = [
@@ -21,7 +24,7 @@ const PAGES = [
     audience: "pros",
     title: "Clinic Room for Rent by the Hour or Shift | ProHost",
     description: "Rent a clinic room by the hour, shift, day or month. Doctors, dentists, dietitians and therapists book rooms in medical centers and private practices on ProHost.",
-    keywords: "clinic for rent by the hour, clinic room rental, medical room by the hour, clinic shift rental, rent a consulting room, doctor office sharing, عيادة للايجار",
+    keywords: "clinic for rent by the hour, clinic room rental, medical office for rent, medical room by the hour, clinic shift rental, rent a consulting room, consultation room rental, doctor office sharing, part-time clinic, dental clinic for rent, physiotherapy room rental, dietitian clinic rental, عيادة للايجار, عيادة للايجار بالساعة, عيادة بالدوام",
     eyebrow: "For doctors & health professionals",
     h1: "Rent a <em>clinic room</em> by the hour or shift",
     lead: "See patients without signing a yearly lease. ProHost lists clinic rooms inside medical centers, polyclinics and private practices. Book the mornings, afternoons or days you need, and pay only for that time.",
@@ -47,7 +50,7 @@ const PAGES = [
     audience: "pros",
     title: "Therapy Room for Rent by the Hour | ProHost",
     description: "Quiet, private therapy and counselling rooms for rent by the hour, half day or month. Psychologists, counsellors and coaches book on ProHost.",
-    keywords: "therapy room rental, counselling room for rent, psychologist office by the hour, rent therapy office, coaching room rental, غرفة علاج نفسي للايجار",
+    keywords: "therapy room rental, therapy office for rent, counselling room for rent, psychologist office by the hour, psychotherapist room rental, rent therapy office part time, coaching room rental, private practice room by the hour, speech therapy room, غرفة علاج نفسي للايجار, عيادة نفسية للايجار, غرفة استشارات للايجار",
     eyebrow: "For psychologists, counsellors & coaches",
     h1: "A quiet <em>therapy room</em>, only for your sessions",
     lead: "Psychologists, psychotherapists, counsellors and coaches use ProHost to book private, soundproofed rooms for the hours they see clients, in calm practices and wellness centers.",
@@ -73,7 +76,7 @@ const PAGES = [
     audience: "pros",
     title: "Meeting & Conference Room Rental by the Hour | ProHost",
     description: "Book meeting rooms and conference rooms by the hour, day or per attendee, from hotels, business centers and coworking spaces, on ProHost.",
-    keywords: "meeting room rental, conference room for rent, meeting room by the hour, hotel conference room rental, boardroom hire, قاعة اجتماعات للايجار",
+    keywords: "meeting room rental, conference room for rent, meeting room by the hour, boardroom hire, hotel conference room rental, interview room rental, workshop room by the day, coworking meeting room, قاعة اجتماعات للايجار, قاعة مؤتمرات للايجار",
     eyebrow: "For teams, consultants & trainers",
     h1: "<em>Meeting rooms</em> and conference rooms, by the hour",
     lead: "From a 4-person meeting room for a client pitch to a conference room for 40, book rooms listed by hotels, business centers and coworking spaces, by the hour, the day or per attendee.",
@@ -99,7 +102,7 @@ const PAGES = [
     audience: "pros",
     title: "Training Room & Classroom Rental | ProHost",
     description: "Rent training rooms, classrooms and workshop spaces by the hour, day or per attendee. Trainers, tutors and course providers book on ProHost.",
-    keywords: "training room rental, classroom for rent, workshop space rental, rent training hall, course room by the hour, قاعة تدريب للايجار",
+    keywords: "training room rental, classroom for rent, workshop space rental, rent training hall, course room by the hour, tutoring room rental, seminar room for rent, قاعة تدريب للايجار, صف للايجار",
     eyebrow: "For trainers, tutors & course providers",
     h1: "Rent a <em>training room</em> or classroom for your next course",
     lead: "Book classrooms and training rooms from training centers, schools, hotels and institutes for an evening course, a weekend workshop or a full-day bootcamp.",
@@ -118,40 +121,40 @@ const PAGES = [
       ["What equipment do training rooms have?", "Each room lists its capacity and facilities, such as a projector or screen, whiteboard, Wi-Fi and a generator. Ask the host on WhatsApp for anything specific."],
       ["How do I find a training room near my trainees?", "Open the map in the app, search the area where your trainees are and filter by space type and pricing formula. The map shows what is open today."],
     ],
-    related: ["meeting-room-rental", "studio-rental", "list-your-space"],
+    related: ["meeting-room-rental", "coworking-space-rental", "list-your-space"],
   },
   {
-    slug: "studio-rental",
+    slug: "coworking-space-rental",
     audience: "pros",
-    title: "Yoga, Fitness & Dance Studio Rental by the Hour | ProHost",
-    description: "Rent yoga, pilates, dance and fitness studios by the hour or per attendee. Instructors book free studio hours on ProHost.",
-    keywords: "studio rental, yoga studio for rent by the hour, dance studio rental, fitness space hire, pilates studio rental, استوديو يوغا للايجار",
-    eyebrow: "For instructors & coaches",
-    h1: "A <em>studio</em> for your classes, by the hour",
-    lead: "Yoga and pilates teachers, dance instructors and personal trainers book studio hours on ProHost, in studios that are quiet outside their own schedule.",
-    img: "yoga", imgAlt: "A light-filled yoga studio available to rent by the hour",
+    title: "Coworking Space & Hot Desk by the Hour or Day | ProHost",
+    description: "Book a coworking desk, hot desk or shared office by the hour, day or month. Freelancers, remote workers and small teams work flexibly on ProHost.",
+    keywords: "coworking space, coworking day pass, hot desk rental, dedicated desk for rent, shared office space, flexible workspace, workspace by the hour, desk for rent by the day, remote work space, coworking for freelancers, مساحة عمل مشتركة, مكتب مشترك للايجار, كووركينغ",
+    eyebrow: "For freelancers, remote workers & small teams",
+    h1: "A <em>coworking desk</em> or shared office, when you need it",
+    lead: "Work from a real desk instead of a café. Book a hot desk for a day, a dedicated desk for the month or a small shared office for your team, in coworking spaces, business centers and offices with spare seats. No long lease.",
+    img: "cowork", imgAlt: "A bright coworking space with shared desks, available by the day",
     why: [
-      ["Teach without your own studio", "Book the hours your class runs, such as weekday evenings or weekend mornings, and grow your following first."],
-      ["Per-attendee or hourly", "Some studios charge per participant, others by the hour. The total is always shown before you request."],
-      ["Keep a regular timetable", "Reserve the same slot every week so your students always know where to find you."],
-      ["Find studios near your students", "Search the map by area and filter by space type and pricing."],
+      ["Day pass or monthly desk", "Book one day when you need focus, or keep the same desk month by month. Stop when your plans change."],
+      ["Hot desk or private room", "Choose a seat in the shared area, a dedicated desk or a closed office for your team, room by room."],
+      ["The basics you work with", "Listings show Wi-Fi, backup power, air conditioning, meeting rooms, coffee and parking before you book."],
+      ["Meet clients nearby", "Many coworking spaces also list meeting rooms by the hour, so client calls and team days stay in one place."],
     ],
-    who: ["Yoga teachers", "Pilates instructors", "Dance teachers", "Personal trainers", "Martial arts coaches", "Meditation guides", "Photographers", "Music teachers"],
-    modes: ["Hourly", "Per attendee", "Daily", "Monthly"],
+    who: ["Freelancers", "Remote workers", "Startup founders", "Software developers", "Designers & content creators", "Consultants", "Students & researchers", "Digital nomads"],
+    modes: ["Daily", "Monthly", "Hourly", "Shift (half day)"],
     faq: [
-      ["Can I rent a yoga studio for one class a week?", "Yes. Book a single hour or a weekly slot. After the host accepts, the slot is reserved on each date of your booking."],
-      ["What does a studio listing show?", "Photos, capacity, facilities such as mats, mirrors, sound system or changing rooms, the pricing method and live availability for each room."],
-      ["Can I photograph or film in a studio?", "Ask the host on WhatsApp from the listing. Many studios welcome photo and video shoots outside class hours."],
-      ["Do I pay ProHost a commission?", "No. Booking is free for instructors. You pay the studio directly."],
+      ["What is the difference between a hot desk and a dedicated desk?", "A hot desk is any free seat in the shared area, booked for the day or the hour. A dedicated desk is the same desk kept for you, usually by the month. Each listing shows which it offers."],
+      ["Can I book a coworking space for just one day?", "Yes. Spaces offered by the day or by the hour can be booked for a single date. You see the price and the open dates before you send the request."],
+      ["Do coworking spaces have backup power and fast Wi-Fi?", "Many hosts list a generator or UPS and their internet in the facilities. Check the listing or ask the host on WhatsApp before you book."],
+      ["Is it free to book?", "Yes. Professionals search and book on ProHost for free; you pay the host directly for the desk or office."],
     ],
-    related: ["training-room-rental", "therapy-room-rental", "list-your-space"],
+    related: ["office-space-by-the-hour", "meeting-room-rental", "list-your-space"],
   },
   {
     slug: "office-space-by-the-hour",
     audience: "pros",
     title: "Office & Desk Rental by the Hour, Day or Month | ProHost",
     description: "Flexible office space: book a private office, desk or coworking space by the hour, day or month, without a long lease, on ProHost.",
-    keywords: "office for rent by the hour, private office rental, coworking day pass, desk rental, flexible office space, shared office, مكتب للايجار بالساعة",
+    keywords: "office for rent by the hour, private office rental, office for rent by the day, small office for rent monthly, flexible office space, shared office, desk rental, coworking day pass, office without long lease, مكتب للايجار بالساعة, مكتب للايجار شهري, مكتب مشترك",
     eyebrow: "For freelancers, consultants & small teams",
     h1: "Flexible <em>office space</em> by the hour, day or month",
     lead: "Book a private office for a day of client calls, a desk for the month or a small office for your team, from coworking spaces, business centers and owners with spare rooms. No long lease.",
@@ -175,12 +178,12 @@ const PAGES = [
   {
     slug: "list-your-space",
     audience: "hosts",
-    title: "Rent Out Your Clinic, Office or Studio Rooms | ProHost",
-    description: "Earn from empty rooms. List your clinic, office, studio, classroom or hotel meeting room on ProHost and rent it by the hour, shift, day, month or per attendee.",
-    keywords: "rent out my clinic, list office space for rent, rent out meeting room, hotel meeting room rental platform, earn from empty rooms, space rental app, اعرض مساحتك للايجار",
+    title: "Rent Out Your Clinic, Office or Coworking Space | ProHost",
+    description: "Earn from empty rooms. List your clinic, therapy room, office, coworking space, classroom or meeting room on ProHost and rent it by the hour, shift, day or month.",
+    keywords: "rent out my clinic, rent out clinic room by the hour, sublet my therapy room, list office space for rent, rent out desks in my coworking space, rent out meeting room, hotel meeting room rental platform, medical center room rental, earn from empty rooms, space rental app, اعرض مساحتك للايجار, أجّر عيادتك بالساعة, أجّر مكتبك",
     eyebrow: "For space owners",
     h1: "Rent out your <em>empty rooms</em> by the hour, shift or month",
-    lead: "Hotels, medical centers, training centers, studios and office owners list on ProHost to fill the hours their rooms sit empty, with verified professionals, a request inbox and live availability that prevents double bookings.",
+    lead: "Medical centers, private clinics, therapy practices, coworking spaces, training centers, hotels and office owners list on ProHost to fill the hours their rooms sit empty, with verified professionals, a request inbox and live availability that prevents double bookings.",
     img: "hotel", imgAlt: "A hotel meeting room listed for rent on ProHost",
     why: [
       ["Five ways to rent each room", "Hourly, shift, daily, monthly or per attendee, with different prices for every room in your space."],
@@ -188,10 +191,10 @@ const PAGES = [
       ["No double bookings", "Accepted bookings lock their slots automatically, and you see occupancy for the week ahead."],
       ["Change prices any time", "Apply a new price now or from the next term; ProHost notifies the affected tenants for you."],
     ],
-    who: ["Hotels", "Medical centers & polyclinics", "Private clinics", "Training centers & institutes", "Yoga & dance studios", "Coworking spaces", "Business centers", "Office owners"],
+    who: ["Medical centers & polyclinics", "Private clinics", "Therapy & counselling practices", "Coworking spaces", "Business centers", "Training centers & institutes", "Hotels", "Office owners"],
     modes: ["Hourly", "Shift", "Daily", "Monthly", "Per attendee"],
     faq: [
-      ["How much does it cost to list my space?", "Publishing and managing listings is part of ProHost Premium, a monthly or yearly subscription billed by Google Play. New subscribers get their first month free on the monthly plan, or 50% off their first year on the yearly plan, and the exact price and billing start date are shown in Google Play before you confirm."],
+      ["How much does it cost to list my space?", "Publishing and managing listings is part of ProHost Premium, a monthly or yearly subscription billed by Google Play or the App Store. Red December: with the code REDDECEMBER, new subscribers get their first year of ProHost Premium (1 listing, yearly plan) free until 31 December 2026; it then renews at the yearly price unless they cancel. Your store shows the price and the date before you confirm."],
       ["Does ProHost take a commission on bookings?", "No. ProHost doesn't charge booking fees or process payments between you and the professional. You agree and settle payment directly."],
       ["Can I list several rooms with different prices?", "Yes. Add every room in your space, each with its own pricing method, schedule and photos."],
       ["Can I decline a request?", "Yes. You see every request before it is confirmed and you accept or decline it, optionally with a reason."],
@@ -203,8 +206,8 @@ const PAGES = [
 const AR = {
   slug: "ar",
   title: "تأجير عيادات ومكاتب وقاعات اجتماعات بالساعة | ProHost",
-  description: "احجز عيادة أو غرفة علاج أو مكتب أو قاعة اجتماعات أو قاعة تدريب أو استوديو بالساعة أو بالدوام أو باليوم أو بالشهر، عبر تطبيق ProHost.",
-  keywords: "عيادة للايجار بالساعة, تأجير عيادة, قاعة اجتماعات للايجار, مكتب للايجار بالساعة, غرفة علاج نفسي للايجار, قاعة تدريب للايجار, استوديو يوغا للايجار, تأجير مساحات عمل",
+  description: "احجز عيادة أو غرفة علاج أو مكتب أو مساحة عمل مشتركة أو قاعة اجتماعات أو قاعة تدريب بالساعة أو بالدوام أو باليوم أو بالشهر، عبر تطبيق ProHost.",
+  keywords: "عيادة للايجار بالساعة, تأجير عيادة, عيادة بالدوام, غرفة علاج نفسي للايجار, غرفة استشارات للايجار, مكتب للايجار بالساعة, مكتب مشترك للايجار, مساحة عمل مشتركة, كووركينغ, قاعة اجتماعات للايجار, قاعة تدريب للايجار, تأجير مساحات عمل",
 };
 
 module.exports = { PAGES, AR, LEGACY_SLUGS };

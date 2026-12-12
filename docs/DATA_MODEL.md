@@ -11,7 +11,7 @@ Written by the host's app (Create listing wizard, Manage page) through
 | Field | Meaning |
 |---|---|
 | `title`, `description`, `spaceCategoryId/Name`, `spaceType` | What the place is (category from the admin schema; `spaceType` is the legacy enum) |
-| `imageUrls` | `[0]` is the brand cover (logo or brand photo). An undivided listing's photos follow it |
+| `imageUrls` | The listing's photos (1.0.60: no cover photo): a whole place's own photos, or each division's first photo in order (`ListingDivisions.photosOf`). An older divided listing's own photos (its old cover) move after its first division's photos when it is next edited |
 | `lat`, `lng` | The pin. Required to publish |
 | `streetAddress`, `district`, `city` | Filled from the pin in the app's language (an Arabic app writes Arabic) and editable |
 | `cityEn` | English copy of the city (1.0.45), so search, filters and the Instagram finder match either language |
@@ -22,23 +22,26 @@ Written by the host's app (Create listing wizard, Manage page) through
 | `subdivisions[]` | The divisions of a **divided** listing (see below). Empty for a whole place |
 | `essentialFacilities`, `complementarySpecialties` | Shared facilities, discipline hashtags |
 | `rules` | House rules. `visitorPolicy` is no longer asked; old values are kept |
-| `schedule` | Opening hours and days of the space |
+| `schedule` | Opening hours and days of the space; `closedDates` (ISO dates). An owner save always sends `closedDates` (`[]` when none), because the merge would keep the stored dates otherwise (1.0.60) |
+| `floorInfo` | The floor: the wizard stores English `Floor n` / `Ground floor` (`FloorInfo`, 1.0.60); older free text is kept until the host changes the floor |
+| `baseMonthlyRateUsd` | Legacy rough monthly figure (display only; the server ignores it): a whole place's monthly equivalent, or for a divided listing the lowest of its priced divisions, 0 when none (1.0.60; it was a default 500) |
 | `status` | `DRAFT` / `ACTIVE` / `PAUSED`; the server demotes an ACTIVE listing that fails `validateListingForPublish` |
-| `favoriteCount`, `favoritesByMonth`, `unsavesByMonth`, `lastFavoriteEvents` | Saves (1.0.46, `users/favoritesSync.ts`): people who have it saved now (owner excluded), saves / un-saves per UTC month `yyyymm` (13 kept), and the last 50 trigger event ids so a retried event never counts twice. Maintenance `favrecount` rebuilds `favoriteCount` from `user_profiles.savedSpaceIds` |
+| `favoriteCount`, `favoritesByMonth`, `unsavesByMonth`, `lastFavoriteEvents` | Saves (1.0.46, `users/favoritesSync.ts`): people who have it saved now (owner excluded), saves / un-saves per UTC month `yyyymm` (13 kept), and the last 50 trigger event ids so a retried event never counts twice. Maintenance `favrecount` rebuilds `favoriteCount` from `user_profiles.savedSpaceIds`. Since 23 Nov 2026 a saved entry is a room (`"<listingId>#<roomId>"`) or a whole place (`"<listingId>"`); both count for the listing |
 | Server-owned | `isVerified`, `displayCode`, `isOwnerSuspended`, `isOwnerPackageLapsed`, counters, save fields, `searchName`, `ownerEmail` |
 
 ### Whole place or divisions
 
-The wizard always configures divisions (cards in Step 3). `ui/util/ListingDivisions.kt` (unit-tested) maps them:
+The wizard (1.0.60: two steps, Your place · Divisions) asks "The whole place" or "In divisions"
+(`RentMode`); `ui/util/ListingDivisions.kt` (unit-tested) maps the cards:
 
-- **One division** that is not per-person and follows the space's hours → saved as the **whole place**:
-  its pricing becomes `pricing`, its capacity `capacity`, its photos follow the cover, its amenities join
+- **The whole place** → its pricing becomes `pricing`, its capacity `capacity`, its photos `imageUrls`, its amenities join
   `essentialFacilities`, `subdivisions = []`.
-- **A per-person division, one with its own hours, or two or more** → `subdivisions[]`, `pricing` = default.
+- **In divisions** (even a single named one: `keepDivided`) → `subdivisions[]`, `pricing` = default, `imageUrls` = each
+  division's first photo.
 - Opening an undivided listing shows it as one card again.
 
-Server checks (`listings/publishValidation.ts`) accept both shapes: a cover photo, a pin, and a real price on
-the whole place or on at least one division.
+Server checks (`listings/publishValidation.ts`) accept both shapes: at least one photo in `imageUrls`, a pin, and a real
+price on the whole place or on at least one division.
 
 ### Division (`subdivisions[]` item)
 
@@ -56,16 +59,30 @@ price per slot, `PER_ATTENDEE` = price per person from `attendeeTiers`, slots ca
 
 ## People and accounts
 
-- `user_profiles/{uid}`: profile; billing/entitlement mirror fields are server-only.
-  `user_profiles/{uid}/notifications/{id}`: in-app notification centre (48 h).
+- `user_profiles/{uid}`: profile; the one-screen sign-up (1.0.60) stores the name and WhatsApp with `country: ""`,
+  blank `specialty`, `governorate`, `city` and no photo (a missing `country` key reads back as "Lebanon", so the key is
+  always written); photo, country and city are asked later by the requirements sheet; billing/entitlement mirror fields are server-only. Push: `fcmToken` = the latest device,
+  `fcmTokens` = every signed-in device (owner-written arrayUnion; removed on sign-out and by `sendPushToUser` when FCM
+  reports a token dead); `lib/push.ts` sends to all of them (`deviceTokens`, max 10). `ownerListingLimit` (server-only):
+  1 on the single-listing plan and on the free 1-listing admin grant, absent for Unlimited; the publish trigger enforces it.
+  Admin grants (`entitlementSource: admin_forced`, platform `admin`, lifetime expiry): `ownerPackageId` `admin_forced` (Unlimited)
+  or `admin_forced_single` (1 listing), set by `forceProHostUpgrade` / Maintenance `grantpremium` (`admin/adminGrantPremium.ts`).
+  `user_profiles/{uid}/notifications/{id}`: in-app notification centre (48 h: `expireAt` millis for the app, `ttlAt` Timestamp for the
+  Firestore TTL policy; the owner may change only `read`/`readAt`; the web console's bell reads an admin's own).
 - `display_codes/{code}`: registry of `U-`/`L-`/`D-`/`B-` codes (server-only).
-- `subscriptions/{sha256(token)}`, `play_purchase_links`, `play_billing_pending`: Play billing (server-only).
+- `subscriptions/{sha256(token)}` (Play) and `subscriptions/apple_{originalTransactionId}` (App Store, `platform: ios`),
+  `play_purchase_links`, `play_billing_pending`: billing (server-only).
 
 ## Instagram agent (`ig_*`, server-only)
 
 The agent **reads** app data and **writes only its own collections**. This is enforced by
 `functions/src/instagram/readOnlyAccess.test.ts`, which fails if any agent source writes outside `ig_*` and its
 own config documents (`app_config/instagram`, `instagram_knowledge`, `instagram_offers`).
+**10 Dec 2026 (G4):** the agent and that test moved to Geodev122/social-agent (project social-agent-999). In prohost-f766f the
+`ig_*` collections and `app_config/instagram_*` docs are retired: deleted on 10 Dec 2026 after the owner's OK (Maintenance `igpurge`:
+148 docs in 8 collections, 3 config docs, 9 copied key fields; kept the studio's `ig_stats/published` marker);
+`app_config/instagram` keeps only the content studio's Instagram token (`accessToken`, `igUserId`, `tokenExpiresAt`,
+`tokenRefreshedAt`, `tokenFrom`), written by the agent through `agentAdapter` op `studioToken`.
 
 | Reads (read-only) | What for |
 |---|---|
@@ -84,12 +101,13 @@ own config documents (`app_config/instagram`, `instagram_knowledge`, `instagram_
 collections and the sheet's `Leads` tab. `research_prospects` (deduped by `keys`, `sheet` status; unwritten ones go after 180 days),
 `research_runs/{day}` (plan, meters, USD, demand, errors, lock), `research_queue` (Business Discovery and website follow-ups), `research_seen`,
 `research_stats/main` (query yields, weights, learned terms), `research_requests` (Maintenance ↔ function). Config `app_config/research`, secrets
-`app_config/research_secrets`. It never writes `ig_leads` (that would trigger `onOfficeLeadSaved`).
+`app_config/research_secrets`. It never writes `ig_*` (those belong to the social agent; website leads go through `websiteOfficeLead`).
 
 ## Other collections
 
 - Server-only (rules deny clients): `mail`, `mailing_*`, `mail_campaigns`, `email_otps`, `email_send_limits`,
-  `auth_password_invites`, `audit_security_logs`, `inquiry_rate_limits`, `maintenance_requests`, most of `app_config/*`.
+  `auth_password_invites`, `audit_security_logs`, `inquiry_rate_limits`, `data_export_limits`, `maintenance_requests`, all of `app_config/*`
+  (`ga4`, `auth`, `billing_health`, `apple_iap` = App Store In-App Purchase key for `appleSyncJob`, `app_review` = App Review demo-account passwords (Maintenance `reviewaccounts`; the two profiles carry `isAppReviewAccount: true`), `mailing_admin`, `whatsapp`, `instagram*`).
 - Public read, admin write: `schema_architecture` (categories, division types, amenities), `legal_documents` (+ immutable
   `versions`). Public read, server write: `system_metadata`. Signed-in read, server write: `hashtag_usage`.
 - Retired (read-only for old apps or denied): `package_plans`, `promo_campaigns`, `subscription_formulas`,
@@ -102,3 +120,40 @@ collections and the sheet's `Leads` tab. `research_prospects` (deduped by `keys`
 operating settings (mode, killSwitch, settings, ai, sheetId, enabled) and `platforms.instagram` / `platforms.whatsapp` (account ids, app ids). Sub-collections:
 events, contacts, threads, leads, learn, rules, stats, `private/secrets` (tokens, app secrets, AI keys), `private/knowledge`. The first brand, `prohost`, keeps
 the original `ig_*` collections and `app_config/instagram*`, plus an optional `ig_brands/prohost` profile overlay.
+
+## Report / block (server-written, added 14 Nov 2026; app UI live since 15 Nov)
+- `reports/{id}`: review queue. Fields: `status` (NEW · DISMISSED · ACTIONED), `targetType` (listing · user), `listingId`, `listingTitle`, `listingCode`, `targetUid`, `targetCode`, `bookingId`, `reason` (MISLEADING · SCAM · OFFENSIVE · UNSAFE · HARASSMENT · OTHER), `details` (≤ 500), `reporterUid`, `reporterCode`, `createdAtMillis`, `dueAtMillis` (+24 h), then `lastAction`, `resolutionNote`, `reviewedAtMillis`, `reviewedByEmail`. Written by `reportContent` / `adminResolveReport`; read by admins only (web console).
+- `user_profiles/{uid}.blockedUserIds` (string[], ≤ 500, server-only) and `user_profiles/{uid}/blocks/{otherUid}` (`displayName`, `displayCode`, `blockedAtMillis`; owner reads). Written by `blockUser` / `unblockUser`.
+- Effect: `onBookingRequestCreated` auto-rejects (`rejectedBySystem`) a request when either side blocked the other; the app hides a blocked host's listings from the blocker. Nobody is notified of a block; existing bookings are untouched.
+- Logic and tests: `functions/src/reports/` (`reportRules.ts` pure, `reports.ts` callables); rules tests "report / block (server-written)".
+
+## Booking on real dates (added 14 Nov 2026; server side live after merge, app UI in progress)
+- `booking_requests/{id}`: `dateModel: 2` marks a request from an app that books on real dates (older apps' requests keep the legacy checks). Hourly / shift / day: `bookedSlots[]` = `{date "yyyy-MM-dd", key, startHour, endHour, shiftName?, priceUsd}` (key: start hour "9", shift name, or "DAY"); `selectedCalendarDates` = the distinct dates, `startDate` = the first. Monthly: `startDate` (any date) + `durationMonths` (1-12), `totalAmountUsd = rate × months`.
+- `workspace_listings/{id}.schedule.closedDates[]` and `subdivisions[].scheduleOverride.closedDates[]` (ISO dates, union applies to the room); `pricing.bookingHorizonMonths` (default 3) for hourly / shift / day.
+- `booking_occupancy/{id}` also carries `bookedSlots` (date, key, hours only), `selectedStartHour`, `selectedEndHour`.
+- Rules engine: `functions/src/bookings/dateSlots.ts` (pure; app mirror `com.example.ui.util.DateSlots`; shared cases `tests/vectors/date-slots.json`). `onBookingRequestCreated` → `datedBookingCheck.ts` auto-rejects (`rejectedBySystem`) a dated request whose slot is not offered, closed, outside the window, taken, or mispriced; `bookingConflictGuard.findConflict` compares exact dates and hours when either booking has dated slots.
+
+## Added in the 28 Nov 2026 debug round
+- `workspace_listings/{id}`: `locationPinned` (false only on a draft whose pin was never dropped; missing = true for old
+  listings; publishing requires it), `adminHidden` + `adminHiddenPrevStatus` (server-only: admin Hide / Deactivate pauses the
+  listing; Activate restores the previous status; the owner can't republish or clear it). Slots a pending or accepted booking
+  uses are put back on any save (`listings/slotUsage.ts` ↔ `SlotUsage.kt`, `tests/vectors/slot-usage.json`).
+- `booking_requests`: PENDING requests whose first day has passed are closed by `expireStaleBookingRequests` (every 6 h,
+  `rejectedBySystem`); a block closes the pair's PENDING requests.
+- `schema_suggestions/{CATEGORY_slug}` (server-only): host taxonomy suggestions — `category`, `name`, `scopedToIds`, `amenityGroup`,
+  `status` (OPEN · APPROVED · DISMISSED), `suggestedBy[]`, `createdAtMillis`, `resolvedBy`, `resolvedAtMillis`; written by
+  `suggestSchemaItem` / `resolveSchemaSuggestion`, listed by `adminSchemaSuggestions` (web console Schema › Suggestions).
+  `schema_suggestion_limits/{uid}` (`day`, `count`; 20 per day). Approval appends the item to `schema_architecture/main`.
+- Subdivision `displayCode`: a room whose stored code belongs to another room (duplicated room) gets its own code
+  (`ids/displayCodes.ts` `nextSubdivisionCode`).
+- Shared vectors now also cover per-attendee pricing (`tests/vectors/attendee-pricing.json`) and saved keys
+  (`tests/vectors/saved-keys.json`).
+
+## Data export (added 2 Dec 2026, tracker E13)
+
+- Callable `exportMyData` (no parameters, always the caller): profile (without push tokens or secret-like keys), up to 500
+  in-app notifications, owned listings, and booking records as specialist and as host. A specialist's copy leaves out
+  `ownerName`/`ownerPhone`; a host's copy leaves out `practitionerName/Email/Phone/Specialty` and `clinicalNotes`;
+  `agreementUrl` is left out of both. Timestamps are ISO strings (`functions/src/roles/dataExport.ts`, schema version 1).
+  The callable answers `{ ok, fileName, json }`: `json` is the finished file text (pretty JSON) that the apps save as it is.
+- `data_export_limits/{uid}` (`lastAt` epoch ms): server-only, one export per hour. Audit log action `DATA_EXPORTED`.

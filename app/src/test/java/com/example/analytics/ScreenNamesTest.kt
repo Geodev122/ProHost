@@ -28,8 +28,6 @@ class ScreenNamesTest {
         assertEquals("auth_forgot_password", ScreenNames.forAuthStep("FORGOT_PASSWORD"))
         assertEquals("auth_reset_sent", ScreenNames.forAuthStep("RESET_SENT"))
         assertEquals("registration_profile", ScreenNames.forAuthStep("REG_PROFILE"))
-        assertEquals("registration_place", ScreenNames.forAuthStep("REG_PLACE"))
-        assertEquals("registration_whatsapp", ScreenNames.forAuthStep("REG_WHATSAPP"))
         assertEquals("notifications", ScreenNames.forDrawerDialog("fcm_alerts"))
     }
 }

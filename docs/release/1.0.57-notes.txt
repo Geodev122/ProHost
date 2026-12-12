@@ -1,0 +1,8 @@
+<en-US>
+On Android 17, "Locate me" on the map now uses Android's own location button: tap it to share your precise location for this visit only. On earlier Android versions nothing changes.
+Red December 🎁 Your first year of ProHost Premium (1 listing) is free with code REDDECEMBER until 31 December (Profile › ProHost Premium).
+</en-US>
+<ar>
+على Android 17، أصبح زر "حدّد موقعي" على الخريطة يستخدم زر الموقع الخاص بنظام Android: اضغطه لمشاركة موقعك الدقيق لهذه الزيارة فقط. لا شيء يتغير على إصدارات Android الأقدم.
+ديسمبر الأحمر 🎁 سنتك الأولى من ProHost Premium (مساحة واحدة) مجانًا مع الرمز REDDECEMBER حتى 31 ديسمبر (الملف الشخصي › ProHost Premium).
+</ar>

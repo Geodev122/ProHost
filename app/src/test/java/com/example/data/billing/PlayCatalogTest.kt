@@ -47,6 +47,12 @@ class PlayCatalogTest {
         assertTrue(PlayCatalog.isForcedUpgrade("admin_forced"))
         assertTrue(PlayCatalog.isForcedUpgrade("admin_unlimited_grant"))
         assertFalse(PlayCatalog.isForcedUpgrade("pro-yearly"))
+        // Free 1 listing grant (Admin › Packages, 28 Nov 2026): a grant, single tier, same as the server's tierOf.
+        assertTrue(PlayCatalog.isForcedUpgrade(PlayCatalog.ADMIN_FORCED_SINGLE_PLAN_ID))
+        assertEquals(PlayCatalog.PlanTier.SINGLE, PlayCatalog.tierOf("admin_forced_single"))
+        assertEquals(PlayCatalog.PlanTier.UNLIMITED, PlayCatalog.tierOf("admin_forced"))
+        assertNull(PlayCatalog.kindOf("admin_forced_single"))
+        assertEquals("Pro Host 1 listing (granted)", PlayCatalog.planLabel("admin_forced_single"))
         assertTrue(PlayCatalog.isLifetimeExpiry(PlayCatalog.LIFETIME_EXPIRY_MILLIS))
         assertFalse(PlayCatalog.isLifetimeExpiry(null))
     }

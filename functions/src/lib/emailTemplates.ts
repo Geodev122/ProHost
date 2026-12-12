@@ -181,7 +181,7 @@ export function signInLinkTemplate(email: string, link: string) {
 // ─── Password reset / first password (email + password sign-in) ───────────────
 // Bilingual (English, then Arabic): the address book has no language preference.
 
-function rtl(html: string): string {
+export function rtl(html: string): string {
   return `<div dir="rtl" lang="ar" style="text-align:right;border-top:1px solid #EEE;margin-top:24px;padding-top:16px">${html}</div>`;
 }
 

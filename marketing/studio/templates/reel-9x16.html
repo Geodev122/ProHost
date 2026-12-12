@@ -1,0 +1,213 @@
+<!doctype html>
+<!-- Studio template: 14 s vertical reel (1080x1920), English or Arabic (?lang=ar).
+     Shows every technique: kinetic type in masks, a camera flying over a world of boards (whip pans → render with --blur),
+     springs, a counter, parallax, a pull-back reveal and sound cues on every beat.
+     Preview: open with ?play (&lang=ar, &guides). Render: node ../kit/render.js reel-9x16.html --lint --blur auto (then ../kit/mix.js out/reel-9x16.mp4) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reel template</title>
+<link rel="stylesheet" href="../kit/studio.css">
+<script src="../kit/motion.js"></script>
+<style>
+  #world { width: 2160px; height: 3840px; }
+  .kicker { align-self: flex-start; display: inline-block; font-weight: 800; font-size: 30px; letter-spacing: 3px; text-transform: uppercase; color: #a9c2de;
+    padding: 14px 26px; border: 2px solid rgba(169, 194, 222, .45); border-radius: 999px; }
+  :root[lang="ar"] .kicker { letter-spacing: 0; font-size: 34px; }
+  #hook { margin-top: 44px; font-size: 140px; }
+  .glow.o { width: 620px; height: 620px; background: var(--orange); right: -180px; top: 120px; opacity: .35; }
+  .glow.s { width: 760px; height: 760px; background: #4a78ab; left: -260px; bottom: 80px; opacity: .45; }
+  /* B: the week */
+  /* numbers, fractions and times read left-to-right even in Arabic: the fraction is its own dir="ltr" island */
+  .stat { display: flex; color: var(--steel); font-weight: 800; line-height: 1; }
+  .frac { display: inline-flex; align-items: baseline; gap: 10px; }
+  #n { font-size: 300px; letter-spacing: -10px; }
+  .of { font-size: 140px; color: var(--muted); }
+  #statLabel { margin-top: 26px; }
+  .week { display: flex; gap: 8px; margin-top: 90px; }
+  .day { width: 107px; height: 230px; border-radius: 26px; background: #fff; box-shadow: 0 14px 30px rgba(16, 32, 60, .14);
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 22px 0 20px; position: relative; }
+  .day .d { font-weight: 600; font-size: 30px; color: var(--muted); }
+  :root[lang="ar"] .day .d { font-size: 30px; }
+  .day .i { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; }
+  .day.booked .i { background: var(--green); }
+  .day.empty .i { border: 3px dashed #c3ccd8; }
+  .day > * { position: relative; z-index: 1; }
+  .day.empty .tint { position: absolute; inset: 0; z-index: 0; border-radius: 26px; background: var(--orange-c); box-shadow: inset 0 0 0 3px var(--orange); }
+  .day.empty .x { position: absolute; inset: -3px; border-radius: 50%; background: var(--orange); display: grid; place-items: center; }
+  /* C: the answer */
+  #solTitle { color: #fff; }
+  .pills { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 64px; }
+  #solSub { margin-top: 64px; color: rgba(255, 255, 255, .78); }
+  /* D: proof */
+  .note { display: flex; align-items: center; gap: 28px; padding: 34px 34px; margin-top: 34px; }
+  .note .ic { width: 92px; height: 92px; flex: none; border-radius: 28px; display: grid; place-items: center; }
+  .note .tx { flex: 1; min-width: 0; }
+  .note .h { font-weight: 800; font-size: 44px; }
+  .note .s { font-weight: 600; font-size: 31px; color: var(--muted); margin-top: 6px; }
+  .note .btn { flex: none; background: var(--orange); color: #fff; font-weight: 800; font-size: 36px; padding: 18px 28px; border-radius: 999px; }
+  /* End card (screen space, above the world) */
+  #end { inset: 0; width: 1080px; height: 1920px; z-index: 5; }
+  #end .safe-v { text-align: center; }
+  #endMark { width: 250px; display: block; margin: 0 auto; }
+  #endWord { width: 520px; display: block; margin: 28px auto 0; }
+  #endTitle { margin-top: 90px; color: var(--navy); }
+  #endSub { margin-top: 26px; color: var(--muted); }
+  .ring { position: absolute; border-radius: 50%; border: 18px solid rgba(242, 95, 76, .22); }
+</style>
+</head>
+<body>
+<div class="world" id="world">
+  <!-- parallax decorations (data-depth < 1 = further away, moves slower) -->
+  <div class="ring" data-depth="0.55" style="left:820px;top:1650px;width:420px;height:420px"></div>
+  <div class="ring" data-depth="0.7" style="left:-120px;top:3300px;width:300px;height:300px;border-color:rgba(43,90,140,.18)"></div>
+
+  <section class="board navy dots" id="bA" style="left:0;top:0">
+    <div class="glow o"></div><div class="glow s"></div>
+    <div class="safe-v">
+      <div class="kicker" id="kicker"></div>
+      <h1 class="t-hero" id="hook" data-block></h1>
+    </div>
+  </section>
+
+  <section class="board paper dots" id="bB" style="left:0;top:1920px">
+    <div class="safe-v">
+      <div class="stat" id="statWrap"><span class="frac" dir="ltr"><span id="n" class="num">0</span><span class="of">/7</span></span></div>
+      <h2 class="t-h2" id="statLabel"></h2>
+      <div class="week" id="week"></div>
+    </div>
+  </section>
+
+  <section class="board navy dots" id="bC" style="left:1080px;top:1920px">
+    <div class="glow o" style="top:auto;bottom:200px"></div>
+    <div class="safe-v">
+      <h2 class="t-h1" id="solTitle" data-block></h2>
+      <div class="pills" id="pills"></div>
+      <p class="t-body" id="solSub"></p>
+    </div>
+  </section>
+
+  <section class="board paper dots" id="bD" style="left:1080px;top:0">
+    <div class="safe-v">
+      <h2 class="t-h1" id="proofTitle" data-block></h2>
+      <div style="margin-top:40px">
+        <div class="card note" id="c1">
+          <div class="ic" style="background:var(--steel-c)"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#2b5a8c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>
+          <div class="tx"><div class="h" id="c1h"></div><div class="s" id="c1s"></div></div>
+          <div class="btn" id="c1b"></div>
+        </div>
+        <div class="card note" id="c2">
+          <div class="ic" style="background:var(--green-c)"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#4caf72" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+          <div class="tx"><div class="h" id="c2h"></div><div class="s" id="c2s"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section id="end" class="abs paper dots">
+  <div class="safe-v">
+    <img id="endMark" src="../../source/assets/mark.png" alt="">
+    <img id="endWord" src="../../source/assets/logo-wordmark.png" alt="ProHost">
+    <h2 class="t-h1" id="endTitle" data-block></h2>
+    <p class="t-h3" id="endSub"></p>
+  </div>
+</section>
+
+<script>
+  const lang = new URLSearchParams(location.search).get("lang") === "ar" ? "ar" : "en";
+  // Copy: ProHost voice (marketing/studio/voice/prohost.md). Arabic is Lebanese, English loanwords as the app uses them.
+  // In Arabic, wrap times/numbers ranges in dir="ltr" so the bidi algorithm can't flip them.
+  const C = {
+    en: {
+      kicker: "For space owners",
+      hook: 'Your office<br>is empty<br><em class="accent">4 days</em><br><em class="accent">a week.</em>',
+      statLabel: "days a week, nobody is in your space.",
+      days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+      solTitle: 'With ProHost,<br><em class="accent">rent it out</em>',
+      pills: ["by the hour", "by the shift", "by the day", "by the month"],
+      solSub: "Requests, bookings, prices: one app.",
+      proofTitle: "Requests come to you.",
+      c1h: "New request", c1s: 'Tue · <span dir="ltr">9:00–13:00</span> · Morning', c1b: "Accept",
+      c2h: "Booked", c2s: "Thu · Full day",
+      endTitle: "Download ProHost", endSub: "and list your space today.",
+    },
+    ar: {
+      kicker: "لأصحاب المساحات",
+      hook: 'مكتبك<br>فاضي<br><em class="accent">4 أيام</em><br><em class="accent">بالأسبوع.</em>',
+      statLabel: "أيام بالأسبوع، ما\u00a0حدا بمساحتك.",
+      days: ["الاتنين", "التلاتا", "الأربعا", "الخميس", "الجمعة", "السبت", "الأحد"],
+      solTitle: 'مع ProHost،<br><em class="accent">أجّرو</em>',
+      pills: ["بالساعة", "بالـ shift", "باليوم", "بالشهر"],
+      solSub: "طلبات وحجوزات… بـ app واحد.",
+      proofTitle: "الطلبات بتوصلك.",
+      c1h: "طلب جديد", c1s: 'التلاتا · <span dir="ltr">9:00–13:00</span> · الصبح', c1b: "قبول",
+      c2h: "انحجز", c2s: "الخميس · نهار كامل",
+      endTitle: "نزّل ProHost", endSub: "واعرض مساحتك اليوم.",
+    },
+  }[lang];
+  for (const id of ["kicker", "hook", "statLabel", "solTitle", "solSub", "proofTitle", "c1h", "c1s", "c1b", "c2h", "c2s", "endTitle", "endSub"])
+    document.getElementById(id).innerHTML = C[id];
+  const booked = [1, 3, 5];
+  const check = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+  const cross = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  document.getElementById("week").innerHTML = C.days.map((d, i) => booked.includes(i)
+    ? `<div class="day booked"><span class="d">${d}</span><span class="i">${check}</span></div>`
+    : `<div class="day empty"><div class="tint"></div><span class="d">${d}</span><span class="i"><span class="x">${cross}</span></span></div>`).join("");
+  document.getElementById("pills").innerHTML = C.pills.map((p) => `<span class="pill">${p}</span>`).join("");
+
+  S.scene({ w: 1080, h: 1920, dur: 14, fps: 30, safe: "vertical", lang, dir: lang === "ar" ? "rtl" : "ltr", bg: "#1c2a40", cover: 1.6 });
+
+  S.setup(() => {
+    const cam = S.camera("#world");
+
+    // A · HOOK (0–2.3 s). Frame 0 already reads: kicker and first words are in before t = 0.
+    S.in("#kicker", -0.6, "rise", { dur: 0.5 });
+    const words = S.split("#hook");
+    const plain = words.filter((u) => !u.querySelector(".accent")), accent = words.filter((u) => u.querySelector(".accent"));
+    S.in(plain, -0.42, "mask", { stagger: 0.13, dur: 0.55, sfx: "swish", sfxGain: 0.5 });
+    S.in(accent, 0.62, "mask", { stagger: 0.2, ease: "spring.snappy" });
+    S.cue(0.86, "impact", 0.9);
+    cam.shake(0.86, 0.45, 12);
+    cam.to(0, 2.3, { zoom: 1.05 }, { ease: "outSoft" });
+
+    // B · PROBLEM (2.3–5.0 s): whip down to the week.
+    cam.focus("#bB", 2.3, 0.62, { zoom: 1, ease: "whip", sfx: "whoosh" });
+    S.in("#statWrap", 2.7, "rise");
+    S.count("#n", 2.85, 1.0, { from: 0, to: 4, ticks: 4 });
+    S.in("#statLabel", 2.95, "rise");
+    S.in(".day", 2.85, "pop", { stagger: 0.06, ease: "spring.snappy", sfx: "pop", sfxGain: 0.6 });
+    S.in(".day.empty .tint", 3.7, "fade", { stagger: 0.14, dur: 0.3 });
+    S.in(".day.empty .x", 3.7, "pop", { stagger: 0.14, ease: "back", sfx: "pop", sfxEach: true, sfxGain: 0.8 });
+    S.custom(".day.empty .d", 3.7, 0.3, (e, p, el) => { el.style.color = e > 0.5 ? "#d44432" : ""; }, { stagger: 0.14 });
+
+    // C · ANSWER (5.0–7.9 s): whip right.
+    cam.focus("#bC", 5.0, 0.62, { ease: "whip", sfx: "whoosh" });
+    S.in(S.split("#solTitle"), 5.35, "mask", { stagger: 0.1, sfx: "swish", sfxGain: 0.5 });
+    S.in(".pill", 5.95, "pop", { stagger: 0.16, ease: "spring.bouncy", sfx: "pop", sfxEach: true, sfxGain: 0.8 });
+    S.in("#solSub", 6.55, "rise");
+
+    // D · PROOF (8.2–10.9 s): whip up.
+    cam.focus("#bD", 8.2, 0.62, { ease: "whip", sfx: "whoosh" });
+    S.in(S.split("#proofTitle"), 8.55, "mask", { stagger: 0.09, sfx: "swish", sfxGain: 0.5 });
+    S.in("#c1", 9.0, "slideEnd", { ease: "spring.gentle", sfx: "chime", sfxGain: 0.8 });
+    S.to("#c1b", 9.85, 0.1, { scale: 0.9 }, { ease: "out", sfx: "click" });
+    S.to("#c1b", 9.95, null, { scale: 1 }, { ease: "spring.bouncy" });
+    S.in("#c2", 10.0, "slideEnd", { ease: "spring.gentle", sfx: "chime", sfxGain: 0.6 });
+
+    // Pull back: the whole story at once, then the end card wipes up.
+    cam.to(11.0, 0.85, { x: 1080, y: 1920, zoom: 0.44 }, { ease: "inOut" });
+    S.cue(11.8, "riser", 0.5);
+    S.in("#end", 11.8, "wipe", { dir: "up", dur: 0.55, ease: "inOut" });
+    S.in("#endMark", 12.05, "pop", { ease: "spring.bouncy", sfx: "sparkle", sfxGain: 0.7 });
+    S.in("#endWord", 12.15, "rise");
+    S.in(S.split("#endTitle"), 12.25, "mask", { stagger: 0.09 });
+    S.in("#endSub", 12.4, "rise");
+
+    // Ambient: glows drift so no frame is ever fully still.
+    const glows = Array.from(document.querySelectorAll(".glow"));
+    S.loop((t) => glows.forEach((g, i) => { g.style.transform = `translate(${Math.sin(t * 0.5 + i) * 40}px, ${Math.cos(t * 0.4 + i * 2) * 30}px)`; }));
+  });
+</script>
+</body>
+</html>

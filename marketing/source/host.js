@@ -67,15 +67,15 @@ document.body.innerHTML = `
 
 <div class="scene" id="S3">
   <div class="h2 abs" id="oT" style="left:60px;right:60px;top:40px;text-align:center;font-size:72px">${p.outcome}</div>
-  <div class="small abs" id="ok" style="left:0;right:0;top:215px;text-align:center;color:var(--steel);letter-spacing:4px">LAUNCH OFFER</div>
+  <div class="small abs" id="ok" style="left:0;right:0;top:215px;text-align:center;color:var(--steel);letter-spacing:4px">RED DECEMBER</div>
   <div class="abs" id="ob" style="left:375px;top:270px;width:330px;height:330px;border-radius:50%;display:grid;place-items:center;text-align:center;color:#fff;
     background:radial-gradient(circle at 35% 30%,#ff8a75,var(--orange) 55%,var(--orange-d));box-shadow:0 30px 70px rgba(242,95,76,.45)">
-    <div><div style="font-weight:800;font-size:112px;line-height:.9;letter-spacing:-4px">4</div><div style="font-weight:800;font-size:37px;line-height:1.05;letter-spacing:2px">MONTHS<br>FREE</div></div></div>
-  <div class="h3 abs" id="oS" style="left:0;right:0;top:650px;text-align:center;font-size:48px">of <span class="orange">ProHost Premium</span><br>on the monthly plan</div>
+    <div><div style="font-weight:800;font-size:112px;line-height:.9;letter-spacing:-4px">1st</div><div style="font-weight:800;font-size:37px;line-height:1.05;letter-spacing:2px">YEAR<br>FREE</div></div></div>
+  <div class="h3 abs" id="oS" style="left:0;right:0;top:650px;text-align:center;font-size:48px">of <span class="orange">ProHost Premium</span><br>1 listing · yearly plan</div>
   <div class="brandbar" id="bb" style="top:830px"></div>
   <div class="abs" id="gp" style="left:0;right:0;top:965px;text-align:center"><span class="gp"></span></div>
   <div class="abs small" id="ff" style="left:0;right:0;top:1125px;text-align:center;color:var(--muted);font-weight:500;font-size:23px;line-height:1.5">
-    New subscribers · monthly or yearly · billed securely by Google Play<br>Prices and earnings shown are examples</div>
+    New subscribers until 31 December · renews yearly unless cancelled<br>Prices and earnings shown are examples</div>
 </div></div>`;
 document.body.className = "light dots";
 fillParts();

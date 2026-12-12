@@ -128,8 +128,8 @@ class PlayBillingManager(
         })
     }
 
-    /** Google Play is the only catalog: one subscription, [PlayCatalog.PRODUCT_ID], and its base plans. */
-    fun querySubscriptionProducts(productIds: List<String> = listOf(PlayCatalog.PRODUCT_ID)) {
+    /** Google Play is the only catalog: Unlimited and the single-listing subscription ([PlayCatalog.PRODUCT_IDS]). */
+    fun querySubscriptionProducts(productIds: List<String> = PlayCatalog.PRODUCT_IDS) {
         if (!billingClient.isReady || productIds.isEmpty()) return
 
         val productList = productIds.map { id ->
@@ -187,7 +187,8 @@ class PlayBillingManager(
         // they are charged regular prices), or one specific offer (the Play-configured promo).
         val planOffers = productDetails.subscriptionOfferDetails.orEmpty().filter { it.basePlanId == basePlanId }
         val chosen = when (offerChoice) {
-            OfferChoice.Preferred -> PlayOfferText.preferredOffer(productDetails, basePlanId)
+            OfferChoice.Preferred -> PlayOfferText.preferredOffer(productDetails.toPlayProduct(), basePlanId)
+                ?.let { preferred -> planOffers.firstOrNull { it.offerToken == preferred.offerToken } }
             OfferChoice.BasePlanOnly -> planOffers.firstOrNull { it.offerId == null }
             is OfferChoice.Specific -> planOffers.firstOrNull { it.offerId == offerChoice.offerId }
         }
@@ -477,12 +478,3 @@ class PlayBillingManager(
     }
 }
 
-/** Which of the offers Play returned a checkout uses (all of them come from Play; none is invented). */
-sealed interface OfferChoice {
-    /** The plan cards' offer: free trial, else deepest discount, else base plan (PlayOfferText.preferredOffer). */
-    data object Preferred : OfferChoice
-    /** The plain base plan: plan switches, which show and charge regular prices. */
-    data object BasePlanOnly : OfferChoice
-    /** One offer by id: the Play-configured promo (PlayPromo). */
-    data class Specific(val offerId: String) : OfferChoice
-}

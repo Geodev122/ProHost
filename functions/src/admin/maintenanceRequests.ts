@@ -8,7 +8,6 @@
  *  - playCatalog        base plans, regional prices and every offer (phases, eligibility, regions) + lintOffers warnings
  *  - playOfferFix       moves a promo offer stranded on an inactive base plan onto the live monthly plan and
  *                       widens claimed offers limited to "any subscription in this app" (dry run unless arg "apply")
- *  - aiProbe            which Claude model/region this project can call on Vertex AI (Instagram DM agent)
  *  - integrityProbe     decodes a dummy Play Integrity token with the runtime credentials: 400 = API, scope and
  *                       Play Console link are fine (only the token is bad); 403 = the body says what's missing
  *  - playSubscriptions  every recorded Play subscription as Play sees it now: plan, offer, state,
@@ -19,12 +18,16 @@ import * as logger from "firebase-functions/logger";
 import { onDocumentCreated } from "firebase-functions/v2/firestore";
 import { getFirestore } from "firebase-admin/firestore";
 import "../lib/admin";
-import { lintOffers, readPlayCatalog } from "../billing/playCatalogLive";
+import { lintOffers, readPlayCatalog, readSinglePlanCatalog } from "../billing/playCatalogLive";
 import { playOfferFix } from "../billing/playOfferFix";
+import { playSinglePlan } from "../billing/playSinglePlan";
+import { playUnlimitedPrice } from "../billing/playUnlimitedPrice";
+import { playRedDecember } from "../billing/playRedDecember";
+import { runAppleSync } from "../billing/appleServerApi";
 import { PACKAGE_NAME, getPlayPublisher } from "../billing/billingHelpers";
 import { classifyPlayError } from "../billing/playSubscription";
 import { callDecodeIntegrityToken } from "../lib/playIntegrity";
-import { listClaudeQuotas, listQuotaPreferences, probeVertex, requestClaudeQuota } from "../instagram/aiLlm";
+import { runAs } from "../lib/runtimeIdentity";
 
 async function playSubscriptions(): Promise<unknown> {
   const db = getFirestore();
@@ -69,18 +72,27 @@ async function playSubscriptions(): Promise<unknown> {
 }
 
 export const onMaintenanceRequest = onDocumentCreated(
-  { document: "maintenance_requests/{id}", timeoutSeconds: 300, memory: "512MiB" },
+  { ...runAs("billing"), document: "maintenance_requests/{id}", timeoutSeconds: 300, memory: "512MiB" },
   async (event) => {
     const ref = event.data?.ref;
     const task = event.data?.get("task");
     if (!ref) return;
     try {
-      const result = task === "playCatalog" ? await readPlayCatalog().then((c) => ({ ...c, lint: lintOffers(c.basePlans, Date.now()) }))
+      const result = task === "playCatalog" ? await readPlayCatalog().then(async (c) => {
+          const single = await readSinglePlanCatalog();
+          const now = Date.now();
+          return { ...c, single, lint: [...lintOffers(c.basePlans, now), ...(single ? lintOffers(single.basePlans, now, single.productId).map((w) => `${single.productId}: ${w}`) : [])] };
+        })
         : task === "playSubscriptions" ? await playSubscriptions()
         : task === "integrityProbe" ? await callDecodeIntegrityToken("maintenance-probe-not-a-real-token").then((r) => ({ status: r.status, body: r.body }))
-        : task === "aiProbe" ? await probeVertex()
-        : task === "aiQuota" ? (event.data?.get("arg") === "request" ? await requestClaudeQuota() : event.data?.get("arg") === "status" ? await listQuotaPreferences() : await listClaudeQuotas())
         : task === "playOfferFix" ? await playOfferFix(event.data?.get("arg") === "apply")
+        : task === "playSinglePlan" ? await playSinglePlan(
+          String(event.data?.get("arg") ?? "").startsWith("apply"),
+          String(event.data?.get("arg") ?? "").split(":")[1] || undefined
+        )
+        : task === "playUnlimitedPrice" ? await playUnlimitedPrice(event.data?.get("arg") === "apply")
+        : task === "playRedDecember" ? await playRedDecember(event.data?.get("arg") === "apply")
+        : task === "appleSync" ? await runAppleSync("maintenance_apple_sync")
         : { error: `unknown task ${String(task)}` };
       await ref.update({ status: "done", result: JSON.stringify(result), finishedAt: Date.now() });
     } catch (e) {

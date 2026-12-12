@@ -1,0 +1,8 @@
+<en-US>
+Fixes publishing a new listing: a Pro Host's new place now saves and goes live.
+Red December 🎁 Your first year of ProHost Premium (1 listing) is free with code REDDECEMBER until 31 December (Profile › ProHost Premium).
+</en-US>
+<ar>
+إصلاح نشر إعلان جديد: يُحفظ الآن المكان الجديد للمضيف وينشر مباشرة.
+ديسمبر الأحمر 🎁 سنتك الأولى من ProHost Premium (مساحة واحدة) مجانًا مع الرمز REDDECEMBER حتى 31 ديسمبر (الملف الشخصي › ProHost Premium).
+</ar>

@@ -5,6 +5,8 @@ import { onDocumentCreated } from "firebase-functions/v2/firestore";
 import { google } from "googleapis";
 import "../lib/admin";
 import { sendEmail } from "../lib/email";
+import { ONE_INSTANCE } from "../lib/eventAge";
+import { runAs } from "../lib/runtimeIdentity";
 import { Budget } from "./budget";
 import { configRef, loadConfig, loadSecrets, workspaceIdFor } from "./config";
 import { buildDigest } from "./digest";
@@ -116,7 +118,7 @@ export async function probe(): Promise<Record<string, unknown>> {
   return { ...out, notes };
 }
 
-export const researchPlan = onSchedule({ schedule: "30 5 * * *", timeZone: TIME_ZONE, timeoutSeconds: 300, memory: "256MiB" }, async () => {
+export const researchPlan = onSchedule({ ...runAs("triggers"), ...ONE_INSTANCE, schedule: "30 5 * * *", timeZone: TIME_ZONE, timeoutSeconds: 300, memory: "256MiB" }, async () => {
   const r = await planToday();
   if (r.status === "ok") logger.info("research_plan", { day: r.day, tasks: r.tasks });
   try {
@@ -127,7 +129,7 @@ export const researchPlan = onSchedule({ schedule: "30 5 * * *", timeZone: TIME_
   }
 });
 
-export const researchWork = onSchedule({ schedule: "0 6-14 * * *", timeZone: TIME_ZONE, timeoutSeconds: 540, memory: "512MiB", maxInstances: 1 }, async () => {
+export const researchWork = onSchedule({ ...runAs("triggers"), ...ONE_INSTANCE, schedule: "0 6-14 * * *", timeZone: TIME_ZONE, timeoutSeconds: 540, memory: "512MiB" }, async () => {
   try {
     const r = await runResearch({ maxMs: 480_000 });
     if (r.status !== "ok" && r.status !== "disabled") logger.info("research_work_skipped", { status: r.status });
@@ -136,7 +138,7 @@ export const researchWork = onSchedule({ schedule: "0 6-14 * * *", timeZone: TIM
   }
 });
 
-export const researchDigest = onSchedule({ schedule: "0 19 * * *", timeZone: TIME_ZONE, timeoutSeconds: 300, memory: "256MiB" }, async () => {
+export const researchDigest = onSchedule({ ...runAs("triggers"), ...ONE_INSTANCE, schedule: "0 19 * * *", timeZone: TIME_ZONE, timeoutSeconds: 300, memory: "256MiB" }, async () => {
   const cfg = await loadConfig();
   if (!cfg.enabled) return;
   const day = beirutDay();
@@ -149,7 +151,7 @@ export const researchDigest = onSchedule({ schedule: "0 19 * * *", timeZone: TIM
 });
 
 /** Maintenance → `research_requests/{id}` { action: probe | run | plan | digest, arg }. Result written back to the doc. */
-export const onResearchRequest = onDocumentCreated({ document: `${store.REQUESTS}/{id}`, timeoutSeconds: 540, memory: "512MiB" }, async (event) => {
+export const onResearchRequest = onDocumentCreated({ ...runAs("triggers"), document: `${store.REQUESTS}/{id}`, timeoutSeconds: 540, memory: "512MiB", maxInstances: 2 }, async (event) => {
   const ref = event.data?.ref;
   if (!ref) return;
   const action = String(event.data?.get("action") ?? "");

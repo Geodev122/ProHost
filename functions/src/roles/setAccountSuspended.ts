@@ -5,6 +5,7 @@ import { getFirestore } from "firebase-admin/firestore";
 import { recordAuditLog } from "../lib/auditLog";
 import { setClaimsThenFirestore } from "../lib/roles";
 import "../lib/admin";
+import { runAs } from "../lib/runtimeIdentity";
 
 interface SetAccountSuspendedData {
   targetUid?: string;
@@ -25,7 +26,7 @@ interface SetAccountSuspendedData {
  * genuinely needed (there is no such flow today, by design: Admin accounts
  * are meant to be few and trusted).
  */
-export const setAccountSuspended = onCall<SetAccountSuspendedData>(async (request) => {
+export const setAccountSuspended = onCall<SetAccountSuspendedData>({ ...runAs("admin") }, async (request) => {
   const auth = request.auth;
   if (!auth) {
     throw new HttpsError("unauthenticated", "Sign in required.");

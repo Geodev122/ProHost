@@ -1,0 +1,32 @@
+{
+  "_comment": "Renders that differ from the golden baseline on purpose. The Parity Gate reports them as APPROVED instead of failing. Emptied 3 Dec 2026 when golden-v1058 (the app as of 1.0.58, frozen clock) replaced golden-v1047; add an entry only for an owner-approved change, and remove it at the next golden.",
+  "prefixes": [
+    "registration",
+    "requirements_host",
+    "listing_wizard",
+    "listing_division_sheet",
+    "listing_edit"
+  ],
+  "files": [
+    "profile_ar.png",
+    "profile_dark.png",
+    "profile_light.png",
+    "profile_rtl.png",
+    "profile_small.png",
+    "profile_verify_email_ar.png",
+    "profile_verify_email_dark.png",
+    "profile_verify_email_light.png",
+    "profile_verify_email_rtl.png",
+    "profile_verify_email_small.png"
+  ],
+  "why": {
+    "registration": "Owner 10 Dec 2026: sign-up is one screen, full name + WhatsApp (no photo, profession, country or area; terms line under Finish). registration = empty, _2 = filled in, _3 = number error.",
+    "requirements_host": "Owner 10 Dec 2026 (sign-up change): hosting's country-and-city step gains 'Use my current location' (moved from sign-up).",
+    "listing_wizard": "Owner 10 Dec 2026: listing is two steps, Your place (category, name, pin set where the map stops, address on one line, the rest folded under More details) and Divisions (whole place with its photos and price inline, or division cards); no cover photo; hours as whole-hour menus; one price for every time. _1 = new, _2 = More details open, _3 = Divisions, _3_empty = Divisions with no price.",
+    "listing_division_sheet": "Owner 10 Dec 2026 (listing change): the division sheet leads with photos and name, the Sunday switch (same as the Sun chip) is gone, capacity and amenities fold under More options, one price for every time.",
+    "listing_edit": "Owner 10 Dec 2026: edits use the same two-step modal and open on Divisions.",
+    "profile_* / profile_verify_email_* (files)": "Owner 10 Dec 2026: a member without a place (the one-screen sign-up asks for none) has no place line on the profile card; the member ID takes the row."
+  },
+  "suffixes": [],
+  "_comment_suffixes": "Emptied 3 Dec 2026: golden-v1058 already has the 23 Nov dark-mode contrast, so every _dark render must match it again."
+}

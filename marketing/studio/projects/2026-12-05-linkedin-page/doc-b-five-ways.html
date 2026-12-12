@@ -1,0 +1,75 @@
+<!doctype html>
+<!-- LinkedIn document post B: "One room, five ways to rent it" (owners guide, 1080x1350, grid look).
+     Export: node ../../kit/carousel.js doc-b-five-ways.html --jpg   then PDF with make-pdf.py -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LinkedIn doc B</title>
+<link rel="stylesheet" href="../../kit/grid.css">
+<script src="../../kit/motion.js"></script>
+<style>
+  .g.inner { --top: 260px; }
+  .inner .g-num + .g-h { margin-top: 40px; }
+  .end .g-logo { top: 190px; }
+  .end .g-stack { --top: 400px; }
+  .g-light .g-eyebrow { color: var(--g-navy); }
+</style>
+</head>
+<body>
+  <section class="g g-post g-light slide">
+    <div class="g-logo"><i class="g-mark"></i><span>ProHost</span></div>
+    <div class="g-stack">
+      <div class="g-eyebrow">For space owners</div>
+      <div class="g-h">One room. Five ways to rent it.</div>
+      <div class="g-rule"></div>
+    </div>
+    <div class="g-band"><div class="t">Swipe →</div><div class="s">A short guide for space owners.</div></div>
+  </section>
+  <section class="g g-post g-light g-noband slide inner">
+    <div class="g-logo sm"><i class="g-mark"></i><span>ProHost</span></div><div class="g-count"></div>
+    <div class="g-stack"><div class="g-num">01</div><div class="g-h md">By the hour</div><div class="g-rule"></div>
+      <div class="g-sub">For client meetings, interviews and one-off sessions.</div></div>
+  </section>
+  <section class="g g-post g-light g-noband slide inner">
+    <div class="g-logo sm"><i class="g-mark"></i><span>ProHost</span></div><div class="g-count"></div>
+    <div class="g-stack"><div class="g-num">02</div><div class="g-h md">By the shift</div><div class="g-rule"></div>
+      <div class="g-sub">A morning or an afternoon, for therapists and trainers who come back every week.</div></div>
+  </section>
+  <section class="g g-post g-light g-noband slide inner">
+    <div class="g-logo sm"><i class="g-mark"></i><span>ProHost</span></div><div class="g-count"></div>
+    <div class="g-stack"><div class="g-num">03</div><div class="g-h md">By the day</div><div class="g-rule"></div>
+      <div class="g-sub">For workshops, training days and visiting professionals.</div></div>
+  </section>
+  <section class="g g-post g-light g-noband slide inner">
+    <div class="g-logo sm"><i class="g-mark"></i><span>ProHost</span></div><div class="g-count"></div>
+    <div class="g-stack"><div class="g-num">04</div><div class="g-h md">By the month</div><div class="g-rule"></div>
+      <div class="g-sub">For one tenant who wants the same room every day.</div></div>
+  </section>
+  <section class="g g-post g-light g-noband slide inner">
+    <div class="g-logo sm"><i class="g-mark"></i><span>ProHost</span></div><div class="g-count"></div>
+    <div class="g-stack"><div class="g-num">05</div><div class="g-h md">Per seat</div><div class="g-rule"></div>
+      <div class="g-sub">For workshops and training: set a price for each attendee.</div></div>
+  </section>
+  <section class="g g-post g-dark slide inner">
+    <div class="g-logo sm"><i class="g-mark"></i><span>ProHost</span></div><div class="g-count"></div>
+    <div class="g-stack"><div class="g-eyebrow">On ProHost</div><div class="g-h md">Mix them in one listing.</div>
+      <div class="g-ticks" id="t1"></div></div>
+  </section>
+  <section class="g g-post g-light slide end" data-noprog>
+    <div class="g-logo"><i class="g-mark"></i><span>ProHost</span></div>
+    <div class="g-stack"><div class="g-h">List a room in minutes.</div><div class="g-rule"></div>
+      <div class="g-sub">Add photos, set your price, publish.</div></div>
+    <div class="g-band"><div class="t">List your space</div><div class="s">pro-host.tech/list-your-space</div></div>
+  </section>
+<script>
+  document.getElementById("t1").innerHTML = ["Your prices", "Your yes or no", "No booking commission"].map((t) => `<div><i></i><span>${t}</span></div>`).join("");
+  const slides = document.querySelectorAll(".slide");
+  slides.forEach((s, i) => {
+    const c = s.querySelector(".g-count");
+    if (c) c.textContent = `${i + 1}/${slides.length}`;
+    if (i > 0 && !s.hasAttribute("data-noprog")) s.insertAdjacentHTML("beforeend", `<div class="g-prog"><i style="width:${((i + 1) / slides.length) * 100}%"></i></div>`);
+  });
+  S.scene({ w: 1080, h: 1350, dur: 1, fps: 30, safe: "feed", lang: "en", dir: "ltr" });
+</script>
+</body>
+</html>

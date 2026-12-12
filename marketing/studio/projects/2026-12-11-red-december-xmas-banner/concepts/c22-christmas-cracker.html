@@ -1,0 +1,235 @@
+<!doctype html>
+<!-- 22 · Christmas cracker: on a bright festive red, one giant navy-and-gold cracker runs diagonally across the whole row and
+     snaps open exactly at the second seam in a gold burst; the paper crown flies up, sweets spill out and the code is printed on
+     the paper slip that fell out. Title top left, offer top middle, code bottom right, following the cracker. -->
+<html lang="en"><head><meta charset="utf-8"><title>Christmas cracker</title>
+<link rel="stylesheet" href="../banner.css"><script src="../shell.js"></script>
+<style>
+  .pano { background: #a90c1e; }
+  .ctr { text-align: center; }
+  .rd em { color: var(--gold-light); }
+  .rd, .offer { text-shadow: 0 8px 36px rgba(70, 0, 10, .55); }
+  .offer { font-size: 92px; }
+  .kicker { text-shadow: 0 2px 14px rgba(70, 0, 10, .5); }
+  .slip { position: absolute; left: 2180px; top: 948px; width: 620px; padding: 24px 30px 28px; text-align: center; color: var(--navy);
+    background: linear-gradient(180deg, #fffdf6 0%, #f7ecd3 55%, #ecdcb8 100%); border-radius: 3px; transform: rotate(-5deg);
+    box-shadow: 0 24px 46px rgba(70, 0, 10, .5), inset 0 0 0 10px rgba(255, 255, 255, .0); }
+  .slip::before { content: ""; position: absolute; inset: 10px; border: 2px dashed rgba(0, 31, 78, .28); border-radius: 2px; }
+  .slip small { position: relative; display: block; font: 600 22px/1 var(--sans); letter-spacing: 6px; text-transform: uppercase; color: var(--red); }
+  .slip span { position: relative; display: block; margin-top: 12px; font: 800 64px/1 var(--sans); letter-spacing: 2px; }
+  .fineW { color: #fff; opacity: .9; text-shadow: 0 2px 10px rgba(70, 0, 10, .5); }
+</style></head>
+<body><div class="pano">
+  <svg class="art" id="art" viewBox="0 0 3104 1350" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="bg" cx="1900" cy="640" r="2000" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff4352"/><stop offset=".28" stop-color="#e11d30"/><stop offset=".62" stop-color="#a90c1e"/><stop offset="1" stop-color="#5c0410"/></radialGradient>
+      <linearGradient id="navyCyl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06143a"/><stop offset=".16" stop-color="#2c55a8"/><stop offset=".3" stop-color="#173f8c"/><stop offset=".68" stop-color="#0a2562"/><stop offset="1" stop-color="#020a24"/></linearGradient>
+      <linearGradient id="goldCyl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6e4507"/><stop offset=".16" stop-color="#fff0b8"/><stop offset=".32" stop-color="#f5c757"/><stop offset=".7" stop-color="#b8801a"/><stop offset="1" stop-color="#5a3604"/></linearGradient>
+      <linearGradient id="goldH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9c6a12"/><stop offset=".5" stop-color="#ffe7a0"/><stop offset="1" stop-color="#9c6a12"/></linearGradient>
+      <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".17" stop-color="#fff" stop-opacity=".28"/><stop offset=".34" stop-color="#fff" stop-opacity="0"/><stop offset=".72" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>
+      <radialGradient id="flash" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".3" stop-color="#ffe7a0" stop-opacity=".7"/><stop offset="1" stop-color="#ffdc8e" stop-opacity="0"/></radialGradient>
+      <radialGradient id="tube" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1a0a03"/><stop offset=".7" stop-color="#3b1d0c"/><stop offset="1" stop-color="#6b3f1c"/></radialGradient>
+      <pattern id="starsP" patternUnits="userSpaceOnUse" width="96" height="70">
+        <path d="M24 10l4.4 9 9.9 1.4-7.2 7 1.7 9.8-8.8-4.6-8.8 4.6 1.7-9.8-7.2-7 9.9-1.4z" fill="#f5c757"/>
+        <circle cx="72" cy="48" r="4" fill="#f5c757"/>
+      </pattern>
+      <pattern id="dotsP" patternUnits="userSpaceOnUse" width="40" height="36">
+        <circle cx="10" cy="9" r="4.5" fill="#0a2562"/><circle cx="30" cy="27" r="4.5" fill="#0a2562"/>
+      </pattern>
+      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+      <filter id="b30" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="30"/></filter>
+      <filter id="b16" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16"/></filter>
+      <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#3a0008" flood-opacity=".5"/></filter>
+    </defs>
+    <rect width="3104" height="1350" fill="url(#bg)"/>
+    <g id="rays"></g>
+    <g id="bokeh"></g>
+    <g id="burst"></g>
+    <g id="shadow"></g>
+    <g id="cracker"></g>
+    <g id="extras"></g>
+    <g id="confetti"></g>
+  </svg>
+  <div class="logo" style="left:98px;top:82px"><i></i>ProHost</div>
+  <div class="blk" style="left:100px;top:218px;width:900px">
+    <div class="kicker">Merry Christmas</div>
+    <div class="rd" style="margin-top:22px"><em>Red</em><br>December</div>
+  </div>
+  <div class="blk ctr" style="left:1112px;top:214px;width:880px">
+    <div class="kicker">Pull for your gift</div>
+    <div class="offer" style="margin-top:28px">12 months<br>of Premium, <b>free.</b></div>
+  </div>
+  <div class="slip"><small>Your code</small><span>REDDECEMBER</span></div>
+  <div class="blk fine fineW ctr" style="left:2180px;top:1178px;width:620px">New hosts · 1 listing, yearly plan ·<br>use the code by 31 Dec</div>
+</div>
+<script>
+window.bannerReady = false;
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const ANG = -9.5, OX = 60, OY = 1060;
+  const cs = Math.cos(ANG * Math.PI / 180), sn = Math.sin(ANG * Math.PI / 180);
+  const toG = (u, v) => [OX + u * cs - v * sn, OY + u * sn + v * cs];
+  const SNAP = toG(2030, 0);
+
+  // sunburst rays from the snap point
+  const Ry = $("rays");
+  for (let i = 0; i < 40; i++) {
+    if (i % 2) continue;
+    const a0 = i * Math.PI / 20, a1 = (i + 1) * Math.PI / 20, L = 3400;
+    el("path", { d: `M${SNAP[0]} ${SNAP[1]}L${SNAP[0] + Math.cos(a0) * L} ${SNAP[1] + Math.sin(a0) * L}L${SNAP[0] + Math.cos(a1) * L} ${SNAP[1] + Math.sin(a1) * L}Z`, fill: "#fff", opacity: .045 }, Ry);
+  }
+  // soft bokeh
+  const B = $("bokeh"), br = rng(8);
+  for (let i = 0; i < 46; i++) el("circle", { cx: br() * 3104, cy: br() * 1350, r: 20 + br() * 60, fill: ["#ffdc8e", "#ff9aa3", "#fff"][i % 3], opacity: (.05 + br() * .1).toFixed(2), filter: "url(#b16)" }, B);
+
+  // the snap: flash, burst star, behind the cracker
+  const Bu = $("burst");
+  el("circle", { cx: SNAP[0], cy: SNAP[1], r: 360, fill: "url(#flash)" }, Bu);
+  let d = "";
+  for (let i = 0; i < 32; i++) { const a = i * Math.PI / 16 + .1, r = i % 2 ? 150 : 250 + (i % 4 === 0 ? 50 : 0); d += (i ? "L" : "M") + (SNAP[0] + Math.cos(a) * r) + " " + (SNAP[1] + Math.sin(a) * r); }
+  el("path", { d: d + "Z", fill: "#ffdc8e", opacity: .9 }, Bu);
+  d = "";
+  for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12 + .25, r = i % 2 ? 90 : 160; d += (i ? "L" : "M") + (SNAP[0] + Math.cos(a) * r) + " " + (SNAP[1] + Math.sin(a) * r); }
+  el("path", { d: d + "Z", fill: "#fffaf0" }, Bu);
+
+  // shadow under the cracker
+  el("rect", { x: 0, y: -110, width: 3000, height: 220, rx: 110, fill: "#3a0008", opacity: .4, filter: "url(#b30)", transform: `translate(${OX} ${OY + 90}) rotate(${ANG})` }, $("shadow"));
+
+  // ---------- the cracker, drawn along its own axis (u along, v across) ----------
+  const C = el("g", { transform: `translate(${OX} ${OY}) rotate(${ANG})` }, $("cracker"));
+  function tubePart(g, d, base, pat, patOp) {
+    el("path", { d, fill: base }, g);
+    if (pat) el("path", { d, fill: pat, opacity: patOp }, g);
+    el("path", { d, fill: "url(#shade)" }, g);
+  }
+  function rectD(u0, u1, h) { return `M${u0} ${-h}H${u1}V${h}H${u0}Z`; }
+  function jag(u, h, dir, seed) {
+    const r = rng(seed); let s = "";
+    for (let v = -h; v <= h; v += 28) s += `L${u + dir * (r() * 34 - 6)} ${v}`;
+    return s;
+  }
+  function frill(g, u0, u1, h0, h1) {   // fan of cut paper from the tube (u0) flaring to the end (u1)
+    const dir = Math.sign(u1 - u0), n = 13;
+    tubePart(g, `M${u0} ${-h0}L${u1} ${-h1}L${u1} ${h1}L${u0} ${h0}Z`, "url(#goldCyl)");
+    for (let i = 0; i <= n; i++) { const t = i / n, v0 = -h0 + 2 * h0 * t, v1 = -h1 + 2 * h1 * t; el("path", { d: `M${u0} ${v0}L${u1} ${v1}`, stroke: "#6e4507", "stroke-width": 2, opacity: .45 }, g); }
+    let z = `M${u1} ${-h1}`;
+    for (let i = 0; i < n; i++) { const t0 = i / n, t1 = (i + .5) / n, t2 = (i + 1) / n; z += `L${u1 - dir * 26} ${-h1 + 2 * h1 * t1}L${u1} ${-h1 + 2 * h1 * t2}`; }
+    el("path", { d: z, fill: "none", stroke: "#fff0b8", "stroke-width": 3, opacity: .8 }, g);
+  }
+  function neck(g, u0, u1, hA, hB) {   // gathered paper between a part of half-height hA (at u0) and hB (at u1)
+    const um = (u0 + u1) / 2, hm = 58;
+    const dd = `M${u0} ${-hA}Q${um} ${-hm + 6} ${u1} ${-hB}L${u1} ${hB}Q${um} ${hm - 6} ${u0} ${hA}Z`;
+    tubePart(g, dd, "url(#navyCyl)", "url(#starsP)", .35);
+    for (let i = 1; i < 9; i++) { const t = i / 9, uu = u0 + (u1 - u0) * t, h = (1 - Math.abs(t - .5) * 2) * hm + Math.abs(t - .5) * 2 * (t < .5 ? hA : hB); el("path", { d: `M${uu} ${-h + 6}Q${uu + (i % 2 ? 10 : -10)} 0 ${uu} ${h - 6}`, stroke: "#000", "stroke-width": 3, opacity: .25, fill: "none" }, g); }
+    el("rect", { x: um - 14, y: -hm - 4, width: 28, height: 2 * hm + 8, rx: 8, fill: "url(#goldCyl)" }, g);
+    // ribbon tails
+    el("path", { d: `M${um} ${-hm}C${um - 40} ${-hm - 70} ${um + 50} ${-hm - 110} ${um + 10} ${-hm - 150}`, stroke: "url(#goldH)", "stroke-width": 12, fill: "none", "stroke-linecap": "round" }, g);
+    el("path", { d: `M${um} ${hm}C${um + 40} ${hm + 60} ${um - 50} ${hm + 100} ${um - 6} ${hm + 140}`, stroke: "url(#goldH)", "stroke-width": 12, fill: "none", "stroke-linecap": "round" }, g);
+  }
+  function band(g, u0, u1, h) {
+    tubePart(g, rectD(u0, u1, h), "url(#goldCyl)");
+    for (const uu of [u0, u1]) { let z = `M${uu} ${-h}`; for (let v = -h; v < h; v += 20) z += `L${uu + (uu === u0 ? -10 : 10)} ${v + 10}L${uu} ${v + 20}`; el("path", { d: z + "Z", fill: "#f5c757" }, g); }
+  }
+  function opening(g, u, h) {
+    el("ellipse", { cx: u, cy: 0, rx: 30, ry: h - 14, fill: "url(#tube)" }, g);
+    el("ellipse", { cx: u, cy: 0, rx: 30, ry: h - 14, fill: "none", stroke: "#d9b98a", "stroke-width": 9 }, g);
+  }
+  const HB = 140, HE = 106;
+  // left piece
+  const Lp = el("g", {}, C);
+  frill(Lp, 120, 0, HE, 150);
+  tubePart(Lp, rectD(120, 470, HE), "url(#goldCyl)", "url(#dotsP)", .55);
+  neck(Lp, 470, 600, HE, HB);
+  tubePart(Lp, `M600 ${-HB}H2000${jag(2000, HB, 1, 11)}L600 ${HB}Z`, "url(#navyCyl)", "url(#starsP)", .55);
+  band(Lp, 630, 690, HB);
+  band(Lp, 1880, 1930, HB);
+  opening(Lp, 2016, HB);
+  // the medallion on the body (tile 2)
+  const mu = 1330;
+  el("ellipse", { cx: mu, cy: 0, rx: 128, ry: 112, fill: "url(#goldCyl)", filter: "url(#sh)" }, Lp);
+  el("ellipse", { cx: mu, cy: 0, rx: 104, ry: 90, fill: "#fff8e6" }, Lp);
+  el("ellipse", { cx: mu, cy: 0, rx: 92, ry: 78, fill: "none", stroke: "#d71f30", "stroke-width": 4, "stroke-dasharray": "3 9", "stroke-linecap": "round" }, Lp);
+  for (const [a, s] of [[-30, 1], [205, -1]]) {
+    const leaf = el("path", { d: "M0 0C20 -30 60 -36 92 -20C80 -10 78 4 86 16C60 10 46 22 40 34C26 20 8 14 0 0Z", fill: "#0e5a44", transform: `translate(${mu} ${-6}) rotate(${a}) scale(${s} 1)` }, Lp);
+    el("path", { d: "M4 2C30 -8 56 -8 84 -12", stroke: "#3fd19a", "stroke-width": 3, fill: "none", opacity: .6, transform: `translate(${mu} ${-6}) rotate(${a}) scale(${s} 1)` }, Lp);
+  }
+  for (const [x, y] of [[mu - 12, 4], [mu + 14, 8], [mu + 1, -14]]) { el("circle", { cx: x, cy: y, r: 15, fill: "#d71f30" }, Lp); el("circle", { cx: x - 5, cy: y - 5, r: 4, fill: "#fff", opacity: .7 }, Lp); }
+  // torn paper at the break
+
+  // right piece: knocked away by the snap
+  const Rp = el("g", { transform: "translate(34 -6) rotate(8 2060 0)" }, C);
+  tubePart(Rp, `M2060 ${-HB}${jag(2060, HB, -1, 29).replace(/^L/, "L")}L2060 ${HB}L2380 ${HB}L2380 ${-HB}Z`, "url(#navyCyl)", "url(#starsP)", .55);
+  band(Rp, 2320, 2370, HB);
+  opening(Rp, 2052, HB);
+  neck(Rp, 2380, 2510, HB, HE);
+  tubePart(Rp, rectD(2510, 2860, HE), "url(#goldCyl)", "url(#dotsP)", .55);
+  frill(Rp, 2860, 2980, HE, 150);
+
+  // sparks out of the break
+  const X = $("extras"), sp = rng(19), SB = $("burst");
+  for (let i = 0; i < 26; i++) {
+    const a = sp() * Math.PI * 2, r0 = 120 + sp() * 90, r1 = r0 + 40 + sp() * 90;
+    el("path", { d: `M${SNAP[0] + Math.cos(a) * r0} ${SNAP[1] + Math.sin(a) * r0}L${SNAP[0] + Math.cos(a) * r1} ${SNAP[1] + Math.sin(a) * r1}`, stroke: i % 3 ? "#fff6d8" : "#ffdc8e", "stroke-width": 4 + sp() * 4, "stroke-linecap": "round" }, SB);
+  }
+  function sparkle(x, y, s, fill, op) { el("path", { d: `M${x} ${y - s}Q${x} ${y} ${x + s} ${y}Q${x} ${y} ${x} ${y + s}Q${x} ${y} ${x - s} ${y}Q${x} ${y} ${x} ${y - s}Z`, fill, opacity: op }, X); }
+  const pr = rng(23);
+  for (let i = 0; i < 14; i++) {
+    const a = -Math.PI * .9 + pr() * Math.PI * 1.8, r = 170 + pr() * 170, x = SNAP[0] + Math.cos(a) * r, y = SNAP[1] + Math.sin(a) * r * .8;
+    el("path", { d: `M${x} ${y}l${14 + pr() * 14} ${-4 + pr() * 8}l${-4 + pr() * 8} ${10 + pr() * 10}l${-18 - pr() * 10} ${-2 + pr() * 4}z`, fill: i % 4 ? "#f7ecd3" : "#2c55a8", transform: `rotate(${(pr() * 360).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})` }, X);
+  }
+  sparkle(SNAP[0] - 150, SNAP[1] - 200, 34, "#fff", 1); sparkle(SNAP[0] + 190, SNAP[1] - 160, 26, "#fff", .9); sparkle(SNAP[0] + 40, SNAP[1] + 250, 22, "#fff", .8);
+
+  // the paper crown flying up (tile 3, top right)
+  const Cr = el("g", { transform: "translate(2790 250) rotate(14)", filter: "url(#sh)" }, X);
+  let cd = "M-170 70L-170 -10";
+  const pts = 7;
+  for (let i = 0; i < pts; i++) { const x0 = -170 + i * 340 / pts, x1 = x0 + 340 / pts / 2, x2 = x0 + 340 / pts; cd += `L${x1} -80L${x2} -10`; }
+  cd += "L170 70Z";
+  el("path", { d: cd, fill: "url(#goldCyl)" }, Cr);
+  el("rect", { x: -170, y: 34, width: 340, height: 24, fill: "#d71f30", opacity: .85 }, Cr);
+  for (let i = 0; i < 5; i++) el("circle", { cx: -136 + i * 68, cy: 46, r: 9, fill: i % 2 ? "#0a2562" : "#fff8e6" }, Cr);
+  for (let i = 0; i < pts; i++) el("circle", { cx: -170 + (i + .5) * 340 / pts, cy: -80, r: 8, fill: "#fff8e6" }, Cr);
+  el("path", { d: "M-150 0L150 0", stroke: "#fff0b8", "stroke-width": 3, opacity: .6 }, Cr);
+  // motion lines behind the crown
+
+  // sweets and a gold key spilling out under the snap (tile 2, bottom right)
+  function sweet(x, y, rot, col, col2) {
+    const g = el("g", { transform: `translate(${x} ${y}) rotate(${rot})`, filter: "url(#sh)" }, X);
+    el("path", { d: "M-46 0L-86 -26L-80 0L-86 26Z", fill: col2 }, g);
+    el("path", { d: "M46 0L86 -26L80 0L86 26Z", fill: col2 }, g);
+    el("ellipse", { cx: 0, cy: 0, rx: 52, ry: 34, fill: col }, g);
+    el("path", { d: "M-30 -28C-10 -10 10 10 30 28M-10 -34C8 -14 24 6 40 22", stroke: "#fff", "stroke-width": 7, opacity: .55, fill: "none" }, g);
+    el("ellipse", { cx: -18, cy: -14, rx: 14, ry: 7, fill: "#fff", opacity: .6 }, g);
+  }
+  sweet(1830, 1100, 24, "#fd631d", "#ffdc8e");
+  sweet(1560, 1215, -18, "#f5c757", "#fff8e6");
+  sweet(1960, 1250, 60, "#0a2562", "#f5c757");
+  const K = el("g", { transform: "translate(1340 1170) rotate(-28)", filter: "url(#sh)" }, X);
+  el("circle", { cx: 0, cy: 0, r: 44, fill: "none", stroke: "url(#goldH)", "stroke-width": 20 }, K);
+  el("rect", { x: 40, y: -11, width: 190, height: 22, rx: 6, fill: "url(#goldH)" }, K);
+  el("rect", { x: 180, y: 8, width: 18, height: 34, rx: 3, fill: "#c9921f" }, K);
+  el("rect", { x: 208, y: 8, width: 18, height: 24, rx: 3, fill: "#c9921f" }, K);
+  el("circle", { cx: -12, cy: -14, r: 9, fill: "#fff", opacity: .55 }, K);
+  // curly streamers
+  function streamer(x, y, len, rot, col) {
+    let z = `M0 0`;
+    for (let i = 0; i < len; i++) z += `c18 -26 46 -26 52 0s-22 30 -6 30`;
+    el("path", { d: z, transform: `translate(${x} ${y}) rotate(${rot})`, stroke: col, "stroke-width": 8, fill: "none", "stroke-linecap": "round", opacity: .9 }, X);
+  }
+  streamer(140, 1230, 7, -12, "#ffdc8e"); streamer(700, 1290, 6, -8, "#fff"); streamer(2150, 96, 5, 18, "#ffdc8e"); streamer(2960, 1080, 4, 70, "#ffdc8e");
+
+  // confetti, lighter over the text blocks
+  const F = $("confetti"), cr = rng(55);
+  const boxes = [[90, 70, 1000, 620], [1100, 190, 2000, 480], [2150, 900, 2820, 1250]];
+  const cols = ["#ffdc8e", "#f5c757", "#fff", "#fd631d", "#0a2562", "#ff9aa3", "#3fd19a"];
+  for (let i = 0; i < 420; i++) {
+    const x = cr() * 3104, y = cr() * 1350;
+    if (boxes.some(([a, b, c, e]) => x > a && x < c && y > b && y < e) && cr() < .85) continue;
+    const c = cols[(cr() * cols.length) | 0], rot = cr() * 180, k = cr();
+    if (k < .55) el("rect", { x: x - 9, y: y - 4, width: 12 + cr() * 14, height: 6 + cr() * 5, rx: 1.5, fill: c, transform: `rotate(${rot.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})`, opacity: .92 }, F);
+    else if (k < .85) el("circle", { cx: x, cy: y, r: 3 + cr() * 5, fill: c, opacity: .9 }, F);
+    else el("path", { d: `M${x} ${y}q8 -12 16 0t16 0`, stroke: c, "stroke-width": 4, fill: "none", transform: `rotate(${rot.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})` }, F);
+  }
+  window.bannerReady = true;
+})();
+</script></body></html>

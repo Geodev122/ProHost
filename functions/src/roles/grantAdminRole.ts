@@ -5,6 +5,7 @@ import { getFirestore } from "firebase-admin/firestore";
 import { recordAuditLog } from "../lib/auditLog";
 import { setClaimsThenFirestore } from "../lib/roles";
 import "../lib/admin";
+import { runAs } from "../lib/runtimeIdentity";
 
 interface GrantAdminRoleData {
   targetUid?: string;
@@ -16,7 +17,7 @@ interface GrantAdminRoleData {
  * bootstrapSuperAdmin call. Succeeds only if the CALLER's own ID token
  * already carries role == "ADMIN" — there is no other way in.
  */
-export const grantAdminRole = onCall<GrantAdminRoleData>(async (request) => {
+export const grantAdminRole = onCall<GrantAdminRoleData>({ ...runAs("admin") }, async (request) => {
   const auth = request.auth;
   if (!auth) {
     throw new HttpsError("unauthenticated", "Sign in required.");

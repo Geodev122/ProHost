@@ -1,0 +1,73 @@
+[
+  {
+    "post": "rdad_reel",
+    "voice": "Fadi (ElevenLabs v4, Lebanese)",
+    "gender": "male",
+    "source": "one take, line bounds from silencedetect -38 dB 0.12 s",
+    "lines": [
+      {
+        "line": 1,
+        "engine": "elevenlabs-v4/Fadi (Creative Claw)",
+        "start": 0.25,
+        "end": 2.61,
+        "spoken": 2.36,
+        "tempo": 1.0,
+        "text": "عيادتك عم تكلّفك مصاري، كلّ يوم."
+      },
+      {
+        "line": 2,
+        "engine": "elevenlabs-v4/Fadi (Creative Claw)",
+        "start": 3.05,
+        "end": 4.97,
+        "spoken": 1.92,
+        "tempo": 1.0,
+        "text": "بس أغلب الأسبوع... فاضية."
+      },
+      {
+        "line": 3,
+        "engine": "elevenlabs-v4/Fadi (Creative Claw)",
+        "start": 5.39,
+        "end": 11.55,
+        "spoken": 6.16,
+        "tempo": 1.0,
+        "text": "عَ Pro Host، في دكاترة ومعالجين بيحجزوا هالساعات الفاضية: بالساعة، بالشيفت، أو باليوم."
+      },
+      {
+        "line": 4,
+        "engine": "elevenlabs-v4/Fadi (Creative Claw)",
+        "start": 11.9,
+        "end": 14.91,
+        "spoken": 3.01,
+        "tempo": 1.0,
+        "text": "الشي الوحيد اللي بيندفع عليه، إنّك تنزّل مساحتك."
+      },
+      {
+        "line": 5,
+        "engine": "elevenlabs-v4/Fadi (Creative Claw)",
+        "start": 15.23,
+        "end": 19.1,
+        "spoken": 3.87,
+        "tempo": 1.0,
+        "text": "بس بديسمبر، مع الكود Red December، أوّل سنة ببلاش!"
+      },
+      {
+        "line": 6,
+        "engine": "elevenlabs-v4/Fadi (Creative Claw)",
+        "start": 19.41,
+        "end": 22.93,
+        "spoken": 3.52,
+        "tempo": 1.0,
+        "text": "نزّل Pro Host، وحطّ مكتبك أو عيادتك، قبل آخر ديسمبر."
+      },
+      {
+        "line": 7,
+        "engine": "elevenlabs-v4/Fadi (Creative Claw)",
+        "start": 23.36,
+        "end": 26.43,
+        "spoken": 3.07,
+        "tempo": 1.0,
+        "text": "وإذا عم تفتّش عَ عيادة؟ الحجز دايماً ببلاش."
+      }
+    ]
+  }
+]

@@ -1,0 +1,39 @@
+# Netlify headers for the temporary host (same rules as firebase.json "headers").
+/.well-known/assetlinks.json
+  Content-Type: application/json
+/.well-known/apple-app-site-association
+  Content-Type: application/json
+/img/*
+  Cache-Control: public, max-age=604800
+/media/*
+  Cache-Control: public, max-age=604800
+/*.css
+  Cache-Control: public, max-age=86400
+/get
+  X-Robots-Tag: noindex
+/get.html
+  X-Robots-Tag: noindex
+/admin
+  X-Robots-Tag: noindex
+/admin.html
+  X-Robots-Tag: noindex
+/emaillink
+  X-Robots-Tag: noindex
+/emaillink.html
+  X-Robots-Tag: noindex
+/redeem
+  X-Robots-Tag: noindex
+/redeem.html
+  X-Robots-Tag: noindex
+/404.html
+  X-Robots-Tag: noindex
+# Admin console (adminWeb build, copied to public/console by site-deploy.yml): never indexed, always revalidated, not framed.
+/console
+  X-Robots-Tag: noindex, nofollow
+# Referrer-Policy strict-origin-when-cross-origin (D8, 3 Dec 2026): Google Maps checks the browser key against the site origin,
+# which same-origin never sent; only the origin (https://pro-host.tech/), never a console path, leaves the site.
+/console/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-cache
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin

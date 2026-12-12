@@ -1,0 +1,310 @@
+{
+ "generated": "2026-12-05",
+ "page": {
+  "status": "Community Management API: under review (owner, 5 Dec 2026). Until LinkedIn approves it, every Page post is made by hand from the Page, and you answer comments yourself (the AI assistant can't read LinkedIn comments yet).",
+  "fields": [
+   {
+    "id": "s1",
+    "label": "Logo",
+    "where": "Page admin view › Edit page › Header › Logo",
+    "file": "page/prohost-linkedin-logo-400.png",
+    "note": "400 × 400 PNG, the checkmark on paper. A navy version is in the downloads if you prefer it."
+   },
+   {
+    "id": "s2",
+    "label": "Cover image",
+    "where": "Edit page › Header › Cover image",
+    "file": "page/prohost-linkedin-cover-2256x382.png",
+    "note": "1128 × 191 at double size. The text starts right of the logo, so nothing hides under it on a computer; check it once on your phone."
+   },
+   {
+    "id": "s3",
+    "label": "Page name",
+    "where": "Edit page › Page info › Name",
+    "value": "ProHost"
+   },
+   {
+    "id": "s4",
+    "label": "Tagline",
+    "where": "Edit page › Page info › Tagline",
+    "limit": 120,
+    "value": "Rent offices, clinics and studios by the hour, the shift, the day or the month. On Google Play and the App Store."
+   },
+   {
+    "id": "s5",
+    "label": "Overview (About)",
+    "where": "Edit page › Details › Overview",
+    "limit": 2000,
+    "value": "ProHost is an app for renting workspace by the time you need. Space owners list offices, clinics, studios, meeting rooms and training rooms, and professionals book only the hours they use.\n\nFor space owners\n• Choose how each room is rented: by the hour, the shift, the day or the month, or per seat for workshops and training. One listing can mix them.\n• Your prices, your yes or no. Booking requests arrive in the app, and tenants reach you directly on WhatsApp.\n• No booking commission.\n\nFor professionals\n• Therapists, psychologists, consultants, trainers, coaches and freelancers find a room on the map and request the hours they need.\n• Searching and booking are free.\n\nOn Google Play and the App Store, in English and Arabic.\nWebsite: https://pro-host.tech\nInstagram: @prohost.app"
+   },
+   {
+    "id": "s6",
+    "label": "Website",
+    "where": "Edit page › Details › Website URL",
+    "value": "https://pro-host.tech"
+   },
+   {
+    "id": "s7",
+    "label": "Industry",
+    "where": "Edit page › Details › Industry",
+    "value": "Internet Marketplace Platforms",
+    "note": "If LinkedIn doesn't offer it, pick Technology, Information and Internet."
+   },
+   {
+    "id": "s8",
+    "label": "Company size",
+    "where": "Edit page › Details › Company size",
+    "value": "",
+    "note": "Your true size: 0–1 employees if it is only you, 2–10 if others work on it."
+   },
+   {
+    "id": "s9",
+    "label": "Company type",
+    "where": "Edit page › Details › Company type",
+    "value": "",
+    "note": "Your true legal form. Sole proprietorship matches the website footer (ProHost operated by you); Privately held only if ProHost is a registered company."
+   },
+   {
+    "id": "s10",
+    "label": "Founded",
+    "where": "Edit page › Details › Year founded",
+    "value": "",
+    "note": "The year ProHost first went live."
+   },
+   {
+    "id": "s11",
+    "label": "Specialties",
+    "where": "Edit page › Details › Specialties (add one at a time)",
+    "value": "Flexible workspace\nHourly office rental\nClinic room rental\nTherapy room rental\nMeeting room rental\nTraining room rental\nStudio rental\nCoworking\nSpace sharing\nWorkspace marketplace"
+   },
+   {
+    "id": "s12",
+    "label": "Location",
+    "where": "Edit page › Locations › Add location",
+    "value": "Country/Region: Lebanon\nCity: Beirut",
+    "note": "Tick Primary. The street address is optional: leave it empty if it would be a home address. This is the only place that names a country or city: captions, slides and the website stay without one."
+   },
+   {
+    "id": "s13",
+    "label": "Custom button",
+    "where": "Edit page › Header › Buttons › Custom button",
+    "value": "Visit website\nhttps://pro-host.tech/li",
+    "note": "pro-host.tech/li already exists: it opens the right store on each phone and is counted as LinkedIn traffic."
+   },
+   {
+    "id": "s14",
+    "label": "Arabic version",
+    "where": "Edit page › Page info › Manage languages (Add language › Arabic)",
+    "value": "Name: ProHost\n\nTagline:\nأجّر مكاتب وعيادات واستوديوهات بالساعة، بالشيفت، باليوم أو بالشهر. على Google Play و App Store.\n\nOverview:\nProHost تطبيق لتأجير مساحات الشغل عَ قدّ الوقت يلّي بتحتاجو. أصحاب المكاتب والعيادات والاستوديوهات وقاعات الاجتماعات والتدريب بيعرضوا مساحتهم، والمحترفين بيحجزوا بس الساعات يلّي بيستعملوها.\n\nلأصحاب المساحات\n• إنت بتختار كيف بتتأجّر كل غرفة: بالساعة، بالشيفت، باليوم أو بالشهر، أو بالمقعد للورش والتدريب. وفيك تجمعن بنفس الإعلان.\n• أسعارك إلك، والقبول أو الرفض إلك. طلبات الحجز بتوصل عالتطبيق، والمستأجر بيحكيك مباشرة عالواتساب.\n• بلا عمولة على الحجز.\n\nللمحترفين\n• المعالجين والأخصائيين النفسيين، الاستشاريين، المدرّبين، الكوتشز والفريلانسرز بيلاقوا غرفة عالخريطة وبيطلبوا الساعات يلّي بدّن ياها.\n• البحث والحجز ببلاش.\n\nعلى Google Play و App Store، بالعربي والإنكليزي.\nالموقع: https://pro-host.tech\nإنستغرام: @prohost.app",
+    "note": "People whose LinkedIn is in Arabic see this version."
+   },
+   {
+    "id": "s15",
+    "label": "Your profile",
+    "where": "Your profile › Add section › Position",
+    "value": "Title: Founder\nCompany: ProHost (pick the Page from the list so its logo shows)\nEmployment type: Self-employed",
+    "note": "Start date: when you started ProHost. Optionally add \"Founder, ProHost\" to your headline."
+   },
+   {
+    "id": "s16",
+    "label": "First Page post, featured",
+    "where": "Post P1 on Mon 7 Dec, then its ••• menu › Feature on top of Page",
+    "value": "",
+    "note": "The Page should not be empty when people arrive from your founder post."
+   }
+  ]
+ },
+ "founder": {
+  "id": "F",
+  "date": "2026-12-08",
+  "time": "09:30",
+  "where": "Your personal profile (not the Page)",
+  "gate": "Publish only when every Page item above is ticked and P1 is live and featured. If that isn't true on Tue 8 Dec, wait: the date moves, the order doesn't.",
+  "en": "I've been building something, and today I'm introducing it here: ProHost.\n\nThe idea is simple. A lot of rooms sit empty for most of the week: clinics, offices, studios, meeting and training rooms, paid for by the month and used for a few hours. At the same time, many professionals need a room for a few hours, not a lease.\n\nProHost connects the two.\n→ Space owners list a room and choose how it's rented: by the hour, the shift, the day or the month, or per seat for workshops. Their prices, their yes or no, no booking commission.\n→ Professionals find a room on the map, pick the hours they need and send a request. Searching and booking are free.\n→ Both sides talk directly on WhatsApp.\n\nProHost is live on Google Play and the App Store, and the ProHost page is now open here on LinkedIn. Follow @ProHost for short, practical posts on flexible workspace.\n\nIf you own a room that sits empty, or you've ever paid a full month for a few hours a week, I'd love to hear from you in the comments.\n\nGet the app: https://pro-host.tech/get?utm_source=linkedin&utm_medium=social&utm_campaign=li_founder\n\n#ProHost #FlexibleWorkspace #Founder",
+  "ar": "صرلي فترة عم بشتغل على شي، واليوم حابب عرّفكن عليه هون: ProHost.\n\nالفكرة بسيطة. في غرف كتير بتضل فاضية أغلب الجمعة: عيادات، مكاتب، استوديوهات، قاعات اجتماعات وتدريب، بتندفع بالشهر وبتنستعمل كم ساعة. وبنفس الوقت في محترفين كتار بدّن غرفة لكم ساعة، مش عقد.\n\nProHost بيجمع الطرفين.\n← صاحب المساحة بيعرض غرفته وبيختار كيف بتتأجّر: بالساعة، بالشيفت، باليوم أو بالشهر، أو بالمقعد للورش. أسعارو إلو، والقبول أو الرفض إلو، وبلا عمولة على الحجز.\n← المحترف بيلاقي غرفة عالخريطة، بيختار الساعات يلّي بدّو ياها وبيبعت طلب. البحث والحجز ببلاش.\n← والطرفين بيحكوا بعض مباشرة عالواتساب.\n\nProHost موجود على Google Play و App Store، وصفحة ProHost صارت مفتوحة هون عاللينكد إن. تابعوا @ProHost.\n\nإذا عندك غرفة بتضل فاضية، أو دفعت شهر كامل عَ كم ساعة بالجمعة، خبّرني بالكومنتات.\n\nنزّل التطبيق: https://pro-host.tech/get?utm_source=linkedin&utm_medium=social&utm_campaign=li_founder_ar",
+  "optional": "Optional, only if it is true, in your own words: one or two lines on why this matters to you (for example your own experience with a room that sat empty part of the week). Put them after \"ProHost connects the two\" block. Claude didn't write this part for you because only you know it.",
+  "steps": [
+   "Post it from your own profile (Start a post at the top of your feed), in English, Arabic or both as two separate posts on different days.",
+   "Type @ProHost and pick the Page from the list, so the name turns blue and links to the Page. Replace the plain @ProHost in the text with it.",
+   "No media is needed. If you add one, use a real photo of you, or the P1 PDF \"What ProHost does, in 7 slides\".",
+   "Post it live (not scheduled) so you can answer the first comments yourself in the first hour.",
+   "Then, as the Page, repost it: switch to the Page admin view, find the post under Activity › Mentions (or open it) and choose Repost.",
+   "The same day: Page admin view › Invite to follow (top right) › invite your relevant connections. LinkedIn gives the Page a monthly number of invitations."
+  ]
+ },
+ "posts": [
+  {
+   "id": "P1",
+   "date": "2026-12-07",
+   "time": "10:00",
+   "kind": "document",
+   "audience": "Everyone",
+   "caption": "Rooms sit empty for part of the week. Professionals need a room for a few hours, not a lease.\n\nProHost connects the two. Owners list offices, clinics and studios; professionals find a room on the map and book only the hours they need: by the hour, the shift, the day or the month.\n\nHow it works, in 7 slides 👉\n\nGet the app on Google Play or the App Store: https://pro-host.tech/get?utm_source=linkedin&utm_medium=social&utm_campaign=li_p1_intro\n\n#ProHost #FlexibleWorkspace #WorkspaceRental",
+   "link": "https://pro-host.tech/get?utm_source=linkedin&utm_medium=social&utm_campaign=li_p1_intro",
+   "title": "What ProHost does, in 7 slides",
+   "file": "documents/prohost-what-we-do-7-slides.pdf",
+   "preview": "documents/prohost-what-we-do-7-slides_cover.jpg",
+   "slides": "doc-a-what-is-prohost",
+   "feature": true
+  },
+  {
+   "id": "P2",
+   "date": "2026-12-09",
+   "time": "10:00",
+   "kind": "video",
+   "audience": "Space owners",
+   "caption": "Every empty hour in your office is income you never see.\n\nList it on ProHost and professionals book it by the hour, the shift, the day or the month. Your prices, your yes or no, no booking commission.\n\n🎁 Red December: new hosts get the first year of ProHost Premium (1 listing, yearly plan) free with code REDDECEMBER, until 31 December. After the free year it renews yearly unless cancelled; the store shows the price and the date before you confirm.\n\nhttps://pro-host.tech/reddecember?utm_source=linkedin&utm_medium=social&utm_campaign=li_p2_v1\n\n#ProHost #RedDecember #SpaceOwners",
+   "link": "https://pro-host.tech/reddecember?utm_source=linkedin&utm_medium=social&utm_campaign=li_p2_v1",
+   "file": "videos/linkedin-v1-empty-office-en.mp4",
+   "thumb": "kit-december/grid-covers/grid-cover-v1-empty-office-en.jpg"
+  },
+  {
+   "id": "P3",
+   "date": "2026-12-10",
+   "time": "10:00",
+   "kind": "image",
+   "audience": "Therapists and psychologists",
+   "caption": "You see clients two mornings a week. Your room shouldn't cost you five days.\n\nOn ProHost, therapists and psychologists book calm, private rooms by the shift or by the hour and pay only for the time they use.\n\nLooking for a room for your practice? Tell us in the comments what you need.\n\nhttps://pro-host.tech/get?utm_source=linkedin&utm_medium=social&utm_campaign=li_p3_therapists\n\n#ProHost #PrivatePractice #Therapists",
+   "link": "https://pro-host.tech/get?utm_source=linkedin&utm_medium=social&utm_campaign=li_p3_therapists",
+   "file": "posts/linkedin-post14_psychologists.jpg",
+   "alt": "ProHost post on white: \"For psychologists. Book the shift, not the lease. Calm therapy rooms by the morning, afternoon or hour.\" Orange band: \"Need a room? Tell us in the comments what you need.\""
+  },
+  {
+   "id": "P4",
+   "date": "2026-12-14",
+   "time": "10:00",
+   "kind": "document",
+   "audience": "Space owners",
+   "caption": "One room can earn in five different ways.\n\nOn ProHost, owners choose how each room is rented: by the hour, by the shift, by the day, by the month, or per seat for workshops and training. One listing can mix them, and you keep your prices and your yes or no.\n\nA short guide in 8 slides 👉\n\nList your space: https://pro-host.tech/list-your-space?utm_source=linkedin&utm_medium=social&utm_campaign=li_p4_fiveways\n\n#ProHost #SpaceOwners #FlexibleWorkspace",
+   "link": "https://pro-host.tech/list-your-space?utm_source=linkedin&utm_medium=social&utm_campaign=li_p4_fiveways",
+   "title": "One room, five ways to rent it",
+   "file": "documents/prohost-one-room-five-ways.pdf",
+   "preview": "documents/prohost-one-room-five-ways_cover.jpg",
+   "slides": "doc-b-five-ways"
+  },
+  {
+   "id": "P5",
+   "date": "2026-12-16",
+   "time": "10:00",
+   "kind": "video",
+   "audience": "Professionals",
+   "caption": "Paying a whole month for a room you use six hours a week?\n\nOn ProHost, therapists, consultants, trainers and other professionals find a clinic, an office or a studio on the map, pick their hours (Tuesday 4–7 pm? done) and send a request. The owner accepts, and you talk directly on WhatsApp.\n\nSearching and booking are free.\n\nhttps://pro-host.tech/get?utm_source=linkedin&utm_medium=social&utm_campaign=li_p5_v2\n\n#ProHost #Freelancers #WorkspaceByTheHour",
+   "link": "https://pro-host.tech/get?utm_source=linkedin&utm_medium=social&utm_campaign=li_p5_v2",
+   "file": "videos/linkedin-v2-whole-month-en.mp4",
+   "thumb": "kit-december/grid-covers/grid-cover-v2-whole-month-en.jpg"
+  },
+  {
+   "id": "P6",
+   "date": "2026-12-17",
+   "time": "10:00",
+   "kind": "image",
+   "audience": "Brokers, consultants, advisers",
+   "caption": "Client meetings don't follow a timetable, so your meeting room shouldn't either.\n\nBrokers, consultants and advisers book a professional room on ProHost by the hour, only when an appointment is set.\n\nAsk in the comments and we'll point you to rooms that fit.\n\nhttps://pro-host.tech/get?utm_source=linkedin&utm_medium=social&utm_campaign=li_p6_meetings\n\n#ProHost #MeetingRoom #Consultants",
+   "link": "https://pro-host.tech/get?utm_source=linkedin&utm_medium=social&utm_campaign=li_p6_meetings",
+   "file": "posts/linkedin-post15_insurance_brokers.jpg",
+   "alt": "ProHost post on navy: \"For insurance brokers. A proper room for client meetings. Book a meeting room by the hour, only when you have an appointment.\" Orange button: \"Ask us in the comments.\""
+  },
+  {
+   "id": "P7",
+   "date": "2026-12-21",
+   "time": "10:00",
+   "kind": "text",
+   "audience": "Space owners",
+   "caption": "Own an office, a clinic or a studio that sits empty part of the week?\n\nUntil 31 December, new hosts get the first year of ProHost Premium free with code REDDECEMBER: one listing, yearly plan, 12 months free. Publish your space, receive booking requests and manage availability.\n\nAfter the free year it renews yearly unless cancelled; the store shows the price and the date before you confirm.\n\nOn Google Play and the App Store: https://pro-host.tech/reddecember?utm_source=linkedin&utm_medium=social&utm_campaign=li_p7_rd\n\n#ProHost #RedDecember #SpaceOwners",
+   "link": "https://pro-host.tech/reddecember?utm_source=linkedin&utm_medium=social&utm_campaign=li_p7_rd"
+  },
+  {
+   "id": "P8",
+   "date": "2026-12-22",
+   "time": "10:00",
+   "kind": "video",
+   "audience": "Everyone",
+   "caption": "Hotels rent by the night. What if offices and clinics rented by the hour?\n\nProHost connects people who have space (clinics, offices, studios, meeting rooms) with professionals who need it for a few hours, a shift, a day or a month.\n\nOn Google Play and the App Store: https://pro-host.tech/get?utm_source=linkedin&utm_medium=social&utm_campaign=li_p8_v3\n\n#ProHost #ClinicSpace #WorkspaceByTheHour",
+   "link": "https://pro-host.tech/get?utm_source=linkedin&utm_medium=social&utm_campaign=li_p8_v3",
+   "file": "videos/linkedin-v3-by-the-hour-en.mp4",
+   "thumb": "kit-december/grid-covers/grid-cover-v3-by-the-hour-en.jpg"
+  },
+  {
+   "id": "P9",
+   "date": "2026-12-23",
+   "time": "10:00",
+   "kind": "image",
+   "audience": "Coworking operators",
+   "caption": "Quiet hours in a coworking space are income waiting to happen.\n\nCoworking operators list their meeting and training rooms on ProHost and rent them by the hour, by the day, or per seat for workshops, alongside their memberships.\n\nRun a coworking space? Ask in the comments how to start.\n\nhttps://pro-host.tech/list-your-space?utm_source=linkedin&utm_medium=social&utm_campaign=li_p9_coworking\n\n#ProHost #CoworkingSpace #FlexibleWorkspace",
+   "link": "https://pro-host.tech/list-your-space?utm_source=linkedin&utm_medium=social&utm_campaign=li_p9_coworking",
+   "file": "posts/linkedin-post16_coworking_spaces.jpg",
+   "alt": "ProHost post on white: \"For coworking spaces. Fill your quiet hours. Rent your meeting and training rooms by the hour, day or per seat.\" Below: \"List your rooms on ProHost. Ask us in the comments how to start.\""
+  },
+  {
+   "id": "P10",
+   "date": "2026-12-28",
+   "time": "10:00",
+   "kind": "image",
+   "audience": "Space owners",
+   "caption": "Add it. Price it. Publish it.\n\nList a room in minutes: upload photos, set a price by the hour, shift or day, and publish. Booking requests arrive in the app, and tenants reach you directly on WhatsApp.\n\nWant a walk-through? Ask in the comments.\n\nhttps://pro-host.tech/list-your-space?utm_source=linkedin&utm_medium=social&utm_campaign=li_p10_howto\n\n#ProHost #ListYourSpace #WorkspaceRental",
+   "link": "https://pro-host.tech/list-your-space?utm_source=linkedin&utm_medium=social&utm_campaign=li_p10_howto",
+   "file": "posts/linkedin-post12_add_price_publish.jpg",
+   "alt": "ProHost post on white: \"How it works. Add it. Price it. Publish it. Photos, prices by the hour, shift or day. Tenants reach you on WhatsApp.\" Orange band: \"Questions? Ask us in the comments.\""
+  },
+  {
+   "id": "P11",
+   "date": "2026-12-29",
+   "time": "10:00",
+   "kind": "video",
+   "audience": "Everyone",
+   "caption": "One clinic. Two winners.\n\nThe owner fills empty afternoons. The therapist books only the hours they need, without paying for a whole month.\n\nHosts: the first year of ProHost Premium is free with code REDDECEMBER until 31 December (1 listing, yearly plan; renews yearly unless cancelled). Professionals: searching and booking are free.\n\nhttps://pro-host.tech/get?utm_source=linkedin&utm_medium=social&utm_campaign=li_p11_v4\n\n#ProHost #ClinicSpace #RedDecember",
+   "link": "https://pro-host.tech/get?utm_source=linkedin&utm_medium=social&utm_campaign=li_p11_v4",
+   "file": "videos/linkedin-v4-two-winners-en.mp4",
+   "thumb": "kit-december/grid-covers/grid-cover-v4-two-winners-en.jpg"
+  },
+  {
+   "id": "P12",
+   "date": "2026-12-30",
+   "time": "10:00",
+   "kind": "text",
+   "audience": "Space owners",
+   "caption": "Last call for Red December: the last day to join is tomorrow, 31 December.\n\nIf you own an office, a clinic or a studio, join ProHost with code REDDECEMBER and your first year of ProHost Premium (1 listing, yearly plan) is free. After the free year it renews yearly unless cancelled; the store shows the price and the date before you confirm.\n\nhttps://pro-host.tech/reddecember?utm_source=linkedin&utm_medium=social&utm_campaign=li_p12_rd\n\n#ProHost #RedDecember #SpaceOwners",
+   "link": "https://pro-host.tech/reddecember?utm_source=linkedin&utm_medium=social&utm_campaign=li_p12_rd"
+  }
+ ],
+ "howto": {
+  "open": [
+   "On a computer (easier than the phone for thumbnails, alt text and document titles), open linkedin.com.",
+   "Me (top right) › under Manage, click ProHost. You are now in the Page admin view.",
+   "Create › Start a post. Check that the box says ProHost at the top, not your own name."
+  ],
+  "image": [
+   "Click the photo icon, pick the JPG.",
+   "In the image editor click Alt text, paste the alt text, Save, then Next."
+  ],
+  "video": [
+   "Click the photo/video icon, pick the MP4 (the sound is in the video).",
+   "Click the pencil (Edit) on the video › Thumbnail › Upload › pick the grid cover JPG › Save, then Next."
+  ],
+  "document": [
+   "Click + (More) › Add a document › Choose file › pick the PDF.",
+   "Type the document title exactly as given, then Done."
+  ],
+  "text": [
+   "Nothing to attach: paste the caption only."
+  ],
+  "schedule": [
+   "Paste the caption (the link stays in the text; LinkedIn shows no link preview when media is attached).",
+   "Click the clock next to Post › pick the date and 10:00 (check the time zone shown is Beirut) › Next › Schedule.",
+   "To check or change: the clock again › View all scheduled posts.",
+   "If the clock is missing for a post type, post it live at the planned time."
+  ],
+  "after": [
+   "Answer comments as ProHost the same day: in the Page admin view, Activity › Comments, or on the post switch the commenting avatar to ProHost.",
+   "Don't write that an AI will reply on LinkedIn until LinkedIn approves the API.",
+   "Tick the post on this page when it is scheduled, and again when it is live."
+  ]
+ },
+ "later": [
+  "LinkedIn approves the Community Management API (Claude watches your Gmail every day and tells you).",
+  "You click Connect LinkedIn in the social-agent console (Platforms › LinkedIn) as the Page's super admin.",
+  "Claude makes two fixes first: the comment checker slows down to fit LinkedIn's daily limit for new apps, and lipublish reads the token from the social-agent project, where Connect LinkedIn saves it.",
+  "Then posts can go out from captions.json with lipublish (dry run first, your OK per post), and the AI assistant answers comments.",
+  "Kept back until then: post13 (\"Ask ProHost\", about the AI assistant answering in comments), because on LinkedIn that isn't true yet."
+ ]
+}

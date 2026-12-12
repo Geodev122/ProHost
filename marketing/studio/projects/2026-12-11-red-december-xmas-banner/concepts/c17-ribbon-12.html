@@ -1,0 +1,127 @@
+<!doctype html>
+<!-- 17 · Ribbon 12: one red satin ribbon with gold edges sweeps in from the left, writes a giant "1" in post 1, runs on
+     as the foot of a giant "2" in post 2, and ties itself into a bow in post 3, where the code hangs from it on a tag.
+     Deep navy ground with soft gold and red bokeh. Logo and one-line title over the "1"; the offer in post 3. -->
+<html lang="en"><head><meta charset="utf-8"><title>Ribbon 12</title>
+<link rel="stylesheet" href="../banner.css"><script src="../shell.js"></script>
+<style>
+  .pano { background: #020a1f; }
+  .t1 .rd { font-size: 108px; letter-spacing: -3px; white-space: nowrap; }
+  .t1 .rd em { margin-right: 16px; }
+  .code.solid { transform: rotate(-3deg); transform-origin: left top; padding: 18px 28px 20px; }
+  .code.solid span { font-size: 56px; }
+</style></head>
+<body><div class="pano">
+  <svg class="art" id="art" viewBox="0 0 3104 1350" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="bg" cx="1400" cy="760" r="1900" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0d2f66"/><stop offset=".5" stop-color="#061a42"/><stop offset="1" stop-color="#010716"/></radialGradient>
+      <linearGradient id="satin" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="420" y2="260" spreadMethod="reflect"><stop offset="0" stop-color="#a80f24"/><stop offset=".35" stop-color="#e3263c"/><stop offset=".55" stop-color="#ff5468"/><stop offset=".75" stop-color="#d71f30"/><stop offset="1" stop-color="#9a0d20"/></linearGradient>
+      <linearGradient id="goldEdge" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="300" y2="200" spreadMethod="reflect"><stop offset="0" stop-color="#a8761c"/><stop offset=".5" stop-color="#ffe7a6"/><stop offset="1" stop-color="#e9b44c"/></linearGradient>
+      <linearGradient id="loopL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5468"/><stop offset=".5" stop-color="#d71f30"/><stop offset="1" stop-color="#7a0918"/></linearGradient>
+      <linearGradient id="loopR" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5468"/><stop offset=".5" stop-color="#d71f30"/><stop offset="1" stop-color="#7a0918"/></linearGradient>
+      <filter id="blur6" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>
+      <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="16"/></filter>
+      <filter id="bok" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="40"/></filter>
+    </defs>
+    <rect width="3104" height="1350" fill="url(#bg)"/>
+    <g id="bokeh"></g>
+    <g id="ribbon"></g>
+    <g id="spark"></g>
+  </svg>
+
+  <div class="logo" style="left:98px;top:70px"><i></i>ProHost</div>
+  <div class="blk t1" style="left:100px;top:178px;width:880px">
+    <div class="rd"><em>Red</em> December</div>
+  </div>
+  <div class="blk" style="left:2186px;top:300px;width:840px">
+    <div class="kicker">A gift for new hosts</div>
+    <div class="offer" style="margin-top:18px">12 months of<br>Premium, <b>free.</b></div>
+    <div class="fine" style="margin-top:26px">New hosts · 1 listing, yearly plan ·<br>use the code by 31 Dec</div>
+  </div>
+  <div class="code solid" style="position:absolute;left:2552px;top:930px"><small>Your code</small><span>REDDECEMBER</span></div>
+</div>
+<script>
+window.bannerReady = false;
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const RW = 124;
+
+  // ── bokeh: soft out-of-focus lights, kept off the words
+  const B = $("bokeh"), rb = rng(23);
+  el("ellipse", { cx: 1240, cy: 760, rx: 900, ry: 420, fill: "#ff3448", opacity: .1, filter: "url(#glow)" }, B);
+  el("ellipse", { cx: 2400, cy: 1080, rx: 420, ry: 220, fill: "#ffdc8e", opacity: .08, filter: "url(#glow)" }, B);
+  const clear = (x, y, r) => (x > 70 - r && x < 830 + r && y > 50 - r && y < 310 + r) || (x > 2160 - r && x < 3040 + r && y > 270 - r && y < 640 + r) || (x > 2510 - r && x < 3060 + r && y > 900 - r && y < 1110 + r);
+  for (let i = 0; i < 110; i++) {
+    const x = rb() * 3104, y = rb() * 1350, r = 10 + Math.pow(rb(), 2) * 90;
+    if (clear(x, y, r)) continue;
+    const c = ["#ffdc8e", "#ff3448", "#e9b44c", "#ffdc8e", "#fd631d"][i % 5];
+    el("circle", { cx: x, cy: y, r, fill: c, opacity: (.05 + rb() * .16).toFixed(2), filter: "url(#bok)" }, B);
+  }
+  stars(B, { n: 120, seed: 8, y1: 1350, sparkles: 0, fill: "#ffe7a6" });
+
+  // ── the ribbon: shadow, gold edge, satin face, sheen, drawn per piece so pieces overlap cleanly
+  const Rg = $("ribbon");
+  function piece(d, opts) {
+    const o = Object.assign({ join: "miter" }, opts), g = el("g", {}, Rg);
+    el("path", { d, fill: "none", stroke: "#000", "stroke-width": RW, opacity: .45, filter: "url(#shadow)", transform: "translate(18 28)", "stroke-linejoin": o.join }, g);
+    el("path", { d, fill: "none", stroke: "url(#goldEdge)", "stroke-width": RW, "stroke-linejoin": o.join }, g);
+    el("path", { d, fill: "none", stroke: "url(#satin)", "stroke-width": RW - 14, "stroke-linejoin": o.join }, g);
+    el("path", { d, fill: "none", stroke: "#ff8a98", "stroke-width": 34, opacity: .32, filter: "url(#blur6)", "stroke-linejoin": o.join, transform: "translate(-12 -8)" }, g);
+    el("path", { d, fill: "none", stroke: "#fff", "stroke-width": 8, opacity: .28, filter: "url(#blur6)", "stroke-linejoin": o.join, transform: "translate(-16 -12)" }, g);
+    return g;
+  }
+  // a swallowtail end at P, pointing along direction (dx, dy)
+  function tail(x, y, dx, dy, len) {
+    const L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, nx = -uy, ny = ux, h = RW / 2;
+    const p = [[x + nx * h, y + ny * h], [x + nx * h + ux * len, y + ny * h + uy * len], [x + ux * (len - 46), y + uy * (len - 46)], [x - nx * h + ux * len, y - ny * h + uy * len], [x - nx * h, y - ny * h]];
+    const d = "M" + p.map((q) => q.map((v) => v.toFixed(1)).join(" ")).join(" L") + " Z";
+    el("path", { d, fill: "#000", opacity: .4, filter: "url(#shadow)", transform: "translate(18 28)" }, Rg);
+    el("path", { d, fill: "url(#satin)", stroke: "url(#goldEdge)", "stroke-width": 7, "stroke-linejoin": "round" }, Rg);
+    el("path", { d, fill: "#000", opacity: .18 }, Rg);
+  }
+
+  // the "2" (drawn first: its foot tucks under the long base)
+  const two = "M1250 600 C1240 380 1390 290 1520 290 C1690 290 1790 410 1780 570 C1770 730 1620 870 1290 1150";
+  tail(1250, 600, 1, 18, 80);
+  piece(two);
+  el("ellipse", { cx: 1330, cy: 1078, rx: 90, ry: 26, fill: "#000", opacity: .45, filter: "url(#blur6)" }, Rg);
+  // the "1": stem, then its short flag folding down to the left; the stem's foot tucks under the base ribbon
+  piece("M600 430 L600 1150");
+  el("ellipse", { cx: 604, cy: 1080, rx: 70, ry: 24, fill: "#000", opacity: .45, filter: "url(#blur6)" }, Rg);
+  tail(452, 528, -150, 118, 70);
+  piece("M668 366 C600 420 520 476 452 528", { join: "round" });
+  // the base: one ribbon from the bottom-left corner, under both numerals, on into post 3 where it ties the bow
+  piece("M-160 1310 C60 1280 200 1150 420 1150 L2080 1150 C2190 1150 2250 1120 2300 1080", { join: "round" });
+
+  // ── the bow in post 3: two loops, a knot and two tails
+  const KX = 2330, KY = 1060;
+  const loop = (dir, fill) => {
+    const d = `M${KX} ${KY} C${KX + dir * 36} ${KY - 140} ${KX + dir * 205} ${KY - 160} ${KX + dir * 205} ${KY - 58} C${KX + dir * 205} ${KY + 36} ${KX + dir * 100} ${KY + 46} ${KX} ${KY} Z`;
+    el("path", { d, fill: "#000", opacity: .45, filter: "url(#shadow)", transform: "translate(18 28)" }, Rg);
+    el("path", { d, fill, stroke: "url(#goldEdge)", "stroke-width": 8, "stroke-linejoin": "round" }, Rg);
+    el("path", { d: `M${KX + dir * 40} ${KY - 30} C${KX + dir * 80} ${KY - 110} ${KX + dir * 170} ${KY - 120} ${KX + dir * 196} ${KY - 70}`, stroke: "#ff9aa6", "stroke-width": 14, fill: "none", opacity: .45, filter: "url(#blur6)" }, Rg);
+    el("path", { d: `M${KX + dir * 30} ${KY - 4} C${KX + dir * 90} ${KY - 60} ${KX + dir * 150} ${KY - 50} ${KX + dir * 170} ${KY - 20}`, stroke: "#5a0612", "stroke-width": 10, fill: "none", opacity: .35, filter: "url(#blur6)" }, Rg);
+  };
+  // the tails hang first, behind the loops
+  const tl = "M2330 1070 C2300 1130 2260 1180 2230 1240", tr = "M2330 1070 C2370 1130 2420 1170 2470 1220";
+  piece(tl, { join: "round" }); tail(2230, 1240, -30, 60, 60);
+  piece(tr, { join: "round" }); tail(2470, 1220, 50, 50, 60);
+  loop(-1, "url(#loopL)"); loop(1, "url(#loopR)");
+  el("ellipse", { cx: KX + 12, cy: KY + 20, rx: 52, ry: 46, fill: "#000", opacity: .35, filter: "url(#blur6)" }, Rg);
+  el("rect", { x: KX - 44, y: KY - 42, width: 88, height: 84, rx: 26, fill: "url(#satin)", stroke: "url(#goldEdge)", "stroke-width": 7 }, Rg);
+  el("path", { d: `M${KX - 28} ${KY - 28} q22 -8 46 2`, stroke: "#ffb0b9", "stroke-width": 7, fill: "none", opacity: .6, "stroke-linecap": "round" }, Rg);
+  // the gold cord from the knot to the tag
+  el("path", { d: `M${KX + 30} ${KY - 10} C2430 1000 2490 982 2560 970`, stroke: "#e9b44c", "stroke-width": 5, fill: "none", "stroke-linecap": "round" }, Rg);
+  el("circle", { cx: 2568, cy: 968, r: 9, fill: "#c98f2a" }, Rg);
+
+  // ── sparkles along the ribbon and in the air
+  const S = $("spark");
+  const spark = (x, y, k, c, o) => el("path", { d: `M${x} ${y - k}Q${x} ${y} ${x + k} ${y}Q${x} ${y} ${x} ${y + k}Q${x} ${y} ${x - k} ${y}Q${x} ${y} ${x} ${y - k}Z`, fill: c || "#ffe7a6", opacity: o || 1 }, S);
+  [[650, 430, 26], [560, 760, 14], [1500, 300, 30], [1760, 470, 16], [1330, 1110, 18], [1900, 1120, 22], [2200, 960, 18], [940, 1100, 14], [1180, 720, 12], [1980, 760, 12], [300, 820, 18], [820, 560, 10], [1640, 1010, 12], [2460, 900, 14]].forEach(([x, y, k], i) => {
+    el("circle", { cx: x, cy: y, r: k * 2.2, fill: "#ffdc8e", opacity: .25, filter: "url(#bok)" }, S);
+    spark(x, y, k, i % 3 ? "#ffe7a6" : "#ffffff");
+  });
+  window.bannerReady = true;
+})();
+</script></body></html>

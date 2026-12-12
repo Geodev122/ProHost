@@ -6,8 +6,11 @@ setGlobalOptions({ region: "europe-west1", maxInstances: 10 });
 export { assignInitialRole } from "./roles/assignInitialRole";
 export { grantAdminRole } from "./roles/grantAdminRole";
 export { setAccountSuspended } from "./roles/setAccountSuspended";
+export { reportContent, blockUser, unblockUser, adminResolveReport } from "./reports/reports";
+export { suggestSchemaItem, adminSchemaSuggestions, resolveSchemaSuggestion } from "./admin/schemaSuggestions";
 export { revokeProHostRole } from "./roles/revokeProHostRole";
 export { deleteOwnAccount } from "./roles/deleteOwnAccount";
+export { exportMyData } from "./roles/exportMyData";
 export { onAuthUserDeleted } from "./auth/onAuthUserDeleted";
 
 export { updatePricing } from "./admin/pricing";
@@ -34,7 +37,6 @@ export {
 export { recordClientAuditLog } from "./audit/recordClientAuditLog";
 
 export { onBookingRequestCreated, onBookingRequestStatusChanged, onBookingPaymentAcknowledged } from "./notifications/bookingNotifications";
-export { pruneExpiredNotifications } from "./notifications/pruneNotifications";
 export { sendPaymentReminder } from "./notifications/sendPaymentReminder";
 
 export { onWorkspaceListingCreated, onWorkspaceListingDeleted, onWorkspaceListingStatusChanged } from "./listings/listingCountTracker";
@@ -47,6 +49,7 @@ export { changeSlotPrice } from "./listings/changeSlotPrice";
 export { legalDocumentPage } from "./legal/legalDocumentPage";
 export { onBookingAcceptConflictGuard } from "./bookings/bookingConflictGuard";
 export { onBookingOccupancySync } from "./bookings/occupancyProjection";
+export { expireStaleBookingRequests } from "./bookings/expireStaleRequests";
 export { onUserFavoritesChanged } from "./users/favoritesSync";
 
 export { expirePackages } from "./packages/expirePackages";
@@ -56,14 +59,8 @@ export { sendEmailOtp, verifyEmailOtp, clickEmailOtpLink } from "./auth/emailOtp
 export { sendPasswordResetLink, passwordSetupLink } from "./auth/passwordReset";
 export { websiteContact, websiteSubscribe, mailingUnsubscribe } from "./website/websiteForms";
 export { websiteOfficeLead } from "./website/officeLeads";
-export { onOfficeLeadSaved } from "./website/officeLeadSync";
-export { igWebhook } from "./instagram/webhook";
-export { waWebhook } from "./instagram/whatsappWebhook";
-export { igSheetSync } from "./instagram/sheetsBridge";
-export { igFollowUps } from "./instagram/aiSweeper";
-export { igCommentPoll } from "./instagram/commentPoller";
-export { igDmPoll } from "./instagram/dmPoller";
-export { igTokenRefresh } from "./instagram/tokenRefresh";
+// The social agent lives in its own project (Geodev122/social-agent); this is its only way into ProHost (plan G1, G4 10 Dec 2026).
+export { agentAdapter } from "./adapter/agentAdapter";
 // Prospect research agent (docs/RESEARCH_AGENT.md): daily Lebanon prospect search → ProHost Premium Leads sheet + evening digest.
 export { researchPlan, researchWork, researchDigest, onResearchRequest } from "./research/jobs";
 export {
@@ -79,6 +76,8 @@ export {
 export { sendSignInEmailLink, sendVerificationEmailLink } from "./auth/emailLinkAuth";
 export { playBillingRtdn } from "./billing/playBillingRtdn";
 export { verifyAndRestorePurchase } from "./billing/verifyAndRestorePurchase";
+export { verifyAppleTransaction, appStoreNotifications } from "./billing/appleEndpoints";
+export { appleSyncJob } from "./billing/appleServerApi";
 export { retryPendingPlayActivations } from "./billing/retryPendingPlayActivations";
 export { billingSyncJob, runBillingSync } from "./billing/billingSyncJob";
 export {

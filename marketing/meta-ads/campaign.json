@@ -1,0 +1,66 @@
+{
+  "_about": "Red December app campaign for Meta Ads Manager (10 Dec 2026). Read by create.js. Everything is created PAUSED; the owner edits budget, audience and dates in Ads Manager and publishes. Copy comes from the studio project's caption.md (one source).",
+  "apiVersion": "v27.0",
+  "app": {
+    "androidPackage": "app.geonajjar.prohost",
+    "androidClass": "com.example.MainActivity",
+    "iosBundleId": "app.geonajjar.prohost",
+    "appStoreId": "6831983164",
+    "metaAppId": "2128164094482376",
+    "playUrl": "https://play.google.com/store/apps/details?id=app.geonajjar.prohost",
+    "appStoreUrl": "https://apps.apple.com/app/id6831983164",
+    "metaItunesUrl": "http://itunes.apple.com/app/id6831983164",
+    "androidDeepLink": "prohost://redeem?code=REDDECEMBER"
+  },
+  "captionFile": "marketing/studio/projects/2026-12-10-red-december-boost/caption.md",
+  "headline": { "en": "Your first year of Premium, free", "ar": "أوّل سنة Premium ببلاش" },
+  "media": {
+    "en": { "video": "marketing/red-december-boost/ad-en.mp4", "thumb": "marketing/red-december-boost/cover-en.jpg" },
+    "ar": { "video": "marketing/red-december-boost/ad-ar.mp4", "thumb": "marketing/red-december-boost/cover-ar.jpg" }
+  },
+  "audience": {
+    "_note": "Placeholders the owner changes in Ads Manager: country, age, budget. With one language there is no locale split: Lebanese phones set to English or French still read the Arabic ad, and a small budget needs the wider audience. Set localeTargeting true to split by phone language again.",
+    "countries": ["LB"],
+    "ageMin": 25,
+    "ageMax": 65,
+    "locales": { "en": "English", "ar": "Arabic" },
+    "localeTargeting": false
+  },
+  "endTime": "2026-12-31T23:59:00+0200",
+  "campaigns": [
+    {
+      "key": "android",
+      "name": "ProHost · Red December · Android installs",
+      "objective": "OUTCOME_APP_PROMOTION",
+      "lifetimeBudget": 3,
+      "os": "Android",
+      "optimization": ["APP_INSTALLS", "LINK_CLICKS"],
+      "cta": "INSTALL_MOBILE_APP",
+      "link": "playUrl",
+      "adsets": ["ar"]
+    },
+    {
+      "key": "iphone",
+      "name": "ProHost · Red December · iPhone installs",
+      "objective": "OUTCOME_APP_PROMOTION",
+      "lifetimeBudget": 2,
+      "os": "iOS",
+      "optimization": ["APP_INSTALLS"],
+      "cta": "INSTALL_MOBILE_APP",
+      "link": "appStoreUrl",
+      "adsets": ["ar"],
+      "_why": "Owner's choice, 10 Dec 2026: an App download objective for iPhone too. Without the Meta SDK (SKAdNetwork) Meta limits iPhone install ad sets to iOS 2.0-14.4 (it refused iOS 14+ with 2446981 'SKAdNetwork not ready'), so this one reaches very few iPhones. The earlier Traffic campaign to pro-host.tech/reddecember was deleted at the owner's choice; its links stay in trafficLinks if it is ever wanted again.",
+      "trafficLinks": {
+        "en": "https://pro-host.tech/reddecember?utm_source=meta&utm_medium=paid_social&utm_campaign=red_december&utm_content=iphone_en",
+        "ar": "https://pro-host.tech/reddecember?lang=ar&utm_source=meta&utm_medium=paid_social&utm_campaign=red_december&utm_content=iphone_ar"
+      }
+    }
+  ],
+  "budget": {
+    "_note": "Owner, 10 Dec 2026: the Arabic reel only, 5 USD in total over 3 days. Lifetime budgets on each campaign: Android 3, iPhone 2 (Meta's minimum is 0.50 USD a day per ad set with lowest-cost bidding on impressions, 1 USD in some countries; v27.0 ad set reference). The script stops if the ad account's currency isn't this one.",
+    "currency": "USD",
+    "total": 5,
+    "days": 3,
+    "start": "next midnight in Beirut (UTC+2) after --apply, or --start YYYY-MM-DD; the end is 3 days later and never after endTime"
+  }
+}

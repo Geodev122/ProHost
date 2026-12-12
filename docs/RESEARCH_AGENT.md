@@ -142,7 +142,7 @@ host. Names and contacts appear only in the digest email and the sheet.
    `instagram_manage_insights`, `pages_show_list`, `pages_read_engagement` and `business_management`. Save it as the
    GitHub secret **`META_SYSTEM_USER_TOKEN`**, never in chat or code.
 2. Share the ProHost Premium Leads sheet as **Editor** with the functions runtime account
-   `646730915838-compute@developer.gserviceaccount.com` (`docs/GCP_IAM.md`).
+   `run-triggers@prohost-f766f.iam.gserviceaccount.com` (the research functions run as `run-triggers`: `runAs("triggers")`, `scripts/gcp-remediation/services.map`, `docs/GCP_IAM.md`).
 3. Run Maintenance `researchsetup` with code `on`, then `researchprobe`, then `researchrun`. Check the digest in
    both inboxes. To set the recipients, run `researchsetup` with code `to=admin@pro-host.tech,<owner>`; otherwise
    the digest goes to admin@pro-host.tech plus every ADMIN account's email.

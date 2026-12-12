@@ -3,7 +3,7 @@
 Runs in CI (.github/workflows/voiceover.yml) with the CI service account (GOOGLE_APPLICATION_CREDENTIALS).
 For every post in voiceover.json it synthesizes each line with that post's voice, fits it into its scene
 (speeds it up a little if needed), places it at its start time and writes:
-  marketing/audio/voiceovers-arabic/<post>_voice.mp3   the full 15.0 s track, ready to merge with the video
+  marketing/audio/voiceovers-arabic/<post>_voice.mp3   the full track (the post's "length", else the config's), ready to merge
   marketing/audio/voiceovers-arabic/<post>_voice.wav   the same track, lossless
   marketing/audio/voiceovers-arabic/lines/<post>_NN.wav each line on its own (to re-time by hand)
   marketing/audio/voiceovers-arabic/report.json        engine, voice, durations and tempo per line
@@ -26,7 +26,7 @@ OUT = ROOT / CFG.get("output", "marketing/audio/voiceovers-arabic")
 LINES = OUT / "lines"
 TMP = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/voiceover")
 FF = imageio_ffmpeg.get_ffmpeg_exe()
-LENGTH = float(CFG.get("length", 15.0))
+LENGTH = float(CFG.get("length", 15.0))  # default track length; a post's own "length" overrides it (kit_*.json)
 RATE = 24000
 MAX_TEMPO = 1.3
 WARNED = []
@@ -95,11 +95,14 @@ def tts_models():
     return TTS_MODELS
 
 
+CHIRP_ONLY = CFG.get("engine") == "chirp3-hd"  # skip Gemini-TTS (needs the Vertex API, which stays disabled; docs/GCP_IAM.md)
+
+
 def synth(p, line):
     """Returns (pcm bytes, engine). Tries the newest Gemini-TTS model, then older ones, then Chirp 3 HD."""
     prompt = f"{CFG['dialect']} Character: {p['persona']} Delivery: {line['style']}"
     attempts = []
-    for model in [m for m in tts_models() if m not in DEAD_MODELS]:
+    for model in ([] if CHIRP_ONLY else [m for m in tts_models() if m not in DEAD_MODELS]):
         for lang in (CFG.get("language", "ar-EG"),):  # Gemini-TTS has no ar-LB; the prompt asks for Lebanese
             attempts.append((f"{model}/{lang}", {
                 "input": {"text": line["text"], "prompt": prompt},
@@ -110,7 +113,7 @@ def synth(p, line):
         "voice": {"languageCode": chirp, "name": f"{chirp}-Chirp3-HD-{p['voice']}"}}))
     errors = []
     # Gemini TTS models the Text-to-Speech API doesn't serve yet: call Vertex generateContent with an audio response.
-    for model in [m for m in tts_models() if m not in DEAD_MODELS]:
+    for model in ([] if CHIRP_ONLY else [m for m in tts_models() if m not in DEAD_MODELS]):
         engine = f"vertex:{model}"
         if engine in DEAD_MODELS:
             continue
@@ -199,7 +202,6 @@ def iam_report():
 def main():
     ensure_api()
     iam_report()
-    ensure_api("aiplatform.googleapis.com", required=False)  # Gemini-TTS (style prompts) runs on Vertex AI
     TMP.mkdir(parents=True, exist_ok=True)
     LINES.mkdir(parents=True, exist_ok=True)
     report = []
@@ -208,7 +210,13 @@ def main():
         if only and p["id"] not in only:
             continue
         placed, rows = [], []
+        # flow mode (kit_*.json): no slots. Each line is placed right after the previous one (lead, gap), never
+        # stretched; the track (and the video timeline built from report.json) is as long as the speech + tail.
+        flow = {"lead": 0.3, "gap": 0.42, "tail": 1.2, **CFG.get("flow", {}), **p.get("flow", {})} \
+            if (CFG.get("flow") or p.get("flow")) else None
         for i, line in enumerate(p["lines"], 1):
+            if flow:
+                line = {"at": 0.0, "end": 999.0, **line}
             slot = line["end"] - line["at"]
             best = None
             for take in range(1, 4):  # Gemini varies take to take: keep the shortest that fits
@@ -235,7 +243,10 @@ def main():
             ff("-i", str(trimmed), "-af", f"atempo={tempo:.3f}", "-ar", "48000", "-ac", "1", str(final))
             fdur = wav_seconds(final)
             start = line["at"]
-            if placed:  # never talk over the previous line
+            if flow:
+                start = flow["lead"] if not placed else round(placed[-1][1] + wav_seconds(placed[-1][0]) + line.get("gap", flow["gap"]), 2)
+                line = {**line, "end": start + fdur}
+            elif placed:  # never talk over the previous line
                 prev_f, prev_at = placed[-1]
                 start = max(start, round(prev_at + wav_seconds(prev_f) + 0.12, 2))
             overflow = round(start + fdur - line["end"], 2)
@@ -245,7 +256,10 @@ def main():
             rows.append({"line": i, "engine": engine, "start": start, "end": round(start + fdur, 2),
                          "sceneEnd": line["end"], "spoken": round(dur, 2), "tempo": round(tempo, 3),
                          "text": line["text"]})
-        # mix every line at its start time into one 15.0 s track
+        # mix every line at its start time into one track of the post's length (its "length", else the config's)
+        length = float(p.get("length", LENGTH))
+        if flow:
+            length = round(placed[-1][1] + wav_seconds(placed[-1][0]) + flow["tail"], 2)
         inputs, chains = [], []
         for k, (f, at) in enumerate(placed):
             inputs += ["-i", str(f)]
@@ -253,13 +267,13 @@ def main():
             chains.append(f"[{k}:a]adelay={ms}|{ms}[d{k}]")
         mix = "".join(f"[d{k}]" for k in range(len(placed)))
         # apad with whole_dur: a bounded pad (a bare apad is endless, which hung the 30 s Reel's mix)
-        graph = ";".join(chains) + f";{mix}amix=inputs={len(placed)}:normalize=0:duration=longest,apad=whole_dur={p.get('length', LENGTH)}," \
-                f"atrim=0:{p.get('length', LENGTH)},loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,atrim=0:{p.get('length', LENGTH)}[out]"
+        graph = ";".join(chains) + f";{mix}amix=inputs={len(placed)}:normalize=0:duration=longest,apad=whole_dur={length}," \
+                f"atrim=0:{length},loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,atrim=0:{length}[out]"
         wav_out = OUT / f"{p['id']}_voice.wav"
         ff(*inputs, "-filter_complex", graph, "-map", "[out]", "-ac", "2", "-ar", "48000", str(wav_out))
         ff("-i", str(wav_out), "-c:a", "libmp3lame", "-b:a", "192k", str(OUT / f"{p['id']}_voice.mp3"))
         report.append({"post": p["id"], "voice": p["voice"], "gender": p["gender"], "lines": rows,
-                       "trackSeconds": round(wav_seconds(wav_out), 2)})
+                       "trackSeconds": round(wav_seconds(wav_out), 2), **({"flow": flow} if flow else {})})
         print(f"{p['id']}: {p['voice']} · " + ", ".join(f"{r['engine']} {r['start']}–{r['end']}s x{r['tempo']}" for r in rows))
     old = {}
     rp = OUT / "report.json"

@@ -1,0 +1,37 @@
+name: Inspect Material (temporary diagnostics)
+on:
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/inspect-material.yml"]
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Location button library (C10) — declared dependencies and min SDK
+        run: |
+          base=https://dl.google.com/android/maven2/androidx/core/locationbutton
+          for art in locationbutton-compose locationbutton; do
+            echo "##### $art 1.0.0-alpha01 .module dependencies"
+            curl -fsS "$base/$art/1.0.0-alpha01/$art-1.0.0-alpha01.module" -o m.json || { echo "no module file"; continue; }
+            python3 - <<'EOF'
+          import json
+          m = json.load(open("m.json"))
+          for v in m.get("variants", []):
+              if "releaseRuntimeElements" in v["name"] or v["name"].endswith("RuntimeElements-published") or v["name"] == "releaseVariantReleaseRuntimePublication":
+                  print("variant", v["name"])
+                  for d in v.get("dependencies", []):
+                      ver = d.get("version", {})
+                      print("  ", d["group"] + ":" + d["module"], ver.get("requires") or ver.get("strictly") or ver)
+                  for c in v.get("dependencyConstraints", [])[:40]:
+                      print("   constraint", c["group"] + ":" + c["module"], c.get("version", {}).get("requires"))
+          if not any("RuntimeElements" in v["name"] or "Release" in v["name"] for v in m.get("variants", [])):
+              print([v["name"] for v in m.get("variants", [])])
+          EOF
+            echo "##### $art AAR manifest (minSdk)"
+            curl -fsS "$base/$art/1.0.0-alpha01/$art-1.0.0-alpha01.aar" -o a.aar && unzip -p a.aar AndroidManifest.xml | head -20 || true
+          done
+          echo "##### versions in our catalog"
+          grep -nE "^(compose|composeBom|composeMultiplatform|material3|lifecycle|activity|coreKtx|kotlin) *=" gradle/libs.versions.toml || true
+      - uses: actions/checkout@v4
+      - name: Our catalog (Compose versions)
+        run: grep -nE "compose|material3|activity|lifecycle|core" gradle/libs.versions.toml | head -40

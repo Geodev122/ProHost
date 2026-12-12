@@ -7,7 +7,7 @@
  *     so the offer is copied — phases, tags, regions and eligibility — onto the live monthly plan and
  *     activated there. The app finds it by its `promo` tag on any base plan (PlayPromo).
  *  2. The monthly launch offer's 4-month phase was set to 99% off (a few cents) instead of free, while the
- *     website, emails and media promise "1 month free" (WEBSITE_OFFER_CLAIMS): the phase is made free (same duration, regions).
+ *     website, emails and media promised "1 month free": the phase is made free (same duration, regions).
  *  3. The monthly launch offer is limited to accounts that "never had any subscription in this app", so
  *     anyone who ever subscribed never sees it. It is widened to "never had this subscription", like the
  *     yearly offer.
@@ -17,13 +17,14 @@
 import type { androidpublisher_v3 } from "googleapis";
 import { PACKAGE_NAME, getPlayPublisher } from "./billingHelpers";
 import { PLAY_PRODUCT_ID } from "./playCatalog";
-import { WEBSITE_OFFER_CLAIMS } from "./offerClaims";
 
 type Offer = androidpublisher_v3.Schema$SubscriptionOffer;
 type Phase = androidpublisher_v3.Schema$SubscriptionOfferPhase;
 type BasePlan = androidpublisher_v3.Schema$BasePlan;
 
 const PROMO_TAG = "promo";
+/** The monthly launch offer this task repaired (Oct 2026) promised its first month free; retired 1 Dec 2026. */
+const LEGACY_MONTHLY_FREE_MONTHS = 1;
 /** Region versions to try, newest first (the API rejects writes without one it knows). */
 /** Play's latest regions version (the API rejects every other value as of Oct 2026). */
 const REGIONS_VERSION = "2022/02";
@@ -74,7 +75,7 @@ export function phaseMinDiscount(p: Phase): number {
 export function isNearlyFreeClaimPhase(p: Phase | undefined): boolean {
   if (!p) return false;
   const d = phaseMinDiscount(p);
-  return d >= 0.9 && d < 1 && months(p.duration) * (p.recurrenceCount ?? 1) >= WEBSITE_OFFER_CLAIMS.monthlyFreeMonths;
+  return d >= 0.9 && d < 1 && months(p.duration) * (p.recurrenceCount ?? 1) >= LEGACY_MONTHLY_FREE_MONTHS;
 }
 
 /** Pure: the same phase made free in every region it covers (duration and recurrence unchanged). */
@@ -106,7 +107,7 @@ export function withoutRegion(offer: Offer, region: string): Offer {
  * (e.g. ET), and then refuses every write with "Region code XX is not billable": such regions are dropped (they
  * can't be sold anyway) and the write retried. Returns the regions dropped.
  */
-async function writeOffer(offer: Offer, call: (version: string, body: Offer) => Promise<unknown>): Promise<string[]> {
+export async function writeOffer(offer: Offer, call: (version: string, body: Offer) => Promise<unknown>): Promise<string[]> {
   const dropped: string[] = [];
   let body = offer;
   for (let i = 0; i < 20; i++) {

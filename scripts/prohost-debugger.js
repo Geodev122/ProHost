@@ -31,6 +31,13 @@ const KT_VM         = path.join(ROOT, 'app/src/main/java/com/example/ui/viewmode
 const KT_DATA       = path.join(ROOT, 'app/src/main/java/com/example/data');
 const KT_UI         = path.join(ROOT, 'app/src/main/java/com/example/ui');
 const KT_ROOT       = path.join(ROOT, 'app/src/main/java/com/example');
+// KMP (Nov 2026): most app code moved to :shared. A Kotlin file is looked up in :app first, then in shared/commonMain.
+const KT_SHARED     = path.join(ROOT, 'shared/src/commonMain/kotlin/com/example');
+function ktFile(appPath) {
+  if (fs.existsSync(appPath)) return appPath;
+  const shared = path.join(KT_SHARED, path.relative(KT_ROOT, appPath));
+  return fs.existsSync(shared) ? shared : appPath;
+}
 const FN_SRC        = path.join(ROOT, 'functions/src');
 const FIRESTORE_RULES = path.join(ROOT, 'firestore.rules');
 const MANIFEST      = path.join(ROOT, 'app/src/main/AndroidManifest.xml');
@@ -235,7 +242,7 @@ function checkScreenLoading() {
   let missing = 0;
   for (const f of files) {
     const c = readSafe(f) || '';
-    if (!/isLoading|Loading|CircularProgress/.test(c)) {
+    if (!/isLoading|Loading|CircularProgress|SplashContent/.test(c)) { // SplashContent (shared) draws the spinner
       missing++;
       bug('MEDIUM','ux','Screen Loading State', relPath(f), null,
         `Screen has no loading indicator.`,
@@ -378,7 +385,7 @@ function checkDeepLinks() {
 // ─── CHECK 11: AuthStep enum completeness ─────────────────────────────────────
 
 function checkAuthStep() {
-  const loginFile = path.join(KT_SCREENS, 'LoginAuthScreen.kt');
+  const loginFile = ktFile(path.join(KT_SCREENS, 'LoginAuthScreen.kt'));
   const content   = readSafe(loginFile);
   if (!content) return;
   const enumMatch = content.match(/enum class AuthStep\s*\{([^}]+)\}/);
@@ -434,7 +441,7 @@ function checkOrphanedModules() {
 // ─── CHECK 14: Navigation graph completeness ──────────────────────────────────
 
 function checkNavGraph() {
-  const navFile = path.join(KT_UI, 'navigation/ProHostNavGraph.kt');
+  const navFile = path.join(ROOT, 'shared/src/commonMain/kotlin/com/example/ui/navigation/ProHostNavGraph.kt');
   const navContent = readSafe(navFile);
   if (!navContent) return;
   const missing = screenFiles().filter(f => {
@@ -464,7 +471,7 @@ function checkRoleGuards() {
 // ─── CHECK 16: Payment flow plumbing ─────────────────────────────────────────
 
 function checkPaymentFlow() {
-  const billingManagerFile = path.join(KT_DATA, 'billing/PlayBillingManager.kt');
+  const billingManagerFile = ktFile(path.join(KT_DATA, 'billing/PlayBillingManager.kt'));
   if (!fs.existsSync(billingManagerFile)) {
     bug('CRITICAL','consistency','Google Play Billing Manager Missing', 'PlayBillingManager.kt', null,
       'PlayBillingManager.kt not found.', 'Implement PlayBillingManager.');
@@ -479,7 +486,7 @@ function checkBillingFlow() {
   // Play's order is verify → grant → acknowledge, on the backend when one exists. Either the
   // backend acknowledges (functions/src/billing) and the app routes purchases to it, or the
   // app acknowledges itself. Unacknowledged purchases are auto-refunded after 3 days.
-  const billingFile = path.join(KT_DATA, 'billing/PlayBillingManager.kt');
+  const billingFile = ktFile(path.join(KT_DATA, 'billing/PlayBillingManager.kt'));
   const client = readSafe(billingFile) || '';
   const fnDir = path.join(ROOT, 'functions/src/billing');
   const rtdn = readSafe(path.join(fnDir, 'playBillingRtdn.ts')) || '';
@@ -505,9 +512,10 @@ function checkBillingFlow() {
 // ─── CHECK 18: Auth token refresh ────────────────────────────────────────────
 
 function checkAuthTokenRefresh() {
-  const authFlow = path.join(KT_DATA, 'auth/AuthFlow.kt');
+  const authFlow = ktFile(path.join(KT_DATA, 'auth/AuthFlow.kt'));
   const content = readSafe(authFlow) || '';
-  if (!content.includes('forceRefresh') && !content.includes('getIdToken')) {
+  // Shared AuthFlow refreshes through the gateway: readRoleClaim(true) = getIdToken(forceRefresh = true).
+  if (!content.includes('forceRefresh') && !content.includes('getIdToken') && !content.includes('readRoleClaim(true)')) {
     bug('HIGH','reliability','ID Token Refresh Missing', relPath(authFlow), null,
       'AuthFlow does not call forceRefresh on ID token after login.', 'Call getIdToken(true).');
   } else {
@@ -518,7 +526,7 @@ function checkAuthTokenRefresh() {
 // ─── CHECK 19: KYC screen state ───────────────────────────────────────────────
 
 function checkKycScreen() {
-  const kycFile = path.join(KT_SCREENS, 'KycScreen.kt');
+  const kycFile = ktFile(path.join(KT_SCREENS, 'KycScreen.kt'));
   const content = readSafe(kycFile) || '';
   if (content && !content.includes('isLoading')) {
     bug('MEDIUM','ux','KYC Screen Completeness', relPath(kycFile), null,
@@ -725,7 +733,8 @@ function checkGradleConfigAudit() {
   let issues = 0;
 
   // 1. Verify compileSdk and targetSdk >= 34
-  if (!buildContent.includes('compileSdk = 36') && !buildContent.includes('compileSdk = 35') && !buildContent.includes('compileSdk = 34')) {
+  const compileSdk = Number((buildContent.match(/compileSdk\s*=\s*(\d+)/) || [])[1] || 0);
+  if (compileSdk < 34) {
     bug('MEDIUM','gradle','Target SDK Compliance', 'app/build.gradle.kts', null,
       'compileSdk is below Google Play requirements (must be 34+).',
       'Update compileSdk and targetSdk to 35 or 36.');
@@ -813,7 +822,7 @@ function checkAnalyticsHygiene() {
     }
   }
 
-  const tracker = readSafe(path.join(KT_ROOT, 'analytics/AnalyticsTracker.kt')) || '';
+  const tracker = readSafe(ktFile(path.join(KT_ROOT, 'analytics/AnalyticsTracker.kt'))) || '';
   if (/setUserId\((user\.)?id\)|setUserId\(uid\)/.test(tracker)) {
     issues++;
     bug('HIGH','analytics','GA4 User ID Is The Firebase UID', 'app/src/main/java/com/example/analytics/AnalyticsTracker.kt', null,
@@ -899,6 +908,82 @@ function checkDesignTokens() {
   if (issues === 0) pass('Design System Tokens', 'No Toasts in UI, no text under 12 sp, radii and elevations come from tokens.');
 }
 
+// ─── KMP rules (CLAUDE.md "KMP migration"; added 3 Dec 2026) ─────────────────
+// 1. shared/commonMain stays platform-free (no android.*, java.*, R.*, Context, JVM-only calls) — iOS and web builds need it.
+// 2. A :shared file never shares package + file name with an :app file (same JVM facade class → one shadows the other).
+// 3. Swift never constructs Kotlin box classes (KotlinLong(…) etc. → link error in the static framework).
+// 4. No SwiftUI design-system files in ios/ (the UI is Compose Multiplatform).
+// 5. Coil keeps imageDecoderEnabled(false) (BitmapFactory like Coil 2; dropping it changes photo rendering).
+function checkKmpRules() {
+  const SHARED = path.join(ROOT, 'shared/src');
+  const COMMON = path.join(SHARED, 'commonMain/kotlin');
+  const APP = path.join(ROOT, 'app/src/main/java');
+  let issues = 0;
+  const strip = (t) => t.split('\n').map((l) => l.replace(/(^|\s)\/\/.*$/, '$1')).join('\n')
+    .replace(/\/\*[\s\S]*?\*\//g, '');
+  const FORBIDDEN = [
+    [/^\s*import\s+android\./m, 'imports android.*'],
+    [/^\s*import\s+java\./m, 'imports java.*'],
+    [/\bR\.(string|plurals|drawable|raw|font)\./, 'uses Android R.* resources'],
+    [/\bLocalContext\b/, 'uses LocalContext'],
+    [/System\.currentTimeMillis\(/, 'calls System.currentTimeMillis (use nowMillis())'],
+    [/String\.format\(|"\s*\.format\(/, 'calls String.format (JVM only)'],
+    [/\.(putIfAbsent|computeIfAbsent|removeIf)\(/, 'calls a JVM-only collection method'],
+  ];
+  if (fs.existsSync(COMMON)) {
+    for (const f of walkFiles(COMMON, '.kt')) {
+      const code = strip(readSafe(f) || '');
+      const hits = FORBIDDEN.filter(([re]) => re.test(code)).map(([, why]) => why);
+      if (hits.length) {
+        issues++;
+        bug('MEDIUM', 'kmp', 'Platform Code In commonMain', relPath(f), null,
+          `Common code ${hits.join(', ')}: it will not compile for iOS or the web console.`,
+          'Move it behind an expect/actual or a seam interface (nowMillis(), formatFixed, PlatformActions, Res.*).');
+      }
+    }
+    const appNames = new Set(fs.existsSync(APP) ? walkFiles(APP, '.kt').map((f) => path.relative(APP, f)) : []);
+    for (const set of fs.readdirSync(SHARED)) {
+      const dir = path.join(SHARED, set, 'kotlin');
+      if (!/Main$/.test(set) || !fs.existsSync(dir)) continue;
+      for (const f of walkFiles(dir, '.kt')) {
+        const rel = path.relative(dir, f);
+        if (appNames.has(rel)) {
+          issues++;
+          bug('HIGH', 'kmp', 'Duplicate JVM Facade (:shared vs :app)', relPath(f), null,
+            `app/src/main/java/${rel} has the same package and file name: both compile to the same class and one shadows the other.`,
+            'Rename one of the two files (e.g. XxxAndroid.kt for the app side).');
+        }
+      }
+    }
+  }
+  const IOS = path.join(ROOT, 'ios');
+  if (fs.existsSync(IOS)) {
+    for (const f of walkFiles(IOS, '.swift')) {
+      const code = strip(readSafe(f) || '');
+      const m = code.match(/\bKotlin(Long|Int|Double|Float|Boolean|Short|Byte)\s*\(/);
+      if (m) {
+        issues++;
+        bug('HIGH', 'kmp', 'Kotlin Box Constructed In Swift', relPath(f), null,
+          `Swift builds ${m[0].replace(/\s*\($/, '')}(…): the static framework does not export that base class (link error).`,
+          'Pass plain Swift values through a Kotlin factory or a callback interface instead.');
+      }
+    }
+    if (fs.existsSync(path.join(IOS, 'ProHost/DesignSystem'))) {
+      issues++;
+      bug('MEDIUM', 'kmp', 'SwiftUI Design System In ios/', 'ios/ProHost/DesignSystem', null,
+        'The UI is Compose Multiplatform; SwiftUI design-system files must not come back.', 'Delete the folder.');
+    }
+  }
+  const appFile = walkFiles(APP, '.kt').find((f) => f.endsWith('ProHostApplication.kt'));
+  if (appFile && !/imageDecoderEnabled\(\s*false\s*\)/.test(strip(readSafe(appFile) || ''))) {
+    issues++;
+    bug('HIGH', 'kmp', 'Coil Image Decoder Setting Missing', relPath(appFile), null,
+      'imageDecoderEnabled(false) is gone: Coil 3 would decode with ImageDecoder and photos render differently from Coil 2.',
+      'Restore SingletonImageLoader.setSafe { ImageLoader.Builder(it).imageDecoderEnabled(false).build() }.');
+  }
+  if (issues === 0) pass('KMP Rules', 'commonMain is platform-free, no :shared/:app facade clashes, no Kotlin boxes built in Swift, Coil decoder kept.');
+}
+
 // ─── RUN ALL CHECKS ───────────────────────────────────────────────────────────
 
 process.stdout.write('\n');
@@ -941,6 +1026,7 @@ const checks = [
   ['Analytics Hygiene',             checkAnalyticsHygiene],
   ['Secrets & Token Hygiene',       checkSecretHygiene],
   ['Design System Tokens',          checkDesignTokens],
+  ['KMP Rules',                     checkKmpRules],
 ];
 
 for (const [label, fn] of checks) {

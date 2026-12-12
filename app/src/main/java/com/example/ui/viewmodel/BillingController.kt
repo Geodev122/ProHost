@@ -9,6 +9,7 @@ import android.net.Uri
 import android.widget.Toast
 import com.example.data.auth.toUserMessage
 import com.example.data.model.*
+import com.example.data.billing.toPlayProduct
 import com.example.data.repository.ProHostRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.*
@@ -26,13 +27,15 @@ class BillingController(
     private val repository: ProHostRepository,
     private val currentUser: StateFlow<AppUser?>,
     private val pendingAutoPublishDraftId: StateFlow<String?>
-) {
+) : AppBilling {
 
     // --- Google Play Billing & Google Pay Integration ---
     private var playBillingManager: com.example.data.billing.PlayBillingManager? = null
 
     val playBillingProducts = MutableStateFlow<List<com.android.billingclient.api.ProductDetails>>(emptyList())
-    val playBillingConnected = MutableStateFlow(false)
+    /** The same products as the shared [com.example.data.billing.PlayProduct] model the screens and offer texts read. */
+    override val playProducts = MutableStateFlow<List<com.example.data.billing.PlayProduct>>(emptyList())
+    override val playBillingConnected = MutableStateFlow(false)
     val playActivePurchases = MutableStateFlow<List<com.android.billingclient.api.Purchase>>(emptyList())
 
     // Holds a deferred launch when billing was not yet connected at the time the user tapped
@@ -45,6 +48,7 @@ class BillingController(
     private var _pendingRetryAtMillis = 0L
 
     fun initPlayBilling(context: Context) {
+        lastContext = context.applicationContext
         if (playBillingManager == null) {
             val manager = com.example.data.billing.PlayBillingManager(context.applicationContext, scope)
             playBillingManager = manager
@@ -63,6 +67,7 @@ class BillingController(
                 try {
                     manager.productDetailsList.collect { products ->
                         playBillingProducts.value = products
+                        playProducts.value = products.map { it.toPlayProduct() }
                         // Retry a deferred billing launch once the target product is available
                         val retryPlan = _pendingRetryBasePlanId
                         val retryActivity = _pendingRetryActivity?.get()
@@ -71,7 +76,7 @@ class BillingController(
                             _pendingRetryBasePlanId = null
                             _pendingRetryActivity = null
                         } else if (retryPlan != null && retryActivity != null &&
-                            products.any { it.productId == com.example.data.billing.PlayCatalog.PRODUCT_ID }) {
+                            products.any { it.productId == com.example.data.billing.PlayCatalog.productOf(com.example.data.billing.PlayCatalog.tierOf(retryPlan)) }) {
                             _pendingRetryBasePlanId = null
                             _pendingRetryActivity = null
                             launchGooglePaySubscription(retryActivity, retryPlan)
@@ -170,13 +175,13 @@ class BillingController(
     }
 
     private val _billingError = MutableStateFlow<String?>(null)
-    val billingError: StateFlow<String?> = _billingError.asStateFlow()
+    override val billingError: StateFlow<String?> = _billingError.asStateFlow()
 
     private val _billingSuccess = MutableStateFlow<String?>(null)
-    val billingSuccess: StateFlow<String?> = _billingSuccess.asStateFlow()
+    override val billingSuccess: StateFlow<String?> = _billingSuccess.asStateFlow()
 
     private val _billingActivationPending = MutableStateFlow(false)
-    val billingActivationPending: StateFlow<Boolean> = _billingActivationPending.asStateFlow()
+    override val billingActivationPending: StateFlow<Boolean> = _billingActivationPending.asStateFlow()
     private var billingActivationTimeoutJob: kotlinx.coroutines.Job? = null
 
     // Tracks the expiry the user had BEFORE launching a Play billing flow so the
@@ -184,12 +189,12 @@ class BillingController(
     // "profile updated for some other reason (existing subscriber)".
     private val _billingPriorExpiryMillis = MutableStateFlow<Long?>(null)
 
-    fun clearBillingMessages() {
+    override fun clearBillingMessages() {
         _billingError.value = null
         _billingSuccess.value = null
     }
 
-    fun dismissBillingActivationPending() {
+    override fun dismissBillingActivationPending() {
         billingActivationTimeoutJob?.cancel()
         _billingActivationPending.value = false
     }
@@ -212,8 +217,8 @@ class BillingController(
 
     private val _kycPromptAfterActivation = MutableStateFlow(false)
     /** True once a plan activates for someone who can't host yet (e.g. a promo redemption). */
-    val kycPromptAfterActivation: StateFlow<Boolean> = _kycPromptAfterActivation.asStateFlow()
-    fun consumeKycPromptAfterActivation() { _kycPromptAfterActivation.value = false }
+    override val kycPromptAfterActivation: StateFlow<Boolean> = _kycPromptAfterActivation.asStateFlow()
+    override fun consumeKycPromptAfterActivation() { _kycPromptAfterActivation.value = false }
 
     private suspend fun onPlanActivated(message: String) {
         awaitingServerActivation = false
@@ -268,7 +273,9 @@ class BillingController(
             initPlayBilling(activity)
             playBillingManager
         }
-        val productId = com.example.data.billing.PlayCatalog.PRODUCT_ID
+        // Base plan ids are unique across the two products; the tier tells which product sells this one.
+        val targetTier = com.example.data.billing.PlayCatalog.tierOf(basePlanId)
+        val productId = com.example.data.billing.PlayCatalog.productOf(targetTier)
         val product = manager?.productDetailsList?.value?.find { it.productId == productId }
         if (product != null) {
             // Monthly ↔ yearly is a replacement of the same subscription: pass the current
@@ -278,7 +285,8 @@ class BillingController(
             val switching = currentPlan != null && currentPlan != basePlanId &&
                 currentUser.value?.entitlementSource == "google_play"
             val oldPurchaseToken = if (switching) {
-                manager.activePurchases.value.firstOrNull { productId in it.products }?.purchaseToken
+                // The live subscription of either tier: Play replaces it (no second subscription).
+                manager.activePurchases.value.firstOrNull { p -> p.products.any(com.example.data.billing.PlayCatalog::isSupportedProduct) }?.purchaseToken
             } else null
             // Switching plans without the current purchase token would sell a SECOND
             // subscription (double charge). That happens when this device's Play account
@@ -297,11 +305,18 @@ class BillingController(
             // time on it (renews ≈ one year + the remaining days). CHARGE_PRORATED_PRICE would only
             // charge a top-up and keep the MONTHLY renewal date, billing the full year there.
             // Yearly → monthly: DEFERRED — the switch happens at the yearly renewal date.
-            val replacementMode = if (com.example.data.billing.PlayOfferText.kindOf(product, basePlanId) ==
-                com.example.data.billing.PlayCatalog.PlanKind.YEARLY) {
-                com.android.billingclient.api.BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.CHARGE_FULL_PRICE
-            } else {
-                com.android.billingclient.api.BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.DEFERRED
+            // Between tiers: Unlimited → 1 listing waits for the renewal date (DEFERRED, nothing is lost mid-term);
+            // 1 listing → Unlimited of the same period starts now with the unused time credited (WITH_TIME_PRORATION).
+            val currentTier = com.example.data.billing.PlayCatalog.tierOf(currentPlan)
+            val targetYearly = com.example.data.billing.PlayOfferText.kindOf(product.toPlayProduct(), basePlanId) ==
+                com.example.data.billing.PlayCatalog.PlanKind.YEARLY
+            val replacementMode = when {
+                switching && targetTier == com.example.data.billing.PlayCatalog.PlanTier.SINGLE &&
+                    currentTier == com.example.data.billing.PlayCatalog.PlanTier.UNLIMITED -> com.android.billingclient.api.BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.DEFERRED
+                targetYearly -> com.android.billingclient.api.BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.CHARGE_FULL_PRICE
+                switching && targetTier == com.example.data.billing.PlayCatalog.PlanTier.UNLIMITED &&
+                    currentTier == com.example.data.billing.PlayCatalog.PlanTier.SINGLE -> com.android.billingclient.api.BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.WITH_TIME_PRORATION
+                else -> com.android.billingclient.api.BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.DEFERRED
             }
             manager.launchSubscriptionPurchase(
                 activity, product, userId = uid, basePlanId = basePlanId,
@@ -314,7 +329,7 @@ class BillingController(
             _pendingRetryBasePlanId = basePlanId
             _pendingRetryActivity = java.lang.ref.WeakReference(activity)
             _pendingRetryAtMillis = System.currentTimeMillis()
-            UiMessages.show(activity, activity.getString(R.string.connecting_to_google_play_store))
+            UiMessages.show(uiText(R.string.connecting_to_google_play_store))
             // Merges into productDetailsList, whose collector above retries this launch.
             manager?.queryProductDetailsForId(productId) { found ->
                 if (found == null) {
@@ -329,6 +344,13 @@ class BillingController(
 
     fun openManageSubscriptions(activity: android.app.Activity, productId: String? = null) {
         com.example.analytics.AnalyticsTracker.manageSubscriptionOpen()
+        // An App Store plan seen on Android: Apple's subscriptions page, never Play's (24 Nov 2026).
+        if (com.example.data.billing.StoreBrand.manageRoute(currentUser.value?.entitlementSource, com.example.data.billing.AppStoreKind.GOOGLE_PLAY) ==
+            com.example.data.billing.ManageRoute.APP_STORE_WEB
+        ) {
+            openUriOrToast(activity, com.example.data.billing.StoreBrand.APP_STORE_SUBSCRIPTIONS_URL)
+            return
+        }
         playBillingManager?.openManageSubscriptions(activity, productId) ?: run {
             val uri = if (!productId.isNullOrBlank()) {
                 "https://play.google.com/store/account/subscriptions?sku=$productId&package=${activity.packageName}"
@@ -360,7 +382,7 @@ class BillingController(
         try {
             activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri)))
         } catch (e: android.content.ActivityNotFoundException) {
-            UiMessages.show(activity, activity.getString(R.string.no_app_available_to_open_this_link))
+            UiMessages.show(uiText(R.string.no_app_available_to_open_this_link))
         }
     }
 
@@ -440,6 +462,9 @@ class BillingController(
 
     fun openPlayOrderHistory(activity: android.app.Activity) {
         com.example.analytics.AnalyticsTracker.orderHistoryOpen()
+        if (com.example.data.billing.StoreBrand.manageRoute(currentUser.value?.entitlementSource, com.example.data.billing.AppStoreKind.GOOGLE_PLAY) ==
+            com.example.data.billing.ManageRoute.APP_STORE_WEB
+        ) return openUriOrToast(activity, com.example.data.billing.StoreBrand.APPLE_ORDER_HISTORY_URL)
         playBillingManager?.openOrderHistory(activity)
             ?: openUriOrToast(activity, com.example.data.billing.PlayBillingManager.ORDER_HISTORY_URL)
     }
@@ -455,8 +480,7 @@ class BillingController(
      */
     fun launchPromoCheckout(activity: android.app.Activity, promo: com.example.data.billing.PlayPromo.PromoOffer) {
         runCatching {
-            val clipboard = activity.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("ProHost promo code", promo.code))
+            com.example.ui.util.PlatformActions.require().copyText("ProHost promo code", promo.code)
         }
         com.example.analytics.AnalyticsTracker.premiumPromoCheckout(promo.code)
         launchGooglePaySubscription(activity, promo.basePlanId, com.example.data.billing.OfferChoice.Specific(promo.offerId))
@@ -504,7 +528,37 @@ class BillingController(
         }
     }
 
-    fun endConnection() {
+    // ---- AppBilling over a PurchaseHost (the Activity): the same calls the screens made with their Activity/Context.
+    private var lastContext: Context? = null
+
+    override val activePurchases: StateFlow<List<com.example.ui.viewmodel.ActivePurchase>> =
+        playActivePurchases.map { list -> list.map { com.example.ui.viewmodel.ActivePurchase(it.products, it.isAutoRenewing) } }
+            .stateIn(scope, SharingStarted.Eagerly, emptyList())
+
+    private fun PurchaseHost.activity(): android.app.Activity? = platform as? android.app.Activity
+
+    override fun launchSubscription(host: PurchaseHost, basePlanId: String, offerChoice: com.example.data.billing.OfferChoice) {
+        host.activity()?.let { launchGooglePaySubscription(it, basePlanId, offerChoice) }
+    }
+    override fun launchPromoCheckout(host: PurchaseHost, promo: com.example.data.billing.PlayPromo.PromoOffer) {
+        host.activity()?.let { launchPromoCheckout(it, promo) }
+    }
+    override fun openManageSubscriptions(host: PurchaseHost, productId: String?) {
+        host.activity()?.let { openManageSubscriptions(it, productId) }
+    }
+    override fun openPlayOrderHistory(host: PurchaseHost) { host.activity()?.let { openPlayOrderHistory(it) } }
+    override fun openRedeemPromoCode(host: PurchaseHost, code: String?) { host.activity()?.let { openRedeemPromoCode(it, code) } }
+    override fun showBillingInAppMessages(host: PurchaseHost) { host.activity()?.let { showBillingInAppMessages(it) } }
+    override fun refreshPurchases(host: PurchaseHost?, userInitiated: Boolean, forceServerSync: Boolean) {
+        val ctx = (host?.platform as? Context) ?: lastContext ?: return
+        refreshPlayPurchases(ctx, userInitiated, forceServerSync)
+    }
+    override fun retryBillingQuery(host: PurchaseHost?) {
+        val ctx = (host?.platform as? Context) ?: lastContext ?: return
+        retryBillingQuery(ctx)
+    }
+
+    override fun endConnection() {
         playBillingManager?.endConnection()
     }
 }

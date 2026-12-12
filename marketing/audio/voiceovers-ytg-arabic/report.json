@@ -1,0 +1,239 @@
+[
+ {
+  "post": "ytg1",
+  "voice": "Fadi",
+  "gender": "male",
+  "creditsUsed": 24,
+  "edit": "'غُرَفْ،' cut out (0.48 s): the space is never a room (voice/prohost.md)",
+  "lines": [
+   {
+    "line": 1,
+    "engine": "elevenlabs-v4/Fadi",
+    "start": 0,
+    "end": 5.24,
+    "text": "هيك بتنزّل مساحتك ع Pro Host، من أوّل تسجيل، لحدّ ما تنشرها، بدقيقة."
+   },
+   {
+    "line": 2,
+    "engine": "elevenlabs-v4/Fadi",
+    "start": 5.44,
+    "end": 8.24,
+    "text": "افتح الـ app، واكبس: أنشئ حسابًا."
+   },
+   {
+    "line": 3,
+    "engine": "elevenlabs-v4/Fadi",
+    "start": 8.28,
+    "end": 10.16,
+    "text": "كمّل مع Google، أو بالإيميل."
+   },
+   {
+    "line": 4,
+    "engine": "elevenlabs-v4/Fadi",
+    "start": 10.24,
+    "end": 14.88,
+    "text": "حطّ اسمك ورقم الواتساب. المستأجرين بيحكوك عليه، وما بينعرض لحدا."
+   },
+   {
+    "line": 5,
+    "engine": "elevenlabs-v4/Fadi",
+    "start": 15,
+    "end": 18.64,
+    "text": "هلّق روح عالـ Profile، واكبس: كن مضيفًا محترفًا."
+   },
+   {
+    "line": 6,
+    "engine": "elevenlabs-v4/Fadi",
+    "start": 18.68,
+    "end": 22.24,
+    "text": "نقّي خطّتك. الـ store بيورجيك السعر، قبل ما تدفع."
+   },
+   {
+    "line": 7,
+    "engine": "elevenlabs-v4/Fadi",
+    "start": 22.36,
+    "end": 24.96,
+    "text": "زيد صورتك ومدينتك، مرّة وحدة بسّ."
+   },
+   {
+    "line": 8,
+    "engine": "elevenlabs-v4/Fadi",
+    "start": 25.04,
+    "end": 27.04,
+    "text": "وخلص! صرت Pro Host."
+   },
+   {
+    "line": 9,
+    "engine": "elevenlabs-v4/Fadi",
+    "start": 27.08,
+    "end": 29.76,
+    "text": "عالـ Listings، اكبس عالـ plus البرتقاني."
+   },
+   {
+    "line": 10,
+    "engine": "elevenlabs-v4/Fadi",
+    "start": 29.8,
+    "end": 35.04,
+    "text": "نقّي الفئة، سمّي مساحتك، وحرّك الخريطة لحدّ ما يوقف الدبّوس ع مطرحك."
+   },
+   {
+    "line": 11,
+    "engine": "elevenlabs-v4/Fadi",
+    "start": 35.08,
+    "end": 41.52,
+    "text": "بالتفاصيل الإضافيّة: ساعات الشغل، المرافق، وقواعد المكان. والمسوّدة بتنحفظ لحالها."
+   },
+   {
+    "line": 12,
+    "engine": "elevenlabs-v4/Fadi",
+    "start": 41.547,
+    "end": 48.16,
+    "text": "اكبس: التالي. أجّر المكان كلّو، أو على أقسام: مكاتب، أو قاعات، كلّ واحد بسعرو."
+   },
+   {
+    "line": 13,
+    "engine": "elevenlabs-v4/Fadi",
+    "start": 48.24,
+    "end": 53.76,
+    "text": "نقّي: بالساعة، بالشيفت، باليوم، أو بالشهر. حطّ السعر، وزيد كمّ صورة."
+   },
+   {
+    "line": 14,
+    "engine": "elevenlabs-v4/Fadi",
+    "start": 53.84,
+    "end": 56.88,
+    "text": "اكبس: نشر الإعلان... وصرت عالـ Explore!"
+   },
+   {
+    "line": 15,
+    "engine": "elevenlabs-v4/Fadi",
+    "start": 56.96,
+    "end": 61.44,
+    "text": "بالجزء التاني: الطلبات، التوفّر، والإيرادات. ما تفوّتو!"
+   }
+  ],
+  "duration": 61.41
+ },
+ {
+  "post": "ytg2",
+  "voice": "Fadi",
+  "gender": "male",
+  "creditsUsed": 28,
+  "edit": "'الغُرْفِة،' cut out (0.68 s): the space is never a room (voice/prohost.md)",
+  "lines": [
+   {
+    "line": 1,
+    "engine": "elevenlabs-v4/Fadi",
+    "start": 0,
+    "end": 4.16,
+    "text": "إعلانك صار منشور. هلّق منورجيك كيف بتديرو، يوم بيوم."
+   },
+   {
+    "line": 2,
+    "engine": "elevenlabs-v4/Fadi",
+    "start": 4.187,
+    "end": 6.48,
+    "text": "بس حدا يحجز، بيوصلك إشعار."
+   },
+   {
+    "line": 3,
+    "engine": "elevenlabs-v4/Fadi",
+    "start": 6.52,
+    "end": 9.44,
+    "text": "افتح القايمة، وروح ع: طلبات الإيجار."
+   },
+   {
+    "line": 4,
+    "engine": "elevenlabs-v4/Fadi",
+    "start": 9.48,
+    "end": 12.6,
+    "text": "اكبس عالطلب، بتشوف المواعيد، والمجموع."
+   },
+   {
+    "line": 5,
+    "engine": "elevenlabs-v4/Fadi",
+    "start": 12.627,
+    "end": 16.2,
+    "text": "اقبلو، وفيك تبعت معو قواعد المكان، أو تتركها."
+   },
+   {
+    "line": 6,
+    "engine": "elevenlabs-v4/Fadi",
+    "start": 16.28,
+    "end": 21.08,
+    "text": "مش فاضي؟ ارفضو، ومعو سبب إذا بدّك. والواتساب دايمًا ع كبسة."
+   },
+   {
+    "line": 7,
+    "engine": "elevenlabs-v4/Fadi",
+    "start": 21.16,
+    "end": 24.76,
+    "text": "لتراقب التوفّر، روح عالـ Listings، واكبس: إدارة."
+   },
+   {
+    "line": 8,
+    "engine": "elevenlabs-v4/Fadi",
+    "start": 24.8,
+    "end": 27.56,
+    "text": "بتشوف إشغال كلّ قسم، والعايد هالشهر."
+   },
+   {
+    "line": 9,
+    "engine": "elevenlabs-v4/Fadi",
+    "start": 27.587,
+    "end": 33.96,
+    "text": "وتحت، الأسبوع كلّو قدّامك: الأخضر فاضي، والأحمر محجوز. وتحتو، روزنامة الشهر."
+   },
+   {
+    "line": 10,
+    "engine": "elevenlabs-v4/Fadi",
+    "start": 33.987,
+    "end": 38.28,
+    "text": "بدّك تغيّر الساعات، الإيّام، أو إيّام الإغلاق؟ اكبس عالقلم."
+   },
+   {
+    "line": 11,
+    "engine": "elevenlabs-v4/Fadi",
+    "start": 38.307,
+    "end": 41.88,
+    "text": "والفترة المحجوزة، بيتغيّر سعرها من: تغيير السعر."
+   },
+   {
+    "line": 12,
+    "engine": "elevenlabs-v4/Fadi",
+    "start": 41.933,
+    "end": 50.2,
+    "text": "نقّي الفترة، حطّ السعر الجديد، وقرّر لكلّ مستأجر: إبقاء، الآن، أو الفترة التالية. وكلّن بيوصلّن خبر."
+   },
+   {
+    "line": 13,
+    "engine": "elevenlabs-v4/Fadi",
+    "start": 50.227,
+    "end": 56.12,
+    "text": "بصفحة تقدّم الإيجارات، بتتابع الإيجارات الشغّالة: علّم إنّك قبضت، أو ابعت تذكير."
+   },
+   {
+    "line": 14,
+    "engine": "elevenlabs-v4/Fadi",
+    "start": 56.2,
+    "end": 61.8,
+    "text": "وبالماليات، بتشوف الحجوزات المقبولة هالشهر، شو بعدو ناطر، وكيف ماشي كلّ إعلان."
+   },
+   {
+    "line": 15,
+    "engine": "elevenlabs-v4/Fadi",
+    "start": 61.88,
+    "end": 65.72,
+    "text": "والإيجار نفسو، بيندفع بينك وبين المستأجر، مباشرةً."
+   },
+   {
+    "line": 16,
+    "engine": "elevenlabs-v4/Fadi",
+    "start": 65.8,
+    "end": 69.24,
+    "text": "هيدا Pro Host. نزّلو، وحطّ مساحتك اليوم."
+   }
+  ],
+  "duration": 69.22
+ }
+]

@@ -1,0 +1,6 @@
+ProHost/Info.plist
+*.xcodeproj/
+build/
+DerivedData/
+*.xcresult
+ProHost/ProHost.entitlements

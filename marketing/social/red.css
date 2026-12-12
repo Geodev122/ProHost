@@ -1,0 +1,18 @@
+/* Red December (owner, 1 Dec 2026): the same typographic system as post.css / story.css on Christmas red. White text,
+   a warm gold accent instead of orange (orange on red reads poorly), and the call-to-action block in white with red text. */
+:root { --red: #b3122b; --red-deep: #7a0a1b; --gold: #ffc857; }
+body.red { background: linear-gradient(160deg, var(--red) 0%, var(--red-deep) 100%); color: #fff; }
+.red .eyebrow { color: var(--gold); }
+.red .rule { background: var(--gold); }
+.red .sub { color: rgba(255, 255, 255, .95); }
+.red .cta { background: #fff; color: var(--red); }
+.red .alt b { color: var(--gold); }
+.red .band { background: var(--gold); color: var(--red-deep); }
+.fine { font-weight: 400; font-size: 26px; line-height: 1.35; color: rgba(255, 255, 255, .78); text-align: center; margin-top: 14px; }
+[dir="rtl"] .fine { font-size: 28px; }
+.code { font-family: "Inter", sans-serif; letter-spacing: 2px; }
+/* Thin gold snow-dots in the corners: decoration only, nothing under text. */
+.red::before, .red::after { content: ""; position: absolute; width: 360px; height: 360px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 200, 87, .22) 0 3px, transparent 4px) 0 0 / 36px 36px; opacity: .55; pointer-events: none; }
+.red::before { right: -120px; top: -120px; }
+.red::after { left: -140px; bottom: -140px; }

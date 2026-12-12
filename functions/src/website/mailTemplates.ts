@@ -93,7 +93,7 @@ export function signature(): string {
     <td style="padding-right:14px;vertical-align:top"><img src="${SITE}/logo.png" width="40" height="40" alt="" style="display:block;border:0;border-radius:9px"></td>
     <td style="vertical-align:top;font:14px/1.55 ${FONT};color:${INK}">
       <strong>The ProHost team</strong><br>
-      <span style="color:${MUTED}">Rent and book clinics, offices, studios and meeting rooms, by the hour, shift, day or month.</span><br>
+      <span style="color:${MUTED}">Rent and book clinics, therapy rooms, offices, coworking spaces and meeting rooms, by the hour, shift, day or month.</span><br>
       <a href="${SITE}" style="color:${BLUE};text-decoration:none;font-weight:600">pro-host.tech</a>
       <span style="color:#B7C2D0">&nbsp;·&nbsp;</span>
       <a href="mailto:${ADMIN_EMAIL}" style="color:${BLUE};text-decoration:none;font-weight:600">${ADMIN_EMAIL}</a>

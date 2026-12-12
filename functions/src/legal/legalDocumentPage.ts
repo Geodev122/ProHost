@@ -1,9 +1,12 @@
 import { onRequest } from "firebase-functions/v2/https";
+import { runAs } from "../lib/runtimeIdentity";
 import { getFirestore } from "firebase-admin/firestore";
 import "../lib/admin";
+import { renderDeleteAccountPage } from "./deleteAccountPage";
 
 const CANONICAL_HOST = "https://pro-host.tech";
-const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=app.geonajjar.prohost";
+/** The smart link: iPhone/iPad → App Store, Android → Google Play, desktop → both badges (public/get.html). */
+const GET_APP_URL = `${CANONICAL_HOST}/get?utm_source=legal&utm_medium=banner&utm_campaign=launch`;
 
 // Public route -> the exact same legal_documents/{docId} Firestore doc the
 // in-app Admin Console "Legal Documents" card and LegalDocumentDialog use
@@ -39,7 +42,7 @@ function escapeHtml(text: string): string {
 function siteBanner(): string {
   return `<div style="background:#384152;color:#fff;padding:10px 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
   <a href="/" style="color:#fff;text-decoration:none;font-weight:700;">&larr; ProHost</a>
-  <a href="${PLAY_STORE_URL}" style="color:#fff;text-decoration:none;font-weight:700;background:#F25F4C;padding:6px 14px;border-radius:6px;">Get the App</a>
+  <a href="${GET_APP_URL}" aria-label="Get the App on Google Play or the App Store" title="ProHost on Google Play and the App Store" style="color:#fff;text-decoration:none;font-weight:700;background:#F25F4C;padding:6px 14px;border-radius:6px;">Get the App</a>
 </div>`;
 }
 
@@ -91,7 +94,14 @@ function renderPlaceholder(title: string, url: string): string {
  * in-app copy. A short cache window (5 min) means a fresh admin upload shows
  * up quickly without hitting Storage on every single request.
  */
-export const legalDocumentPage = onRequest(async (req, res) => {
+export const legalDocumentPage = onRequest(runAs("public"), async (req, res) => {
+  // Google Play's account-deletion URL: static, no Firestore, so it works even when Hosting does not serve the domain
+  // (also reachable as <function URL>/delete-account).
+  if (req.path === "/delete-account" || req.path === "/delete-account/") {
+    res.set("Cache-Control", "public, max-age=300");
+    res.status(200).send(renderDeleteAccountPage());
+    return;
+  }
   const docId = ROUTE_TO_DOC_ID[req.path];
   const title = ROUTE_TO_TITLE[req.path] ?? "Legal Document";
   const url = `${CANONICAL_HOST}${req.path}`;

@@ -1,31 +1,56 @@
 /**
- * What the website, the campaign email templates and the marketing media promise about the launch offers.
- * Play Console is the only source of the real offers, so this object is the one place that says what the
- * static copy claims: `lintOffers` (Maintenance `playcatalog`) warns when Play stops matching it, and
- * `offerClaims.test.ts` fails CI when a page stops stating it or still states a retired claim.
- * Change the offer in Play, then this file, then the pages — never only one of them.
+ * The one promotion ProHost runs, and what the website, the campaign email template and the marketing media say about
+ * it. Owner, 1 Dec 2026: "Red December" is the only promo — every other offer (the monthly free month, 50 % off the
+ * first year, PROHOST2026) is switched off in both stores (Maintenance `reddecember`, `ios-inspect` section `promos`).
+ *
+ * The stores are the only source of the real offer: `lintOffers` / `lintCampaign` (Maintenance `playcatalog`) warn when
+ * Google Play stops matching this object, the App Store readiness report checks the offer code, and
+ * `offerClaims.test.ts` fails CI when a page stops stating the campaign or still states a retired claim.
+ * Change the offer in the stores, then this file, then the pages — never only one of them.
  */
-export const WEBSITE_OFFER_CLAIMS = {
-  /** Monthly plan: first N months free (Play offer `free-4-months`, whose phase is 1 month since Oct 2026). */
-  monthlyFreeMonths: 1,
-  /** Yearly plan: this percent off the first year (Play offer `launch-50-first-year`). */
-  yearlyDiscountPercent: 50,
+export const RED_DECEMBER = {
+  name: "Red December",
+  /** The code people type or tap (in-app on Android, App Store offer code on iPhone). */
+  code: "REDDECEMBER",
+  /** The 1-listing plan, yearly: the first [freeMonths] months are free, then it renews at the yearly price. */
+  freeMonths: 12,
+  playProductId: "package_single_mrr",
+  playBasePlanId: "single-yearly",
+  playOfferId: "red-december",
+  appleProductId: "prohost.single.yearly",
+  appleAppId: "6831983164",
+  /** Last day (Beirut) people can join with the code; the Play offer carries it as the `ends-` tag. */
+  ends: "20261231",
+  /** The one link for every device (website page that sends phones to the right store). */
+  link: "https://pro-host.tech/reddecember",
 } as const;
 
-/** Every page (and the admin email template) must state both claims, in its own language. */
+/** The Play offer tags of the campaign offer (the app's PlayPromo reads them). */
+export const RED_DECEMBER_TAGS = ["promo", `code-${RED_DECEMBER.code.toLowerCase()}`, `ends-${RED_DECEMBER.ends}`] as const;
+
+/** App Store redemption page with the code filled in (Apple's documented offer-code URL). */
+export const APPLE_REDEEM_URL =
+  `https://apps.apple.com/redeem?ctx=offercodes&id=${RED_DECEMBER.appleAppId}&code=${RED_DECEMBER.code}`;
+
+/** Every page (and the admin email template) must state the campaign, in its own language. */
 export const CLAIM_PHRASES = {
-  en: [/(?:first|1) month (?:of (?:ProHost )?Premium )?(?:is )?free/i, /50% off (?:their |your |the )?first year/i],
-  ar: [/شهر (?:من Premium )?مجانًا/, /خصم 50% على السنة الأولى/],
+  en: [/Red December/i, /REDDECEMBER/, /(?:first|1) year (?:of [^.<]{0,60})?free/i],
+  ar: [/REDDECEMBER/, /سنة (?:أولى )?(?:[^.<]{0,40} )?مجان/],
 } as const;
 
-/** Claims that were true once and are not any more. */
+/** Claims that were true once and are not any more (`&nbsp;` and plain spaces both caught). */
+const S = "(?:\\s|&nbsp;|\\u00a0)+";
 export const RETIRED_CLAIMS: RegExp[] = [
-  /50% off (?:their |your |the )?first (?:premium )?(?:subscription|month)/i,
+  new RegExp(`50%${S}off${S}(?:their${S}|your${S}|the${S})?first${S}(?:premium${S})?(?:subscription|month|year)`, "i"),
   /half[- ]price/i,
   /first (?:premium )?subscription is half/i,
   /خصم 50% على أول اشتراك/,
-  // 4 months free was the monthly offer until Oct 2026 (now 1 month).
+  /خصم 50% على السنة الأولى/,
+  // 4 months free was the monthly offer until Oct 2026, then 1 month until 1 Dec 2026.
   /\b4 months free/i,
   /four months (?:of Premium )?(?:are )?free/i,
   /4 أشهر مجانًا/,
+  new RegExp(`(?:first|1)${S}month${S}(?:of${S}(?:ProHost${S})?Premium${S})?(?:is${S})?free`, "i"),
+  /شهر (?:من Premium )?(?:الأول )?مجانًا/,
+  /PROHOST2026/i,
 ];

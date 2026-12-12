@@ -1,0 +1,155 @@
+# Migration decisions (KMP + Compose Multiplatform)
+
+## Locked by the owner (8 Nov 2026)
+| # | Decision | Notes |
+|---|---|---|
+| 1 | Kotlin Multiplatform + Compose Multiplatform for Android and iOS | Replaces native SwiftUI. Apple account, backend and review work unchanged. |
+| 2 | Admin Console = web app, Compose for Web reusing the Kotlin admin code | React only as fallback if the P1.0 spike fails its gate. Out of both mobile builds. Complete: 70 items in ADMIN_PARITY.md. |
+| 3 | AI agent = new repo + new Google project, linked through an adapter contract | Decouple in this repo first (P9 steps 1-5), then move. |
+| 4 | Android ships from the shared code at every phase; iOS to TestFlight when core screens work | No freeze of Android fixes. |
+| 5 | No UI/UX change. Deviations are listed here and asked | Unit protocol: learn, plan, execute, compare, confirm, proceed. |
+
+## Withdrawn recommendations (would change UX)
+Moving Pro Host drawer items into tabs, removing Explore's menu button, iOS-style back chevrons/ripples. Drawer, tabs and layouts stay as today on both platforms.
+
+## Open owner decisions (default if no answer)
+1. Mobile ADMIN account after cutover: info screen with link to the web console (default).
+2. Admin quirks: keep as is or fix? Audit CSV exports only the 500 loaded rows; client sends 3 audit types the server rejects (`SCHEMA_DEFAULTS_MERGED`, `DEMO_CONTENT_SEEDED`, `DEMO_CONTENT_PURGED`); "Delete user" removes the profile only, not the Auth account; no documented bootstrap-admin path. (Default: keep behaviour, document.)
+3. Web push for admins (default: no; in-console notification list only).
+4. System Debugger and GA4-secret UI on the web (default: Diagnostics page yes, GA4 secret stays CLI-only).
+5. Legal PDF: keep per-platform generation or host PDFs (default: keep behaviour per platform).
+6. Report/block UI for Apple 1.2: the one planned UX addition; needs owner approval of the design before build.
+7. Roboto bundled on iOS for text parity (default: yes).
+8. Agent: new Google project/billing account; Meta webhook cutover window.
+9. Housekeeping: untrack `hs_err_pid32984.log` (1.9 MB); keystore stays by owner choice.
+10. Android 17 location button (Play rule for apps targeting API 37, due 27 Jan 2027; `docs/PLAY_DECLARATIONS.md` §2): on Android 17+ the
+    two "Locate me" controls become the system location button and the launch prompt asks for approximate location only; older Android
+    and iPhone unchanged. **Owner OK 2 Dec 2026: built in 1.0.57** (tracker C10).
+11. "Download my data" (tracker E13, GDPR right of access): the server callable `exportMyData` is built and deployed (2 Dec 2026);
+    it returns the caller's profile, in-app notifications, listings and booking records as JSON, leaves out the other party's contact
+    details and notes, allows one export per hour and writes `DATA_EXPORTED` to the audit log. **Owner OK 3 Dec 2026:** a
+    "Download my data" row in Profile › More, just above Delete account, saves the JSON file (Android: Save-as picker; iPhone: share
+    sheet with Save to Files). Built for 1.0.58 / the next iOS build.
+
+## Baseline and findings (P0, 8 Nov 2026)
+- **Golden baseline:** the git proxy refuses tag pushes, so there is no `kmp-golden-v1047` tag on GitHub (a local tag at `d30c331` was not pushed; creating the tag in the GitHub UI is optional).
+  The baseline is the Design Screenshots run 42474484795 on commit `7ed5728686cd7e7c9abe16c655493f296953e443` (app code identical to `d30c331`), stored as git commit
+  `d841cccf2e7e1acbd8acf32a2226ba221444d3ad` under `refs/design-shots/golden-v1047`: **280 PNGs, 0 render errors**, flat names `<screen>_<variant>.png` (variants light, dark, small, rtl, ar).
+- **Golden determinism (checked 8 Nov 2026):** rendering the same app code twice gave 274 of 280 identical PNGs. The 6 that differ are test-harness noise, not app changes: the five `request_detail_*`
+  renders print a wall-clock "Submitted" time from mock data (11:16 vs 11:23), and `explore_list_light`'s first hero photo is a network image that loaded in one render and not in the other. They are masked in
+  `docs/migration/golden-masks.json` (`diff_shots.py --masks`; with the masks the two sets compare 280/280 identical; a third render confirms it). The hero-image mask is large (it also covers the Verified chip and
+  heart on that one card), so P2 should freeze the clock in the preview data and preload/replace the network image in the harness, then recapture the golden once and delete the masks.
+- **Known Kotlin/TypeScript divergences** (pinned by `kotlinExpected` in `tests/vectors/booking-terms.json`; behaviour NOT changed):
+  1. ~~`bookingTerm` month arithmetic~~ **FIXED 8 Nov 2026 (owner request):** the server (`functions/src/bookings/bookingTerms.ts` `addMonths`) overflowed into the next month
+     (2026-01-31 + 1 month = 2026-03-03); it now clamps to the last day of the target month like the app's `Calendar.add(MONTH)` (2026-02-28). Effect on production once deployed (merge to `main`):
+     for bookings that start on the 29th-31st the server's end date moves 1-3 days earlier, so conflict checks (`bookingConflictGuard`), `hasEnded` and the price-change term logic now agree with what
+     the app shows; no stored data changes (terms are computed on read). The Android code was already correct and is untouched. 12 month-end cases (leap year, year rollover, 12/13-month terms) are in
+     `tests/vectors/booking-terms.json` and run on both sides; `kotlinExpected` entries are now empty. Still different and NOT changed: `hasEnded`'s "today" is the device date in the app and UTC on the server.
+  2. `findLowestPriceForSubdivision` returns `0.0` for an unpriced room where TypeScript `roomPrice` returns `null` (representation only; not vectored).
+  3. TypeScript `pricingFromLegacyFormula` defaults a missing `rateUsd` to 300 and missing days to Mon-Fri; the Kotlin `RentalFormula` always has both (no practical difference for stored documents).
+- **Version facts** (JetBrains pages read 8 Nov 2026; to be confirmed by the spike): latest stable Compose Multiplatform **1.12.2** (15 Oct 2026, Jetpack Compose 1.12.1), 1.13.0-beta02 pre-release (4 Nov); latest stable Kotlin
+  **2.4.21** (8 Oct 2026); CMP docs say "at least Kotlin 2.1.0" and recommend Kotlin 2.2.20 for iOS and web. AGP 9 KMP plugin id `com.android.kotlin.multiplatform.library`, Gradle >= 9.1.0, remove `org.jetbrains.kotlin.android`,
+  enable resources with `androidResources { enable = true }`. This repo: Kotlin 2.2.10, AGP 9.4.1, Gradle 9.7.1, Compose BOM 2025.02.00 (Jetpack Compose 1.7.x).
+- **Spike round 1 (8 Nov 2026, CI run 42476244758): Kotlin 2.2.10 + CMP 1.12.2 does NOT work.** The iOS build refuses CMP 1.12.2's klibs: "incompatible ABI version '2.3.0'. The library was produced by '2.3.20' compiler";
+  on JVM the generated resource accessors fail with "Missing stdlib class". The CMP docs' "at least Kotlin 2.1.0" is wrong for 1.12.2 in practice. **Kotlin must move to >= 2.3.20 with CMP 1.12.2** (or CMP must go back to a release built with <= 2.2.10).
+  The Kotlin bump is therefore part of the migration (P3), and it also moves Compose from Jetpack 1.7 to 1.12 (Material 3 drift to be caught by the golden diff). Round 2 tests Kotlin 2.3.20.
+- **Spike rounds 2-4 (8 Nov 2026): Kotlin 2.3.20 + CMP 1.12.2 + AGP 9.4.1 + Gradle 9.7.1 works** for Android, iOS (framework + simulator tests), wasmJs and a JVM test host, including Arabic plurals/format/`\u0020` through composeResources.
+  **Target versions for P3: Kotlin 2.3.20 (minimum), Compose Multiplatform 1.12.2, AGP 9.4.1, Gradle 9.7.1.** Full results, fallbacks and the items still open (Splash parity, font cap, web interop, map, Swift auth): `docs/migration/SPIKE_REPORT.md`.
+- **Spike rounds 5-6 and close (8 Nov 2026; `SPIKE_REPORT.md` is final):** Compose for Web + Firebase JS passes (Kotlin `AdminGateway`, canvas drawn, no errors). Splash on Compose 1.12 vs the golden: artwork/layout identical; only the endless spinner differs
+  by animation phase (no exact frame match in a 2.7 s scan; ring/stroke/colours match visually), so from P4 on indeterminate spinners are **known dynamic regions** (125x125 px box around the 28 dp indicator) pinned by a structural test (28 dp, 3 dp stroke, white-35 % track, `primary`).
+  A Compose-level font cap (1.15) reaches content but **not** Dialog/ModalBottomSheet windows at system scale 1.5 (they read 1.5): Android keeps the cap in `attachBaseContext`; shared dialogs/sheets get their own `FontScaleCap` at the `ProHostDialog`/`ProHostBottomSheet`/popup choke points, with a gate test (P4).
+- **Gate hardening (8 Nov 2026):** the five `request_detail_*` masks were widened leftwards (the clock text is wider at some times of day: measured differing boxes sat directly beside the old masks, same text line; Before|After sheet confirmed "11:16" vs "16:06").
+  A differing render is re-rendered once; only a reproducing difference fails (network listing photos sometimes miss the fixed 400 ms wait: `explore_list_light` once rendered grey placeholders). Every changed render gets a Before | After | Difference sheet (`refs/design-shots/parity-<branch>`).
+- **Billing dates keep the current behaviour (owner confirmed, 8 Nov 2026):** `PlayOfferText.regularPriceStartsAt` and `PlayPromo.endOfDayBeirut` stay on `java.util.Calendar` (Android-only billing code) because a `java.time`/kotlinx-datetime port differs by one hour when the result lands in the repeated hour of a clock change (`Calendar` takes the LATER occurrence, `java.time` the earlier; `endOfDayBeirut`: 8 of 2,976 dates 2025-2032, e.g. `ends-20261024`). When the shared offer model is built (P5) the port must reproduce the current rule explicitly (resolve an overlap to the later offset); `BillingDatesCharacterizationTest` is the spec. Offered, not adopted: a "light" tier for harmless one-hour edge cases approved in bulk; until the owner says so, every behaviour difference is listed and asked individually.
+- **`request_detail_*` mask = the whole 'Submitted' value line (8 Nov 2026, gate run 42517685281):** the earlier clock-only masks failed again because the digits are tabular (a '1' inks narrower than a '2' in the same cell, so the new first digit starts ~18 px left of the golden's ink) and the date ('Nov 8') changes at midnight UTC. The masks now cover the single mock-timestamp line (date + time) in the five renders (measured on the golden, a few px slack); the 'Submitted' label above stays unmasked. This is generated mock data, not app UI. **To do at the P4 re-baseline:** freeze the clock in the harness's preview data, recapture the golden once, and delete these masks.
+
+## Transitional: admin repository methods compile in :shared (16 Nov 2026)
+The three repositories mix the Android admin tools (schema, legal documents, demo data, listing verification/subscription toggles,
+`updatePricing`, CSV) with everything else. They move to `:shared` whole, so these admin methods (and the three admin callables
+`updatePricing` / `setListingVerification` / `setListingSubscriptionActive` on `FunctionsGateway`) are compiled into the iOS framework until
+the P1.F cutover deletes the Android admin. No iOS screen reaches them, and rules + callables still enforce the ADMIN claim. Chosen
+over splitting the admin parts out now because the owner's rule forbids touching Android admin code before the web console passes its 70 items.
+
+## Gate baseline golden-v1058 (3 Dec 2026)
+The Parity Gate now diffs against `refs/design-shots/golden-v1058` (run 47018092039: the app as of 1.0.58, rendered with the frozen
+harness clock and local photos). Every change the owner approved since golden-v1047 (dated booking, report/block, map markers F,
+dark-mode contrast, Red December card, Download my data, …) is in it, so `docs/migration/approved-changes.json` is empty again
+(prefixes, files and the `_dark` suffix). Proof: gate run 47021359196 on 23ccba7, 285 compared, 0 not identical, 0 approved.
+golden-v1047 is kept as the record of the untouched app. A new owner-approved change goes on the approved list until the next golden.
+Since 10 Dec 2026 the renders print the golden's app version (`DesignScreenshotTest.GOLDEN_VERSION_NAME` = 1.0.58): the 1.0.59 bump
+had changed one digit on the profile and Delete account (15 renders, gate run 48507772046). Move it with the next golden.
+
+
+## Owner decisions, 3 Dec 2026 (M1, M3-M5)
+- **M1 keep:** the website's hero picture and link-preview pictures keep their place names. This is a recorded exception to the website
+  rule "names no country or city"; new pages and texts still follow the rule.
+- **M3:** the October "Reel Studio producer" scheduled task is deleted (it made AI-presenter Reels, against the agent rules). The Lead
+  Engine tasks stay saved and switched off; their code is in `marketing/lead-engine/`.
+- **M4 keep:** the "iOS sheet" column stays in `PARITY.md` (it stays empty while image comparisons are stopped).
+- **M5 defaults approved:** D12 numbers and times follow the device/app language as today; D14 install attribution only with the free
+  Google Play Install Referrer and Apple campaign links, no paid vendor; D15 public listing photos stay on Firebase/Google CDN; D17 listing
+  search unchanged (geohash) until the data shows a need; demo data only in Android debug builds, never in store builds.
+
+## Owner decisions, 10 Dec 2026 (§125)
+- **Sign-up is one screen** (owner chose "Name + WhatsApp"): "About you" asks the full name (prefilled from Google/Apple, also on a
+  resumed sign-up) and the WhatsApp number; Finish, with "By tapping Finish you agree to the Terms of Use and Privacy Policy" under
+  it (`tosAccepted` still sent and recorded by the server). Removed from sign-up: photo, profession, country, area/city, "use my
+  location" and the terms checkbox. Collected when first needed by the existing `RequirementsSheet` (photo before a first
+  booking; country and city, now with "Use my current location", before hosting). The profile screen still edits everything.
+  New profiles store `country: ""` (not "Lebanon"). A member without a place has no place line on the profile card: the member
+  ID takes the row (owner, 10 Dec: "hide the empty place line"; the 10 `profile*` / `profile_verify_email*` renders are
+  approved for it). Approved renders: `registration*`, `requirements_host*`, `profile*`, `profile_verify_email*`
+  (`approved-changes.json`).
+- **Listing flow in two steps** (owner: "the space and details steps wrap together, the space doesn't need a cover photo, divisions
+  are the core element; edits use the same modal"): **Your place** (category, name, the pin set where the map stops after a drag or
+  "Locate me", the address on one line with "Edit address", and "More details" folded: WhatsApp line with Change, whole-hour
+  opening menus, closed dates, facilities with none ticked for a new listing, house rules, floor, description, disciplines) then
+  **Divisions** (where Publish is): "The whole place" with its photos, how it is rented and its price on the page, or "In divisions"
+  with the division cards and sheet. No cover photo: the listing's photos are the whole place's, or each division's first photo; an
+  older listing's own photos (the cover) go after its first division's photos when it is opened, so nothing
+  disappears and that division still leads with its own photo (audit R1.0.60 F2; at the front a logo cover replaced it). Publish needs a pin, a real price and at least one photo. One price box ("One price for every time") fills every open
+  hour, shift or day; the table stays one tap away. New price sets start from the current month and four 4-hour shifts. Edit is the
+  same modal and opens on Divisions; a booked division or whole place shows its price read-only with Change price
+  (`changeSlotPrice`). The division sheet leads with photos and name; capacity and amenities fold under More options; the Sunday
+  switch (same as the Sun chip) is gone. Approved renders: `listing_wizard*`, `listing_division_sheet*`, `listing_edit*`.
+- **Decided (owner, 10 Dec: "do not lock booked divisions for admins"): admins reshaping a booked listing stays as it is.** The web console's listing edit (and the Android admin's, which it
+  matches) passes no active bookings to the wizard, so an admin can delete or reprice a division that has pending or accepted
+  bookings; the host's own edit locks them (price read-only, Change price). The proposal to lock them for admins too was
+  declined: admins keep the free edit. The Android admin's edit also closes when its
+  save fails (the hosts' edit now stays open); left as it is, since the Android admin is frozen until the console passes parity.
+- **Decided (owner, 10 Dec): two sign-up leftovers** (review of the one-screen sign-up, 10 Dec). (1) An old phone-only account (from
+  before phone sign-in was removed) has no email, and the server's registration check requires one, so such a person cannot
+  finish sign-up and sees "A valid email address is required." Owner: delete the old phone-only accounts (no code change).
+  Live check 10 Dec: none left: all 121 Auth accounts sign in with Google, a password, Apple or the old email code, and no
+  profile lacks its Auth account (Maintenance `prodcheck`, `authorphans`). The unused Firebase phone provider is still on;
+  `authconfig retirephone` turns it off and waits for the owner's OK. (2) The location explanation now shown before "Use my current location" (hosting address) is the
+  map's old text ("used only to centre the map"). Owner: keep that text. Also noted, unchanged: the drawer shows "Lebanon market" for a blank country (by design, like Explore).
+- **Floor stored in English** (part of the listing change): the wizard stores "Floor n" / "Ground floor" whatever the host's
+  language (before, an Arabic host stored Arabic text, and "2nd Floor, Suite 204" reopened as floor 2204). The listing page shows the
+  standard forms in the reader's language; an older listing's own floor text is kept until the host changes the floor.
+- **No "studio" on the website** (owner, 10 Dec): the word read as a photo, music or yoga studio. The site says clinics, therapy
+  rooms, offices, coworking spaces, meeting and training rooms; the studio landing page is now the coworking page and the old
+  slugs 301 to it. The Studios case card became Therapy practices, and the contact form's "Studio" role became "Therapy
+  practice". The app's own STUDIO space type is unchanged.
+- **3D home page** (owner, 10 Dec: "redesign the home page more interactively into a 3D interactive website"): the hero of `/` and `/ar`
+  is a turnable three-floor building (pure CSS 3D, `public/home3d.css` + `public/home3d.js`, no library) with the six room types
+  (meeting, training, office, coworking, clinic, therapy). Drag or arrow keys turn it; a tap shows a room's card (floor, how it is
+  rented, who rents it) and a second tap opens its landing page; when nobody touches it, it sways slowly and tours the rooms. The
+  "For professionals" picture became a 3D phone with the app's map, cards tilt toward the pointer and sections rise into view. With
+  reduced motion there is no auto-turn, tour, bobbing or reveal; without JS the old hero (phone on `/`, photo on `/ar`) stays. The
+  booking chips are the old hero's (same texts and example figures); under 1181 px two show, the earnings chip only on wide screens.
+- **Meta SDK in the app: not added; owner to decide** (10 Dec, Meta app campaign): Meta measures app installs and runs iPhone (iOS 14+)
+  install campaigns only with its SDK 8.0+ or a measurement partner's SDK (Marketing API errors 2446693 / 2446694). Adding it is new
+  tracking (Play data safety, App Store privacy labels, consent; the app removes AD_ID and keeps analytics opt-in), so it is not done
+  without the owner's ask. Until then: Android install ads without install measurement, and iPhone ads as traffic to the Red December
+  code page (`marketing/meta-ads/README.md`). Update 10 Dec: the owner chose an iPhone install campaign anyway; without the SDK Meta
+  limits it to iOS 14.4 and older (2446981 "SKAdNetwork not ready" for iOS 14+), so the SDK is what would give it real reach.
+- **App texts found while making the YouTube Pro Host guide (10 Dec): not changed, owner to decide.** The guide videos show
+  the app as it is; these were seen in the tutorial renders. (1) Manage's availability legend uses the `free` string, whose
+  Arabic is «مجانًا» ("free of charge"); «متاح» would say "available". (2) In Arabic the bottom tabs and top-bar titles stay
+  English (`AppNavTab.kt`: "Listings", "Renting Requests"…), so the Arabic voice names them in English. (3) Push notifications
+  are English only (an Arabic host gets "New Booking Request"). (4) The Profile "Monthly income" tile adds the active
+  listings' base monthly rates (`SpecialistProfileScreen.kt` `estimatedYieldUsd`) while its subtitle says "From accepted
+  bookings". (5) The app's own words still say "room" and "studio" (welcome screen "Rooms, desks or halls" / "Find or list
+  a room by the hour", the division types Room and Studio, a new division's default name "Room"), which the website stopped
+  using on the owner's word; the videos' own voice and captions avoid both.

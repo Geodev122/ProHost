@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import com.example.util.toUri
 import android.util.Log
 import com.google.firebase.FirebaseApp
 import com.google.firebase.storage.FirebaseStorage
@@ -31,7 +32,9 @@ class FirebaseStorageService(
             null
         }
     }
-) {
+) : com.example.data.gateway.StorageGateway {
+    override val lastUploadFailure: String? get() = lastUploadError
+
     companion object {
         private const val TAG = "FirebaseStorageService"
 
@@ -73,6 +76,10 @@ class FirebaseStorageService(
         )
     }
 
+    /** Same as above for a [com.example.util.PickedFile] (the view models' type); the app context is the default one. */
+    override suspend fun uploadProfilePicture(uid: String, file: com.example.util.PickedFile, onProgress: (Float) -> Unit): String? =
+        uploadProfilePicture(uid, file.toUri(), onProgress = onProgress)
+
     private suspend fun readImageBytes(context: Context, uri: Uri): ByteArray? = withContext(Dispatchers.IO) {
         when (uri.scheme?.lowercase()) {
             "http", "https" -> java.net.URL(uri.toString()).openStream().use { it.readBytes() }
@@ -97,6 +104,14 @@ class FirebaseStorageService(
                 contentType = documentContentType(fileExtension)) != null) ref?.toString() else null
     }
 
+    /** Same as above for a [com.example.util.PickedFile]. */
+    override suspend fun uploadListingVerificationDocument(
+        spaceId: String,
+        file: com.example.util.PickedFile,
+        fileExtension: String,
+        onProgress: (Float) -> Unit
+    ): String? = uploadListingVerificationDocument(spaceId, file.toUri(), fileExtension, onProgress)
+
     /**
      * Uploads the signed leasing agreement attached to a booking request.
      */
@@ -114,6 +129,14 @@ class FirebaseStorageService(
         contentType = documentContentType(fileExtension)
     )
 
+    /** Same as above for a [com.example.util.PickedFile]. */
+    override suspend fun uploadBookingAgreement(
+        bookingId: String,
+        file: com.example.util.PickedFile,
+        fileExtension: String,
+        onProgress: (Float) -> Unit
+    ): String? = uploadBookingAgreement(bookingId, file.toUri(), fileExtension, onProgress)
+
     /** Explicit type so the Storage rules' document check never depends on inference. */
     private fun documentContentType(fileExtension: String): String? = when (fileExtension.lowercase()) {
         "pdf" -> "application/pdf"
@@ -127,12 +150,12 @@ class FirebaseStorageService(
     /**
      * Uploads a listing photo to `listings/{spaceId}/photos/{imageId}.jpg` with automatic compression.
      */
-    suspend fun uploadListingImageBytes(
+    override suspend fun uploadListingImageBytes(
         spaceId: String,
         imageId: String,
         rawBytes: ByteArray,
-        fileExtension: String = "jpg",
-        onProgress: (Float) -> Unit = {}
+        fileExtension: String,
+        onProgress: (Float) -> Unit
     ): String? = uploadCompressedImageBytesAndGetUrl(
         ref = storage?.reference?.child("listings/$spaceId/photos/$imageId.$fileExtension"),
         rawBytes = rawBytes,
@@ -143,13 +166,13 @@ class FirebaseStorageService(
      * Per-subdivision (room/desk) images with automatic compression stored in
      * `listings/{spaceId}/subdivisions/{subdivisionId}/{imageId}.jpg`.
      */
-    suspend fun uploadSubdivisionImageBytes(
+    override suspend fun uploadSubdivisionImageBytes(
         spaceId: String,
         subdivisionId: String,
         imageId: String,
         rawBytes: ByteArray,
-        fileExtension: String = "jpg",
-        onProgress: (Float) -> Unit = {}
+        fileExtension: String,
+        onProgress: (Float) -> Unit
     ): String? = uploadCompressedImageBytesAndGetUrl(
         ref = storage?.reference?.child("listings/$spaceId/subdivisions/$subdivisionId/$imageId.$fileExtension"),
         rawBytes = rawBytes,
@@ -159,7 +182,7 @@ class FirebaseStorageService(
     /**
      * Client-side bucket purge for all images/files stored under `listings/{spaceId}/`.
      */
-    suspend fun purgeListingStorage(spaceId: String): Boolean {
+    override suspend fun purgeListingStorage(spaceId: String): Boolean {
         val rootRef = storage?.reference?.child("listings/$spaceId") ?: return false
         return try {
             deleteRecursively(rootRef)

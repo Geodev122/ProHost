@@ -4,15 +4,15 @@ on:
   workflow_dispatch:
     inputs:
       play_track:
-        description: "none = build only | probe = read Play tracks (no build, no change) | internal | production (uploads and releases)"
+        description: "none = build only | probe = read Play tracks (no build, no change) | production (uploads and releases to everyone) | promote = release the already uploaded versionCode (app/build.gradle.kts) on production, no build | close-testers = remove Google Group testers from every testing track. No testing track: Android releases go straight to production at 100 % (owner, 29 Nov 2026)."
         required: true
         default: none
         type: choice
-        options: [none, probe, internal, production]
+        options: [none, probe, production, promote, close-testers]
       rollout:
-        description: "Share of users for a production release (0.2 = 20 % staged rollout, 1 = everyone)"
+        description: "Share of users for a production release (1 = everyone, the default by owner decision; a smaller share only for an emergency staged rollout)"
         required: false
-        default: "0.2"
+        default: "1"
   push:
     tags: ["v*"]
 
@@ -20,7 +20,7 @@ jobs:
   # Read-only look at Play (tracks, uploaded version codes, listing languages) with the CI service account.
   play-probe:
     name: Read Play tracks
-    if: github.event_name == 'workflow_dispatch' && inputs.play_track == 'probe'
+    if: github.event_name == 'workflow_dispatch' && (inputs.play_track == 'probe' || inputs.play_track == 'close-testers')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -35,12 +35,39 @@ jobs:
         run: |
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
           GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json" NODE_PATH="$RUNNER_TEMP/play/node_modules" \
-            node scripts/release/play-publish.js probe
+            node scripts/release/play-publish.js ${{ inputs.play_track == 'close-testers' && 'closetesters' || 'probe' }}
+          rm -f "$RUNNER_TEMP/sa.json"
+
+  # Releases an already uploaded build on production: the versionCode in app/build.gradle.kts (e.g. one uploaded before the testing track closed)
+  # (Play refuses a second upload of the same code). Notes: docs/release/<versionName>-notes.txt. No build, no new upload.
+  play-promote:
+    name: Promote the uploaded build to production
+    if: github.event_name == 'workflow_dispatch' && inputs.play_track == 'promote'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install google-auth-library
+        run: npm install --no-save --prefix "$RUNNER_TEMP/play" google-auth-library@9.15.1
+      - name: Promote
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          ROLLOUT: ${{ inputs.rollout }}
+        run: |
+          code=$(grep -oP 'versionCode = \K[0-9]+' app/build.gradle.kts)
+          version=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          notes="docs/release/${version}-notes.txt"
+          [ -f "$notes" ] || { echo "::error title=play::$notes is missing"; exit 1; }
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
+          GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json" NODE_PATH="$RUNNER_TEMP/play/node_modules" \
+            node scripts/release/play-publish.js promote production "$code" "$notes" "${ROLLOUT:-1}"
           rm -f "$RUNNER_TEMP/sa.json"
 
   bundle-release:
     name: Build Signed Bundle & Upload Symbols
-    if: github.event_name != 'workflow_dispatch' || inputs.play_track != 'probe'
+    if: github.event_name != 'workflow_dispatch' || (inputs.play_track != 'probe' && inputs.play_track != 'promote' && inputs.play_track != 'close-testers')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
@@ -135,7 +162,7 @@ jobs:
   play-publish:
     name: Release on Google Play (${{ inputs.play_track }})
     needs: bundle-release
-    if: github.event_name == 'workflow_dispatch' && (inputs.play_track == 'internal' || inputs.play_track == 'production')
+    if: github.event_name == 'workflow_dispatch' && inputs.play_track == 'production'
     runs-on: ubuntu-latest
     concurrency: play-publish
     steps:

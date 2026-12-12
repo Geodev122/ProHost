@@ -1,17 +1,12 @@
 /**
- * onOfficeLeadSaved: the one place an office lead is recorded and announced, whether it came from the website form
- * (website/officeLeads.ts websiteOfficeLead, `ig_leads/web_<hash>`) or from the Instagram DM agent's intake
- * (instagram/aiRuntime.ts, `ig_leads/<instagram id>`, after the person agreed). A lead is complete once it has an email
- * and a WhatsApp number; `recordedFor` (email|whatsapp) is claimed in a transaction first, so a retry, the sheet sync
- * marking it synced or a later unrelated update never records or alerts twice. A changed email or number records again.
- * The pure parts are unit-tested in officeLeadSync.test.ts.
+ * Office lead helpers (pure): when a lead doc is complete enough to record, and the doc as the OfficeLead that recordOfficeLead
+ * takes. Used by agentAdapter (`recordLead`, leads the social agent collected) and by websiteOfficeLead's fallback. The trigger
+ * that used to record `ig_leads` here (onOfficeLeadSaved) was removed with the agent code on 10 Dec 2026 (G4): leads now arrive
+ * from the agent project through agentAdapter, or are recorded directly by the website form when the hand-over fails.
  */
-import * as logger from "firebase-functions/logger";
-import { onDocumentWritten } from "firebase-functions/v2/firestore";
-import { getFirestore } from "firebase-admin/firestore";
 import { isPlausibleEmail } from "../lib/emailRateLimit";
 import { normalizeWhatsApp, profession } from "../lib/officeLeadFields";
-import { OfficeLead, recordOfficeLead } from "./officeLeads";
+import type { OfficeLead } from "./officeLeads";
 
 const str = (v: unknown, n: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) : "");
 
@@ -35,24 +30,3 @@ export function leadFromDoc(d: Record<string, unknown>): OfficeLead {
     origin: dm ? "dm" : "form", instagram: str(d.instagram, 60),
   };
 }
-
-export const onOfficeLeadSaved = onDocumentWritten("ig_leads/{id}", async (event) => {
-  const after = event.data?.after?.data();
-  if (!needsRecording(after)) return;
-  const ref = event.data!.after.ref;
-  const now = Date.now();
-  // Claim first: only one invocation records a given email|whatsapp.
-  const claimed = await getFirestore().runTransaction(async (tx) => {
-    const cur = (await tx.get(ref)).data();
-    const key = needsRecording(cur);
-    if (!key) return null;
-    tx.update(ref, { recordedFor: key, recordedAt: now });
-    return cur!;
-  });
-  if (!claimed) return;
-  try {
-    await recordOfficeLead(leadFromDoc(claimed), now);
-  } catch (e) {
-    logger.error("office_lead_record_failed", { id: event.params.id, error: (e as Error).message.slice(0, 200) });
-  }
-});

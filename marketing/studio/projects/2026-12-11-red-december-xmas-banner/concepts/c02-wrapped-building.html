@@ -1,0 +1,120 @@
+<!doctype html>
+<!-- 2 · Wrapped building: one long office building gift-wrapped like a present, a satin ribbon round it and a giant bow on
+     the roof in the middle strip. Light paper sky with big crystal snowflakes. The gift tag on the right strip carries
+     the code. The ribbon runs straight through both seams. -->
+<html lang="en"><head><meta charset="utf-8"><title>Wrapped building</title>
+<link rel="stylesheet" href="../banner.css"><script src="../shell.js"></script>
+<style>
+  .pano { background: #fefefc; color: var(--navy); }
+  .rd em { color: var(--red); }
+  .kicker { color: var(--red); }
+  .offer b { color: var(--orange); }
+  .tag { position: absolute; left: 2172px; top: 1000px; width: 650px; height: 214px; transform: rotate(-4deg); transform-origin: 0 50%;
+    background: linear-gradient(160deg, #fffdf6, #f3ead6); border-radius: 26px 26px 26px 26px; box-shadow: 0 26px 40px rgba(0, 31, 78, .28);
+    clip-path: polygon(0 50%, 13% 0, 100% 0, 100% 100%, 13% 100%); padding: 30px 26px 0 108px; color: var(--navy); }
+  .tag small { display: block; font: 600 22px/1 var(--sans); letter-spacing: 5px; text-transform: uppercase; color: var(--red); }
+  .tag b { display: block; margin-top: 12px; font: 800 60px/1 var(--sans); letter-spacing: 1px; }
+  .tag span { display: block; margin-top: 12px; font: 600 22px/1.2 var(--sans); opacity: .75; }
+  .hole { position: absolute; left: 2214px; top: 1088px; width: 26px; height: 26px; border-radius: 50%; background: #c9d6ea; box-shadow: inset 0 3px 4px rgba(0,0,0,.25); transform: rotate(-4deg); }
+</style></head>
+<body><div class="pano">
+  <svg class="art" id="art" viewBox="0 0 3104 1350" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fefefc"/><stop offset=".7" stop-color="#eef4fd"/><stop offset="1" stop-color="#dfe9f8"/></linearGradient>
+      <linearGradient id="front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b3470"/><stop offset="1" stop-color="#001f4e"/></linearGradient>
+      <linearGradient id="sideF" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#00163a"/><stop offset="1" stop-color="#000d24"/></linearGradient>
+      <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dde8f7"/></linearGradient>
+      <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5d8fd0"/><stop offset=".5" stop-color="#2a5ea6"/><stop offset="1" stop-color="#163f80"/></linearGradient>
+      <linearGradient id="warmglass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3a0"/><stop offset="1" stop-color="#ffab4a"/></linearGradient>
+      <linearGradient id="ribH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a4c"/><stop offset=".18" stop-color="#ff6a2a"/><stop offset=".55" stop-color="#fd631d"/><stop offset=".82" stop-color="#d94a0c"/><stop offset="1" stop-color="#b83a06"/></linearGradient>
+      <linearGradient id="ribV" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c8430a"/><stop offset=".3" stop-color="#fd631d"/><stop offset=".55" stop-color="#ff8f55"/><stop offset=".75" stop-color="#fd631d"/><stop offset="1" stop-color="#c8430a"/></linearGradient>
+      <linearGradient id="loopL" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#d94a0c"/><stop offset=".45" stop-color="#ff7a3a"/><stop offset=".7" stop-color="#ffa070"/><stop offset="1" stop-color="#e2540f"/></linearGradient>
+      <linearGradient id="loopR" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#d94a0c"/><stop offset=".45" stop-color="#ff7a3a"/><stop offset=".7" stop-color="#ffa070"/><stop offset="1" stop-color="#e2540f"/></linearGradient>
+      <linearGradient id="inner" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9c2f02"/><stop offset="1" stop-color="#c8430a"/></linearGradient>
+      <filter id="shadow" x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation="28"/></filter>
+      <filter id="soft"><feGaussianBlur stdDeviation="6"/></filter>
+      <g id="flake"><g id="arm"><path d="M0 0 L0 -100" stroke-width="8" stroke-linecap="round"/><path d="M0 -40 L-22 -62 M0 -40 L22 -62 M0 -70 L-15 -86 M0 -70 L15 -86" stroke-width="6" stroke-linecap="round"/></g>
+        <use href="#arm" transform="rotate(60)"/><use href="#arm" transform="rotate(120)"/><use href="#arm" transform="rotate(180)"/><use href="#arm" transform="rotate(240)"/><use href="#arm" transform="rotate(300)"/>
+        <circle r="12" stroke-width="6" fill="none"/></g>
+    </defs>
+    <rect width="3104" height="1350" fill="url(#sky)"/>
+    <g id="flakes" stroke="#c6d8f1" fill="none"></g>
+    <ellipse cx="1610" cy="1236" rx="1500" ry="58" fill="#001f4e" opacity=".22" filter="url(#shadow)"/>
+    <rect x="0" y="1214" width="3104" height="136" fill="#f4f8fe"/>
+    <g id="bld"></g>
+    <g id="bow"></g>
+    <g id="dots"></g>
+  </svg>
+  <div class="logo ink" style="left:98px;top:82px"><i></i>ProHost</div>
+  <div class="blk" style="left:100px;top:206px;width:900px">
+    <div class="kicker">Merry Christmas from ProHost</div>
+    <div class="rd" style="margin-top:20px;font-size:150px"><em>Red</em> December</div>
+  </div>
+  <div class="blk" style="left:2140px;top:120px;width:870px">
+    <div class="kicker">A gift for new hosts</div>
+    <div class="offer" style="margin-top:20px">12 months of Premium, <b>free.</b></div>
+    <div class="sub" style="margin-top:18px;color:#0b3470">List your office or clinic on ProHost this December.</div>
+  </div>
+  <div class="hole"></div>
+  <div class="tag"><small>Your code</small><b>REDDECEMBER</b><span>1 listing, yearly plan · use it by 31 Dec</span></div>
+</div>
+<script>
+window.bannerReady = false;
+(function () {
+  const $ = (id) => document.getElementById(id);
+  // big crystal snowflakes in the sky, some across the seams
+  [[980, 120, .55, 10], [1260, 250, .32, 25], [1990, 150, .62, -12], [1060, 470, .26, 0], [2060, 560, .3, 30], [2950, 640, .4, 15], [30, 620, .36, 5], [1760, 90, .25, 40], [880, 560, .2, 18]]
+    .forEach(([x, y, s, a]) => el("use", { href: "#flake", transform: `translate(${x} ${y}) rotate(${a}) scale(${s})` }, $("flakes")));
+  const B = $("bld");
+  const X0 = 250, X1 = 2830, TOP = 640, G = 1214, DX = 120, DY = -64;
+  // roof (seen from a little above), side, front
+  el("path", { d: `M${X0} ${TOP} L${X1} ${TOP} L${X1 + DX} ${TOP + DY} L${X0 + DX} ${TOP + DY} Z`, fill: "url(#roof)" }, B);
+  el("path", { d: `M${X1} ${TOP} L${X1 + DX} ${TOP + DY} L${X1 + DX} ${G - 50} L${X1} ${G} Z`, fill: "url(#sideF)" }, B);
+  el("rect", { x: X0, y: TOP, width: X1 - X0, height: G - TOP, fill: "url(#front)" }, B);
+  // glass bands: three floors of panes, some warm with a little tree inside
+  const r = rng(4);
+  for (let f = 0; f < 3; f++) {
+    const y = TOP + 40 + f * 186, h = 140;
+    for (let x = X0 + 30; x < X1 - 90; x += 112) {
+      const warm = r() < .28;
+      el("rect", { x, y, width: 96, height: h, rx: 4, fill: warm ? "url(#warmglass)" : "url(#glass)" }, B);
+      if (!warm) el("path", { d: `M${x + 14} ${y + h} L${x + 64} ${y} L${x + 84} ${y} L${x + 34} ${y + h} Z`, fill: "#fff", opacity: .12 }, B);
+      else if (r() < .6) { const cx = x + 48, by = y + h - 8; el("path", { d: `M${cx} ${by - 70} L${cx + 26} ${by - 10} L${cx - 26} ${by - 10} Z`, fill: "#0e5a44" }, B); el("rect", { x: cx - 4, y: by - 10, width: 8, height: 10, fill: "#5a3010" }, B); }
+    }
+    el("rect", { x: X0, y: y + h + 12, width: X1 - X0, height: 10, fill: "#062a5c" }, B);
+  }
+  // the side face's ribbon and windows
+  for (let f = 0; f < 3; f++) el("path", { d: `M${X1 + 18} ${TOP + 40 + f * 186 - 10} L${X1 + DX - 18} ${TOP + 40 + f * 186 + DY + 4} L${X1 + DX - 18} ${TOP + 40 + f * 186 + DY + 132} L${X1 + 18} ${TOP + 40 + f * 186 + 132} Z`, fill: "#163f80", opacity: .7 }, B);
+  // horizontal ribbon round the front and side
+  const RY = 846, RH = 180;
+  el("rect", { x: X0, y: RY + 10, width: X1 - X0, height: RH, fill: "#000", opacity: .25, filter: "url(#soft)" }, B);
+  el("rect", { x: X0, y: RY, width: X1 - X0, height: RH, fill: "url(#ribH)" }, B);
+  el("rect", { x: X0, y: RY + 22, width: X1 - X0, height: 6, fill: "#ffc39e", opacity: .7 }, B);
+  el("rect", { x: X0, y: RY + RH - 30, width: X1 - X0, height: 4, fill: "#9c2f02", opacity: .35 }, B);
+  el("path", { d: `M${X1} ${RY} L${X1 + DX} ${RY + DY} L${X1 + DX} ${RY + DY + RH} L${X1} ${RY + RH} Z`, fill: "#b83a06" }, B);
+  // vertical ribbon over the roof and down the front (centre of the middle strip)
+  const VX = 1490, VW = 124;
+  el("path", { d: `M${VX} ${TOP} L${VX + VW} ${TOP} L${VX + VW + DX} ${TOP + DY} L${VX + DX} ${TOP + DY} Z`, fill: "#ff7a3a" }, B);
+  el("rect", { x: VX + 12, y: TOP, width: VW, height: G - TOP, fill: "#000", opacity: .22, filter: "url(#soft)" }, B);
+  el("rect", { x: VX, y: TOP, width: VW, height: G - TOP, fill: "url(#ribV)" }, B);
+  el("rect", { x: X0 - 30, y: G - 6, width: X1 - X0 + DX + 60, height: 12, rx: 6, fill: "#e6eef9" }, B);
+  // the bow on the roof: two loops, two tails, a knot
+  const W2 = $("bow"), cx = 1612, cy = 596;
+  el("ellipse", { cx, cy: cy + 60, rx: 420, ry: 40, fill: "#001f4e", opacity: .25, filter: "url(#shadow)" }, W2);
+  el("path", { d: `M${cx - 30} ${cy + 20} C${cx - 120} ${cy + 140} ${cx - 210} ${cy + 330} ${cx - 270} ${cy + 430} L${cx - 170} ${cy + 400} L${cx - 150} ${cy + 500} C${cx - 110} ${cy + 360} ${cx - 50} ${cy + 180} ${cx + 4} ${cy + 40} Z`, fill: "url(#loopL)" }, W2);
+  el("path", { d: `M${cx + 30} ${cy + 20} C${cx + 110} ${cy + 150} ${cx + 180} ${cy + 330} ${cx + 230} ${cy + 450} L${cx + 140} ${cy + 410} L${cx + 112} ${cy + 512} C${cx + 82} ${cy + 360} ${cx + 40} ${cy + 180} ${cx - 4} ${cy + 40} Z`, fill: "url(#loopR)" }, W2);
+  el("path", { d: `M${cx - 20} ${cy} C${cx - 140} ${cy - 250} ${cx - 470} ${cy - 250} ${cx - 440} ${cy - 70} C${cx - 420} ${cy + 40} ${cx - 220} ${cy + 60} ${cx - 20} ${cy + 26} Z`, fill: "url(#loopL)" }, W2);
+  el("path", { d: `M${cx - 60} ${cy - 6} C${cx - 170} ${cy - 160} ${cx - 360} ${cy - 170} ${cx - 360} ${cy - 70} C${cx - 350} ${cy - 10} ${cx - 200} ${cy + 10} ${cx - 60} ${cy + 10} Z`, fill: "url(#inner)", opacity: .85 }, W2);
+  el("path", { d: `M${cx + 20} ${cy} C${cx + 140} ${cy - 250} ${cx + 470} ${cy - 250} ${cx + 440} ${cy - 70} C${cx + 420} ${cy + 40} ${cx + 220} ${cy + 60} ${cx + 20} ${cy + 26} Z`, fill: "url(#loopR)" }, W2);
+  el("path", { d: `M${cx + 60} ${cy - 6} C${cx + 170} ${cy - 160} ${cx + 360} ${cy - 170} ${cx + 360} ${cy - 70} C${cx + 350} ${cy - 10} ${cx + 200} ${cy + 10} ${cx + 60} ${cy + 10} Z`, fill: "url(#inner)", opacity: .85 }, W2);
+  el("path", { d: `M${cx - 300} ${cy - 150} C${cx - 220} ${cy - 196} ${cx - 120} ${cy - 150} ${cx - 70} ${cy - 60}`, stroke: "#ffc39e", "stroke-width": 10, fill: "none", "stroke-linecap": "round", opacity: .8 }, W2);
+  el("path", { d: `M${cx + 300} ${cy - 150} C${cx + 220} ${cy - 196} ${cx + 120} ${cy - 150} ${cx + 70} ${cy - 60}`, stroke: "#ffc39e", "stroke-width": 10, fill: "none", "stroke-linecap": "round", opacity: .6 }, W2);
+  el("rect", { x: cx - 62, y: cy - 58, width: 124, height: 112, rx: 34, fill: "url(#ribV)" }, W2);
+  el("rect", { x: cx - 40, y: cy - 48, width: 30, height: 90, rx: 12, fill: "#ffb488", opacity: .5 }, W2);
+  // the tag's string from the knot to the tag on the right strip
+  el("path", { d: `M${cx + 40} ${cy + 30} C${cx + 300} ${cy + 220} ${2040} ${1040} ${2226} ${1100}`, stroke: "#8a5a2b", "stroke-width": 5, fill: "none" }, $("dots"));
+  // light snow
+  snow($("dots"), { n: 160, seed: 3, fill: "#b8cdea", r0: 2, r1: 6, o0: .4, o1: .9 });
+  window.bannerReady = true;
+})();
+</script></body></html>

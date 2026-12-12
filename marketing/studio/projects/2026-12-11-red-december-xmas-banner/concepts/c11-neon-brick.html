@@ -1,0 +1,166 @@
+<!doctype html>
+<!-- 11 · Neon on brick: a dark old brick wall on a snowy night, lit by Christmas neon. "Red December" burns in red and
+     white in post 1 beside a little neon tree, a neon wreath glows in post 2, the offer and a neon code box hang in post 3
+     with a neon gift. Real cables, junction boxes and a string of lights run across the whole wall over a snowy ledge. -->
+<html lang="en"><head><meta charset="utf-8"><title>Neon on brick</title>
+<link rel="stylesheet" href="../banner.css"><script src="../shell.js"></script>
+<style>
+  .pano { background: #160a09; }
+  .n-red { color: #fff0f1; text-shadow: 0 0 3px #fff, 0 0 10px #ff5a69, 0 0 22px #ff3448, 0 0 46px #e01c30, 0 0 90px #d71f30, 8px 16px 18px rgba(0,0,0,.55); }
+  .n-white { color: #fffafa; text-shadow: 0 0 3px #fff, 0 0 10px #ffd0d6, 0 0 24px #ff8a99, 0 0 50px #ff5a69, 0 0 96px #d71f30, 8px 16px 18px rgba(0,0,0,.55); }
+  .n-gold { color: #fff8e4; text-shadow: 0 0 3px #fff, 0 0 10px #ffdc8e, 0 0 22px #ffc24a, 0 0 46px #f39a1d, 0 0 90px #e07a10, 8px 16px 18px rgba(0,0,0,.55); }
+  .n-green { color: #f0fff6; text-shadow: 0 0 3px #fff, 0 0 10px #7dffb8, 0 0 22px #2fe08a, 0 0 46px #12b867, 0 0 90px #0e8a4e, 8px 16px 18px rgba(0,0,0,.55); }
+  .t-red { font: italic 600 300px/1 Fraunces; letter-spacing: -6px; }
+  .t-dec { font: 800 190px/1 Fraunces; letter-spacing: -5px; }
+  .merry { font: italic 600 112px/1 Fraunces; letter-spacing: -2px; text-align: center; white-space: nowrap; }
+  .o12 { font: 800 160px/1 Inter; letter-spacing: -6px; white-space: nowrap; }
+  .oof { font: 800 86px/1 Inter; letter-spacing: -3px; white-space: nowrap; }
+  .codebox { position: absolute; padding: 26px 44px 30px; border-radius: 30px; border: 7px solid #fff4f5;
+    box-shadow: 0 0 6px #fff, 0 0 16px #ff5a69, 0 0 34px #ff3448, 0 0 70px #d71f30, inset 0 0 16px #ff5a69, inset 0 0 40px rgba(215,31,48,.5), 10px 20px 24px rgba(0,0,0,.5); }
+  .codebox small { display: block; font: 600 26px/1 Inter; letter-spacing: 8px; text-transform: uppercase; color: #ffdc8e; text-shadow: 0 0 10px #f39a1d; }
+  .codebox span { display: block; margin-top: 14px; font: 800 78px/1 Inter; letter-spacing: 4px; }
+  .fine.f { color: #f3e3df; opacity: .85; }
+</style></head>
+<body><div class="pano">
+  <svg class="art" id="art" viewBox="0 0 3104 1350" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+      <filter id="g14" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>
+      <filter id="g5" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
+      <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+      <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".62"/><stop offset=".35" stop-color="#000" stop-opacity=".12"/><stop offset=".8" stop-color="#000" stop-opacity=".2"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>
+      <radialGradient id="pR" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff3448" stop-opacity=".5"/><stop offset="1" stop-color="#ff3448" stop-opacity="0"/></radialGradient>
+      <radialGradient id="pG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2fe08a" stop-opacity=".34"/><stop offset="1" stop-color="#2fe08a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="pY" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffb840" stop-opacity=".4"/><stop offset="1" stop-color="#ffb840" stop-opacity="0"/></radialGradient>
+      <linearGradient id="ledgeTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b6f7a"/><stop offset="1" stop-color="#3c3f47"/></linearGradient>
+      <linearGradient id="ledgeFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d2f36"/><stop offset="1" stop-color="#121318"/></linearGradient>
+      <linearGradient id="snowT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9d3e6"/></linearGradient>
+      <linearGradient id="box" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a4d57"/><stop offset="1" stop-color="#22242a"/></linearGradient>
+    </defs>
+    <g id="wall"></g>
+    <rect width="3104" height="1350" fill="#000" filter="url(#grain)" opacity=".5"/>
+    <g style="mix-blend-mode:screen">
+      <ellipse cx="460" cy="600" rx="760" ry="520" fill="url(#pR)"/>
+      <ellipse cx="1552" cy="600" rx="620" ry="520" fill="url(#pG)"/>
+      <ellipse cx="2560" cy="520" rx="720" ry="560" fill="url(#pY)"/>
+      <ellipse cx="2490" cy="720" rx="520" ry="240" fill="url(#pR)"/>
+    </g>
+    <rect width="3104" height="1350" fill="url(#shade)"/>
+    <g id="cables"></g>
+    <g id="signs"></g>
+    <g id="ledge"></g>
+    <g id="lights"></g>
+    <g id="snowfall"></g>
+  </svg>
+  <div class="logo" style="left:98px;top:176px"><i></i>ProHost</div>
+  <div class="blk" style="left:96px;top:330px"><div class="n-red t-red">Red</div></div>
+  <div class="blk" style="left:104px;top:600px"><div class="n-white t-dec">December</div></div>
+  <div class="blk" style="left:1100px;top:880px;width:904px"><div class="n-green merry">Merry Christmas</div></div>
+  <div class="blk" style="left:2126px;top:170px"><div class="kicker">A gift for new hosts</div></div>
+  <div class="blk" style="left:2120px;top:226px"><div class="n-gold o12">12 months</div></div>
+  <div class="blk" style="left:2126px;top:402px"><div class="oof"><span class="n-white">of Premium,</span> <span class="n-red">free.</span></div></div>
+  <div class="codebox" style="left:2136px;top:560px"><small>Your code</small><span class="n-white">REDDECEMBER</span></div>
+  <div class="blk" style="left:2140px;top:842px"><div class="fine f">New hosts · 1 listing, yearly plan · use the code by 31 Dec</div></div>
+</div>
+<script>
+window.bannerReady = false;
+(async function () {
+  await Promise.all([document.fonts.load('800 60px Inter'), document.fonts.load('800 100px Fraunces'), document.fonts.load('italic 600 100px Fraunces')]);
+  const $ = (id) => document.getElementById(id);
+
+  // ---------- brick wall, running bond, every brick a little different ----------
+  const Wl = $("wall"), r = rng(17);
+  el("rect", { width: 3104, height: 1350, fill: "#140a09" }, Wl);
+  const BH = 60, BW = 196, M = 8;
+  for (let row = 0, y = -20; y < 1350; row++, y += BH + M) {
+    for (let x = row % 2 ? -BW / 2 : -10; x < 3104; x += BW + M) {
+      const h = 4 + r() * 12, s = 34 + r() * 22, l = 15 + r() * 9;
+      const g = el("g", {}, Wl);
+      el("rect", { x, y, width: BW, height: BH, rx: 3, fill: `hsl(${h} ${s}% ${l}%)` }, g);
+      el("rect", { x: x + 2, y: y + 2, width: BW - 4, height: 4, rx: 2, fill: "#fff", opacity: .05 + r() * .05 }, g);
+      el("rect", { x: x + 2, y: y + BH - 7, width: BW - 4, height: 6, rx: 2, fill: "#000", opacity: .25 }, g);
+      if (r() < .35) el("ellipse", { cx: x + r() * BW, cy: y + r() * BH, rx: 20 + r() * 40, ry: 8 + r() * 12, fill: "#000", opacity: .18 }, g);
+      if (r() < .12) el("path", { d: `M${x + r() * BW} ${y} l${8 - r() * 16} ${BH * .5} l${8 - r() * 16} ${BH * .5}`, stroke: "#0a0505", "stroke-width": 2, fill: "none", opacity: .6 }, g);
+    }
+  }
+
+  // ---------- neon tube helper ----------
+  const S = $("signs");
+  function tube(g, d, col, w = 9, core = "#fff") {
+    el("path", { d, fill: "none", stroke: "#000", "stroke-width": w + 6, opacity: .55, transform: "translate(9 16)", filter: "url(#g5)", "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+    el("path", { d, fill: "none", stroke: col, "stroke-width": w * 3.4, opacity: .5, filter: "url(#g14)", "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+    el("path", { d, fill: "none", stroke: col, "stroke-width": w, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+    el("path", { d, fill: "none", stroke: core, "stroke-width": w * .38, opacity: .9, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+  }
+  const standoff = (g, x, y) => { el("circle", { cx: x + 4, cy: y + 8, r: 9, fill: "#000", opacity: .5 }, g); el("circle", { cx: x, cy: y, r: 8, fill: "#9aa0ad" }, g); el("circle", { cx: x - 2, cy: y - 2, r: 3, fill: "#fff", opacity: .6 }, g); };
+
+  // ---------- neon wreath (post 2) ----------
+  { const g = el("g", {}, S), cx = 1552, cy = 540, R = 238;
+    let d = ""; for (let i = 0; i <= 48; i++) { const a = i / 48 * Math.PI * 2 - Math.PI / 2, rr = i % 2 ? R + 34 : R - 26; d += `${i ? "L" : "M"}${(cx + Math.cos(a) * rr).toFixed(1)} ${(cy + Math.sin(a) * rr).toFixed(1)} `; }
+    tube(g, d, "#2fe08a", 9, "#e8fff2");
+    tube(g, `M${cx + R - 70} ${cy} A${R - 70} ${R - 70} 0 1 1 ${cx + R - 70 - .1} ${cy - 1}`, "#12c26a", 6, "#d9ffe9");
+    const orn = [[-150, "#ff3448"], [-110, "#ffc24a"], [-60, "#ff3448"], [-20, "#ffc24a"], [20, "#ff3448"], [200, "#ffc24a"], [160, "#ff3448"], [240, "#ff3448"], [280, "#ffc24a"], [320, "#ff3448"]];
+    orn.forEach(([deg, c]) => { const a = deg * Math.PI / 180, x = cx + Math.cos(a) * (R + 4), y = cy + Math.sin(a) * (R + 4);
+      el("circle", { cx: x, cy: y, r: 30, fill: c, opacity: .55, filter: "url(#g14)" }, g); el("circle", { cx: x, cy: y, r: 13, fill: c }, g); el("circle", { cx: x - 3, cy: y - 3, r: 5, fill: "#fff", opacity: .9 }, g); });
+    const by = cy + R + 10;
+    tube(g, `M${cx} ${by} C${cx - 60} ${by - 80} ${cx - 170} ${by - 40} ${cx - 140} ${by + 10} C${cx - 115} ${by + 50} ${cx - 40} ${by + 20} ${cx} ${by} C${cx + 40} ${by + 20} ${cx + 115} ${by + 50} ${cx + 140} ${by + 10} C${cx + 170} ${by - 40} ${cx + 60} ${by - 80} ${cx} ${by} M${cx - 8} ${by + 6} L${cx - 70} ${by + 110} M${cx + 8} ${by + 6} L${cx + 70} ${by + 110}`, "#ff3448", 9, "#fff0f1");
+    [[cx - R - 20, cy], [cx + R + 20, cy], [cx, cy - R - 40]].forEach(([x, y]) => standoff(g, x, y));
+    // hanging chain to the string lights
+    el("path", { d: `M${cx} 92 L${cx} ${cy - R - 40}`, stroke: "#3a3d45", "stroke-width": 4, "stroke-dasharray": "10 6" }, g); }
+
+  // ---------- neon tree (post 1, lower right) ----------
+  { const g = el("g", {}, S), cx = 860, top = 880;
+    tube(g, `M${cx} ${top} L${cx - 66} ${top + 86} L${cx - 30} ${top + 86} L${cx - 106} ${top + 178} L${cx - 58} ${top + 178} L${cx - 140} ${top + 272} L${cx + 140} ${top + 272} L${cx + 58} ${top + 178} L${cx + 106} ${top + 178} L${cx + 30} ${top + 86} L${cx + 66} ${top + 86} Z`, "#2fe08a", 8, "#e8fff2");
+    tube(g, `M${cx - 22} ${top + 272} L${cx - 22} ${top + 312} L${cx + 22} ${top + 312} L${cx + 22} ${top + 272}`, "#ffc24a", 7);
+    let sp = ""; for (let k = 0; k < 10; k++) { const rr = k % 2 ? 14 : 34, a = -Math.PI / 2 + k * Math.PI / 5; sp += `${k ? "L" : "M"}${cx + Math.cos(a) * rr} ${top - 34 + Math.sin(a) * rr} `; }
+    tube(g, sp + "Z", "#ffc24a", 6);
+    [[-40, 140, "#ff3448"], [30, 120, "#ffc24a"], [-70, 230, "#ffc24a"], [50, 220, "#ff3448"], [0, 60, "#ff3448"]].forEach(([dx, dy, c]) => { el("circle", { cx: cx + dx, cy: top + dy, r: 22, fill: c, opacity: .55, filter: "url(#g14)" }, g); el("circle", { cx: cx + dx, cy: top + dy, r: 10, fill: c }, g); }); }
+
+  // ---------- neon gift (post 3, lower right) ----------
+  { const g = el("g", {}, S), x = 2770, y = 990, w = 200, h = 160;
+    tube(g, `M${x} ${y} L${x + w} ${y} L${x + w} ${y + h} L${x} ${y + h} Z M${x + w / 2} ${y} L${x + w / 2} ${y + h} M${x - 14} ${y} L${x + w + 14} ${y}`, "#ff3448", 8, "#fff0f1");
+    tube(g, `M${x + w / 2} ${y} C${x + w / 2 - 30} ${y - 70} ${x + w / 2 - 100} ${y - 40} ${x + w / 2 - 70} ${y - 8} M${x + w / 2} ${y} C${x + w / 2 + 30} ${y - 70} ${x + w / 2 + 100} ${y - 40} ${x + w / 2 + 70} ${y - 8}`, "#ffc24a", 7); }
+
+  // ---------- cables, conduit clips and junction boxes, running through both seams ----------
+  const C = $("cables");
+  const cable = (d) => { el("path", { d, fill: "none", stroke: "#000", "stroke-width": 9, opacity: .5, transform: "translate(5 10)", filter: "url(#g5)" }, C); el("path", { d, fill: "none", stroke: "#0b0b0d", "stroke-width": 7, "stroke-linecap": "round" }, C); el("path", { d, fill: "none", stroke: "#5a5e68", "stroke-width": 1.6, opacity: .7, transform: "translate(-1.5 -2)" }, C); };
+  cable("M300 1196 C700 1210 900 1186 1300 1196 C1700 1206 1900 1188 2300 1196 C2600 1203 2800 1190 3150 1198");
+  cable("M300 1150 C300 1000 250 900 250 790");
+  cable("M1300 1150 C1200 1110 1110 1010 1112 880 C1114 720 1190 590 1294 540");
+  cable("M2870 1156 L2870 1196");
+  cable("M2300 1150 C2300 1110 2340 1080 2380 1068");
+  [[250, 790], [1294, 540], [2380, 1068]].forEach(([x, y]) => standoff(C, x, y));
+  // neon snowflakes filling the quiet patches
+  const flakeN = (cx, cy, R, col) => { const g = el("g", {}, S); let d = "";
+    for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3, c = Math.cos(a), s2 = Math.sin(a), px = (t) => cx + c * t, py = (t) => cy + s2 * t;
+      d += `M${cx} ${cy} L${px(R)} ${py(R)} `;
+      const b = R * .55, l = R * .3; [1, -1].forEach((sg) => { const a2 = a + sg * Math.PI / 4; d += `M${px(b)} ${py(b)} L${px(b) + Math.cos(a2) * l} ${py(b) + Math.sin(a2) * l} `; }); }
+    tube(g, d, col, 6, "#f4fbff"); };
+  flakeN(2470, 1010, 74, "#8fd3ff"); flakeN(800, 300, 62, "#8fd3ff");
+  [[300, 1170], [1300, 1170], [2300, 1170]].forEach(([x, y]) => { el("rect", { x: x - 40, y: y - 46, width: 80, height: 62, rx: 6, fill: "#000", opacity: .5, transform: "translate(6 12)", filter: "url(#g5)" }, C); el("rect", { x: x - 40, y: y - 46, width: 80, height: 62, rx: 6, fill: "url(#box)" }, C); [[-30, -36], [30, -36], [-30, 6], [30, 6]].forEach(([dx, dy]) => el("circle", { cx: x + dx, cy: y + dy, r: 3, fill: "#8d929e" }, C)); el("rect", { x: x - 20, y: y - 24, width: 40, height: 14, rx: 3, fill: "#e9b44c", opacity: .8 }, C); });
+  for (let x = 120; x < 3104; x += 260) { el("rect", { x: x - 7, y: 1188, width: 14, height: 18, rx: 3, fill: "#6a6e78" }, C); }
+
+  // ---------- snowy ledge ----------
+  const Lg = $("ledge");
+  el("rect", { x: 0, y: 1226, width: 3104, height: 30, fill: "url(#ledgeTop)" }, Lg);
+  el("rect", { x: 0, y: 1256, width: 3104, height: 94, fill: "url(#ledgeFront)" }, Lg);
+  el("rect", { x: 0, y: 1256, width: 3104, height: 4, fill: "#fff", opacity: .12 }, Lg);
+  for (let x = 0; x < 3104; x += 388) el("rect", { x, y: 1256, width: 3, height: 94, fill: "#000", opacity: .35 }, Lg);
+  const sr = rng(23); let sd = "M0 1236"; for (let x = 0; x <= 3104; x += 40) sd += ` Q${x + 20} ${1214 - sr() * 22} ${x + 40} ${1226 - sr() * 10}`; sd += " L3104 1262 L0 1262 Z";
+  el("path", { d: sd, fill: "#8fa0c0", transform: "translate(0 6)", opacity: .6 }, Lg);
+  el("path", { d: sd, fill: "url(#snowT)" }, Lg);
+  for (let i = 0; i < 70; i++) { const x = sr() * 3104, l = 10 + sr() * 34; el("path", { d: `M${x - 6} 1258 L${x + 6} 1258 L${x} ${1258 + l} Z`, fill: "#e8eef8", opacity: .9 }, Lg); }
+  // neon light spill on the snow
+  el("ellipse", { cx: 520, cy: 1232, rx: 520, ry: 16, fill: "#ff3448", opacity: .22, filter: "url(#g14)" }, Lg);
+  el("ellipse", { cx: 1552, cy: 1232, rx: 420, ry: 16, fill: "#2fe08a", opacity: .2, filter: "url(#g14)" }, Lg);
+  el("ellipse", { cx: 2560, cy: 1232, rx: 520, ry: 16, fill: "#ffb840", opacity: .22, filter: "url(#g14)" }, Lg);
+
+  // ---------- string of lights across the top ----------
+  const Li = $("lights");
+  [[-120, 700], [700, 1500], [1500, 2300], [2300, 3220]].forEach(([a, b]) => bulbs(Li, a, 34, b, 34, 64, { n: 14, r: 9, wire: "#1a1c22" }));
+
+  // ---------- falling snow in front ----------
+  snow($("snowfall"), { n: 240, seed: 8, x0: 0, x1: 3104, y0: 0, y1: 1230, r0: 1.5, r1: 5, o0: .35, o1: .85 });
+  window.bannerReady = true;
+})();
+</script></body></html>

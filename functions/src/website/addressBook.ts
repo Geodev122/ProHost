@@ -11,7 +11,7 @@ export const LIST = "mailing_list";
 export const MESSAGES = "mailing_messages";
 
 export const ROLES = [
-  "Hotel", "Medical center", "Clinic", "Training center", "Coworking / business center", "Studio",
+  "Hotel", "Medical center", "Clinic", "Therapy practice", "Training center", "Coworking / business center", "Studio",
   "Office owner", "Property owner", "Professional (renting space)", "Other",
 ] as const;
 

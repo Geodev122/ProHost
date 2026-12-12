@@ -9,6 +9,7 @@
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
 
 // Resolve firebase-admin from the functions package (its exports map needs a package-name import).
 const require = createRequire(new URL("../../functions/package.json", import.meta.url));
@@ -234,4 +235,186 @@ test("withdrawing a request and cancelling a tenancy notify the other side", asy
   });
   await waitFor("tenant cancel push", hasNotification(SPEC1, "Cancelled"));
   await waitFor("occupancy cleared", async () => !(await db.collection("booking_occupancy").doc("B3").get()).exists);
+});
+
+test("dated requests: a valid date + slot stays pending, a wrong price or a day not offered is rejected by the system", async () => {
+  // A Monday six weeks after WEEK1: past the one-month terms of the weekly bookings accepted above (they still hold
+  // Monday mornings for a month) and inside the 3-month booking window.
+  const monday = addDays(mon1, 42);
+  const dated = (id, date, priceUsd) => booking(id, SPEC2, {
+    dateModel: 2, startDate: date, selectedCalendarDates: [date], selectedDays: [],
+    bookedSlots: [{ date, key: "MORNING", startHour: 8, endHour: 12, shiftName: "MORNING", priceUsd }],
+    totalAmountUsd: priceUsd,
+  });
+
+  // The Change price test above moved Room A's morning price: read what the room charges now.
+  const room = (await db.collection("workspace_listings").doc(SPACE).get()).data().subdivisions.find((r) => r.id === "SUB-1");
+  const price = room.pricing.shiftBased.shifts.find((x) => x.name === "MORNING").price;
+
+  await db.collection("booking_requests").doc("D1").set(dated("D1", monday, price));
+  await waitFor("dated request reaches host", async () => {
+    const b = await get("D1");
+    if (b?.status === "REJECTED") throw new Error(`D1 rejected: ${b.rejectionReason}`);
+    return (await notifications(HOST)).find((n) => n.bookingId === "D1");
+  });
+  assert.equal((await get("D1")).status, "PENDING");
+
+  await db.collection("booking_requests").doc("D2").set(dated("D2", monday, price + 7));
+  const d2 = await waitFor("wrong price auto-reject", async () => { const b = await get("D2"); return b.status === "REJECTED" && b; });
+  assert.equal(d2.rejectedBySystem, true);
+
+  await db.collection("booking_requests").doc("D3").set(dated("D3", addDays(mon1, 43), price)); // a Tuesday: not offered
+  const d3 = await waitFor("day not offered auto-reject", async () => { const b = await get("D3"); return b.status === "REJECTED" && b; });
+  assert.equal(d3.rejectedBySystem, true);
+  assert.equal((await notifications(HOST)).filter((n) => n.bookingId === "D2" || n.bookingId === "D3").length, 0, "host never sees them");
+});
+
+// A host's own save, as the phone makes it: the app's payload (tests/vectors/listing-owner-write.json, pinned by
+// ListingWriteVectorTest) merged with the host's ID token, so firestore.rules decide, then the server's triggers.
+test("a Pro Host creates a draft and publishes it through the rules; the server keeps it live and gives it an L- code", async () => {
+  const OWNER = "e2e-vector-host";
+  await db.collection("user_profiles").doc(OWNER).set({ role: "PRO_HOST", fullName: "vector", email: `${OWNER}@e2e.test`, phone: "", ownerPackageId: "pro-montly" });
+  const token = await idTokenFor(OWNER, "PRO_HOST");
+  const vector = JSON.parse(readFileSync(new URL("../vectors/listing-owner-write.json", import.meta.url), "utf8"));
+  const value = (v) => v === null ? { nullValue: null }
+    : typeof v === "boolean" ? { booleanValue: v }
+    : typeof v === "number" ? (Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v })
+    : typeof v === "string" ? { stringValue: v }
+    : Array.isArray(v) ? { arrayValue: { values: v.map(value) } }
+    : { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, value(x)])) } };
+  // The apps write set(fields, mergeFields = the sent keys) = PATCH with an update mask of the sent top-level keys:
+  // each sent field is replaced whole, the other fields (the server's) stay.
+  const save = async (id, fields) => {
+    const mask = Object.keys(fields).map((k) => `updateMask.fieldPaths=${encodeURIComponent(k)}`).join("&");
+    const res = await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/v1/projects/${PROJECT}/databases/(default)/documents/workspace_listings/${id}?${mask}`, {
+      method: "PATCH", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ fields: Object.fromEntries(Object.entries(fields).map(([k, x]) => [k, value(x)])) }),
+    });
+    return res.status;
+  };
+  const ID = "E2E-VECTOR-1";
+  const draft = { ...vector.ownerWrite, id: ID, ownerId: OWNER, updatedAt: Date.now() };
+  assert.equal(await save(ID, { ...draft, isActiveSubscription: true }), 403, "the old payload (server flags, isActiveSubscription=true) is refused");
+  assert.equal(await save(ID, draft), 200, "the draft auto-save creates the listing");
+  assert.equal(await save(ID, { ...draft, status: "ACTIVE", updatedAt: Date.now() }), 200, "Publish");
+  const live = await waitFor("an L- code", async () => {
+    const d = (await db.collection("workspace_listings").doc(ID).get()).data();
+    return /^L-/.test(d?.displayCode || "") && d;
+  });
+  await new Promise((r) => setTimeout(r, 3000)); // the publish check runs on the same write
+  const after = (await db.collection("workspace_listings").doc(ID).get()).data();
+  assert.equal(after.status, "ACTIVE", `still live; reasons: ${JSON.stringify(after.publishBlockedReasons)}`);
+  assert.equal(live.ownerId, OWNER);
+  assert.equal(await save(ID, { ...draft, status: "ACTIVE", title: "Vector office, edited", updatedAt: Date.now() }), 200, "a later edit saves");
+
+  // Removing a nested price key must delete it (a deep merge kept removed hourly cells and the booking window for ever).
+  const withExtras = { ...draft.pricing, bookingHorizonMonths: 6, hourly: { cellPrices: { "Mon-9": 10, "Mon-10": 12 } } };
+  assert.equal(await save(ID, { ...draft, status: "ACTIVE", pricing: withExtras, updatedAt: Date.now() }), 200, "an edit with a booking window and two hour prices");
+  const trimmed = { ...draft.pricing, hourly: { cellPrices: { "Mon-9": 10 } } };
+  assert.equal(await save(ID, { ...draft, status: "ACTIVE", pricing: trimmed, updatedAt: Date.now() }), 200, "an edit that removes one hour and the window");
+  const edited = (await db.collection("workspace_listings").doc(ID).get()).data();
+  assert.deepEqual(edited.pricing.hourly.cellPrices, { "Mon-9": 10 }, "the removed hour is gone");
+  assert.equal(edited.pricing.bookingHorizonMonths, undefined, "the removed booking window is gone");
+  assert.match(edited.displayCode || "", /^L-/, "server-owned fields the save did not send stay");
+});
+
+test("1-listing plan: a second publish is moved back to Draft with the plan reason", async () => {
+  const OWNER = "e2e-single-host";
+  await db.collection("user_profiles").doc(OWNER).set({ role: "PRO_HOST", fullName: "single", email: "single@e2e.test", phone: "", ownerListingLimit: 1 });
+  const listing = (title) => ({
+    ownerId: OWNER, title, status: "ACTIVE", lat: 33.9, lng: 35.5, imageUrls: ["https://example.com/a.jpg"],
+    pricing: { strategyType: "MONTHLY", monthly: { rateUsd: 300 } }, subdivisions: [],
+  });
+  await db.collection("workspace_listings").doc("E2E-SINGLE-1").set(listing("First"));
+  // Give the publish trigger time to accept the first one (it must stay ACTIVE).
+  await new Promise((r) => setTimeout(r, 4000));
+  assert.equal((await db.collection("workspace_listings").doc("E2E-SINGLE-1").get()).data().status, "ACTIVE");
+
+  await db.collection("workspace_listings").doc("E2E-SINGLE-2").set(listing("Second"));
+  const second = await waitFor("second listing demoted", async () => {
+    const d = (await db.collection("workspace_listings").doc("E2E-SINGLE-2").get()).data();
+    return d.status === "DRAFT" && d;
+  });
+  assert.ok((second.publishBlockedReasons || []).some((r) => /1 listing/.test(r)), `reasons: ${JSON.stringify(second.publishBlockedReasons)}`);
+  assert.equal((await db.collection("workspace_listings").doc("E2E-SINGLE-1").get()).data().status, "ACTIVE", "the first stays live");
+});
+
+test("plan switch Unlimited → 1 listing: the paid Unlimited period is kept, then the 1 listing plan takes over, then access ends", async () => {
+  const { grantProHost, removeProHost } = require("./lib/billing/entitlementManager");
+  const UID = "e2e-switch-host";
+  const DAY = 86_400_000;
+  await auth.createUser({ uid: UID, email: "switch@e2e.test" }).catch(() => {});
+  await db.collection("user_profiles").doc(UID).set({ role: "SPECIALIST", fullName: "switch", email: "switch@e2e.test", phone: "" });
+  const subs = db.collection("subscriptions");
+  const unl = { userId: UID, platform: "android", productId: "package_pro_mrr", basePlanId: "pro-monthly1", status: "CANCELED", expiryDate: Date.now() + 5 * DAY, purchaseToken: "tok-unl", orderId: "GPA.unl" };
+  const single = { userId: UID, platform: "android", productId: "package_single_mrr", basePlanId: "single-monthly", status: "ACTIVE", expiryDate: Date.now() + 40 * DAY, purchaseToken: "tok-single", orderId: "GPA.single" };
+  await subs.doc("e2e-unl").set(unl);
+  await subs.doc("e2e-single").set(single);
+  const profile = async () => (await db.collection("user_profiles").doc(UID).get()).data();
+  const role = async () => (await auth.getUser(UID)).customClaims?.role;
+
+  // The new 1 listing purchase syncs while Unlimited still runs: Unlimited stays in force.
+  await grantProHost(UID, { source: "google_play", planId: "single-monthly", expiryMillis: single.expiryDate, orderId: "GPA.single", status: "ACTIVE", subscriptionId: "e2e-single", purchaseToken: "tok-single" });
+  let p = await profile();
+  assert.equal(p.ownerPackageId, "pro-monthly1");
+  assert.equal(p.ownerListingLimit, undefined, "no listing limit while Unlimited is paid");
+  assert.equal(await role(), "PRO_HOST");
+
+  // Unlimited ends: the account moves to the 1 listing plan instead of losing access.
+  await subs.doc("e2e-unl").update({ status: "EXPIRED", expiryDate: Date.now() - 1000 });
+  await removeProHost(UID, { status: "EXPIRED", reason: "e2e", pushMessage: "e2e", subscriptionId: "e2e-unl" });
+  p = await profile();
+  assert.equal(p.ownerPackageId, "single-monthly");
+  assert.equal(p.ownerListingLimit, 1);
+  assert.equal(await role(), "PRO_HOST");
+
+  // The 1 listing plan ends too: back to specialist.
+  await subs.doc("e2e-single").update({ status: "EXPIRED", expiryDate: Date.now() - 1000 });
+  await removeProHost(UID, { status: "EXPIRED", reason: "e2e", pushMessage: "e2e", subscriptionId: "e2e-single" });
+  p = await profile();
+  assert.equal(p.ownerPackageId ?? null, null);
+  assert.notEqual(await role(), "PRO_HOST");
+});
+
+test("admin free grant: 1 listing limits publishing, Unlimited lifts it, the email comes from admin@", async () => {
+  const { adminGrantPremium } = require("./lib/admin/adminGrantPremium");
+  const UID = "e2e-grant-host";
+  await auth.createUser({ uid: UID, email: "grant@e2e.test" }).catch(() => {});
+  await db.collection("user_profiles").doc(UID).set({ role: "SPECIALIST", fullName: "Grant Tester", email: "grant@e2e.test", phone: "" });
+  const actor = { uid: "e2e-admin", email: "admin@e2e.test" };
+  const profile = async () => (await db.collection("user_profiles").doc(UID).get()).data();
+
+  let r = await adminGrantPremium(UID, "SINGLE", actor, { sendEmail: true });
+  assert.equal(r.planId, "admin_forced_single");
+  let p = await profile();
+  assert.equal(p.ownerPackageId, "admin_forced_single");
+  assert.equal(p.entitlementSource, "admin_forced");
+  assert.equal(p.ownerListingLimit, 1);
+  assert.equal((await auth.getUser(UID)).customClaims?.role, "PRO_HOST");
+  assert.ok(r.emailQueued, "email queued");
+  const mail = (await db.collection("mail").where("to", "==", "grant@e2e.test").get()).docs.map((d) => d.data());
+  assert.ok(mail.some((m) => m.from === "ProHost <admin@pro-host.tech>" && /1 listing/.test(m.message.subject)), "grant email from admin@");
+  await assert.rejects(adminGrantPremium(UID, "SINGLE", actor, { sendEmail: false }), /already/);
+
+  r = await adminGrantPremium(UID, "UNLIMITED", actor, { sendEmail: false });
+  p = await profile();
+  assert.equal(p.ownerPackageId, "admin_forced");
+  assert.equal(p.ownerListingLimit, undefined, "Unlimited grant has no listing limit");
+  assert.equal(r.emailQueued, false);
+});
+
+test("blocking someone closes the pair's pending requests (neutral reason)", async () => {
+  const SPEC3 = "e2e-spec3";
+  await db.collection("user_profiles").doc(SPEC3).set({ role: "SPECIALIST", fullName: "spec3", email: "spec3@e2e.test", phone: "" });
+  await db.collection("booking_requests").doc("BLK1").set(booking("BLK1", SPEC3));
+  // Let onBookingRequestCreated finish with it first (it stays PENDING).
+  await new Promise((r) => setTimeout(r, 3000));
+  assert.equal((await get("BLK1")).status, "PENDING");
+  const hostToken = await idTokenFor(HOST, "PRO_HOST");
+  const res = await callable("blockUser", hostToken, { targetUid: SPEC3 });
+  assert.equal(res.result?.ok, true, JSON.stringify(res));
+  const b = await waitFor("pending request closed by the block", async () => { const x = await get("BLK1"); return x.status === "REJECTED" && x; });
+  assert.equal(b.rejectedBySystem, true);
+  assert.ok(!/block/i.test(b.rejectionReason ?? ""), "the reason never names a block");
+  await callable("unblockUser", hostToken, { targetUid: SPEC3 });
 });

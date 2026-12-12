@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import * as assert from "node:assert/strict";
 import { createHash } from "crypto";
-import { inviteTokenValid, inviteUrl, needsPasswordSetup } from "./passwordReset";
+import { inviteTokenValid, inviteUrl, mailPasswordReset, needsPasswordSetup, resetNeedsRetry } from "./passwordReset";
+import { skipsDelivery } from "../lib/email";
 import { passwordResetTemplate, passwordSetupInviteTemplate } from "../lib/emailTemplates";
 import { legacyEmailSignInFrom, LEGACY_EMAIL_RETIRED_MESSAGE } from "../lib/authConfig";
 
@@ -56,4 +57,14 @@ test("legacy email sign-in switch: missing or true = on, only an explicit false 
   assert.equal(legacyEmailSignInFrom({ legacyEmailSignIn: true }), true);
   assert.equal(legacyEmailSignInFrom({ legacyEmailSignIn: false }), false);
   assert.match(LEGACY_EMAIL_RETIRED_MESSAGE, /Forgot password/);
+});
+
+test("reset for a reserved test address answers like a missing account, never 'try again'", async () => {
+  assert.equal(skipsDelivery("robot@example.com"), true);
+  assert.equal(skipsDelivery("someone@pro-host.tech"), false);
+  assert.equal(await mailPasswordReset("robot@example.com"), "undeliverable", "decided before Firebase Auth is called");
+  assert.equal(resetNeedsRetry("undeliverable"), false);
+  assert.equal(resetNeedsRetry("no_account"), false);
+  assert.equal(resetNeedsRetry("sent"), false);
+  assert.equal(resetNeedsRetry("mail_failed"), true);
 });

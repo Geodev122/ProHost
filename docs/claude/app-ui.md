@@ -1,0 +1,71 @@
+# App shell, navigation and permissions
+
+<!-- Moved verbatim from CLAUDE.md on 29 Nov 2026 (tracker H1). CLAUDE.md keeps the hard rules and points here. -->
+
+- Specialist routing: specialists have no drawer and no menu button: one shell with bottom tabs Explore · Saved ·
+  My Rentals · Profile (`SPECIALIST_BOTTOM_TABS`), Explore as the centre. Legal, Contact Support
+  (`ui/util/SupportContact.kt`) and Sign out live in Profile › More; full-screen destinations (Premium) get a
+  back arrow (`ProHostFullScreenTopAppBar(isBackNavigation)`), other tabs a bar without ☰ (`showMenu = false`).
+  Pro Host / Admin keep header + drawer. There is no "Saved only" filter and no drawer Billing dialog.
+- Pro Host bottom tabs: Listings · Explore · Rentals · Profile (`PRO_HOST_BOTTOM_TABS`); Renting Progress is a drawer
+  destination (`PRO_HOST_FULLSCREEN_TABS`, still reachable by id from pushes and notifications).
+- Bottom nav is a floating pill (`ProHostBottomNavBar`): active tab = filled pill in the role accent (Steel Blue
+  specialist, orange Pro Host) with its one-word `AppNavTab.shortLabel` (never truncated; the other tabs are icons).
+  It overlays the content (not `Scaffold.bottomBar`); screens leave `LocalBottomNavInset` free at their bottom (the
+  shell pads non-Explore tabs; Explore/map read it). It collapses to a handle on every page, both roles: on Explore's
+  map via `DiscoveryViewModel.navExpandedOnMap` (re-collapses on map gesture / tab pick), elsewhere via the shell's
+  `navExpandedOffMap` (tucks away on scroll down, returns on scroll up — nested-scroll connection on the shell).
+- Page backgrounds are white: `Modifier.proHostScreenBackground()` (`ui/theme/Theme.kt`) = the theme gradient plus a
+  faint dot texture in light theme only (one shader tile, not per-dot drawing). The shell Scaffold is transparent over it;
+  drawer and app bars use `surface` with tonal elevation 0 (no blue tint); cards keep their 1 dp outline. Never
+  `.background(premiumBackgroundBrush())` a screen directly.
+- Brand blue is Steel Blue `#2B5A8C` (dark `#93B8E0`, `SteelBlue` in `Color.kt`); never reintroduce `#246BEE`. Tapping a room in Explore opens
+  the listing on that room's card (the sheet opens only from Availability / Check availability); after a request the "Request sent" sheet offers "View request" (opens My Rentals
+  highlighting it) and "Message host on WhatsApp".
+  `DiscoveryViewModel` keeps Explore's list position and map camera across a visit to a listing.
+- Admin Console tabs live in `ui/screens/admin/` (one file per tab, package `com.example.ui.screens`);
+  room cards / folder tabs of the details page in `ui/screens/RoomCards.kt`, its availability sheet in
+  `ui/screens/AvailabilitySheet.kt` (selection state stays in `SpaceDetailsScreenContent`, passed as
+  `MutableState` holders). Repository: built-in schema catalogue `data/repository/DefaultSchema.kt`, CSV
+  formatting `RepositoryCsv.kt`, booking engine `BookingsRepository.kt`, auth/profile `ProfilesRepository.kt`
+  (each runs `with(repo)` over the shared internal state; `ProHostRepository` keeps same-signature delegates —
+  add new functions to the area class and a delegate, never a second copy of the state). NIGHTHAWK's screen checks count
+  only files declaring a public `fun XxxScreen(`. First-load lists show `ShimmerLoadingList`, not a spinner. Profile and Premium are `LazyColumn`s: screen-level
+  `val`/`var`/effects sit above the list, dialogs below it, and a section that may be absent is gated outside
+  its `item {}` (an empty item would still get the 16 dp gap).
+- Explore draws its own header (`ExploreOverlayHeader`; no shell app bar for any role), one row: search top-left (Pro Host /
+  Admin get a ☰ control before it, `onOpenMenu`), the Map|List toggle top-centre wrapped in one pill with the brand logo and
+  filters top-right. Explore cards: 16:9 photo, two-line title, "Availability" opens the listing with its sheet up
+  (`onOpenAvailability`). No notification bell on Explore (notifications are the bell of the other tabs'
+  app bar). Search is a draft applied only on ✓ / IME Search and opens a full-width field under the row. Transparent with
+  floating controls on the map; on the list it has the list background and sits above it in the layout (never
+  overlapping). Map results follow `searchedBounds`, updated only by the "Search this area" pill after a gesture pan/zoom.
+- Profile identity card (`DrawerIdentityCard`): one-word 3D role tag (Specialist steel blue · Host orange · Admin gold,
+  `RoleTag3D`), no separate "phone verified" tag (verification shows as the avatar and name checks). The specialist's
+  "Become a Pro Host" button carries a "FOR SPACE OWNERS" tag.
+- The listing page's bottom bar is `DetailsBookingBar` (`RoomCards.kt`): room chip + live availability, price and the
+  Availability action (Preview mode for hosts/admins) — no Message button. WhatsApp is the host card's "Ask the host on
+  WhatsApp" button under the photos (general inquiry via `launchWhatsAppInquiry(context, space)`; the number is never
+  printed; hidden for hosts/admins).
+- The availability sheet is `ResizableBottomSheet` (`ui/components`): a standard Material `ModalBottomSheet` (via
+  `ProHostBottomSheet`, half + full stops, pinned header, scrolling body) like every other sheet. Never resize a sheet's
+  content height while it is open — that fought Material's positioning and slid the sheet's bottom away.
+- Permission prompts look native: runtime permissions are the system dialogs; every in-app pre/post prompt or consent uses
+  `SystemStylePermissionDialog` (`ui/components/PermissionPrompts.kt`, Android 12+ permission-dialog look: centred icon,
+  "Allow **ProHost** to …?", stacked equal-weight choices). Location goes through `rememberLocationAccess` (rationale →
+  system prompt → "Open settings" when blocked for good → Play services' "turn on location" dialog), never a toast.
+  Launch prompts (owner, 28 Nov 2026): `LaunchPermissionPrompts` (shared, in `ProHostAppRoot`) asks on EVERY app start, once
+  the signed-in shell is up and the analytics choice is made, for notifications and then location when they are off, and never
+  when on (`nextLaunchPrompt`, unit-tested; platform status via `rememberPlatformPermissions`: Android system prompts +
+  "asked before" flag → blocked → Settings, Play services "turn on location"; iOS UserNotifications + Core Location bridge).
+  "Not now" = asked again next start. Analytics consent is NOT re-asked (free one-time choice). No other code requests these
+  at launch (MainActivity / AppDelegate only register for the token); the map keeps its in-context location prompt.
+- No camera / photo-library permissions (Play Photo & Video Permissions policy): the manifest strips CAMERA,
+  READ_MEDIA_IMAGES/VIDEO and READ_EXTERNAL_STORAGE (`tools:node="remove"`); photos come from `PickVisualMedia` /
+  `GetContent`, "Take Photo" hands off via `TakePicture` (needs no permission when CAMERA isn't declared — declaring it
+  makes the intent throw for users who denied it). Launch asks only for notifications; location is asked on the map.
+- Map markers are design F "Rooms ring" (owner, 30 Nov 2026; mockup `docs/migration/mockups/map-markers.html`): the space-type icon
+  in the type colour on a white centre, a ring split by the room types inside, clusters ringed by space-type share, and the room badge
+  on the cards under the map in the same room colour. Colours live in `shared/.../ui/map/MarkerColors.kt` (an admin's Schema
+  `markerColor` still wins); the drawing is done once in `shared/.../ui/map/MarkerArt.kt` and used by both Android and iOS. Never add a
+  second, platform-specific marker drawing.

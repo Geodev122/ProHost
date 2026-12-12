@@ -6,11 +6,7 @@ import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesS
 
 plugins {
   alias(libs.plugins.android.application)
-  alias(libs.plugins.kotlin.android)
   alias(libs.plugins.kotlin.compose)
-  alias(libs.plugins.kotlin.serialization)
-  alias(libs.plugins.google.devtools.ksp)
-  alias(libs.plugins.roborazzi)
   alias(libs.plugins.google.services)
   // Required while firebase-crashlytics is a dependency: it generates the build ID the SDK
   // checks at startup. Removing it crashed v1.0.33 on launch.
@@ -25,8 +21,8 @@ android {
     applicationId = "app.geonajjar.prohost"
     minSdk = 24
     targetSdk = 37
-    versionCode = 46
-    versionName = "1.0.46"
+    versionCode = 60
+    versionName = "1.0.60"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     
@@ -109,6 +105,19 @@ android {
           mappingFileUploadEnabled = System.getenv("CI") == "true" || System.getenv("GITHUB_ACTIONS") == "true"
       }
     }
+    // C12 (3 Dec 2026): only for generating the Baseline Profile (workflow baseline-profile.yml, -PwithBaselineProfile).
+    // Release-like (not debuggable) but not minified, so the profile names real classes; R8 rewrites it in the release build.
+    if (providers.gradleProperty("withBaselineProfile").isPresent) {
+      create("benchmark") {
+        initWith(getByName("release"))
+        isMinifyEnabled = false
+        isShrinkResources = false
+        isDebuggable = false
+        signingConfig = signingConfigs.findByName("debugConfig") ?: signingConfigs.getByName("debug")
+        matchingFallbacks += listOf("release")
+        configure<CrashlyticsExtension> { mappingFileUploadEnabled = false }
+      }
+    }
     debug {
       signingConfig = signingConfigs.findByName("debugConfig") ?: signingConfigs.getByName("debug")
       // One shared App Check debug token for every tester's debug APK (CI secret
@@ -126,6 +135,8 @@ android {
   compileOptions {
     sourceCompatibility = JavaVersion.VERSION_11
     targetCompatibility = JavaVersion.VERSION_11
+    // kotlinx-datetime (IsoDate) wraps java.time, which Android only has from API 26; minSdk is 24, so desugar it (API 24-25 would crash otherwise).
+    isCoreLibraryDesugaringEnabled = true
   }
   kotlin {
     compilerOptions {
@@ -159,29 +170,17 @@ googleServices { missingGoogleServicesStrategy = MissingGoogleServicesStrategy.W
 // Some unused dependencies are commented out below instead of being removed.
 // This makes it easy to add them back in the future if needed.
 dependencies {
-  implementation(platform(libs.androidx.compose.bom))
+  coreLibraryDesugaring(libs.desugar.jdk.libs)
+  // Compose (runtime, foundation, material3, ui, icons) comes from :shared as Compose Multiplatform (api), one set for every platform.
+  implementation(project(":shared"))
   implementation(platform(libs.firebase.bom))
   implementation(libs.androidx.activity.compose)
-  // implementation(libs.androidx.camera.camera2)
-  // implementation(libs.androidx.camera.core)
-  // implementation(libs.androidx.camera.lifecycle)
-  // implementation(libs.androidx.camera.view)
-  implementation(libs.androidx.compose.material.icons.core)
-  implementation(libs.androidx.compose.material.icons.extended)
-  implementation(libs.androidx.compose.material3)
-  implementation(libs.androidx.compose.ui)
-  implementation(libs.androidx.compose.ui.graphics)
   implementation(libs.androidx.compose.ui.tooling.preview)
   implementation(libs.androidx.core.ktx)
   implementation(libs.androidx.core.splashscreen)
-  // implementation(libs.androidx.datastore.preferences)
   implementation(libs.androidx.lifecycle.runtime.compose)
   implementation(libs.androidx.lifecycle.runtime.ktx)
   implementation(libs.androidx.lifecycle.viewmodel.compose)
-  implementation(libs.androidx.navigation.compose)
-  implementation(libs.androidx.room.ktx)
-  implementation(libs.androidx.room.runtime)
-  implementation(libs.coil.compose)
   // implementation(libs.firebase.ai)  // unused — auto-inits and may crash without config
   // Uncomment to use Firestore:
   implementation(libs.firebase.firestore)
@@ -202,6 +201,7 @@ dependencies {
   debugImplementation(libs.firebase.appcheck.debug)
   implementation(libs.kotlinx.coroutines.android)
   implementation(libs.kotlinx.coroutines.core)
+  implementation(libs.kotlinx.datetime)
   implementation(libs.kotlinx.serialization.json)
   implementation(libs.play.app.update)
   implementation(libs.play.app.update.ktx)
@@ -220,24 +220,55 @@ dependencies {
   testImplementation(libs.roborazzi)
   testImplementation(libs.roborazzi.compose)
   testImplementation(libs.roborazzi.junit.rule)
-  androidTestImplementation(platform(libs.androidx.compose.bom))
   androidTestImplementation(libs.androidx.compose.ui.test.junit4)
   androidTestImplementation(libs.androidx.espresso.core)
   androidTestImplementation(libs.androidx.junit)
   androidTestImplementation(libs.androidx.runner)
   debugImplementation(libs.androidx.compose.ui.test.manifest)
   debugImplementation(libs.androidx.compose.ui.tooling)
-  "ksp"(libs.androidx.room.compiler)
-  "ksp"(libs.moshi.kotlin.codegen)
 }
 
 // A unit test that blocks (e.g. awaiting a real network call) fails fast instead of
 // hanging the CI job until GitHub's 6-hour limit. Recording the design screenshots (every screen,
 // sheet and dialog in five variants) legitimately takes longer.
-val recordingScreenshots = gradle.startParameter.taskNames.any { it.contains("recordRoborazzi") }
+// The Roborazzi Gradle plugin is not applied (it needs AGP's old DSL, which the shared module's plugin does not use); the Roborazzi
+// library is all the harness needs: DesignScreenshotTest renders only when -Proborazzi.test.record=true and writes to build/design-shots.
+val recordingScreenshots = providers.gradleProperty("roborazzi.test.record").orElse("false").map { it == "true" }
 val designOnly = providers.gradleProperty("designOnly").orElse("")
 tasks.withType<Test>().configureEach {
-  timeout.set(Duration.ofMinutes(if (recordingScreenshots) 60 else 15))
+  timeout.set(Duration.ofMinutes(if (recordingScreenshots.get()) providers.gradleProperty("designTimeoutMin").orElse("60").get().toLong() else 15))
+  systemProperty("roborazzi.test.record", recordingScreenshots.get().toString())
   // DesignScreenshotTest: -PdesignOnly=screen1,screen2 renders only those.
   systemProperty("design.only", designOnly.get())
+  // -PdesignShard=i/n: one slice of the renders (CI runs them as parallel jobs).
+  systemProperty("design.shard", providers.gradleProperty("designShard").orElse("").get())
+  // -PdesignData=tutorial: the YouTube guide's screens with neutral sample data (design/TutorialData.kt) instead of the design set.
+  systemProperty("design.data", providers.gradleProperty("designData").orElse("").get())
+  // Several screens print today's date or time (Manage listing's next 7 dates, Premium's "regular price starts", a request's
+  // "Submitted" time), so renders drifted from the golden as days passed. When libfaketime is installed (the CI render steps
+  // install it) the screenshot test JVM, and only it, runs at the golden's capture time; Gradle keeps the real clock.
+  // Mock listing photos downloaded by CI before the render (scripts/migration/fetch_design_photos.sh); absent locally = network as before.
+  layout.buildDirectory.dir("design-photos").get().asFile.takeIf { it.isDirectory }?.let { systemProperty("design.photoDir", it.path) }
+  // -ProbolectricMirror=1 (CI warm-up retries from attempt 3): Robolectric fetches android-all from Google's Maven Central mirror
+  // instead of repo1.maven.org, which throttles six shards downloading the same jar at once (28 Nov: shard 4 failed 5 tries).
+  if (providers.gradleProperty("robolectricMirror").isPresent) {
+    systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
+  }
+  val faketimeLib = file("/usr/lib/x86_64-linux-gnu/faketime/libfaketime.so.1")
+  // -PdesignRealTime=1 skips the frozen clock: CI uses it for a one-screen warm-up so Robolectric downloads its android-all jar
+  // over TLS at the real time (under the frozen date a certificate issued after it is "not yet valid"); later runs read ~/.m2.
+  val realTime = providers.gradleProperty("designRealTime").isPresent
+  if (recordingScreenshots.get() && faketimeLib.exists() && !realTime) {
+    environment("LD_PRELOAD", faketimeLib.path)
+    environment("FAKETIME", providers.gradleProperty("designFreezeTime").orElse("@2026-11-08 11:16:00").get())
+    environment("DONT_FAKE_MONOTONIC", "1") // the JVM's timed waits need the real monotonic clock
+    environment("NO_FAKE_STAT", "1")        // file timestamps stay real (Gradle's up-to-date checks)
+    environment("TZ", "UTC")
+    // Under the frozen clock any TLS certificate newer than the golden date is "not yet valid", so Robolectric must not download
+    // its runtime here: CI's warm-up (real clock) copies the android-all jars into build/robolectric-deps and the render runs offline.
+    layout.buildDirectory.dir("robolectric-deps").get().asFile.takeIf { it.isDirectory }?.let {
+      systemProperty("robolectric.offline", "true")
+      systemProperty("robolectric.dependency.dir", it.path)
+    }
+  }
 }

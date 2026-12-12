@@ -1,0 +1,879 @@
+{
+ "generated": "2026-12-05",
+ "feed": [
+  {
+   "id": "dec_reel_v1_ar",
+   "anchor": "reel-v1-ar",
+   "kind": "reel",
+   "concept": "v1",
+   "conceptName": "The empty office",
+   "lang": "ar",
+   "audience": "Hosts (space owners)",
+   "hook": "مكتبك فاضي أغلب الجمعة.",
+   "file": "marketing/kit-december/reels/reel-v1-empty-office-ar.mp4",
+   "info": "23.5 s, 6.8 MB, 9:16",
+   "stem": "reel-v1-empty-office-ar",
+   "bioLink": "https://pro-host.tech/reddecember?utm_source=instagram&utm_medium=reel&utm_campaign=rd_v1_ar",
+   "captionFull": "مكتبك فاضي أغلب الجمعة؟ 🕒\nعَ ProHost بيحجزوه دكاترة ومعالجين ومدرّبين بالساعة، بالشيفت، باليوم أو بالشهر. إنت بتحطّ السعر وإنت بتقبل الطلبات.\n🎁 ديسمبر الأحمر: أوّل سنة ProHost Premium ببلاش مع الكود REDDECEMBER، لغاية 31 كانون الأوّل. الرابط بالبايو.\nلأصحاب المساحات الجداد · مساحة وحدة، اشتراك سنوي · بيتجدّد كل سنة إلا إذا لغيتو.\n#ProHost #ديسمبر_الأحمر #مساحات_شغل #عيادات",
+   "caption": "مكتبك فاضي أغلب الجمعة؟ 🕒\nعَ ProHost بيحجزوه دكاترة ومعالجين ومدرّبين بالساعة، بالشيفت، باليوم أو بالشهر. إنت بتحطّ السعر وإنت بتقبل الطلبات.\n🎁 ديسمبر الأحمر: أوّل سنة ProHost Premium ببلاش مع الكود REDDECEMBER، لغاية 31 كانون الأوّل. الرابط بالبايو.\nلأصحاب المساحات الجداد · مساحة وحدة، اشتراك سنوي · بيتجدّد كل سنة إلا إذا لغيتو.",
+   "hashtags": "#ProHost #ديسمبر_الأحمر #مساحات_شغل #عيادات",
+   "translation": "Your office is empty most of the week. 🕒\nOn ProHost, professionals book it by the hour, the shift, the day or the month. You set the price, you accept the requests.\n🎁 Red December: your first year of ProHost Premium is free with code REDDECEMBER, until 31 Dec. Link in bio.\nNew hosts · 1 listing, yearly plan · renews yearly unless cancelled.\n#ProHost #RedDecember #SpaceOwners #ClinicSpace #OfficeSpace",
+   "translationLang": "English",
+   "gridCover": "media/grid-v1-ar.jpg",
+   "gridCoverFull": "media/grid-v1-ar-full.jpg",
+   "gridTheme": "dark",
+   "kitCover": "media/reel-v1-empty-office-ar_cover.jpg",
+   "frames": "media/reel-v1-empty-office-ar_frames.jpg",
+   "video": "media/reel-v1-empty-office-ar.mp4",
+   "order": 1,
+   "dates": [
+    "2026-12-06"
+   ],
+   "seconds": 23.5
+  },
+  {
+   "id": "dec_reel_v2_en",
+   "anchor": "reel-v2-en",
+   "kind": "reel",
+   "concept": "v2",
+   "conceptName": "Why pay a whole month?",
+   "lang": "en",
+   "audience": "Professionals",
+   "hook": "Paying a whole month for a workspace you use 6 hours a week?",
+   "file": "marketing/kit-december/reels/reel-v2-whole-month-en.mp4",
+   "info": "22.5 s, 7.9 MB, 9:16",
+   "stem": "reel-v2-whole-month-en",
+   "bioLink": "https://pro-host.tech/get?utm_source=instagram&utm_medium=reel&utm_campaign=pro_v2_en",
+   "captionFull": "Paying a whole month for a workspace you use 6 hours a week? 🤔\nOn ProHost you book only the hours you need: clinics, offices, studios and meeting spaces, live on the map.\nSend a request, the host accepts, you talk on WhatsApp. Free for professionals. Link in bio.\n#ProHost #Therapists #Coworking #FlexibleWorkspace #WorkspaceByTheHour",
+   "caption": "Paying a whole month for a workspace you use 6 hours a week? 🤔\nOn ProHost you book only the hours you need: clinics, offices, studios and meeting spaces, live on the map.\nSend a request, the host accepts, you talk on WhatsApp. Free for professionals. Link in bio.",
+   "hashtags": "#ProHost #Therapists #Coworking #FlexibleWorkspace #WorkspaceByTheHour",
+   "translation": "عم تدفع شهر كامل عَ مكتب بتستعملو 6 ساعات بالجمعة؟ 🤔\nعَ ProHost بتحجز بس الساعات اللي بدّك ياها: عيادات، مكاتب، استوديوهات وقاعات اجتماعات، كلّها عالخريطة.\nبتبعت طلب، صاحب المكان بيقبل، وبتحكوا عَ WhatsApp. البحث والحجز ببلاش. الرابط بالبايو.\n#ProHost #مساحات_شغل #عيادات #مكاتب_بالساعة",
+   "translationLang": "Arabic",
+   "gridCover": "media/grid-v2-en.jpg",
+   "gridCoverFull": "media/grid-v2-en-full.jpg",
+   "gridTheme": "light",
+   "kitCover": "media/reel-v2-whole-month-en_cover.jpg",
+   "frames": "media/reel-v2-whole-month-en_frames.jpg",
+   "video": "media/reel-v2-whole-month-en.mp4",
+   "order": 2,
+   "dates": [
+    "2026-12-07"
+   ],
+   "seconds": 22.5
+  },
+  {
+   "id": "dec_reel_v3_ar",
+   "anchor": "reel-v3-ar",
+   "kind": "reel",
+   "concept": "v3",
+   "conceptName": "Hotels rent by the night…",
+   "lang": "ar",
+   "audience": "Both (owners and professionals)",
+   "hook": "الفنادق بتأجّر بالليلة. وإذا المكاتب والعيادات صارت تتأجّر بالساعة؟",
+   "file": "marketing/kit-december/reels/reel-v3-by-the-hour-ar.mp4",
+   "info": "26.6 s, 8.3 MB, 9:16",
+   "stem": "reel-v3-by-the-hour-ar",
+   "bioLink": "https://pro-host.tech/get?utm_source=instagram&utm_medium=reel&utm_campaign=both_v3_ar",
+   "captionFull": "الفنادق بتأجّر بالليلة. وإذا المكاتب والعيادات صارت تتأجّر بالساعة؟ 💡\nهيدا هوّي ProHost: صاحب المكان بيعرض مساحتو، واللي بدّو مكان بيلاقيه عالخريطة. طلب، قبول، وشغل.\nعندك مساحة؟ اعرضها. بدّك وحدة؟ احجزها. الرابط بالبايو.\n🎁 لأصحاب المساحات: أوّل سنة Premium ببلاش مع الكود REDDECEMBER، لغاية 31 كانون الأوّل.\n#ProHost #مساحات_شغل #مكاتب_بالساعة",
+   "caption": "الفنادق بتأجّر بالليلة. وإذا المكاتب والعيادات صارت تتأجّر بالساعة؟ 💡\nهيدا هوّي ProHost: صاحب المكان بيعرض مساحتو، واللي بدّو مكان بيلاقيه عالخريطة. طلب، قبول، وشغل.\nعندك مساحة؟ اعرضها. بدّك وحدة؟ احجزها. الرابط بالبايو.\n🎁 لأصحاب المساحات: أوّل سنة Premium ببلاش مع الكود REDDECEMBER، لغاية 31 كانون الأوّل.",
+   "hashtags": "#ProHost #مساحات_شغل #مكاتب_بالساعة",
+   "translation": "Hotels rent by the night. What if offices and clinics rented by the hour? 💡\nThat's ProHost: owners list their spaces, professionals find them on the map. Request, accept, work.\nHave a space? List it. Need one? Book it. Link in bio.\n🎁 Hosts: first year of Premium free with code REDDECEMBER, until 31 Dec.\n#ProHost #Workspace #WorkspaceByTheHour #SpaceOwners #Professionals",
+   "translationLang": "English",
+   "gridCover": "media/grid-v3-ar.jpg",
+   "gridCoverFull": "media/grid-v3-ar-full.jpg",
+   "gridTheme": "dark",
+   "kitCover": "media/reel-v3-by-the-hour-ar_cover.jpg",
+   "frames": "media/reel-v3-by-the-hour-ar_frames.jpg",
+   "video": "media/reel-v3-by-the-hour-ar.mp4",
+   "order": 3,
+   "dates": [
+    "2026-12-09"
+   ],
+   "seconds": 26.6
+  },
+  {
+   "id": "dec_reel_v4_en",
+   "anchor": "reel-v4-en",
+   "kind": "reel",
+   "concept": "v4",
+   "conceptName": "One clinic, two winners",
+   "lang": "en",
+   "audience": "Both (owners and professionals)",
+   "hook": "This clinic earns while its owner is at home.",
+   "file": "marketing/kit-december/reels/reel-v4-two-winners-en.mp4",
+   "info": "24.5 s, 8.2 MB, 9:16",
+   "stem": "reel-v4-two-winners-en",
+   "bioLink": "https://pro-host.tech/get?utm_source=instagram&utm_medium=reel&utm_campaign=both_v4_en",
+   "captionFull": "This clinic earns while its owner is at home. 🏠\nIts empty afternoons are exactly what a therapist was looking for. ProHost connects them: a request, one tap to accept, done.\nThe owner earns. The therapist works. No one pays for empty hours. Link in bio.\n🎁 Hosts: code REDDECEMBER = first year of Premium free, until 31 Dec. Professionals: free.\n#ProHost #Therapists #ClinicSpace #SpaceOwners #RedDecember",
+   "caption": "This clinic earns while its owner is at home. 🏠\nIts empty afternoons are exactly what a therapist was looking for. ProHost connects them: a request, one tap to accept, done.\nThe owner earns. The therapist works. No one pays for empty hours. Link in bio.\n🎁 Hosts: code REDDECEMBER = first year of Premium free, until 31 Dec. Professionals: free.",
+   "hashtags": "#ProHost #Therapists #ClinicSpace #SpaceOwners #RedDecember",
+   "translation": "هالعيادة عم تجيب مصاري وصاحبها قاعد بالبيت. 🏠\nبعد الضهر الفاضي عندو هوّي بالزبط يلّي كان عم يدوّر عليه معالج نفسي. ProHost بيجمعهن: طلب، كبسة وحدة، وخلصت.\nصاحب المكان بيربح، المعالج بيشتغل، وما حدا بيدفع عالفاضي. الرابط بالبايو.\n🎁 لأصحاب المساحات: الكود REDDECEMBER = أوّل سنة Premium ببلاش لغاية 31 كانون الأوّل. واللي بدّو مكان: البحث والحجز ببلاش.\n#ProHost #عيادات #مساحات_شغل #ديسمبر_الأحمر",
+   "translationLang": "Arabic",
+   "gridCover": "media/grid-v4-en.jpg",
+   "gridCoverFull": "media/grid-v4-en-full.jpg",
+   "gridTheme": "light",
+   "kitCover": "media/reel-v4-two-winners-en_cover.jpg",
+   "frames": "media/reel-v4-two-winners-en_frames.jpg",
+   "video": "media/reel-v4-two-winners-en.mp4",
+   "order": 4,
+   "dates": [
+    "2026-12-10"
+   ],
+   "seconds": 24.5
+  },
+  {
+   "id": "dec_post_v1_en",
+   "anchor": "post-v1-en",
+   "kind": "post",
+   "concept": "v1",
+   "conceptName": "The empty office",
+   "lang": "en",
+   "audience": "Hosts (space owners)",
+   "hook": "Your office is empty most of the week.",
+   "file": "marketing/kit-december/posts/post-v1-empty-office-en.mp4",
+   "info": "15.8 s, 5.5 MB, 9:16",
+   "stem": "post-v1-empty-office-en",
+   "bioLink": "https://pro-host.tech/reddecember?utm_source=instagram&utm_medium=post&utm_campaign=rd_v1_en",
+   "captionFull": "Every empty hour in your office is income you never see.\nList it on ProHost: professionals book by the hour, shift, day or month. Your prices, your yes or no, no booking commission.\n🎁 Code REDDECEMBER: first year of Premium free, until 31 Dec (new hosts, 1 listing, yearly plan; renews yearly unless cancelled). Link in bio.\n#ProHost #RedDecember #OfficeRental #TherapySpace #StudioSpace",
+   "caption": "Every empty hour in your office is income you never see.\nList it on ProHost: professionals book by the hour, shift, day or month. Your prices, your yes or no, no booking commission.\n🎁 Code REDDECEMBER: first year of Premium free, until 31 Dec (new hosts, 1 listing, yearly plan; renews yearly unless cancelled). Link in bio.",
+   "hashtags": "#ProHost #RedDecember #OfficeRental #TherapySpace #StudioSpace",
+   "translation": "كل ساعة فاضية بمكتبك، مصاري عم تروح عليك.\nاعرضه عَ ProHost: الدكاترة والمعالجين والمدرّبين بيحجزوا بالساعة، بالشيفت، باليوم أو بالشهر. أسعارك إنت، القرار إلك، وبلا عمولة عالحجوزات.\n🎁 الكود REDDECEMBER: أوّل سنة Premium ببلاش لغاية 31 كانون الأوّل (لأصحاب المساحات الجداد، مساحة وحدة، اشتراك سنوي؛ بيتجدّد كل سنة إلا إذا لغيتو). الرابط بالبايو.\n#ProHost #ديسمبر_الأحمر #تأجير_مكاتب #مساحات_شغل",
+   "translationLang": "Arabic",
+   "gridCover": "media/grid-v1-en.jpg",
+   "gridCoverFull": "media/grid-v1-en-full.jpg",
+   "gridTheme": "dark",
+   "kitCover": "media/post-v1-empty-office-en_cover.jpg",
+   "frames": "media/post-v1-empty-office-en_frames.jpg",
+   "video": "media/post-v1-empty-office-en.mp4",
+   "order": 5,
+   "dates": [
+    "2026-12-12"
+   ],
+   "seconds": 15.8
+  },
+  {
+   "id": "dec_post_v2_ar",
+   "anchor": "post-v2-ar",
+   "kind": "post",
+   "concept": "v2",
+   "conceptName": "Why pay a whole month?",
+   "lang": "ar",
+   "audience": "Professionals",
+   "hook": "عم تدفع شهر كامل عَ مكتب بتستعملو 6 ساعات بالجمعة؟",
+   "file": "marketing/kit-december/posts/post-v2-whole-month-ar.mp4",
+   "info": "19.6 s, 6.5 MB, 9:16",
+   "stem": "post-v2-whole-month-ar",
+   "bioLink": "https://pro-host.tech/get?utm_source=instagram&utm_medium=post&utm_campaign=pro_v2_ar",
+   "captionFull": "خلص تدفع عَ أيّام ما بتشتغل فيها.\nلاقي عيادة أو مكتب عالخريطة، نقّي ساعاتك (التلاتا من 4 لـ 7؟ تمام) وبعات طلب.\nالبحث والحجز ببلاش. نزّل ProHost: الرابط بالبايو.\n#ProHost #مساحات_شغل #قاعات_اجتماعات #مكاتب_بالساعة",
+   "caption": "خلص تدفع عَ أيّام ما بتشتغل فيها.\nلاقي عيادة أو مكتب عالخريطة، نقّي ساعاتك (التلاتا من 4 لـ 7؟ تمام) وبعات طلب.\nالبحث والحجز ببلاش. نزّل ProHost: الرابط بالبايو.",
+   "hashtags": "#ProHost #مساحات_شغل #قاعات_اجتماعات #مكاتب_بالساعة",
+   "translation": "Stop paying for empty days.\nFind a clinic, an office or a studio on the map, pick your hours (Tuesday 4–7 pm? done) and send a request.\nFree to search and book. Download ProHost: link in bio.\n#ProHost #Freelancers #TherapySpace #MeetingSpace #WorkspaceByTheHour",
+   "translationLang": "English",
+   "gridCover": "media/grid-v2-ar.jpg",
+   "gridCoverFull": "media/grid-v2-ar-full.jpg",
+   "gridTheme": "light",
+   "kitCover": "media/post-v2-whole-month-ar_cover.jpg",
+   "frames": "media/post-v2-whole-month-ar_frames.jpg",
+   "video": "media/post-v2-whole-month-ar.mp4",
+   "order": 6,
+   "dates": [
+    "2026-12-13"
+   ],
+   "seconds": 19.6
+  },
+  {
+   "id": "dec_post_v3_en",
+   "anchor": "post-v3-en",
+   "kind": "post",
+   "concept": "v3",
+   "conceptName": "Hotels rent by the night…",
+   "lang": "en",
+   "audience": "Both (owners and professionals)",
+   "hook": "Hotels rent by the night. What if offices and clinics rented by the hour?",
+   "file": "marketing/kit-december/posts/post-v3-by-the-hour-en.mp4",
+   "info": "15.5 s, 5.3 MB, 9:16",
+   "stem": "post-v3-by-the-hour-en",
+   "bioLink": "https://pro-host.tech/get?utm_source=instagram&utm_medium=post&utm_campaign=both_v3_en",
+   "captionFull": "Offices and clinics, by the hour. Finally.\nProHost connects people who have space (clinics, offices, studios, meeting spaces) with professionals who need it for a few hours, a shift, a day or a month.\nOn Google Play and the App Store: link in bio.\n#ProHost #ClinicSpace #OfficeSpace #Coworking #WorkspaceByTheHour",
+   "caption": "Offices and clinics, by the hour. Finally.\nProHost connects people who have space (clinics, offices, studios, meeting spaces) with professionals who need it for a few hours, a shift, a day or a month.\nOn Google Play and the App Store: link in bio.",
+   "hashtags": "#ProHost #ClinicSpace #OfficeSpace #Coworking #WorkspaceByTheHour",
+   "translation": "مكاتب وعيادات بالساعة. أخيرًا.\nProHost بيجمع يلّي عندن مساحات (عيادات، مكاتب، استوديوهات، قاعات اجتماعات) مع يلّي بدّن مكان لكم ساعة، شيفت، يوم أو شهر.\nعَ Google Play و App Store: الرابط بالبايو.\n#ProHost #مساحات_شغل #عيادات #مكاتب",
+   "translationLang": "Arabic",
+   "gridCover": "media/grid-v3-en.jpg",
+   "gridCoverFull": "media/grid-v3-en-full.jpg",
+   "gridTheme": "dark",
+   "kitCover": "media/post-v3-by-the-hour-en_cover.jpg",
+   "frames": "media/post-v3-by-the-hour-en_frames.jpg",
+   "video": "media/post-v3-by-the-hour-en.mp4",
+   "order": 7,
+   "dates": [
+    "2026-12-14"
+   ],
+   "seconds": 15.5
+  },
+  {
+   "id": "dec_post_v4_ar",
+   "anchor": "post-v4-ar",
+   "kind": "post",
+   "concept": "v4",
+   "conceptName": "One clinic, two winners",
+   "lang": "ar",
+   "audience": "Both (owners and professionals)",
+   "hook": "هالعيادة عم تجيب مصاري وصاحبها قاعد بالبيت.",
+   "file": "marketing/kit-december/posts/post-v4-two-winners-ar.mp4",
+   "info": "20.2 s, 6.4 MB, 9:16",
+   "stem": "post-v4-two-winners-ar",
+   "bioLink": "https://pro-host.tech/get?utm_source=instagram&utm_medium=post&utm_campaign=both_v4_ar",
+   "captionFull": "عيادة وحدة. رابحين اتنين.\nصاحب العيادة بيعبّي بعد الضهر الفاضي، والمعالج بيحجز بس الساعات اللي بدّو ياها بلا ما يدفع شهر كامل.\nلأصحاب المساحات: أوّل سنة Premium ببلاش مع REDDECEMBER لغاية 31 كانون الأوّل. واللي بدّو مكان: البحث والحجز ببلاش. الرابط بالبايو.\n#ProHost #عيادات #ديسمبر_الأحمر #مساحات_شغل",
+   "caption": "عيادة وحدة. رابحين اتنين.\nصاحب العيادة بيعبّي بعد الضهر الفاضي، والمعالج بيحجز بس الساعات اللي بدّو ياها بلا ما يدفع شهر كامل.\nلأصحاب المساحات: أوّل سنة Premium ببلاش مع REDDECEMBER لغاية 31 كانون الأوّل. واللي بدّو مكان: البحث والحجز ببلاش. الرابط بالبايو.",
+   "hashtags": "#ProHost #عيادات #ديسمبر_الأحمر #مساحات_شغل",
+   "translation": "One clinic. Two winners.\nThe owner fills empty afternoons; the therapist books only the hours they need, without paying for a whole month.\nHosts: first year of Premium free with REDDECEMBER, until 31 Dec. Professionals: free to search and book. Link in bio.\n#ProHost #Therapists #ClinicSpace #RedDecember #WorkspaceByTheHour",
+   "translationLang": "English",
+   "gridCover": "media/grid-v4-ar.jpg",
+   "gridCoverFull": "media/grid-v4-ar-full.jpg",
+   "gridTheme": "light",
+   "kitCover": "media/post-v4-two-winners-ar_cover.jpg",
+   "frames": "media/post-v4-two-winners-ar_frames.jpg",
+   "video": "media/post-v4-two-winners-ar.mp4",
+   "order": 8,
+   "dates": [
+    "2026-12-15"
+   ],
+   "seconds": 20.2
+  },
+  {
+   "id": "dec_reel_v1_en",
+   "anchor": "reel-v1-en",
+   "kind": "reel",
+   "concept": "v1",
+   "conceptName": "The empty office",
+   "lang": "en",
+   "audience": "Hosts (space owners)",
+   "hook": "Your office is empty most of the week.",
+   "file": "marketing/kit-december/reels/reel-v1-empty-office-en.mp4",
+   "info": "21.4 s, 7.0 MB, 9:16",
+   "stem": "reel-v1-empty-office-en",
+   "bioLink": "https://pro-host.tech/reddecember?utm_source=instagram&utm_medium=reel&utm_campaign=rd_v1_en",
+   "captionFull": "Your office is empty most of the week. 🕒\nOn ProHost, professionals book it by the hour, the shift, the day or the month. You set the price, you accept the requests.\n🎁 Red December: your first year of ProHost Premium is free with code REDDECEMBER, until 31 Dec. Link in bio.\nNew hosts · 1 listing, yearly plan · renews yearly unless cancelled.\n#ProHost #RedDecember #SpaceOwners #ClinicSpace #OfficeSpace",
+   "caption": "Your office is empty most of the week. 🕒\nOn ProHost, professionals book it by the hour, the shift, the day or the month. You set the price, you accept the requests.\n🎁 Red December: your first year of ProHost Premium is free with code REDDECEMBER, until 31 Dec. Link in bio.\nNew hosts · 1 listing, yearly plan · renews yearly unless cancelled.",
+   "hashtags": "#ProHost #RedDecember #SpaceOwners #ClinicSpace #OfficeSpace",
+   "translation": "مكتبك فاضي أغلب الجمعة؟ 🕒\nعَ ProHost بيحجزوه دكاترة ومعالجين ومدرّبين بالساعة، بالشيفت، باليوم أو بالشهر. إنت بتحطّ السعر وإنت بتقبل الطلبات.\n🎁 ديسمبر الأحمر: أوّل سنة ProHost Premium ببلاش مع الكود REDDECEMBER، لغاية 31 كانون الأوّل. الرابط بالبايو.\nلأصحاب المساحات الجداد · مساحة وحدة، اشتراك سنوي · بيتجدّد كل سنة إلا إذا لغيتو.\n#ProHost #ديسمبر_الأحمر #مساحات_شغل #عيادات",
+   "translationLang": "Arabic",
+   "gridCover": "media/grid-v1-en.jpg",
+   "gridCoverFull": "media/grid-v1-en-full.jpg",
+   "gridTheme": "dark",
+   "kitCover": "media/reel-v1-empty-office-en_cover.jpg",
+   "frames": "media/reel-v1-empty-office-en_frames.jpg",
+   "video": "media/reel-v1-empty-office-en.mp4",
+   "order": 9,
+   "dates": [
+    "2026-12-17"
+   ],
+   "seconds": 21.4
+  },
+  {
+   "id": "dec_reel_v2_ar",
+   "anchor": "reel-v2-ar",
+   "kind": "reel",
+   "concept": "v2",
+   "conceptName": "Why pay a whole month?",
+   "lang": "ar",
+   "audience": "Professionals",
+   "hook": "عم تدفع شهر كامل عَ مكتب بتستعملو 6 ساعات بالجمعة؟",
+   "file": "marketing/kit-december/reels/reel-v2-whole-month-ar.mp4",
+   "info": "22.6 s, 7.2 MB, 9:16",
+   "stem": "reel-v2-whole-month-ar",
+   "bioLink": "https://pro-host.tech/get?utm_source=instagram&utm_medium=reel&utm_campaign=pro_v2_ar",
+   "captionFull": "عم تدفع شهر كامل عَ مكتب بتستعملو 6 ساعات بالجمعة؟ 🤔\nعَ ProHost بتحجز بس الساعات اللي بدّك ياها: عيادات، مكاتب، استوديوهات وقاعات اجتماعات، كلّها عالخريطة.\nبتبعت طلب، صاحب المكان بيقبل، وبتحكوا عَ WhatsApp. البحث والحجز ببلاش. الرابط بالبايو.\n#ProHost #مساحات_شغل #عيادات #مكاتب_بالساعة",
+   "caption": "عم تدفع شهر كامل عَ مكتب بتستعملو 6 ساعات بالجمعة؟ 🤔\nعَ ProHost بتحجز بس الساعات اللي بدّك ياها: عيادات، مكاتب، استوديوهات وقاعات اجتماعات، كلّها عالخريطة.\nبتبعت طلب، صاحب المكان بيقبل، وبتحكوا عَ WhatsApp. البحث والحجز ببلاش. الرابط بالبايو.",
+   "hashtags": "#ProHost #مساحات_شغل #عيادات #مكاتب_بالساعة",
+   "translation": "Paying a whole month for a workspace you use 6 hours a week? 🤔\nOn ProHost you book only the hours you need: clinics, offices, studios and meeting spaces, live on the map.\nSend a request, the host accepts, you talk on WhatsApp. Free for professionals. Link in bio.\n#ProHost #Therapists #Coworking #FlexibleWorkspace #WorkspaceByTheHour",
+   "translationLang": "English",
+   "gridCover": "media/grid-v2-ar.jpg",
+   "gridCoverFull": "media/grid-v2-ar-full.jpg",
+   "gridTheme": "light",
+   "kitCover": "media/reel-v2-whole-month-ar_cover.jpg",
+   "frames": "media/reel-v2-whole-month-ar_frames.jpg",
+   "video": "media/reel-v2-whole-month-ar.mp4",
+   "order": 10,
+   "dates": [
+    "2026-12-19"
+   ],
+   "seconds": 22.6
+  },
+  {
+   "id": "dec_reel_v3_en",
+   "anchor": "reel-v3-en",
+   "kind": "reel",
+   "concept": "v3",
+   "conceptName": "Hotels rent by the night…",
+   "lang": "en",
+   "audience": "Both (owners and professionals)",
+   "hook": "Hotels rent by the night. What if offices and clinics rented by the hour?",
+   "file": "marketing/kit-december/reels/reel-v3-by-the-hour-en.mp4",
+   "info": "23.4 s, 7.8 MB, 9:16",
+   "stem": "reel-v3-by-the-hour-en",
+   "bioLink": "https://pro-host.tech/get?utm_source=instagram&utm_medium=reel&utm_campaign=both_v3_en",
+   "captionFull": "Hotels rent by the night. What if offices and clinics rented by the hour? 💡\nThat's ProHost: owners list their spaces, professionals find them on the map. Request, accept, work.\nHave a space? List it. Need one? Book it. Link in bio.\n🎁 Hosts: first year of Premium free with code REDDECEMBER, until 31 Dec.\n#ProHost #Workspace #WorkspaceByTheHour #SpaceOwners #Professionals",
+   "caption": "Hotels rent by the night. What if offices and clinics rented by the hour? 💡\nThat's ProHost: owners list their spaces, professionals find them on the map. Request, accept, work.\nHave a space? List it. Need one? Book it. Link in bio.\n🎁 Hosts: first year of Premium free with code REDDECEMBER, until 31 Dec.",
+   "hashtags": "#ProHost #Workspace #WorkspaceByTheHour #SpaceOwners #Professionals",
+   "translation": "الفنادق بتأجّر بالليلة. وإذا المكاتب والعيادات صارت تتأجّر بالساعة؟ 💡\nهيدا هوّي ProHost: صاحب المكان بيعرض مساحتو، واللي بدّو مكان بيلاقيه عالخريطة. طلب، قبول، وشغل.\nعندك مساحة؟ اعرضها. بدّك وحدة؟ احجزها. الرابط بالبايو.\n🎁 لأصحاب المساحات: أوّل سنة Premium ببلاش مع الكود REDDECEMBER، لغاية 31 كانون الأوّل.\n#ProHost #مساحات_شغل #مكاتب_بالساعة",
+   "translationLang": "Arabic",
+   "gridCover": "media/grid-v3-en.jpg",
+   "gridCoverFull": "media/grid-v3-en-full.jpg",
+   "gridTheme": "dark",
+   "kitCover": "media/reel-v3-by-the-hour-en_cover.jpg",
+   "frames": "media/reel-v3-by-the-hour-en_frames.jpg",
+   "video": "media/reel-v3-by-the-hour-en.mp4",
+   "order": 11,
+   "dates": [
+    "2026-12-21"
+   ],
+   "seconds": 23.4
+  },
+  {
+   "id": "dec_reel_v4_ar",
+   "anchor": "reel-v4-ar",
+   "kind": "reel",
+   "concept": "v4",
+   "conceptName": "One clinic, two winners",
+   "lang": "ar",
+   "audience": "Both (owners and professionals)",
+   "hook": "هالعيادة عم تجيب مصاري وصاحبها قاعد بالبيت.",
+   "file": "marketing/kit-december/reels/reel-v4-two-winners-ar.mp4",
+   "info": "28.0 s, 8.4 MB, 9:16",
+   "stem": "reel-v4-two-winners-ar",
+   "bioLink": "https://pro-host.tech/get?utm_source=instagram&utm_medium=reel&utm_campaign=both_v4_ar",
+   "captionFull": "هالعيادة عم تجيب مصاري وصاحبها قاعد بالبيت. 🏠\nبعد الضهر الفاضي عندو هوّي بالزبط يلّي كان عم يدوّر عليه معالج نفسي. ProHost بيجمعهن: طلب، كبسة وحدة، وخلصت.\nصاحب المكان بيربح، المعالج بيشتغل، وما حدا بيدفع عالفاضي. الرابط بالبايو.\n🎁 لأصحاب المساحات: الكود REDDECEMBER = أوّل سنة Premium ببلاش لغاية 31 كانون الأوّل. واللي بدّو مكان: البحث والحجز ببلاش.\n#ProHost #عيادات #مساحات_شغل #ديسمبر_الأحمر",
+   "caption": "هالعيادة عم تجيب مصاري وصاحبها قاعد بالبيت. 🏠\nبعد الضهر الفاضي عندو هوّي بالزبط يلّي كان عم يدوّر عليه معالج نفسي. ProHost بيجمعهن: طلب، كبسة وحدة، وخلصت.\nصاحب المكان بيربح، المعالج بيشتغل، وما حدا بيدفع عالفاضي. الرابط بالبايو.\n🎁 لأصحاب المساحات: الكود REDDECEMBER = أوّل سنة Premium ببلاش لغاية 31 كانون الأوّل. واللي بدّو مكان: البحث والحجز ببلاش.",
+   "hashtags": "#ProHost #عيادات #مساحات_شغل #ديسمبر_الأحمر",
+   "translation": "This clinic earns while its owner is at home. 🏠\nIts empty afternoons are exactly what a therapist was looking for. ProHost connects them: a request, one tap to accept, done.\nThe owner earns. The therapist works. No one pays for empty hours. Link in bio.\n🎁 Hosts: code REDDECEMBER = first year of Premium free, until 31 Dec. Professionals: free.\n#ProHost #Therapists #ClinicSpace #SpaceOwners #RedDecember",
+   "translationLang": "English",
+   "gridCover": "media/grid-v4-ar.jpg",
+   "gridCoverFull": "media/grid-v4-ar-full.jpg",
+   "gridTheme": "light",
+   "kitCover": "media/reel-v4-two-winners-ar_cover.jpg",
+   "frames": "media/reel-v4-two-winners-ar_frames.jpg",
+   "video": "media/reel-v4-two-winners-ar.mp4",
+   "order": 12,
+   "dates": [
+    "2026-12-23"
+   ],
+   "seconds": 28
+  },
+  {
+   "id": "dec_post_v1_ar",
+   "anchor": "post-v1-ar",
+   "kind": "post",
+   "concept": "v1",
+   "conceptName": "The empty office",
+   "lang": "ar",
+   "audience": "Hosts (space owners)",
+   "hook": "مكتبك فاضي أغلب الجمعة.",
+   "file": "marketing/kit-december/posts/post-v1-empty-office-ar.mp4",
+   "info": "16.6 s, 5.2 MB, 9:16",
+   "stem": "post-v1-empty-office-ar",
+   "bioLink": "https://pro-host.tech/reddecember?utm_source=instagram&utm_medium=post&utm_campaign=rd_v1_ar",
+   "captionFull": "كل ساعة فاضية بمكتبك، مصاري عم تروح عليك.\nاعرضه عَ ProHost: الدكاترة والمعالجين والمدرّبين بيحجزوا بالساعة، بالشيفت، باليوم أو بالشهر. أسعارك إنت، القرار إلك، وبلا عمولة عالحجوزات.\n🎁 الكود REDDECEMBER: أوّل سنة Premium ببلاش لغاية 31 كانون الأوّل (لأصحاب المساحات الجداد، مساحة وحدة، اشتراك سنوي؛ بيتجدّد كل سنة إلا إذا لغيتو). الرابط بالبايو.\n#ProHost #ديسمبر_الأحمر #تأجير_مكاتب #مساحات_شغل",
+   "caption": "كل ساعة فاضية بمكتبك، مصاري عم تروح عليك.\nاعرضه عَ ProHost: الدكاترة والمعالجين والمدرّبين بيحجزوا بالساعة، بالشيفت، باليوم أو بالشهر. أسعارك إنت، القرار إلك، وبلا عمولة عالحجوزات.\n🎁 الكود REDDECEMBER: أوّل سنة Premium ببلاش لغاية 31 كانون الأوّل (لأصحاب المساحات الجداد، مساحة وحدة، اشتراك سنوي؛ بيتجدّد كل سنة إلا إذا لغيتو). الرابط بالبايو.",
+   "hashtags": "#ProHost #ديسمبر_الأحمر #تأجير_مكاتب #مساحات_شغل",
+   "translation": "Every empty hour in your office is income you never see.\nList it on ProHost: professionals book by the hour, shift, day or month. Your prices, your yes or no, no booking commission.\n🎁 Code REDDECEMBER: first year of Premium free, until 31 Dec (new hosts, 1 listing, yearly plan; renews yearly unless cancelled). Link in bio.\n#ProHost #RedDecember #OfficeRental #TherapySpace #StudioSpace",
+   "translationLang": "English",
+   "gridCover": "media/grid-v1-ar.jpg",
+   "gridCoverFull": "media/grid-v1-ar-full.jpg",
+   "gridTheme": "dark",
+   "kitCover": "media/post-v1-empty-office-ar_cover.jpg",
+   "frames": "media/post-v1-empty-office-ar_frames.jpg",
+   "video": "media/post-v1-empty-office-ar.mp4",
+   "order": 13,
+   "dates": [
+    "2026-12-26"
+   ],
+   "seconds": 16.6
+  },
+  {
+   "id": "dec_post_v2_en",
+   "anchor": "post-v2-en",
+   "kind": "post",
+   "concept": "v2",
+   "conceptName": "Why pay a whole month?",
+   "lang": "en",
+   "audience": "Professionals",
+   "hook": "Paying a whole month for a workspace you use 6 hours a week?",
+   "file": "marketing/kit-december/posts/post-v2-whole-month-en.mp4",
+   "info": "17.7 s, 6.3 MB, 9:16",
+   "stem": "post-v2-whole-month-en",
+   "bioLink": "https://pro-host.tech/get?utm_source=instagram&utm_medium=post&utm_campaign=pro_v2_en",
+   "captionFull": "Stop paying for empty days.\nFind a clinic, an office or a studio on the map, pick your hours (Tuesday 4–7 pm? done) and send a request.\nFree to search and book. Download ProHost: link in bio.\n#ProHost #Freelancers #TherapySpace #MeetingSpace #WorkspaceByTheHour",
+   "caption": "Stop paying for empty days.\nFind a clinic, an office or a studio on the map, pick your hours (Tuesday 4–7 pm? done) and send a request.\nFree to search and book. Download ProHost: link in bio.",
+   "hashtags": "#ProHost #Freelancers #TherapySpace #MeetingSpace #WorkspaceByTheHour",
+   "translation": "خلص تدفع عَ أيّام ما بتشتغل فيها.\nلاقي عيادة أو مكتب عالخريطة، نقّي ساعاتك (التلاتا من 4 لـ 7؟ تمام) وبعات طلب.\nالبحث والحجز ببلاش. نزّل ProHost: الرابط بالبايو.\n#ProHost #مساحات_شغل #قاعات_اجتماعات #مكاتب_بالساعة",
+   "translationLang": "Arabic",
+   "gridCover": "media/grid-v2-en.jpg",
+   "gridCoverFull": "media/grid-v2-en-full.jpg",
+   "gridTheme": "light",
+   "kitCover": "media/post-v2-whole-month-en_cover.jpg",
+   "frames": "media/post-v2-whole-month-en_frames.jpg",
+   "video": "media/post-v2-whole-month-en.mp4",
+   "order": 14,
+   "dates": [
+    "2026-12-27"
+   ],
+   "seconds": 17.7
+  },
+  {
+   "id": "dec_post_v3_ar",
+   "anchor": "post-v3-ar",
+   "kind": "post",
+   "concept": "v3",
+   "conceptName": "Hotels rent by the night…",
+   "lang": "ar",
+   "audience": "Both (owners and professionals)",
+   "hook": "الفنادق بتأجّر بالليلة. وإذا المكاتب والعيادات صارت تتأجّر بالساعة؟",
+   "file": "marketing/kit-december/posts/post-v3-by-the-hour-ar.mp4",
+   "info": "18.5 s, 5.9 MB, 9:16",
+   "stem": "post-v3-by-the-hour-ar",
+   "bioLink": "https://pro-host.tech/get?utm_source=instagram&utm_medium=post&utm_campaign=both_v3_ar",
+   "captionFull": "مكاتب وعيادات بالساعة. أخيرًا.\nProHost بيجمع يلّي عندن مساحات (عيادات، مكاتب، استوديوهات، قاعات اجتماعات) مع يلّي بدّن مكان لكم ساعة، شيفت، يوم أو شهر.\nعَ Google Play و App Store: الرابط بالبايو.\n#ProHost #مساحات_شغل #عيادات #مكاتب",
+   "caption": "مكاتب وعيادات بالساعة. أخيرًا.\nProHost بيجمع يلّي عندن مساحات (عيادات، مكاتب، استوديوهات، قاعات اجتماعات) مع يلّي بدّن مكان لكم ساعة، شيفت، يوم أو شهر.\nعَ Google Play و App Store: الرابط بالبايو.",
+   "hashtags": "#ProHost #مساحات_شغل #عيادات #مكاتب",
+   "translation": "Offices and clinics, by the hour. Finally.\nProHost connects people who have space (clinics, offices, studios, meeting spaces) with professionals who need it for a few hours, a shift, a day or a month.\nOn Google Play and the App Store: link in bio.\n#ProHost #ClinicSpace #OfficeSpace #Coworking #WorkspaceByTheHour",
+   "translationLang": "English",
+   "gridCover": "media/grid-v3-ar.jpg",
+   "gridCoverFull": "media/grid-v3-ar-full.jpg",
+   "gridTheme": "dark",
+   "kitCover": "media/post-v3-by-the-hour-ar_cover.jpg",
+   "frames": "media/post-v3-by-the-hour-ar_frames.jpg",
+   "video": "media/post-v3-by-the-hour-ar.mp4",
+   "order": 15,
+   "dates": [
+    "2026-12-28"
+   ],
+   "seconds": 18.5
+  },
+  {
+   "id": "dec_post_v4_en",
+   "anchor": "post-v4-en",
+   "kind": "post",
+   "concept": "v4",
+   "conceptName": "One clinic, two winners",
+   "lang": "en",
+   "audience": "Both (owners and professionals)",
+   "hook": "This clinic earns while its owner is at home.",
+   "file": "marketing/kit-december/posts/post-v4-two-winners-en.mp4",
+   "info": "19.0 s, 6.6 MB, 9:16",
+   "stem": "post-v4-two-winners-en",
+   "bioLink": "https://pro-host.tech/get?utm_source=instagram&utm_medium=post&utm_campaign=both_v4_en",
+   "captionFull": "One clinic. Two winners.\nThe owner fills empty afternoons; the therapist books only the hours they need, without paying for a whole month.\nHosts: first year of Premium free with REDDECEMBER, until 31 Dec. Professionals: free to search and book. Link in bio.\n#ProHost #Therapists #ClinicSpace #RedDecember #WorkspaceByTheHour",
+   "caption": "One clinic. Two winners.\nThe owner fills empty afternoons; the therapist books only the hours they need, without paying for a whole month.\nHosts: first year of Premium free with REDDECEMBER, until 31 Dec. Professionals: free to search and book. Link in bio.",
+   "hashtags": "#ProHost #Therapists #ClinicSpace #RedDecember #WorkspaceByTheHour",
+   "translation": "عيادة وحدة. رابحين اتنين.\nصاحب العيادة بيعبّي بعد الضهر الفاضي، والمعالج بيحجز بس الساعات اللي بدّو ياها بلا ما يدفع شهر كامل.\nلأصحاب المساحات: أوّل سنة Premium ببلاش مع REDDECEMBER لغاية 31 كانون الأوّل. واللي بدّو مكان: البحث والحجز ببلاش. الرابط بالبايو.\n#ProHost #عيادات #ديسمبر_الأحمر #مساحات_شغل",
+   "translationLang": "Arabic",
+   "gridCover": "media/grid-v4-en.jpg",
+   "gridCoverFull": "media/grid-v4-en-full.jpg",
+   "gridTheme": "light",
+   "kitCover": "media/post-v4-two-winners-en_cover.jpg",
+   "frames": "media/post-v4-two-winners-en_frames.jpg",
+   "video": "media/post-v4-two-winners-en.mp4",
+   "order": 16,
+   "dates": [
+    "2026-12-29"
+   ],
+   "seconds": 19
+  }
+ ],
+ "stories": [
+  {
+   "id": "dec_story_v1_ar",
+   "anchor": "story-v1-ar",
+   "kind": "story",
+   "concept": "v1",
+   "conceptName": "The empty office",
+   "lang": "ar",
+   "audience": "Hosts (space owners)",
+   "hook": "مكتبك فاضي أغلب الجمعة.",
+   "file": "marketing/kit-december/stories/story-v1-empty-office-ar.mp4",
+   "info": "15.9 s, 4.8 MB, 9:16",
+   "stem": "story-v1-empty-office-ar",
+   "link": "https://pro-host.tech/reddecember?utm_source=instagram&utm_medium=story&utm_campaign=rd_v1_ar",
+   "sticker": "أوّل سنة ببلاش 🎁",
+   "kitCover": "media/story-v1-empty-office-ar_cover.jpg",
+   "frames": "media/story-v1-empty-office-ar_frames.jpg",
+   "video": "media/story-v1-empty-office-ar.mp4",
+   "dates": [
+    "2026-12-06",
+    "2026-12-17",
+    "2026-12-30",
+    "2026-12-31"
+   ],
+   "order": "S1",
+   "seconds": 15.9
+  },
+  {
+   "id": "dec_story_v2_en",
+   "anchor": "story-v2-en",
+   "kind": "story",
+   "concept": "v2",
+   "conceptName": "Why pay a whole month?",
+   "lang": "en",
+   "audience": "Professionals",
+   "hook": "Paying a whole month for a workspace you use 6 hours a week?",
+   "file": "marketing/kit-december/stories/story-v2-whole-month-en.mp4",
+   "info": "13.6 s, 4.7 MB, 9:16",
+   "stem": "story-v2-whole-month-en",
+   "link": "https://pro-host.tech/get?utm_source=instagram&utm_medium=story&utm_campaign=pro_v2_en",
+   "sticker": "Book by the hour",
+   "kitCover": "media/story-v2-whole-month-en_cover.jpg",
+   "frames": "media/story-v2-whole-month-en_frames.jpg",
+   "video": "media/story-v2-whole-month-en.mp4",
+   "dates": [
+    "2026-12-07",
+    "2026-12-19"
+   ],
+   "order": "S2",
+   "seconds": 13.6
+  },
+  {
+   "id": "dec_story_v3_ar",
+   "anchor": "story-v3-ar",
+   "kind": "story",
+   "concept": "v3",
+   "conceptName": "Hotels rent by the night…",
+   "lang": "ar",
+   "audience": "Both (owners and professionals)",
+   "hook": "الفنادق بتأجّر بالليلة. وإذا المكاتب والعيادات صارت تتأجّر بالساعة؟",
+   "file": "marketing/kit-december/stories/story-v3-by-the-hour-ar.mp4",
+   "info": "15.8 s, 5.1 MB, 9:16",
+   "stem": "story-v3-by-the-hour-ar",
+   "link": "https://pro-host.tech/get?utm_source=instagram&utm_medium=story&utm_campaign=both_v3_ar",
+   "sticker": "نزّل ProHost",
+   "kitCover": "media/story-v3-by-the-hour-ar_cover.jpg",
+   "frames": "media/story-v3-by-the-hour-ar_frames.jpg",
+   "video": "media/story-v3-by-the-hour-ar.mp4",
+   "dates": [
+    "2026-12-09",
+    "2026-12-21"
+   ],
+   "order": "S3",
+   "seconds": 15.8
+  },
+  {
+   "id": "dec_story_v4_en",
+   "anchor": "story-v4-en",
+   "kind": "story",
+   "concept": "v4",
+   "conceptName": "One clinic, two winners",
+   "lang": "en",
+   "audience": "Both (owners and professionals)",
+   "hook": "This clinic earns while its owner is at home.",
+   "file": "marketing/kit-december/stories/story-v4-two-winners-en.mp4",
+   "info": "14.9 s, 5.1 MB, 9:16",
+   "stem": "story-v4-two-winners-en",
+   "link": "https://pro-host.tech/get?utm_source=instagram&utm_medium=story&utm_campaign=both_v4_en",
+   "sticker": "Get ProHost",
+   "kitCover": "media/story-v4-two-winners-en_cover.jpg",
+   "frames": "media/story-v4-two-winners-en_frames.jpg",
+   "video": "media/story-v4-two-winners-en.mp4",
+   "dates": [
+    "2026-12-10",
+    "2026-12-23"
+   ],
+   "order": "S4",
+   "seconds": 14.9
+  },
+  {
+   "id": "dec_story_v1_en",
+   "anchor": "story-v1-en",
+   "kind": "story",
+   "concept": "v1",
+   "conceptName": "The empty office",
+   "lang": "en",
+   "audience": "Hosts (space owners)",
+   "hook": "Your office is empty most of the week.",
+   "file": "marketing/kit-december/stories/story-v1-empty-office-en.mp4",
+   "info": "13.6 s, 4.4 MB, 9:16",
+   "stem": "story-v1-empty-office-en",
+   "link": "https://pro-host.tech/reddecember?utm_source=instagram&utm_medium=story&utm_campaign=rd_v1_en",
+   "sticker": "First year free 🎁",
+   "kitCover": "media/story-v1-empty-office-en_cover.jpg",
+   "frames": "media/story-v1-empty-office-en_frames.jpg",
+   "video": "media/story-v1-empty-office-en.mp4",
+   "dates": [
+    "2026-12-12",
+    "2026-12-26",
+    "2026-12-30",
+    "2026-12-31"
+   ],
+   "order": "S5",
+   "seconds": 13.6
+  },
+  {
+   "id": "dec_story_v2_ar",
+   "anchor": "story-v2-ar",
+   "kind": "story",
+   "concept": "v2",
+   "conceptName": "Why pay a whole month?",
+   "lang": "ar",
+   "audience": "Professionals",
+   "hook": "عم تدفع شهر كامل عَ مكتب بتستعملو 6 ساعات بالجمعة؟",
+   "file": "marketing/kit-december/stories/story-v2-whole-month-ar.mp4",
+   "info": "15.2 s, 4.7 MB, 9:16",
+   "stem": "story-v2-whole-month-ar",
+   "link": "https://pro-host.tech/get?utm_source=instagram&utm_medium=story&utm_campaign=pro_v2_ar",
+   "sticker": "احجز بالساعة",
+   "kitCover": "media/story-v2-whole-month-ar_cover.jpg",
+   "frames": "media/story-v2-whole-month-ar_frames.jpg",
+   "video": "media/story-v2-whole-month-ar.mp4",
+   "dates": [
+    "2026-12-13",
+    "2026-12-27"
+   ],
+   "order": "S6",
+   "seconds": 15.2
+  },
+  {
+   "id": "dec_story_v3_en",
+   "anchor": "story-v3-en",
+   "kind": "story",
+   "concept": "v3",
+   "conceptName": "Hotels rent by the night…",
+   "lang": "en",
+   "audience": "Both (owners and professionals)",
+   "hook": "Hotels rent by the night. What if offices and clinics rented by the hour?",
+   "file": "marketing/kit-december/stories/story-v3-by-the-hour-en.mp4",
+   "info": "14.6 s, 5.0 MB, 9:16",
+   "stem": "story-v3-by-the-hour-en",
+   "link": "https://pro-host.tech/get?utm_source=instagram&utm_medium=story&utm_campaign=both_v3_en",
+   "sticker": "Get ProHost",
+   "kitCover": "media/story-v3-by-the-hour-en_cover.jpg",
+   "frames": "media/story-v3-by-the-hour-en_frames.jpg",
+   "video": "media/story-v3-by-the-hour-en.mp4",
+   "dates": [
+    "2026-12-14",
+    "2026-12-29"
+   ],
+   "order": "S7",
+   "seconds": 14.6
+  },
+  {
+   "id": "dec_story_v4_ar",
+   "anchor": "story-v4-ar",
+   "kind": "story",
+   "concept": "v4",
+   "conceptName": "One clinic, two winners",
+   "lang": "ar",
+   "audience": "Both (owners and professionals)",
+   "hook": "هالعيادة عم تجيب مصاري وصاحبها قاعد بالبيت.",
+   "file": "marketing/kit-december/stories/story-v4-two-winners-ar.mp4",
+   "info": "14.1 s, 4.5 MB, 9:16",
+   "stem": "story-v4-two-winners-ar",
+   "link": "https://pro-host.tech/get?utm_source=instagram&utm_medium=story&utm_campaign=both_v4_ar",
+   "sticker": "نزّل ProHost",
+   "kitCover": "media/story-v4-two-winners-ar_cover.jpg",
+   "frames": "media/story-v4-two-winners-ar_frames.jpg",
+   "video": "media/story-v4-two-winners-ar.mp4",
+   "dates": [
+    "2026-12-15",
+    "2026-12-28"
+   ],
+   "order": "S8",
+   "seconds": 14.1
+  },
+  {
+   "id": "story_office",
+   "kind": "story-image",
+   "lang": "en",
+   "inCaptionsJson": true,
+   "conceptName": "List your office (office owners)",
+   "audience": "Hosts (office owners between sessions)",
+   "link": "https://pro-host.tech/list-your-office?utm_source=instagram&utm_medium=story&utm_campaign=office_sourcing",
+   "file": "public/social/story_list_your_office.jpg",
+   "image": "media/story_list_your_office.jpg",
+   "dates": [
+    "2026-12-24"
+   ],
+   "order": "S9"
+  },
+  {
+   "id": "story_office_ar",
+   "kind": "story-image",
+   "lang": "ar",
+   "inCaptionsJson": true,
+   "conceptName": "List your office (office owners)",
+   "audience": "Hosts (office owners between sessions)",
+   "link": "https://pro-host.tech/list-your-office?utm_source=instagram&utm_medium=story&utm_campaign=office_sourcing&lang=ar",
+   "file": "public/social/story_list_your_office_ar.jpg",
+   "image": "media/story_list_your_office_ar.jpg",
+   "dates": [
+    "2026-12-25"
+   ],
+   "order": "S10"
+  }
+ ],
+ "schedule": [
+  {
+   "date": "2026-12-06",
+   "oldDate": "Tue 1 Dec",
+   "feed": "dec_reel_v1_ar",
+   "stories": [
+    "dec_story_v1_ar"
+   ],
+   "bio": "pro-host.tech/reddecember?utm_source=instagram&utm_medium=reel&utm_campaign=rd_v1_ar"
+  },
+  {
+   "date": "2026-12-07",
+   "oldDate": "Thu 3 Dec",
+   "feed": "dec_reel_v2_en",
+   "stories": [
+    "dec_story_v2_en"
+   ],
+   "bio": "pro-host.tech/get?utm_source=instagram&utm_medium=reel&utm_campaign=pro_v2_en"
+  },
+  {
+   "date": "2026-12-09",
+   "oldDate": "Sat 5 Dec",
+   "feed": "dec_reel_v3_ar",
+   "stories": [
+    "dec_story_v3_ar"
+   ],
+   "bio": "pro-host.tech/get?utm_source=instagram&utm_medium=reel&utm_campaign=both_v3_ar"
+  },
+  {
+   "date": "2026-12-10",
+   "oldDate": "Mon 7 Dec",
+   "feed": "dec_reel_v4_en",
+   "stories": [
+    "dec_story_v4_en"
+   ],
+   "bio": "pro-host.tech/get?utm_source=instagram&utm_medium=reel&utm_campaign=both_v4_en"
+  },
+  {
+   "date": "2026-12-12",
+   "oldDate": "Wed 9 Dec",
+   "feed": "dec_post_v1_en",
+   "stories": [
+    "dec_story_v1_en"
+   ],
+   "bio": "pro-host.tech/reddecember?utm_source=instagram&utm_medium=post&utm_campaign=rd_v1_en"
+  },
+  {
+   "date": "2026-12-13",
+   "oldDate": "Fri 11 Dec",
+   "feed": "dec_post_v2_ar",
+   "stories": [
+    "dec_story_v2_ar"
+   ],
+   "bio": "pro-host.tech/get?utm_source=instagram&utm_medium=post&utm_campaign=pro_v2_ar"
+  },
+  {
+   "date": "2026-12-14",
+   "oldDate": "Sun 13 Dec",
+   "feed": "dec_post_v3_en",
+   "stories": [
+    "dec_story_v3_en"
+   ],
+   "bio": "pro-host.tech/get?utm_source=instagram&utm_medium=post&utm_campaign=both_v3_en"
+  },
+  {
+   "date": "2026-12-15",
+   "oldDate": "Tue 15 Dec",
+   "feed": "dec_post_v4_ar",
+   "stories": [
+    "dec_story_v4_ar"
+   ],
+   "bio": "pro-host.tech/get?utm_source=instagram&utm_medium=post&utm_campaign=both_v4_ar"
+  },
+  {
+   "date": "2026-12-17",
+   "oldDate": "Thu 17 Dec",
+   "feed": "dec_reel_v1_en",
+   "stories": [
+    "dec_story_v1_ar"
+   ],
+   "bio": "pro-host.tech/reddecember?utm_source=instagram&utm_medium=reel&utm_campaign=rd_v1_en"
+  },
+  {
+   "date": "2026-12-19",
+   "oldDate": "Sat 19 Dec",
+   "feed": "dec_reel_v2_ar",
+   "stories": [
+    "dec_story_v2_en"
+   ],
+   "bio": "pro-host.tech/get?utm_source=instagram&utm_medium=reel&utm_campaign=pro_v2_ar"
+  },
+  {
+   "date": "2026-12-21",
+   "oldDate": "Mon 21 Dec",
+   "feed": "dec_reel_v3_en",
+   "stories": [
+    "dec_story_v3_ar"
+   ],
+   "bio": "pro-host.tech/get?utm_source=instagram&utm_medium=reel&utm_campaign=both_v3_en"
+  },
+  {
+   "date": "2026-12-23",
+   "oldDate": "Wed 23 Dec",
+   "feed": "dec_reel_v4_ar",
+   "stories": [
+    "dec_story_v4_en"
+   ],
+   "bio": "pro-host.tech/get?utm_source=instagram&utm_medium=reel&utm_campaign=both_v4_ar"
+  },
+  {
+   "date": "2026-12-26",
+   "oldDate": "Sat 26 Dec",
+   "feed": "dec_post_v1_ar",
+   "stories": [
+    "dec_story_v1_en"
+   ],
+   "bio": "pro-host.tech/reddecember?utm_source=instagram&utm_medium=post&utm_campaign=rd_v1_ar"
+  },
+  {
+   "date": "2026-12-27",
+   "oldDate": "Sun 27 Dec",
+   "feed": "dec_post_v2_en",
+   "stories": [
+    "dec_story_v2_ar"
+   ],
+   "bio": "pro-host.tech/get?utm_source=instagram&utm_medium=post&utm_campaign=pro_v2_en"
+  },
+  {
+   "date": "2026-12-28",
+   "oldDate": "Mon 28 Dec",
+   "feed": "dec_post_v3_ar",
+   "stories": [
+    "dec_story_v4_ar"
+   ],
+   "bio": "pro-host.tech/get?utm_source=instagram&utm_medium=post&utm_campaign=both_v3_ar"
+  },
+  {
+   "date": "2026-12-29",
+   "oldDate": "Tue 29 Dec",
+   "feed": "dec_post_v4_en",
+   "stories": [
+    "dec_story_v3_en"
+   ],
+   "bio": "pro-host.tech/get?utm_source=instagram&utm_medium=post&utm_campaign=both_v4_en"
+  },
+  {
+   "date": "2026-12-30",
+   "oldDate": "Wed 30 Dec",
+   "feed": null,
+   "stories": [
+    "dec_story_v1_ar",
+    "dec_story_v1_en"
+   ],
+   "bio": null
+  },
+  {
+   "date": "2026-12-31",
+   "oldDate": "Thu 31 Dec",
+   "feed": null,
+   "stories": [
+    "dec_story_v1_en",
+    "dec_story_v1_ar"
+   ],
+   "bio": null
+  }
+ ]
+}

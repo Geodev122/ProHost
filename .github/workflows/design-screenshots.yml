@@ -11,14 +11,19 @@ on:
         description: "Comma-separated screen name prefixes to render (empty = all)"
         required: false
         default: ""
+      settle:
+        description: "Milliseconds the manual clock runs before the capture (default 1000); for experiments"
+        required: false
+        default: ""
+      store_as:
+        description: "Name of the stored ref (refs/design-shots/<name>); empty = the branch name. Used to freeze the golden baseline (docs/migration)."
+        required: false
+        default: ""
+      data:
+        description: "Sample data set: empty = the design set (goldens); tutorial = the YouTube guide's screens, light + Arabic (app/src/test/.../design/TutorialData.kt)"
+        required: false
+        default: ""
 
-  push:
-    branches: [main, "claude/**"]
-    paths:
-      - "app/src/main/java/com/example/ui/**"
-      - "app/src/main/res/**"
-      - "app/src/test/java/com/example/design/**"
-      - ".github/workflows/design-screenshots.yml"
 
 # contents: write only to store the PNGs as a commit under refs/design-shots/ (not a branch), so the images can be
 # read through the GitHub API (git trees/blobs) where artifact downloads aren't reachable.
@@ -55,10 +60,36 @@ jobs:
             -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 \
             -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
 
+      - name: Cache Robolectric's android-all jars (every shard downloaded them from Maven Central at once and got throttled)
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-android-all-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: robolectric-android-all-
+      - name: Install libfaketime (renders run at the golden's capture date; see app/build.gradle.kts)
+        run: bash scripts/migration/install_faketime.sh && bash scripts/migration/fetch_design_photos.sh
+      - name: Warm up Robolectric at the real time (downloads android-all; the frozen clock rejects newer TLS certificates)
+        run: |
+          # Seven jobs download at once (Maven Central 429s, Robolectric jar fetches): any warm-up failure is retried twice before failing.
+          for attempt in 1 2 3; do
+            if gradle :app:testDebugUnitTest -Proborazzi.test.record=true --tests "com.example.design.*" -PdesignOnly=splash -PdesignRealTime=1 $([ "$attempt" -ge 3 ] && echo -ProbolectricMirror=1) --no-build-cache --no-daemon -q > gradle-warmup.log 2>&1; then break; fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "::warning title=warm-up::warm-up failed (attempt $attempt): $(grep -m1 -E "status code|Could not|FAILED|Exception" gradle-warmup.log | cut -c1-150), retrying in $((attempt * 30)) s"; sleep $((attempt * 30)); continue
+            fi
+            echo "::error title=warm-up::Robolectric warm-up failed: $(grep -h -m1 -oE '(Exception|Error)[^<]{0,200}' app/build/test-results/testDebugUnitTest/TEST-*.xml 2>/dev/null | head -1)"; tail -40 gradle-warmup.log; exit 1
+          done
+          rm -rf app/build/design-shots
+          # The frozen-clock render runs Robolectric offline from these jars, so it never opens a TLS connection.
+          mkdir -p app/build/robolectric-deps
+          find ~/.m2/repository/org/robolectric -name 'android-all*.jar' -exec cp {} app/build/robolectric-deps/ \;
+          ls app/build/robolectric-deps | grep -q . || { echo "::error title=warm-up::no android-all jar found after the warm-up"; exit 1; }
+          echo "::notice title=robolectric-deps::$(ls app/build/robolectric-deps | tr '\n' ' ')"
       - name: Record screenshots
+        env:
+          DESIGN_EXTRA_SETTLE_MS: ${{ inputs.settle }}
         run: |
           set -o pipefail
-          gradle :app:recordRoborazziDebug --tests "com.example.design.*" -PdesignOnly="${{ inputs.only }}" --no-daemon --stacktrace 2>&1 | tee gradle.log
+          gradle :app:testDebugUnitTest -Proborazzi.test.record=true --tests "com.example.design.*" -PdesignOnly="${{ inputs.only }}" -PdesignData="${{ inputs.data }}" --no-build-cache --no-daemon --stacktrace 2>&1 | tee gradle.log
 
       # Logs aren't readable from every client; surface compile errors as annotations instead.
       - name: Report compile errors
@@ -85,6 +116,25 @@ jobs:
           git add -A
           git -c user.name="design-shots" -c user.email="design-shots@users.noreply.github.com" \
             commit -q -m "Design screenshots for ${GITHUB_SHA}"
-          ref="refs/design-shots/${GITHUB_REF_NAME//\//-}"
+          name="${{ inputs.store_as }}"
+          [ -n "$name" ] || name="${GITHUB_REF_NAME//\//-}"
+          ref="refs/design-shots/${name}"
           git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${ref}"
           echo "::notice title=design-shots::$(git rev-parse HEAD) ${ref} for ${GITHUB_SHA}"
+
+      # A frozen golden (store_as set) keeps the exact listing photos it was rendered from at refs/design-shots/<name>-photos: the
+      # Parity Gate reads them from there (DESIGN_PHOTOS_REF), so an image host re-encoding a photo can't change the renders.
+      - name: Store the listing photos next to a frozen golden (refs/design-shots/<store_as>-photos)
+        if: always() && inputs.store_as != ''
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          [ -d app/build/design-photos ] && ls app/build/design-photos/*.jpg >/dev/null 2>&1 || exit 0
+          cd app/build/design-photos
+          git init -q
+          git add -A
+          git -c user.name="design-shots" -c user.email="design-shots@users.noreply.github.com" \
+            commit -q -m "Listing photos for the golden ${{ inputs.store_as }} (${GITHUB_SHA})"
+          ref="refs/design-shots/${{ inputs.store_as }}-photos"
+          git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${ref}"
+          echo "::notice title=design-photos::$(git rev-parse HEAD) ${ref}: $(ls | tr '\n' ' ')"

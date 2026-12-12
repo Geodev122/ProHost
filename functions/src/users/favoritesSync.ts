@@ -1,6 +1,9 @@
 import { onDocumentUpdated } from "firebase-functions/v2/firestore";
+import { savedListingOf } from "./savedKeys";
 import { getFirestore } from "firebase-admin/firestore";
 import * as logger from "firebase-functions/logger";
+import { runAs } from "../lib/runtimeIdentity";
+import { FAVORITES_MAX_EVENT_AGE_MS, isTooOldToRetry } from "../lib/eventAge";
 
 /**
  * Denormalizes AppUser.savedSpaceIds (the heart on Explore, the listing page and Saved) into per-listing counters on
@@ -72,8 +75,13 @@ export function recountFavorites(savedBy: string[], ownerId: unknown): number {
 }
 
 export const onUserFavoritesChanged = onDocumentUpdated(
-  { document: "user_profiles/{uid}", retry: true },
+  { ...runAs("triggers"), document: "user_profiles/{uid}", retry: true },
   async (event) => {
+    // A save that kept failing for an hour is dropped (favrecount rebuilds the counter), so it can't retry all day.
+    if (isTooOldToRetry(event.time, FAVORITES_MAX_EVENT_AGE_MS)) {
+      logger.warn("favorites_event_dropped", { uid: event.params.uid, eventTime: event.time });
+      return;
+    }
     const before = event.data?.before.data();
     const after = event.data?.after.data();
     if (!before || !after) return;
@@ -83,11 +91,12 @@ export const onUserFavoritesChanged = onDocumentUpdated(
     const db = getFirestore();
     const uid = event.params.uid;
     const now = Date.parse(event.time) || Date.now();
-    const apply = (spaceId: string, by: 1 | -1) =>
+    // A saved key is a room ("<listingId>#<roomId>") or a whole place; the listing's counter counts both.
+    const apply = (savedKey: string, by: 1 | -1) =>
       db.runTransaction(async (tx) => {
-        const ref = db.collection("workspace_listings").doc(spaceId);
+        const ref = db.collection("workspace_listings").doc(savedListingOf(savedKey));
         const snap = await tx.get(ref);
-        const fields = applyFavorite(snap.exists ? snap.data() : undefined, uid, by, now, `${event.id}:${by}`);
+        const fields = applyFavorite(snap.exists ? snap.data() : undefined, uid, by, now, `${event.id}:${by}:${savedKey}`);
         if (fields) tx.update(ref, fields);
       });
     try {

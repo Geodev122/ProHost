@@ -1,24 +1,78 @@
 {
-  "generatedAt": "2026-10-24T12:14:29.749Z",
+  "generatedAt": "2026-12-10T09:42:52.702Z",
   "trigger": "NIGHTHAWK",
   "summary": {
-    "total": 228,
+    "total": 63,
     "critical": 0,
     "high": 0,
-    "medium": 46,
-    "low": 182,
+    "medium": 45,
+    "low": 18,
     "info": 0,
-    "passes": 30
+    "passes": 32
   },
   "findings": [
     {
       "severity": "MEDIUM",
-      "category": "ux",
-      "check": "Screen Loading State",
-      "file": "app/src/main/java/com/example/ui/screens/SpaceDetailsScreen.kt",
+      "category": "reliability",
+      "check": "Firestore Snapshot Safety",
+      "file": "functions/src/lib/push.ts",
+      "line": 130,
+      "message": "snap.data()! assumes document exists.",
+      "suggestion": "Guard with if (!snap.exists) check."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
+      "file": "functions/src/adapter/accountInsight.ts",
       "line": null,
-      "message": "Screen has no loading indicator.",
-      "suggestion": "Add an isLoading state and CircularProgressIndicator overlay."
+      "message": "Module \"adapter/accountInsight\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
+      "file": "functions/src/adapter/agentContent.ts",
+      "line": null,
+      "message": "Module \"adapter/agentContent\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
+      "file": "functions/src/adapter/agentOffers.ts",
+      "line": null,
+      "message": "Module \"adapter/agentOffers\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
+      "file": "functions/src/adapter/listingRows.ts",
+      "line": null,
+      "message": "Module \"adapter/listingRows\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
+      "file": "functions/src/adapter/releaseKnowledge.generated.ts",
+      "line": null,
+      "message": "Module \"adapter/releaseKnowledge.generated\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
+      "file": "functions/src/admin/adminGrantPremium.ts",
+      "line": null,
+      "message": "Module \"admin/adminGrantPremium\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
     },
     {
       "severity": "MEDIUM",
@@ -54,6 +108,33 @@
       "file": "functions/src/billing/adminBillingAlerts.ts",
       "line": null,
       "message": "Module \"billing/adminBillingAlerts\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
+      "file": "functions/src/billing/appleCatalog.ts",
+      "line": null,
+      "message": "Module \"billing/appleCatalog\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
+      "file": "functions/src/billing/appleSubscription.ts",
+      "line": null,
+      "message": "Module \"billing/appleSubscription\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
+      "file": "functions/src/billing/bestSubscription.ts",
+      "line": null,
+      "message": "Module \"billing/bestSubscription\" has exports but is not imported from index.ts.",
       "suggestion": "Export or remove."
     },
     {
@@ -123,9 +204,36 @@
       "severity": "MEDIUM",
       "category": "consistency",
       "check": "Orphaned Module",
+      "file": "functions/src/billing/playRedDecember.ts",
+      "line": null,
+      "message": "Module \"billing/playRedDecember\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
+      "file": "functions/src/billing/playSinglePlan.ts",
+      "line": null,
+      "message": "Module \"billing/playSinglePlan\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
       "file": "functions/src/billing/playSubscription.ts",
       "line": null,
       "message": "Module \"billing/playSubscription\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
+      "file": "functions/src/billing/playUnlimitedPrice.ts",
+      "line": null,
+      "message": "Module \"billing/playUnlimitedPrice\" has exports but is not imported from index.ts.",
       "suggestion": "Export or remove."
     },
     {
@@ -159,6 +267,24 @@
       "severity": "MEDIUM",
       "category": "consistency",
       "check": "Orphaned Module",
+      "file": "functions/src/bookings/dateSlots.ts",
+      "line": null,
+      "message": "Module \"bookings/dateSlots\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
+      "file": "functions/src/bookings/datedBookingCheck.ts",
+      "line": null,
+      "message": "Module \"bookings/datedBookingCheck\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
       "file": "functions/src/bookings/priceChange.ts",
       "line": null,
       "message": "Module \"bookings/priceChange\" has exports but is not imported from index.ts.",
@@ -168,189 +294,9 @@
       "severity": "MEDIUM",
       "category": "consistency",
       "check": "Orphaned Module",
-      "file": "functions/src/instagram/aiAccountInsight.ts",
+      "file": "functions/src/legal/deleteAccountPage.ts",
       "line": null,
-      "message": "Module \"instagram/aiAccountInsight\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/aiAgent.ts",
-      "line": null,
-      "message": "Module \"instagram/aiAgent\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/aiComment.ts",
-      "line": null,
-      "message": "Module \"instagram/aiComment\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/aiFlow.ts",
-      "line": null,
-      "message": "Module \"instagram/aiFlow\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/aiKnowledge.ts",
-      "line": null,
-      "message": "Module \"instagram/aiKnowledge\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/aiListings.ts",
-      "line": null,
-      "message": "Module \"instagram/aiListings\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/aiLlm.ts",
-      "line": null,
-      "message": "Module \"instagram/aiLlm\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/aiMemory.ts",
-      "line": null,
-      "message": "Module \"instagram/aiMemory\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/aiOffers.ts",
-      "line": null,
-      "message": "Module \"instagram/aiOffers\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/aiRelease.generated.ts",
-      "line": null,
-      "message": "Module \"instagram/aiRelease.generated\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/aiRuntime.ts",
-      "line": null,
-      "message": "Module \"instagram/aiRuntime\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/commentClass.ts",
-      "line": null,
-      "message": "Module \"instagram/commentClass\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/commentFeed.ts",
-      "line": null,
-      "message": "Module \"instagram/commentFeed\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/config.ts",
-      "line": null,
-      "message": "Module \"instagram/config\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/engine.ts",
-      "line": null,
-      "message": "Module \"instagram/engine\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/graph.ts",
-      "line": null,
-      "message": "Module \"instagram/graph\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/notify.ts",
-      "line": null,
-      "message": "Module \"instagram/notify\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/parse.ts",
-      "line": null,
-      "message": "Module \"instagram/parse\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/rulesSheet.ts",
-      "line": null,
-      "message": "Module \"instagram/rulesSheet\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/signature.ts",
-      "line": null,
-      "message": "Module \"instagram/signature\" has exports but is not imported from index.ts.",
-      "suggestion": "Export or remove."
-    },
-    {
-      "severity": "MEDIUM",
-      "category": "consistency",
-      "check": "Orphaned Module",
-      "file": "functions/src/instagram/types.ts",
-      "line": null,
-      "message": "Module \"instagram/types\" has exports but is not imported from index.ts.",
+      "message": "Module \"legal/deleteAccountPage\" has exports but is not imported from index.ts.",
       "suggestion": "Export or remove."
     },
     {
@@ -384,9 +330,54 @@
       "severity": "MEDIUM",
       "category": "consistency",
       "check": "Orphaned Module",
+      "file": "functions/src/listings/slotUsage.ts",
+      "line": null,
+      "message": "Module \"listings/slotUsage\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
       "file": "functions/src/packages/expiryLogic.ts",
       "line": null,
       "message": "Module \"packages/expiryLogic\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
+      "file": "functions/src/reports/reportRules.ts",
+      "line": null,
+      "message": "Module \"reports/reportRules\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
+      "file": "functions/src/roles/dataExport.ts",
+      "line": null,
+      "message": "Module \"roles/dataExport\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
+      "file": "functions/src/roles/registrationDraft.ts",
+      "line": null,
+      "message": "Module \"roles/registrationDraft\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
+      "file": "functions/src/users/savedKeys.ts",
+      "line": null,
+      "message": "Module \"users/savedKeys\" has exports but is not imported from index.ts.",
       "suggestion": "Export or remove."
     },
     {
@@ -411,575 +402,44 @@
       "severity": "MEDIUM",
       "category": "consistency",
       "check": "Orphaned Module",
+      "file": "functions/src/website/officeLeadSync.ts",
+      "line": null,
+      "message": "Module \"website/officeLeadSync\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
       "file": "functions/src/website/sitemapXml.ts",
       "line": null,
       "message": "Module \"website/sitemapXml\" has exports but is not imported from index.ts.",
       "suggestion": "Export or remove."
     },
     {
-      "severity": "MEDIUM",
-      "category": "gradle",
-      "check": "Target SDK Compliance",
-      "file": "app/build.gradle.kts",
+      "severity": "LOW",
+      "category": "detekt",
+      "check": "Excessive Line Length",
+      "file": "app/src/main/java/com/example/data/auth/FirebaseSignedInUser.kt",
+      "line": 7,
+      "message": "Line has 175 characters (>160 limit).",
+      "suggestion": "Break line into multiple statements for readability."
+    },
+    {
+      "severity": "LOW",
+      "category": "detekt",
+      "check": "Long Parameter List",
+      "file": "app/src/main/java/com/example/service/ProHostMessagingService.kt",
       "line": null,
-      "message": "compileSdk is below Google Play requirements (must be 34+).",
-      "suggestion": "Update compileSdk and targetSdk to 35 or 36."
-    },
-    {
-      "severity": "LOW",
-      "category": "ux",
-      "check": "Screen Error State",
-      "file": "app/src/main/java/com/example/ui/screens/DiscoveryScreen.kt",
-      "line": null,
-      "message": "Screen has no visible error feedback.",
-      "suggestion": "Add errorMessage to state and display in Snackbar/Text."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/data/model/DataModels.kt",
-      "line": 1500,
-      "message": "Line has 170 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/data/repository/ProHostRepository.kt",
-      "line": 1071,
-      "message": "Line has 719 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/data/repository/ProHostRepository.kt",
-      "line": 1075,
-      "message": "Line has 182 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/data/repository/ProHostRepository.kt",
-      "line": 1087,
-      "message": "Line has 180 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/data/repository/ProHostRepository.kt",
-      "line": 1097,
-      "message": "Line has 165 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/data/repository/ProHostRepository.kt",
-      "line": 1170,
-      "message": "Line has 203 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
+      "message": "Function signature has 8 parameters (>7): fun showPhysicalNotification(\n            context:...",
+      "suggestion": "Group parameters into a data class/state holder object to reduce complexity."
     },
     {
       "severity": "LOW",
       "category": "detekt",
       "check": "Excessive Line Length",
       "file": "app/src/main/java/com/example/service/ProHostMessagingService.kt",
-      "line": 99,
-      "message": "Line has 167 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/ChangePriceSheet.kt",
-      "line": 188,
-      "message": "Line has 230 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/CommonComponents.kt",
-      "line": 1458,
-      "message": "Line has 181 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/CreateListingDialog.kt",
-      "line": 188,
-      "message": "Line has 170 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/CreateListingDialog.kt",
-      "line": 671,
-      "message": "Line has 164 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/CreateListingDialog.kt",
-      "line": 736,
-      "message": "Line has 181 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/CreateListingDialog.kt",
-      "line": 788,
-      "message": "Line has 166 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/CreateListingDialog.kt",
-      "line": 1129,
-      "message": "Line has 216 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/CreateListingDialog.kt",
-      "line": 1259,
-      "message": "Line has 168 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/CreateListingDialog.kt",
-      "line": 1324,
-      "message": "Line has 161 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/CreateListingDialog.kt",
-      "line": 1454,
-      "message": "Line has 184 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/CreateListingDialog.kt",
-      "line": 1455,
-      "message": "Line has 165 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/DateRangePickerRow.kt",
-      "line": 65,
-      "message": "Line has 175 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/DateRangePickerRow.kt",
-      "line": 70,
-      "message": "Line has 169 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/EditListingDialog.kt",
-      "line": 54,
-      "message": "Line has 164 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/InAppUpdateBanner.kt",
-      "line": 84,
-      "message": "Line has 181 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/KycCompletionBanner.kt",
-      "line": 85,
-      "message": "Line has 175 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/KycCompletionBanner.kt",
-      "line": 98,
-      "message": "Line has 166 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/LegalDocumentDialog.kt",
-      "line": 207,
-      "message": "Line has 170 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/OwnerIncomingRequestsView.kt",
-      "line": 334,
-      "message": "Line has 168 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/OwnerIncomingRequestsView.kt",
-      "line": 438,
-      "message": "Line has 256 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/OwnerIncomingRequestsView.kt",
-      "line": 439,
-      "message": "Line has 246 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/OwnerIncomingRequestsView.kt",
-      "line": 440,
-      "message": "Line has 183 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/RentalBookingDialog.kt",
-      "line": 159,
-      "message": "Line has 169 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/RentalBookingDialog.kt",
-      "line": 487,
-      "message": "Line has 165 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/RentalBookingDialog.kt",
-      "line": 493,
-      "message": "Line has 168 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/RentalBookingDialog.kt",
-      "line": 729,
-      "message": "Line has 162 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/RentalBookingDialog.kt",
-      "line": 744,
-      "message": "Line has 181 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/RentalBookingDialog.kt",
-      "line": 761,
-      "message": "Line has 194 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/RentalBookingDialog.kt",
-      "line": 768,
-      "message": "Line has 162 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/RentalBookingDialog.kt",
-      "line": 778,
-      "message": "Line has 164 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/RentalBookingDialog.kt",
-      "line": 803,
-      "message": "Line has 183 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/RentalBookingDialog.kt",
-      "line": 829,
-      "message": "Line has 190 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/RentalBookingDialog.kt",
-      "line": 841,
-      "message": "Line has 181 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/RentalBookingDialog.kt",
-      "line": 860,
-      "message": "Line has 180 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/RentalBookingDialog.kt",
-      "line": 863,
-      "message": "Line has 165 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/RentalBookingDialog.kt",
-      "line": 881,
-      "message": "Line has 183 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/RentalBookingDialog.kt",
-      "line": 887,
-      "message": "Line has 164 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/RentalBookingDialog.kt",
-      "line": 897,
-      "message": "Line has 161 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/RentalBookingDialog.kt",
-      "line": 1507,
-      "message": "Line has 171 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/RentalStrategyEditors.kt",
-      "line": 64,
-      "message": "Line has 170 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/RentalStrategyEditors.kt",
-      "line": 65,
-      "message": "Line has 175 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/RentalStrategyEditors.kt",
-      "line": 66,
-      "message": "Line has 172 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/RentalStrategyEditors.kt",
-      "line": 67,
-      "message": "Line has 178 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/RentalStrategyEditors.kt",
-      "line": 305,
-      "message": "Line has 181 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/RentalStrategyEditors.kt",
-      "line": 379,
-      "message": "Line has 181 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/SpaceAvailabilityCalendarView.kt",
-      "line": 110,
-      "message": "Line has 171 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/SubdivisionForm.kt",
-      "line": 284,
-      "message": "Line has 191 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/SubdivisionForm.kt",
-      "line": 285,
-      "message": "Line has 196 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/SubdivisionForm.kt",
-      "line": 467,
-      "message": "Line has 163 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/SubdivisionForm.kt",
-      "line": 480,
-      "message": "Line has 172 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/SubdivisionForm.kt",
-      "line": 541,
-      "message": "Line has 169 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/SubdivisionForm.kt",
-      "line": 712,
-      "message": "Line has 173 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/SubdivisionForm.kt",
-      "line": 841,
-      "message": "Line has 165 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/dialogs/DrawerDialogsHandler.kt",
-      "line": 177,
+      "line": 100,
       "message": "Line has 167 characters (>160 limit).",
       "suggestion": "Break line into multiple statements for readability."
     },
@@ -988,7 +448,16 @@
       "category": "detekt",
       "check": "Excessive Line Length",
       "file": "app/src/main/java/com/example/ui/components/dialogs/DrawerDialogsHandler.kt",
-      "line": 226,
+      "line": 187,
+      "message": "Line has 164 characters (>160 limit).",
+      "suggestion": "Break line into multiple statements for readability."
+    },
+    {
+      "severity": "LOW",
+      "category": "detekt",
+      "check": "Excessive Line Length",
+      "file": "app/src/main/java/com/example/ui/components/dialogs/DrawerDialogsHandler.kt",
+      "line": 236,
       "message": "Line has 163 characters (>160 limit).",
       "suggestion": "Break line into multiple statements for readability."
     },
@@ -997,7 +466,7 @@
       "category": "detekt",
       "check": "Excessive Line Length",
       "file": "app/src/main/java/com/example/ui/components/dialogs/DrawerDialogsHandler.kt",
-      "line": 361,
+      "line": 371,
       "message": "Line has 161 characters (>160 limit).",
       "suggestion": "Break line into multiple statements for readability."
     },
@@ -1006,7 +475,7 @@
       "category": "detekt",
       "check": "Excessive Line Length",
       "file": "app/src/main/java/com/example/ui/components/dialogs/DrawerDialogsHandler.kt",
-      "line": 449,
+      "line": 459,
       "message": "Line has 166 characters (>160 limit).",
       "suggestion": "Break line into multiple statements for readability."
     },
@@ -1015,890 +484,8 @@
       "category": "detekt",
       "check": "Excessive Line Length",
       "file": "app/src/main/java/com/example/ui/components/dialogs/DrawerDialogsHandler.kt",
-      "line": 462,
-      "message": "Line has 179 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Long Parameter List",
-      "file": "app/src/main/java/com/example/ui/components/drawer/AppDrawerContent.kt",
-      "line": null,
-      "message": "Function signature has 8 parameters (>7): fun SpecialistDrawerContent(\n    currentUser: AppU...",
-      "suggestion": "Group parameters into a data class/state holder object to reduce complexity."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/components/drawer/DrawerIdentityCard.kt",
-      "line": 237,
-      "message": "Line has 174 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/navigation/AppNavTab.kt",
-      "line": 23,
-      "message": "Line has 162 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/navigation/ProHostNavGraph.kt",
-      "line": 122,
-      "message": "Line has 162 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Long Parameter List",
-      "file": "app/src/main/java/com/example/ui/screens/AvailabilitySheet.kt",
-      "line": null,
-      "message": "Function signature has 16 parameters (>7): fun AvailabilitySheet(\n    liveSpace: SpaceListing...",
-      "suggestion": "Group parameters into a data class/state holder object to reduce complexity."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/AvailabilitySheet.kt",
-      "line": 149,
-      "message": "Line has 187 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/AvailabilitySheet.kt",
-      "line": 207,
-      "message": "Line has 172 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/AvailabilitySheet.kt",
-      "line": 267,
-      "message": "Line has 169 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/AvailabilitySheet.kt",
-      "line": 332,
-      "message": "Line has 178 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/AvailabilitySheet.kt",
-      "line": 347,
-      "message": "Line has 186 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/AvailabilitySheet.kt",
-      "line": 353,
-      "message": "Line has 206 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/AvailabilitySheet.kt",
-      "line": 377,
-      "message": "Line has 182 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/AvailabilitySheet.kt",
-      "line": 392,
-      "message": "Line has 191 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/AvailabilitySheet.kt",
-      "line": 415,
-      "message": "Line has 171 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/AvailabilitySheet.kt",
-      "line": 418,
-      "message": "Line has 174 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/AvailabilitySheet.kt",
-      "line": 432,
-      "message": "Line has 169 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/AvailabilitySheet.kt",
-      "line": 445,
-      "message": "Line has 191 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/AvailabilitySheet.kt",
-      "line": 466,
-      "message": "Line has 171 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/AvailabilitySheet.kt",
-      "line": 469,
-      "message": "Line has 174 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/AvailabilitySheet.kt",
-      "line": 483,
-      "message": "Line has 169 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/AvailabilitySheet.kt",
-      "line": 485,
-      "message": "Line has 172 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/AvailabilitySheet.kt",
-      "line": 492,
-      "message": "Line has 191 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/AvailabilitySheet.kt",
-      "line": 543,
-      "message": "Line has 171 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/AvailabilitySheet.kt",
-      "line": 639,
-      "message": "Line has 166 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/AvailabilitySheet.kt",
-      "line": 640,
-      "message": "Line has 169 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/AvailabilitySheet.kt",
-      "line": 643,
-      "message": "Line has 162 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/AvailabilitySheet.kt",
-      "line": 654,
-      "message": "Line has 168 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/DiscoveryScreen.kt",
-      "line": 506,
-      "message": "Line has 175 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/ManageListingScreen.kt",
-      "line": 151,
-      "message": "Line has 178 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/ManageListingScreen.kt",
-      "line": 297,
-      "message": "Line has 161 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/ManageListingScreen.kt",
-      "line": 310,
-      "message": "Line has 175 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/ManageListingScreen.kt",
-      "line": 323,
-      "message": "Line has 168 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/ManageListingScreen.kt",
-      "line": 377,
-      "message": "Line has 164 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/ManageListingScreen.kt",
-      "line": 391,
-      "message": "Line has 172 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/ManageListingScreen.kt",
-      "line": 486,
-      "message": "Line has 173 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/MyBookingsScreen.kt",
-      "line": 66,
-      "message": "Line has 187 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/MyBookingsScreen.kt",
-      "line": 593,
-      "message": "Line has 201 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/MyBookingsScreen.kt",
-      "line": 618,
-      "message": "Line has 201 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/MyBookingsScreen.kt",
-      "line": 649,
-      "message": "Line has 165 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/MyBookingsScreen.kt",
-      "line": 699,
+      "line": 472,
       "message": "Line has 176 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/MyBookingsScreen.kt",
-      "line": 741,
-      "message": "Line has 168 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/MyBookingsScreen.kt",
-      "line": 754,
-      "message": "Line has 176 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/MyBookingsScreen.kt",
-      "line": 863,
-      "message": "Line has 165 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/MyBookingsScreen.kt",
-      "line": 876,
-      "message": "Line has 176 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/MyBookingsScreen.kt",
-      "line": 885,
-      "message": "Line has 164 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/OwnerAnalyticsScreen.kt",
-      "line": 350,
-      "message": "Line has 222 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/OwnerAnalyticsScreen.kt",
-      "line": 395,
-      "message": "Line has 167 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/OwnerAnalyticsScreen.kt",
-      "line": 405,
-      "message": "Line has 172 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/OwnerHubScreen.kt",
-      "line": 252,
-      "message": "Line has 183 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/OwnerHubScreen.kt",
-      "line": 431,
-      "message": "Line has 170 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/OwnerHubScreen.kt",
-      "line": 433,
-      "message": "Line has 203 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/OwnerHubScreen.kt",
-      "line": 480,
-      "message": "Line has 165 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/OwnerHubScreen.kt",
-      "line": 648,
-      "message": "Line has 168 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/OwnerHubScreen.kt",
-      "line": 745,
-      "message": "Line has 162 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/OwnerHubScreen.kt",
-      "line": 750,
-      "message": "Line has 164 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/OwnerHubScreen.kt",
-      "line": 799,
-      "message": "Line has 161 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/OwnerHubScreen.kt",
-      "line": 821,
-      "message": "Line has 176 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/OwnerHubScreen.kt",
-      "line": 822,
-      "message": "Line has 188 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/OwnerHubScreen.kt",
-      "line": 858,
-      "message": "Line has 182 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/OwnerHubScreen.kt",
-      "line": 891,
-      "message": "Line has 164 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/OwnerHubScreen.kt",
-      "line": 933,
-      "message": "Line has 169 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/OwnerHubScreen.kt",
-      "line": 965,
-      "message": "Line has 162 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/OwnerHubScreen.kt",
-      "line": 977,
-      "message": "Line has 187 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/OwnerHubScreen.kt",
-      "line": 989,
-      "message": "Line has 173 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/OwnerRentingProgressScreen.kt",
-      "line": 400,
-      "message": "Line has 194 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/OwnerRentingProgressScreen.kt",
-      "line": 416,
-      "message": "Line has 176 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Long Parameter List",
-      "file": "app/src/main/java/com/example/ui/screens/OwnerSubscriptionsScreen.kt",
-      "line": null,
-      "message": "Function signature has 8 parameters (>7): fun PremiumHero(\n    currentPlanId: String?,\n    p...",
-      "suggestion": "Group parameters into a data class/state holder object to reduce complexity."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Long Parameter List",
-      "file": "app/src/main/java/com/example/ui/screens/OwnerSubscriptionsScreen.kt",
-      "line": null,
-      "message": "Function signature has 8 parameters (>7): fun PlanTile(\n    kind: PlayCatalog.PlanKind,\n    ...",
-      "suggestion": "Group parameters into a data class/state holder object to reduce complexity."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/OwnerSubscriptionsScreen.kt",
-      "line": 304,
-      "message": "Line has 172 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/OwnerSubscriptionsScreen.kt",
-      "line": 305,
-      "message": "Line has 188 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/OwnerSubscriptionsScreen.kt",
-      "line": 337,
-      "message": "Line has 162 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/OwnerSubscriptionsScreen.kt",
-      "line": 467,
-      "message": "Line has 161 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/OwnerSubscriptionsScreen.kt",
-      "line": 708,
-      "message": "Line has 181 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/OwnerSubscriptionsScreen.kt",
-      "line": 738,
-      "message": "Line has 197 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/OwnerSubscriptionsScreen.kt",
-      "line": 902,
-      "message": "Line has 161 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/OwnerSubscriptionsScreen.kt",
-      "line": 919,
-      "message": "Line has 161 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/OwnerSubscriptionsScreen.kt",
-      "line": 922,
-      "message": "Line has 198 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/OwnerSubscriptionsScreen.kt",
-      "line": 965,
-      "message": "Line has 193 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/OwnerSubscriptionsScreen.kt",
-      "line": 1041,
-      "message": "Line has 165 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/OwnerSubscriptionsScreen.kt",
-      "line": 1042,
-      "message": "Line has 169 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/OwnerSubscriptionsScreen.kt",
-      "line": 1132,
-      "message": "Line has 177 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Long Parameter List",
-      "file": "app/src/main/java/com/example/ui/screens/RoomCards.kt",
-      "line": null,
-      "message": "Function signature has 10 parameters (>7): fun DetailsBookingBar(\n    roomName: String?,\n    ...",
-      "suggestion": "Group parameters into a data class/state holder object to reduce complexity."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/SpaceDetailsScreen.kt",
-      "line": 495,
-      "message": "Line has 163 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/SpaceDetailsScreen.kt",
-      "line": 645,
-      "message": "Line has 162 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/SpaceDetailsScreen.kt",
-      "line": 697,
-      "message": "Line has 225 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/SpaceDetailsScreen.kt",
-      "line": 698,
-      "message": "Line has 164 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/SpaceDetailsScreen.kt",
-      "line": 748,
-      "message": "Line has 184 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/SpecialistProfileScreen.kt",
-      "line": 218,
-      "message": "Line has 182 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/SpecialistProfileScreen.kt",
-      "line": 460,
-      "message": "Line has 174 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/SpecialistProfileScreen.kt",
-      "line": 461,
-      "message": "Line has 192 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/SpecialistProfileScreen.kt",
-      "line": 596,
-      "message": "Line has 175 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/SpecialistProfileScreen.kt",
-      "line": 597,
-      "message": "Line has 170 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/SpecialistProfileScreen.kt",
-      "line": 598,
-      "message": "Line has 171 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/SpecialistProfileScreen.kt",
-      "line": 623,
-      "message": "Line has 193 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/SpecialistProfileScreen.kt",
-      "line": 681,
-      "message": "Line has 183 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/SpecialistProfileScreen.kt",
-      "line": 720,
-      "message": "Line has 193 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/SpecialistProfileScreen.kt",
-      "line": 1008,
-      "message": "Line has 176 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/SpecialistProfileScreen.kt",
-      "line": 1074,
-      "message": "Line has 164 characters (>160 limit).",
       "suggestion": "Break line into multiple statements for readability."
     },
     {
@@ -1933,7 +520,7 @@
       "category": "detekt",
       "check": "Excessive Line Length",
       "file": "app/src/main/java/com/example/ui/screens/admin/AdminListingsTab.kt",
-      "line": 252,
+      "line": 253,
       "message": "Line has 163 characters (>160 limit).",
       "suggestion": "Break line into multiple statements for readability."
     },
@@ -1942,7 +529,7 @@
       "category": "detekt",
       "check": "Excessive Line Length",
       "file": "app/src/main/java/com/example/ui/screens/admin/AdminListingsTab.kt",
-      "line": 303,
+      "line": 304,
       "message": "Line has 169 characters (>160 limit).",
       "suggestion": "Break line into multiple statements for readability."
     },
@@ -1960,118 +547,46 @@
       "category": "detekt",
       "check": "Excessive Line Length",
       "file": "app/src/main/java/com/example/ui/screens/admin/AdminUsersTab.kt",
-      "line": 106,
+      "line": 107,
       "message": "Line has 167 characters (>160 limit).",
       "suggestion": "Break line into multiple statements for readability."
     },
     {
       "severity": "LOW",
       "category": "detekt",
-      "check": "Long Parameter List",
-      "file": "app/src/main/java/com/example/ui/screens/auth/AuthSteps.kt",
-      "line": null,
-      "message": "Function signature has 8 parameters (>7): fun RegistrationStepScaffold(\n    step: Int,\n    t...",
-      "suggestion": "Group parameters into a data class/state holder object to reduce complexity."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
       "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/auth/AuthSteps.kt",
-      "line": 383,
-      "message": "Line has 162 characters (>160 limit).",
+      "file": "app/src/main/java/com/example/ui/viewmodel/BillingController.kt",
+      "line": 79,
+      "message": "Line has 166 characters (>160 limit).",
       "suggestion": "Break line into multiple statements for readability."
     },
     {
       "severity": "LOW",
       "category": "detekt",
       "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/screens/auth/AuthSteps.kt",
-      "line": 464,
-      "message": "Line has 168 characters (>160 limit).",
+      "file": "app/src/main/java/com/example/ui/viewmodel/BillingController.kt",
+      "line": 315,
+      "message": "Line has 191 characters (>160 limit).",
       "suggestion": "Break line into multiple statements for readability."
     },
     {
       "severity": "LOW",
       "category": "detekt",
       "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/util/PriceChange.kt",
-      "line": 98,
-      "message": "Line has 182 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/util/PriceChange.kt",
-      "line": 108,
-      "message": "Line has 175 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/viewmodel/ProHostViewModel.kt",
-      "line": 663,
-      "message": "Line has 169 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/viewmodel/ProHostViewModel.kt",
-      "line": 1084,
-      "message": "Line has 186 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/viewmodel/ProHostViewModel.kt",
-      "line": 1141,
-      "message": "Line has 171 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/viewmodel/ProHostViewModel.kt",
-      "line": 1171,
-      "message": "Line has 164 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/viewmodel/ProHostViewModel.kt",
-      "line": 1224,
-      "message": "Line has 189 characters (>160 limit).",
-      "suggestion": "Break line into multiple statements for readability."
-    },
-    {
-      "severity": "LOW",
-      "category": "detekt",
-      "check": "Excessive Line Length",
-      "file": "app/src/main/java/com/example/ui/viewmodel/ProHostViewModel.kt",
-      "line": 1327,
-      "message": "Line has 165 characters (>160 limit).",
+      "file": "app/src/main/java/com/example/ui/viewmodel/BillingController.kt",
+      "line": 318,
+      "message": "Line has 199 characters (>160 limit).",
       "suggestion": "Break line into multiple statements for readability."
     }
   ],
   "passes": [
     {
       "check": "CF Name Consistency",
-      "message": "All 21 getHttpsCallable() calls match exported functions in index.ts."
+      "message": "All 22 getHttpsCallable() calls match exported functions in index.ts."
     },
     {
       "check": "Firestore Rules Coverage",
-      "message": "All 18 Firestore collections used in Cloud Functions are covered."
+      "message": "All 14 Firestore collections used in Cloud Functions are covered."
     },
     {
       "check": "Empty Catch Block",
@@ -2083,7 +598,11 @@
     },
     {
       "check": "Screen Loading State",
-      "message": "15/16 screens have a loading indicator."
+      "message": "3/3 screens have a loading indicator."
+    },
+    {
+      "check": "Screen Error State",
+      "message": "All screens surface error feedback."
     },
     {
       "check": "Screen Empty State",
@@ -2104,10 +623,6 @@
     {
       "check": "AuthStep Completeness",
       "message": "All AuthStep values are referenced in UI."
-    },
-    {
-      "check": "TypeScript Safety",
-      "message": "No unsafe as any or unguarded snap.data()! found."
     },
     {
       "check": "Navigation Graph",
@@ -2170,6 +685,10 @@
       "message": "All components with intent filters have explicit exported attributes; permissions validated."
     },
     {
+      "check": "Gradle Build Config Audit",
+      "message": "SDK targets compliant, release signing configured, R8 and shrinking enabled."
+    },
+    {
       "check": "Code Style Enforcement",
       "message": "Standard spacing and style guidelines adhered to."
     },
@@ -2184,6 +703,10 @@
     {
       "check": "Design System Tokens",
       "message": "No Toasts in UI, no text under 12 sp, radii and elevations come from tokens."
+    },
+    {
+      "check": "KMP Rules",
+      "message": "commonMain is platform-free, no :shared/:app facade clashes, no Kotlin boxes built in Swift, Coil decoder kept."
     }
   ]
 }

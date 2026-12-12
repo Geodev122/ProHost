@@ -1,7 +1,13 @@
 import { onDocumentWritten } from "firebase-functions/v2/firestore";
+import { logger } from "firebase-functions/v2";
+import { getFirestore } from "firebase-admin/firestore";
 import { recordAuditLog } from "../lib/auditLog";
 import { isPerAttendee, tiersFor, AttendeeTierDoc } from "../lib/attendeePricing";
 import { pricingFromLegacyFormula } from "./legacyPricing";
+import { runAs } from "../lib/runtimeIdentity";
+import { exceedsListingLimit } from "../billing/playCatalog";
+import { keepUsedSlots, SlotBookingDoc, SlotListingDoc } from "./slotUsage";
+import { todayIso } from "../bookings/bookingTerms";
 
 /** Minimal shape of the parts of a workspace_listings document this validates —
  * mirrors SpaceListing.toFirestoreMap()'s key names (DataModels.kt), not the
@@ -39,6 +45,7 @@ interface SubdivisionDoc {
 }
 
 export interface WorkspaceListingDoc {
+  ownerId?: string;
   status?: string;
   ownershipProofUrl?: string | null;
   lat?: number;
@@ -132,10 +139,14 @@ function subdivisionHasRealPrice(sub: SubdivisionDoc): boolean {
  * the instant a payment settles, whatever incomplete state that Draft was
  * saved in. Returns human-readable problems; empty means valid.
  */
+/** The reason shown on a listing the single-listing plan can't keep published (owner, 22 Nov 2026). */
+export const PLAN_LIMIT_REASON = "Your plan publishes 1 listing. Upgrade to ProHost Premium (unlimited) to publish more.";
+
 export function validateListingForPublish(listing: WorkspaceListingDoc): string[] {
   const problems: string[] = [];
 
-  if (!listing.lat || !listing.lng) {
+  // locationPinned === false: the draft was autosaved before the host dropped the pin, so lat/lng are only a guess.
+  if (!listing.lat || !listing.lng || (listing as { locationPinned?: boolean }).locationPinned === false) {
     problems.push("Missing pinned map location.");
   }
 
@@ -178,15 +189,68 @@ export function validateListingForPublish(listing: WorkspaceListingDoc): string[
  * made.
  */
 export const onWorkspaceListingPublishValidation = onDocumentWritten(
-  "workspace_listings/{spaceId}",
+  { document: "workspace_listings/{spaceId}", ...runAs("triggers") },
   async (event) => {
     const after = event.data?.after;
     if (!after?.exists) return;
     const data = after.data() as WorkspaceListingDoc;
-    if (data.status !== undefined && data.status !== "ACTIVE") return;
+
+    // Owner rule (28 Nov 2026): a slot a pending or accepted booking still uses can't be switched off. The app keeps such
+    // slots on before saving (SlotUsage.kt); this puts them back for any other writer. The write retriggers this function,
+    // which then finds nothing left to restore.
+    const prior = event.data?.before?.exists ? (event.data.before.data() as SlotListingDoc) : null;
+    const slotsTouched = (d: SlotListingDoc | WorkspaceListingDoc) =>
+      JSON.stringify([(d as SlotListingDoc).pricing ?? null, (d as SlotListingDoc).subdivisions ?? null, (d as SlotListingDoc).schedule?.closedDates ?? null]);
+    if (prior && slotsTouched(prior) !== slotsTouched(data)) {
+      const snap = await getFirestore().collection("booking_requests")
+        .where("spaceId", "==", event.params.spaceId).where("status", "in", ["PENDING", "ACCEPTED"]).get();
+      const bookings = snap.docs.map((d) => ({ id: d.id, ...(d.data() as SlotBookingDoc) }));
+      const { patch, kept } = keepUsedSlots(event.params.spaceId, prior, data as SlotListingDoc, bookings, todayIso());
+      if (kept.length) {
+        await after.ref.update({ ...patch, updatedAt: Date.now() });
+        logger.info("listing_slots_kept", { spaceId: event.params.spaceId, kept });
+        return;
+      }
+    }
+    // Drafts / paused listings: keep the shown reasons current (clients may not write them), so a fixed draft
+    // stops showing old ones.
+    if (data.status !== undefined && data.status !== "ACTIVE") {
+      const stored = (data as { publishBlockedReasons?: string[] }).publishBlockedReasons ?? [];
+      if (stored.length) {
+        const now = validateListingForPublish(data);
+        const kept = stored.filter((r) => r === PLAN_LIMIT_REASON || now.includes(r));
+        if (kept.length !== stored.length) await after.ref.update({ publishBlockedReasons: kept });
+      }
+      return;
+    }
 
     const problems = validateListingForPublish(data);
-    if (problems.length === 0) return;
+    // The single-listing plan (ownerListingLimit on the owner's profile) publishes one listing at a time.
+    const beforeData = event.data?.before?.exists ? (event.data.before.data() as WorkspaceListingDoc) : null;
+    const justPublished = !beforeData || (beforeData.status !== undefined && beforeData.status !== "ACTIVE");
+    if (problems.length === 0 && justPublished && typeof data.ownerId === "string" && data.ownerId) {
+      const db = getFirestore();
+      const owner = await db.collection("user_profiles").doc(data.ownerId).get();
+      const limit = owner.data()?.ownerListingLimit;
+      if (typeof limit === "number") {
+        const live = await db.collection("workspace_listings").where("ownerId", "==", data.ownerId).where("status", "==", "ACTIVE").get();
+        // Two listings published at the same moment see each other: only the later one (updatedAt, then id) goes back
+        // to Draft, so the host keeps one live instead of none.
+        const mine = Number((data as { updatedAt?: number }).updatedAt ?? 0);
+        const others = live.docs.filter((d) => {
+          if (d.id === event.params.spaceId) return false;
+          const theirs = Number(d.data()?.updatedAt ?? 0);
+          return theirs < mine || (theirs === mine && d.id < event.params.spaceId) || !mine;
+        }).length;
+        if (exceedsListingLimit(limit, others)) problems.push(PLAN_LIMIT_REASON);
+      }
+    }
+    if (problems.length === 0) {
+      if (((data as { publishBlockedReasons?: string[] }).publishBlockedReasons ?? []).length) {
+        await after.ref.update({ publishBlockedReasons: [] });
+      }
+      return;
+    }
 
     await after.ref.set(
       { status: "DRAFT", publishBlockedReasons: problems, updatedAt: Date.now() },

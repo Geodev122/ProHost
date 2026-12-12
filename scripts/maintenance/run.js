@@ -3,14 +3,17 @@
 // Functions code (functions/lib) so every step is the same logic as the admin buttons.
 //
 //   node scripts/maintenance/run.js audit            read-only integrity + billing health report
+//   node scripts/maintenance/run.js activityaudit [days]  read-only: Admin Activity log by method/principal (IAM, keys, APIs, VMs flagged), Cloud Run warnings, VMs
 //   node scripts/maintenance/run.js j8               production data hygiene (backup → cleanup)
 //   node scripts/maintenance/run.js retiregrowth     retired plans (growth/enterprise): holders → permanent grant, rows closed
 //   node scripts/maintenance/run.js occupancy        rebuild booking_occupancy from ACCEPTED bookings
+//   node scripts/maintenance/run.js lifecycle [apply]     Storage retention: delete listing_verification_docs/ and booking_agreements/ after 365 days (dry run shows the bucket's rules)
+//   node scripts/maintenance/run.js ttl [apply]           Firestore TTL policies on notifications.ttlAt (48 h) and mail.expireAt (30 d): dry run shows state, apply creates them
 //   node scripts/maintenance/run.js favrecount [apply] listing save counts (favoriteCount) recounted from user_profiles.savedSpaceIds,
 //                                                    the owner's own save excluded; dry run prints counts only, apply writes
 //   node scripts/maintenance/run.js officeleadsmoke  live check of pro-host.tech/list-your-office: posts ONE test lead from
-//                                                    admin@pro-host.tech to websiteOfficeLead and checks the address-book tag, the
-//                                                    Leads-tab queue (ig_leads) and the admin email (no personal data printed)
+//                                                    admin@pro-host.tech to websiteOfficeLead (handed to the social agent's project,
+//                                                    recorded back through agentAdapter) and checks the contact book and admin email
 //   node scripts/maintenance/run.js emailauth        read-only: why sign-in emails fail (Auth config, mail, limits)
 //   node scripts/maintenance/run.js enableemaillink  turn on Firebase Auth "Email link (passwordless)" sign-in
 //   node scripts/maintenance/run.js mailtest         queue one test email to the extension's reply-to (owner) address
@@ -20,9 +23,10 @@
 //   node scripts/maintenance/run.js authuser UID     read-only: one account — Auth record, profile, audit log and the
 //                                                    sign-in calls around its creation, with a verdict on how it got in
 //                                                    (no provider = email 6-digit code: custom-token sign-in)
-//   node scripts/maintenance/run.js authconfig [apply|retire] email + password sign-in config: dry run prints it; apply sets
-//                                                    the password policy (8+, lowercase, number) and the authorized
-//                                                    domain; retire turns the old email code / magic link off
+//   node scripts/maintenance/run.js authconfig [apply|retire|retirephone] email + password sign-in config: dry run prints it;
+//                                                    apply sets the password policy (8+, lowercase, number) and the
+//                                                    authorized domain; retire turns the old email code / magic link off;
+//                                                    retirephone turns the unused phone provider off (only if no account uses it)
 //   node scripts/maintenance/run.js passwordinvites [send|resend] accounts from the retired email code / magic link:
 //                                                    dry run counts them; send mails each a 30-day "set your password" link
 //   node scripts/maintenance/run.js integrity [enable] Play Integrity: API state + a dummy decode with the functions'
@@ -35,22 +39,16 @@
 //                                                    address book, preview, a test campaign to admin@pro-host.tech
 //                                                    (waits for delivery), one contact-form request from
 //                                                    admin@pro-host.tech (waits for the email), /admin and /unsubscribe
-//   node scripts/maintenance/run.js igsetup [SHEET_ID] Instagram automation: stores IG_APP_SECRET / IG_ACCESS_TOKEN / IG_VERIFY_TOKEN
-//                                                    (GitHub secrets) in the server-only app_config/instagram, checks the token
-//                                                    belongs to the Instagram account, subscribes the webhook fields and
-//                                                    optionally stores the control-room Sheet id. Prints masked results only.
-//   node scripts/maintenance/run.js igsmoke          Instagram automation live check: webhook handshake, wrong token / bad
-//                                                    signature rejected, signed empty event accepted, config + health summary
-//   node scripts/maintenance/run.js igtest           Instagram pipeline test in dry-run: posts a signed synthetic comment ("link please"), a story reply, a text-less story reaction and a
-//                                                    STOP DM from a fake person to /ig-webhook, waits for the engine's decision
-//                                                    and prints what it would send. Refuses unless mode is dry-run. Sends nothing.
 //   node scripts/maintenance/run.js igmedia         read-only: the account's latest posts (type, slides, caption, permalink, a temporary image URL) and whether
 //                                                    the token may publish (content_publishing_limit); used to analyse the live grid
-//   node scripts/maintenance/run.js igpublish [ID]  publishes ONE item of marketing/social/captions.json (post11 | post12 | post13 | story | story_office | story_office_ar) to the Instagram
-//                                                    account (image post or Story) from https://pro-host.tech/social/<file>; without ID it only prints the plan
-//                                                    (dry run). Never publishes the same item twice (ig_stats/published); needs instagram_business_content_publish.
-//   node scripts/maintenance/run.js aiprobe         which Claude model/region the project can call on Vertex AI (functions service account)
-//   node scripts/maintenance/run.js aitest [MODEL]  runs the DM agent prompt on sample questions through Claude (nothing is sent anywhere)
+//   node scripts/maintenance/run.js igpublish [ID]  publishes ONE item of marketing/social/captions.json to the Instagram account: image post, carousel
+//                                                    (2-20 images/videos), Reel (with cover) or Story, from https://pro-host.tech/social/<file>
+//                                                    (shapes in scripts/maintenance/igplan.js); without ID it only prints the plan (dry run).
+//                                                    Never publishes the same item twice (ig_stats/published); needs instagram_business_content_publish.
+//   node scripts/maintenance/run.js iginsights [N]  read-only: Insights of the latest N posts (default 12; views, reach, saves, shares, watch time…) and the
+//                                                    account (last 7 and 28 days, followers); writes marketing/live/insights.json + insights.md
+//                                                    (committed by the workflow). Says plainly when the token lacks instagram_business_manage_insights.
+//   node scripts/maintenance/run.js apis [apply]     Google APIs the project no longer uses (aiplatform, cloudaicompanion, visionai): dry run shows state + who depends on them; code "apply" disables them
 //   node scripts/maintenance/run.js researchsetup [OPTS] prospect research agent (docs/RESEARCH_AGENT.md): stores META_SYSTEM_USER_TOKEN /
 //                                                    ANTHROPIC_API_KEY (GitHub secrets) in app_config/research_secrets, finds the Page + Instagram
 //                                                    account, applies OPTS (on | off | live | dry | to=a@x,b@y | sheet=ID | seeds=u1,u2 |
@@ -71,7 +69,8 @@ const LIB = path.join(__dirname, "../../functions/lib");
 const admin = require(path.join(__dirname, "../../functions/node_modules/firebase-admin"));
 
 const notice = (msg) => console.log(`::notice::${String(msg).replace(/\r?\n/g, " ")}`);
-const fail = (msg) => console.log(`::error::${String(msg).replace(/\r?\n/g, " ")}`);
+let failures = 0;
+const fail = (msg) => { failures++; console.log(`::error::${String(msg).replace(/\r?\n/g, " ")}`); };
 const ADMIN_REQ = (data = {}) => ({
   auth: { uid: "maintenance-workflow", token: { role: "ADMIN", email: "maintenance@pro-host.tech" } },
   data,
@@ -245,6 +244,85 @@ async function j8(db, auth) {
   }).then(() => "recorded"));
 }
 
+// Free ProHost Premium by an admin (owner, 28 Nov 2026), same server code as Admin › Packages › Grant Premium for free.
+// code: "<uid>" = dry run (account, role, current plan) · "<uid> unlimited|single apply" = grant WITHOUT the email ·
+// "<uid> email" = send the congratulation email for the account's current free grant. Addresses are masked in the log.
+async function grantpremium(db, auth, arg) {
+  const [uid, action, confirm] = String(arg || "").trim().split(/\s+/);
+  if (!uid) throw new Error("code = <uid> [unlimited|single apply | email]");
+  const mask = (e) => (e && e.includes("@") ? `${e[0]}***${e.slice(e.indexOf("@"))}` : "-");
+  const show = async (label) => {
+    const u = await auth.getUser(uid);
+    const p = (await db.collection("user_profiles").doc(uid).get()).data() || {};
+    notice(`${label}: ${p.displayCode || "?"} email=${mask(u.email)} claim=${(u.customClaims || {}).role || "-"} role=${p.role || "-"} ` +
+      `plan=${p.ownerPackageId || "-"} source=${p.entitlementSource || "-"} limit=${p.ownerListingLimit ?? "none"} ` +
+      `platform=${p.subscriptionPlatform || "-"} profile=${Object.keys(p).length > 0}`);
+    return p;
+  };
+  const before = await show("before");
+  const { adminGrantPremium, sendPremiumGrantEmail } = require(`${LIB}/admin/adminGrantPremium`);
+  if (action === "email") {
+    const tier = before.ownerPackageId === "admin_forced_single" ? "SINGLE" : "UNLIMITED";
+    if (before.entitlementSource !== "admin_forced") throw new Error("no free grant on this account: grant first");
+    await step(`email ${tier}`, async () => ((await sendPremiumGrantEmail(uid, tier)) ? "queued (mail collection)" : "NOT queued"));
+    // One in-app notification with the email (stored in the notification centre; reaches the phone once push is allowed).
+    const { sendPushToUser } = require(`${LIB}/lib/push`);
+    await step("push", async () => {
+      await sendPushToUser(uid, `Welcome to ProHost Premium ${tier === "SINGLE" ? "(1 listing)" : "Unlimited"}`,
+        "Your guide to publishing your first listing is in your email. Open Listings › Create listing to start.",
+        { category: "PACKAGE_ACTIVATED", targetTab: "manage_listings" });
+      return "sent (in-app notification centre + device if allowed)";
+    });
+    return;
+  }
+  if ((action === "unlimited" || action === "single") && confirm === "apply") {
+    await step(`grant ${action}`, async () => {
+      const r = await adminGrantPremium(uid, action.toUpperCase(), { uid: "maintenance", email: "maintenance@prohost.app" }, { sendEmail: false });
+      return `plan=${r.planId} email=${r.emailQueued ? "queued" : "not sent"}`;
+    });
+    await show("after");
+    return;
+  }
+  notice("dry run: code '<uid> unlimited apply' or '<uid> single apply' grants (no email); '<uid> email' sends the email");
+}
+
+// Retired-plan Google Play subscriptions (owner, 29 Nov 2026): the sync ignores retired products, so a stored ACTIVE status can be
+// stale. Dry run reads the live state of every retired-plan purchase; `apply` cancels the ones still renewing (Play v1
+// purchases.subscriptions.cancel: no refund, the subscription runs to its expiry and stops). Holders keep their admin grant.
+// Tokens are never printed.
+async function retiredsubcancel(db, arg) {
+  const SUPPORTED = new Set(["package_pro_mrr", "package_single_mrr"]);
+  const apply = String(arg || "").trim() === "apply";
+  const { GoogleAuth } = require(path.join(__dirname, "../../functions/node_modules/google-auth-library"));
+  const client = await new GoogleAuth({ scopes: ["https://www.googleapis.com/auth/androidpublisher"] }).getClient();
+  const base = "https://androidpublisher.googleapis.com/androidpublisher/v3/applications/app.geonajjar.prohost/purchases";
+  const live = async (token) => (await client.request({ url: `${base}/subscriptionsv2/tokens/${encodeURIComponent(token)}` })).data;
+  const retired = (await db.collection("subscriptions").get()).docs.filter((d) => d.data().productId && !SUPPORTED.has(d.data().productId) && d.data().purchaseToken);
+  if (!retired.length) { notice("retiredsubcancel: no retired-plan Play purchases on record"); return; }
+  for (const d of retired) {
+    const x = d.data();
+    const p = x.userId ? (await db.collection("user_profiles").doc(x.userId).get()).data() || {} : {};
+    const who = `${p.displayCode || "?"} (${x.productId}/${x.basePlanId || "-"}, grant=${p.entitlementSource || "-"})`;
+    let st;
+    try { st = await live(x.purchaseToken); } catch (e) { fail(`${who}: Play lookup failed ${e.response?.status || ""} ${e.message}`); continue; }
+    const auto = (st.lineItems || []).some((li) => li.autoRenewingPlan?.autoRenewEnabled);
+    const expiry = (st.lineItems || []).map((li) => li.expiryTime).filter(Boolean).sort().pop() || "-";
+    notice(`${who}: live=${st.subscriptionState} autoRenew=${auto} expiry=${expiry}`);
+    const renewing = auto && ["SUBSCRIPTION_STATE_ACTIVE", "SUBSCRIPTION_STATE_IN_GRACE_PERIOD", "SUBSCRIPTION_STATE_ON_HOLD", "SUBSCRIPTION_STATE_PAUSED"].includes(st.subscriptionState);
+    if (!renewing) { await d.ref.update({ liveState: st.subscriptionState || "", liveCheckedAt: Date.now() }).catch(() => undefined); continue; }
+    if (!apply) { notice(`${who}: would cancel (run again with code apply)`); continue; }
+    await step(`cancel ${p.displayCode || "?"}`, async () => {
+      await client.request({ url: `${base}/subscriptions/${encodeURIComponent(x.productId)}/tokens/${encodeURIComponent(x.purchaseToken)}:cancel`, method: "POST" });
+      const after = await live(x.purchaseToken);
+      const stillAuto = (after.lineItems || []).some((li) => li.autoRenewingPlan?.autoRenewEnabled);
+      await d.ref.update({ liveState: after.subscriptionState || "", retiredCancelledAt: Date.now(), liveCheckedAt: Date.now() });
+      const { recordAuditLog } = require(`${LIB}/lib/auditLog`);
+      await recordAuditLog({ actionType: "RETIRED_PLAN_CANCELLED", actorEmail: "maintenance@pro-host.tech", severity: "WARN", details: `${p.displayCode || "?"} ${x.productId}: Play subscription stopped renewing (owner request 29 Nov 2026)` }).catch(() => undefined);
+      return `live=${after.subscriptionState} autoRenew=${stillAuto}`;
+    });
+  }
+}
+
 async function retiregrowth(db) {
   // Only package_pro_mrr exists now. Whoever still has Pro Host through a retired plan keeps it
   // as a permanent admin grant (owner's decision, Oct 2026); every open billing row for a
@@ -302,6 +380,25 @@ async function retiregrowth(db) {
   }).then(() => "recorded"));
 }
 
+// Owner, 23 Nov 2026: saves moved from listings to rooms and the old listing saves are cleared (not converted). Removes every
+// savedSpaceIds entry without a room ("#"); favoritesSync lowers the counters. Counts only. Dry run unless code "apply".
+async function clearsaves(db, arg) {
+  await step(arg === "apply" ? "clearsaves apply" : "clearsaves (dry run)", async () => {
+    const w = arg === "apply" ? db.bulkWriter() : null;
+    let people = 0, removed = 0;
+    for (const d of (await db.collection("user_profiles").select("savedSpaceIds").get()).docs) {
+      const ids = d.get("savedSpaceIds");
+      if (!Array.isArray(ids) || ids.length === 0) continue;
+      const keep = ids.filter((x) => typeof x === "string" && x.includes("#"));
+      if (keep.length === ids.length) continue;
+      people++; removed += ids.length - keep.length;
+      if (w) w.update(d.ref, { savedSpaceIds: keep });
+    }
+    if (w) await w.close();
+    return `profiles=${people} oldSaves=${removed}${w ? " cleared" : " — run with code apply to clear"}`;
+  });
+}
+
 async function favrecount(db, arg) {
   // Counts only (no ids, no people). The trigger keeps favoriteCount current; this fixes drift and
   // the self-saves the old trigger counted.
@@ -310,7 +407,9 @@ async function favrecount(db, arg) {
     const savedBy = new Map();
     for (const d of (await db.collection("user_profiles").select("savedSpaceIds").get()).docs) {
       const ids = d.get("savedSpaceIds");
-      for (const id of new Set(Array.isArray(ids) ? ids.filter((x) => typeof x === "string" && x) : [])) {
+      // Saves are per room since 23 Nov 2026 ("<listingId>#<roomId>"); each counts for its listing.
+      for (const key of new Set(Array.isArray(ids) ? ids.filter((x) => typeof x === "string" && x) : [])) {
+        const id = key.split("#")[0];
         if (!savedBy.has(id)) savedBy.set(id, []);
         savedBy.get(id).push(d.id);
       }
@@ -330,6 +429,147 @@ async function favrecount(db, arg) {
     }
     if (w) await w.close();
     return `listings=${listings.size} changed=${changed} (up ${up}, down ${down}) totalSaves=${total}${w ? " written" : " — run with code apply to write"}`;
+  });
+}
+
+async function ttl(db, arg) {
+  // Firestore TTL policies (owner approved 9 Nov 2026): notifications.ttlAt (48 h, Timestamp mirror of expireAt) and
+  // mail.expireAt (30 days). Dry run lists the current state; code `apply` creates the policies (idempotent).
+  const project = process.env.GCLOUD_PROJECT;
+  const targets = [["notifications", "ttlAt"], ["mail", "expireAt"]];
+  const base = (group, field) => `https://firestore.googleapis.com/v1/projects/${project}/databases/(default)/collectionGroups/${group}/fields/${field}`;
+  for (const [group, field] of targets) {
+    await step(`ttl ${group}.${field}${arg === "apply" ? " apply" : ""}`, async () => {
+      const get = async () => {
+        const r = await googleApi(base(group, field));
+        if (!r.ok) throw new Error(`HTTP ${r.status} ${(await r.text()).slice(0, 200)}`);
+        return r.json();
+      };
+      let f = await get();
+      let note = "";
+      if (arg === "apply" && !f.ttlConfig) {
+        const r = await googleApi(`${base(group, field)}?updateMask=ttlConfig`, { method: "PATCH", body: JSON.stringify({ ttlConfig: {} }) });
+        if (!r.ok) throw new Error(`HTTP ${r.status} ${(await r.text()).slice(0, 200)}`);
+        note = " policy requested;";
+        f = await get();
+      }
+      return `${note} ttlState=${f.ttlConfig ? f.ttlConfig.state : "none"}${f.ttlConfig || arg === "apply" ? "" : " — run with code apply to create"}`;
+    });
+  }
+  await step("ttl backlog", async () => {
+    const now = new Date();
+    const mail = await db.collection("mail").where("expireAt", "<", now).count().get();
+    const n = await db.collectionGroup("notifications").where("expireAt", "<", Date.now()).count().get();
+    return `expired mail docs=${mail.data().count} expired notifications (old prune job handles these)=${n.data().count}`;
+  });
+}
+
+async function lifecycle(arg) {
+  // Storage retention (owner approved 9 Nov 2026, D16): verification documents and booking agreements are deleted
+  // about one year after upload (~ one year after review). Dry run prints the bucket's current rules; code `apply`
+  // adds (never replaces) the two rules. Age counts from upload, so an agreement for a booking longer than a year goes too.
+  const bucket = admin.storage().bucket().name;
+  const url = `https://storage.googleapis.com/storage/v1/b/${bucket}?fields=lifecycle`;
+  const WANT = ["listing_verification_docs/", "booking_agreements/"].map((prefix) => ({
+    action: { type: "Delete" }, condition: { age: 365, matchesPrefix: [prefix] },
+  }));
+  await step(arg === "apply" ? "lifecycle apply" : "lifecycle (dry run)", async () => {
+    const r = await googleApi(url);
+    if (!r.ok) throw new Error(`HTTP ${r.status} ${(await r.text()).slice(0, 200)}`);
+    const rules = (await r.json()).lifecycle?.rule || [];
+    const has = (w) => rules.some((x) => x.action?.type === "Delete" && x.condition?.age === 365 && JSON.stringify(x.condition.matchesPrefix) === JSON.stringify(w.condition.matchesPrefix));
+    const missing = WANT.filter((w) => !has(w));
+    const show = rules.map((x) => `${x.action?.type}:${JSON.stringify(x.condition)}`).join(" ; ") || "none";
+    if (arg === "apply" && missing.length) {
+      const p = await googleApi(`https://storage.googleapis.com/storage/v1/b/${bucket}`, { method: "PATCH", body: JSON.stringify({ lifecycle: { rule: [...rules, ...missing] } }) });
+      if (!p.ok) throw new Error(`HTTP ${p.status} ${(await p.text()).slice(0, 200)}`);
+      return `bucket=${bucket} added ${missing.length} rule(s); had: ${show}`;
+    }
+    return `bucket=${bucket} existing rules: ${show}; missing=${missing.length}${missing.length && arg !== "apply" ? " — run with code apply to add" : ""}`;
+  });
+}
+
+async function backups(arg) {
+  // Firestore backups (E12, 3 Dec 2026; already on: PITR, delete protection, daily 7 d + weekly 8 w). Dry run shows the database's protection, backup schedules and the
+  // newest backups; code `apply` adds one daily schedule kept 7 days and turns on delete protection (both idempotent).
+  // Code `drill` restores the newest backup into a temporary database `restore-drill`, counts a few collections there,
+  // compares with production, then deletes the temporary database (counts only, no data printed).
+  const project = process.env.GCLOUD_PROJECT;
+  const v1 = `https://firestore.googleapis.com/v1/projects/${project}`;
+  const json = async (r) => { if (!r.ok) throw new Error(`HTTP ${r.status} ${(await r.text()).slice(0, 200)}`); return r.json(); };
+  const dbInfo = await json(await googleApi(`${v1}/databases/(default)`));
+  const loc = dbInfo.locationId;
+  await step(arg === "apply" ? "backups apply" : "backups (dry run)", async () => {
+    let schedules = (await json(await googleApi(`${v1}/databases/(default)/backupSchedules`))).backupSchedules || [];
+    const notes = [];
+    if (arg === "apply" && !schedules.some((x) => x.dailyRecurrence)) {
+      await json(await googleApi(`${v1}/databases/(default)/backupSchedules`, { method: "POST", body: JSON.stringify({ retention: "604800s", dailyRecurrence: {} }) }));
+      notes.push("daily schedule created (7 days)");
+      schedules = (await json(await googleApi(`${v1}/databases/(default)/backupSchedules`))).backupSchedules || [];
+    }
+    let protection = dbInfo.deleteProtectionState || "UNSPECIFIED";
+    if (arg === "apply" && protection !== "DELETE_PROTECTION_ENABLED") {
+      await json(await googleApi(`${v1}/databases/(default)?updateMask=deleteProtectionState`, { method: "PATCH", body: JSON.stringify({ deleteProtectionState: "DELETE_PROTECTION_ENABLED" }) }));
+      notes.push("delete protection on"); protection = "DELETE_PROTECTION_ENABLED (requested)";
+    }
+    const show = schedules.map((x) => `${x.dailyRecurrence ? "daily" : x.weeklyRecurrence ? `weekly ${x.weeklyRecurrence.day}` : "?"} keep ${x.retention}`).join(", ") || "none";
+    return `${notes.length ? notes.join("; ") + "; " : ""}location=${loc} pitr=${dbInfo.pointInTimeRecoveryEnablement || "?"} deleteProtection=${protection} schedules=${show}${!schedules.length && arg !== "apply" ? " — run with code apply to add" : ""}`;
+  });
+  await step("backups list", async () => {
+    const list = ((await json(await googleApi(`${v1}/locations/${loc}/backups`))).backups || [])
+      .filter((b) => String(b.database || "").endsWith("/databases/(default)"))
+      .sort((a, b) => String(b.snapshotTime).localeCompare(String(a.snapshotTime)));
+    return `backups=${list.length}${list[0] ? ` newest=${list[0].snapshotTime} state=${list[0].state} expires=${list[0].expireTime}` : ""}`;
+  });
+  if (arg !== "drill") return;
+  await step("backups drill (restore into restore-drill, compare counts, delete)", async () => {
+    const id = "restore-drill";
+    const started = Date.now();
+    let snapshot = "(restore already started earlier)";
+    const existing = await googleApi(`${v1}/databases/${id}`);
+    if (!existing.ok) {
+      const list = ((await json(await googleApi(`${v1}/locations/${loc}/backups`))).backups || [])
+        .filter((b) => String(b.database || "").endsWith("/databases/(default)") && b.state === "READY")
+        .sort((a, b) => String(b.snapshotTime).localeCompare(String(a.snapshotTime)));
+      if (!list.length) return "no READY backup yet — run again after the first daily backup";
+      snapshot = list[0].snapshotTime;
+      let op = await json(await googleApi(`${v1}/databases:restore`, { method: "POST", body: JSON.stringify({ databaseId: id, backup: list[0].name }) }));
+      while (!op.done && Date.now() - started < 25 * 60 * 1000) {
+        await new Promise((r) => setTimeout(r, 15000));
+        op = await json(await googleApi(`https://firestore.googleapis.com/v1/${op.name}`));
+      }
+      if (op.error) throw new Error(`restore failed: ${JSON.stringify(op.error).slice(0, 200)}`);
+    }
+    const { getFirestore } = require(path.join(__dirname, "../../functions/node_modules/firebase-admin/lib/firestore/index.js"));
+    const drill = getFirestore(admin.app(), id);
+    const prod = admin.firestore();
+    const out = [];
+    try {
+      // The database exists before its data is ready: reads answer FAILED_PRECONDITION until the restore ends.
+      for (;;) {
+        try { await drill.collection("user_profiles").limit(1).get(); break; } catch (e) {
+          if (!/undergoing a restore|FAILED_PRECONDITION/.test(String(e.message)) || Date.now() - started > 40 * 60 * 1000) throw e;
+          await new Promise((r) => setTimeout(r, 30000));
+        }
+      }
+      const minutes = ((Date.now() - started) / 60000).toFixed(1);
+      for (const c of ["user_profiles", "workspace_listings", "booking_requests"]) {
+        const [a, b] = await Promise.all([drill.collection(c).count().get(), prod.collection(c).count().get()]);
+        out.push(`${c} restored=${a.data().count} now=${b.data().count}`);
+      }
+      out.unshift(`snapshot=${snapshot} readable after ${minutes} min`);
+    } finally {
+      let del = await googleApi(`${v1}/databases/${id}`, { method: "DELETE" });
+      let why = del.ok ? "" : (await del.text()).slice(0, 160);
+      if (!del.ok && /protection/i.test(why)) {
+        // A restored copy can carry delete protection: switch it off on the temporary copy only, then delete.
+        await googleApi(`${v1}/databases/${id}?updateMask=deleteProtectionState`, { method: "PATCH", body: JSON.stringify({ deleteProtectionState: "DELETE_PROTECTION_DISABLED" }) });
+        del = await googleApi(`${v1}/databases/${id}`, { method: "DELETE" });
+        why = del.ok ? "" : (await del.text()).slice(0, 160);
+      }
+      out.push(`temp database ${del.ok ? "deleted" : `NOT deleted (HTTP ${del.status}: ${why}) — run backups drill again to clean up`}`);
+    }
+    return out.join("; ");
   });
 }
 
@@ -577,6 +817,100 @@ async function authorphans(db, auth) {
   notice(`auditLog14d=${j(types)}`);
 }
 
+// Sign in with Apple accounts (24 Nov 2026: a tester's sign-up crashed and left an account with a private-relay address).
+// Lists them masked; code `delete:<uid>` deletes ONE Apple account whose profile was never completed (Auth user + the
+// incomplete profile doc), so the person can start again. Completed profiles are never deleted here.
+async function appleusers(db, auth, arg) {
+  const del = /^delete:(.+)$/.exec((arg || "").trim());
+  if (del) {
+    const uid = del[1].trim();
+    const u = await auth.getUser(uid);
+    if (!(u.providerData || []).some((p) => p.providerId === "apple.com")) throw new Error("not a Sign in with Apple account");
+    const ref = db.collection("user_profiles").doc(uid);
+    const snap = await ref.get();
+    const name = snap.exists ? String(snap.get("fullName") || "").trim() : "";
+    if (name) throw new Error("this account has a completed profile; not deleted (use the admin console)");
+    if (snap.exists) await ref.delete();
+    await auth.deleteUser(uid);
+    await db.collection("audit_security_logs").add({
+      actionType: "ADMIN_ACCOUNT_DELETED", targetUid: uid, reason: "incomplete Sign in with Apple sign-up (maintenance appleusers)",
+      timestamp: Date.now(), actor: "maintenance",
+    });
+    notice(`appleusers: deleted Auth user ${uid}${snap.exists ? " and its incomplete profile" : ""}`);
+    return;
+  }
+  let page; let n = 0;
+  do {
+    const r = await auth.listUsers(1000, page);
+    for (const u of r.users) {
+      const providers = (u.providerData || []).map((p) => p.providerId);
+      if (!providers.includes("apple.com")) continue;
+      n++;
+      const snap = await db.collection("user_profiles").doc(u.uid).get();
+      const name = snap.exists ? String(snap.get("fullName") || "").trim() : "";
+      const relay = /privaterelay\.appleid\.com$/i.test(u.email || "");
+      notice(`apple uid=${u.uid} email=${maskEmail(u.email)}${relay ? " (Hide My Email relay)" : ""} providers=${providers.join("+")} ` +
+        `created=${u.metadata.creationTime} lastSignIn=${u.metadata.lastSignInTime} profile=${snap.exists ? (name ? `complete (${name[0]}.)` : "INCOMPLETE") : "none"}`);
+    }
+    page = r.pageToken;
+  } while (page);
+  notice(`appleusers: ${n} Sign in with Apple account(s). Fresh start for an incomplete one: code delete:<uid>`);
+}
+
+// Crashlytics (no PII: issue titles, versions, top frames). code = days back (default 3), optional "android".
+async function crashes(arg) {
+  // Which account these calls run as (an account email, not key material), so a 403 names who lacks the role.
+  try {
+    const who = JSON.parse(require("fs").readFileSync(process.env.GOOGLE_APPLICATION_CREDENTIALS, "utf8")).client_email;
+    notice(`crashes: calling as ${who}`);
+  } catch { /* credentials file unreadable: the calls below still report their status */ }
+  const parts = (arg || "").trim().split(/\s+/).filter(Boolean);
+  const days = Number(parts.find((p) => /^\d+$/.test(p)) || 3);
+  const appId = parts.includes("android") ? "1:646730915838:android:345a7e12d5994456c8eaaf" : "1:646730915838:ios:b816bc76af193424c8eaaf";
+  const base = `https://firebasecrashlytics.googleapis.com/v1alpha/projects/646730915838/apps/${appId}`;
+  const start = new Date(Date.now() - days * 86400000).toISOString();
+  const end = new Date().toISOString();
+  const q = `filter.interval.start_time=${encodeURIComponent(start)}&filter.interval.end_time=${encodeURIComponent(end)}`;
+  if (parts.includes("enable")) {
+    // The Crashlytics read API (firebasecrashlytics.googleapis.com) is off by default; it only reads crash reports.
+    const r = await googleApi("https://serviceusage.googleapis.com/v1/projects/prohost-f766f/services/firebasecrashlytics.googleapis.com:enable", { method: "POST", body: "{}" });
+    notice(`crashes: enable Crashlytics API -> HTTP ${r.status}`);
+    await new Promise((ok) => setTimeout(ok, 60000));
+  }
+  const get = async (url) => {
+    const r = await googleApi(url, { method: "GET" });
+    const t = await r.text();
+    if (!r.ok) throw new Error(`HTTP ${r.status} ${t.slice(0, 300)}`);
+    return JSON.parse(t || "{}");
+  };
+  const issueIds = [];
+  try {
+    const rep = await get(`${base}/reports/topIssues?${q}&page_size=10`);
+    for (const g of rep.groups || []) {
+      const i = g.issue || {};
+      const m = (g.metrics || [])[0] || {};
+      if (i.id) issueIds.push(i.id);
+      notice(`issue ${i.id} ${i.errorType || ""} "${String(i.title || "").slice(0, 120)}" — ${String(i.subtitle || "").slice(0, 120)} events=${m.eventsCount || "?"} users=${m.impactedUsersCount || "?"}`);
+    }
+    if (!(rep.groups || []).length) notice(`crashes: no issues in the last ${days} day(s) (${appId.split(":")[2]})`);
+  } catch (e) { notice(`crashes: topIssues failed: ${e.message}`); }
+  // The events list needs an issue: read the latest 2 events of each of the top 4 issues.
+  for (const issueId of issueIds.slice(0, 4)) try {
+    const ev = await get(`${base}/events?${q}&filter.issue.id=${encodeURIComponent(issueId)}&page_size=2`);
+    for (const e of ev.events || []) {
+      const frames = [];
+      for (const x of [...(e.exceptions || []), ...(e.errors || []), ...(e.threads || []).filter((t) => t.crashed || t.blamed)]) {
+        for (const f of (x.frames || []).slice(0, 14)) frames.push(`${f.library || ""}:${f.symbol || f.address || ""}`.slice(0, 110));
+        if (frames.length) break;
+      }
+      const head = (e.exceptions || [])[0] || (e.errors || [])[0] || {};
+      notice(`event ${e.eventTime} v${(e.version || {}).displayVersion || "?"}(${(e.version || {}).buildVersion || "?"}) ${(e.issue || {}).id || ""} ` +
+        `${head.type || head.exceptionType || ""} ${String(head.exceptionMessage || head.reason || "").slice(0, 160)} | ${frames.join(" < ")}`.slice(0, 1800));
+    }
+    if (!(ev.events || []).length) notice(`crashes: no events returned for ${issueId}`);
+  } catch (e) { notice(`crashes: events for ${issueId} failed: ${e.message}`); }
+}
+
 const maskEmail = (e) => { if (!e) return ""; const at = e.indexOf("@"); return at <= 0 ? "***" : `${e[0]}***${e.slice(at)}`; };
 const redact = (v) => String(v || "").replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, (m) => maskEmail(m)).replace(/\s+/g, " ");
 // Sign-in method from the Auth record: no provider = custom token = the email 6-digit code (verifyEmailOtp /
@@ -597,7 +931,20 @@ async function logEntries(filter, pageSize = 200) {
 }
 
 async function authuser(db, auth, uid) {
-  if (!/^[A-Za-z0-9]{20,40}$/.test(String(uid || ""))) throw new Error("pass the Auth uid in the code input");
+  // An email address works too (owner support, 29 Nov 2026): it is looked up and only ever printed masked.
+  if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(uid || "").trim())) {
+    try { uid = (await auth.getUserByEmail(String(uid).trim().toLowerCase())).uid; }
+    catch (e) { if (e.code === "auth/user-not-found") { notice("auth: no Auth user with this email"); return; } throw e; }
+    const hasPassword = (await auth.getUser(uid)).providerData.some((p) => p.providerId === "password");
+    notice(`auth: found by email · password sign-in ${hasPassword ? "SET" : "NOT set (a password reset creates one)"}`);
+    // The reset / verify emails open Firebase's hosted action page; Firebase Hosting has been restricted since Nov 2026.
+    try {
+      const r = await fetch("https://prohost-f766f.firebaseapp.com/__/auth/action?mode=resetPassword&oobCode=probe&apiKey=probe&lang=en", { redirect: "manual" });
+      const body = (await r.text()).slice(0, 4000);
+      notice(`firebase action page: HTTP ${r.status} ${/Site Not Found/i.test(body) ? "SITE NOT FOUND (reset links cannot open)" : /firebase/i.test(body) ? "serves the Firebase auth handler (reset links open)" : "unexpected content"}`);
+    } catch (e) { notice(`firebase action page: unreachable (${e.message})`); }
+  }
+  if (!/^[A-Za-z0-9]{20,40}$/.test(String(uid || ""))) throw new Error("pass the Auth uid (or the email) in the code input");
   let u;
   try { u = await auth.getUser(uid); } catch (e) {
     if (e.code !== "auth/user-not-found") throw e;
@@ -664,6 +1011,41 @@ async function authuser(db, auth, uid) {
 
 // Function logs over the last N hours (default 48), grouped. GitHub shows at most 10 notices per step, so this
 // is its own task: one notice per severity, the top groups in each.
+// App Check readiness (roadmap E2): verified vs unverified callable traffic per function over N days (code = days, default 7),
+// from the app_check_verified / app_check_unverified log lines written by lib/callable.ts. Enforce only at >= 99 % verified.
+async function appcheck(arg) {
+  const days = Math.max(1, Math.min(30, parseInt(arg, 10) || 7));
+  await step(`appCheck${days}d`, async () => {
+    const project = process.env.GCLOUD_PROJECT;
+    const since = new Date(Date.now() - days * 24 * 3600 * 1000).toISOString();
+    const filter = `timestamp>="${since}" AND jsonPayload.message=("app_check_verified" OR "app_check_unverified")`;
+    const per = {};
+    let token = "";
+    let total = 0;
+    for (let page = 0; page < 20; page++) {
+      const res = await googleApi("https://logging.googleapis.com/v2/entries:list", {
+        method: "POST",
+        body: JSON.stringify({ resourceNames: [`projects/${project}`], filter, pageSize: 1000, ...(token ? { pageToken: token } : {}) }),
+      });
+      if (!res.ok) return `HTTP ${res.status} (CI account can't read logs)`;
+      const j = await res.json();
+      for (const e of j.entries || []) {
+        const fnName = e.jsonPayload?.fn || "unknown";
+        per[fnName] = per[fnName] || { ok: 0, no: 0 };
+        if (e.jsonPayload?.message === "app_check_verified") per[fnName].ok++; else per[fnName].no++;
+        total++;
+      }
+      token = j.nextPageToken || "";
+      if (!token) break;
+    }
+    const ok = Object.values(per).reduce((a, x) => a + x.ok, 0);
+    const worst = Object.entries(per).sort((a, b) => (a[1].ok / (a[1].ok + a[1].no)) - (b[1].ok / (b[1].ok + b[1].no))).slice(0, 8)
+      .map(([k, v]) => `${k} ${Math.round(100 * v.ok / (v.ok + v.no))}% of ${v.ok + v.no}`).join(" · ");
+    const share = total ? (100 * ok / total).toFixed(1) : "n/a";
+    return `calls=${total} verified=${share}% (enforce only at >= 99%) · lowest: ${worst || "-"}`;
+  });
+}
+
 async function logerrors(arg) {
   const [h, needle] = String(arg || "").split(/:(.*)/s);
   const hours = Math.min(Math.max(parseInt(h, 10) || 48, 1), 720);
@@ -741,6 +1123,25 @@ async function authconfig(db, auth, arg) {
       await db.doc("app_config/auth").set({ legacyEmailSignIn: false, retiredAt: Date.now() }, { merge: true });
       return "magic link off (passwordRequired=true); app_config/auth.legacyEmailSignIn=false";
     });
+  } else if (arg === "retirephone") {
+    // Phone sign-in left the apps long ago (no verifyPhoneNumber anywhere) but the provider stayed on (10 Dec 2026), so the
+    // public API key could still create phone-only accounts and send paid SMS. Owner, 10 Dec: no phone-only accounts.
+    // Undo: PATCH signIn.phoneNumber.enabled=true (Firebase Console › Authentication › Sign-in method › Phone).
+    await step("retirePhone", async () => {
+      const phoneUsers = [];
+      let page;
+      do {
+        const r = await auth.listUsers(1000, page);
+        r.users.forEach((u) => { if ((u.providerData || []).some((p) => p.providerId === "phone")) phoneUsers.push(u.uid); });
+        page = r.pageToken;
+      } while (page);
+      if (phoneUsers.length) return `not changed: ${phoneUsers.length} account(s) still sign in by phone`;
+      const res = await googleApi(`${cfgUrl}?updateMask=signIn.phoneNumber.enabled`, {
+        method: "PATCH", body: JSON.stringify({ signIn: { phoneNumber: { enabled: false } } }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
+      return "phone sign-in provider off (no account used it)";
+    });
   }
   await step("authConfig", async () => {
     const c = await read();
@@ -749,6 +1150,7 @@ async function authconfig(db, auth, arg) {
     return `signIn.email=${JSON.stringify(c.signIn?.email || {}).replace(/[{}"]/g, "")} ` +
       `authorizedDomains=${(c.authorizedDomains || []).join(",")} ` +
       `enumerationProtection=${c.emailPrivacyConfig?.enableImprovedEmailPrivacy === true} ` +
+      `phoneProvider=${c.signIn?.phoneNumber?.enabled === true ? "on" : "off"} ` +
       `passwordPolicy=${JSON.stringify(pc.passwordPolicyConfig || "none").replace(/"/g, "")} ` +
       `legacyEmailSignIn=${sw.legacyEmailSignIn !== false}${sw.retiredAt ? ` retiredAt=${new Date(sw.retiredAt).toISOString()}` : ""}`;
   });
@@ -837,8 +1239,23 @@ async function prodcheck(db, auth) {
     const notActive = Object.entries(deployed).filter(([, f]) => f.state !== "ACTIVE").map(([n, f]) => `${n}:${f.state}`);
     const runtimes = {};
     Object.values(deployed).forEach((f) => { const r = f.buildConfig?.runtime || "?"; runtimes[r] = (runtimes[r] || 0) + 1; });
-    return `exported=${exported.length} deployed=${Object.keys(deployed).length} missing=[${missing.join(",")}] ` +
-      `notInCode=[${extra.join(",")}] notActive=[${notActive.join(",")}] runtimes=${JSON.stringify(runtimes).replace(/[{}"]/g, "")}`;
+    // Runtime account per function (3 Dec 2026: every function runs as its group account, docs/GCP_IAM.md). Nothing of ours
+    // should run as a default account (compute, or App Engine for 1st gen); only the Trigger Email extension has its own.
+    const accounts = {};
+    const onCompute = [];
+    Object.entries(deployed).forEach(([n, f]) => {
+      const sa = String(f.serviceConfig?.serviceAccountEmail || "?").split("@")[0];
+      const key = /^\d+-compute$/.test(sa) ? "compute" : sa === project ? "appEngineDefault" : sa;
+      accounts[key] = (accounts[key] || 0) + 1;
+      if (key === "compute" || key === "appEngineDefault") onCompute.push(n);
+    });
+    const summary = `exported=${exported.length} deployed=${Object.keys(deployed).length} missing=[${missing.join(",")}] ` +
+      `notInCode=[${extra.join(",")}] notActive=[${notActive.join(",")}] runtimes=${JSON.stringify(runtimes).replace(/[{}"]/g, "")} ` +
+      `accounts=${JSON.stringify(accounts).replace(/[{}"]/g, "")} onCompute=[${onCompute.join(",")}]`;
+    // Strict since 28 Nov 2026: a missing or inactive function, or one on another runtime, fails the run (was a notice only).
+    const wrongRuntime = Object.keys(runtimes).filter((r) => r !== "nodejs22");
+    if (missing.length || notActive.length || wrongRuntime.length) throw new Error(`NOT READY ${summary}`);
+    return summary;
   });
   // 2. Firestore composite indexes are built.
   await step("firestoreIndexes", async () => {
@@ -991,6 +1408,8 @@ async function prodcheck(db, auth) {
     throw new Error("published, but playBillingRtdn didn't record it within 2 min");
   });
   await audit(db, auth);
+  // Strict (28 Nov 2026): any failed prodcheck step fails the workflow run, not just an annotation.
+  if (failures > 0) process.exitCode = 1;
 }
 
 async function mailingcode(db, code) {
@@ -1011,176 +1430,16 @@ async function mailingcode(db, code) {
   notice(`mailing admin code set (${code.trim().length} digits); ${sessions.size} old admin session(s) signed out`);
 }
 
-const maskId = (v) => (v ? `${String(v).slice(0, 4)}…${String(v).slice(-3)}` : "(none)");
 
-async function igsetup(db, sheetId) {
-  const secret = process.env.IG_APP_SECRET || "";
-  const token = process.env.IG_ACCESS_TOKEN || "";
-  const verify = process.env.IG_VERIFY_TOKEN || "";
-  const missing = [["IG_APP_SECRET", secret], ["IG_ACCESS_TOKEN", token], ["IG_VERIFY_TOKEN", verify]].filter(([, v]) => !v).map(([k]) => k);
-  if (missing.length) throw new Error(`missing GitHub secrets: ${missing.join(", ")} (Settings › Secrets and variables › Actions)`);
-  const graph = require(`${LIB}/instagram/graph`);
-  const me = await graph.whoAmI(token);
-  if (!me.id) throw new Error("the access token did not return an Instagram account");
-  notice(`token belongs to @${me.username} (id ${maskId(me.id)})`);
 
-  let expiresAt = Date.now() + 60 * 86400000;
-  let accessToken = token;
-  try {
-    const r = await graph.refreshToken(token);
-    if (r.token) { accessToken = r.token; expiresAt = Date.now() + r.expiresInSec * 1000; notice(`token refreshed, valid ${Math.floor(r.expiresInSec / 86400)} days`); }
-  } catch (e) {
-    notice(`token not refreshed yet (${String(e.message).slice(0, 80)}); assuming 60 days from now`);
-  }
 
-  const ref = db.collection("app_config").doc("instagram");
-  const current = (await ref.get()).data() || {};
-  await ref.set({
-    appSecret: secret, verifyToken: verify, accessToken, igUserId: me.id, username: me.username, tokenExpiresAt: expiresAt,
-    mode: current.mode === "live" ? "live" : "dry-run", killSwitch: Boolean(current.killSwitch),
-    ...(sheetId ? { sheetId: sheetId.trim() } : {}),
-    ...(process.env.ANTHROPIC_API_KEY ? { anthropicKey: process.env.ANTHROPIC_API_KEY } : {}),
-    geminiKey: admin.firestore.FieldValue.delete(), // the Gemini text provider was removed (Oct 2026)
-  }, { merge: true });
-  if (process.env.ANTHROPIC_API_KEY) notice("Anthropic API key stored (only used when ai_provider = anthropic)");
-  notice(`app_config/instagram saved (mode ${current.mode === "live" ? "live" : "dry-run"}${sheetId ? ", sheet linked" : current.sheetId ? ", sheet already linked" : ", NO sheet linked yet"})`);
-
-  try {
-    const ok = await graph.subscribeApp({ igUserId: me.id, token: accessToken });
-    notice(`webhook subscription for @${me.username}: ${ok ? "active" : "not confirmed"}`);
-  } catch (e) {
-    fail(`webhook subscription failed: ${String(e.message).slice(0, 200)} (set the callback URL in the Meta app first)`);
-  }
-  const sid = sheetId || current.sheetId;
-  if (sid) {
-    try {
-      const { google } = require(path.join(__dirname, "../../functions/node_modules/googleapis"));
-      const sheets = google.sheets({ version: "v4", auth: new google.auth.GoogleAuth({ scopes: ["https://www.googleapis.com/auth/spreadsheets"] }) });
-      await require(`${LIB}/instagram/sheetsBridge`).ensureTabs(sheets, sid);
-      notice("sheet tabs OK (Rules, Log, Contacts, Status)");
-    } catch (e) {
-      notice(`sheet not reachable from this account yet (${String(e.message).slice(0, 100)}); the runtime service account must be an Editor of the sheet`);
-    }
-  }
-}
-
-async function igsmoke(db) {
-  const BASE = "https://pro-host.tech/ig-webhook";
-  const verify = process.env.IG_VERIFY_TOKEN || "";
-  const secret = process.env.IG_APP_SECRET || "";
-  if (!verify || !secret) throw new Error("IG_VERIFY_TOKEN and IG_APP_SECRET GitHub secrets are required");
-  const check = (name, ok, extra) => (ok ? notice(`✓ ${name}${extra ? ` (${extra})` : ""}`) : fail(`✗ ${name}${extra ? ` (${extra})` : ""}`));
-  const g1 = await fetch(`${BASE}?hub.mode=subscribe&hub.verify_token=${encodeURIComponent(verify)}&hub.challenge=smoke123`);
-  check("handshake echoes the challenge", g1.status === 200 && (await g1.text()) === "smoke123", `HTTP ${g1.status}`);
-  const g2 = await fetch(`${BASE}?hub.mode=subscribe&hub.verify_token=wrong&hub.challenge=x`);
-  check("wrong verify token is refused", g2.status === 403, `HTTP ${g2.status}`);
-  const body = JSON.stringify({ object: "instagram", entry: [] });
-  const bad = await fetch(BASE, { method: "POST", headers: { "Content-Type": "application/json", "X-Hub-Signature-256": "sha256=00" }, body });
-  check("bad signature is refused", bad.status === 403, `HTTP ${bad.status}`);
-  const { sign } = require(`${LIB}/instagram/signature`);
-  const good = await fetch(BASE, { method: "POST", headers: { "Content-Type": "application/json", "X-Hub-Signature-256": sign(body, secret) }, body });
-  check("signed empty event is accepted", good.status === 200, `HTTP ${good.status}`);
-
-  const c = (await db.collection("app_config").doc("instagram").get()).data() || {};
-  const rules = await db.collection("ig_rules").get();
-  const last = await db.collection("ig_events").orderBy("createdAt", "desc").limit(1).get();
-  const left = c.tokenExpiresAt ? Math.floor((c.tokenExpiresAt - Date.now()) / 86400000) : null;
-  const sync = (await db.collection("ig_stats").doc("sync").get()).data();
-  const poll = (await db.collection("ig_stats").doc("comment_poll").get()).data();
-  const dmPoll = (await db.collection("ig_stats").doc("dm_poll").get()).data();
-  const pollLine = (label, d, what) => (d ? `${label}: ${d.lastError ? "FAILING " + String(d.lastError).slice(0, 200) : "ok"}, last run ${new Date(d.lastRun).toISOString()}, ${what} ${d.processed || 0}` : `${label}: has not run yet (first run sets the baseline)`);
-  notice(`${pollLine("comment poller", poll, "comments processed")} · ${pollLine("DM poller", dmPoll, "DMs processed")}`);
-  // The DM poller reads replies through the Conversations API (needs instagram_business_manage_messages on the token).
-  try {
-    const { listConversations, listMessages } = require(`${LIB}/instagram/graph`);
-    const creds = { igUserId: String(c.igUserId || ""), token: String(c.accessToken || "") };
-    const convs = await listConversations(creds, 10);
-    const msgs = convs.length ? await listMessages(creds, convs[0].id, 5) : [];
-    notice(`conversations API: ok · ${convs.length} recent conversation(s), newest updated ${convs[0] ? new Date(convs[0].updated).toISOString() : "-"} · its last ${msgs.length} message(s) readable${msgs.some((m) => m.text) ? " with text" : ""}`);
-  } catch (e) {
-    fail(`conversations API: ${String(e.message).slice(0, 250)} (the DM poller cannot read replies: the token needs instagram_business_manage_messages)`);
-  }
-  notice(sync ? `sheet sync: ${sync.ok ? "ok" : "FAILING"} at ${new Date(sync.at).toISOString()} ${sync.ok ? `(${String(sync.note || "")})` : String(sync.error || "").slice(0, 300)}` : "sheet sync: never ran since this version deployed");
-  notice(`account @${c.username || "?"} · mode ${c.mode || "dry-run"}${c.killSwitch ? " · KILL SWITCH ON" : ""} · rules ${rules.size} · token ${left === null ? "?" : left + " days"} left · sheet ${c.sheetId ? "linked" : "NOT linked"} · last event ${last.empty ? "none yet" : new Date(last.docs[0].get("createdAt")).toISOString()}`);
-}
-
-async function igtest(db) {
-  const secret = process.env.IG_APP_SECRET || "";
-  if (!secret) throw new Error("IG_APP_SECRET GitHub secret is required");
-  const cfg = (await db.collection("app_config").doc("instagram").get()).data() || {};
-  if (cfg.mode === "live" && !cfg.killSwitch) throw new Error("mode is LIVE: igtest only runs in dry-run (or with the kill switch on)");
-  if (!cfg.igUserId) throw new Error("run igsetup first");
-  const { sign } = require(`${LIB}/instagram/signature`);
-  const fake = `igtest${Date.now()}`;
-  const post = async (body) => {
-    const raw = JSON.stringify(body);
-    const r = await fetch("https://pro-host.tech/ig-webhook", { method: "POST", headers: { "Content-Type": "application/json", "X-Hub-Signature-256": sign(raw, secret) }, body: raw });
-    return r.status;
-  };
-  const wait = async (id) => {
-    for (let i = 0; i < 30; i++) {
-      const d = await db.collection("ig_events").doc(id).get();
-      if (d.exists && d.get("status") && d.get("status") !== "processing") return d.data();
-      await new Promise((r) => setTimeout(r, 1000));
-    }
-    return null;
-  };
-  const show = (label, d) => notice(d ? `${label}: status=${d.status} rule="${d.ruleName || "-"}" reason="${d.reason}" replies="${String(d.replies || "").slice(0, 160)}"` : `${label}: no result in 30 s`);
-  const now = Math.floor(Date.now() / 1000);
-  const cid = `${fake}c`;
-  notice(`comment accepted: HTTP ${await post({ object: "instagram", entry: [{ id: cfg.igUserId, time: now, changes: [{ field: "comments", value: { id: cid, text: "link please", from: { id: fake, username: "igtest_user" }, media: { id: "igtest_media" } } }] }] })}`);
-  show("comment 'link please'", await wait(`c_${cid}`));
-  const comment = async (label, text) => {
-    const id = `${fake}k${label}`;
-    const sender = `${fake}ck${label}`;
-    const code = await post({ object: "instagram", entry: [{ id: cfg.igUserId, time: now, changes: [{ field: "comments", value: { id, text, from: { id: sender, username: `igtest_${label}` }, media: { id: "igtest_media" } } }] }] });
-    notice(`comment ${label} accepted: HTTP ${code}`);
-    show(`comment ${label} "${text}"`, await wait(`c_${id}`));
-    await db.collection("ig_contacts").doc(sender).delete();
-    await db.collection("ig_threads").doc(sender).delete();
-  };
-  if ((cfg.ai || {}).enabled) {
-    await comment("positive", "❤️🔥 love this, thank you");
-    await comment("question", "How can I list my clinic room? price?");
-    await comment("negative", "this looks like a scam");
-    await comment("neutral", "I was there last summer with my cousins");
-  } else notice("AI agent is off: comment-agent cases skipped");
-  const mid = `${fake}m`;
-  notice(`STOP dm accepted: HTTP ${await post({ object: "instagram", entry: [{ id: cfg.igUserId, time: now, messaging: [{ sender: { id: fake }, recipient: { id: cfg.igUserId }, timestamp: now * 1000, message: { mid, text: "STOP" } }] }] })}`);
-  show("DM 'STOP'", await wait(`m_${mid}`));
-  const story = async (label, text) => {
-    const sid = `${fake}s${label}`;
-    const code = await post({ object: "instagram", entry: [{ id: cfg.igUserId, time: now, messaging: [{ sender: { id: `${fake}${label}` }, recipient: { id: cfg.igUserId }, timestamp: now * 1000, message: { mid: sid, ...(text ? { text } : {}), reply_to: { story: { id: "igtest_story", url: "https://example.invalid" } } } }] }] });
-    notice(`story ${label} accepted: HTTP ${code}`);
-    show(`story ${label}`, await wait(`m_${sid}`));
-    await db.collection("ig_contacts").doc(`${fake}${label}`).delete();
-  };
-  const dmAi = async (label, text) => {
-    const sid = `${fake}a${label}`;
-    const sender = `${fake}ai${label}`;
-    const code = await post({ object: "instagram", entry: [{ id: cfg.igUserId, time: now, messaging: [{ sender: { id: sender }, recipient: { id: cfg.igUserId }, timestamp: now * 1000, message: { mid: sid, text } }] }] });
-    notice(`AI dm ${label} accepted: HTTP ${code}`);
-    show(`AI dm ${label} "${text}"`, await wait(`m_${sid}`));
-    await db.collection("ig_contacts").doc(sender).delete();
-    await db.collection("ig_threads").doc(sender).delete();
-  };
-  if ((cfg.ai || {}).enabled) {
-    await dmAi("en", "how can I list my clinic room and what does it cost?");
-    await dmAi("ar", "كيف أحمّل التطبيق وهل يوجد نسخة للآيفون؟");
-  } else notice("AI agent is off (Status ai_enabled): AI DM cases skipped");
-  await story("reply", "love this!");
-  await story("reaction", "");
-  await db.collection("ig_contacts").doc(fake).delete();
-  notice("fake contact removed; the two test events stay in the log (they reach the sheet Log tab within a minute)");
-}
 
 async function officeleadsmoke(db) {
-  const { leadDocId } = require(`${LIB}/website/officeLeads`);
+  // 10 Dec 2026 (G4): the website form hands each lead to the social agent's project, which records it back through agentAdapter
+  // (recordLead → recordOfficeLead). Proof from ProHost's side: the fresh test number reaches the contact book and the admin mail.
   const email = "admin@pro-host.tech";
   const start = Date.now();
   await step("officeleadsmoke page", async () => `HTTP ${(await fetch("https://pro-host.tech/list-your-office")).status}`);
-  // Both paths end in onOfficeLeadSaved (website/officeLeadSync.ts), which records each email|WhatsApp once: a fresh test
-  // number per run makes this run record again.
   const testWa = "+961700" + String(start).slice(-5);
   await step("officeleadsmoke submit", async () => {
     const r = await fetch("https://europe-west1-prohost-f766f.cloudfunctions.net/websiteOfficeLead", {
@@ -1192,40 +1451,17 @@ async function officeleadsmoke(db) {
     if (j.error) throw new Error(`${j.error.status} ${j.error.message}`);
     return "accepted";
   });
-  await new Promise((res) => setTimeout(res, 8000));
-  await step("officeleadsmoke address book", async () => {
-    const q = await db.collection("mailing_list").where("email", "==", email).limit(1).get();
-    const tags = q.empty ? [] : q.docs[0].get("tags") || [];
-    if (!tags.includes("insta-leads-story")) throw new Error("tag insta-leads-story missing");
-    return `tags ${tags.filter((t) => t !== "partner" && t !== "strategic-sponsor" && t !== "usd-24000").join(", ")}`;
-  });
-  await step("officeleadsmoke leads tab queue", async () => {
-    let d = await db.collection("ig_leads").doc(leadDocId(email)).get();
-    if (!d.exists) throw new Error("ig_leads row missing");
-    for (let i = 0; i < 20 && !(Number(d.get("recordedAt")) >= start); i++) {
+  const handover = (await db.collection("app_config").doc("agent_adapter").get()).data() || {};
+  await step("officeleadsmoke recorded back in ProHost", async () => {
+    for (let i = 0; i < 30; i++) {
       await new Promise((res) => setTimeout(res, 3000));
-      d = await db.collection("ig_leads").doc(leadDocId(email)).get();
-    }
-    if (!(Number(d.get("recordedAt")) >= start)) throw new Error("not recorded by onOfficeLeadSaved within 60 s");
-    return `source ${d.get("source")}, synced ${d.get("synced")}, recorded ${d.get("recordedFor")}`;
-  });
-  // The DM agent's intake writes the same kind of doc after consent (instagram/aiRuntime.ts): simulate one.
-  await step("officeleadsmoke dm intake", async () => {
-    const ref = db.collection("ig_leads").doc("smoke_dm");
-    await ref.set({ kind: "office_owner", name: "ProHost smoke test (DM)", email: "admin+dmsmoke@pro-host.tech", whatsapp: "+961710" + String(start).slice(-5),
-      profession: "Psychologist", city: "Test", role: "Psychologist", need: "list my office", lang: "en", instagram: "prohost.smoke",
-      source: "instagram_dm", tags: ["insta-leads-story", "prospect", "office-owner", "psychologist"], consentAt: start, updatedAt: start, synced: false });
-    for (let i = 0; i < 20; i++) {
-      await new Promise((res) => setTimeout(res, 3000));
-      const d = await ref.get();
-      if (Number(d.get("recordedAt")) >= start) {
-        const q = await db.collection("mailing_list").where("email", "==", "admin+dmsmoke@pro-host.tech").limit(1).get();
-        const c = q.empty ? null : q.docs[0];
-        if (!c || !(c.get("sources") || []).includes("instagram_dm")) throw new Error("recorded, but no instagram_dm contact-book entry");
-        return `recorded; contact book tags ${(c.get("tags") || []).join(", ")}`;
+      const q = await db.collection("mailing_list").where("email", "==", email).limit(1).get();
+      const c = q.empty ? null : q.docs[0];
+      if (c && c.get("phone") === testWa && (c.get("tags") || []).includes("insta-leads-story")) {
+        return `contact book updated with the test number (${handover.leadIntakeUrl ? `via the agent project ${handover.agentProject || ""}` : "recorded directly: no hand-over URL"})`;
       }
     }
-    throw new Error("onOfficeLeadSaved did not record the DM lead within 60 s");
+    throw new Error("the test number did not reach the contact book within 90 s");
   });
   await step("officeleadsmoke whatsapp", async () => {
     const d = (await db.collection("app_config").doc("whatsapp").get()).data() || {};
@@ -1300,6 +1536,288 @@ async function serverTask(db, task, arg = null) {
   throw new Error(`${task}: no answer from onMaintenanceRequest in 120 s (is it deployed?)`);
 }
 
+// Creates the single-listing subscription "ProHost Premium · 1 listing" (package_single_mrr: $4.49 / month, $44.99 /
+// year, Play's own price conversion for every country Unlimited is sold in). Dry run unless the code is "apply"
+// (or "apply:<regions version>"); an existing product is never overwritten, only its inactive base plans activated.
+async function singleplan(db, arg) {
+  const apply = String(arg || "").startsWith("apply");
+  await step("playSinglePlan", async () => {
+    const res = await serverTask(db, "playSinglePlan", apply ? String(arg) : null);
+    if (!Array.isArray(res.steps)) throw new Error(`server answered: ${JSON.stringify(res).slice(0, 300)}`);
+    res.steps.forEach((s) => notice(`playSinglePlan ${s.step}: ${s.action} → ${s.result}`));
+    return `${apply ? "applied" : "dry run (code: apply to create)"}: ${res.steps.length} step(s)`;
+  });
+}
+
+// Owner, 23 Nov 2026: Unlimited doubled ($17.99 / $159.99, absolute-price offers scaled). Dry run unless code "apply".
+async function unlimitedprice(db, arg) {
+  const apply = String(arg || "") === "apply";
+  await step("playUnlimitedPrice", async () => {
+    const res = await serverTask(db, "playUnlimitedPrice", apply ? "apply" : null);
+    if (!Array.isArray(res.steps)) throw new Error(`server answered: ${JSON.stringify(res).slice(0, 300)}`);
+    res.steps.forEach((s) => notice(`playUnlimitedPrice ${s.step}: ${s.action} → ${s.result}`));
+    return `${apply ? "applied" : "dry run (code: apply to change Play)"}: ${res.steps.length} step(s)`;
+  });
+}
+
+// Owner, 1 Dec 2026: one Red December push to everyone without a live ProHost Premium plan (Specialists and lapsed hosts; admin
+// grants and paying members are skipped). Bilingual text (profiles hold no language). Stored in each in-app notification centre and
+// pushed to every signed-in device; a tap opens Premium. Dry run (counts) unless code "apply"; the marker doc
+// app_config/campaign_red_december_push makes a second "apply" refuse. Prints counts only.
+// E11 (owner, 2 Dec 2026): one reminder email to people who signed in but never finished signing up (Auth account, no
+// profile). Skips disabled accounts, no email, Play test robots, accounts younger than 24 h, an email that already has a
+// profile under another account, and addresses sendEmail never delivers to. Counts only. Dry run unless code "apply";
+// a marker doc blocks a second send. After sending, one copy goes to admin@ so the owner sees what went out.
+async function profilereminder(db, auth, arg) {
+  const apply = String(arg || "").trim() === "apply";
+  const marker = db.collection("app_config").doc("profile_reminder_2026_12");
+  const sent = (await marker.get()).data();
+  if (sent && sent.sentAt) { notice(`profilereminder: already sent ${new Date(sent.sentAt).toISOString()} to ${sent.count}; nothing to do`); return; }
+  const { profileReminderTemplate, signInMethodOf } = require(`${LIB}/lib/profileReminderEmail`);
+  const { sendEmail, isUndeliverableAddress } = require(`${LIB}/lib/email`);
+  const { ADMIN_FROM, ADMIN_REPLY_TO } = require(`${LIB}/lib/premiumGrantEmail`);
+  const profiles = (await db.collection("user_profiles").select("email").get()).docs;
+  const ids = new Set(profiles.map((d) => d.id));
+  const profileEmails = new Set(profiles.map((d) => String(d.get("email") || "").trim().toLowerCase()).filter(Boolean));
+  const counts = { noProfile: 0, disabled: 0, noEmail: 0, testRobot: 0, newerThan24h: 0, emailHasProfile: 0, undeliverable: 0, eligible: 0 };
+  const byMethod = {};
+  const targets = [];
+  const dayAgo = Date.now() - 24 * 3600 * 1000;
+  let page;
+  do {
+    const r = await auth.listUsers(1000, page);
+    for (const u of r.users) {
+      if (ids.has(u.uid)) continue;
+      counts.noProfile++;
+      const email = String(u.email || "").trim();
+      if (u.disabled) { counts.disabled++; continue; }
+      if (!email) { counts.noEmail++; continue; }
+      if (/cloudtestlabaccounts\.com$/i.test(email)) { counts.testRobot++; continue; }
+      if (new Date(u.metadata.creationTime).getTime() > dayAgo) { counts.newerThan24h++; continue; }
+      if (profileEmails.has(email.toLowerCase())) { counts.emailHasProfile++; continue; }
+      if (isUndeliverableAddress(email)) { counts.undeliverable++; continue; }
+      const method = signInMethodOf((u.providerData || []).map((p) => p.providerId));
+      byMethod[method] = (byMethod[method] || 0) + 1;
+      counts.eligible++;
+      targets.push({ email, name: u.displayName || "", method });
+    }
+    page = r.pageToken;
+  } while (page);
+  notice(`profilereminder: ${JSON.stringify(counts)} byMethod=${JSON.stringify(byMethod)}`);
+  if (!apply) { notice("profilereminder: dry run (code: apply sends once)"); return; }
+  const now = Date.now();
+  await marker.set({ startedAt: now, count: targets.length });
+  let ok = 0;
+  for (const t of targets) {
+    const { subject, html } = profileReminderTemplate(t.name, t.method);
+    try {
+      if (await sendEmail({ to: t.email, subject, html, from: ADMIN_FROM, replyTo: ADMIN_REPLY_TO, headers: { "X-ProHost-Tags": "profile-reminder" } })) ok++;
+    } catch (_) { /* counted below */ }
+  }
+  const copy = profileReminderTemplate("", "google");
+  await sendEmail({ to: ADMIN_REPLY_TO, subject: `[Copy · sent to ${ok}] ${copy.subject}`, html: copy.html, from: ADMIN_FROM });
+  await marker.set({ startedAt: now, sentAt: Date.now(), count: ok, failed: targets.length - ok });
+  notice(`profilereminder: queued ${ok} of ${targets.length} (mail collection); a copy went to admin@`);
+}
+
+// F4 (owner OK 3 Dec 2026): the once-only notice that the Terms and Privacy Policy changed (Terms §18 / Privacy §13 promise
+// 14 days' notice). code "<yyyy-MM-dd>" = dry run (counts; the date the pages name for existing users); "apply <yyyy-MM-dd>"
+// sends once: one email per account with a deliverable address (English then Arabic) + one push (in-app notification and
+// every device). Refuses unless the live pro-host.tech/terms and /privacy already show that date. Marker: app_config/legal_notice_2026_12.
+async function legalnotice(db, arg) {
+  const parts = String(arg || "").trim().split(/\s+/).filter(Boolean);
+  const apply = parts[0] === "apply";
+  const iso = apply ? parts[1] : parts[0];
+  const { legalDate, legalNoticeTemplate, legalNoticePush } = require(`${LIB}/lib/legalNoticeEmail`);
+  if (!iso) throw new Error("code needs the effective date: <yyyy-MM-dd> (dry run) or apply <yyyy-MM-dd>");
+  const d = legalDate(iso);
+  const marker = db.collection("app_config").doc("legal_notice_2026_12");
+  const sent = (await marker.get()).data();
+  if (sent && sent.sentAt) { notice(`legalnotice: already sent ${new Date(sent.sentAt).toISOString()} (emails ${sent.emails}, push ${sent.pushes}); nothing to do`); return; }
+  const live = {};
+  for (const page of ["terms", "privacy"]) {
+    try {
+      const r = await fetch(`https://pro-host.tech/${page}?nocache=${Date.now()}`, { headers: { "Cache-Control": "no-cache" } });
+      live[page] = r.ok && (await r.text()).includes(d.en);
+    } catch (_) { live[page] = false; }
+  }
+  notice(`legalnotice: effective date ${d.en} / ${d.ar}; live pages show it: terms=${live.terms} privacy=${live.privacy}`);
+  const { sendEmail, isUndeliverableAddress } = require(`${LIB}/lib/email`);
+  const snap = await db.collection("user_profiles").select("role", "isDemo", "email", "fullName").get();
+  const counts = { profiles: snap.size, admins: 0, demo: 0, eligible: 0, withEmail: 0, noOrUndeliverableEmail: 0 };
+  const targets = [];
+  for (const doc of snap.docs) {
+    const p = doc.data();
+    if (p.role === "ADMIN") { counts.admins++; continue; }
+    if (p.isDemo === true) { counts.demo++; continue; }
+    counts.eligible++;
+    const email = String(p.email || "").trim();
+    const mail = email && !isUndeliverableAddress(email);
+    if (mail) counts.withEmail++; else counts.noOrUndeliverableEmail++;
+    targets.push({ uid: doc.id, email: mail ? email : "", name: p.fullName || "" });
+  }
+  notice(`legalnotice: ${JSON.stringify(counts)} (every eligible account gets the push; withEmail also get the email)`);
+  if (!apply) { notice(`legalnotice: dry run (code: apply ${iso} sends once)`); return; }
+  if (!live.terms || !live.privacy) throw new Error(`the live pages don't show ${d.en} yet: deploy them first`);
+  const { ADMIN_FROM, ADMIN_REPLY_TO } = require(`${LIB}/lib/premiumGrantEmail`);
+  const { sendPushToUser } = require(`${LIB}/lib/push`);
+  const push = legalNoticePush(iso);
+  const now = Date.now();
+  await marker.set({ startedAt: now, effective: iso, count: targets.length });
+  let emails = 0, pushes = 0;
+  for (const t of targets) {
+    if (t.email) {
+      const { subject, html } = legalNoticeTemplate(t.name, iso);
+      try {
+        if (await sendEmail({ to: t.email, subject, html, from: ADMIN_FROM, replyTo: ADMIN_REPLY_TO, headers: { "X-ProHost-Tags": "legal-notice" } })) emails++;
+      } catch (_) { /* counted below */ }
+    }
+    try { await sendPushToUser(t.uid, push.title, push.body, { category: "GENERAL" }); pushes++; } catch (_) { /* counted below */ }
+  }
+  const copy = legalNoticeTemplate("", iso);
+  await sendEmail({ to: ADMIN_REPLY_TO, subject: `[Copy · sent to ${emails}] ${copy.subject}`, html: copy.html, from: ADMIN_FROM });
+  await marker.set({ startedAt: now, sentAt: Date.now(), effective: iso, count: targets.length, emails, pushes });
+  notice(`legalnotice: emails queued ${emails} of ${counts.withEmail}; push sent to ${pushes} of ${targets.length} accounts; a copy went to admin@`);
+}
+async function campaignpush(db, arg) {
+  const apply = String(arg || "").trim() === "apply";
+  const marker = db.collection("app_config").doc("campaign_red_december_push");
+  const sent = (await marker.get()).data();
+  if (sent && sent.sentAt) { notice(`campaignpush: already sent ${new Date(sent.sentAt).toISOString()} to ${sent.count} accounts; nothing to do`); return; }
+  const now = Date.now();
+  const snap = await db.collection("user_profiles").select("role", "ownerPackageId", "ownerPackageExpiryMillis", "entitlementSource", "fcmTokens", "fcmToken", "deviceTokens").get();
+  const counts = { profiles: snap.size, admins: 0, livePlan: 0, eligible: 0, withDevice: 0 };
+  const targets = [];
+  for (const d of snap.docs) {
+    const p = d.data();
+    if (p.role === "ADMIN") { counts.admins++; continue; }
+    const live = p.ownerPackageId && (!p.ownerPackageExpiryMillis || Number(p.ownerPackageExpiryMillis) > now);
+    if (live) { counts.livePlan++; continue; }
+    counts.eligible++;
+    const tokens = [...(Array.isArray(p.fcmTokens) ? p.fcmTokens : []), ...(p.fcmToken ? [p.fcmToken] : []), ...(Array.isArray(p.deviceTokens) ? p.deviceTokens : [])];
+    if (tokens.length) counts.withDevice++;
+    targets.push(d.id);
+  }
+  notice(`campaignpush: ${JSON.stringify(counts)} (eligible = no live plan; withDevice = at least one push token field)`);
+  if (!apply) { notice("campaignpush: dry run (code: apply sends once)"); return; }
+  const { sendPushToUser } = require(`${LIB}/lib/push`);
+  const title = "Red December 🎁 · ديسمبر الأحمر";
+  const body = "Your first year of ProHost Premium (1 listing) is free with code REDDECEMBER until 31 December. " +
+    "سنتك الأولى من ProHost Premium (مساحة واحدة) مجانًا مع الرمز REDDECEMBER حتى 31 ديسمبر.";
+  await marker.set({ startedAt: now, count: targets.length });
+  let ok = 0;
+  for (const uid of targets) {
+    try { await sendPushToUser(uid, title, body, { category: "GENERAL", targetTab: "owner_subscriptions" }); ok++; } catch (_) { /* counted below */ }
+  }
+  await marker.set({ startedAt: now, sentAt: Date.now(), count: ok, failed: targets.length - ok });
+  notice(`campaignpush: sent to ${ok} of ${targets.length} accounts (in-app + every device that allows notifications)`);
+}
+
+// Owner, 1 Dec 2026: Red December is the only promo. Creates + activates the Play offer red-december (1-listing yearly plan,
+// first year free, new customers) and deactivates every other ACTIVE offer on both products. Dry run unless code "apply".
+async function reddecember(db, arg) {
+  const apply = String(arg || "") === "apply";
+  await step("playRedDecember", async () => {
+    const res = await serverTask(db, "playRedDecember", apply ? "apply" : null);
+    if (!Array.isArray(res.steps)) throw new Error(`server answered: ${JSON.stringify(res).slice(0, 300)}`);
+    res.steps.forEach((s) => notice(`playRedDecember ${s.step}: ${s.action} → ${s.result}`));
+    return `${apply ? "applied" : "dry run (code: apply to change Play)"}: ${res.steps.length} step(s)`;
+  });
+  if (apply) await playcatalog(db);
+}
+
+// Stores the App Store In-App Purchase key (GitHub secrets APPLE_IAP_KEY_ID / APPLE_IAP_KEY_P8 / ASC_ISSUER_ID) in the
+// server-only doc app_config/apple_iap, which appleSyncJob reads. Prints only the key id's last 4 characters. Then runs
+// one App Store re-sync through the server so the key is proven against Apple.
+async function applekey(db) {
+  await step("appleKey", async () => {
+    const keyId = (process.env.APPLE_IAP_KEY_ID || "").trim();
+    const issuerId = (process.env.ASC_ISSUER_ID || "").trim();
+    const privateKey = (process.env.APPLE_IAP_KEY_P8 || "").trim();
+    if (!keyId || !issuerId || !privateKey) throw new Error("APPLE_IAP_KEY_ID, APPLE_IAP_KEY_P8 and ASC_ISSUER_ID must all be set as GitHub secrets");
+    if (!privateKey.includes("BEGIN PRIVATE KEY")) throw new Error("APPLE_IAP_KEY_P8 is not a .p8 file (no BEGIN PRIVATE KEY line)");
+    await db.collection("app_config").doc("apple_iap").set({ keyId, issuerId, privateKey, updatedAt: admin.firestore.FieldValue.serverTimestamp() });
+    return `stored key …${keyId.slice(-4)} in app_config/apple_iap`;
+  });
+  await applesync(db);
+}
+
+// One App Store re-sync now (the same as the daily appleSyncJob).
+async function applesync(db) {
+  await step("appleSync", async () => {
+    const res = await serverTask(db, "appleSync", null);
+    if (typeof res.configured !== "boolean") throw new Error(`server answered: ${JSON.stringify(res).slice(0, 300)}`);
+    if (!res.configured) throw new Error("app_config/apple_iap is not set: run Maintenance applekey");
+    return `checked ${res.checked} · synced ${res.synced} · skipped ${res.skipped} · failed ${res.failed} · ${JSON.stringify(res.statuses)}`;
+  });
+}
+
+// App Review demo accounts (roadmap B7). Two password accounts with complete profiles:
+//  - Specialist (no plan): the account in App Store Connect's sign-in fields; the reviewer buys Premium in the sandbox.
+//  - Pro Host (permanent admin grant, entitlementSource admin_forced): host tools without a purchase.
+// Passwords are generated once and kept only in the server-only doc app_config/app_review (code "rotate" makes new
+// ones). Nothing secret is printed: the values go masked into $GITHUB_ENV, where the next workflow step fills the
+// App Review form (asc_prepare.py --only review). Profiles carry isAppReviewAccount: true.
+async function reviewaccounts(db, auth, arg) {
+  const crypto = require("crypto");
+  const fs = require("fs");
+  const { grantProHost } = require(`${LIB}/billing/entitlementManager`);
+  const { ADMIN_FORCED_PLAN_ID, LIFETIME_EXPIRY_MILLIS } = require(`${LIB}/billing/playCatalog`);
+  const consentSrc = fs.readFileSync("functions/src/roles/assignInitialRole.ts", "utf8");
+  const consentVersion = (consentSrc.match(/CURRENT_CONSENT_VERSION = "([^"]+)"/) || [])[1];
+  if (!consentVersion) throw new Error("CURRENT_CONSENT_VERSION not found in assignInitialRole.ts");
+  const ref = db.collection("app_config").doc("app_review");
+  const saved = (await ref.get()).data() || {};
+  const rotate = String(arg || "").trim() === "rotate";
+  // Firebase policy: min 8, a lowercase letter, a number (mirrored by PasswordRules.kt).
+  const newPassword = () => `Ph${crypto.randomBytes(15).toString("base64url")}7a`;
+  const ACCOUNTS = [
+    { key: "specialist", email: "appreview.specialist@pro-host.tech", fullName: "App Review Specialist", host: false },
+    { key: "host", email: "appreview.host@pro-host.tech", fullName: "App Review Host", host: true },
+  ];
+  const out = {};
+  for (const a of ACCOUNTS) {
+    await step(`reviewAccount ${a.key}`, async () => {
+      const password = (!rotate && saved[`${a.key}Password`]) || newPassword();
+      let user = await auth.getUserByEmail(a.email).catch(() => null);
+      if (!user) user = await auth.createUser({ email: a.email, password, emailVerified: true, displayName: a.fullName });
+      else await auth.updateUser(user.uid, { password, emailVerified: true, disabled: false });
+      const now = Date.now();
+      const profRef = db.collection("user_profiles").doc(user.uid);
+      const existing = (await profRef.get()).data();
+      await profRef.set({
+        id: user.uid, email: a.email, fullName: a.fullName, specialty: "",
+        phone: "+15555550100", profilePictureUrl: "https://pro-host.tech/img/og-hero.jpg",
+        country: "United States", city: "New York",
+        isAppReviewAccount: true, isVerified: true, emailVerified: true, updatedAt: now,
+        ...(existing ? {} : { role: "SPECIALIST", createdAtMillis: now, emailVerifiedAt: now, tosAcceptedAtMillis: now, consentVersion }),
+      }, { merge: true });
+      const claims = (await auth.getUser(user.uid)).customClaims || {};
+      if (!claims.role) await auth.setCustomUserClaims(user.uid, { ...claims, role: "SPECIALIST" });
+      if (a.host && (existing || {}).entitlementSource !== "admin_forced") {
+        await grantProHost(user.uid, { source: "admin_forced", planId: ADMIN_FORCED_PLAN_ID, expiryMillis: LIFETIME_EXPIRY_MILLIS, orderId: "admin:app-review" });
+      }
+      const after = (await profRef.get()).data() || {};
+      if (!a.host && after.role !== "SPECIALIST") notice(`${a.key}: role is ${after.role} (a sandbox purchase made it Pro Host; code rotate keeps it)`);
+      out[a.key] = { email: a.email, password };
+      return `${after.displayCode || "code pending"} role=${after.role} source=${after.entitlementSource || "-"} canHost=${Boolean(after.phone && after.profilePictureUrl && after.country && after.city)}`;
+    });
+  }
+  if (!out.specialist || !out.host) throw new Error("reviewaccounts: an account step failed (see above); nothing stored");
+  await ref.set({
+    specialistEmail: out.specialist.email, specialistPassword: out.specialist.password,
+    hostEmail: out.host.email, hostPassword: out.host.password, updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  });
+  if (process.env.GITHUB_ENV) {
+    for (const v of [out.specialist.password, out.host.password]) console.log(`::add-mask::${v}`);
+    const extra = `\n\nSECOND DEMO ACCOUNT (Pro Host, Premium already active, to see the host tools without a purchase): ${out.host.email} / ${out.host.password}`;
+    fs.appendFileSync(process.env.GITHUB_ENV,
+      `REVIEW_DEMO_USER=${out.specialist.email}\nREVIEW_DEMO_PASSWORD=${out.specialist.password}\n` +
+      `REVIEW_NOTES_EXTRA<<PHNOTES\n${extra}\nPHNOTES\n`);
+  }
+  notice(`reviewaccounts: ${rotate ? "new passwords" : "passwords kept"}; stored in app_config/app_review (server-only)`);
+}
+
 // Repairs Play Console slips through the Play API (functions' service account): a promo offer stranded on an
 // inactive base plan is copied onto the live monthly plan, and claimed offers limited to "any subscription in this
 // app" are widened to "this subscription". Dry run unless the code is "apply".
@@ -1313,12 +1831,20 @@ async function playofferfix(db, arg) {
   if (apply) await playcatalog(db);
 }
 
-async function aiquota(db, arg) {
-  const res = await serverTask(db, "aiQuota", arg === "request" || arg === "status" ? arg : null);
-  if (res.lines) { res.lines.forEach((l) => notice(`QUOTA STATUS ${l}`)); return; }
-  if (res.results) { res.results.forEach((r) => notice(`QUOTA REQUEST ${r}`)); return; }
-  notice(`Cloud Quotas: ${res.note}; ${res.rows.length} global Haiku 4.5 row(s)`);
-  res.rows.forEach((r) => notice(`QUOTA ${r.quotaId} | ${JSON.stringify(r.dimensions)} | value=${r.value} ${r.unit} | raw=${r.raw}`));
+// Read-only: who owns an IP address (reverse DNS + public RDAP + ipinfo). code = the IPv4 address. Used to investigate suspicious service-account activity.
+async function ipwhois(arg) {
+  const ip = String(arg || "").trim();
+  if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)) { notice("ipwhois: code must be an IPv4 address"); return; }
+  const dns = require("dns").promises;
+  const rev = await dns.reverse(ip).catch((e) => [`(none: ${e.code})`]);
+  notice(`ipwhois ${ip}: reverse DNS = ${rev.join(", ")}`);
+  const get = async (url) => { try { const r = await fetch(url, { headers: { Accept: "application/json" } }); return { status: r.status, body: await r.json().catch(() => ({})) }; } catch (e) { return { status: 0, body: { error: String(e.message).slice(0, 80) } }; } };
+  const a = await get(`https://rdap.arin.net/registry/ip/${ip}`);
+  const ents = (a.body.entities || []).map((e) => { const v = (e.vcardArray && e.vcardArray[1]) || []; const f = v.find((x) => x[0] === "fn"); return `${e.handle}${f ? " (" + f[3] + ")" : ""} [${(e.roles || []).join("/")}]`; }).slice(0, 4);
+  notice(`ipwhois ${ip}: RDAP status=${a.status} range=${a.body.startAddress || "?"}-${a.body.endAddress || "?"} name=${a.body.name || "?"} type=${a.body.type || "?"} country=${a.body.country || "?"} parent=${a.body.parentHandle || "-"} entities=${ents.join("; ") || "-"}`);
+  const i = await get(`https://ipinfo.io/${ip}/json`);
+  const b = i.body || {};
+  notice(`ipwhois ${ip}: ipinfo status=${i.status} org=${b.org || "?"} city=${b.city || "?"} region=${b.region || "?"} country=${b.country || "?"} hostname=${b.hostname || "-"} anycast=${b.anycast || "-"} ${b.error ? "error=" + JSON.stringify(b.error).slice(0, 80) : ""}`);
 }
 
 // Why does pro-host.tech not show the site? Reads Firebase Hosting through its API (sites, live release, custom domains and the DNS
@@ -1343,20 +1869,20 @@ async function hostingcheck(arg) {
     const rel = live.release || {};
     notice(`live release: ${rel.version ? rel.version.name.split("/").pop() : "none"} ${rel.releaseTime || ""} ${(rel.version && rel.version.status) || ""} files=${(rel.version && rel.version.fileCount) || "?"}`);
   } catch (e) { notice(`live channel: ${e.message}`); }
-  try { const st = await api("GET", `projects/prohost-f766f/sites/${site}`); notice(`site: ${JSON.stringify(st).slice(0, 300)}`); } catch (e) { notice(`site: ${e.message}`); }
   try {
     const all = (await api("GET", `sites/${site}/releases?pageSize=25`)).releases || [];
+    const relLines = [];
     for (const r of all.slice(0, 14)) {
       const vn = r.version && r.version.name; let cfg = {};
       try { cfg = (await api("GET", vn)).config || {}; } catch (e) { cfg = { err: e.message }; }
-      notice(`release ${(vn || "").split("/").pop()} ${r.releaseTime} ${r.type} files=${(r.version && r.version.fileCount) || "?"} rewrites=${(cfg.rewrites || []).length} wa=${(cfg.rewrites || []).some((x) => x.path === "/wa-webhook" || x.glob === "/wa-webhook")} headers=${(cfg.headers || []).length} redirects=${(cfg.redirects || []).length} ${cfg.err || ""}`);
+      relLines.push(`release ${(vn || "").split("/").pop()} ${r.releaseTime} ${r.type} files=${(r.version && r.version.fileCount) || "?"} rewrites=${(cfg.rewrites || []).length} wa=${(cfg.rewrites || []).some((x) => x.path === "/wa-webhook" || x.glob === "/wa-webhook")} headers=${(cfg.headers || []).length} redirects=${(cfg.redirects || []).length} ${cfg.err || ""}`);
     }
+    // GitHub keeps only 10 notices per step: one summary line, so the domain and URL results below are not cut off.
+    notice(`release history (${relLines.length}): ${relLines.slice(0, 3).map((l) => l.replace(/ wa=\w+ headers=\d+ redirects=\d+/, "")).join(" || ")}`);
     const rels = all.slice(0, 4);
-    notice(`releases: ${rels.map((r) => `${(r.version && r.version.name || "").split("/").pop()}@${r.releaseTime} ${r.type} ${(r.version && r.version.status) || ""} files=${(r.version && r.version.fileCount) || "?"}`).join(" | ")}`);
     const vname = rels[0] && rels[0].version && rels[0].version.name;
     if (vname) {
       const v = await api("GET", vname);
-      notice(`version config: public=${JSON.stringify((v.config || {}).redirects ? "has redirects" : "no redirects")} rewrites=${((v.config || {}).rewrites || []).length} cleanUrls=${(v.config || {}).cleanUrls}`);
       const fl = await api("GET", `${vname}/files?pageSize=40&status=ACTIVE`).catch((e) => ({ files: [], err: e.message }));
       notice(`version files: ${(fl.files || []).slice(0, 12).map((f) => f.path).join(" ")} ${fl.err || ""}`);
     }
@@ -1386,14 +1912,17 @@ async function hostingcheck(arg) {
       await new Promise((r) => setTimeout(r, 25000));
     } catch (e) { notice(`release ${rel[1]}: ${e.message}`); }
   }
-  for (const url of ["https://prohost-f766f.web.app/", "https://prohost-f766f.web.app/index.html", "https://prohost-f766f.web.app/__/firebase/init.json", "https://prohost-f766f.firebaseapp.com/", "https://pro-host.tech/", "https://www.pro-host.tech/"]) {
+  const probes = [];
+  for (const url of ["https://prohost-f766f.web.app/", "https://prohost-f766f.web.app/index.html", "https://prohost-f766f.web.app/google74844ccf6165ffc0.html", "https://pro-host.tech/google74844ccf6165ffc0.html", "https://prohost-f766f.web.app/__/firebase/init.json", "https://prohost-f766f.firebaseapp.com/", "https://pro-host.tech/", "https://www.pro-host.tech/", "https://europe-west1-prohost-f766f.cloudfunctions.net/legalDocumentPage/delete-account", "https://europe-west1-prohost-f766f.cloudfunctions.net/legalDocumentPage/privacy", "https://europe-west1-prohost-f766f.cloudfunctions.net/legalDocumentPage/terms"]) {
     try {
       const r = await fetch(url, { redirect: "manual" });
       const body = (await r.text()).replace(/\s+/g, " ");
       const title = (/<title>([^<]*)/i.exec(body) || [])[1] || "";
-      notice(`GET ${url} -> ${r.status} ${r.headers.get("location") || ""} title="${title.slice(0, 70)}" ${r.status >= 400 ? body.slice(0, 120) : ""}`);
-    } catch (e) { notice(`GET ${url} -> ERR ${String(e.message).slice(0, 100)}`); }
+      probes.push(`GET ${url.replace("https://", "")} -> ${r.status} ${r.headers.get("location") || ""} title="${title.slice(0, 50)}" ${r.status >= 400 ? body.slice(0, 80) : ""}`);
+    } catch (e) { probes.push(`GET ${url} -> ERR ${String(e.message).slice(0, 100)}`); }
   }
+  // one notice per group: GitHub keeps only 10 notices per step
+  for (let i = 0; i < probes.length; i += 4) notice(probes.slice(i, i + 4).join(" || "));
   if ((arg || "").trim() === "connect") {
     for (const host of ["pro-host.tech", "www.pro-host.tech"]) {
       if (domains.some((d) => d.name.endsWith("/" + host))) { notice(`connect ${host}: already on the site`); continue; }
@@ -1403,83 +1932,372 @@ async function hostingcheck(arg) {
   }
 }
 
-// Runs the real DM-agent prompt + website knowledge through Claude (Anthropic API) on sample questions (no Instagram, nothing is sent).
-async function aitest(arg, db) {
-  const key = process.env.ANTHROPIC_API_KEY || "";
-  if (!key) throw new Error("ANTHROPIC_API_KEY GitHub secret is missing");
-  const { runAgent, advance, NEW_STATE } = require(`${LIB}/instagram/aiAgent`);
-  const { buildKnowledge } = require(`${LIB}/instagram/aiKnowledge`);
-  const { formatOffers, offersContext } = require(`${LIB}/instagram/aiOffers`);
-  const { isExitIntent, isNo, findEmail } = require(`${LIB}/instagram/aiFlow`);
-  const model = (arg || "").trim() || "claude-haiku-5-5";
-  const stored = ((await db.collection("app_config").doc("instagram").get()).data() || {}).ai || {};
-  const cfg = { provider: "anthropic", model, region: "", apiKey: key, workspaceId: process.env.ANTHROPIC_WORKSPACE_ID || stored.workspaceId || "" };
-  const knowledge = buildKnowledge([]);
-  let offers = "";
-  try { offers = formatOffers((await serverTask(db, "playCatalog")).basePlans); } catch (e) { notice(`offers unavailable: ${String(e.message).slice(0, 120)}`); }
-  notice(`LIVE OFFERS given to the agent: ${offers.replace(/\n/g, " ").slice(0, 300) || "(none)"}`);
-  const { classifyComment } = require(`${LIB}/instagram/commentClass`);
-  const { commentModeContext } = require(`${LIB}/instagram/aiComment`);
-  notice(`[comment class] ${["❤️🔥", "شكرا", "price?", "this is a scam", "check my page www.x.com", "I was there last summer"].map((t) => `"${t}"->${classifyComment(t)}`).join(", ")}`);
-  for (const t of ["How can I list my clinic room and how much is it?"]) {
-    try {
-      const lang = /[\u0600-\u06FF]/.test(t) ? "Arabic, reply in Arabic" : "English, reply in English";
-      const { out, unusable } = await runAgent(cfg, knowledge, [], t, undefined, NEW_STATE, `LANGUAGE OF THEIR COMMENT: ${lang}.\n${commentModeContext(t)}\n${offersContext(offers)}`);
-      if (unusable) notice(`[comment answer] UNUSABLE MODEL OUTPUT ${unusable.replace(/\n/g, " ")}`);
-      notice(`[comment answer] "${t}" -> DM (${out.messages.length} msg, buttons ${out.buttons.join("+") || "-"}): ${out.messages.join(" ").replace(/\n/g, " ").slice(0, 420)}`);
-    } catch (e) { notice(`[comment answer] "${t}" ERROR ${String(e.message).slice(0, 140)}`); }
-  }
-  // Conversations that continue (comment-opened, returning after days) and the listing finder against the LIVE catalogue.
-  const { toListingRow, catalogOverview, cleanCriteria, searchListings, formatMatches, listingButtons } = require(`${LIB}/instagram/aiListings`);
-  const { isPublicListing } = require(`${LIB}/website/sitemapXml`);
-  const live = (await db.collection("workspace_listings").where("status", "==", "ACTIVE").limit(500).get()).docs.filter((d) => isPublicListing(d.data())).map((d) => toListingRow(d.id, d.data(), 0));
-  const overview = catalogOverview(live);
-  notice(`catalogue given to the agent: ${overview.slice(0, 400)}`);
-  const hook = "Thanks for the love! 🙏 Are you looking for a space to work from, or do you have one to rent out?";
-  const scenarios = [
-    // [name, seed turns, seed state, lastContactMs, lines]
-    ["comment-continues", [{ r: "u", t: "(public comment under our post) love this 😍" }, { r: "a", t: hook }], { ...NEW_STATE, exchanges: 1, awaiting: "reply" }, 0,
-      ["ok sure, I'm a dentist and I need a room", "Beirut, by the hour, just me and an assistant", "do you have anything cheaper?"]],
-    ["office-finder", [], NEW_STATE, 0, ["Hi, I'm looking for an office", "Jounieh or Beirut", "monthly, for 3 people, budget around 500$"]],
-    // Comment "office" under the reel -> office-comment private reply (consent-asked) -> the agent's intake (mode F).
-    ["office-intake", [{ r: "u", t: "(public comment under our post) office" }, { r: "a", t: "أهلا! 🙌 شكراً على تعليقك. إذا عندك عيادة أو مكتب، فيك تأجّرو بالساعة على ProHost بين جلساتك، وأوّل شهر علينا مجّاني.\nبتحب سجّلك هون؟ بدّي منك بس اسمك، إيميلك ورقم الواتساب." }],
-      { ...NEW_STATE, consentAsked: true, awaiting: "reply" }, 0,
-      ["اي أكيد", "اسمي كريم حداد", "karim.test@example.com", "+961 70 123 456", "psychologist ببيروت"]],
-    ["returning-memory", [{ r: "u", t: "I'm a physio, I need a room two mornings a week" }, { r: "a", t: "Got it! The ProHost app shows rooms by the hour on a live map; here is the link." }],
-      { ...NEW_STATE, exchanges: 2, name: "Nada", memory: "Nada is a physiotherapist in Jounieh; needs a quiet room two mornings a week, books by the hour; we sent her the app link." }, 3 * 86_400_000,
-      ["hi again! any rooms near me now?"]],
-  ];
-  for (const [name, seedTurns, seedState, gap, lines] of scenarios) {
-    let turns = seedTurns.slice(), state = { ...seedState }, log = [];
-    for (const line of lines) {
-      if (isExitIntent(line, state.awaiting)) { log.push(`USER: ${line} -> (closing, no model)`); break; }
-      try {
-        const lang = /[\u0600-\u06FF]/.test(line) || /[\u0600-\u06FF]/.test(turns.map((x) => x.t).join(" ")) ? "Arabic script, reply in Lebanese Arabic" : "Latin script, reply in English";
-        const extra = `LANGUAGE OF THEIR LAST MESSAGE (from the server): ${lang}.\n${offersContext(offers)}\n${overview}`;
-        let { out, usage } = await runAgent(cfg, knowledge, turns, line, undefined, state, extra, 0, turns.length ? gap : 0);
-        let search = out.search ? cleanCriteria(out.search, state.search) : state.search;
-        let links = [];
-        if (out.searchReady && search) {
-          const m = searchListings(live, { ...search, exclude: state.sent }, Date.now());
-          ({ out, usage } = await runAgent(cfg, knowledge, turns, line, undefined, { ...state, search }, `${extra}\n${formatMatches(m, search)}`, 0, turns.length ? gap : 0));
-          links = m.length ? listingButtons(m, out.listings) : [];
-          log.push(`[search ${JSON.stringify(search)} -> ${m.length} match(es)]`);
-        }
-        const adv = advance(state, { ...out, listings: links.length ? out.listings : [] }, search);
-        state = adv.state;
-        if (adv.persist) log.push(`[lead saved: ${Object.entries(adv.persist).map(([k, v]) => `${k}=${k === "email" || k === "whatsapp" ? "✓" : v}`).join(", ")}]`);
-        turns = turns.concat([{ r: "u", t: line }, { r: "a", t: out.reply }]);
-        log.push(`USER: ${line} -> BOT(${out.stage}${links.length ? `, links: ${links.map((l) => l.label).join(" | ")}` : ""}): ${out.messages.join(" / ").replace(/\n/g, " ").slice(0, 240)}`);
-      } catch (e) { log.push(`USER: ${line} -> ERROR ${String(e.message).slice(0, 120)}`); break; }
+// Error alerts by email (roadmap E3): log-match alert policies sent to the existing "ProHost owner email" channel, at most one
+// email per hour each. Dry run lists what exists; code "apply" creates the missing ones (by display name). Read-only otherwise.
+const ERROR_ALERTS = [
+  // Noise excluded (24 Nov 2026): plain GETs/probes against callables ("Invalid request, unable to process" — rejected
+  // before our code runs) and mail to reserved test domains, which the mail provider refuses with 550.
+  ["Function-errors", 'resource.type="cloud_run_revision" AND severity>=ERROR AND NOT "Invalid request, unable to process" AND NOT "Please use our testing email address"', "A Cloud Function logged an error. Logs Explorer: severity>=ERROR on cloud_run_revision (docs/LOG_QUERIES.md)."],
+  ["AppStore-sync-failed", 'jsonPayload.message="appleSync: subscription failed" OR textPayload:"appleSync: subscription failed"', "The daily App Store re-sync could not refresh a subscription (401 = In-App Purchase key or issuer wrong; Maintenance applekey)."],
+  ["Play-sync-failed", 'textPayload:"billingSync:" AND severity>=ERROR', "The daily Google Play sync failed for a subscription (config = Play Console access, transient = retried tomorrow)."],
+];
+async function alerts(db, arg) {
+  const { google } = require(path.join(__dirname, "../../functions/node_modules/googleapis"));
+  const auth = new google.auth.GoogleAuth({ scopes: ["https://www.googleapis.com/auth/cloud-platform"] });
+  const call = async (method, url, body) => {
+    const token = await auth.getAccessToken();
+    const r = await fetch(url, { method, headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(`HTTP ${r.status} ${String((j.error && j.error.message) || "").slice(0, 200)}`);
+    return j;
+  };
+  const P = "prohost-f766f";
+  await step("errorAlerts", async () => {
+    const channels = (await call("GET", `https://monitoring.googleapis.com/v3/projects/${P}/notificationChannels?pageSize=50`)).notificationChannels || [];
+    const ch = channels.find((c) => c.displayName === "ProHost owner email");
+    if (!ch) throw new Error('email channel "ProHost owner email" not found');
+    const policies = (await call("GET", `https://monitoring.googleapis.com/v3/projects/${P}/alertPolicies?pageSize=200`)).alertPolicies || [];
+    const have = new Set(policies.map((p) => p.displayName));
+    notice(`alert policies now: ${policies.map((p) => p.displayName).join(", ") || "none"}`);
+    const missing = ERROR_ALERTS.filter(([name]) => !have.has(name));
+    // Existing policies whose filter differs from ERROR_ALERTS are updated in place (apply).
+    const stale = ERROR_ALERTS.map(([name, filter, doc]) => ({ name, filter, doc, pol: policies.find((p) => p.displayName === name) }))
+      .filter((x) => x.pol && (((x.pol.conditions || [])[0] || {}).conditionMatchedLog || {}).filter !== x.filter);
+    if (arg !== "apply") return `dry run: ${missing.length} to create (${missing.map((m) => m[0]).join(", ") || "none"}), ${stale.length} to update (${stale.map((x) => x.name).join(", ") || "none"}); code apply`;
+    for (const x of stale) {
+      await call("PATCH", `https://monitoring.googleapis.com/v3/${x.pol.name}?updateMask=conditions,documentation`, {
+        conditions: [{ displayName: x.name, conditionMatchedLog: { filter: x.filter } }],
+        documentation: { content: x.doc, mimeType: "text/markdown" },
+      });
+      notice(`updated alert ${x.name}`);
     }
-    notice(`[${name}] ${log.join(" || ")} || MEMORY: ${(state.memory || "-").slice(0, 200)}`);
+    for (const [name, filter, doc] of missing) {
+      await call("POST", `https://monitoring.googleapis.com/v3/projects/${P}/alertPolicies`, {
+        displayName: name, combiner: "OR", enabled: true, notificationChannels: [ch.name],
+        conditions: [{ displayName: name, conditionMatchedLog: { filter } }],
+        alertStrategy: { notificationRateLimit: { period: "3600s" }, autoClose: "604800s" },
+        documentation: { content: doc, mimeType: "text/markdown" },
+      });
+      notice(`created alert ${name}`);
+    }
+    return `created ${missing.length} alert(s)`;
+  });
+}
+
+// E10 (owner, 3 Dec 2026): uptime checks on the home page, /get and the admin console, every 5 minutes from 3 regions, with one alert
+// policy to the "ProHost owner email" channel when a page fails from at least 2 regions for 10 minutes. Dry run lists what exists and
+// probes each address once; code apply creates what is missing. Needs Monitoring Uptime Check Configuration Editor on the CI account.
+const UPTIME_PAGES = [["ProHost home", "/"], ["ProHost get the app", "/get"], ["ProHost admin console", "/console/"]];
+async function uptime(arg) {
+  const { google } = require(path.join(__dirname, "../../functions/node_modules/googleapis"));
+  const auth = new google.auth.GoogleAuth({ scopes: ["https://www.googleapis.com/auth/cloud-platform"] });
+  const P = "prohost-f766f";
+  const call = async (method, url, body) => {
+    const token = await auth.getAccessToken();
+    const r = await fetch(url, { method, headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(`HTTP ${r.status} ${String((j.error && j.error.message) || "").slice(0, 240)}`);
+    return j;
+  };
+  const apply = (arg || "").trim() === "apply";
+  for (const [, p] of UPTIME_PAGES) {
+    const r = await fetch(`https://pro-host.tech${p}`, { redirect: "manual" }).catch((e) => ({ status: `error ${e.message}` }));
+    notice(`uptime probe: https://pro-host.tech${p} -> ${r.status}${r.headers && r.headers.get && r.headers.get("location") ? ` (location ${r.headers.get("location")})` : ""}`);
   }
-  notice(`flow helpers: no=${isNo("no")} email=${findEmail("it's a@b.co")} exit=${isExitIntent("thanks")}`);
+  const checks = (await call("GET", `https://monitoring.googleapis.com/v3/projects/${P}/uptimeCheckConfigs?pageSize=100`)).uptimeCheckConfigs || [];
+  notice(`uptime checks now: ${checks.map((c) => `${c.displayName} (${(c.httpCheck || {}).path || "?"})`).join(", ") || "none"}`);
+  const missing = UPTIME_PAGES.filter(([name]) => !checks.some((c) => c.displayName === name));
+  const policies = (await call("GET", `https://monitoring.googleapis.com/v3/projects/${P}/alertPolicies?pageSize=200`)).alertPolicies || [];
+  const POLICY = "ProHost site down";
+  const hasPolicy = policies.some((x) => x.displayName === POLICY);
+  if (!apply) { notice(`uptime: dry run, ${missing.length} check(s) to create (${missing.map((m) => m[0]).join(", ") || "none"}), alert policy ${hasPolicy ? "exists" : "to create"}; code apply`); return; }
+  for (const [name, p] of missing) {
+    await call("POST", `https://monitoring.googleapis.com/v3/projects/${P}/uptimeCheckConfigs`, {
+      displayName: name,
+      monitoredResource: { type: "uptime_url", labels: { project_id: P, host: "pro-host.tech" } },
+      httpCheck: { path: p, port: 443, useSsl: true, validateSsl: true, requestMethod: "GET", acceptedResponseStatusCodes: [{ statusClass: "STATUS_CLASS_2XX" }] },
+      period: "300s", timeout: "10s", selectedRegions: ["EUROPE", "USA", "ASIA_PACIFIC"],
+    });
+    notice(`uptime: created check ${name} (${p})`);
+  }
+  if (!hasPolicy) {
+    const channels = (await call("GET", `https://monitoring.googleapis.com/v3/projects/${P}/notificationChannels?pageSize=50`)).notificationChannels || [];
+    const ch = channels.find((c) => c.displayName === "ProHost owner email");
+    if (!ch) throw new Error('email channel "ProHost owner email" not found');
+    await call("POST", `https://monitoring.googleapis.com/v3/projects/${P}/alertPolicies`, {
+      displayName: POLICY, combiner: "OR", enabled: true, notificationChannels: [ch.name],
+      conditions: [{
+        displayName: "A pro-host.tech page fails its uptime check from 2+ regions",
+        conditionThreshold: {
+          filter: 'metric.type="monitoring.googleapis.com/uptime_check/check_passed" AND resource.type="uptime_url"',
+          aggregations: [{ alignmentPeriod: "1200s", perSeriesAligner: "ALIGN_NEXT_OLDER", crossSeriesReducer: "REDUCE_COUNT_FALSE", groupByFields: ["metric.label.check_id"] }],
+          comparison: "COMPARISON_GT", thresholdValue: 1, duration: "600s", trigger: { count: 1 },
+        },
+      }],
+      alertStrategy: { autoClose: "604800s" },
+      documentation: { content: "A pro-host.tech page (home, /get or /console) is failing its uptime check. Open it in a browser; if it is down, check the Site deploy workflow and Netlify.", mimeType: "text/markdown" },
+    });
+    notice(`uptime: created alert policy ${POLICY}`);
+  }
+}
+
+// Read-only review of who and what can use Google's generative AI in prohost-f766f: project IAM bindings (roles/aiplatform.*, owner/editor,
+// service accounts), user-managed service-account keys, API keys and their restrictions, and which AI APIs are enabled.
+async function iamaudit() {
+  const { google } = require(path.join(__dirname, "../../functions/node_modules/googleapis"));
+  const auth = new google.auth.GoogleAuth({ scopes: ["https://www.googleapis.com/auth/cloud-platform"] });
+  const call = async (method, url, body) => {
+    const token = await auth.getAccessToken();
+    const r = await fetch(url, { method, headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(`HTTP ${r.status} ${String((j.error && j.error.message) || "").slice(0, 160)}`);
+    return j;
+  };
+  const P = "prohost-f766f";
+  const tryit = async (label, fn) => { try { await fn(); } catch (e) { notice(`${label}: ${e.message}`); } };
+  await tryit("iam policy", async () => {
+    const pol = await call("POST", `https://cloudresourcemanager.googleapis.com/v1/projects/${P}:getIamPolicy`, {});
+    const byMember = {};
+    for (const b of pol.bindings || []) for (const m of b.members || []) (byMember[m] = byMember[m] || []).push(b.role.replace("roles/", "") + (b.condition ? "*" : ""));
+    const members = Object.keys(byMember).sort();
+    notice(`iam: ${members.length} principals, ${(pol.bindings || []).length} bindings`);
+    for (let i = 0; i < members.length; i += 6) notice(`iam: ${members.slice(i, i + 6).map((m) => `${m.replace(/@prohost-f766f.iam.gserviceaccount.com/, "@PROJECT-SA")} = ${byMember[m].join("+")}`).join(" | ")}`);
+    const ai = members.filter((m) => byMember[m].some((r) => /^aiplatform\.|^ml\.|^generative|^geminicloudassist|^serviceusage\.|^owner$|^editor$/.test(r)));
+    notice(`iam: can use or administer AI / broad roles -> ${ai.map((m) => `${m.replace(/@prohost-f766f.iam.gserviceaccount.com/, "@PROJECT-SA")}[${byMember[m].filter((r) => /^aiplatform\.|^ml\.|^generative|^geminicloudassist|^serviceusage\.|^owner$|^editor$/.test(r)).join("+")}]`).join(" | ") || "none"}`);
+  });
+  await tryit("service accounts", async () => {
+    const sas = (await call("GET", `https://iam.googleapis.com/v1/projects/${P}/serviceAccounts?pageSize=100`)).accounts || [];
+    notice(`service accounts: ${sas.map((a) => `${a.email.split("@")[0]}${a.disabled ? "(disabled)" : ""}`).join(", ")}`);
+    for (const a of sas) {
+      const keys = (await call("GET", `https://iam.googleapis.com/v1/projects/${P}/serviceAccounts/${a.email}/keys?keyTypes=USER_MANAGED`).catch(() => ({}))).keys || [];
+      if (keys.length) notice(`sa keys: ${a.email.split("@")[0]} has ${keys.length} user-managed key(s), created ${keys.map((k) => String(k.validAfterTime).slice(0, 10)).join(", ")}`);
+    }
+  });
+  await tryit("api keys", async () => {
+    const keys = (await call("GET", `https://apikeys.googleapis.com/v2/projects/${P}/locations/global/keys`)).keys || [];
+    notice(`api keys: ${keys.length ? keys.map((k) => `${k.displayName || k.uid} restrictions=${k.restrictions ? JSON.stringify({ api: (k.restrictions.apiTargets || []).map((t) => t.service), android: !!k.restrictions.androidKeyRestrictions, ios: !!k.restrictions.iosKeyRestrictions, browser: !!k.restrictions.browserKeyRestrictions, server: !!k.restrictions.serverKeyRestrictions }) : "NONE"}`).join(" | ") : "none"}`);
+  });
+  await tryit("enabled apis", async () => {
+    const svcs = (await call("GET", `https://serviceusage.googleapis.com/v1/projects/${P}/services?filter=state:ENABLED&pageSize=200`)).services || [];
+    const names = svcs.map((x) => x.config.name);
+    notice(`AI apis enabled: ${names.filter((n) => /aiplatform|generativelanguage|ml\.googleapis|texttospeech|speech|vision|translate|discoveryengine|dialogflow|notebooks|modelarmor|geminicloudassist|cloudaicompanion|firebaseml/.test(n)).join(", ") || "none"}`);
+  });
+}
+
+// Service-account key hygiene (read-only unless code = apply). Lists every user-managed key with Google's "last authentication" date
+// (Policy Intelligence), so unused keys are obvious. apply DISABLES (reversible, never deletes) the keys of the App Engine default
+// service account: the repo and CI don't use it, it holds Editor, and a key of it was seen acting from outside CI (see docs/GCP_IAM.md).
+// E8 (owner OK 3 Dec 2026): take roles/editor off the App Engine default account, which runs no function since 3 Dec
+// (every function has its own run-* account). code "" = dry run (that account's roles); "appspot-editor apply" removes
+// Editor; "appspot-editor rollback" adds it back. Only that one member of that one binding changes; etag-guarded.
+async function iamtrim(arg) {
+  const { google } = require(path.join(__dirname, "../../functions/node_modules/googleapis"));
+  const auth = new google.auth.GoogleAuth({ scopes: ["https://www.googleapis.com/auth/cloud-platform"] });
+  const call = async (method, url, body) => {
+    const token = await auth.getAccessToken();
+    const r = await fetch(url, { method, headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(`HTTP ${r.status} ${String((j.error && j.error.message) || "").slice(0, 160)}`);
+    return j;
+  };
+  const P = "prohost-f766f";
+  const base = `https://cloudresourcemanager.googleapis.com/v1/projects/${P}`;
+  const read = () => call("POST", `${base}:getIamPolicy`, { options: { requestedPolicyVersion: 3 } });
+  // Targets: E8 (App Engine default account: Editor) and G4 (10 Dec 2026, run-ig: only agentAdapter runs as it now, which uses no
+  // Cloud Storage, no Secret Manager, no event trigger and calls no other Cloud Run service). Each has an exact role list, a dry run (no action), apply and rollback.
+  const TARGETS = {
+    "appspot-editor": { label: "App Engine default account", member: `serviceAccount:${P}@appspot.gserviceaccount.com`, roles: ["roles/editor"] },
+    "run-ig": { label: "run-ig", member: `serviceAccount:run-ig@${P}.iam.gserviceaccount.com`, roles: ["roles/storage.objectUser", "roles/secretmanager.secretAccessor", "roles/eventarc.eventReceiver", "roles/run.invoker"] },
+  };
+  const [target, action] = String(arg || "").trim().split(/\s+/);
+  const t = TARGETS[target] || TARGETS["appspot-editor"];
+  const rolesOf = (pol) => (pol.bindings || []).filter((b) => (b.members || []).includes(t.member)).map((b) => b.role.replace("roles/", "") + (b.condition ? "*" : ""));
+  let pol = await read();
+  notice(`iamtrim: ${t.label} roles = ${rolesOf(pol).join(", ") || "none"}`);
+  if (!TARGETS[target] || !["apply", "rollback"].includes(action)) {
+    notice(`iamtrim: dry run only (code '<target> apply' removes, '<target> rollback' adds back; targets: ${Object.entries(TARGETS).map(([k, v]) => `${k} = ${v.roles.map((r) => r.replace("roles/", "")).join(" + ")}`).join("; ")})`);
+    return;
+  }
+  const bindings = pol.bindings || [];
+  let changed = 0;
+  for (const role of t.roles) {
+    const b = bindings.find((x) => x.role === role && !x.condition);
+    const has = !!b && (b.members || []).includes(t.member);
+    if (action === "apply" && has) { b.members = b.members.filter((m) => m !== t.member); changed++; }
+    if (action === "rollback" && !has) { if (b) b.members.push(t.member); else bindings.push({ role, members: [t.member] }); changed++; }
+  }
+  if (!changed) { notice(`iamtrim: nothing to change for ${t.label}`); return; }
+  pol.bindings = bindings.filter((x) => (x.members || []).length);
+  pol.version = 3;
+  await call("POST", `${base}:setIamPolicy`, { policy: pol, updateMask: "bindings,etag" });
+  pol = await read();
+  notice(`iamtrim: ${target} ${action} done (${changed} role(s)); ${t.label} roles now = ${rolesOf(pol).join(", ") || "none"}`);
+}
+
+async function keysecurity(arg) {
+  const { google } = require(path.join(__dirname, "../../functions/node_modules/googleapis"));
+  const auth = new google.auth.GoogleAuth({ scopes: ["https://www.googleapis.com/auth/cloud-platform"] });
+  const P = "prohost-f766f";
+  const apply = (arg || "").trim() === "apply";
+  const call = async (method, url, body) => {
+    const token = await auth.getAccessToken();
+    const r = await fetch(url, { method, headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(`HTTP ${r.status} ${String((j.error && j.error.message) || "").slice(0, 160)}`);
+    return j;
+  };
+  const used = {};
+  try {
+    let page = "";
+    do {
+      const j = await call("GET", `https://policyanalyzer.googleapis.com/v1/projects/${P}/locations/global/activityTypes/serviceAccountKeyLastAuthentication/activities?pageSize=100${page}`);
+      for (const a of j.activities || []) {
+        const keyId = String((a.fullResourceName || "").split("/keys/")[1] || "");
+        used[keyId] = String((((a.activity || {}).lastAuthenticatedTime) || "")).slice(0, 10) || "?";
+      }
+      page = j.nextPageToken ? `&pageToken=${encodeURIComponent(j.nextPageToken)}` : "";
+    } while (page);
+  } catch (e) { notice(`last-used data: ${e.message}`); }
+  const sas = (await call("GET", `https://iam.googleapis.com/v1/projects/${P}/serviceAccounts?pageSize=100`)).accounts || [];
+  for (const a of sas) {
+    const keys = (await call("GET", `https://iam.googleapis.com/v1/projects/${P}/serviceAccounts/${a.email}/keys?keyTypes=USER_MANAGED`).catch(() => ({}))).keys || [];
+    for (const k of keys) {
+      const id = k.name.split("/keys/")[1];
+      notice(`key ${a.email.split("@")[0]} ${id.slice(0, 8)}… created ${String(k.validAfterTime).slice(0, 10)} lastUsed=${used[id] || "no record"} disabled=${!!k.disabled}`);
+      if (a.email === `${P}@appspot.gserviceaccount.com` && !k.disabled) {
+        if (!apply) { notice(`  ${id.slice(0, 8)}…: would be DISABLED by apply`); continue; }
+        try { await call("POST", `https://iam.googleapis.com/v1/${k.name}:disable`, {}); notice(`  ${id.slice(0, 8)}…: disabled (re-enable in IAM › Service accounts › Keys if something breaks)`); }
+        catch (e) { notice(`  ${id.slice(0, 8)}…: NOT disabled: ${e.message}`); }
+      }
+    }
+  }
+}
+
+// Read-only activity review for a Trust & Safety appeal: who changed what in the last 7 days (Admin Activity audit log,
+// grouped by method and principal, flagging IAM / key / service-account / API-enable / instance changes), Cloud Run
+// warnings and errors per service, and any Compute Engine VM. Counts and names only, no payloads.
+async function activityaudit(arg) {
+  const project = process.env.GCLOUD_PROJECT;
+  const days = Math.max(1, Math.min(30, parseInt((arg || "").trim(), 10) || 7));
+  const since = new Date(Date.now() - days * 24 * 3600 * 1000).toISOString();
+  const list = async (filter, pageSize = 1000) => {
+    const res = await googleApi("https://logging.googleapis.com/v2/entries:list", {
+      method: "POST", body: JSON.stringify({ resourceNames: [`projects/${project}`], filter, orderBy: "timestamp desc", pageSize }),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status} ${String((await res.text().catch(() => "")).slice(0, 140))}`);
+    return (await res.json()).entries || [];
+  };
+  const tryit = async (label, fn) => { try { await fn(); } catch (e) { notice(`${label}: ${e.message}`); } };
+  await tryit("admin activity", async () => {
+    // Routine deploy traffic (CI deploys, Cloud Build, the functions robot) is left out so the 1000-entry page reaches back further.
+    const entries = await list(`logName="projects/${project}/logs/cloudaudit.googleapis.com%2Factivity" AND timestamp>="${since}" AND NOT protoPayload.methodName=~"actAs|UpdateFunction|ReplaceInternalService|CreateBuild|GenerateUploadUrl|GetOperation|UpdateJob|UpdateRelease"`);
+    for (const e of entries.filter((x) => /SetIamPolicy|EnableService|DisableService|ServiceAccount|CreateKey|DeleteKey|instances|CreateSecret|UpdateBillingInfo/i.test((x.protoPayload || {}).methodName || "")).slice(0, 8)) {
+      const pl = e.protoPayload || {};
+      notice(`sensitive: ${String(e.timestamp).slice(0, 19)}Z ${String((pl.authenticationInfo || {}).principalEmail || "?").replace("@prohost-f766f.iam.gserviceaccount.com", "@PROJECT-SA")} ${String(pl.methodName || "").split(".").pop()} ${String(pl.resourceName || "").split("/").slice(-2).join("/")} ip=${(pl.requestMetadata || {}).callerIp || "?"} agent=${String((pl.requestMetadata || {}).callerSuppliedUserAgent || "").slice(0, 40)}`);
+    }
+    const by = {}, who = {};
+    for (const e of entries) {
+      const pl = e.protoPayload || {};
+      const who1 = ((pl.authenticationInfo || {}).principalEmail || "?").replace("@prohost-f766f.iam.gserviceaccount.com", "@PROJECT-SA");
+      const m = `${String(pl.serviceName || "").split(".")[0]}.${String(pl.methodName || "").split(".").pop()}`;
+      by[m] = (by[m] || 0) + 1;
+      (who[who1] = who[who1] || new Set()).add(m);
+    }
+    notice(`admin activity ${days}d: ${entries.length} entries${entries.length >= 1000 ? " (first 1000)" : ""}; by principal: ${Object.entries(who).map(([k, v]) => `${k}=${[...v].length} methods`).join(", ") || "none"}`);
+    const risky = Object.entries(by).filter(([m]) => /SetIamPolicy|CreateServiceAccount|DeleteServiceAccount|DisableServiceAccount|CreateServiceAccountKey|DeleteServiceAccountKey|EnableService|DisableService|CreateKey|insert|instances|CreateSecret|AddSecretVersion|CreateInstance|CreateExtension|UpdateBillingInfo/i.test(m));
+    notice(`admin activity ${days}d, sensitive methods: ${risky.map(([m, n]) => `${m}×${n}`).join(", ") || "none"}`);
+    notice(`admin activity principals: ${Object.keys(who).map((k) => `${k}[${[...who[k]].slice(0, 6).join(",")}]`).join(" ; ")}`.slice(0, 900));
+  });
+  await tryit("cloud run", async () => {
+    const entries = await list(`resource.type="cloud_run_revision" AND severity>=WARNING AND timestamp>="${since}"`);
+    const bySvc = {};
+    for (const e of entries) {
+      const svc = ((e.resource || {}).labels || {}).service_name || "?";
+      const msg = String((e.jsonPayload || {}).message || (e.jsonPayload || {}).error || e.textPayload || "").replace(/\s+/g, " ").slice(0, 110);
+      (bySvc[svc] = bySvc[svc] || {})[msg] = ((bySvc[svc] || {})[msg] || 0) + 1;
+    }
+    notice(`cloud run warnings/errors ${days}d: ${entries.length} entries (${Object.keys(bySvc).length} services)`);
+    for (const [svc, msgs] of Object.entries(bySvc).slice(0, 4)) notice(`cloud run ${svc}: ${Object.entries(msgs).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([m, n]) => `${n}× ${m}`).join(" | ")}`);
+  });
+  await tryit("compute", async () => {
+    const r = await googleApi(`https://compute.googleapis.com/compute/v1/projects/${project}/aggregated/instances`);
+    notice(`compute vms: ${r.ok ? ((Object.values((await r.json()).items || {}).flatMap((z) => z.instances || [])).length) : `HTTP ${r.status} (API off or not readable)`}`);
+  });
+}
+
+
+// The content studio's Instagram token (ProHost's copy in app_config/instagram). Since 10 Dec 2026 (G4) only the social agent renews
+// it and hands each renewal over (agentAdapter op studioToken); the studio tasks only say how long it lasts. Never printed.
+function studioTokenNotice(cfg) {
+  if (!cfg.accessToken || !cfg.igUserId) throw new Error("no Instagram token in app_config/instagram (the social agent hands it over when it renews it)");
+  const left = cfg.tokenExpiresAt ? Math.floor((Number(cfg.tokenExpiresAt) - Date.now()) / 86_400_000) : null;
+  const from = cfg.tokenFrom === "social-agent" && cfg.tokenRefreshedAt ? `, handed over by the social agent ${new Date(Number(cfg.tokenRefreshedAt)).toISOString().slice(0, 10)}` : "";
+  notice(`studio token: ${left === null ? "expiry unknown" : `${left} days left`}${from}${left !== null && left < 14 ? " · reconnect Instagram in the social agent console (Platforms › Instagram)" : ""}`);
+}
+
+/**
+ * G4 (10 Dec 2026): deletes a function the deploy left behind (removed from the code, still deployed) plus its Cloud Scheduler job.
+ * Only names on the list; code empty = dry run (state only), `apply` deletes.
+ */
+async function fndelete(arg) {
+  const ALLOWED = ["igSheetSync"];
+  const { google } = require(path.join(__dirname, "../../functions/node_modules/googleapis"));
+  const auth = new google.auth.GoogleAuth({ scopes: ["https://www.googleapis.com/auth/cloud-platform"] });
+  const call = async (method, url) => {
+    const r = await fetch(url, { method, headers: { Authorization: `Bearer ${await auth.getAccessToken()}` } });
+    const j = await r.json().catch(() => ({}));
+    return { ok: r.ok, status: r.status, j };
+  };
+  const apply = String(arg || "").trim() === "apply";
+  const P = "prohost-f766f", L = "europe-west1";
+  for (const name of ALLOWED) {
+    const fn = await call("GET", `https://cloudfunctions.googleapis.com/v2/projects/${P}/locations/${L}/functions/${name}`);
+    const jobName = `firebase-schedule-${name}-${L}`;
+    const job = await call("GET", `https://cloudscheduler.googleapis.com/v1/projects/${P}/locations/${L}/jobs/${jobName}`);
+    notice(`fndelete: ${name}: function ${fn.ok ? `${fn.j.state} (${fn.j.environment})` : `HTTP ${fn.status}`} · scheduler job ${job.ok ? job.j.state : `HTTP ${job.status}`}`);
+    if (!apply) continue;
+    if (job.ok) { const d = await call("DELETE", job.j.name ? `https://cloudscheduler.googleapis.com/v1/${job.j.name}` : ""); notice(`fndelete: ${name}: scheduler job delete HTTP ${d.status}`); }
+    if (fn.ok) { const d = await call("DELETE", `https://cloudfunctions.googleapis.com/v2/projects/${P}/locations/${L}/functions/${name}`); notice(`fndelete: ${name}: function delete ${d.ok ? "started" : `HTTP ${d.status} ${String((d.j.error && d.j.error.message) || "").slice(0, 160)}`}`); }
+  }
+  if (!apply) notice("fndelete: dry run; code apply deletes");
+}
+
+/**
+ * G4 (owner, 8 Dec 2026: "Delete old copy"): ProHost's old copy of the social agent's data, left from before the 1 Dec move. Every
+ * root collection starting with `ig_` (with subcollections) and every `app_config/instagram_*` doc is deleted, except the content
+ * studio's markers `ig_stats/published` and `ig_stats/li_published`; `app_config/instagram` keeps only the studio's token fields.
+ * Code empty = dry run (counts and field names only); `apply` deletes. Values are never printed.
+ */
+async function igpurge(db, arg) {
+  const apply = String(arg || "").trim() === "apply";
+  const KEEP = new Set(["ig_stats/published", "ig_stats/li_published"]);
+  const TOKEN_FIELDS = new Set(["accessToken", "igUserId", "username", "tokenExpiresAt", "tokenRefreshedAt", "tokenFrom"]);
+  const cols = (await db.listCollections()).filter((c) => c.id.startsWith("ig_"));
+  let docs = 0, kept = 0;
+  for (const col of cols) {
+    const snap = await col.select().get();
+    const del = snap.docs.filter((d) => !KEEP.has(`${col.id}/${d.id}`));
+    kept += snap.size - del.length;
+    docs += del.length;
+    let sub = 0;
+    for (const d of del.slice(0, 50)) sub += (await d.ref.listCollections()).length;
+    notice(`igpurge: ${col.id}: ${del.length} doc(s)${snap.size - del.length ? `, ${snap.size - del.length} kept` : ""}${sub ? `, ${sub}+ subcollection(s)` : ""}`);
+    if (apply) for (const d of del) await db.recursiveDelete(d.ref);
+  }
+  const cfgDocs = (await db.collection("app_config").listDocuments()).filter((r) => r.id.startsWith("instagram_"));
+  notice(`igpurge: app_config: ${cfgDocs.map((r) => r.id).join(", ") || "no instagram_* docs"}`);
+  if (apply) for (const r of cfgDocs) await db.recursiveDelete(r);
+  const main = db.collection("app_config").doc("instagram");
+  const fields = Object.keys((await main.get()).data() || {}).filter((k) => !TOKEN_FIELDS.has(k));
+  notice(`igpurge: app_config/instagram: ${fields.length} field(s) to drop (${fields.join(", ") || "none"}); token fields kept`);
+  if (apply && fields.length) await main.update(Object.fromEntries(fields.map((k) => [k, admin.firestore.FieldValue.delete()])));
+  notice(apply ? `igpurge: deleted ${docs} doc(s) in ${cols.length} ig_* collection(s), ${cfgDocs.length} config doc(s), ${fields.length} field(s); kept ${kept} marker(s)`
+    : `igpurge: dry run: would delete ${docs} doc(s) in ${cols.length} collection(s); code apply deletes`);
 }
 
 async function igmedia(db) {
   const cfg = (await db.collection("app_config").doc("instagram").get()).data() || {};
-  if (!cfg.accessToken || !cfg.igUserId) throw new Error("run igsetup first");
+  studioTokenNotice(cfg);
   const G = "https://graph.instagram.com/v23.0";
   const get = async (u) => {
     const r = await fetch(u, { headers: { Authorization: `Bearer ${cfg.accessToken}` } });
@@ -1518,10 +2336,93 @@ async function igmedia(db) {
   }
 }
 
+// Read-only Instagram Insights: what each recent post earned and how the account moved. Needs the token to carry
+// instagram_business_manage_insights; when it doesn't, says so plainly and still saves what it could read.
+async function iginsights(db, nArg) {
+  const cfg = (await db.collection("app_config").doc("instagram").get()).data() || {};
+  studioTokenNotice(cfg);
+  const n = Math.max(1, Math.min(50, parseInt(nArg, 10) || 12));
+  const G = "https://graph.instagram.com/v23.0";
+  const get = async (u) => {
+    const r = await fetch(u, { headers: { Authorization: `Bearer ${cfg.accessToken}` } });
+    const j = await r.json().catch(() => ({}));
+    if (j.error) throw new Error(`${j.error.code || r.status}: ${j.error.message}`);
+    return j;
+  };
+  const denied = (m) => /permission|scope|insights|\(#10\)|\(#200\)|OAuth/i.test(m);
+  const errors = [];
+  // One request per metric, so a metric that doesn't apply to a media type (or was renamed by Meta) never hides the rest.
+  const metrics = async (objId, names, extra = "") => {
+    const out = {};
+    for (const m of names) {
+      try {
+        const j = await get(`${G}/${objId}/insights?metric=${m}${extra}`);
+        const row = (j.data || [])[0];
+        if (!row) continue;
+        const v = row.total_value ? row.total_value.value : row.values && row.values.length ? row.values[row.values.length - 1].value : undefined;
+        if (v !== undefined) out[m] = v;
+      } catch (e) { errors.push(`${objId} ${m}: ${String(e.message).slice(0, 160)}`); }
+    }
+    return out;
+  };
+  const me = await get(`${G}/${cfg.igUserId}?fields=username,followers_count,follows_count,media_count`);
+  notice(`account @${me.username}: followers=${me.followers_count} following=${me.follows_count} posts=${me.media_count}`);
+  const list = await get(`${G}/${cfg.igUserId}/media?fields=id,media_type,media_product_type,caption,permalink,timestamp,like_count,comments_count&limit=${n}`);
+  const posts = [];
+  for (const m of list.data || []) {
+    const reel = m.media_product_type === "REELS";
+    const story = m.media_product_type === "STORY";
+    const names = story ? ["views", "reach", "replies", "shares", "total_interactions", "navigation"]
+      : ["views", "reach", "saved", "shares", "total_interactions", "likes", "comments", "follows", "profile_visits",
+        ...(reel ? ["ig_reels_avg_watch_time", "ig_reels_video_view_total_time"] : [])];
+    const ins = await metrics(m.id, names);
+    const reach = ins.reach || 0;
+    posts.push({ id: m.id, type: `${m.media_type}/${m.media_product_type || "-"}`, at: m.timestamp, permalink: m.permalink,
+      caption: String(m.caption || "").split("\n")[0].slice(0, 90), likes: m.like_count, comments: m.comments_count, ...ins,
+      saveRate: reach ? +(100 * (ins.saved || 0) / reach).toFixed(2) : undefined,
+      shareRate: reach ? +(100 * (ins.shares || 0) / reach).toFixed(2) : undefined });
+  }
+  const day = 86400;
+  const now = Math.floor(Date.now() / 1000);
+  const account = {};
+  for (const days of [7, 28]) {
+    account[`last${days}d`] = await metrics(cfg.igUserId, ["views", "reach", "accounts_engaged", "total_interactions", "profile_links_taps", "follows_and_unfollows"],
+      `&metric_type=total_value&period=day&since=${now - days * day}&until=${now}`);
+  }
+  const permitted = !errors.length || posts.some((p) => p.reach !== undefined || p.views !== undefined);
+  const permissionNote = permitted ? "insights: READ OK"
+    : errors.some(denied) ? "insights: NOT permitted. Add instagram_business_manage_insights to the Meta app (ProHost-IG → Instagram → API setup with Instagram login → permissions), regenerate the token, then run igsetup in the social agent's Maintenance (Geodev122/social-agent); it hands the new token to ProHost."
+    : "insights: no metric could be read (see errors)";
+  notice(permissionNote);
+  posts.forEach((p, i) => notice(`#${i + 1} ${p.type} ${String(p.at).slice(0, 10)} views=${p.views ?? "-"} reach=${p.reach ?? "-"} saved=${p.saved ?? "-"} shares=${p.shares ?? "-"} likes=${p.likes ?? "-"} comments=${p.comments ?? "-"} follows=${p.follows ?? "-"}${p.ig_reels_avg_watch_time !== undefined ? " avgWatchMs=" + p.ig_reels_avg_watch_time : ""} "${p.caption}"`));
+  notice(`account last 7 d ${JSON.stringify(account.last7d)} · last 28 d ${JSON.stringify(account.last28d)}`);
+  if (errors.length) notice(`${errors.length} metric(s) not read; first: ${errors.slice(0, 3).join(" | ")}`);
+  const fs = require("fs");
+  const dir = path.join(__dirname, "../../marketing/live");
+  fs.mkdirSync(dir, { recursive: true });
+  const snapshot = { at: new Date().toISOString(), username: me.username, followers: me.followers_count, following: me.follows_count, mediaCount: me.media_count, permitted, permissionNote, account, posts, errors: errors.slice(0, 40) };
+  fs.writeFileSync(path.join(dir, "insights.json"), JSON.stringify(snapshot, null, 2) + "\n");
+  const cell = (v) => (v === undefined || v === null ? "–" : String(v));
+  const md = [
+    `# @${me.username} Insights`, "",
+    `Snapshot ${snapshot.at.slice(0, 16).replace("T", " ")} UTC by Maintenance \`iginsights\` (read-only). ${permissionNote}`, "",
+    `Followers **${cell(me.followers_count)}** · following ${cell(me.follows_count)} · posts ${cell(me.media_count)}`, "",
+    "| Account | views | reach | accounts engaged | interactions | link taps |", "|---|---|---|---|---|---|",
+    ...["last7d", "last28d"].map((k) => `| ${k.replace("last", "last ").replace("d", " days")} | ${cell(account[k].views)} | ${cell(account[k].reach)} | ${cell(account[k].accounts_engaged)} | ${cell(account[k].total_interactions)} | ${cell(account[k].profile_links_taps)} |`), "",
+    "| # | date | type | views | reach | saves | shares | likes | comments | follows | save % | share % | avg watch (s) | first line |",
+    "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+    ...posts.map((p, i) => `| [${i + 1}](${p.permalink}) | ${String(p.at).slice(0, 10)} | ${p.type} | ${cell(p.views)} | ${cell(p.reach)} | ${cell(p.saved)} | ${cell(p.shares)} | ${cell(p.likes)} | ${cell(p.comments)} | ${cell(p.follows)} | ${cell(p.saveRate)} | ${cell(p.shareRate)} | ${p.ig_reels_avg_watch_time !== undefined ? (p.ig_reels_avg_watch_time / 1000).toFixed(1) : "–"} | ${p.caption.replace(/\|/g, "/")} |`),
+    "", "Read it with the `instagram-insights` skill: compare save % and share % (the signals that travel), not likes alone.", "",
+  ].join("\n");
+  fs.writeFileSync(path.join(dir, "insights.md"), md);
+  notice("saved marketing/live/insights.json and insights.md");
+}
+
 async function igpublish(db, id) {
   const cfg = (await db.collection("app_config").doc("instagram").get()).data() || {};
-  if (!cfg.accessToken || !cfg.igUserId) throw new Error("run igsetup first");
+  studioTokenNotice(cfg);
   const items = JSON.parse(require("fs").readFileSync(path.join(__dirname, "../../marketing/social/captions.json"), "utf8"));
+  const plan = require("./igplan");
   const G = "https://graph.instagram.com/v23.0";
   const api = async (method, url, body) => {
     const r = await fetch(url, { method, headers: { Authorization: `Bearer ${cfg.accessToken}`, ...(body ? { "Content-Type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
@@ -1529,40 +2430,113 @@ async function igpublish(db, id) {
     if (j.error) throw new Error(`${j.error.code || r.status}: ${j.error.message}`);
     return j;
   };
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  // Creates one container; if the API refuses alt_text (older API surface), retries once without it and says so.
+  const create = async (body) => {
+    try { return await api("POST", `${G}/${cfg.igUserId}/media`, body); }
+    catch (e) {
+      if (!body.alt_text || !/alt_text|param/i.test(e.message)) throw e;
+      notice(`alt text refused (${String(e.message).slice(0, 120)}); retrying without it: add it in the app after posting`);
+      const { alt_text, ...rest } = body;
+      return api("POST", `${G}/${cfg.igUserId}/media`, rest);
+    }
+  };
+  // Videos (Reels, video slides, video Stories) need processing before they can be published: up to 10 minutes.
+  const ready = async (cid, label) => {
+    for (let i = 0; i < 120; i++) {
+      const st = await api("GET", `${G}/${cid}?fields=status_code,status`);
+      if (st.status_code === "FINISHED" || st.status_code === undefined) return;
+      if (st.status_code === "ERROR" || st.status_code === "EXPIRED") throw new Error(`${label} container ${st.status_code}: ${st.status}`);
+      await sleep(5000);
+    }
+    throw new Error(`${label} container still processing after 10 minutes`);
+  };
   const ref = db.collection("ig_stats").doc("published");
   const done = (await ref.get()).data() || {};
   const wanted = id ? [id] : Object.keys(items);
   for (const key of wanted) {
     const it = items[key];
     if (!it) throw new Error(`unknown item ${key}`);
-    const url = `https://pro-host.tech/social/${it.file}`;
-    if (!id) { notice(`plan ${key}: ${it.story ? "STORY" : "IMAGE post"}${it.manual ? " (post from the Instagram app with a link sticker: " + it.link + ")" : ""} ${url} ${done[key] ? "(already published: " + done[key].permalink + ")" : ""}${it.caption ? " caption=" + JSON.stringify(it.caption.slice(0, 120)) : ""}`); continue; }
+    if (!id) { notice(plan.describe(key, it) + (done[key] ? ` (already published: ${done[key].permalink})` : "")); continue; }
     if (done[key]) { notice(`${key}: already published ${done[key].permalink}, nothing to do`); continue; }
-    let ok = false;
-    for (let i = 0; i < 40 && !ok; i++) { const h = await fetch(url, { method: "HEAD" }); ok = h.status === 200; if (!ok) await new Promise((r) => setTimeout(r, 15000)); }
-    if (!ok) throw new Error(`${url} is not reachable yet (deploy pending?)`);
-    // Stories: an .mp4 is a video Story, anything else an image Story. The API can't add a link sticker, so a Story that
-    // needs one (manual: true) is meant to be posted from the Instagram app; publishing it here posts it without the sticker.
-    const body = it.story ? { media_type: "STORIES", ...(/\.mp4$/i.test(it.file) ? { video_url: url } : { image_url: url }) } : { image_url: url, caption: it.caption };
-    const created = await api("POST", `${G}/${cfg.igUserId}/media`, body);
-    for (let i = 0; i < 40; i++) {
-      const st = await api("GET", `${G}/${created.id}?fields=status_code,status`);
-      if (st.status_code === "FINISHED") break;
-      if (st.status_code === "ERROR" || st.status_code === "EXPIRED") throw new Error(`container ${st.status_code}: ${st.status}`);
-      await new Promise((r) => setTimeout(r, 5000));
+    const p = plan.planOf(it);
+    if (p.errors.length) throw new Error(`${key}: ${p.errors.join("; ")}`);
+    // Every file must be online (public/social/ is deployed with the site) before Instagram fetches it.
+    for (const f of plan.filesOf(it)) {
+      const url = plan.BASE + f;
+      let ok = false;
+      for (let i = 0; i < 40 && !ok; i++) { const h = await fetch(url, { method: "HEAD" }); ok = h.status === 200; if (!ok) await sleep(15000); }
+      if (!ok) throw new Error(`${url} is not reachable yet (deploy pending?)`);
     }
+    // Stories: the API can't add a link sticker, so a Story that needs one (manual: true) is meant to be posted from the
+    // Instagram app; publishing it here posts it without the sticker.
+    const kids = [];
+    for (const [i, child] of p.children.entries()) {
+      const c = await create(child);
+      await ready(c.id, `slide ${i + 1}`);
+      kids.push(c.id);
+    }
+    const parentBody = p.kind === "CAROUSEL" ? { ...p.parent, children: kids.join(",") } : p.parent;
+    const created = await create(parentBody);
+    await ready(created.id, p.kind);
     const pub = await api("POST", `${G}/${cfg.igUserId}/media_publish`, { creation_id: created.id });
-    const info = await api("GET", `${G}/${pub.id}?fields=permalink,media_type,timestamp`);
-    await ref.set({ [key]: { mediaId: pub.id, permalink: info.permalink || "", at: Date.now() } }, { merge: true });
-    notice(`${key}: PUBLISHED ${info.media_type} ${info.permalink || pub.id}`);
+    const info = await api("GET", `${G}/${pub.id}?fields=permalink,media_type,media_product_type,timestamp`);
+    await ref.set({ [key]: { mediaId: pub.id, kind: p.kind, permalink: info.permalink || "", at: Date.now() } }, { merge: true });
+    notice(`${key}: PUBLISHED ${info.media_type}/${info.media_product_type || "-"} ${info.permalink || pub.id}`);
   }
 }
 
-async function aiprobe(db) {
-  const rows = await serverTask(db, "aiProbe");
-  rows.forEach((r) => notice(`${r.ok ? "✓" : "✗"} ${r.model} @ ${r.region}: ${r.detail}`));
-  const ok = rows.filter((r) => r.ok);
-  notice(ok.length ? `Vertex Claude works: first usable = ${ok[0].model} @ ${ok[0].region}` : "No Claude model answered on Vertex yet: enable Vertex AI API + Claude Haiku in Model Garden and grant the functions service account 'Vertex AI User' (see the errors above)");
+
+const UNUSED_APIS = ["aiplatform.googleapis.com", "cloudaicompanion.googleapis.com", "visionai.googleapis.com"];
+// Disables the Google APIs the project no longer uses (the DM agent runs on the Anthropic API). Dry run reads state; "apply" disables each
+// (Service Usage refuses when another enabled API depends on it, and the failure is printed, nothing is forced).
+async function apis(arg) {
+  const { google } = require(path.join(__dirname, "../../functions/node_modules/googleapis"));
+  const auth = new google.auth.GoogleAuth({ scopes: ["https://www.googleapis.com/auth/cloud-platform"] });
+  const P = "prohost-f766f";
+  const call = async (method, url, body) => {
+    const token = await auth.getAccessToken();
+    const r = await fetch(url, { method, headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(`HTTP ${r.status} ${String((j.error && j.error.message) || "").slice(0, 240)}`);
+    return j;
+  };
+  const apply = (arg || "").trim() === "apply";
+  const enabled = ((await call("GET", `https://serviceusage.googleapis.com/v1/projects/${P}/services?filter=state:ENABLED&pageSize=200`)).services || []).map((x) => x.config.name);
+  // Maps (iOS map blank, 24 Nov 2026): the iOS SDK needs maps-ios-backend enabled and a key allowed for it + the bundle id.
+  // maps-backend = Maps JavaScript API (D8, 3 Dec 2026: the console's listing wizard map on the web; code mapsjs enables it).
+  for (const api of ["maps-ios-backend.googleapis.com", "maps-android-backend.googleapis.com", "maps-backend.googleapis.com"]) {
+    const on = enabled.includes(api);
+    notice(`maps: ${api} ${on ? "ENABLED" : "DISABLED"}`);
+    const want = { "maps-ios-backend.googleapis.com": "mapsios", "maps-backend.googleapis.com": "mapsjs" }[api];
+    if (!on && want && (arg || "").trim() === want) {
+      try {
+        await call("POST", `https://serviceusage.googleapis.com/v1/projects/${P}/services/${api}:enable`, {});
+        notice(`maps: ${api} enable requested`);
+      } catch (e) { notice(`maps: ${api} NOT enabled: ${e.message}`); }
+    }
+  }
+  // API keys: names and restrictions only (the list never returns key strings).
+  try {
+    const keys = (await call("GET", `https://apikeys.googleapis.com/v2/projects/${P}/locations/global/keys?pageSize=50`)).keys || [];
+    for (const k of keys) {
+      const r = k.restrictions || {};
+      const app = r.iosKeyRestrictions ? `ios bundles=[${(r.iosKeyRestrictions.allowedBundleIds || []).join(",")}]`
+        : r.androidKeyRestrictions ? `android apps=${(r.androidKeyRestrictions.allowedApplications || []).map((a) => a.packageName).join(",")}`
+        : r.browserKeyRestrictions ? `browser referrers=${(r.browserKeyRestrictions.allowedReferrers || []).length}`
+        : "no app restriction";
+      const apisAllowed = (r.apiTargets || []).map((t) => t.service).join(",") || "all APIs";
+      notice(`apikey "${k.displayName || k.name.split("/").pop()}": ${app}; apis=${apisAllowed}`);
+    }
+  } catch (e) { notice(`apikeys: not readable (${e.message})`); }
+  for (const api of UNUSED_APIS) {
+    if (!enabled.includes(api)) { notice(`${api}: already disabled`); continue; }
+    if (!apply) { notice(`${api}: ENABLED (code: apply to disable)`); continue; }
+    try {
+      const op = await call("POST", `https://serviceusage.googleapis.com/v1/projects/${P}/services/${api}:disable`, { disableDependentServices: false, checkIfServiceHasUsage: "SKIP" });
+      notice(`${api}: disable requested${op.done ? " (done)" : ""}`);
+    } catch (e) { notice(`${api}: NOT disabled: ${e.message}`); }
+  }
 }
 
 async function playcatalog(db) {
@@ -1582,6 +2556,17 @@ async function playcatalog(db) {
     // The detail as one annotation too (ids, prices, eligibility only — no people), readable without the raw log.
     notice(`playCatalogDetail: ${lines.map((l) => l.trim()).join(" ; ")}`);
     return `${cat.basePlans.length} base plans, ${cat.basePlans.reduce((n, b) => n + b.offers.length, 0)} offers (details in the log)`;
+  });
+  // The second tier, "ProHost Premium · 1 listing" (package_single_mrr), read the same way.
+  await step("playSinglePlanLive", async () => {
+    const single = cat?.single;
+    if (!single) return "package_single_mrr NOT readable on Play (missing product, or an older server build)";
+    const lines = single.basePlans.map((bp) =>
+      `BASE ${bp.basePlanId} ${bp.state} ${bp.period} LB=${bp.prices.LB} US=${bp.prices.US} regions=${bp.regionCount} offers=${bp.offers.length}` +
+      bp.offers.map((o) => ` | OFFER ${o.offerId} ${o.state} ${o.eligibility} tags=[${o.tags.join(",")}] regions=${o.regionCount}${o.otherRegions ? "+other" : ""} ` +
+        o.phases.map((p) => `${p.recurrenceCount}x${p.duration} LB=${p.pricing.LB}`).join(" ")).join(""));
+    notice(`playSinglePlanDetail: ${lines.join(" ; ") || "no base plans"}`);
+    return `${single.basePlans.length} base plans (${single.basePlans.filter((b) => b.state === "ACTIVE").length} active)`;
   });
   // Strict Play: Play Console is the only billing config, so its mistakes are flagged here (lintOffers).
   await step("playOfferLint", async () => {
@@ -1727,7 +2712,7 @@ async function researchRequest(db, action, arg, timeoutMs) {
   throw new Error(`${action}: no answer from onResearchRequest in ${Math.round(timeoutMs / 1000)} s (is it deployed?)`);
 }
 
-const RESEARCH_SA = "646730915838-compute@developer.gserviceaccount.com";
+const RESEARCH_SA = "run-triggers@prohost-f766f.iam.gserviceaccount.com"; // research functions run as run-triggers (runAs, services.map)
 
 async function researchsetup(db, arg) {
   const opts = String(arg || "").trim().split(/\s+/).filter(Boolean);
@@ -1830,6 +2815,42 @@ async function researchdigest(db, arg) {
   notice(`digest: ${r.subject} · ${r.prospects} prospect(s) · sent to ${r.sent} address(es)`);
 }
 
+// contentfeed (5 Dec 2026): what ProHost has published, for the social agent (functions/src/adapter/agentContent.ts). The content
+// desk session runs it when the owner marks a post Live/Posted. code: empty = what the agent knows today (read-only);
+// "<base64 JSON item>" = dry run; "apply <base64 JSON item>" = upsert; "remove <id>" = dry run; "remove <id> apply" = remove.
+async function contentfeed(db, arg) {
+  const C = require(`${LIB}/adapter/agentContent`);
+  const ref = db.collection("app_config").doc(C.CONTENT_DOC);
+  const items = ((await ref.get()).data() || {}).items || [];
+  const show = (list) => {
+    notice(`contentfeed: ${list.length} item(s) stored: ${list.map((x) => `${x.id} (${x.liveFrom})`).join(", ") || "none"}`);
+    const k = C.contentKnowledge(list, C.beirutDate(Date.now()));
+    notice(`contentfeed: the agent reads today (${k.length} chars): ${k ? k.slice(0, 1500) : "(nothing live yet)"}`);
+  };
+  const words = String(arg || "").trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return show(items);
+  if (words[0] === "remove") {
+    const id = words[1] || "";
+    const next = items.filter((x) => x.id !== id);
+    if (next.length === items.length) return fail(`contentfeed: no item ${id}`);
+    if (words[2] !== "apply") return notice(`contentfeed: dry run, would remove ${id}; code remove ${id} apply`);
+    await ref.set({ items: next, updatedAt: Date.now() }, { merge: true });
+    notice(`contentfeed: removed ${id}`);
+    return show(next);
+  }
+  const apply = words[0] === "apply";
+  const b64 = apply ? words[1] : words[0];
+  let raw;
+  try { raw = JSON.parse(Buffer.from(String(b64 || ""), "base64").toString("utf8")); } catch { return fail("contentfeed: code is not base64 JSON"); }
+  const item = C.normalizeItem(raw, Date.now());
+  if (typeof item === "string") return fail(`contentfeed: refused: ${item}`);
+  const next = C.mergeItems(items, item);
+  if (!apply) { notice(`contentfeed: dry run, would store ${item.id} (${item.platform}, live from ${item.liveFrom}): ${item.explain}; code apply <same>`); return; }
+  await ref.set({ items: next, updatedAt: Date.now() }, { merge: true });
+  notice(`contentfeed: stored ${item.id} (${item.platform}, live from ${item.liveFrom})`);
+  show(next);
+}
+
 (async () => {
   require(`${LIB}/lib/admin`);
   const db = admin.firestore();
@@ -1839,15 +2860,26 @@ async function researchdigest(db, arg) {
   else if (task === "j8") { await j8(db, auth); await audit(db, auth); }
   else if (task === "occupancy") await occupancy(db);
   else if (task === "favrecount") await favrecount(db, (arg || "").trim());
+  else if (task === "ttl") await ttl(db, (arg || "").trim());
+  else if (task === "backups") await backups((arg || "").trim());
+  else if (task === "lifecycle") await lifecycle((arg || "").trim());
   else if (task === "retiregrowth") { await retiregrowth(db); await audit(db, auth); }
+  else if (task === "retiredsubcancel") await retiredsubcancel(db, arg);
   else if (task === "emailauth") await emailauth(db);
   else if (task === "enableemaillink") { await enableemaillink(); await emailauth(db); }
   else if (task === "mailtest") { await mailtest(db); await emailauth(db); }
   else if (task === "clearstalesecrets") await clearstalesecrets();
   else if (task === "prodcheck") await prodcheck(db, auth);
   else if (task === "hostingcheck") await hostingcheck(arg);
+  else if (task === "ipwhois") await ipwhois(arg);
+  else if (task === "iamaudit") await iamaudit();
+  else if (task === "iamtrim") await iamtrim(arg);
+  else if (task === "legalnotice") await legalnotice(db, arg);
+  else if (task === "activityaudit") await activityaudit(arg);
+  else if (task === "keysecurity") await keysecurity(arg);
   else if (task === "authorphans") await authorphans(db, auth);
   else if (task === "authuser") await authuser(db, auth, arg);
+  else if (task === "grantpremium") await grantpremium(db, auth, arg);
   else if (task === "logerrors") await logerrors(arg);
   else if (task === "authconfig") await authconfig(db, auth, arg);
   else if (task === "passwordinvites") await passwordinvites(db, auth, arg);
@@ -1855,17 +2887,35 @@ async function researchdigest(db, arg) {
   else if (task === "mailingcode") await mailingcode(db, arg);
   else if (task === "mailingsmoke") await mailingsmoke(db, arg);
   else if (task === "officeleadsmoke") await officeleadsmoke(db);
-  else if (task === "igsetup") await igsetup(db, arg);
-  else if (task === "igsmoke") await igsmoke(db);
-  else if (task === "igtest") await igtest(db);
+  else if (task === "igpurge") await igpurge(db, arg);
+  else if (task === "fndelete") await fndelete(arg);
   else if (task === "igmedia") await igmedia(db);
   else if (task === "igpublish") await igpublish(db, (arg || "").trim());
-  else if (task === "aiprobe") await aiprobe(db);
-  else if (task === "aitest") await aitest(arg, db);
-  else if (task === "aiquota") await aiquota(db, arg);
+  else if (task === "iginsights") await iginsights(db, arg);
+  else if (task === "apis") await apis(arg);
   else if (task === "playcatalog") await playcatalog(db);
+  else if (task === "singleplan") await singleplan(db, arg);
+  else if (task === "unlimitedprice") await unlimitedprice(db, arg);
+  else if (task === "reddecember") await reddecember(db, arg);
+  else if (task === "campaignpush") await campaignpush(db, arg);
+  else if (task === "profilereminder") await profilereminder(db, auth, arg);
+  else if (task === "clearsaves") await clearsaves(db, arg);
   else if (task === "smsauth") await smsauth(db, arg);
   else if (task === "playofferfix") await playofferfix(db, arg);
+  else if (task === "applekey") await applekey(db);
+  else if (task === "alerts") await alerts(db, arg);
+  else if (task === "uptime") await uptime(arg);
+  else if (task === "contentfeed") await contentfeed(db, arg);
+  else if (task === "applesync") await applesync(db);
+  else if (task === "appcheck") await appcheck(arg);
+  else if (task === "reviewaccounts") await reviewaccounts(db, auth, arg);
+  else if (task === "appleusers") await appleusers(db, auth, arg);
+  else if (task === "crashes") await crashes(arg);
+  else if (task === "mapskey") {
+    // Only presence and shape of the GitHub secret the iOS build writes into Info.plist (never the value).
+    const k = process.env.MAPS_IOS_API_KEY || "";
+    notice(`mapskey: MAPS_IOS_API_KEY ${k ? `present, ${k.length} chars, ${/^AIza[0-9A-Za-z_-]{35}$/.test(k.trim()) ? "looks like a Google API key" : "does NOT look like a Google API key (AIza… 39 chars)"}${k !== k.trim() ? ", has surrounding spaces/newline" : ""}` : "EMPTY or not set"}`);
+  }
   else if (task === "researchsetup") await researchsetup(db, arg);
   else if (task === "researchprobe") await researchprobe(db);
   else if (task === "researchrun") await researchrun(db, arg);

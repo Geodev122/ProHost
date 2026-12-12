@@ -9,7 +9,7 @@ ProHost is a native Android app (Kotlin, Jetpack Compose, Material 3) for rentin
 Two audiences: **Specialists** (book rooms; Steel Blue accent) and **Pro Hosts** (list rooms; orange accent).
 The design plan is `docs/design/UI_AUDIT.md` (score 6.4/10, phases 0–3). This skill is how to execute it.
 
-Precedence: the owner's words → `CLAUDE.md` (hard product rules, many are UI rules) → this skill → general taste.
+Precedence: the owner's words → `CLAUDE.md` + `docs/claude/app-ui.md` / `design-i18n.md` (hard product rules, many are UI rules) → this skill → general taste.
 
 ## The loop for every change
 

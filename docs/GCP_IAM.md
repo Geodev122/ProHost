@@ -4,12 +4,71 @@ Snapshot of 2026-11-01, copied from the Cloud Console (IAM and Service Accounts 
 key IDs are public identifiers; never write key material, tokens or passwords here, in code, in logs or in chat.
 Re-take the snapshot after any IAM change.
 
-## Project IAM (Include Google-provided role grants was off)
+## CURRENT STATE after the 4 Nov 2026 hardening (read this first; it supersedes older lines below)
+
+Done by Claude with a temporary admin account (`claude-remediation`, to be deleted); scripts in `scripts/gcp-remediation/` (each stage supports
+`DRY_RUN=1`; rollback backup of IAM/Run/keys/secrets was taken before changes and is NOT committed). Full before/after: `docs/GCP_AUDIT_2026-11-04.md`.
+
+- **Default compute SA (`646730915838-compute@…`, runs 86/87 services) no longer has Editor** (removed 4 Nov 15:18 UTC, health window clean). It now holds only:
+  datastore.user, firebaseauth.admin, firebasecloudmessaging.admin, pubsub.publisher, storage.objectUser, logging.logWriter, eventarc.eventReceiver, run.invoker,
+  artifactregistry.writer (+ repoAdmin on repo `gcf-artifacts`), cloudquotas.admin, secretmanager.secretAccessor, serviceusage.serviceUsageConsumer, monitoring.metricWriter,
+  cloudtrace.agent, serviceAccountTokenCreator on itself (signed URLs), plus pre-existing extensions viewer / Subscribe-with-Google / recommender viewer.
+  Chosen from IAM Recommender usage (23 permissions exercised in 46 days). **`aiplatform.user` was removed too** (Vertex not needed). If something
+  starts failing with PERMISSION_DENIED, check this list first; instant rollback = `scripts/gcp-remediation/99-rollback-editor.sh`.
+- **Six group runtime service accounts exist, unused yet**: `run-admin`, `run-auth`, `run-billing`, `run-ig`, `run-public`, `run-triggers` (@prohost-f766f.iam.gserviceaccount.com), each with
+  narrow roles and token-creator on itself; grouping in `scripts/gcp-remediation/services.map`. **They are applied only by a source deploy** (set `serviceAccount` in the
+  function options; `setGlobalOptions` is in `functions/src/index.ts`). Editing a service with `gcloud run services update` FAILS: Firebase's Artifact Registry policy
+  `firebase-functions-cleanup` deletes function images older than 1 day (two canary attempts on `sitesitemap`/`legaldocumentpage` failed safely and left a not-ready
+  latest revision until their next deploy). Do the switch group by group via CI, public/trigger groups first, then watch Cloud Run 5xx and PERMISSION_DENIED logs.
+- **Per-service identity rules found by the 4 Nov code audit (read before moving any function):**
+  1. **Google Play access is tied to the runtime service account.** Subscription checks, the live-offers lookup of the DM agent and the Play Integrity decode at sign-in use
+     the function's own credentials (ADC), and only the default compute account is invited in Play Console › Users and permissions. A function that reaches Play must stay on the default
+     account until its group account is invited there with the same permissions and Maintenance `playcatalog` / `integrityprobe` pass under it. 19 functions reach Play (list and guard:
+     `functions/src/lib/identityGuard.test.ts`, which fails the build if one gets a group account before `PLAY_INVITED_GROUPS` says it may): billing 12 incl. `verifyAndRestorePurchase`, `playBillingRtdn`,
+     `expirePackages`; `assignInitialRole`, `forceProHostUpgrade`, `revokeProHostRole`; `igWebhook`, `igDmPoll`, `igCommentPoll`, `igFollowUps`, `waWebhook`; `onMaintenanceRequest`. *(10 Dec 2026, G4: the five agent functions left ProHost; `agentAdapter` (run-ig) still reads Play offers; the current list is `PLAY_REACHING` in `identityGuard.test.ts`.)*
+  2. `igSheetSync` writes the control-room Google Sheet/Drive as its runtime account: share the sheet with `run-ig@…` (Editor) before moving it. *(Retired 10 Dec 2026: `igSheetSync` was deleted; the Sheet belongs to the social agent now.)*
+  3. In firebase-functions v2 the `serviceAccount` option is also the identity Eventarc and Cloud Scheduler use to call the function, so each group account has run.invoker + eventarc.eventReceiver.
+  4. CI can attach the new accounts: the deploy account has project-level serviceAccountUser/tokenCreator and an explicit serviceAccountUser binding on every `run-*` account; the Pub/Sub and Eventarc
+     service agents hold tokenCreator/serviceAgent. Deny policies could not be read (permission).
+  5. Group account extras added after the audit: `run-auth` + FCM (office leads push), `run-billing` + Pub/Sub publisher (billing self-test).
+  Status (4 Nov 2026): batch 1 `legalDocumentPage`, `listingShareLanding`, `siteSitemap` → `run-public`; batch 2 18 triggers → `run-triggers`; batch 3 20 auth/website/mailing → `run-auth`; Play Console now has `run-billing` and `run-ig` invited (all permissions; consider trimming to financial data + orders/subscriptions); Play access proven for both by the `playcatalog` task (canary `onMaintenanceRequest`); `run-ig` Editor on the "ProHost IG Automations" Sheet; batch 4 `igSheetSync`, `igTokenRefresh`, `igWebhook`, `igDmPoll`, `igCommentPoll`, `igFollowUps`, `waWebhook` → `run-ig` (+ `firebaseauth.viewer` for the account lookup); `onMaintenanceRequest` → `run-billing`. batch 5 (billing: 14 functions) → `run-billing`. Remaining on the default account: `assignInitialRole`, `forceProHostUpgrade`, `revokeProHostRole` (Play) and the other admin callables (`requestListingVerification`, …). Owner to-dos: `docs/OWNER_TODO.md`. Hosting is taken down by Google's policy case (see docs/GCP_AUDIT_2026-11-04.md), not by these changes.
+- **Firestore (default, europe-west1)**: point-in-time recovery ON, delete protection ON, daily backup (7 d) and weekly Sunday backup (8 w) schedules.
+- **Firebase Storage bucket `prohost-f766f.firebasestorage.app` (US-EAST1)**: public access prevention enforced, versioning on, soft delete 7 d. It holds `id_documents/`.
+- **Monitoring**: email channel "ProHost owner email" (owner) and log alerts: SA-key-created, Project-IAM-changed, VertexAI-or-Gemini-use, Compute-resource-created,
+  ApiKey-created-or-changed. Data Access audit logs on for iam, secretmanager, cloudresourcemanager, aiplatform. `_Default` log retention 90 d.
+  No uptime checks yet. `gcloud alpha` can't be installed here (proxy blocks dl.google.com): use the Monitoring REST API.
+- **Vertex**: owner confirmed the 25 Oct GPU `CreateCustomJob`s (marketing-gpu lip-sync) were theirs; they moved to another provider and Vertex is not needed. `aiplatform` stays disabled.
+- **Not changed / open**: `prohost-f766f@appspot` Editor + key `e5b6952d…` (used from `23.95.170.108` python-requests and `185.121.179.67` Windows browser, 29 Oct to 2 Nov;
+  it also changed Auth config and App Check debug tokens) — owner could not confirm it is theirs, **recommended: disable the key**; both `firebase-adminsdk-fbsvc` keys and its ~30 roles;
+  public (`allUsers`) invoker on callables (needed by onCall; auth is in code); App Check unenforced; Maps keys untouched (owner unsure which APIs are used — measure usage first);
+  secret rotation (BOOTSTRAP_SECRET, EMAIL_VERIFICATION_SECRET, SMTP password); unused-API cleanup left off on purpose (owner enabled the 16 Cloud Hub APIs to use them); single owner.
+- **Temporary access to remove when done**: service account `claude-remediation@prohost-f766f` (and the environment secret `GOOGLE_REMEDIATION_CREDENTIALS_JSON`);
+  read-only audit key `60ca2966…` of `claude-readonly` (delete after final verification, with the owner's OK).
+- Sandbox notes: `CLOUDSDK_AUTH_ACCESS_TOKEN` in the environment overrides activated service accounts: run `env -u CLOUDSDK_AUTH_ACCESS_TOKEN gcloud …` (never touch the proxy/TLS
+  variables). `*.run.app` is blocked by the proxy (403), so endpoints can't be smoke-tested from the sandbox. The remediation SA can't list Eventarc triggers or Scheduler jobs and
+  has no `iam.roles.create` (use predefined roles).
+
+- **Update 5 Nov 2026:** Google confirmed an active policy restriction on the project (quota increases refused; Hosting serving off: "Site Not Found" even on prohost-f766f.web.app). Owner decisions: keep the appspot key, leave the firebase-adminsdk keys, keep the meta-ads-play key.
+  Claude enabled `billingbudgets.googleapis.com` (budget still to be created by the owner or with a billing role). Second-owner invitation for psy.geo.elnajjar@gmail.com must be sent from the console. Full history: `docs/OPS_LOG.md`.
+
+- **22 Nov 2026 (owner):** CI account `firebase-adminsdk-fbsvc` gained **Monitoring AlertPolicy Editor** and **Monitoring NotificationChannel
+  Viewer** (for Maintenance `alerts`). Log-based alert policies also need **Logs Configuration Writer** (`logging.notificationRules.create`;
+  granted by the owner the same day; `alerts apply` run 203 created the 3 policies).
+
+- **23 Nov 2026:** batch 4 → `run-admin`: `purgeDemoContent`, `backfillEmailVerified`, `configureGa4ApiSecret`, `getAdminAnalytics`,
+  `backfillProHostUpgradeDates`, `migrateLegacyListingFields` (Firestore + Auth + Storage only). Still on the default account on purpose:
+  `assignInitialRole` (Play Integrity decode needs Play Console access), `deleteOwnAccount`, `forceProHostUpgrade`, `revokeProHostRole` (Play).
+- **29 Nov 2026:** owner invited `run-admin` in Play Console (View app information, View financial data, Manage orders and subscriptions).
+  Canary `onMaintenanceRequest` under `run-admin`: Play catalog, Play Integrity decode and purchase lookups all pass (purchases needed ~8 h for
+  the new permissions to apply). `assignInitialRole`, `deleteOwnAccount`, `forceProHostUpgrade`, `revokeProHostRole` → `run-admin`;
+  `PLAY_INVITED_GROUPS` = billing, ig, admin. Every Play-reaching function now runs on a group account (none on the default compute account).
+
+## Project IAM (Include Google-provided role grants was off) — snapshot of 1 Nov, partly superseded above
 
 | Principal | Purpose | Roles |
 |---|---|---|
 | `geo.elnajjar@gmail.com` (Georges El Najjar) | Owner | Owner (Legacy) |
-| `firebase-adminsdk-fbsvc@prohost-f766f.iam.gserviceaccount.com` | Firebase Admin SDK; believed to be the CI `FIREBASE_SERVICE_ACCOUNT` (unconfirmed) | Agent Platform user, Android Management User, App Engine Deployer, Cloud Datastore backup schedules admin, Cloud Datastore Owner, Cloud Deploy Admin, Cloud Deploy custom target type admin, Cloud Functions Admin, Cloud Scheduler Admin, Cloud Storage for Firebase Admin, Commerce Price Management Private Offers Admin, Financial Services Viewer, Firebase Admin SDK Administrator Service Agent, Firebase App Check Admin, Firebase App Distribution Admin, Firebase Authentication Admin, Firebase Extensions Viewer, Firebase Rules Admin, Firebase rules Firestore service agent, Logs Viewer, Payments Reseller Admin, Payments Reseller Products Viewer, Payments Reseller Promotions Viewer, Payments Reseller Subscriptions Editor, Pub/Sub Publisher, Secret Manager Admin, Service Account Token Creator, Service Account User, Service Usage Admin, Vertex AI agent sandbox service agent |
+| `firebase-adminsdk-fbsvc@prohost-f766f.iam.gserviceaccount.com` | Firebase Admin SDK; believed to be the CI `FIREBASE_SERVICE_ACCOUNT` (unconfirmed) | Agent Platform user, Firebase Crashlytics Viewer (owner, 28 Nov 2026), Android Management User, App Engine Deployer, Cloud Datastore backup schedules admin, Cloud Datastore Owner, Cloud Deploy Admin, Cloud Deploy custom target type admin, Cloud Functions Admin, Cloud Scheduler Admin, Cloud Storage for Firebase Admin, Commerce Price Management Private Offers Admin, Financial Services Viewer, Firebase Admin SDK Administrator Service Agent, Firebase App Check Admin, Firebase App Distribution Admin, Firebase Authentication Admin, Firebase Extensions Viewer, Firebase Rules Admin, Firebase rules Firestore service agent, Logs Viewer, Payments Reseller Admin, Payments Reseller Products Viewer, Payments Reseller Promotions Viewer, Payments Reseller Subscriptions Editor, Pub/Sub Publisher, Secret Manager Admin, Service Account Token Creator, Service Account User, Service Usage Admin, Vertex AI agent sandbox service agent |
 | `646730915838-compute@developer.gserviceaccount.com` | Default compute service account (Cloud Run functions run as it unless overridden) | Billing Account Usage Commitment Recommender Viewer, Cloud Run Invoker, Editor (Legacy), Eventarc Event Receiver, Firebase Extensions Viewer, Subscribe with Google Developer, Vertex AI Custom Code Service Agent, Vertex AI Service Agent |
 | `prohost-f766f@appspot.gserviceaccount.com` | App Engine default service account | Editor (Legacy), Firebase Extensions Viewer |
 | `ext-firestore-send-email@prohost-f766f.iam.gserviceaccount.com` | Trigger Email extension (`mail/{id}` → email) | Cloud Datastore User |
@@ -42,3 +101,126 @@ Re-take the snapshot after any IAM change.
 - Firebase console › Project settings › Users and permissions; App Distribution testers.
 - IAM Deny policies, Recommendations history, Organization policies (key creation), org/folder IAM.
 - GitHub secrets: `FIREBASE_SERVICE_ACCOUNT`, `PLAY_APP_SIGNING_SHA1/256`, `ANTHROPIC_API_KEY`, `IG_*`, `APP_CHECK_DEBUG_TOKEN`.
+
+## Live read of 1 Nov 2026 (Maintenance `iamaudit`, read-only, run as the CI service account)
+- 27 principals, 60 bindings. Google-provided agents aside, the people/accounts that matter: owner `geo.elnajjar@gmail.com` (Owner), `firebase-adminsdk-fbsvc`
+  (CI; confirmed able to read the project IAM policy; holds `aiplatform.user`, `serviceUsageAdmin`, `secretmanager.admin`, `datastore.owner`, token creator),
+  default compute, App Engine default and Cloud Services accounts (all **Editor**, which includes `aiplatform.*` and therefore Vertex / Gemini calls), `prohost-map` (Maps only),
+  `ext-firestore-send-email` (Datastore User). `meta-ads-play` has no project role.
+- Enabled AI-related APIs: `aiplatform.googleapis.com` (Vertex / Agent Platform), `cloudaicompanion.googleapis.com` (Gemini for Google Cloud), `visionai.googleapis.com`,
+  `texttospeech.googleapis.com`. `generativelanguage.googleapis.com` (Gemini API) is **not** enabled in this project.
+- The API-key list is not readable by the CI account (`apikeys.keys.list` denied): check Console › APIs & Services › Credentials for unrestricted keys.
+- Changes proposed for the Generative-AI access-control concern (none applied yet): remove `aiplatform.user` from `firebase-adminsdk` and grant it only to a dedicated
+  media account when a TTS / music / image run is needed; replace Editor on the compute and App Engine accounts with narrow roles (test in steps: the functions run as the compute account);
+  disable `cloudaicompanion` and `visionai`; delete the unused service-account keys; keep `aiplatform.googleapis.com` enabled only while Lyria / Imagen / TTS runs are needed.
+
+## Activity review of 2 Nov 2026 (Maintenance `activityaudit`, read-only, last 30 days)
+- 128 Admin Activity entries after dropping routine deploy traffic. Principals seen: the owner, `firebase-adminsdk-fbsvc` (CI), `prohost-f766f@appspot` (App Engine default SA), Google service agents.
+- **Needs an answer from the owner:** on 2 Nov 05:21 UTC the App Engine default service account (Editor, user-managed key from 5 Oct) enabled `aiplatform.googleapis.com`
+  twice, from a Windows browser user-agent and an IP that is not the owner's 10:19 session; CI had disabled that API on 1 Nov 08:17 (`apis apply`). A service account acting with a
+  browser user-agent means its key (or a token minted from it) is in use outside CI. Treat the key as exposed: delete key `e5b6952d…` and re-disable the API.
+- Vertex `CreateCustomJob` by `firebase-adminsdk` in October = the GPU lip-sync attempts from the reel workflows (quota-denied); no other AI jobs in the log.
+- Cloud Run warnings (30 days, 16 services, 288 entries) are `app_check_unverified` (App Check deliberately unenforced) and 2 `igTokenRefresh` failures; no abuse pattern.
+- Compute Engine: not readable by the CI account (API off or no permission); there should be no VMs.
+
+## 2 Nov 2026 follow-up
+- `aiplatform.googleapis.com` was re-enabled on 2 Nov (05:21 by the App Engine default service account from a browser user-agent; owner session at 10:19 enabled more services) and re-disabled by Maintenance `apis apply` the same day.
+- `cloudaicompanion.googleapis.com` stays enabled because `geminicloudassist.googleapis.com` (Gemini Cloud Assist) depends on it: disable `geminicloudassist` first, then re-run `apis apply`.
+- CI can't list service-account keys (`keysecurity` is read-only and showed none): key review and disabling (App Engine account key `e5b6952d…`, the unused `firebase-adminsdk` key) is done in the console.
+- Play Data safety deletion URL while Hosting is down: `https://europe-west1-prohost-f766f.cloudfunctions.net/legalDocumentPage/delete-account` (served by the function, verified 200).
+
+## 30 Nov 2026 — AI agent move (plan G1)
+- `agentAdapter` (new function) runs as `run-ig` (group `ig`, `services.map`); no new role.
+- Planned, owner-granted: ProHost's CI account `firebase-adminsdk-fbsvc@prohost-f766f` gets **Owner on the new project only**
+  (social-agent) for the bootstrap, data copy and switch; Maintenance `agentcleanup` removes it afterwards and checks that access is gone.
+- New project accounts (created by `agentbootstrap`): `run-agent@` (runtime: logWriter, metricWriter, cloudtrace.agent, datastore.user,
+  serviceUsageConsumer, run.invoker, eventarc.eventReceiver), `deploy@` (GitHub Actions via Workload Identity for geodev122/social-agent,
+  no key), default compute account without Editor (build roles only).
+- 30 Nov 2026: `agentbootstrap` also enables `texttospeech.googleapis.com` in social-agent (the console's voice operator speaks with
+  Google Text-to-Speech). No new role: `run-agent@` and `deploy@` already hold serviceUsageConsumer.
+- 4 Dec 2026: `agentbootstrap` also enables `calendar-json.googleapis.com` (Google Calendar API) in social-agent for the practice
+  calendar. No new IAM role: `run-agent@` reaches only the calendars the owner shares with it in Google Calendar ("Practice" with
+  "Make changes to events", the main calendar with "See only free/busy").
+- 4 Dec 2026: `agentbootstrap` also enables `speech.googleapis.com` (Speech-to-Text v2, Chirp 3) in social-agent and grants
+  `roles/speech.client` (use only: recognize, no recognizer admin) to `run-agent@` (WhatsApp voice notes are transcribed by the
+  `voiceInbound` trigger) and to `deploy@` (the Maintenance check `voicetest wa` transcribes test clips). Spoken replies use the
+  Text-to-Speech API already enabled; the optional Azure Speech key is stored server-only in `app_config/instagram_voice_private`.
+
+## 3 Dec 2026 — 20 callables moved off the default compute account (no role change)
+- Found by a new guard test (`functions/src/lib/runtimeGroups.test.ts`): 20 callables were declared without `runAs`, so they ran as
+  `646730915838-compute@…` although `services.map` named a group. Now: `run-admin` for the admin directory (adminCounts, adminSearch,
+  adminUserDossier, adminExportUsers, backfillSearchNames), backfillDisplayCodes, adminVerificationDocUrl, setListingVerification,
+  lookupUserForGrant, recordClientAuditLog, grantAdminRole, setAccountSuspended, reports (reportContent, blockUser, unblockUser,
+  adminResolveReport) and schema suggestions (suggestSchemaItem, adminSchemaSuggestions, resolveSchemaSuggestion); `run-triggers` for
+  requestListingVerification (as `services.map` says). Both accounts already hold every role these use (datastore.user,
+  storage.objectUser, firebaseauth.admin, firebasecloudmessaging.admin, token creator on itself for signed URLs); no grant added.
+- `runAs()` now also labels each function `group=<group>` (billing export / Monitoring per group). `services.map` brought in line with
+  the code (onMaintenanceRequest billing, waWebhook ig, plus expireStaleBookingRequests, verifyAppleTransaction, appStoreNotifications,
+  appleSyncJob and the 7 report/suggestion callables). The guard fails if any v2 function lacks a group or drifts from the map.
+- Deployed 3 Dec (run 47084905669); prodcheck: accounts run-admin 30, run-auth 20, run-triggers 19, run-billing 18, run-ig 12,
+  run-public 3, none on the compute account. The last one on a default account was the 1st-gen `onAuthUserDeleted`, which ran as
+  the App Engine default account (still Editor): now `runWith(runAs("admin"))`, like deleteOwnAccount (same cleanup). After that,
+  no ProHost function uses a default account; trimming their roles (compute; App Engine Editor) is an owner-approved step (E8).
+
+## 3 Dec 2026 — E8: Editor on the App Engine default account (owner-approved, pending one owner click)
+- `prohost-f766f@appspot.gserviceaccount.com` roles (Maintenance `iamtrim` dry run): `roles/editor`, `roles/firebaseextensions.viewer`.
+  It runs no function (prodcheck 3 Dec: `onCompute=[]`, every function on its own `run-*` account).
+- `iamtrim appspot-editor apply` was refused: HTTP 403 "Policy update access denied" (the CI account cannot set the project
+  IAM policy, by design). The owner removes Editor in the console (IAM › App Engine default service account › Edit › remove
+  Editor › Save; keep Firebase Extensions Viewer). Undo: add Editor back on the same page (or `iamtrim appspot-editor rollback` if
+  the CI account is ever allowed). After the click: `iamtrim` dry run, `logerrors 1`, `prodcheck`, and this section is updated.
+
+## 10 Dec 2026 — G4: the agent project's temporary access ended; run-ig trimmed
+- Maintenance `agentcleanup social-agent-999` (run 48476819264): removed `roles/owner` from the CI account
+  `firebase-adminsdk-fbsvc@prohost-f766f` on **social-agent-999**; re-check (run after IAM propagation): "policy not readable
+  (HTTP 403) = access already removed". ProHost has no access to the agent project any more. From now on, API or role changes in
+  social-agent-999 need the owner (Cloud console, or a new temporary grant); its deploys run as its own `deploy@` (Workload Identity).
+- The agent code and its functions left ProHost (igWebhook, waWebhook, liWebhook, liCommentPoll, liOauth, liTokenCheck, igSheetSync,
+  igFollowUps, igCommentPoll, igDmPoll, igTokenRefresh, onOfficeLeadSaved). `run-ig` now runs only `agentAdapter`, which uses Firestore,
+  the Auth account lookup (`firebaseauth.viewer`), FCM (admin push on a lead) and Google Play (offers; Play Console invite kept) and no
+  Cloud Storage or Secret Manager (no `secrets:` binding, no Storage call on its code path), has no event trigger or schedule and
+  calls no other Cloud Run service. Maintenance `iamtrim run-ig apply` removes `roles/storage.objectUser`,
+  `roles/secretmanager.secretAccessor`, `roles/eventarc.eventReceiver` and `roles/run.invoker` from it; `iamtrim run-ig rollback` adds
+  them back.
+- **Result (10 Dec):** dry run (run on branch `claude/sharp-clarke-w4rlh2`) listed `run-ig`'s 11 roles: cloudtrace.agent,
+  datastore.user, eventarc.eventReceiver, firebaseauth.viewer, firebasecloudmessaging.admin, logging.logWriter,
+  monitoring.metricWriter, run.invoker, secretmanager.secretAccessor, serviceusage.serviceUsageConsumer, storage.objectUser.
+  `apply` was refused like E8: HTTP 403 "Policy update access denied" (the CI account cannot set the project IAM policy, by design).
+  Nothing changed. **Owner step (optional, same page as E8):** IAM › `run-ig@prohost-f766f.iam.gserviceaccount.com` › Edit › remove
+  Storage Object User, Secret Manager Secret Accessor, Eventarc Event Receiver and Cloud Run Invoker › Save. Undo: add them back on
+  the same page. After the click: `iamtrim run-ig` dry run, social-agent `health` (adapter round trip), `logerrors 1`.
+- `igSheetSync` (a scheduled function the `--force` deploy left behind, still ACTIVE with its Scheduler job ENABLED) was deleted
+  with Maintenance `fndelete igSheetSync apply` (Scheduler job HTTP 200, function delete started; dry run after: both HTTP 404).
+- Optional owner step: `run-ig` no longer needs the "ProHost IG Automations" Sheet (no ProHost code calls Sheets any more); remove
+  it from the Sheet's sharing if you like.
+
+## 10 Dec 2026 — Google reinstated the project; what is still open
+- Google Cloud Compliance (9 Dec 17:45 UTC): project prohost-f766f **reinstated**, with "please fix any outstanding issues to ensure
+  your project complies with the Terms of Service and Acceptable Use Policy" (no deadline, no item named).
+- Read-only checks on `main` the same day (Maintenance `hostingcheck`, `keysecurity`, `iamaudit`, `activityaudit`):
+  - Firebase Hosting serves again (`prohost-f766f.web.app` and `.firebaseapp.com` 200, live release 10 Dec 05:59 UTC, 76 files).
+    `pro-host.tech` stays on Netlify (A 75.2.60.5; Firebase reports HOST_MISMATCH, expected). No DNS change.
+  - Legal pages (`legalDocumentPage/*`) 200.
+  - IAM: 37 principals, 93 bindings; one human Owner. The temporary `claude-remediation` and `claude-readonly` accounts still exist.
+    The API-key list is refused to the CI account (403, by design), so the disabled `e5b6952d…` key and the Maps key are checked by the owner.
+  - Sensitive activity, last 7 days: project `SetIamPolicy` by the CI account on 3 Dec 11:45 and 10 Dec 05:42 (both at deploy time:
+    the Firebase deploy keeps the service agents' roles; these are the "Project-IAM-changed" mails), one by the owner on 5 Dec
+    (console), and the owner's Maps key creation on 3 Dec (D8). Nothing from an unknown principal.
+  - AI APIs still enabled: `cloudaicompanion`, `geminicloudassist`, `texttospeech` (the incident advice was to turn off the ones not needed).
+- **Outstanding items for Google's request (owner, console; parked in tracker M6 "Remind me later"):**
+  1. Delete the App Engine key `e5b6952d…` (disabled 7 Nov, quiet since).
+  2. E8: remove Editor from the App Engine default account (section above).
+  3. Remove the temporary `claude-remediation` account and the `claude-readonly` key `60ca2966…`.
+  4. Rotate EMAIL_VERIFICATION_SECRET, the SMTP password and BOOTSTRAP_SECRET (names only; values never in docs).
+  5. Set a budget with alerts.
+  6. Optional: turn off `cloudaicompanion` and `geminicloudassist` if unused; the run-ig trim (section above).
+  After the clicks: `iamaudit`, `keysecurity`, `logerrors 1`, `prodcheck`.
+
+## 12 Dec 2026 — prospect research agent runs as run-triggers; no new role
+- New functions `researchPlan`, `researchWork`, `researchDigest` (schedules) and `onResearchRequest` (Firestore trigger) run as
+  `run-triggers` (`runAs("triggers")`, `services.map`): the group that already runs schedules and Firestore triggers. They use Firestore
+  (`datastore.user`), the `mail` queue, outbound HTTPS (graph.facebook.com, api.anthropic.com, public business websites) and the
+  Sheets/Drive API as themselves. **No IAM role was added.** Sheet access is a Drive share, not a role: the "ProHost Premium Leads"
+  sheet is shared as Editor with `run-triggers@prohost-f766f.iam.gserviceaccount.com`. Secrets are not Secret Manager bindings: the
+  Meta System User token and the Anthropic key live in the server-only doc `app_config/research_secrets` (written by Maintenance
+  `researchsetup` from the GitHub secrets `META_SYSTEM_USER_TOKEN` / `ANTHROPIC_API_KEY`). `docs/RESEARCH_AGENT.md`.
