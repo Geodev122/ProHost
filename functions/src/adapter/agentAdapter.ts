@@ -20,9 +20,13 @@ import { leadFromDoc, needsRecording } from "../website/officeLeadSync";
 import { ownerAlertText, recordOfficeLead } from "../website/officeLeads";
 import { RELEASE_KNOWLEDGE } from "./releaseKnowledge.generated";
 import { readContentKnowledge } from "./agentContent";
+import { entryId } from "../website/addressBook";
 
 export const ADAPTER_DOC = "agent_adapter";
-export const ADAPTER_VERSION = 1;
+// 2 (13 Dec 2026): `suppressed`, for the prospect research agent that moved to the agent's project.
+export const ADAPTER_VERSION = 2;
+/** Most addresses one `suppressed` call may ask about. */
+export const SUPPRESSED_MAX = 200;
 
 export interface AdapterSettings {
   /** The URL the agent asks Google to issue its ID token for (this function's Cloud Run URL). */
@@ -59,6 +63,8 @@ export interface AdapterDeps {
   knowledge: () => Promise<unknown>;
   /** Stores the agent's renewed Instagram token as ProHost's copy (the content studio's igmedia / iginsights / igpublish). */
   setStudioToken: (t: { accessToken: string; tokenExpiresAt: number; igUserId: string }, now: number) => Promise<unknown>;
+  /** Of these (normalised) addresses, the ones the address book marks unsubscribed. */
+  suppressedEmails: (emails: string[]) => Promise<string[]>;
 }
 
 export class AdapterError extends Error {
@@ -106,6 +112,17 @@ export async function runOp(op: unknown, rawArgs: unknown, s: AdapterSettings, d
       if (tokenExpiresAt <= now) throw new AdapterError(400, "token already expired");
       return deps.setStudioToken({ accessToken, tokenExpiresAt, igUserId }, now);
     }
+    // 13 Dec 2026: the prospect research agent (now in the agent's project) drops public addresses that unsubscribed from ProHost's
+    // mail. It only learns which of the addresses it already holds are unsubscribed; nothing else about the address book.
+    case "suppressed": {
+      if (!Array.isArray(args.emails)) throw new AdapterError(400, "emails required");
+      const emails = [...new Set(args.emails.filter((e): e is string => typeof e === "string")
+        .map((e) => e.trim().toLowerCase()).filter((e) => e.length <= 254 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)))];
+      if (emails.length > SUPPRESSED_MAX) throw new AdapterError(400, `at most ${SUPPRESSED_MAX} addresses`);
+      if (!emails.length) return { suppressed: [] };
+      const hit = new Set(await deps.suppressedEmails(emails));
+      return { suppressed: emails.filter((e) => hit.has(e)) };
+    }
     default: throw new AdapterError(400, "unknown op");
   }
 }
@@ -130,6 +147,11 @@ const LIVE_DEPS: AdapterDeps = {
     if (cur && cur !== t.igUserId) throw new AdapterError(403, "different Instagram account");
     await ref.set({ accessToken: t.accessToken, tokenExpiresAt: t.tokenExpiresAt, tokenRefreshedAt: now, tokenFrom: "social-agent", ...(cur ? {} : { igUserId: t.igUserId }) }, { merge: true });
     return { stored: true, daysLeft: Math.floor((t.tokenExpiresAt - now) / 86_400_000) };
+  },
+  suppressedEmails: async (emails) => {
+    const db = getFirestore();
+    const snaps = await db.getAll(...emails.map((e) => db.collection("mailing_list").doc(entryId(e))));
+    return emails.filter((_e, i) => snaps[i].exists && snaps[i].get("subscribed") === false);
   },
 };
 

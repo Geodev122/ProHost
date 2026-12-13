@@ -28,11 +28,12 @@ const deps: AdapterDeps = {
   health: async () => ({ whatsappAlerts: "ON" }),
   knowledge: async () => ({ release: "notes" }),
   setStudioToken: async (t) => { calls.push(`token:${t.igUserId}`); return { stored: true }; },
+  suppressedEmails: async (emails) => emails.filter((e) => e.startsWith("gone")),
 };
 
 test("operations dispatch to ProHost and validate their input", async () => {
   const now = 1;
-  assert.deepEqual(await runOp("version", {}, S, deps, now), { version: 1 });
+  assert.deepEqual(await runOp("version", {}, S, deps, now), { version: 2 });
   await runOp("readOffers", undefined, S, deps, now);
   await runOp("loadListings", {}, S, deps, now);
   await runOp("lookupInsight", { email: " a@b.com " }, S, deps, now);
@@ -60,4 +61,12 @@ test("the agent hands its renewed Instagram token to ProHost for the content stu
   for (const bad of [{ ...good, accessToken: "short" }, { ...good, accessToken: "has space " + "x".repeat(30) }, { ...good, igUserId: "" }, { ...good, tokenExpiresAt: now - 1 }]) {
     await assert.rejects(runOp("studioToken", bad, S, deps, now), (e: unknown) => e instanceof AdapterError && e.status === 400);
   }
+});
+
+test("suppressed: only which of the given addresses unsubscribed; bounded and validated", async () => {
+  assert.deepEqual(await runOp("suppressed", { emails: [" Gone@x.com ", "ok@x.com", "gone@x.com", "not-an-email", 7] }, S, deps, 1), { suppressed: ["gone@x.com"] });
+  assert.deepEqual(await runOp("suppressed", { emails: [] }, S, deps, 1), { suppressed: [] });
+  const many = Array.from({ length: 201 }, (_v, i) => `p${i}@x.com`);
+  await assert.rejects(runOp("suppressed", { emails: many }, S, deps, 1), (e: unknown) => e instanceof AdapterError && e.status === 400);
+  await assert.rejects(runOp("suppressed", {}, S, deps, 1), (e: unknown) => e instanceof AdapterError && e.status === 400);
 });

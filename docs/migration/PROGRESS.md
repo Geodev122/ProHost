@@ -4,6 +4,21 @@ One entry per executed step, newest at the bottom. Every step names its evidence
 
 Gate tooling in place (8 Nov 2026): `Parity Gate` workflow (build + unit tests + R8 + 280-render diff vs `refs/design-shots/golden-v1047`, never deploys), `Migration Checks` (shared TS/Kotlin test vectors, parity-table check, diff-tool tests), `scripts/migration/{diff_shots,fetch_ref,compare_android_ios,export_vectors,gen_parity_table,web_smoke}`.
 
+### 13 Dec 2026 — research agent moves to the social agent's project (backend only, no app change)
+- agentAdapter `suppressed` op (version 2) + Maintenance `adaptermail`, so the agent's copy of the research agent can drop unsubscribed
+  addresses and email its digest through ProHost. Evidence: adapter tests 6/6, functions `npm test`. Next: the agent copy (Geodev122/
+  social-agent), then ProHost's copy is removed (`docs/RESEARCH_AGENT.md`).
+- Done: the agent copy runs in social-agent-999 (its tests 349/349; uses the existing WhatsApp System User token, so no new GitHub
+  secret). ProHost's copy removed: `functions/src/research`, exports, `research_*` rules (closed-paths rules test kept), `services.map`
+  lines, `research*` Maintenance tasks and workflow secrets, `@anthropic-ai/sdk`; `fndelete` + new `researchpurge` clean the deployed
+  leftovers. Evidence: functions `npm test` 231/231, `check_claude_rules.py` OK. `docs/RESEARCH_AGENT.md` is now a pointer.
+
+### 12 Dec 2026 — prospect research agent (backend only, no app change)
+- `functions/src/research/` replaces the Lead Engine artifact: daily Lebanon prospect search (Instagram Business Discovery, hashtags and
+  Facebook Pages search after Meta App Review, Claude web search, public website contacts) → High/Medium rows in ProHost Premium Leads
+  (`Leads` A–O) in live mode, evening digest email. Runs as `run-triggers` (`services.map` updated), `research_*` server-only with a rules
+  test, Maintenance `research*` tasks. Evidence: functions `npm test` green (research: 69 tests), NIGHTHAWK 0/0. `docs/RESEARCH_AGENT.md`.
+
 ### 10 Dec 2026 — §125 step 2: sign-up is one screen (owner: "Name + WhatsApp")
 - `LoginAuthScreen` registration = `REG_PROFILE` "About you" only: full name (prefilled from Google/Apple and, new, from the
   account's display name on a resumed sign-up: `SignedInUser.displayName`, iOS `AuthBridge.currentDisplayName`) + WhatsApp (SIM
@@ -720,3 +735,6 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   (Design Screenshots `data=tutorial`, refs tutorial-v2 and tutorial-v2b; `Tap.LastLiteral` for taps behind a sheet) with
   every amount, place and phone blurred (`prep.py`). Project `marketing/studio/projects/2026-12-10-youtube-pro-host-guide/`.
   App text issues seen in the renders listed in DECISIONS.md for the owner. Nothing published. Details: `docs/OPS_LOG.md` 10 Dec.
+- 12 Dec 2026 — Google compliance follow-up: Cloud Logging read at every severity (new read-only `logerrors HOURS:logs` /
+  `HOURS:any:text`); no new demand, only the reinstatement's Access Transparency entry. Hosting serves. Server fix: Forgot password
+  for an address with no account no longer crashes (`isNoAccountError`, account lookup first). Details: `docs/GCP_IAM.md` 12 Dec.

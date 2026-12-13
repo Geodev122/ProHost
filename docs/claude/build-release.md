@@ -117,7 +117,7 @@ staged rollouts is history.**
 - The "Activating your subscription" banner shows only after Play returns PURCHASED and clears on any
   billing message (cancel, pending, error) or server answer. `toUserMessage` passes a function's own
   UNAVAILABLE message through; only transport failures get the generic connection text.
-- NIGHTHAWK's "Orphaned Module" MEDIUMs (billingHelpers, purchaseLinks, playCatalog, playCatalogLive, offerClaims, sitemapXml, priceChange, …) and "compileSdk below 34" are
+- NIGHTHAWK's "Orphaned Module" MEDIUMs (billingHelpers, purchaseLinks, playCatalog, playCatalogLive, offerClaims, sitemapXml, priceChange, every `research/*` module behind `research/jobs`, …) and "compileSdk below 34" are
   false positives (both are imported by other modules; compileSdk is 37), as is "Screen Loading State" on
   `SpaceDetailsScreen` (the nav graph opens it only with an already-loaded listing).
 - `main` history shows NIGHTHAWK checks are sometimes extended directly on `main` (not always

@@ -49,6 +49,11 @@
 //                                                    account (last 7 and 28 days, followers); writes marketing/live/insights.json + insights.md
 //                                                    (committed by the workflow). Says plainly when the token lacks instagram_business_manage_insights.
 //   node scripts/maintenance/run.js apis [apply]     Google APIs the project no longer uses (aiplatform, cloudaicompanion, visionai): dry run shows state + who depends on them; code "apply" disables them
+//   node scripts/maintenance/run.js adaptermail [add|remove EMAIL] who the social agent may email through agentAdapter
+//                                                    (sendAdminMail; the research digest from the social agent): empty = show (masked)
+//   node scripts/maintenance/run.js researchpurge [apply] ProHost's leftover copy of the prospect research agent's data (moved to the
+//                                                    social agent 13 Dec 2026): research_* collections + app_config/research(_secrets);
+//                                                    empty = counts, apply deletes
 //   node scripts/maintenance/run.js prodcheck        production readiness (read-only apart from one RTDN self-test
 //                                                    message): deployed functions + indexes, public pages, Play catalog
 //                                                    as this account sees it, RTDN topic → function, then the audit
@@ -1041,15 +1046,49 @@ async function logerrors(arg) {
   const [h, needle] = String(arg || "").split(/:(.*)/s);
   const hours = Math.min(Math.max(parseInt(h, 10) || 48, 1), 720);
   const since = new Date(Date.now() - hours * 3600 * 1000).toISOString();
+  if (needle === "logs") {
+    // "HOURS:logs" — which logs exist outside the functions, at every severity (Google's project notices, audit logs, …): counts only.
+    const groups = {};
+    let token = "";
+    let total = 0;
+    for (let page = 0; page < 10; page++) {
+      const res = await googleApi("https://logging.googleapis.com/v2/entries:list", {
+        method: "POST",
+        body: JSON.stringify({
+          resourceNames: [`projects/${process.env.GCLOUD_PROJECT}`],
+          filter: `timestamp>="${since}" AND NOT resource.type=("cloud_run_revision" OR "cloud_function" OR "cloud_run_job" OR "build" OR "cloud_scheduler_job")`,
+          orderBy: "timestamp desc", pageSize: 1000, ...(token ? { pageToken: token } : {}),
+        }),
+      });
+      if (!res.ok) throw new Error(`logs HTTP ${res.status}`);
+      const j = await res.json();
+      for (const e of j.entries || []) {
+        const k = `${decodeURIComponent(String(e.logName || "").split("/logs/").pop())} | ${e.resource?.type || "?"} | ${e.severity || "DEFAULT"}`;
+        groups[k] = groups[k] || { n: 0, last: e.timestamp };
+        groups[k].n++;
+        if (e.timestamp > groups[k].last) groups[k].last = e.timestamp;
+        total++;
+      }
+      token = j.nextPageToken || "";
+      if (!token) break;
+    }
+    const rows = Object.entries(groups).sort((x, y) => y[1].n - x[1].n).map(([k, v]) => `${v.n}x ${k} (last ${String(v.last).slice(5, 16)})`);
+    notice(`logs outside the functions, last ${hours}h: ${total} entries${token ? "+" : ""} in ${rows.length} groups`);
+    for (let i = 0; i < Math.min(rows.length, 48); i += 12) notice(rows.slice(i, i + 12).join(" || "));
+    return;
+  }
   if (needle) {
-    // "HOURS:text" — the full text of a few entries containing `text` (where they come from and what they say).
-    const entries = await logEntries(`timestamp>="${since}" AND severity>=WARNING AND "${needle.replace(/"/g, "")}"`, 200);
+    // "HOURS:text" — the full text of a few entries containing `text` (where they come from and what they say), WARNING and up.
+    // "HOURS:any:text" — the same at every severity (Google's compliance notices are not warnings).
+    const any = needle.startsWith("any:");
+    const text = (any ? needle.slice(4) : needle).replace(/"/g, "");
+    const entries = await logEntries(`timestamp>="${since}"${any ? "" : " AND severity>=WARNING"} AND "${text}"`, 200);
     notice(`matches=${entries.length} for "${needle}"`);
     for (const e of entries.slice(-6)) {
       notice(`${e.timestamp} ${e.severity} log=${String(e.logName || "").split("/").pop()} res=${e.resource?.type} ` +
         `${JSON.stringify(e.resource?.labels || {})} method=${e.protoPayload?.methodName || "-"} ` +
         `msg=${redact(e.protoPayload?.status?.message || e.jsonPayload?.message || e.textPayload || "").slice(0, 600)} ` +
-        `fields=${redact(JSON.stringify({ ...(e.jsonPayload || {}), message: undefined, uid: undefined })).slice(0, 300)}`);
+        `fields=${redact(JSON.stringify({ ...(e.jsonPayload || {}), message: undefined, uid: undefined })).slice(0, any ? 1500 : 300)}`);
     }
     return;
   }
@@ -2228,10 +2267,11 @@ function studioTokenNotice(cfg) {
 
 /**
  * G4 (10 Dec 2026): deletes a function the deploy left behind (removed from the code, still deployed) plus its Cloud Scheduler job.
- * Only names on the list; code empty = dry run (state only), `apply` deletes.
+ * Only names on the list; code empty = dry run (state only), `apply` deletes. The research functions moved to the social agent
+ * (13 Dec 2026).
  */
 async function fndelete(arg) {
-  const ALLOWED = ["igSheetSync"];
+  const ALLOWED = ["igSheetSync", "researchPlan", "researchWork", "researchDigest", "onResearchRequest"];
   const { google } = require(path.join(__dirname, "../../functions/node_modules/googleapis"));
   const auth = new google.auth.GoogleAuth({ scopes: ["https://www.googleapis.com/auth/cloud-platform"] });
   const call = async (method, url) => {
@@ -2251,6 +2291,31 @@ async function fndelete(arg) {
     if (fn.ok) { const d = await call("DELETE", `https://cloudfunctions.googleapis.com/v2/projects/${P}/locations/${L}/functions/${name}`); notice(`fndelete: ${name}: function delete ${d.ok ? "started" : `HTTP ${d.status} ${String((d.j.error && d.j.error.message) || "").slice(0, 160)}`}`); }
   }
   if (!apply) notice("fndelete: dry run; code apply deletes");
+}
+
+/**
+ * 13 Dec 2026: who the social agent may email through agentAdapter's sendAdminMail (`app_config/agent_adapter.mailTo`, admin@ when
+ * empty). The prospect research agent's evening digest (now in the agent's project) goes to these addresses. Code empty = show the
+ * list; `add <email>` / `remove <email>` change it. The address is the run's parameter, never committed; output is masked.
+ */
+async function adaptermail(db, arg) {
+  const DEFAULT = "admin@pro-host.tech";
+  const [verb, raw] = String(arg || "").trim().split(/\s+/);
+  const ref = db.collection("app_config").doc("agent_adapter");
+  const snap = await ref.get();
+  if (!snap.exists) throw new Error("adaptermail: app_config/agent_adapter is missing (the adapter is not configured)");
+  const cur = snap.get("mailTo");
+  const list = Array.isArray(cur) ? cur.filter((x) => typeof x === "string" && x.trim()).map((x) => x.trim().toLowerCase()) : [];
+  const shown = (l) => (l.length ? l.map(maskEmail).join(", ") : `${maskEmail(DEFAULT)} (default)`);
+  if (!verb) { notice(`adaptermail: ${Math.max(list.length, 1)} recipient(s): ${shown(list)}`); return; }
+  const email = String(raw || "").trim().toLowerCase();
+  if (!["add", "remove"].includes(verb) || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error("adaptermail: code is empty, add <email> or remove <email>");
+  let next = list.length ? list.slice() : [DEFAULT];
+  if (verb === "add" && !next.includes(email)) next.push(email);
+  if (verb === "remove") next = next.filter((e) => e !== email);
+  if (!next.length) throw new Error("adaptermail: at least one recipient must stay");
+  await ref.update({ mailTo: next });
+  notice(`adaptermail: ${verb} ${maskEmail(email)} → ${next.length} recipient(s): ${shown(next)} (the adapter picks it up within a minute)`);
 }
 
 /**
@@ -2284,6 +2349,28 @@ async function igpurge(db, arg) {
   if (apply && fields.length) await main.update(Object.fromEntries(fields.map((k) => [k, admin.firestore.FieldValue.delete()])));
   notice(apply ? `igpurge: deleted ${docs} doc(s) in ${cols.length} ig_* collection(s), ${cfgDocs.length} config doc(s), ${fields.length} field(s); kept ${kept} marker(s)`
     : `igpurge: dry run: would delete ${docs} doc(s) in ${cols.length} collection(s); code apply deletes`);
+}
+
+/**
+ * ProHost's leftover copy of the prospect research agent's data (the agent moved to the social agent's project on 13 Dec 2026, where
+ * it keeps its own ig_research_* data). Deletes the research_* collections and app_config/research + app_config/research_secrets.
+ * Code empty = dry run (counts only); `apply` deletes. Values are never printed.
+ */
+async function researchpurge(db, arg) {
+  const apply = String(arg || "").trim() === "apply";
+  const COLS = ["research_prospects", "research_runs", "research_queue", "research_seen", "research_stats", "research_requests"];
+  let docs = 0;
+  for (const id of COLS) {
+    const snap = await db.collection(id).select().get();
+    docs += snap.size;
+    notice(`researchpurge: ${id}: ${snap.size} doc(s)`);
+    if (apply) for (const d of snap.docs) await db.recursiveDelete(d.ref);
+  }
+  const cfg = [];
+  for (const id of ["research", "research_secrets"]) if ((await db.collection("app_config").doc(id).get()).exists) cfg.push(id);
+  notice(`researchpurge: app_config: ${cfg.join(", ") || "no research docs"}`);
+  if (apply) for (const id of cfg) await db.collection("app_config").doc(id).delete();
+  notice(apply ? `researchpurge: deleted ${docs} doc(s) and ${cfg.length} config doc(s)` : `researchpurge: dry run: ${docs} doc(s), ${cfg.length} config doc(s); code apply deletes`);
 }
 
 async function igmedia(db) {
@@ -2787,5 +2874,7 @@ async function contentfeed(db, arg) {
     const k = process.env.MAPS_IOS_API_KEY || "";
     notice(`mapskey: MAPS_IOS_API_KEY ${k ? `present, ${k.length} chars, ${/^AIza[0-9A-Za-z_-]{35}$/.test(k.trim()) ? "looks like a Google API key" : "does NOT look like a Google API key (AIza… 39 chars)"}${k !== k.trim() ? ", has surrounding spaces/newline" : ""}` : "EMPTY or not set"}`);
   }
+  else if (task === "adaptermail") await adaptermail(db, arg);
+  else if (task === "researchpurge") await researchpurge(db, arg);
   else throw new Error(`unknown task ${task}`);
 })().catch((e) => { fail(`${e && e.message}`); process.exit(1); });

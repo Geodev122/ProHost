@@ -1238,7 +1238,66 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   the first row (rdgrid1-3) is row 2; token 18 days left; quota 6 of 50. Published before the old row was archived: removing three
   posts keeps the grid aligned. Approval page `approvals/rd_triptych` v2, Calendar task 9jupam8qvlsoh5adnfo1tg52ss and tracker L4 (v12)
   carry the new links. Left for the owner: archive rdgrid1-3 in the app; the bio link.
-- 13 Dec 2026 — **J3 LinkedIn: Community Management API granted (Development tier).** The owner saw it in the Developer Portal
+- 12 Dec 2026 — **J6 done.** The social agent's 06:00 UTC `igTokenRefresh` renewed the Instagram token after the 11 Dec fix
+  (social-agent 3abc77a): "prohost ok, 60 days" and "handed to ProHost" (`frontdesk logs 60 igtokenrefresh` 48942958204);
+  `igsmoke` 48943028778 token 59 days left; ProHost `iginsights` 48943117706 "studio token: 59 days left, handed over by the
+  social agent 2026-12-12". Expires about 10 Feb 2027; renews itself under 45 days left.
+
+## 2026-12-12 — Prospect research agent built (replaces the Lead Engine artifact + routines)
+- Owner brief (Lebanese Arabic, 12 Dec): an independent research agent on our Meta API (LinkedIn later) that searches social accounts
+  every day at low cost for anyone with a clinic, therapy room or professional room for rent, captures the account link, phone and email
+  when published, records them on the ProHost Premium Leads sheet and emails the day's prospects each evening. Decisions: Lebanon only;
+  @prohost.app linked to a Page with Meta Business verified; up to $15/month; digest to admin@ and the owner's Gmail; segments 1–10, 14,
+  15 target, 11–13, 16 low priority.
+- Built `functions/src/research/` (Cloud Functions, run-triggers, no new IAM role), rules + rules test for `research_*`, Maintenance
+  `researchsetup` / `researchprobe` / `researchrun` / `researchstats` / `researchdigest`, docs `docs/RESEARCH_AGENT.md`. Starts OFF and
+  in dry-run. 69 new unit tests; functions suite green; NIGHTHAWK 0 critical / 0 high (new "Orphaned Module" MEDIUMs are false positives).
+- The old Lead Engine routines (10 Claude Code scheduled tasks) stay disabled; delete them after the agent is live (owner OK).
+- 12 Dec 2026 — **Compliance notice read (owner's other chat asked).** `logerrors` gained two read-only forms: `HOURS:logs` (every log
+  outside the functions and Scheduler, any severity, counts; newest first) and `HOURS:any:text` (no WARNING floor, 1500 characters).
+  Runs 48965958970 (logs), 48966205579 (access_transparency), 48966346041 / 48966472882 / 48966603416 (10 Dec alerts), hostingcheck
+  48966882094. Logging holds no new demand: one Access Transparency entry at the reinstatement minute (9 Dec 17:45, Google engineer,
+  read-only List, reason CUSTOMER_INITIATED_SUPPORT = our appeal). 10 Dec alerts: 05:42 a refused CI `SetIamPolicy` (iamtrim run-ig,
+  no change); 13:51 `sendPasswordResetLink` crash for an address with no account ("Unable to create the email action link" under
+  enumeration protection; the app's fallback still showed the neutral message). Fix: the callable looks the account up first and
+  treats that assert as no_account (`isNoAccountError`, 4 new tests, 299/299). Hosting serves (web.app, firebaseapp.com,
+  pro-host.tech, legal pages 200). Outstanding: the owner's console steps in `GCP_IAM.md` (M6). Lesson: Google's notices and
+  Access Transparency are NOTICE/INFO, below the old WARNING search; Cloud Scheduler fills 10k entries in ~2 days, so exclude it.
+- 12 Dec 2026 — Reset fix deployed (7a9079d): Backend 48967899373 and Migration Checks 48967897113 green; `prodcheck` 48968596915
+  clean (95 exported, missing none, all active, no function errors in 6 h, RTDN self-test delivered).
+
+## 2026-12-13 — Research agent moves to the social agent's project (owner request via the owner's other session)
+- Finding (read-only, no value printed): the social agent's Instagram token is an Instagram Login long-lived USER token (60 days,
+  renewed daily, graph.instagram.com only); its WhatsApp token is a never-expiring System User token with only the two whatsapp_*
+  permissions. Neither can run Business Discovery, hashtag or Pages search (graph.facebook.com, Facebook Login). Owner console step:
+  give the existing System User the Page + @prohost.app and generate a 5-permission never-expiring token, pasted write-only into the
+  agent console (no GitHub secret). App Review unchanged.
+- ProHost side, step 1: agentAdapter op `suppressed` (adapter version 2; of ≤ 200 addresses, the ones `mailing_list` marks unsubscribed)
+  and Maintenance `adaptermail` (who `sendAdminMail` may write to; the digest's recipients). The agent copy follows in its repo; then
+  ProHost's research copy (off, dry-run, never ran) is removed and its 4 functions deleted with `fndelete`.
+- Correction from the live check (social agent Maintenance `metatokens`, read-only, no values): the WhatsApp token is a never-expiring
+  System User token of app "ProHost" WITH `instagram_basic`, `pages_show_list`, `pages_read_engagement`, `business_management` (plus
+  the two whatsapp_* permissions); it sees the ProHost Page and @prohost.app. Hashtag search WORKS with it; Business Discovery "(#10)
+  Application does not have permission" (no `instagram_manage_insights`); Pages search "Authorization Error" (App Review). Lesson:
+  check a token live before asking the owner for a console step; the code read under-counted its permissions.
+- Social agent (Geodev122/social-agent c1a1981, bc5fc5a; push access granted by the owner this session): the research agent runs
+  there on `ig_research_*`, uses the console's `research_token` if saved, else the WhatsApp System User token (`pickMetaToken`), the
+  agent's Anthropic key, ProHost's adapter for the digest and opt-outs. Tests 349/349. Deployed off + dry-run. Premium Leads sheet
+  shared as Editor with `run-agent@social-agent-999`.
+- ProHost cleanup: `functions/src/research/` (69 tests), its exports, `research_*` rules (the rules test stays: the paths stay
+  closed), `services.map` lines, the `research*` Maintenance tasks and the two workflow secrets removed; `@anthropic-ai/sdk` dropped;
+  `fndelete` now also lists the four research functions; new `researchpurge` (counts / `apply`). ProHost tests 231/231.
+- Live (main 90a1f0e3): Migration Checks and Build & Deploy green; the deploy itself deleted `researchPlan`, `researchWork`,
+  `researchDigest`, `onResearchRequest` (`--force`), so `fndelete apply` was not needed. `researchpurge` dry run: 0 docs, no config
+  docs (the copy never ran), nothing to apply. Social agent: `researchsetup dry` linked @prohost.app through the WhatsApp System
+  User token; `researchprobe`: Business Discovery OK, hashtags OK, sheet OK, Pages search needs App Review, web search refused
+  country "LB" (fixed in the social agent, 0795dbd).
+- 04:07Z, owner's "on": the research agent is ON in dry-run (social agent `researchsetup on`); runs hourly 07:00–14:00 Beirut, digest
+  19:00 Beirut to admin@pro-host.tech (the owner's Gmail after `adaptermail add`). `researchstats` needed a composite index for a
+  descending id order; fixed in the social agent (691908a).
+
+## 2026-12-13 — LinkedIn Community Management API granted (J3)
+- **J3 LinkedIn: Community Management API granted (Development tier).** The owner saw it in the Developer Portal
   ("Request upgrade (Development tier)"); no LinkedIn email arrived (Gmail searched again 12-13 Dec). Development tier (LinkedIn docs:
   Community Management migration guide, App Review, Increasing Access): 100 calls per member and 500 per app a day, no BATCH_GET, no push
   notifications, Standard tier within 12 months. The social agent's poller (5 posts = 6 calls, every 1-5 minutes) would have spent the
