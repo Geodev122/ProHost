@@ -1045,7 +1045,7 @@ async function appcheck(arg) {
 // "range:FROM:TO:text" (dates YYYY-MM-DD, TO exclusive): every Cloud Audit Log entry containing `text` (a caller IP, a key id prefix …)
 // at any severity, oldest first, one line each (time, caller IP, user agent, method, resource, allowed/denied, principal), then a
 // summary per caller IP. Read-only; emails masked; audit entries carry no secret values. For incident evidence (abuse reports).
-// "rangejson:FROM:TO:text" also prints every entry in full, one JSON line each prefixed RAWLOG (people's emails masked, service
+// "rangejson:FROM:TO:text" also prints every entry in full, one base64 JSON line each prefixed RAWLOG64 (people's emails masked, service
 // accounts kept, 40-hex key ids cut to their first 8 characters), so the raw entries can be kept after Logging's retention ends.
 async function auditEvidence(from, to, text, raw = false) {
   const filter = `logName:"cloudaudit.googleapis.com" AND timestamp>="${from}T00:00:00Z" AND timestamp<"${to}T00:00:00Z" AND "${text.replace(/"/g, "")}"`;
@@ -1071,7 +1071,8 @@ async function auditEvidence(from, to, text, raw = false) {
       const line = JSON.stringify(e)
         .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, (m) => (m.endsWith(".gserviceaccount.com") ? m : maskEmail(m)))
         .replace(/\b([0-9a-f]{8})[0-9a-f]{32}\b/g, "$1…");
-      console.log(`RAWLOG ${line.slice(0, 12000)}`);
+      // Base64: GitHub masks a multi-line JSON secret line by line, so bare "{" and "}" in a plain log line turn into ***.
+      console.log(`RAWLOG64 ${Buffer.from(line.slice(0, 12000)).toString("base64")}`);
     }
     const pl = e.protoPayload || {};
     const md = pl.requestMetadata || {};
