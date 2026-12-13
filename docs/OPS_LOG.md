@@ -1292,3 +1292,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   docs (the copy never ran), nothing to apply. Social agent: `researchsetup dry` linked @prohost.app through the WhatsApp System
   User token; `researchprobe`: Business Discovery OK, hashtags OK, sheet OK, Pages search needs App Review, web search refused
   country "LB" (fixed in the social agent, 0795dbd).
+- 04:07Z, owner's "on": the research agent is ON in dry-run (social agent `researchsetup on`); runs hourly 07:00–14:00 Beirut, digest
+  19:00 Beirut to admin@pro-host.tech (the owner's Gmail after `adaptermail add`). `researchstats` needed a composite index for a
+  descending id order; fixed in the social agent (691908a).

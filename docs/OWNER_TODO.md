@@ -10,7 +10,7 @@ Last updated: 13 Dec 2026
 Done: the research_token (System User, never expires) is saved in the social agent console; Business Discovery, hashtag search, web
 search and the sheet work; a dry run found 20 prospects (8 for the sheet) for $0.19. Nothing to create in ProHost: **no**
 `META_SYSTEM_USER_TOKEN` or `ANTHROPIC_API_KEY` GitHub secret (delete them if already made).
-1. Say "on" to start the daily jobs in dry-run (nothing written to the sheet yet).
+1. Done 13 Dec 04:07Z: ON in dry-run (owner's "on"). Runs hourly 07:00–14:00 Beirut, digest 19:00 Beirut to admin@pro-host.tech.
 2. Digest to your Gmail too: ProHost Maintenance `adaptermail` with code `add <your Gmail>`, then tell Claude (it sets the agent's
    recipients with `researchsetup to=…` in the social agent).
 3. Check the dry-run digest for three days, then say "go live". After that: OK to delete the 10 old Lead Engine routines (all disabled).
