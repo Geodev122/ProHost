@@ -49,6 +49,8 @@
 //                                                    account (last 7 and 28 days, followers); writes marketing/live/insights.json + insights.md
 //                                                    (committed by the workflow). Says plainly when the token lacks instagram_business_manage_insights.
 //   node scripts/maintenance/run.js apis [apply]     Google APIs the project no longer uses (aiplatform, cloudaicompanion, visionai): dry run shows state + who depends on them; code "apply" disables them
+//   node scripts/maintenance/run.js adaptermail [add|remove EMAIL] who the social agent may email through agentAdapter
+//                                                    (sendAdminMail; the research digest): empty = show (masked)
 //   node scripts/maintenance/run.js researchsetup [OPTS] prospect research agent (docs/RESEARCH_AGENT.md): stores META_SYSTEM_USER_TOKEN /
 //                                                    ANTHROPIC_API_KEY (GitHub secrets) in app_config/research_secrets, finds the Page + Instagram
 //                                                    account, applies OPTS (on | off | live | dry | to=a@x,b@y | sheet=ID | seeds=u1,u2 |
@@ -2297,6 +2299,31 @@ async function fndelete(arg) {
 }
 
 /**
+ * 13 Dec 2026: who the social agent may email through agentAdapter's sendAdminMail (`app_config/agent_adapter.mailTo`, admin@ when
+ * empty). The prospect research agent's evening digest (now in the agent's project) goes to these addresses. Code empty = show the
+ * list; `add <email>` / `remove <email>` change it. The address is the run's parameter, never committed; output is masked.
+ */
+async function adaptermail(db, arg) {
+  const DEFAULT = "admin@pro-host.tech";
+  const [verb, raw] = String(arg || "").trim().split(/\s+/);
+  const ref = db.collection("app_config").doc("agent_adapter");
+  const snap = await ref.get();
+  if (!snap.exists) throw new Error("adaptermail: app_config/agent_adapter is missing (the adapter is not configured)");
+  const cur = snap.get("mailTo");
+  const list = Array.isArray(cur) ? cur.filter((x) => typeof x === "string" && x.trim()).map((x) => x.trim().toLowerCase()) : [];
+  const shown = (l) => (l.length ? l.map(maskEmail).join(", ") : `${maskEmail(DEFAULT)} (default)`);
+  if (!verb) { notice(`adaptermail: ${Math.max(list.length, 1)} recipient(s): ${shown(list)}`); return; }
+  const email = String(raw || "").trim().toLowerCase();
+  if (!["add", "remove"].includes(verb) || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error("adaptermail: code is empty, add <email> or remove <email>");
+  let next = list.length ? list.slice() : [DEFAULT];
+  if (verb === "add" && !next.includes(email)) next.push(email);
+  if (verb === "remove") next = next.filter((e) => e !== email);
+  if (!next.length) throw new Error("adaptermail: at least one recipient must stay");
+  await ref.update({ mailTo: next });
+  notice(`adaptermail: ${verb} ${maskEmail(email)} → ${next.length} recipient(s): ${shown(next)} (the adapter picks it up within a minute)`);
+}
+
+/**
  * G4 (owner, 8 Dec 2026: "Delete old copy"): ProHost's old copy of the social agent's data, left from before the 1 Dec move. Every
  * root collection starting with `ig_` (with subcollections) and every `app_config/instagram_*` doc is deleted, except the content
  * studio's markers `ig_stats/published` and `ig_stats/li_published`; `app_config/instagram` keeps only the studio's token fields.
@@ -2950,6 +2977,7 @@ async function contentfeed(db, arg) {
     const k = process.env.MAPS_IOS_API_KEY || "";
     notice(`mapskey: MAPS_IOS_API_KEY ${k ? `present, ${k.length} chars, ${/^AIza[0-9A-Za-z_-]{35}$/.test(k.trim()) ? "looks like a Google API key" : "does NOT look like a Google API key (AIza… 39 chars)"}${k !== k.trim() ? ", has surrounding spaces/newline" : ""}` : "EMPTY or not set"}`);
   }
+  else if (task === "adaptermail") await adaptermail(db, arg);
   else if (task === "researchsetup") await researchsetup(db, arg);
   else if (task === "researchprobe") await researchprobe(db);
   else if (task === "researchrun") await researchrun(db, arg);

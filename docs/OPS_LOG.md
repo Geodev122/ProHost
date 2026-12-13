@@ -1265,3 +1265,13 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   Access Transparency are NOTICE/INFO, below the old WARNING search; Cloud Scheduler fills 10k entries in ~2 days, so exclude it.
 - 12 Dec 2026 — Reset fix deployed (7a9079d): Backend 48967899373 and Migration Checks 48967897113 green; `prodcheck` 48968596915
   clean (95 exported, missing none, all active, no function errors in 6 h, RTDN self-test delivered).
+
+## 2026-12-13 — Research agent moves to the social agent's project (owner request via his other session)
+- Finding (read-only, no value printed): the social agent's Instagram token is an Instagram Login long-lived USER token (60 days,
+  renewed daily, graph.instagram.com only); its WhatsApp token is a never-expiring System User token with only the two whatsapp_*
+  permissions. Neither can run Business Discovery, hashtag or Pages search (graph.facebook.com, Facebook Login). Owner console step:
+  give the existing System User the Page + @prohost.app and generate a 5-permission never-expiring token, pasted write-only into the
+  agent console (no GitHub secret). App Review unchanged.
+- ProHost side, step 1: agentAdapter op `suppressed` (adapter version 2; of ≤ 200 addresses, the ones `mailing_list` marks unsubscribed)
+  and Maintenance `adaptermail` (who `sendAdminMail` may write to; the digest's recipients). The agent copy follows in its repo; then
+  ProHost's research copy (off, dry-run, never ran) is removed and its 4 functions deleted with `fndelete`.

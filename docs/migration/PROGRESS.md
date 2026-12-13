@@ -4,6 +4,11 @@ One entry per executed step, newest at the bottom. Every step names its evidence
 
 Gate tooling in place (8 Nov 2026): `Parity Gate` workflow (build + unit tests + R8 + 280-render diff vs `refs/design-shots/golden-v1047`, never deploys), `Migration Checks` (shared TS/Kotlin test vectors, parity-table check, diff-tool tests), `scripts/migration/{diff_shots,fetch_ref,compare_android_ios,export_vectors,gen_parity_table,web_smoke}`.
 
+### 13 Dec 2026 — research agent moves to the social agent's project (backend only, no app change)
+- agentAdapter `suppressed` op (version 2) + Maintenance `adaptermail`, so the agent's copy of the research agent can drop unsubscribed
+  addresses and email its digest through ProHost. Evidence: adapter tests 6/6, functions `npm test`. Next: the agent copy (Geodev122/
+  social-agent), then ProHost's copy is removed (`docs/RESEARCH_AGENT.md`).
+
 ### 12 Dec 2026 — prospect research agent (backend only, no app change)
 - `functions/src/research/` replaces the Lead Engine artifact: daily Lebanon prospect search (Instagram Business Discovery, hashtags and
   Facebook Pages search after Meta App Review, Claude web search, public website contacts) → High/Medium rows in ProHost Premium Leads

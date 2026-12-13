@@ -6,8 +6,11 @@ were removed from ProHost on 10 Dec, and ProHost's CI account lost its temporary
 - `functions/src/adapter/agentAdapter.ts` (runs as `run-ig`): the agent's only way into ProHost over HTTPS (Google ID token, caller
   allow-list in `app_config/agent_adapter`). Ops: `readOffers`, `loadListings`, `lookupInsight`, `sendAdminMail`, `recordLead`, `health`,
   `knowledge` (release notes from `adapter/releaseKnowledge.generated.ts` + `agentContent`), `studioToken` (10 Dec: the agent hands its
-  renewed Instagram token to ProHost's `app_config/instagram` for the content studio; the agent is the only one that renews it).
-  Shapes in `adapter/types.ts` must match the agent's `httpAdapter.ts`.
+  renewed Instagram token to ProHost's `app_config/instagram` for the content studio; the agent is the only one that renews it),
+  `suppressed` (13 Dec, adapter version 2: of up to 200 addresses the prospect research agent found, the ones `mailing_list` marks
+  unsubscribed; nothing else about the address book). `sendAdminMail` writes only to `agent_adapter.mailTo` (admin@ when empty), set
+  with Maintenance `adaptermail add|remove <email>` (the research digest goes to these). Shapes in `adapter/types.ts` must match the
+  agent's `httpAdapter.ts`.
 - `websiteOfficeLead`: hands each website lead to the agent's `leadIntakeUrl`; if that fails, records it here directly.
 - The content studio's `igmedia`, `iginsights`, `igpublish` (ProHost Maintenance, ProHost's copy of the Instagram token).
 
