@@ -41,14 +41,14 @@ Google's outstanding items first (console steps; the CI account is not allowed t
 
 Then the other parked items: delete the 42 old GitHub branches (list in `docs/OPS_LOG.md` 3 Dec) · Espy website (then its knowledge in
 the console) · B2 iPhone test purchase · B13 a day on the iPhone app with the testers · C11 a 1-minute Play Console look · D7 the console
-walk · J3 Connect LinkedIn (approved 13 Dec) · J9 Calendar buttons · K5, K9, K10 · Instagram bio link + archive the old Red December row ·
+walk · J3 LinkedIn Page from the kit (API connected 13 Dec) · J9 Calendar buttons · K5, K9, K10 · Instagram bio link + archive the old Red December row ·
 K7 say what to change in the console. Items 1–9 of "Your list" below stay valid.
 The four app questions are answered (10 Dec, `docs/migration/DECISIONS.md`). One OK left from them: no phone-only accounts exist
 (121 checked), but Firebase's phone sign-in is still switched on and unused. Say "OK, turn off phone sign-in" and Claude runs
 Maintenance `authconfig retirephone` (refuses if any account still uses phone; undo is one switch in Firebase › Authentication).
 
 ## Your list (5 Dec 2026) — only what you do; same IDs as the live tracker and `docs/ROADMAP.md`
-1. **LinkedIn Page, today (J3, posted by hand while LinkedIn reviews the API).** Open https://claude.ai/artifact/CwRooQ2drJBLTLhw44c29t:
+1. **LinkedIn Page, today (J3, posted by hand; the API is connected since 13 Dec and answers comments).** Open https://claude.ai/artifact/CwRooQ2drJBLTLhw44c29t:
    16 Page items (logo, cover, tagline, overview, website, industry, size, type, founded, specialties, **location Beirut, Lebanon**
    (the Page only), custom button, Arabic version, your Experience entry, P1 live and featured), each with the place in LinkedIn and a
    copy or save button; tick each one. Then 12 Page posts, Mon 7 to Wed 30 Dec at 10:00 Beirut (2 PDF documents, 4 videos, 4 images,
@@ -77,11 +77,11 @@ Maintenance `authconfig retirephone` (refuses if any account still uses phone; u
    once; on ESPY Donors Management use **Create reminders** once; allow Google Calendar when asked. After that each page keeps your
    Calendar tasks in step whenever you open it and tick, approve, edit or mark Posted. The LinkedIn tasks and the Instagram
    review and Fri 11 Dec tasks are in your Calendar (10 Dec: the 18 old Instagram day tasks were removed with the cancelled plan).
-9. **J3 Connect LinkedIn (approved 13 Dec, Development tier).** The poller budget is deployed, so connecting is safe now: open the
-   social-agent console › Platforms › LinkedIn, make sure LinkedIn is switched on, press **Connect LinkedIn** and sign in with a
-   LinkedIn account that is a super admin of the ProHost Page; the page that opens names the organization. Tell Claude when it is
-   done (Claude then checks the connection, nothing is posted). Later, within 12 months: Developer Portal › My Apps › Products ›
-   Community Management API › **Request upgrade** to the Standard tier (a form and a screen recording of the app in use).
+9. **J3 LinkedIn: connected 13 Dec (done).** Claude checked it without posting (token 59 days and renewing itself, 3 permissions,
+   the ProHost Page, switched on) and fixed the retired LinkedIn API version, the Channels card, post text and the reply path. The
+   assistant now answers comments on Page posts every 90 minutes (Live mode); anything negative is flagged to you. Still yours: build
+   the Page from the kit (item 1), and within 12 months: Developer Portal › My Apps › Products › Community Management API ›
+   **Request upgrade** to the Standard tier (a form and a screen recording of the app in use).
 
 **Explained, nothing to do:** E9 — Google **reinstated** the Cloud project ProHost (prohost-f766f) on 9 Dec (mail from Google Cloud
 Compliance, 17:45 UTC). Firebase Hosting serves again; the website stays on Netlify (no DNS change). Google asks to fix any

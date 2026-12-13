@@ -104,6 +104,14 @@ History below: how the agent worked while it lived in ProHost (paths no longer e
   `lipublish` token question below was settled by the 10 Dec move: it runs in the social agent and reads the token "Connect
   LinkedIn" saves. Lesson: a per-minute poller written for Instagram's limits would have spent LinkedIn's daily 100 in 20 minutes;
   read an API tier's limits before connecting anything that polls it.
+- LinkedIn connected, 13 Dec 2026 (owner pressed Connect LinkedIn; checked read-only with the social agent's Maintenance `licheck`):
+  token active 59 days with a refresh token, 3 of 3 scopes, the ProHost organization saved (the account administers 3 Pages), switched
+  on. Two faults found and fixed in the social agent (f923cb0): LinkedIn answered **426 "Requested version 20251101 is not active"**
+  to every call, because the pinned `LinkedIn-Version` 202511 had been retired (now 202607; LinkedIn retires a version ~12 months after
+  release; the agent emails the owner on Mondays from 10 months), and the console's Channels card kept the state it loaded before
+  Connect (Connect finishes in another tab; the card now re-reads for 5 minutes). Also fixed after checking LinkedIn's docs: post text
+  is "little text" (escape `\ | { } @ [ ] ( ) < > # * _ ~`, hashtags `{hashtag|\#|word}`), replies POST under the parent comment URN,
+  finder calls send `X-RestLi-Method: FINDER`. Lesson: a pinned API version expires like a token; check and warn ahead of it.
 - LinkedIn audit (5 Dec 2026, J3 pending): posting AS the Company Page from our own app needs the Community Management API
   (`w_organization_social`); the Page profile (tagline, About, logo, cover, button) is edited by hand in the Page admin and needs
   no API. After approval an app starts in the Development tier: 500 calls per app and 100 per member per 24 h (LinkedIn,

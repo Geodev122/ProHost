@@ -18,7 +18,7 @@ Sources: `marketing/studio/projects/2026-12-05-linkedin-page/` (logo, cover, the
 
 ## Page setup (before the founder post)
 
-Community Management API: under review (owner, 5 Dec 2026). Until LinkedIn approves it, every Page post is made by hand from the Page, and you answer comments yourself (the AI assistant can't read LinkedIn comments yet).
+Community Management API: approved 13 Dec 2026 (Development tier) and connected the same day. Page posts are still made by hand from this kit (or through the API, your OK per post). The AI assistant now reads the 3 newest Page posts every 90 minutes and answers comments as ProHost; anything negative is flagged to you instead.
 
 - **Logo** (Page admin view › Edit page › Header › Logo): `page/prohost-linkedin-logo-400.png`
   400 × 400 PNG, the checkmark on paper. A navy version is in the downloads if you prefer it.
@@ -384,12 +384,13 @@ https://pro-host.tech/reddecember?utm_source=linkedin&utm_medium=social&utm_camp
 - **document**: Click + (More) › Add a document › Choose file › pick the PDF. Type the document title exactly as given, then Done.
 - **text**: Nothing to attach: paste the caption only.
 - **schedule**: Paste the caption (the link stays in the text; LinkedIn shows no link preview when media is attached). Click the clock next to Post › pick the date and 10:00 (check the time zone shown is Beirut) › Next › Schedule. To check or change: the clock again › View all scheduled posts. If the clock is missing for a post type, post it live at the planned time.
-- **after**: Answer comments as ProHost the same day: in the Page admin view, Activity › Comments, or on the post switch the commenting avatar to ProHost. Don't write that an AI will reply on LinkedIn until LinkedIn approves the API. Tick the post on this page when it is scheduled, and again when it is live.
+- **after**: Answer comments as ProHost the same day: in the Page admin view, Activity › Comments, or on the post switch the commenting avatar to ProHost. The assistant answers comments too, within about 90 minutes: check the Page's comments once a day and answer the ones it flagged to you; don't write that an AI replies on LinkedIn until you've seen it answer a real comment. Tick the post on this page when it is scheduled, and again when it is live.
 
-## When LinkedIn approves the API
+## LinkedIn API (approved and connected 13 Dec 2026)
 
-- LinkedIn approves the Community Management API (Claude watches your Gmail every day and tells you).
-- You click Connect LinkedIn in the social-agent console (Platforms › LinkedIn) as the Page's super admin.
-- Claude makes two fixes first: the comment checker slows down to fit LinkedIn's daily limit for new apps, and lipublish reads the token from the social-agent project, where Connect LinkedIn saves it.
-- Then posts can go out from captions.json with lipublish (dry run first, your OK per post), and the AI assistant answers comments.
-- Kept back until then: post13 ("Ask ProHost", about the AI assistant answering in comments), because on LinkedIn that isn't true yet.
+- Done 13 Dec: LinkedIn approved the Community Management API (Development tier: 100 calls a day, no notifications), and you pressed Connect LinkedIn. Claude checked everything end to end without posting: the connection (token active for 59 days and renewing itself, all 3 permissions, the ProHost organization, LinkedIn switched on), then fixed four things: LinkedIn had retired the API version the agent used (every call was refused), post text now keeps ( ) @ _ # as written, replies sit under the comment they answer, and the console's LinkedIn card refreshes by itself after Connect.
+- Now: the assistant reads the 3 newest Page posts every 90 minutes and answers comments (Live mode): a short public answer to questions, thanks for kind words, anything negative or a partnership lead is flagged to you.
+- Posting through the API: single-image posts from captions.json with lipublish (dry run first, your OK per post). Text, PDF document and video posts aren't wired yet: ask Claude if you want them, otherwise post those by hand from this kit.
+- post13 ("Ask ProHost", about the assistant answering in comments) can go out once you've seen it answer a real LinkedIn comment.
+- Within 12 months: request the Standard tier (Developer Portal › My Apps › Products › Community Management API › Request upgrade: a form and a screen recording of the app in use).
+- In early July 2027 Claude moves the agent to a newer LinkedIn API version (you get an email reminder from May 2027).

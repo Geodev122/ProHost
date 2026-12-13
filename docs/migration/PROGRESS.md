@@ -730,6 +730,9 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
 - 2026-12-13: J3 LinkedIn Community Management API granted at the Development tier (100 calls per member a day). Social agent's
   comment poller given a daily budget first (social-agent 0db6d84, deployed: 4 calls every 90 minutes, at most 70 a day); next the
   owner presses Connect LinkedIn. Daily Gmail check turned off. Details: `docs/OPS_LOG.md` 13 Dec.
+- 2026-12-13: J3 LinkedIn connected (owner pressed Connect). Checked read-only (social-agent `licheck`): token, scopes, organization,
+  switch all good; fixed the retired API version (426 on every call → 202607), a stale Channels card, post-text escaping and the
+  reply path (social agent deea9e0, f923cb0). Nothing posted. Kit status updated. Details: `docs/OPS_LOG.md` 13 Dec.
 - 2026-12-10: YouTube Pro Host guide videos (owner request): 2 videos (sign-in → published listing; requests, Manage, edit and
   price, Renting Progress, revenue) × EN and Lebanese AR × Shorts 1080×1920 and landscape 1920×1080, from real app screens
   (Design Screenshots `data=tutorial`, refs tutorial-v2 and tutorial-v2b; `Tap.LastLiteral` for taps behind a sheet) with

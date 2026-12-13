@@ -15,7 +15,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 | iOS | **1.0.4 live** (build 33, approved and READY_FOR_SALE 11 Dec; subtitle "Clinics, offices & coworking"); the 4 subscriptions APPROVED | 👤 test purchase (B2) → sync proof (B3); 👤 real-iPhone check (B13) |
 | Admin console (web) | live at pro-host.tech/console: all tabs, Bookings, Diagnostics, Change price, header, free Premium grants; listing-wizard web map live 3 Dec, blank until 👤 the key `MAPS_WEB_API_KEY` is added; every admin rules path tested | 👤 walk-through (D7) → fixes (D8, D10) → Android admin removal (D9) |
 | Backend | live (main, deployed 10 Dec, strict prodcheck passes; listing saves replace sent fields with `mergeFields`); Red December offers in both stores; deploy retries quota and IAM-invoker failures; cold starts ~0.3 s (3 Dec); uptime checks on (E10, 5 Dec) | App Check re-measure (E2, ~13 Dec); 👤 security clean-up (E8); cost and resilience backlog (E12) |
-| AI agent | own project social-agent-999 since 1 Dec (1-hour check clean); console app is the main console | G4 clean-up done 10 Dec (agent code out of ProHost, temporary access ended); 👤 Connect LinkedIn (J3, approved 13 Dec); 👤 try the redesigned console (K7) |
+| AI agent | own project social-agent-999 since 1 Dec (1-hour check clean); console app is the main console | G4 clean-up done 10 Dec (agent code out of ProHost, temporary access ended); LinkedIn connected 13 Dec (J3; 👤 build the Page from the kit); 👤 try the redesigned console (K7) |
 | Marketing | Red December live everywhere (website, agent, push sent 1 Dec); boost ad live on Meta (owner, Arabic reel) and the 3-tile grid row posted 11 Dec (L4 ✅); December kit plan cancelled | 👤 set the bio link; end the campaign after 31 Dec (L7) |
 
 ---
@@ -96,8 +96,10 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 - 🔄 **J3** LinkedIn: app created and verified, IDs saved (29 Nov); Community Management API "Under review" (5 Dec), **granted at the
   Development tier** (owner, 13 Dec; no email came; the daily Gmail check is turned off). Claude deployed the poller budget first
   (social-agent 0db6d84, Deploy 49094948111: 4 calls every 90 minutes, at most 70 of the member's 100 a day); `lipublish`'s token source
-  was already right since the 10 Dec move. Next 👤 Connect LinkedIn in the social-agent console (Platforms › LinkedIn, switched on,
-  signed in as a Page super admin), then Claude checks `lipublish` (plan) and the poller line. 👤 Standard tier within 12 months
+  was already right since the 10 Dec move. **Connected 13 Dec** (owner pressed Connect; read-only `licheck`: token 59 days + refresh,
+  3 scopes, organization, switched on); Claude fixed the retired API version (426 on every call → 202607), a stale Channels card,
+  post-text escaping and the reply path (social agent deea9e0, f923cb0); the assistant answers Page comments every 90 minutes (Live).
+  Nothing posted. 👤 Standard tier within 12 months
   (Developer Portal › Products › Request upgrade: form + screen recording). Meanwhile (5 Dec, no Orshot): 👤 Page kit + 12 Page posts 7–30 Dec posted by hand
   from https://claude.ai/artifact/CwRooQ2drJBLTLhw44c29t (`marketing/linkedin/`); Page location Beirut, Lebanon (Page only); founder post
   only after the Page is complete.
@@ -166,7 +168,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 2. **Now (owner):** 👤 Instagram bio link for the Red December grid row · 👤 B2 iPhone test purchase · 👤 D7 console walk-through · 👤 C8 · 👤 E8 security clean-up · 👤 M1–M5.
 3. **Now (Claude):** D10, E12, E13, H3 as capacity allows (nothing user-visible without your OK).
 4. **After D7:** D8 → D9 (next Android release without admin).
-5. **Waiting on others:** Google Trust & Safety (E9). LinkedIn (J3) answered 13 Dec (Development tier).
+5. **Waiting on others:** Google Trust & Safety (E9). LinkedIn (J3) answered 13 Dec (Development tier); connected the same day.
 
 **Definition of done (100 %):** Android production on the shared code at 100 % rollout; iOS approved and released; every admin
 task done from pro-host.tech/console and the admin screens removed from both apps; NIGHTHAWK 0 high; integration audit clean.

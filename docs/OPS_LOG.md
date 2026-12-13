@@ -1306,3 +1306,12 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   updated). Read-only checks after the deploy: social-agent Maintenance `lipublish` plan 49095538345 → "NOT connected", poller "has not
   run yet"; `connections prohost` 49095610603 → LinkedIn app id and secret stored, waiting to connect. The daily Gmail check (scheduled task) is
   turned off. Next: the owner presses Connect LinkedIn; Claude then reruns `lipublish` (plan) for the organization and the poller line.
+- **J3 end to end, Connect LinkedIn pressed (owner via their other session; nothing posted).** The browser said "LinkedIn connected",
+  the console's Channels card did not. Social-agent Maintenance `licheck` (new, read-only) 49109848332: token stored and active, 59 days,
+  refresh token yes, scopes 3 of 3, organization saved, LinkedIn switched on, brand live, server state "Connected" (so the card was
+  stale: it loads once and Connect finishes in another tab), and the first API call answered **426 "Requested version 20251101 is not
+  active"**: the pinned API version 202511 was retired, so every LinkedIn call would have failed. Social agent deea9e0 + f923cb0:
+  `LI_VERSION` 202607, 426 names the fix, Monday owner email from 10 months; card refreshes after Connect and says what is missing if
+  anything is; little-text post escaping, reply under the parent comment URN, FINDER header; tests 362/362. `licheck` again 49110150960:
+  Page admin (3 Pages, the saved one included), no Page posts yet, 2 calls used. Kit `marketing/linkedin` status and "later" list
+  updated (approved and connected; the assistant answers comments every 90 minutes in Live mode).

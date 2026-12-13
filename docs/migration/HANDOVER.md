@@ -43,7 +43,7 @@ Detailed history: `PROGRESS.md` (newest at the bottom), operations: `docs/OPS_LO
 - Console (`pro-host.tech/console`): all tabs + Bookings, Diagnostics, Reports, Change price, payment reminder, notification bell, Edit listing (map blank on the web), "Grant Premium for free" (1 listing · Unlimited, branded email). Waits for the owner's walk-through (D7).
 - AI agent: official `@anthropic-ai/sdk` (one request per reply, JSON-schema replies, cached prefix, `ai_daily_usd_cap`), measured with Maintenance `aitest` (42/42, ≈ $0.0004 per reply). LinkedIn Company Page functions (`liCommentPoll`, `liWebhook`, `liOauth`, `liTokenCheck`) live but not connected (owner steps: `docs/INSTAGRAM.md` "LinkedIn"). Control Room artifact https://claude.ai/artifact/DRoE6CSwogWWD9GzG3tntn (source `tools/control-room/`).
 - Migration: repositories, view models, nav graph and the screens users see are in `:shared` and run on both phones; the Android admin stays until the console cutover (D9).
-- Owner waits (tracker "Needs you"): B2 (TestFlight test purchase, steps in OWNER_TODO), C5, C6, D7, E6, G1, J3 (Connect LinkedIn: approved at the Development tier 13 Dec, poller budget deployed) (B4 done, E5 removed, E7 needed nothing: 29 Nov).
+- Owner waits (tracker "Needs you"): B2 (TestFlight test purchase, steps in OWNER_TODO), C5, C6, D7, E6, G1, J3 (LinkedIn API connected 13 Dec and checked with social-agent `licheck`; owner builds the Page from the kit; Standard tier within 12 months) (B4 done, E5 removed, E7 needed nothing: 29 Nov).
 
 ## Owner rules for working (all from the owner, in force)
 1. No change to UI, UX or behaviour unless the owner asked for it; anything else is listed in `DECISIONS.md` and asked.
