@@ -31,7 +31,7 @@ Google's outstanding items first (console steps; the CI account is not allowed t
 
 Then the other parked items: delete the 42 old GitHub branches (list in `docs/OPS_LOG.md` 3 Dec) · Espy website (then its knowledge in
 the console) · B2 iPhone test purchase · B13 a day on the iPhone app with the testers · C11 a 1-minute Play Console look · D7 the console
-walk · J3 LinkedIn (Claude watches Gmail) · J6 only if the daily retry fails · J9 Calendar buttons · K5, K9, K10 · Instagram bio link + archive the old Red December row ·
+walk · J3 Connect LinkedIn (approved 13 Dec) · J6 only if the daily retry fails · J9 Calendar buttons · K5, K9, K10 · Instagram bio link + archive the old Red December row ·
 K7 say what to change in the console. Items 1–9 of "Your list" below stay valid.
 The four app questions are answered (10 Dec, `docs/migration/DECISIONS.md`). One OK left from them: no phone-only accounts exist
 (121 checked), but Firebase's phone sign-in is still switched on and unused. Say "OK, turn off phone sign-in" and Claude runs
@@ -67,8 +67,11 @@ Maintenance `authconfig retirephone` (refuses if any account still uses phone; u
    once; on ESPY Donors Management use **Create reminders** once; allow Google Calendar when asked. After that each page keeps your
    Calendar tasks in step whenever you open it and tick, approve, edit or mark Posted. The LinkedIn tasks and the Instagram
    review and Fri 11 Dec tasks are in your Calendar (10 Dec: the 18 old Instagram day tasks were removed with the cancelled plan).
-9. **J3** LinkedIn API: "Under review" on 5 Dec. Claude checks your Gmail every day at 12:47 Beirut and tells you when LinkedIn answers;
-   then "Connect LinkedIn" in the social-agent console.
+9. **J3 Connect LinkedIn (approved 13 Dec, Development tier).** The poller budget is deployed, so connecting is safe now: open the
+   social-agent console › Platforms › LinkedIn, make sure LinkedIn is switched on, press **Connect LinkedIn** and sign in with a
+   LinkedIn account that is a super admin of the ProHost Page; the page that opens names the organization. Tell Claude when it is
+   done (Claude then checks the connection, nothing is posted). Later, within 12 months: Developer Portal › My Apps › Products ›
+   Community Management API › **Request upgrade** to the Standard tier (a form and a screen recording of the app in use).
 
 **Explained, nothing to do:** E9 — Google **reinstated** the Cloud project ProHost (prohost-f766f) on 9 Dec (mail from Google Cloud
 Compliance, 17:45 UTC). Firebase Hosting serves again; the website stays on Netlify (no DNS change). Google asks to fix any

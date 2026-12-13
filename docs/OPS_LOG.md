@@ -1238,3 +1238,12 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   the first row (rdgrid1-3) is row 2; token 18 days left; quota 6 of 50. Published before the old row was archived: removing three
   posts keeps the grid aligned. Approval page `approvals/rd_triptych` v2, Calendar task 9jupam8qvlsoh5adnfo1tg52ss and tracker L4 (v12)
   carry the new links. Left for the owner: archive rdgrid1-3 in the app; the bio link.
+- 13 Dec 2026 — **J3 LinkedIn: Community Management API granted (Development tier).** The owner saw it in the Developer Portal
+  ("Request upgrade (Development tier)"); no LinkedIn email arrived (Gmail searched again 12-13 Dec). Development tier (LinkedIn docs:
+  Community Management migration guide, App Review, Increasing Access): 100 calls per member and 500 per app a day, no BATCH_GET, no push
+  notifications, Standard tier within 12 months. The social agent's poller (5 posts = 6 calls, every 1-5 minutes) would have spent the
+  100 in under 20 minutes, so with the owner's approval: social-agent 0db6d84 `liPollDue` (3 posts, 4 calls every 90 minutes, at most
+  70 a day, counted in `ig_stats/li_comment_poll`), tests 353/353, Checks 49094948303 and Deploy 49094948111 green (liCommentPoll
+  updated). Read-only checks after the deploy: social-agent Maintenance `lipublish` plan 49095538345 → "NOT connected", poller "has not
+  run yet"; `connections prohost` 49095610603 → LinkedIn app id and secret stored, waiting to connect. The daily Gmail check (scheduled task) is
+  turned off. Next: the owner presses Connect LinkedIn; Claude then reruns `lipublish` (plan) for the organization and the poller line.
