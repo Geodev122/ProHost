@@ -1295,3 +1295,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 04:07Z, owner's "on": the research agent is ON in dry-run (social agent `researchsetup on`); runs hourly 07:00–14:00 Beirut, digest
   19:00 Beirut to admin@pro-host.tech (the owner's Gmail after `adaptermail add`). `researchstats` needed a composite index for a
   descending id order; fixed in the social agent (691908a).
+- 11:45Z, owner's request: the research digest goes to the owner's Gmail too. `adaptermail add` (run 49105203007) → the adapter's
+  mail list holds admin@ and the Gmail; social agent `researchsetup to=…` (run 49105309235) → digest to both from 19:00 Beirut today.
+  The address shows in those two private runs' step env (the code input); the outputs mask it.

@@ -12,6 +12,8 @@ Gate tooling in place (8 Nov 2026): `Parity Gate` workflow (build + unit tests +
   secret). ProHost's copy removed: `functions/src/research`, exports, `research_*` rules (closed-paths rules test kept), `services.map`
   lines, `research*` Maintenance tasks and workflow secrets, `@anthropic-ai/sdk`; `fndelete` + new `researchpurge` clean the deployed
   leftovers. Evidence: functions `npm test` 231/231, `check_claude_rules.py` OK. `docs/RESEARCH_AGENT.md` is now a pointer.
+- Config only (no code): ON in dry-run since 04:07Z; the digest goes to admin@ and the owner's Gmail since 11:45Z (`adaptermail add`
+  here, `researchsetup to=…` there). Evidence: both Maintenance runs' masked output lists the two recipients.
 
 ### 12 Dec 2026 — prospect research agent (backend only, no app change)
 - `functions/src/research/` replaces the Lead Engine artifact: daily Lebanon prospect search (Instagram Business Discovery, hashtags and
