@@ -1287,3 +1287,8 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - ProHost cleanup: `functions/src/research/` (69 tests), its exports, `research_*` rules (the rules test stays: the paths stay
   closed), `services.map` lines, the `research*` Maintenance tasks and the two workflow secrets removed; `@anthropic-ai/sdk` dropped;
   `fndelete` now also lists the four research functions; new `researchpurge` (counts / `apply`). ProHost tests 231/231.
+- Live (main 90a1f0e3): Migration Checks and Build & Deploy green; the deploy itself deleted `researchPlan`, `researchWork`,
+  `researchDigest`, `onResearchRequest` (`--force`), so `fndelete apply` was not needed. `researchpurge` dry run: 0 docs, no config
+  docs (the copy never ran), nothing to apply. Social agent: `researchsetup dry` linked @prohost.app through the WhatsApp System
+  User token; `researchprobe`: Business Discovery OK, hashtags OK, sheet OK, Pages search needs App Review, web search refused
+  country "LB" (fixed in the social agent, 0795dbd).

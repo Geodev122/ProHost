@@ -239,7 +239,7 @@ Done by Claude with a temporary admin account (`claude-remediation`, to be delet
   `cloudaicompanion` / `geminicloudassist`, the run-ig trim. Then `iamaudit`, `keysecurity`, `logerrors 1`, `prodcheck`.
 
 ## 13 Dec 2026 — prospect research agent moved to the social agent; no role change
-- The four research functions left ProHost (Maintenance `fndelete apply`); they now run in social-agent-999 as `run-agent@`. No
+- The four research functions left ProHost (deleted by the 13 Dec deploy); they now run in social-agent-999 as `run-agent@`. No
   ProHost role was added or removed. The ProHost Premium Leads sheet is shared as Editor with
   `run-agent@social-agent-999.iam.gserviceaccount.com` (a Drive share, not a role); the share with `run-triggers@prohost-f766f` is no
   longer needed (owner: remove it in Drive › Share). `app_config/research_secrets` is deleted by `researchpurge apply`; the GitHub

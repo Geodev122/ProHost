@@ -19,6 +19,6 @@ What ProHost still does for it:
 | Opt-outs | `agentAdapter` op `suppressed` (v2): which of up to 200 addresses unsubscribed in `mailing_list` |
 | ProHost Premium Leads sheet | The agent writes the `Leads` tab; the sheet is shared as Editor with `run-agent@social-agent-999` |
 
-Cleanup of ProHost's old copy (deployed 12 Dec, never switched on): Maintenance `fndelete apply` deletes the four functions
-(`researchPlan`, `researchWork`, `researchDigest`, `onResearchRequest`) and their scheduler jobs; `researchpurge apply` deletes the
-leftover `research_*` docs and `app_config/research` / `app_config/research_secrets`.
+Cleanup of ProHost's old copy (deployed 12 Dec, never switched on), done 13 Dec 2026: the deploy of the removal deleted the four
+functions (`researchPlan`, `researchWork`, `researchDigest`, `onResearchRequest`; `fndelete` still lists them, for a dry check), and
+`researchpurge` found nothing left (0 `research_*` docs, no `app_config/research` / `research_secrets`).
