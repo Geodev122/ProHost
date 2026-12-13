@@ -96,6 +96,14 @@ History below: how the agent worked while it lived in ProHost (paths no longer e
   "instagram else whatsapp" again. LinkedIn DMs are prepared but off (partner-only API). Model calls go through the official
   `@anthropic-ai/sdk` in `aiLlm.ts`: no sampling params, effort per route, JSON-schema replies, cached prefix (prompt + knowledge + live
   block) and history; spend caps in `aiSpend.ts` (`ai_daily_usd_cap`). Maintenance `aitest` measures tokens/$ and checks quality.
+- LinkedIn, 13 Dec 2026: the Community Management API was granted at the Development tier (the Developer Portal shows "Request
+  upgrade (Development tier)"; LinkedIn sent no email, so check the portal, not Gmail). Development tier: 100 calls per member and
+  500 per app a day (reset at midnight UTC), no BATCH_GET, no push notifications for social actions (`liWebhook` stays quiet);
+  request the Standard tier within 12 months (form + screen recording) or LinkedIn removes access. The social agent's poller now
+  keeps a budget (social-agent 0db6d84: 3 posts, 4 calls every 90 minutes, at most 70 a day; `platforms.linkedin.tier`). The
+  `lipublish` token question below was settled by the 10 Dec move: it runs in the social agent and reads the token "Connect
+  LinkedIn" saves. Lesson: a per-minute poller written for Instagram's limits would have spent LinkedIn's daily 100 in 20 minutes;
+  read an API tier's limits before connecting anything that polls it.
 - LinkedIn audit (5 Dec 2026, J3 pending): posting AS the Company Page from our own app needs the Community Management API
   (`w_organization_social`); the Page profile (tagline, About, logo, cover, button) is edited by hand in the Page admin and needs
   no API. After approval an app starts in the Development tier: 500 calls per app and 100 per member per 24 h (LinkedIn,
