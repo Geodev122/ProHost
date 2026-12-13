@@ -1326,6 +1326,12 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   `lipublish check P1` (run 49149649566) named the Page "ProHost app" (linkedin.com/company/prohost-app; the kit planned "ProHost"),
   admin yes, text 490 characters (sha256 78f629aa1c11), PDF uploaded and AVAILABLE, nothing posted. The exact text, media and Page went
   back to that session; publishing waits for the owner's yes on that text (`lipublish P1`; the API cannot schedule).
+- **LinkedIn kit P1 PUBLISHED** (owner's yes here, on his edited first line "Clinics sit empty for part of the week."; kit `plan.py`
+  updated to match): https://www.linkedin.com/feed/update/urn:li:ugcPost:7537954424518811648 on the "ProHost app" Page with the
+  7-slide PDF (social-agent Maintenance 49150250222). Read back: every word stored; LinkedIn turned the link into
+  https://lnkd.in/dZrCYkAW, which leads to the full pro-host.tech/get address with its UTM tags (checked from the runner). Owner:
+  feature it on the Page (••• › Feature on top of Page) and tick P1 Posted on the kit page (that updates the Calendar task and tells the
+  agent).
 - 13 Dec 2026 — **E2 App Check re-measure** (scheduled task): Maintenance `appcheck 7` run 49149789078: 61 calls, 60.7 % verified
   (54.1 % on 30 Nov). 0 %: changeSlotPrice (8), sendPasswordResetLink (2), sendVerificationEmailLink (1), websiteOfficeLead (1);
   assignInitialRole 68 % of 22, recordClientAuditLog 81 % of 26. Stays unenforced; re-measure 27 Dec (`docs/APP_CHECK.md`).

@@ -737,6 +737,8 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   reply path (social agent deea9e0, f923cb0). Nothing posted. Kit status updated. Details: `docs/OPS_LOG.md` 13 Dec.
 - 2026-12-13: LinkedIn kit P1 (7-slide PDF) ready to publish through the API (social agent 84939dd, `lipublish check P1`): Page
   "ProHost app", PDF uploaded, nothing posted; waits for the owner's yes on the exact text.
+- 2026-12-13: LinkedIn kit P1 published with the owner's yes (his first line "Clinics sit empty…"): urn:li:ugcPost:7537954424518811648;
+  text stored in full, link shortened by LinkedIn to lnkd.in and checked to lead to pro-host.tech/get with its UTM tags.
 - 2026-12-10: YouTube Pro Host guide videos (owner request): 2 videos (sign-in → published listing; requests, Manage, edit and
   price, Renting Progress, revenue) × EN and Lebanese AR × Shorts 1080×1920 and landscape 1920×1080, from real app screens
   (Design Screenshots `data=tutorial`, refs tutorial-v2 and tutorial-v2b; `Tap.LastLiteral` for taps behind a sheet) with
