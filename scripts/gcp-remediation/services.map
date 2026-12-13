@@ -90,7 +90,3 @@ verifyappletransaction billing
 appstorenotifications billing
 applesyncjob billing
 onauthuserdeleted admin
-onresearchrequest triggers
-researchdigest triggers
-researchplan triggers
-researchwork triggers

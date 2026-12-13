@@ -95,7 +95,11 @@ own config documents (`app_config/instagram`, `instagram_knowledge`, `instagram_
 | `ig_threads`, `ig_events`, `ig_contacts`, `ig_leads`, `ig_learn`, `ig_stats`, `ig_rules` | Conversations, dedupe, contacts, health |
 | `app_config/instagram*` | Mode, knowledge and the 15-min offers cache |
 
-## Prospect research agent (`research_*`, server-only)
+## Prospect research agent (`research_*`, retired 13 Dec 2026)
+
+Moved to the social agent (its own `ig_research_*` data; `docs/RESEARCH_AGENT.md`). Maintenance `researchpurge apply` deletes
+ProHost's leftovers below; the paths stay closed to clients (no rule matches them). As it was:
+
 
 `docs/RESEARCH_AGENT.md`. Reads `mailing_list` (unsubscribed addresses are dropped) and the ProHost Premium Leads sheet; writes only its own
 collections and the sheet's `Leads` tab. `research_prospects` (deduped by `keys`, `sheet` status; unwritten ones go after 180 days),

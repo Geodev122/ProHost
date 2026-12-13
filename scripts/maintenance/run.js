@@ -50,16 +50,10 @@
 //                                                    (committed by the workflow). Says plainly when the token lacks instagram_business_manage_insights.
 //   node scripts/maintenance/run.js apis [apply]     Google APIs the project no longer uses (aiplatform, cloudaicompanion, visionai): dry run shows state + who depends on them; code "apply" disables them
 //   node scripts/maintenance/run.js adaptermail [add|remove EMAIL] who the social agent may email through agentAdapter
-//                                                    (sendAdminMail; the research digest): empty = show (masked)
-//   node scripts/maintenance/run.js researchsetup [OPTS] prospect research agent (docs/RESEARCH_AGENT.md): stores META_SYSTEM_USER_TOKEN /
-//                                                    ANTHROPIC_API_KEY (GitHub secrets) in app_config/research_secrets, finds the Page + Instagram
-//                                                    account, applies OPTS (on | off | live | dry | to=a@x,b@y | sheet=ID | seeds=u1,u2 |
-//                                                    cap.webSearches=N | segment.11=target|low|off | hashtags=auto|on|off | pages=… | linkedin=on|off)
-//   node scripts/maintenance/run.js researchprobe    which research sources work now (Business Discovery, hashtags, Pages search,
-//                                                    web search, sheet access); saves the result so "auto" sources switch on
-//   node scripts/maintenance/run.js researchrun [live] [MIN] one research run now (default dry: no sheet writes), up to MIN minutes (≤ 8)
-//   node scripts/maintenance/run.js researchstats    read-only: today's run, the last 7 days, prospects by sheet status, best queries
-//   node scripts/maintenance/run.js researchdigest [DAY] email the day's digest now (DAY = YYYY-MM-DD, default today)
+//                                                    (sendAdminMail; the research digest from the social agent): empty = show (masked)
+//   node scripts/maintenance/run.js researchpurge [apply] ProHost's leftover copy of the prospect research agent's data (moved to the
+//                                                    social agent 13 Dec 2026): research_* collections + app_config/research(_secrets);
+//                                                    empty = counts, apply deletes
 //   node scripts/maintenance/run.js prodcheck        production readiness (read-only apart from one RTDN self-test
 //                                                    message): deployed functions + indexes, public pages, Play catalog
 //                                                    as this account sees it, RTDN topic → function, then the audit
@@ -2273,10 +2267,11 @@ function studioTokenNotice(cfg) {
 
 /**
  * G4 (10 Dec 2026): deletes a function the deploy left behind (removed from the code, still deployed) plus its Cloud Scheduler job.
- * Only names on the list; code empty = dry run (state only), `apply` deletes.
+ * Only names on the list; code empty = dry run (state only), `apply` deletes. The research functions moved to the social agent
+ * (13 Dec 2026).
  */
 async function fndelete(arg) {
-  const ALLOWED = ["igSheetSync"];
+  const ALLOWED = ["igSheetSync", "researchPlan", "researchWork", "researchDigest", "onResearchRequest"];
   const { google } = require(path.join(__dirname, "../../functions/node_modules/googleapis"));
   const auth = new google.auth.GoogleAuth({ scopes: ["https://www.googleapis.com/auth/cloud-platform"] });
   const call = async (method, url) => {
@@ -2354,6 +2349,28 @@ async function igpurge(db, arg) {
   if (apply && fields.length) await main.update(Object.fromEntries(fields.map((k) => [k, admin.firestore.FieldValue.delete()])));
   notice(apply ? `igpurge: deleted ${docs} doc(s) in ${cols.length} ig_* collection(s), ${cfgDocs.length} config doc(s), ${fields.length} field(s); kept ${kept} marker(s)`
     : `igpurge: dry run: would delete ${docs} doc(s) in ${cols.length} collection(s); code apply deletes`);
+}
+
+/**
+ * ProHost's leftover copy of the prospect research agent's data (the agent moved to the social agent's project on 13 Dec 2026, where
+ * it keeps its own ig_research_* data). Deletes the research_* collections and app_config/research + app_config/research_secrets.
+ * Code empty = dry run (counts only); `apply` deletes. Values are never printed.
+ */
+async function researchpurge(db, arg) {
+  const apply = String(arg || "").trim() === "apply";
+  const COLS = ["research_prospects", "research_runs", "research_queue", "research_seen", "research_stats", "research_requests"];
+  let docs = 0;
+  for (const id of COLS) {
+    const snap = await db.collection(id).select().get();
+    docs += snap.size;
+    notice(`researchpurge: ${id}: ${snap.size} doc(s)`);
+    if (apply) for (const d of snap.docs) await db.recursiveDelete(d.ref);
+  }
+  const cfg = [];
+  for (const id of ["research", "research_secrets"]) if ((await db.collection("app_config").doc(id).get()).exists) cfg.push(id);
+  notice(`researchpurge: app_config: ${cfg.join(", ") || "no research docs"}`);
+  if (apply) for (const id of cfg) await db.collection("app_config").doc(id).delete();
+  notice(apply ? `researchpurge: deleted ${docs} doc(s) and ${cfg.length} config doc(s)` : `researchpurge: dry run: ${docs} doc(s), ${cfg.length} config doc(s); code apply deletes`);
 }
 
 async function igmedia(db) {
@@ -2756,126 +2773,6 @@ async function smsauth(db, arg) {
   });
 }
 
-// ---- Prospect research agent (functions/src/research, docs/RESEARCH_AGENT.md) ----------------------------------------
-// Long jobs run inside the functions (onResearchRequest, 540 s) with their own credentials; this polls the request doc.
-async function researchRequest(db, action, arg, timeoutMs) {
-  const ref = db.collection("research_requests").doc();
-  await ref.set({ action, arg: arg || "", createdAt: Date.now() });
-  for (let waited = 0; waited < timeoutMs; waited += 3000) {
-    await new Promise((r) => setTimeout(r, 3000));
-    const d = (await ref.get()).data();
-    if (d && d.status) {
-      await ref.delete().catch(() => {});
-      if (d.status !== "done") throw new Error(`${action} failed: ${d.result}`);
-      return JSON.parse(d.result);
-    }
-  }
-  throw new Error(`${action}: no answer from onResearchRequest in ${Math.round(timeoutMs / 1000)} s (is it deployed?)`);
-}
-
-const RESEARCH_SA = "run-triggers@prohost-f766f.iam.gserviceaccount.com"; // research functions run as run-triggers (runAs, services.map)
-
-async function researchsetup(db, arg) {
-  const opts = String(arg || "").trim().split(/\s+/).filter(Boolean);
-  const secretsRef = db.collection("app_config").doc("research_secrets");
-  const cfgRef = db.collection("app_config").doc("research");
-  const secrets = {};
-  const metaToken = process.env.META_SYSTEM_USER_TOKEN || "";
-  if (metaToken) {
-    const { resolveAccounts } = require(`${LIB}/research/metaFb`);
-    try {
-      const r = await resolveAccounts({ token: metaToken });
-      const withIg = r.pages.filter((p) => p.igUserId);
-      notice(`Meta token OK (user "${r.me.name}"): ${r.pages.length} Page(s), ${withIg.length} with an Instagram professional account`);
-      const pick = withIg.find((p) => p.igUsername === "prohost.app") || withIg[0];
-      if (!pick) fail("No Facebook Page with a linked Instagram account is assigned to this System User: in Meta Business Settings › System users › Assign assets, give it the ProHost Page (and the Instagram account), then run researchsetup again");
-      else { Object.assign(secrets, { metaToken, igUserId: pick.igUserId, pageId: pick.id }); notice(`Instagram account @${pick.igUsername} (Page "${pick.name}") will run the Meta searches`); }
-    } catch (e) { fail(`Meta token check failed: ${e.kind || ""} ${String(e.message).slice(0, 200)} — token not stored`); }
-  } else notice("META_SYSTEM_USER_TOKEN GitHub secret not set: Meta sources stay off (web search and websites still work)");
-  if (process.env.ANTHROPIC_API_KEY) { secrets.anthropicKey = process.env.ANTHROPIC_API_KEY; notice("Anthropic API key stored for the research agent"); }
-  if (Object.keys(secrets).length) await secretsRef.set({ ...secrets, updatedAt: Date.now() }, { merge: true });
-
-  const cfg = {};
-  const merge = (k, v) => { cfg[k] = { ...(cfg[k] || {}), ...v }; };
-  for (const o of opts) {
-    let m;
-    if (o === "on" || o === "off") cfg.enabled = o === "on";
-    else if (o === "live" || o === "dry") cfg.mode = o === "live" ? "live" : "dry-run";
-    else if (o.startsWith("to=")) cfg.digestTo = o.slice(3).split(",").map((x) => x.trim()).filter(Boolean);
-    else if (o.startsWith("sheet=")) cfg.sheetId = o.slice(6);
-    else if (o.startsWith("seeds=")) cfg.seeds = o.slice(6).split(",").map((x) => x.trim().replace(/^@/, "").toLowerCase()).filter(Boolean);
-    else if ((m = o.match(/^cap\.(\w+)=(\d+(?:\.\d+)?)$/))) merge("caps", { [m[1]]: Number(m[2]) });
-    else if ((m = o.match(/^segment\.(\d{1,2})=(target|low|off)$/))) merge("segments", { [m[1]]: m[2] === "off" ? { enabled: false } : { enabled: true, priority: m[2] } });
-    else if ((m = o.match(/^(hashtags|pages)=(auto|on|off)$/))) merge("sources", { [m[1]]: m[2] });
-    else if ((m = o.match(/^(web|sites|discovery|linkedin)=(on|off)$/))) merge("sources", { [m[1]]: m[2] === "on" });
-    else fail(`unknown option "${o}" (ignored)`);
-  }
-  await cfgRef.set({ ...cfg, updatedAt: Date.now() }, { merge: true });
-  const c = (await cfgRef.get()).data() || {};
-  const s = (await secretsRef.get()).data() || {};
-  notice(`research agent: ${c.enabled === true ? "ON" : "OFF"} · mode ${c.mode === "live" ? "LIVE (writes the sheet)" : "dry-run (no sheet writes)"} · ` +
-    `digest to ${(c.digestTo || []).length ? `${c.digestTo.length} configured address(es)` : "admin@pro-host.tech + ADMIN accounts"} · ` +
-    `Meta ${s.metaToken ? "connected" : "not connected"} · Claude ${s.anthropicKey ? "key stored" : "uses the Instagram agent's key if any"}`);
-  notice(`The ProHost Premium Leads sheet must be shared (Editor) with ${RESEARCH_SA}. Next: researchprobe, then researchrun.`);
-}
-
-async function researchprobe(db) {
-  const r = await researchRequest(db, "probe", "", 300000);
-  (r.notes || []).slice(0, 8).forEach((n) => notice(`probe: ${n}`));
-  notice(`works now: ${["discovery", "hashtags", "pages", "web", "sheet"].map((k) => `${k}=${r[k] ? "yes" : "no"}`).join(" · ")}`);
-}
-
-async function researchrun(db, arg) {
-  const r = await researchRequest(db, "run", arg || "", 570000);
-  if (r.status !== "ok") { notice(`research run: ${r.status}`); return; }
-  notice(`research run ${r.day} (${/\blive\b/.test(arg || "") ? "live" : "dry: no sheet writes"}): ${r.tasks} task(s), ${r.newProspects} new prospect(s), ${r.sheetWorthy} for the sheet, ${r.written} written, ${r.pending} waiting`);
-  notice(`budget: ${r.budget}`);
-  const errors = r.errors || [];
-  if (errors.length) fail(`research: ${errors.length} error(s), latest: ${errors.slice(-2).join(" | ").slice(0, 400)}`);
-  errors.forEach((e) => console.log(`  error: ${e}`));
-  // Rows are summarised without contacts or names (no personal data in workflow logs): the digest email has the details.
-  const rows = (r.sample || []).map((row) => {
-    let host = ""; try { host = new URL(row[12]).hostname.replace(/^www\./, ""); } catch (e) { host = "?"; }
-    return `${row[5]} · ${row[2]} · ${row[4] || "city ?"} · phone ${row[10] ? "yes" : "no"} · email ${row[9] ? "yes" : "no"} · ${host}`;
-  });
-  if (rows.length) notice(`sample rows: ${rows.join(" ‖ ")}`);
-}
-
-async function researchstats(db) {
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Beirut", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-  const cfg = (await db.collection("app_config").doc("research").get()).data() || {};
-  notice(`config: ${cfg.enabled === true ? "ON" : "OFF"} · ${cfg.mode === "live" ? "live" : "dry-run"} · probe ${cfg.probe ? Object.entries(cfg.probe).filter(([k]) => !["notes", "checkedAt"].includes(k)).map(([k, v]) => `${k}=${v ? "yes" : "no"}`).join(" ") : "never run"}`);
-  const runs = await db.collection("research_runs").orderBy(admin.firestore.FieldPath.documentId(), "desc").limit(7).get();
-  let usd = 0;
-  const lines = [];
-  runs.docs.forEach((d) => {
-    const x = d.data(); const u = x.used || {}; const c = x.counts || {};
-    usd += Number(u.usd || 0);
-    const tasks = (x.tasks || []); const done = tasks.filter((t) => t.status === "done").length;
-    const src = Object.entries(c).filter(([k]) => k.startsWith("src_") && k !== "src_seen_again").map(([k, v]) => `${k.slice(4)} ${v}`).join(", ");
-    lines.push(`${d.id}${d.id === today ? " (today)" : ""}: tasks ${done}/${tasks.length} · for sheet: ${src || 0} · low ${c.low || 0} · seen again ${c.src_seen_again || 0} · already in sheet ${c.already_in_sheet || 0} · demand ${c.demand || 0} · web ${u.webSearches || 0} · IG ${u.discovery || 0} · $${Number(u.usd || 0).toFixed(3)}${(x.errors || []).length ? ` · ${x.errors.length} error(s)` : ""}${x.digestSentAt ? " · digest sent" : ""}`);
-  });
-  // One notice per day would pass GitHub's 10-notices-per-step limit: today is a notice, the week goes to the log.
-  const todayLine = lines.find((l) => l.startsWith(today));
-  notice(todayLine || `${today}: no run yet`);
-  lines.forEach((l) => console.log(`  ${l}`));
-  notice(`spend over the last ${runs.size} day(s): $${usd.toFixed(2)} (owner budget $15/month)`);
-  const col = db.collection("research_prospects");
-  const counts = await Promise.all(["pending", "written", "low", "skipped"].map(async (st) => [st, (await col.where("sheet", "==", st).count().get()).data().count]));
-  notice(`prospects: ${counts.map(([k, v]) => `${k} ${v}`).join(" · ")}`);
-  const stats = (await db.collection("research_stats").doc("main").get()).data() || {};
-  const best = Object.entries(stats.queries || {}).sort((a, b) => b[1].found - a[1].found).slice(0, 8);
-  if (best.length) notice(`best queries: ${best.slice(0, 4).map(([k, v]) => `${k.slice(0, 70)} (${v.found}/${v.tries})`).join(" ‖ ")}`);
-  best.forEach(([k, v]) => console.log(`  query ${k}: ${v.found} found in ${v.tries} tries`));
-  const learned = stats.learned || {};
-  if ((learned.hashtags || []).length || (learned.webQueries || []).length) notice(`learned: ${(learned.hashtags || []).map((t) => `#${t}`).join(" ")} ${(learned.webQueries || []).map((q) => q.query).join(" | ")}`);
-}
-
-async function researchdigest(db, arg) {
-  const r = await researchRequest(db, "digest", arg || "", 120000);
-  notice(`digest: ${r.subject} · ${r.prospects} prospect(s) · sent to ${r.sent} address(es)`);
-}
-
 // contentfeed (5 Dec 2026): what ProHost has published, for the social agent (functions/src/adapter/agentContent.ts). The content
 // desk session runs it when the owner marks a post Live/Posted. code: empty = what the agent knows today (read-only);
 // "<base64 JSON item>" = dry run; "apply <base64 JSON item>" = upsert; "remove <id>" = dry run; "remove <id> apply" = remove.
@@ -2978,10 +2875,6 @@ async function contentfeed(db, arg) {
     notice(`mapskey: MAPS_IOS_API_KEY ${k ? `present, ${k.length} chars, ${/^AIza[0-9A-Za-z_-]{35}$/.test(k.trim()) ? "looks like a Google API key" : "does NOT look like a Google API key (AIza… 39 chars)"}${k !== k.trim() ? ", has surrounding spaces/newline" : ""}` : "EMPTY or not set"}`);
   }
   else if (task === "adaptermail") await adaptermail(db, arg);
-  else if (task === "researchsetup") await researchsetup(db, arg);
-  else if (task === "researchprobe") await researchprobe(db);
-  else if (task === "researchrun") await researchrun(db, arg);
-  else if (task === "researchstats") await researchstats(db);
-  else if (task === "researchdigest") await researchdigest(db, arg);
+  else if (task === "researchpurge") await researchpurge(db, arg);
   else throw new Error(`unknown task ${task}`);
 })().catch((e) => { fail(`${e && e.message}`); process.exit(1); });

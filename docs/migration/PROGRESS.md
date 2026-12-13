@@ -8,6 +8,10 @@ Gate tooling in place (8 Nov 2026): `Parity Gate` workflow (build + unit tests +
 - agentAdapter `suppressed` op (version 2) + Maintenance `adaptermail`, so the agent's copy of the research agent can drop unsubscribed
   addresses and email its digest through ProHost. Evidence: adapter tests 6/6, functions `npm test`. Next: the agent copy (Geodev122/
   social-agent), then ProHost's copy is removed (`docs/RESEARCH_AGENT.md`).
+- Done: the agent copy runs in social-agent-999 (its tests 349/349; uses the existing WhatsApp System User token, so no new GitHub
+  secret). ProHost's copy removed: `functions/src/research`, exports, `research_*` rules (closed-paths rules test kept), `services.map`
+  lines, `research*` Maintenance tasks and workflow secrets, `@anthropic-ai/sdk`; `fndelete` + new `researchpurge` clean the deployed
+  leftovers. Evidence: functions `npm test` 231/231, `check_claude_rules.py` OK. `docs/RESEARCH_AGENT.md` is now a pointer.
 
 ### 12 Dec 2026 — prospect research agent (backend only, no app change)
 - `functions/src/research/` replaces the Lead Engine artifact: daily Lebanon prospect search (Instagram Business Discovery, hashtags and

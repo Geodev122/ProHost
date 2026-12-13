@@ -1,6 +1,6 @@
 # ProHost Lead Engine
 
-> **Replaced (Dec 2026)** by the prospect research agent in `functions/src/research/` (`docs/RESEARCH_AGENT.md`): it runs daily in Cloud
+> **Replaced (Dec 2026)** by the prospect research agent, now in the social agent's repo (`functions/src/research/`; `docs/RESEARCH_AGENT.md`): it runs daily in Cloud
 > Functions, searches Instagram/Facebook through Meta's API plus the web, writes the ProHost Premium Leads sheet and emails a digest every evening.
 > The artifact and its routines are kept for reference only; the routines are disabled.
 

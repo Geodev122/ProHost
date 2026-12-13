@@ -1266,7 +1266,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 12 Dec 2026 — Reset fix deployed (7a9079d): Backend 48967899373 and Migration Checks 48967897113 green; `prodcheck` 48968596915
   clean (95 exported, missing none, all active, no function errors in 6 h, RTDN self-test delivered).
 
-## 2026-12-13 — Research agent moves to the social agent's project (owner request via his other session)
+## 2026-12-13 — Research agent moves to the social agent's project (owner request via the owner's other session)
 - Finding (read-only, no value printed): the social agent's Instagram token is an Instagram Login long-lived USER token (60 days,
   renewed daily, graph.instagram.com only); its WhatsApp token is a never-expiring System User token with only the two whatsapp_*
   permissions. Neither can run Business Discovery, hashtag or Pages search (graph.facebook.com, Facebook Login). Owner console step:
@@ -1275,3 +1275,15 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - ProHost side, step 1: agentAdapter op `suppressed` (adapter version 2; of ≤ 200 addresses, the ones `mailing_list` marks unsubscribed)
   and Maintenance `adaptermail` (who `sendAdminMail` may write to; the digest's recipients). The agent copy follows in its repo; then
   ProHost's research copy (off, dry-run, never ran) is removed and its 4 functions deleted with `fndelete`.
+- Correction from the live check (social agent Maintenance `metatokens`, read-only, no values): the WhatsApp token is a never-expiring
+  System User token of app "ProHost" WITH `instagram_basic`, `pages_show_list`, `pages_read_engagement`, `business_management` (plus
+  the two whatsapp_* permissions); it sees the ProHost Page and @prohost.app. Hashtag search WORKS with it; Business Discovery "(#10)
+  Application does not have permission" (no `instagram_manage_insights`); Pages search "Authorization Error" (App Review). Lesson:
+  check a token live before asking the owner for a console step; the code read under-counted its permissions.
+- Social agent (Geodev122/social-agent c1a1981, bc5fc5a; push access granted by the owner this session): the research agent runs
+  there on `ig_research_*`, uses the console's `research_token` if saved, else the WhatsApp System User token (`pickMetaToken`), the
+  agent's Anthropic key, ProHost's adapter for the digest and opt-outs. Tests 349/349. Deployed off + dry-run. Premium Leads sheet
+  shared as Editor with `run-agent@social-agent-999`.
+- ProHost cleanup: `functions/src/research/` (69 tests), its exports, `research_*` rules (the rules test stays: the paths stay
+  closed), `services.map` lines, the `research*` Maintenance tasks and the two workflow secrets removed; `@anthropic-ai/sdk` dropped;
+  `fndelete` now also lists the four research functions; new `researchpurge` (counts / `apply`). ProHost tests 231/231.

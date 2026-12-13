@@ -25,7 +25,7 @@ Hard rules first; the full detail (every rule, path and lesson, moved verbatim o
 | KMP migration (shared/, iOS, admin web) | `docs/claude/kmp-migration.md` | `shared/`, `ios/`, `adminWeb/`, seams, Gradle |
 | Website and SEO | `docs/claude/website.md` | `public/`, `scripts/website/`, legal pages |
 | AI agent (Instagram, WhatsApp, LinkedIn) | `docs/claude/agent.md` | `functions/src/adapter/`, `website/officeLeads.ts` (the agent itself: repo Geodev122/social-agent) |
-| Prospect research agent | `docs/RESEARCH_AGENT.md` | `functions/src/research/`, Maintenance `research*`, the Premium Leads sheet |
+| Prospect research agent | `docs/RESEARCH_AGENT.md` | the agent (now in Geodev122/social-agent), Maintenance `adaptermail` / `researchpurge` |
 | Instagram content studio | `docs/claude/content-studio.md` | `marketing/studio/`, studio skills, `captions.json`, `igpublish`, `iginsights` |
 | Releases, build and CI | `docs/claude/build-release.md` | Gradle, workflows, release scripts, deploys |
 | Analytics, Crashlytics, App Check | `docs/claude/analytics-appcheck.md` | `analytics/`, `lib/ga4.ts`, `lib/callable.ts` |
@@ -111,10 +111,12 @@ Hard rules first; the full detail (every rule, path and lesson, moved verbatim o
 - No AI-presenter video or synthetic people. Instagram has no API to like comments: never promise likes.
 
 ### Prospect research agent — `docs/RESEARCH_AGENT.md`
-- Lebanon only. Contacts only as published, never guessed or built; it never messages anyone, never writes `ig_leads`, and runs on the
-  Anthropic API (never Vertex/Gemini). Rows reach ProHost Premium Leads only in `live` mode (dry-run keeps them `pending`).
-- Hashtag and Pages search stay `auto` until `researchprobe` passes (Meta App Review). Meta token only via the GitHub secret
-  `META_SYSTEM_USER_TOKEN` → `researchsetup`. Maintenance logs carry counts, never names or contacts.
+- Moved to the social agent (Geodev122/social-agent, `functions/src/research`) on 13 Dec 2026: change it there. ProHost keeps only the
+  adapter ops it calls (`sendAdminMail` for the digest, `suppressed` for opt-outs) and `adaptermail` (who the digest may reach).
+- Lebanon only. Contacts only as published, never guessed or built; it never messages anyone and never reads ProHost's database; it runs
+  on the Anthropic API (never Vertex/Gemini). Rows reach ProHost Premium Leads only in `live` mode (dry-run keeps them `pending`).
+- Never re-add `META_SYSTEM_USER_TOKEN` / `ANTHROPIC_API_KEY` to ProHost: the agent's Meta token is its console's `research_token`, else
+  its WhatsApp System User token. Maintenance logs carry counts, never names or contacts.
 
 ### Instagram content studio — `docs/claude/content-studio.md`
 - Everything the studio can do is listed in `marketing/studio/CAPABILITIES.md` (keep it current); start content jobs with `content-studio`.

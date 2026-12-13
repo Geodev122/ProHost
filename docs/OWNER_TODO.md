@@ -4,18 +4,20 @@
 (newest additions included) until the owner marks them done or decides otherwise. Add new items the moment they arise.
 Update the status column and date when something changes. Never put secrets here.
 
-Last updated: 12 Dec 2026
+Last updated: 13 Dec 2026
 
-## New 12 Dec 2026 — prospect research agent (`docs/RESEARCH_AGENT.md`)
-1. **Meta System User token.** Meta Business Settings › Users › System users › Add (Admin) › Assign assets: the ProHost Facebook Page,
-   the @prohost.app Instagram account and the app › Generate token (never expires) with `instagram_basic`, `instagram_manage_insights`,
-   `pages_show_list`, `pages_read_engagement`, `business_management` › save it as the GitHub secret **`META_SYSTEM_USER_TOKEN`**
-   (never in chat). Claude then runs `researchsetup on`, `researchprobe` and `researchrun`. If `researchsetup` says no Anthropic key
-   is stored (the key may have moved to the social-agent repo with the agent), also add the GitHub secret **`ANTHROPIC_API_KEY`** here.
-2. Check the dry-run digest in both inboxes for three days, then say "go live" (Claude runs `researchsetup live`).
-3. Meta App Review for **Instagram Public Content Access** and **Page Public Metadata Access** (texts ready in `docs/RESEARCH_AGENT.md`);
-   until then the agent uses Business Discovery, web search and websites.
-4. After it is live: OK to delete the 10 old Lead Engine routines (all disabled).
+## New 13 Dec 2026 — prospect research agent (moved to the social agent; `docs/RESEARCH_AGENT.md`)
+Nothing to create in ProHost: **no** `META_SYSTEM_USER_TOKEN` or `ANTHROPIC_API_KEY` GitHub secret (delete them if already made). The
+agent uses the social agent's existing WhatsApp System User token (hashtag search works) and its Anthropic key.
+1. Digest to your Gmail too: ProHost Maintenance `adaptermail` with code `add <your Gmail>`, then tell Claude (it sets the agent's
+   recipients with `researchsetup to=…` in the social agent).
+2. Optional, for Instagram profile lookups (Business Discovery): in Meta Business Settings › System users, generate a new
+   never-expiring token for the existing System User with `instagram_basic`, `instagram_manage_insights`, `pages_show_list`,
+   `pages_read_engagement`, `business_management`, and paste it in the social agent console › Instagram › `research_token` (never in chat).
+3. Meta App Review for **Page Public Metadata Access** (Pages search) and **Instagram Public Content Access** (texts in the social
+   agent's `docs/RESEARCH_AGENT.md`).
+4. Check the dry-run digest for three days, then say "go live". After that: OK to delete the 10 old Lead Engine routines (all disabled).
+5. Optional: remove `run-triggers@prohost-f766f` from the ProHost Premium Leads sheet's sharing (it now uses `run-agent@social-agent-999`).
 
 ## New 10 Dec 2026
 - **L9 Meta app campaign (10 Dec): done, ads in review.** Both ads published on the Arabic reel (Android 3 USD, iPhone 2 USD,

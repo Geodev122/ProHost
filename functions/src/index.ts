@@ -61,8 +61,6 @@ export { websiteContact, websiteSubscribe, mailingUnsubscribe } from "./website/
 export { websiteOfficeLead } from "./website/officeLeads";
 // The social agent lives in its own project (Geodev122/social-agent); this is its only way into ProHost (plan G1, G4 10 Dec 2026).
 export { agentAdapter } from "./adapter/agentAdapter";
-// Prospect research agent (docs/RESEARCH_AGENT.md): daily Lebanon prospect search → ProHost Premium Leads sheet + evening digest.
-export { researchPlan, researchWork, researchDigest, onResearchRequest } from "./research/jobs";
 export {
   mailingAdminLogin,
   mailingAdminData,

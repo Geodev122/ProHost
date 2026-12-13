@@ -313,8 +313,8 @@ describe("instagram automation collections", () => {
   });
 });
 
-describe("prospect research agent collections", () => {
-  test("prospects, runs, queue, seen, stats, requests and its config/secrets are server-only", async () => {
+describe("retired prospect research agent collections (moved to the social agent, 13 Dec 2026)", () => {
+  test("leftover research_* docs and app_config/research(_secrets) stay closed without their own rules", async () => {
     for (const [col, id] of [["research_prospects", "p1"], ["research_runs", "2026-12-12"], ["research_queue", "disc_x"], ["research_seen", "media_1"],
       ["research_stats", "main"], ["research_requests", "r1"], ["app_config", "research"], ["app_config", "research_secrets"]]) {
       await assertFails(getDoc(doc(specCtx(), col, id)));

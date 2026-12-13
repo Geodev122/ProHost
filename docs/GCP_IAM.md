@@ -238,6 +238,13 @@ Done by Claude with a temporary admin account (`claude-remediation`, to be delet
   EMAIL_VERIFICATION_SECRET, the SMTP password and BOOTSTRAP_SECRET; (5) a budget with alerts; (6) optional: turn off
   `cloudaicompanion` / `geminicloudassist`, the run-ig trim. Then `iamaudit`, `keysecurity`, `logerrors 1`, `prodcheck`.
 
+## 13 Dec 2026 — prospect research agent moved to the social agent; no role change
+- The four research functions left ProHost (Maintenance `fndelete apply`); they now run in social-agent-999 as `run-agent@`. No
+  ProHost role was added or removed. The ProHost Premium Leads sheet is shared as Editor with
+  `run-agent@social-agent-999.iam.gserviceaccount.com` (a Drive share, not a role); the share with `run-triggers@prohost-f766f` is no
+  longer needed (owner: remove it in Drive › Share). `app_config/research_secrets` is deleted by `researchpurge apply`; the GitHub
+  secrets `META_SYSTEM_USER_TOKEN` / `ANTHROPIC_API_KEY` are no longer read by any ProHost workflow.
+
 ## 12 Dec 2026 — prospect research agent runs as run-triggers; no new role
 - New functions `researchPlan`, `researchWork`, `researchDigest` (schedules) and `onResearchRequest` (Firestore trigger) run as
   `run-triggers` (`runAs("triggers")`, `services.map`): the group that already runs schedules and Firestore triggers. They use Firestore
