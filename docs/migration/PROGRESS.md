@@ -739,6 +739,8 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   "ProHost app", PDF uploaded, nothing posted; waits for the owner's yes on the exact text.
 - 2026-12-13: LinkedIn kit P1 published with the owner's yes (his first line "Clinics sit empty…"): urn:li:ugcPost:7537954424518811648;
   text stored in full, link shortened by LinkedIn to lnkd.in and checked to lead to pro-host.tech/get with its UTM tags.
+- 2026-12-13: LinkedIn video posts in the social agent (0e4d59d); kit P2 (video 1, empty office) checked ready, owner's yes for Mon
+  14 Dec 10:00 Beirut. Comment reads answered 403: Connect now asks for the `_feed` comment permissions (acea855); owner reconnects.
 - 2026-12-10: YouTube Pro Host guide videos (owner request): 2 videos (sign-in → published listing; requests, Manage, edit and
   price, Renting Progress, revenue) × EN and Lebanese AR × Shorts 1080×1920 and landscape 1920×1080, from real app screens
   (Design Screenshots `data=tutorial`, refs tutorial-v2 and tutorial-v2b; `Tap.LastLiteral` for taps behind a sheet) with

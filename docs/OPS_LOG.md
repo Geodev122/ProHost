@@ -1332,6 +1332,16 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   https://lnkd.in/dZrCYkAW, which leads to the full pro-host.tech/get address with its UTM tags (checked from the runner). Owner:
   feature it on the Page (••• › Feature on top of Page) and tick P1 Posted on the kit page (that updates the Calendar task and tells the
   agent).
+- **LinkedIn kit P2 ready, publishing Mon 14 Dec 10:00 Beirut** (owner's request via the other session; his "Yes, tomorrow 10:00" on the
+  card here). The social agent learned video posts (0e4d59d: Videos API parts + ETags, the grid cover as thumbnail);
+  `lipublish check P2` (run 49154160630): "ProHost app" Page, admin yes, video 1 "empty office" (1080×1920, 15.2 s) uploaded with
+  its cover and AVAILABLE, text 582 characters (sha256 bf12f5c1cd50), link `/reddecember?…utm_campaign=li_p2_v1`. Nothing posted; a
+  one-time reminder in this session (trig_015qCR7PvhQ3C8fmrG3r3Mst, 08:00Z) re-checks the text and publishes once.
+- **LinkedIn comments refused (403) since P1 went live**: "Not enough permissions to access: partnerApiSocialActions.GET_ALL". Posting
+  works; reading (and replying to) comments needs `r_organization_social_feed` / `w_organization_social_feed` since LinkedIn's
+  June 2023 migration, and Connect asked only for the older three. Social agent acea855 asks for all five and names the fix in the
+  error. Owner: Developer Portal › Auth must list the two `_feed` scopes; then press Connect LinkedIn again. Until then the owner
+  answers LinkedIn comments.
 - 13 Dec 2026 — **E2 App Check re-measure** (scheduled task): Maintenance `appcheck 7` run 49149789078: 61 calls, 60.7 % verified
   (54.1 % on 30 Nov). 0 %: changeSlotPrice (8), sendPasswordResetLink (2), sendVerificationEmailLink (1), websiteOfficeLead (1);
   assignInitialRole 68 % of 22, recordClientAuditLog 81 % of 26. Stays unenforced; re-measure 27 Dec (`docs/APP_CHECK.md`).

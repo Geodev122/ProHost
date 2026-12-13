@@ -112,6 +112,11 @@ History below: how the agent worked while it lived in ProHost (paths no longer e
   Connect (Connect finishes in another tab; the card now re-reads for 5 minutes). Also fixed after checking LinkedIn's docs: post text
   is "little text" (escape `\ | { } @ [ ] ( ) < > # * _ ~`, hashtags `{hashtag|\#|word}`), replies POST under the parent comment URN,
   finder calls send `X-RestLi-Method: FINDER`. Lesson: a pinned API version expires like a token; check and warn ahead of it.
+- LinkedIn comments, 13 Dec 2026: once P1 was live, every comment read answered "403 Not enough permissions to access:
+  partnerApiSocialActions.GET_ALL". Comments and reactions need `r_organization_social_feed` / `w_organization_social_feed` (LinkedIn's
+  June 2023 migration); the older `r_/w_organization_social` cover posts only. Lesson: an end-to-end check of comments needs a post to
+  exist; run `licheck` again after the first post. Video posts: Videos API parts in LinkedIn's byte ranges, ETags in order, the cover
+  as `thumbnailUploadUrl` (same aspect ratio).
 - LinkedIn audit (5 Dec 2026, J3 pending): posting AS the Company Page from our own app needs the Community Management API
   (`w_organization_social`); the Page profile (tagline, About, logo, cover, button) is edited by hand in the Page admin and needs
   no API. After approval an app starts in the Development tier: 500 calls per app and 100 per member per 24 h (LinkedIn,
