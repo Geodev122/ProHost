@@ -1045,7 +1045,9 @@ async function appcheck(arg) {
 // "range:FROM:TO:text" (dates YYYY-MM-DD, TO exclusive): every Cloud Audit Log entry containing `text` (a caller IP, a key id prefix …)
 // at any severity, oldest first, one line each (time, caller IP, user agent, method, resource, allowed/denied, principal), then a
 // summary per caller IP. Read-only; emails masked; audit entries carry no secret values. For incident evidence (abuse reports).
-async function auditEvidence(from, to, text) {
+// "rangejson:FROM:TO:text" also prints every entry in full, one JSON line each prefixed RAWLOG (people's emails masked, service
+// accounts kept, 40-hex key ids cut to their first 8 characters), so the raw entries can be kept after Logging's retention ends.
+async function auditEvidence(from, to, text, raw = false) {
   const filter = `logName:"cloudaudit.googleapis.com" AND timestamp>="${from}T00:00:00Z" AND timestamp<"${to}T00:00:00Z" AND "${text.replace(/"/g, "")}"`;
   const rows = [];
   let token = "";
@@ -1065,6 +1067,12 @@ async function auditEvidence(from, to, text) {
   notice(`evidence ${from}..${to} "${text}": ${rows.length} audit entries, ${pages + (token ? 0 : 1)} page(s), ${token ? "NOT complete (cap reached)" : "complete"}`);
   const byIp = {};
   for (const e of rows) {
+    if (raw) {
+      const line = JSON.stringify(e)
+        .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, (m) => (m.endsWith(".gserviceaccount.com") ? m : maskEmail(m)))
+        .replace(/\b([0-9a-f]{8})[0-9a-f]{32}\b/g, "$1…");
+      console.log(`RAWLOG ${line.slice(0, 12000)}`);
+    }
     const pl = e.protoPayload || {};
     const md = pl.requestMetadata || {};
     const ip = md.callerIp || "?";
@@ -1086,8 +1094,8 @@ async function auditEvidence(from, to, text) {
 }
 
 async function logerrors(arg) {
-  const range = /^range:(\d{4}-\d{2}-\d{2}):(\d{4}-\d{2}-\d{2}):(.+)$/s.exec(String(arg || "").trim());
-  if (range) return auditEvidence(range[1], range[2], range[3]);
+  const range = /^range(json)?:(\d{4}-\d{2}-\d{2}):(\d{4}-\d{2}-\d{2}):(.+)$/s.exec(String(arg || "").trim());
+  if (range) return auditEvidence(range[2], range[3], range[4], Boolean(range[1]));
   const [h, needle] = String(arg || "").split(/:(.*)/s);
   const hours = Math.min(Math.max(parseInt(h, 10) || 48, 1), 720);
   const since = new Date(Date.now() - hours * 3600 * 1000).toISOString();
