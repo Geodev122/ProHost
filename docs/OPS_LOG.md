@@ -1295,6 +1295,12 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 04:07Z, owner's "on": the research agent is ON in dry-run (social agent `researchsetup on`); runs hourly 07:00–14:00 Beirut, digest
   19:00 Beirut to admin@pro-host.tech (the owner's Gmail after `adaptermail add`). `researchstats` needed a composite index for a
   descending id order; fixed in the social agent (691908a).
+- 11:45Z, owner's request: the research digest goes to the owner's Gmail too. `adaptermail add` (run 49105203007) → the adapter's
+  mail list holds admin@ and the Gmail; social agent `researchsetup to=…` (run 49105309235) → digest to both from 19:00 Beirut today.
+  The address shows in those two private runs' step env (the code input); the outputs mask it.
+- Owner's "yes, build step 1": the research agent (social agent 6121c18, 8308a83) searches LinkedIn company pages through web
+  search, 3 of its 20 daily searches, company pages only (LinkedIn's rules forbid member data for leads); on in dry-run; probe found
+  4 company pages for $0.013. Steps 2 and 3 of the LinkedIn plan wait for the owner.
 
 ## 2026-12-13 — LinkedIn Community Management API granted (J3)
 - **J3 LinkedIn: Community Management API granted (Development tier).** The owner saw it in the Developer Portal
