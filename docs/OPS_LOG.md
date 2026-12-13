@@ -1321,3 +1321,8 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   anything is; little-text post escaping, reply under the parent comment URN, FINDER header; tests 362/362. `licheck` again 49110150960:
   Page admin (3 Pages, the saved one included), no Page posts yet, 2 calls used. Kit `marketing/linkedin` status and "later" list
   updated (approved and connected; the assistant answers comments every 90 minutes in Live mode).
+- **LinkedIn kit P1 ready, not published (owner via another session: "start posting the kit with P1").** Social agent 84939dd:
+  `lipublish` takes kit posts (`brands/prohost/linkedin-kit.json`, copied from `marketing/linkedin/plan.json`) and PDF document posts;
+  `lipublish check P1` (run 49149649566) named the Page "ProHost app" (linkedin.com/company/prohost-app; the kit planned "ProHost"),
+  admin yes, text 490 characters (sha256 78f629aa1c11), PDF uploaded and AVAILABLE, nothing posted. The exact text, media and Page went
+  back to that session; publishing waits for the owner's yes on that text (`lipublish P1`; the API cannot schedule).
