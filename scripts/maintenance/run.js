@@ -1042,7 +1042,50 @@ async function appcheck(arg) {
   });
 }
 
+// "range:FROM:TO:text" (dates YYYY-MM-DD, TO exclusive): every Cloud Audit Log entry containing `text` (a caller IP, a key id prefix …)
+// at any severity, oldest first, one line each (time, caller IP, user agent, method, resource, allowed/denied, principal), then a
+// summary per caller IP. Read-only; emails masked; audit entries carry no secret values. For incident evidence (abuse reports).
+async function auditEvidence(from, to, text) {
+  const filter = `logName:"cloudaudit.googleapis.com" AND timestamp>="${from}T00:00:00Z" AND timestamp<"${to}T00:00:00Z" AND "${text.replace(/"/g, "")}"`;
+  const rows = [];
+  let token = "";
+  for (let page = 0; page < 5; page++) {
+    const res = await googleApi("https://logging.googleapis.com/v2/entries:list", {
+      method: "POST",
+      body: JSON.stringify({ resourceNames: [`projects/${process.env.GCLOUD_PROJECT}`], filter, orderBy: "timestamp asc", pageSize: 1000, ...(token ? { pageToken: token } : {}) }),
+    });
+    if (!res.ok) throw new Error(`logs HTTP ${res.status}`);
+    const j = await res.json();
+    rows.push(...(j.entries || []));
+    token = j.nextPageToken || "";
+    if (!token) break;
+  }
+  notice(`evidence ${from}..${to} "${text}": ${rows.length} audit entries${token ? "+" : ""}`);
+  const byIp = {};
+  for (const e of rows) {
+    const pl = e.protoPayload || {};
+    const md = pl.requestMetadata || {};
+    const ip = md.callerIp || "?";
+    const st = pl.status || {};
+    const outcome = st.code ? `DENIED(code ${st.code}: ${redact(st.message || "").slice(0, 90)})` : "ALLOWED";
+    const who = String((pl.authenticationInfo || {}).principalEmail || "?");
+    const principal = who.endsWith(".gserviceaccount.com") ? who : maskEmail(who);
+    const res = String(pl.resourceName || "").split("/").slice(-4).join("/").slice(0, 90);
+    notice(`${e.timestamp} ip=${ip} agent="${String(md.callerSuppliedUserAgent || "").slice(0, 70)}" ${pl.serviceName || "?"} ${pl.methodName || "?"} ` +
+      `res=${res || "-"} ${outcome} principal=${principal} log=${decodeURIComponent(String(e.logName || "").split("/logs/").pop())}`);
+    const g = (byIp[ip] = byIp[ip] || { first: e.timestamp, last: e.timestamp, n: 0, methods: {} });
+    g.n++; g.last = e.timestamp;
+    const mk = `${String(pl.methodName || "?").split(".").slice(-2).join(".")}:${st.code ? "denied" : "allowed"}`;
+    g.methods[mk] = (g.methods[mk] || 0) + 1;
+  }
+  for (const [ip, g] of Object.entries(byIp)) {
+    notice(`summary ip=${ip}: ${g.n} calls, first ${g.first}, last ${g.last}; ` + Object.entries(g.methods).map(([k, n]) => `${n}x ${k}`).join(", "));
+  }
+}
+
 async function logerrors(arg) {
+  const range = /^range:(\d{4}-\d{2}-\d{2}):(\d{4}-\d{2}-\d{2}):(.+)$/s.exec(String(arg || "").trim());
+  if (range) return auditEvidence(range[1], range[2], range[3]);
   const [h, needle] = String(arg || "").split(/:(.*)/s);
   const hours = Math.min(Math.max(parseInt(h, 10) || 48, 1), 720);
   const since = new Date(Date.now() - hours * 3600 * 1000).toISOString();
@@ -1861,20 +1904,50 @@ async function playofferfix(db, arg) {
   if (apply) await playcatalog(db);
 }
 
-// Read-only: who owns an IP address (reverse DNS + public RDAP + ipinfo). code = the IPv4 address. Used to investigate suspicious service-account activity.
+// Read-only: who owns an IP address (reverse DNS + public RDAP + ipinfo) and its abuse contact. code = one IPv4 address, or several
+// separated by commas. Used to investigate suspicious service-account activity and to address abuse reports.
 async function ipwhois(arg) {
-  const ip = String(arg || "").trim();
-  if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)) { notice("ipwhois: code must be an IPv4 address"); return; }
+  const ips = String(arg || "").split(/[,\s]+/).filter(Boolean);
+  if (!ips.length || ips.some((x) => !/^\d{1,3}(\.\d{1,3}){3}$/.test(x))) { notice("ipwhois: code must be IPv4 addresses (comma-separated)"); return; }
+  for (const ip of ips.slice(0, 6)) await ipwhoisOne(ip);
+}
+
+/** Abuse contacts from an RDAP answer: every entity (nested too) with the "abuse" role, its name, email and phone (public registry data). */
+async function rdapAbuse(body, get) {
+  const out = [];
+  const walk = async (ents) => {
+    for (const e of ents || []) {
+      if ((e.roles || []).includes("abuse")) {
+        let v = (e.vcardArray && e.vcardArray[1]) || [];
+        const self = (e.links || []).find((l) => l.rel === "self");
+        if (!v.some((x) => x[0] === "email") && self) {
+          const full = await get(self.href);
+          v = (full.body.vcardArray && full.body.vcardArray[1]) || v;
+        }
+        const field = (k) => v.filter((x) => x[0] === k).map((x) => String(x[3])).join(" / ");
+        out.push(`${e.handle || "?"} (${field("fn") || "?"}) email=${field("email") || "-"} tel=${field("tel") || "-"}`);
+      }
+      await walk(e.entities);
+    }
+  };
+  await walk(body.entities);
+  return out;
+}
+
+async function ipwhoisOne(ip) {
   const dns = require("dns").promises;
   const rev = await dns.reverse(ip).catch((e) => [`(none: ${e.code})`]);
   notice(`ipwhois ${ip}: reverse DNS = ${rev.join(", ")}`);
   const get = async (url) => { try { const r = await fetch(url, { headers: { Accept: "application/json" } }); return { status: r.status, body: await r.json().catch(() => ({})) }; } catch (e) { return { status: 0, body: { error: String(e.message).slice(0, 80) } }; } };
-  const a = await get(`https://rdap.arin.net/registry/ip/${ip}`);
+  // rdap.org redirects to the registry that holds the address (ARIN, RIPE, …).
+  const a = await get(`https://rdap.org/ip/${ip}`);
   const ents = (a.body.entities || []).map((e) => { const v = (e.vcardArray && e.vcardArray[1]) || []; const f = v.find((x) => x[0] === "fn"); return `${e.handle}${f ? " (" + f[3] + ")" : ""} [${(e.roles || []).join("/")}]`; }).slice(0, 4);
   notice(`ipwhois ${ip}: RDAP status=${a.status} range=${a.body.startAddress || "?"}-${a.body.endAddress || "?"} name=${a.body.name || "?"} type=${a.body.type || "?"} country=${a.body.country || "?"} parent=${a.body.parentHandle || "-"} entities=${ents.join("; ") || "-"}`);
   const i = await get(`https://ipinfo.io/${ip}/json`);
   const b = i.body || {};
   notice(`ipwhois ${ip}: ipinfo status=${i.status} org=${b.org || "?"} city=${b.city || "?"} region=${b.region || "?"} country=${b.country || "?"} hostname=${b.hostname || "-"} anycast=${b.anycast || "-"} ${b.error ? "error=" + JSON.stringify(b.error).slice(0, 80) : ""}`);
+  const abuse = await rdapAbuse(a.body || {}, get);
+  notice(`ipwhois ${ip}: abuse contact ${abuse.length ? abuse.slice(0, 3).join(" | ") : "none in RDAP"} · registry=${String((a.body.port43 || (a.body.links || [])[0]?.href || "?")).slice(0, 60)}`);
 }
 
 // Why does pro-host.tech not show the site? Reads Firebase Hosting through its API (sites, live release, custom domains and the DNS
