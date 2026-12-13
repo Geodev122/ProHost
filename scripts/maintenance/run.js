@@ -1934,20 +1934,40 @@ async function rdapAbuse(body, get) {
   return out;
 }
 
+/** RDAP answer for an IPv4 address: IANA's bootstrap names the registry (ARIN, RIPE, …); fallbacks if a server refuses. */
+async function rdapLookup(ip, get) {
+  const toInt = (x) => x.split(".").reduce((n, o) => n * 256 + Number(o), 0);
+  const bases = [];
+  const boot = await get("https://data.iana.org/rdap/ipv4.json");
+  for (const [cidrs, urls] of boot.body.services || []) {
+    if (cidrs.some((c) => { const [net, len] = c.split("/"); const size = 2 ** (32 - Number(len)); const start = toInt(net); return toInt(ip) >= start && toInt(ip) < start + size; })) {
+      bases.push(...urls.filter((u) => u.startsWith("https://")));
+    }
+  }
+  bases.push("https://rdap.arin.net/registry/", "https://rdap.db.ripe.net/", "https://rdap.org/");
+  let last = { status: 0, body: {} };
+  for (const b of [...new Set(bases)]) {
+    last = await get(`${b.replace(/\/$/, "")}/ip/${ip}`);
+    if (last.status === 200) { last.body.__server = b; return last; }
+    notice(`ipwhois ${ip}: RDAP ${b} answered ${last.status}`);
+  }
+  return last;
+}
+
 async function ipwhoisOne(ip) {
   const dns = require("dns").promises;
   const rev = await dns.reverse(ip).catch((e) => [`(none: ${e.code})`]);
   notice(`ipwhois ${ip}: reverse DNS = ${rev.join(", ")}`);
-  const get = async (url) => { try { const r = await fetch(url, { headers: { Accept: "application/json" } }); return { status: r.status, body: await r.json().catch(() => ({})) }; } catch (e) { return { status: 0, body: { error: String(e.message).slice(0, 80) } }; } };
-  // rdap.org redirects to the registry that holds the address (ARIN, RIPE, …).
-  const a = await get(`https://rdap.org/ip/${ip}`);
+  const get = async (url) => { try { const r = await fetch(url, { headers: { Accept: "application/rdap+json, application/json", "User-Agent": "prohost-maintenance/1.0" } }); return { status: r.status, body: await r.json().catch(() => ({})) }; } catch (e) { return { status: 0, body: { error: String(e.message).slice(0, 80) } }; } };
+  // The registry that holds the address, from IANA's RDAP bootstrap file; then the big registries and rdap.org as fallbacks.
+  const a = await rdapLookup(ip, get);
   const ents = (a.body.entities || []).map((e) => { const v = (e.vcardArray && e.vcardArray[1]) || []; const f = v.find((x) => x[0] === "fn"); return `${e.handle}${f ? " (" + f[3] + ")" : ""} [${(e.roles || []).join("/")}]`; }).slice(0, 4);
   notice(`ipwhois ${ip}: RDAP status=${a.status} range=${a.body.startAddress || "?"}-${a.body.endAddress || "?"} name=${a.body.name || "?"} type=${a.body.type || "?"} country=${a.body.country || "?"} parent=${a.body.parentHandle || "-"} entities=${ents.join("; ") || "-"}`);
   const i = await get(`https://ipinfo.io/${ip}/json`);
   const b = i.body || {};
   notice(`ipwhois ${ip}: ipinfo status=${i.status} org=${b.org || "?"} city=${b.city || "?"} region=${b.region || "?"} country=${b.country || "?"} hostname=${b.hostname || "-"} anycast=${b.anycast || "-"} ${b.error ? "error=" + JSON.stringify(b.error).slice(0, 80) : ""}`);
   const abuse = await rdapAbuse(a.body || {}, get);
-  notice(`ipwhois ${ip}: abuse contact ${abuse.length ? abuse.slice(0, 3).join(" | ") : "none in RDAP"} · registry=${String((a.body.port43 || (a.body.links || [])[0]?.href || "?")).slice(0, 60)}`);
+  notice(`ipwhois ${ip}: abuse contact ${abuse.length ? abuse.slice(0, 3).join(" | ") : "none in RDAP"} · registry=${String(a.body.__server || a.body.port43 || "?").slice(0, 60)} port43=${a.body.port43 || "-"}`);
 }
 
 // Why does pro-host.tech not show the site? Reads Firebase Hosting through its API (sites, live release, custom domains and the DNS
