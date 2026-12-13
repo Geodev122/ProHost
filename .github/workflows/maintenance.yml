@@ -59,14 +59,19 @@ jobs:
           MAPS_IOS_API_KEY: ${{ secrets.MAPS_IOS_API_KEY }}
         run: node scripts/maintenance/run.js "$TASK" "$CODE"
 
-      # logerrors rangejson: the full audit entries (already masked by run.js) as a short-lived artifact.
-      - name: Keep audit evidence (logerrors rangejson)
-        if: ${{ always() && inputs.task == 'logerrors' && hashFiles('maintenance-out/**') != '' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: maintenance-out
-          path: maintenance-out/
-          retention-days: 7
+      # logerrors rangejson: the full audit entries (already masked by run.js) are committed to docs/incidents/evidence, so they
+      # outlive Cloud Logging's retention (in the log, GitHub's secret masking garbles JSON).
+      - name: Commit audit evidence (logerrors rangejson)
+        if: ${{ inputs.task == 'logerrors' && hashFiles('maintenance-out/audit-evidence.jsonl') != '' }}
+        run: |
+          mkdir -p docs/incidents/evidence
+          f="docs/incidents/evidence/audit-$(date -u +%Y%m%d)-${{ github.run_id }}.jsonl"
+          cp maintenance-out/audit-evidence.jsonl "$f"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$f"
+          git commit -m "logerrors rangejson: audit evidence ($(wc -l < "$f") entries) in $f"
+          git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"
 
       # reviewaccounts: the task put the Specialist login and the notes line (masked) into $GITHUB_ENV;
       # this fills App Store Connect's App Review form with them. Nothing is submitted for review.

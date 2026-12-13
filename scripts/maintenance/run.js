@@ -1045,9 +1045,9 @@ async function appcheck(arg) {
 // "range:FROM:TO:text" (dates YYYY-MM-DD, TO exclusive): every Cloud Audit Log entry containing `text` (a caller IP, a key id prefix …)
 // at any severity, oldest first, one line each (time, caller IP, user agent, method, resource, allowed/denied, principal), then a
 // summary per caller IP. Read-only; emails masked; audit entries carry no secret values. For incident evidence (abuse reports).
-// "rangejson:FROM:TO:text" also writes every entry in full to maintenance-out/audit-evidence.jsonl, uploaded as the run's artifact
-// "maintenance-out" for 7 days (people's emails masked, service accounts kept, 40-hex key ids cut to their first 8 characters), so the
-// raw entries can be kept after Logging's retention ends.
+// "rangejson:FROM:TO:text" also writes every entry in full to maintenance-out/audit-evidence.jsonl, which the workflow commits to
+// docs/incidents/evidence/ (people's emails masked, service accounts kept, 40-hex key ids cut to their first 8 characters), so the
+// raw entries are kept after Logging's retention ends.
 async function auditEvidence(from, to, text, raw = false) {
   const filter = `logName:"cloudaudit.googleapis.com" AND timestamp>="${from}T00:00:00Z" AND timestamp<"${to}T00:00:00Z" AND "${text.replace(/"/g, "")}"`;
   const rows = [];
@@ -1072,7 +1072,7 @@ async function auditEvidence(from, to, text, raw = false) {
       const line = JSON.stringify(e)
         .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, (m) => (m.endsWith(".gserviceaccount.com") ? m : maskEmail(m)))
         .replace(/\b([0-9a-f]{8})[0-9a-f]{32}\b/g, "$1…");
-      // To a file the workflow uploads as a short-lived artifact: in the log, GitHub's secret masking garbles JSON ("{" → ***).
+      // To a file the workflow commits: in the log, GitHub's secret masking garbles JSON ("{" → ***).
       require("fs").mkdirSync(path.join(__dirname, "../../maintenance-out"), { recursive: true });
       require("fs").appendFileSync(path.join(__dirname, "../../maintenance-out/audit-evidence.jsonl"), line + "\n");
     }
