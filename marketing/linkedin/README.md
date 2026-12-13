@@ -206,7 +206,7 @@ Optional, only if it is true, in your own words: one or two lines on why this ma
 - After it is live: ••• › Feature on top of Page.
 
 ```
-Rooms sit empty for part of the week. Professionals need a room for a few hours, not a lease.
+Clinics sit empty for part of the week. Professionals need a room for a few hours, not a lease.
 
 ProHost connects the two. Owners list offices, clinics and studios; professionals find a room on the map and book only the hours they need: by the hour, the shift, the day or the month.
 

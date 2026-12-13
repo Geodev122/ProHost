@@ -122,7 +122,7 @@ def post(id, date, kind, audience, caption, link, **kw):
 
 POSTS = [
     post("P1", "2026-12-07", "document", "Everyone",
-         "Rooms sit empty for part of the week. Professionals need a room for a few hours, not a lease.\n\n"
+         "Clinics sit empty for part of the week. Professionals need a room for a few hours, not a lease.\n\n"
          "ProHost connects the two. Owners list offices, clinics and studios; professionals find a room on the map and book only the hours "
          "they need: by the hour, the shift, the day or the month.\n\n"
          "How it works, in 7 slides 👉\n\n"
