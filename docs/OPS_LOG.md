@@ -1326,3 +1326,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   `lipublish check P1` (run 49149649566) named the Page "ProHost app" (linkedin.com/company/prohost-app; the kit planned "ProHost"),
   admin yes, text 490 characters (sha256 78f629aa1c11), PDF uploaded and AVAILABLE, nothing posted. The exact text, media and Page went
   back to that session; publishing waits for the owner's yes on that text (`lipublish P1`; the API cannot schedule).
+- 13 Dec 2026 — **E2 App Check re-measure** (scheduled task): Maintenance `appcheck 7` run 49149789078: 61 calls, 60.7 % verified
+  (54.1 % on 30 Nov). 0 %: changeSlotPrice (8), sendPasswordResetLink (2), sendVerificationEmailLink (1), websiteOfficeLead (1);
+  assignInitialRole 68 % of 22, recordClientAuditLog 81 % of 26. Stays unenforced; re-measure 27 Dec (`docs/APP_CHECK.md`).

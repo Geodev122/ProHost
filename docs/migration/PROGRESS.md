@@ -745,3 +745,4 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
 - 12 Dec 2026 — Google compliance follow-up: Cloud Logging read at every severity (new read-only `logerrors HOURS:logs` /
   `HOURS:any:text`); no new demand, only the reinstatement's Access Transparency entry. Hosting serves. Server fix: Forgot password
   for an address with no account no longer crashes (`isNoAccountError`, account lookup first). Details: `docs/GCP_IAM.md` 12 Dec.
+- 13 Dec 2026 — E2 App Check: 60.7 % of 61 calls verified in 7 days (target ≥ 99 %); stays unenforced, re-measure 27 Dec.

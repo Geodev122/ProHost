@@ -22,7 +22,7 @@ Detailed history: `PROGRESS.md` (newest at the bottom), operations: `docs/OPS_LO
   admins keep editing booked divisions, the location text stays, no phone-only accounts exist. One OK is left: turn off the
   unused Firebase phone sign-in provider (Maintenance `authconfig retirephone`, waits for the owner's OK).
 - J6 done 12 Dec: the Instagram token renews itself again (social-agent 3abc77a), expires about 10 Feb 2027, studio copy
-  handed over. Scheduled: E2 App Check 13 Dec; L7 end Red December 1 Jan; B14 4 Jan.
+  handed over. Scheduled: E2 App Check 27 Dec (13 Dec: 60.7 % verified, stays unenforced); L7 end Red December 1 Jan; B14 4 Jan.
 
 ## Where things stood (2 Dec 2026)
 - Android 1.0.57 live at 100 % (2 Dec, Android 17 location button); `published.txt` = 1.0.57. 1.0.58 (Download my data, Baseline Profile) released to production 3 Dec, in Google review; a check at 22:13 UTC bumps `published.txt` when the public page shows it.

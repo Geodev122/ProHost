@@ -51,3 +51,13 @@ Separate from App Check: `assignInitialRole` sends the app's Play Integrity toke
   `changeSlotPrice` 0 % of 8, `reportContent` 0 % of 1, `sendVerificationEmailLink` 0 % of 1 (web console / web fallbacks send no
   token), `assignInitialRole` 58 % of 64, `recordClientAuditLog` 61 % of 70 (debug / TestFlight builds, app versions before
   Android 1.0.54 and iOS 1.0.1). Re-measure around 13 Dec, once 1.0.54 and 1.0.1 have replaced the older versions.
+
+## Measurement 13 Dec 2026 (Maintenance `appcheck 7`, run 49149789078) — decision: stay unenforced
+- 61 callable calls in 7 days, **60.7 % verified** (29 Nov 48.5 %, 30 Nov 54.1 %; target ≥ 99 %). Android 1.0.60 and iOS 1.0.4 have
+  been live only since 11 Dec, so most of the window is older installs.
+- Below 99 %: `changeSlotPrice` 0 % of 8, `sendPasswordResetLink` 0 % of 2, `sendVerificationEmailLink` 0 % of 1 (web console and the
+  web/fallback paths send no token; the 10 Dec reset call carried a malformed token, "Decoding App Check token failed"),
+  `websiteOfficeLead` 0 % of 1 (the website: no App Check by design), `assignInitialRole` 68 % of 22 and `recordClientAuditLog` 81 % of 26
+  (older app versions, debug / TestFlight builds). `exportMyData` 100 % of 1.
+- Enforcing now would refuse about 4 in 10 calls. Re-measure 27 Dec (scheduled), two weeks after 1.0.60 / 1.0.4. Enforcement would still
+  need an exception, or a web App Check provider, for the console, the website lead form and the web reset fallback.
