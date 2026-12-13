@@ -59,6 +59,15 @@ jobs:
           MAPS_IOS_API_KEY: ${{ secrets.MAPS_IOS_API_KEY }}
         run: node scripts/maintenance/run.js "$TASK" "$CODE"
 
+      # logerrors rangejson: the full audit entries (already masked by run.js) as a short-lived artifact.
+      - name: Keep audit evidence (logerrors rangejson)
+        if: ${{ always() && inputs.task == 'logerrors' && hashFiles('maintenance-out/**') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: maintenance-out
+          path: maintenance-out/
+          retention-days: 7
+
       # reviewaccounts: the task put the Specialist login and the notes line (masked) into $GITHUB_ENV;
       # this fills App Store Connect's App Review form with them. Nothing is submitted for review.
       - name: Fill the App Review form (reviewaccounts)
