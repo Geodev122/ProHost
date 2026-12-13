@@ -1345,3 +1345,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 13 Dec 2026 — **E2 App Check re-measure** (scheduled task): Maintenance `appcheck 7` run 49149789078: 61 calls, 60.7 % verified
   (54.1 % on 30 Nov). 0 %: changeSlotPrice (8), sendPasswordResetLink (2), sendVerificationEmailLink (1), websiteOfficeLead (1);
   assignInitialRole 68 % of 22, recordClientAuditLog 81 % of 26. Stays unenforced; re-measure 27 Dec (`docs/APP_CHECK.md`).
+- 13 Dec 2026 — Owner asked (other chat) about Google Cloud steps 1-2, read only: the App Engine key e5b6952d… (stolen, abused 29 Oct-6 Nov,
+  disabled 7 Nov, quiet since; no use by ProHost) can be deleted; Editor can come off the App Engine default account with no role added
+  first (no function, Scheduler job or build runs as it). Fresh checks: `iamtrim` dry run 49154815187 = editor + firebaseextensions.viewer;
+  `activityaudit 30` 49154919256: no admin activity by the App Engine account in 30 days. Console steps sent to the owner; nothing changed.
