@@ -1049,7 +1049,9 @@ async function auditEvidence(from, to, text) {
   const filter = `logName:"cloudaudit.googleapis.com" AND timestamp>="${from}T00:00:00Z" AND timestamp<"${to}T00:00:00Z" AND "${text.replace(/"/g, "")}"`;
   const rows = [];
   let token = "";
-  for (let page = 0; page < 5; page++) {
+  // Long ranges come back as many pages, some empty, each with a token to go on: follow them to the end (cap 5000 rows / 60 pages).
+  let pages = 0;
+  for (; pages < 60 && rows.length < 5000; pages++) {
     const res = await googleApi("https://logging.googleapis.com/v2/entries:list", {
       method: "POST",
       body: JSON.stringify({ resourceNames: [`projects/${process.env.GCLOUD_PROJECT}`], filter, orderBy: "timestamp asc", pageSize: 1000, ...(token ? { pageToken: token } : {}) }),
@@ -1060,7 +1062,7 @@ async function auditEvidence(from, to, text) {
     token = j.nextPageToken || "";
     if (!token) break;
   }
-  notice(`evidence ${from}..${to} "${text}": ${rows.length} audit entries${token ? "+" : ""}`);
+  notice(`evidence ${from}..${to} "${text}": ${rows.length} audit entries, ${pages + (token ? 0 : 1)} page(s), ${token ? "NOT complete (cap reached)" : "complete"}`);
   const byIp = {};
   for (const e of rows) {
     const pl = e.protoPayload || {};
