@@ -26,6 +26,10 @@ How the key leaked is unknown. It is not in the repo (searched working tree and 
 1. Disable (then delete after a week) key `e5b6952d...`; remove Editor from the account; re-disable `aiplatform`, `cloudaicompanion`, `geminicloudassist`, `firebasevertexai` if not needed.
 2. Add this evidence to the Google appeal (ticket 35DQMHFCOIBXT6BBR6KMUFHCXI): the activity is unauthorized, attributable to third-party servers, and was blocked by Google's own policy check.
 3. Report abuse with the log excerpts to RackNerd (abuse contact in the RDAP record of handle RL-872) and Zappie Host / WEYRO.
+   - **13 Dec 2026:** drafted, NOT sent (the owner reviews first): `docs/drafts/abuse-report-racknerd-DRAFT.md`
+     (reportabuse@racknerd.com) and `docs/drafts/abuse-report-zappie-DRAFT.md` (abuse@zappiehost.com).
+   - Evidence: `docs/drafts/abuse-evidence-2026-11.md`.
+   - Raw entries: `docs/incidents/evidence/audit-20261213-49157751870.jsonl`. Logging's 90-day retention ends ~27 Jan 2027.
 4. Keep the alert `VertexAI-or-Gemini-use` and the 3-hourly watch running.
 
 ## 10 Dec 2026 — reinstated
