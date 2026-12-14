@@ -1369,3 +1369,16 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
     - `logerrors range:` / `rangejson:` (audit evidence; rangejson commits the masked entries);
     - `ipwhois` takes several IPs, asks the registry from IANA's RDAP bootstrap, and prints abuse contacts.
   - **Runs:** 49155322495, 49155783502, 49156479021, 49156629831, 49156762687, 49156938227, 49157751870.
+- 14 Dec 2026 — Owner asked (other chat) how key e5b6952d… leaked; read only.
+  - **Answer:** the repo `Geodev122/ProHost` is PUBLIC. Commit `2d2b36d3` (5 Oct 20:30 UTC) stored the key base64-encoded in
+    `.env.example` (`PLAY_SA_JSON_B64`). It was created at 05:58 UTC that day by the owner's account; its only legitimate use was a Claude
+    session at 09:57.
+  - **Ruled out:**
+    - all refs: a blob scan, plain and base64;
+    - 1,233 Actions job logs from 5–29 Oct;
+    - forks; social-agent; the other repos; Drive; Gmail.
+  - **42 calls:** 19 allowed, 23 denied; no secret value read, Gemini never ran.
+  - **Also exposed:** the upload keystore and its passwords, the FCM server key, 5 API keys (names in `docs/GCP_IAM.md` 14 Dec).
+  - The reply could not be delivered (the other chat had ended), so it was given in this session.
+  - **Owner steps U1–U6:** `docs/OWNER_TODO.md`. Docs corrected: no longer "private repo".
+  - **Runs:** 49159139502 (key creation).

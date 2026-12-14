@@ -253,3 +253,27 @@ Done by Claude with a temporary admin account (`claude-remediation`, to be delet
   sheet is shared as Editor with `run-triggers@prohost-f766f.iam.gserviceaccount.com`. Secrets are not Secret Manager bindings: the
   Meta System User token and the Anthropic key live in the server-only doc `app_config/research_secrets` (written by Maintenance
   `researchsetup` from the GitHub secrets `META_SYSTEM_USER_TOKEN` / `ANTHROPIC_API_KEY`). `docs/RESEARCH_AGENT.md`.
+
+## 14 Dec 2026 — how the App Engine key leaked: the repository is public
+**Finding (read only):**
+- `Geodev122/ProHost` is a **public** GitHub repository. The docs called it private.
+- Commit `2d2b36d3` (5 Oct 2026, 20:30 UTC) put key e5b6952d…, base64-encoded, into `.env.example` (`PLAY_SA_JSON_B64`) on `main`.
+  The attackers' first call came 23.5 days later.
+- The key was created at 05:58 UTC that day by the owner's account in a browser; its only legitimate use was one Claude Code cloud
+  session at 09:57.
+- Evidence and the checks that rule out other paths: `docs/drafts/abuse-evidence-2026-11.md` "How the key leaked".
+
+**Exposed today in the repo:**
+- the upload keystore and its passwords;
+- `FCM_SERVER_KEY`;
+- five Google API keys (names in the evidence file).
+- The Claude Code environment "Setup" stores credentials as plain variables (private).
+
+**Owner steps** (`docs/OWNER_TODO.md` "New 14 Dec 2026"):
+- delete the key;
+- decide on repo visibility (Actions minutes);
+- Play upload key reset;
+- restrict or regenerate the API keys and delete the FCM server key;
+- clear the "Setup" variables.
+
+No IAM change was made here.

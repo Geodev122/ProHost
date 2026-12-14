@@ -754,3 +754,7 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   - Drafts for RackNerd (23.95.170.108, 198.23.132.121) and Zappie Host (185.121.179.67).
   - Evidence, with the raw audit entries kept past Logging's retention: `docs/drafts/abuse-evidence-2026-11.md`.
   - Maintenance gained read-only `logerrors range:`/`rangejson:` and multi-IP `ipwhois` with abuse contacts.
+- 14 Dec 2026 — How the App Engine key leaked: the repo is public, and commit `2d2b36d3` stored the key base64-encoded in `.env.example`.
+  - Other paths were checked and ruled out.
+  - The upload keystore, its passwords and the API keys are exposed too.
+  - Owner steps U1–U6 in `OWNER_TODO`; the "private repo" wording is corrected.

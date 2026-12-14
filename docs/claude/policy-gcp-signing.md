@@ -42,8 +42,13 @@
 ## Signing material
 
 - By the owner's choice, `my-upload-key.jks` (upload key) and its store/key passwords
-  (`.env.example`) are committed to this private repo (main `ab12eba`, `f4990ee`). Treat the repo
-  as sensitive; don't copy those values into code, logs, artifacts or other repos.
+  (`.env.example`) are committed to this repo (main `ab12eba`, `f4990ee`). **The repo is PUBLIC** (found 14 Dec 2026; probably since
+  29 Aug), so they are exposed; the owner's steps are `docs/OWNER_TODO.md` "New 14 Dec 2026" (upload key reset, secrets out of the repo).
+  Don't copy those values into code, logs, artifacts or other repos.
+- Lesson (14 Dec 2026): the stolen App Engine key reached the attackers from `.env.example`, where commit `2d2b36d3` stored it
+  base64-encoded (`PLAY_SA_JSON_B64`). Base64 escapes GitHub secret scanning, so nobody was warned. Never put a credential, encoded or
+  not, in a committed file; `.env.example` holds placeholders only. Check `gh api repos/Geodev122/ProHost --jq .visibility` before
+  calling anything "private".
 
 ## Android 17 location button (Play rule for apps targeting API 37; built 2 Dec 2026, 1.0.57)
 - Precise location on Android 17+ comes only through the system location button: `LocateMeButton` (shared expect; Android actual wraps the View

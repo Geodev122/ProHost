@@ -20,7 +20,12 @@ Account: `prohost-f766f@appspot.gserviceaccount.com` (role Editor), user-managed
 
 ## Assessment
 Automated credential-abuse tooling aimed at obtaining free Gemini/Vertex AI access with a leaked service-account key ("LLM jacking"), run from rented VPS servers. Not the owner, not Instagram/Meta (separate ASN, cannot call Google APIs with this key), not GitHub Actions, not Claude (Claude's calls come from Google-internal addresses and use `claude-remediation` / `claude-readonly`, never this key). The person behind it is unknown; only the hosting providers can identify the renter.
-How the key leaked is unknown. It is not in the repo (searched working tree and available history). Check: any place the JSON file was saved or pasted (Drive, chat, laptop sync folders, other repos, CI logs).
+**How the key leaked (found 14 Dec 2026):** through this repository, which is **public**.
+- Commit `2d2b36d3` (5 Oct 2026 20:30 UTC, GeoNajjar) put the key file, base64-encoded, into `.env.example` as `PLAY_SA_JSON_B64` on
+  `main`. Base64 kept it out of GitHub secret scanning.
+- It is still there on most branches; that stops mattering once the key is deleted.
+- Nothing else leaked it: all refs, the Actions logs 5–29 Oct, forks, the other repos, Drive and Gmail were checked.
+- Details: `docs/drafts/abuse-evidence-2026-11.md` "How the key leaked". Owner steps: `docs/OWNER_TODO.md` "New 14 Dec 2026".
 
 ## Actions recommended
 1. Disable (then delete after a week) key `e5b6952d...`; remove Editor from the account; re-disable `aiplatform`, `cloudaicompanion`, `geminicloudassist`, `firebasevertexai` if not needed.

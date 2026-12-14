@@ -1,4 +1,7 @@
-# Evidence: misuse of the stolen App Engine key, 29 Oct – 6 Nov 2026 (PRIVATE — for ProHost only)
+# Evidence: misuse of the stolen App Engine key, 29 Oct – 6 Nov 2026
+
+**This repository is PUBLIC** (found 14 Dec 2026), so this file holds no secret values, no owner IP and no personal email. Do not attach
+it to the provider reports.
 
 Gathered 13 Dec 2026, read only, for the abuse reports in `docs/drafts/abuse-report-racknerd-DRAFT.md` and
 `docs/drafts/abuse-report-zappie-DRAFT.md`. Nothing was sent or submitted. Background: `docs/INCIDENT_2026-11-appspot-key.md`.
@@ -18,6 +21,94 @@ Gathered 13 Dec 2026, read only, for the abuse reports in `docs/drafts/abuse-rep
   - `ipwhois`: run 49155783502 (registry RDAP, ARIN / RIPE).
 - **The query**, to re-download the raw entries from Logs Explorer (prohost-f766f, before late Jan 2027):
   `logName:"cloudaudit.googleapis.com" AND timestamp>="2026-10-28T00:00:00Z" AND timestamp<"2026-11-08T00:00:00Z" AND "e5b6952d"`
+
+## How the key leaked (found 14 Dec 2026, read only)
+**Through this public repository.** Commit `2d2b36d3`, on 5 Oct 2026 at 20:30 UTC, by GeoNajjar ("docs(env): Populate exact release
+keystore SHA-1 and SHA-256 fingerprints in .env.example"), put the whole key file into `.env.example`, base64-encoded, as
+`PLAY_SA_JSON_B64`. The blob is b7efe487… and decodes to key id e5b6952d…, the appspot account. It went to `main` of `Geodev122/ProHost`,
+whose GitHub visibility is **public**.
+- Most likely public since it was created on 29 Aug: on 8 Sep a Claude commit (`bb6abd97`) already called a Maps key in the same file
+  "public".
+- The key is still in `.env.example` on `main`, 44 of 46 branches and 29 PR refs. It stops mattering once the key is deleted.
+- Base64 hides a key file from GitHub secret scanning. No Google "exposed credential" mail came; scrapers that decode base64 found it.
+
+**Timeline (UTC):**
+- 5 Oct 05:58:20: the key was created by the owner's Google account, in a browser (Admin Activity, Maintenance run 49159139502).
+- 5 Oct 09:57–09:58: its only legitimate use. A Claude Code cloud session (Google-internal address, Node.js client) switched the Auth
+  mailer and created the App Check tester debug token (commits `5f309ac0`, `143e18dc`).
+- 5 Oct 20:30: commit `2d2b36d3` made it public.
+- 29 Oct 08:15: first attacker call, 23.5 days later.
+- 7 Nov 10:37: disabled. Not used since.
+
+**Checked and ruled out:**
+- Git history of every ref (46 branches, 54 PR refs, 28 design-shot refs; about 13,000 files, plain and base64): this one copy only.
+- Every GitHub Actions job log from 5 Oct 05:00 to 29 Oct 08:16 (1,233 logs, 483 runs): no key. The remaining jobs were skipped or
+  cancelled with 0 steps.
+- Forks: none.
+- social-agent: private, clean.
+- The owner's other public repos: last pushed in 2025, before the key existed.
+- Drive: no key file. Gmail: no key.
+- Actions secrets could not be listed from a Claude sandbox; not needed.
+- A Claude Code cloud environment ("Setup") also stores credentials as plain variables. That is private, not how it leaked, but it is on
+  the owner's clean-up list.
+
+**Also public in `.env.example` and the repo root (names only):**
+- the upload keystore `my-upload-key.jks` (+ `upload_certificate.pem`) with `STORE_PASSWORD` / `KEY_PASSWORD`;
+- `FCM_SERVER_KEY`;
+- `GOOGLE_API_KEY`, `GOOGLE_DEVELOPER_API_KEY`, `MAPS_API_KEY`, `PLACES_API_KEY`, `FIREBASE_API_KEY`.
+
+No build reads `.env.example`: `app/build.gradle.kts` takes the passwords from env or `local.properties`, and CI from repo secrets. Owner
+steps: `docs/OWNER_TODO.md` "New 14 Dec 2026".
+
+## Every attacker call, allowed or denied (UTC, 2026)
+- **19 allowed:** turning APIs on 9, listing service accounts 5, listing secret names 2 (names only), reading the IAM policy 1, reading
+  project details 2.
+- **23 denied:** all 17 impersonations, all 3 secret-value reads, all 3 Gemini calls (Google policy).
+- **No secret value was read, and Gemini never ran.**
+```
+ 1. 10-29 08:15:53 23.95.170.108 — turn on the API Keys API — ALLOWED
+ 2. 10-29 08:15:54 23.95.170.108 — turn on the Firebase AI API — ALLOWED
+ 3. 10-29 08:15:55 23.95.170.108 — turn on the API Keys API — ALLOWED
+ 4. 10-29 08:15:56 23.95.170.108 — turn on the Firebase AI API — ALLOWED
+ 5. 11-02 05:21:38 185.121.179.67 — turn on the Vertex AI API — ALLOWED
+ 6. 11-02 05:21:40 185.121.179.67 — turn on the Vertex AI API — ALLOWED
+ 7. 11-05 08:51:34 23.95.170.108 — list service accounts — ALLOWED
+ 8. 11-05 08:51:35 23.95.170.108 — impersonate service account run-admin — DENIED
+ 9. 11-05 08:51:36 23.95.170.108 — impersonate service account firebase-adminsdk-fbsvc — DENIED
+10. 11-05 08:51:36 23.95.170.108 — impersonate service account compute-default — DENIED
+11. 11-05 08:52:38 23.95.170.108 — list secret names (no values) — ALLOWED
+12. 11-05 08:55:39 23.95.170.108 — read the IAM policy — ALLOWED
+13. 11-05 08:55:39 23.95.170.108 — list secret names (no values) — ALLOWED
+14. 11-05 08:55:39 23.95.170.108 — list service accounts — ALLOWED
+15. 11-05 08:55:40 23.95.170.108 — read the value of secret BOOTSTRAP_SECRET — DENIED
+16. 11-05 08:55:40 23.95.170.108 — read the value of secret EMAIL_VERIFICATION_SECRET — DENIED
+17. 11-05 08:55:40 23.95.170.108 — read the value of the SMTP password secret — DENIED
+18. 11-06 13:07:04 198.23.132.121 — read project details — ALLOWED
+19. 11-06 13:07:05 198.23.132.121 — list service accounts — ALLOWED
+20. 11-06 13:07:05 198.23.132.121 — turn on the Vertex AI API — ALLOWED
+21. 11-06 13:07:07 198.23.132.121 — turn on the Vertex AI API — ALLOWED
+22. 11-06 13:07:11 198.23.132.121 — impersonate service account compute-default — DENIED
+23. 11-06 13:07:11 198.23.132.121 — impersonate service account appspot (itself) — DENIED
+24. 11-06 13:07:12 198.23.132.121 — impersonate service account run-admin — DENIED
+25. 11-06 13:07:12 198.23.132.121 — impersonate service account firebase-adminsdk-fbsvc — DENIED
+26. 11-06 13:09:43 198.23.132.121 — call Gemini (Vertex AI) — DENIED by Google policy
+27. 11-06 13:10:50 198.23.132.121 — list service accounts — ALLOWED
+28. 11-06 13:10:51 198.23.132.121 — impersonate service account compute-default — DENIED
+29. 11-06 13:10:52 198.23.132.121 — impersonate service account appspot (itself) — DENIED
+30. 11-06 13:10:53 198.23.132.121 — impersonate service account run-admin — DENIED
+31. 11-06 13:10:55 198.23.132.121 — impersonate service account firebase-adminsdk-fbsvc — DENIED
+32. 11-06 13:12:08 198.23.132.121 — call Gemini (Vertex AI) — DENIED by Google policy
+33. 11-06 13:12:08 198.23.132.121 — turn on the Vertex AI API — ALLOWED
+34. 11-06 13:12:14 198.23.132.121 — call Gemini (Vertex AI) — DENIED by Google policy
+35. 11-06 13:12:14 198.23.132.121 — read project details — ALLOWED
+36. 11-06 13:12:15 198.23.132.121 — list service accounts — ALLOWED
+37. 11-06 13:12:15 198.23.132.121 — impersonate service account compute-default — DENIED
+38. 11-06 13:12:15 198.23.132.121 — impersonate service account appspot (itself) — DENIED
+39. 11-06 13:12:15 198.23.132.121 — impersonate service account run-admin — DENIED
+40. 11-06 13:12:16 198.23.132.121 — impersonate service account firebase-adminsdk-fbsvc — DENIED
+41. 11-06 13:12:16 198.23.132.121 — impersonate service account run-ig — DENIED
+42. 11-06 13:12:16 198.23.132.121 — impersonate service account meta-ads-play — DENIED
+```
 
 ## Who the addresses belong to (registry data, 13 Dec 2026)
 | IP | Calls | First seen (UTC) | Last seen (UTC) | Network (registry) | ASN · location | Abuse contact (registry) |

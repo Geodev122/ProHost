@@ -4,7 +4,18 @@
 (newest additions included) until the owner marks them done or decides otherwise. Add new items the moment they arise.
 Update the status column and date when something changes. Never put secrets here.
 
-Last updated: 13 Dec 2026
+Last updated: 14 Dec 2026
+
+## New 14 Dec 2026 — URGENT: the ProHost repository is public (how key e5b6952d… leaked)
+The stolen key was in `.env.example` (base64), committed on 5 Oct, in this **public** repo. Details: `docs/GCP_IAM.md` 14 Dec. In order:
+| # | Step | Where |
+|---|---|---|
+| U1 | Delete key e5b6952d… (makes the public copy useless) | Cloud console › IAM & Admin › Service accounts › App Engine default › Keys › bin |
+| U2 | Decide: make the repo private? Copies already taken stay out there. Private repos have limited free Actions minutes; this repo ran 485 runs in 3 weeks. Nothing depends on it being public | GitHub › ProHost › Settings › General › Danger Zone › Change visibility |
+| U3 | Request an upload key reset: the keystore and its passwords are public. The new keystore goes into GitHub secrets, never the repo | Play Console › Test and release › App integrity › App signing |
+| U4 | Regenerate or restrict `GOOGLE_API_KEY`, `GOOGLE_DEVELOPER_API_KEY`, `MAPS_API_KEY`, `PLACES_API_KEY`; restrict the Firebase key to the apps; delete the legacy FCM server key. Check whether any belongs to the AI Studio project "Huda" (suspended 16 Nov) | Cloud console › APIs & Services › Credentials |
+| U5 | Delete the secret variables of the Claude Code environment "Setup" (or the environment) | claude.ai › Code › Settings › Environments |
+| U6 | OK for Claude to blank the values in `.env.example` (no build reads it), and after U3 to move the keystore into a secret | tell Claude |
 
 ## New 13 Dec 2026 — prospect research agent (moved to the social agent; `docs/RESEARCH_AGENT.md`)
 Done: the research_token (System User, never expires) is saved in the social agent console; Business Discovery, hashtag search, web
