@@ -1261,7 +1261,11 @@ async function passwordinvites(db, auth, arg) {
     }
     page = r.pageToken;
   } while (page);
-  const invited = new Set((await db.collection(INVITES).select().get()).docs.map((d) => d.id));
+  const inviteDocs = (await db.collection(INVITES).select("category").get()).docs;
+  const invited = new Set(inviteDocs.map((d) => d.id));
+  // Accounts a sales agent invited (salesAdapter inviteAccount, 14 Dec 2026) get their own 24 h mail, never this migration one.
+  const salesInvited = new Set(inviteDocs.filter((d) => d.get("category") === "sales_invite").map((d) => d.id));
+  for (let i = targets.length - 1; i >= 0; i--) if (salesInvited.has(targets[i].uid)) targets.splice(i, 1);
   const counts = {};
   targets.forEach((t) => { counts[t.cat] = (counts[t.cat] || 0) + 1; });
   notice(`needPassword=${targets.length} ${JSON.stringify(counts).replace(/[{}"]/g, "")} alreadyInvited=${targets.filter((t) => invited.has(t.uid)).length}`);

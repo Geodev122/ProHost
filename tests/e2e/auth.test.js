@@ -174,6 +174,41 @@ test("migration: email-code and magic-link accounts get an invite; the link sets
   assert.equal(wrong.status, 410);
 });
 
+test("sales invite by email: no password, 24 h set-password link, linked to the agent, reserved U- code kept by the profile", async () => {
+  const { inviteByEmail } = require("./lib/sales/salesInvites");
+  const req = { name: "Invited Lead", channel: "email", email: "invited.lead@e2e.test", phone: null };
+  const out = await inviteByEmail(req, "agent-e2e", "lead-e2e", Date.now(), FUNCTIONS);
+  assert.equal(out.status, "invited");
+  assert.match(out.userCode, /^U-[0-9A-Z]{6}$/);
+  assert.deepEqual(await inviteByEmail(req, "agent-other", "lead-x", Date.now(), FUNCTIONS), { status: "already_exists" }, "an existing account is never touched");
+  const user = await auth.getUserByEmail("invited.lead@e2e.test");
+  assert.equal(user.displayName, "Invited Lead");
+  const attr = (await db.collection("sales_attributions").doc(user.uid).get()).data();
+  assert.deepEqual([attr.agentId, attr.leadId, attr.userCode, attr.via], ["agent-e2e", "lead-e2e", out.userCode, "invite_email"]);
+  const invite = (await db.collection("auth_password_invites").doc(user.uid).get()).data();
+  assert.equal(invite.category, "sales_invite");
+  assert.equal(invite.expiresAt - invite.createdAt, 24 * 3600 * 1000);
+  const row = (await db.collection("sales_invites").doc(out.inviteId).get()).data();
+  assert.equal(row.hint, "i***@e2e.test");
+  assert.ok(!JSON.stringify(row).includes("Invited Lead"), "no name stored with the invite");
+
+  const mail = await waitFor("invite mail", async () => (await mailsTo("invited.lead@e2e.test")).find((m) => /account is ready/.test(m.message.subject)));
+  const link = hrefs(mail.message.html).find((h) => h.includes("passwordSetupLink"));
+  const u = new URL(link);
+  const post = await fetch(`${u.origin}${u.pathname}`, {
+    method: "POST", redirect: "manual",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ u: u.searchParams.get("u"), t: u.searchParams.get("t") }).toString(),
+  });
+  assert.equal(post.status, 303);
+  assert.equal((await rest("accounts:resetPassword", { oobCode: oobCodeOf(post.headers.get("location")), newPassword: "InvitePass1" })).status, 200);
+  assert.equal((await signIn("invited.lead@e2e.test", "InvitePass1")).body.localId, user.uid);
+
+  // Registering in the app writes the profile: it gets the code the agent was given, not a new one.
+  await db.collection("user_profiles").doc(user.uid).set({ role: "SPECIALIST", fullName: "Invited Lead", email: "invited.lead@e2e.test", phone: "" });
+  await waitFor("reserved code", async () => (await db.collection("user_profiles").doc(user.uid).get()).data()?.displayCode === out.userCode);
+});
+
 test("retirement switch: with legacyEmailSignIn=false the old code callables answer 'update the app'", async () => {
   const before = await callable("sendEmailOtp", { email: "legacy@e2e.test" });
   assert.deepEqual(before.result, { ok: true });

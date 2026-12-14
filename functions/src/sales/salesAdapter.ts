@@ -20,6 +20,11 @@ import { runAs } from "../lib/runtimeIdentity";
 import { bearerClaims, callerRefusal, CallerClaims, emailList } from "../lib/serviceCaller";
 import { PAYMENTS, PaymentEvent } from "./paymentsLedger";
 import { AccountFacts, ListingCounts, lookupView, statusView, userCodeOf } from "./salesView";
+import {
+  EmailInviteOutcome, InviteRequest, inviteByEmail, inviteById, inviteRequestOf, InviteRow, inviteView, INVITES_PER_HOUR, joinedUids,
+  listInvites, resendEmailInvite, SENDS_PER_DAY, sendsToday,
+} from "./salesInvites";
+import { DISPLAY_CODES_COLLECTION } from "../lib/displayCode";
 
 export const SALES_DOC = "sales_adapter";
 export const SALES_API_VERSION = 1;
@@ -68,6 +73,18 @@ export function contextOf(args: Record<string, unknown>): CallContext {
 
 export interface Attribution { agentId: string; leadId: string }
 
+export type TagDecision = "create" | "same" | "conflict" | "reassign";
+
+/** B5: one agent per account. The same agent again changes nothing; another agent is a conflict unless an admin reassigns. */
+export function tagDecision(existing: Attribution | null, toAgent: string, reassign: boolean): TagDecision {
+  if (!existing) return "create";
+  if (existing.agentId === toAgent) return "same";
+  return reassign ? "reassign" : "conflict";
+}
+
+/** What tagging writes (or would write) for one account. */
+export interface TagRequest { uid: string; code: string; agentId: string; leadId: string; via: "tag" | "admin_reassign"; reason: string | null }
+
 export interface UserRow extends AccountFacts { uid: string }
 
 export interface SalesDeps {
@@ -78,12 +95,21 @@ export interface SalesDeps {
   payments: (uid: string) => Promise<PaymentEvent[]>;
   /** False when the agent used up this hour's lookups. */
   takeLookupSlot: (agentId: string, now: number) => Promise<boolean>;
+  /** False when the agent used up this hour's invites. */
+  takeInviteSlot: (agentId: string, now: number) => Promise<boolean>;
+  inviteByEmail: (req: InviteRequest & { email: string }, ctx: CallContext, now: number) => Promise<EmailInviteOutcome>;
+  invites: (agentId: string | null) => Promise<InviteRow[]>;
+  inviteById: (inviteId: string) => Promise<InviteRow | null>;
+  joinedUids: (uids: string[]) => Promise<Set<string>>;
+  resendEmailInvite: (row: InviteRow, now: number) => Promise<{ expiresAt: number; mailQueued: boolean }>;
   log: (entry: { op: string; ctx: CallContext | null; codes: string[]; outcome: string; now: number }) => Promise<void>;
+  /** B5: links the account in one transaction (tagDecision) and returns the decision and the attribution that holds now. */
+  tag: (req: TagRequest, reassign: boolean, now: number) => Promise<{ decision: TagDecision; holder: Attribution }>;
 }
 
 const obj = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
 
-export const OPS = ["version", "lookupUser", "getStatus"] as const;
+export const OPS = ["version", "lookupUser", "getStatus", "tagAgent", "retagAgent", "inviteAccount", "resendInvite", "getInvites"] as const;
 
 /** Runs one operation (pure dispatch; unit-tested with fakes). Returns the result and the account codes it touched. */
 export async function runSalesOp(op: unknown, rawArgs: unknown, deps: SalesDeps, now: number): Promise<{ result: unknown; codes: string[]; ctx: CallContext | null }> {
@@ -119,6 +145,58 @@ export async function runSalesOp(op: unknown, rawArgs: unknown, deps: SalesDeps,
       }));
       return { result: { users: results }, codes, ctx };
     }
+    // B5: link an account to the calling agent (one agent per account; the same agent again is a no-op).
+    case "tagAgent":
+    // Admin only: move an account to another agent, with a reason (logged).
+    case "retagAgent": {
+      const code = userCodeOf(args.user_id);
+      if (!code) throw new SalesError(400, "bad_user_id", "user_id must be an account code like U-7K3Q9P");
+      const reassign = op === "retagAgent";
+      let toAgent = ctx.agentId, toLead = ctx.leadId, reason: string | null = null;
+      if (reassign) {
+        if (!ctx.asAdmin) throw new SalesError(403, "admin_only", "retagAgent needs as_admin");
+        toAgent = str(args.to_agent_id); toLead = str(args.to_lead_id); reason = str(args.reason).slice(0, 200);
+        if (!ID.test(toAgent) || !ID.test(toLead)) throw new SalesError(400, "bad_target", "to_agent_id and to_lead_id required (1-80 of A-Z a-z 0-9 . _ : -)");
+        if (!reason) throw new SalesError(400, "reason_required");
+      }
+      const user = (await deps.usersByCode([code])).get(code);
+      if (!user) throw new SalesError(404, "not_found", "no account with this code");
+      const { decision, holder } = await deps.tag({ uid: user.uid, code, agentId: toAgent, leadId: toLead, via: reassign ? "admin_reassign" : "tag", reason }, reassign, now);
+      // Never names the other agent.
+      if (decision === "conflict") throw new SalesError(409, "conflict", "this account is already linked to another agent");
+      return { result: { user_id: code, tagged: true, agent_id: holder.agentId, lead_id: holder.leadId, already: decision === "same", reassigned: decision === "reassign" }, codes: [code], ctx };
+    }
+    // B3: invite someone who has no account yet. Email: account without a password + a 24 h set-password mail.
+    case "inviteAccount": {
+      let req: InviteRequest;
+      try { req = inviteRequestOf(args); } catch (e) { throw new SalesError(400, "bad_request", (e as Error).message); }
+      if (req.channel === "phone") throw new SalesError(501, "not_ready", "phone invites (a WhatsApp join link) arrive with the app's join-link update");
+      if (!(await deps.takeInviteSlot(ctx.agentId, now))) throw new SalesError(429, "rate_limited", `at most ${INVITES_PER_HOUR} invites per hour`);
+      const out = await deps.inviteByEmail(req as InviteRequest & { email: string }, ctx, now);
+      if (out.status === "already_exists") return { result: { status: "already_exists" }, codes: [], ctx };
+      return {
+        result: { status: "invited", user_id: out.userCode, invite_id: out.inviteId, expires_at: new Date(out.expiresAt).toISOString(), mail_queued: out.mailQueued },
+        codes: [out.userCode], ctx,
+      };
+    }
+    // B3: a new 24 h link for this agent's invite (at most 3 mails a day; never after the person registered).
+    case "resendInvite": {
+      const row = await deps.inviteById(str(args.invite_id));
+      if (!row || (!ctx.asAdmin && row.agentId !== ctx.agentId)) throw new SalesError(404, "not_found", "no such invite for this agent");
+      const codes = row.userCode ? [row.userCode] : [];
+      if (row.uid && (await deps.joinedUids([row.uid])).has(row.uid)) throw new SalesError(409, "already_joined", "this person already registered");
+      if (row.channel !== "email") throw new SalesError(501, "not_ready", "phone invites arrive with the app's join-link update");
+      if (sendsToday(row.sends, now) >= SENDS_PER_DAY) throw new SalesError(429, "rate_limited", `at most ${SENDS_PER_DAY} mails per invite per day`);
+      const sent = await deps.resendEmailInvite(row, now);
+      return { result: { invite_id: row.inviteId, user_id: row.userCode, expires_at: new Date(sent.expiresAt).toISOString(), mail_queued: sent.mailQueued }, codes, ctx };
+    }
+    // B3: this agent's invites (an admin call: everyone's), newest first.
+    case "getInvites": {
+      const rows = await deps.invites(ctx.asAdmin ? null : ctx.agentId);
+      const joined = await deps.joinedUids(rows.map((r) => r.uid).filter((u): u is string => !!u));
+      const list = rows.map((r) => ({ ...inviteView(r, !!r.uid && joined.has(r.uid), now), ...(ctx.asAdmin ? { agent_id: r.agentId } : {}) }));
+      return { result: { invites: list }, codes: rows.map((r) => r.userCode).filter((c): c is string => !!c).slice(0, STATUS_MAX), ctx };
+    }
     default:
       throw new SalesError(400, "unknown_op");
   }
@@ -128,14 +206,39 @@ export async function runSalesOp(op: unknown, rawArgs: unknown, deps: SalesDeps,
 
 const chunks = <T>(a: T[], n: number): T[][] => Array.from({ length: Math.ceil(a.length / n) }, (_v, i) => a.slice(i * n, i * n + n));
 
+/** One per-agent hourly counter doc holds every kind; read first, then a plain set in the same transaction. */
+async function takeSlot(agentId: string, kind: "lookups" | "invites", limit: number, now: number): Promise<boolean> {
+  const db = getFirestore();
+  const ref = db.collection(RATE).doc(`${agentId.replace(/[^A-Za-z0-9._-]/g, "_")}_${Math.floor(now / 3_600_000)}`);
+  return db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    const n = Number(snap.get(kind) ?? 0);
+    if (n >= limit) return false;
+    tx.set(ref, { ...(snap.data() ?? {}), [kind]: n + 1, expiresAt: now + 2 * 3_600_000 });
+    return true;
+  });
+}
+
 export const LIVE_SALES_DEPS: SalesDeps = {
   usersByCode: async (codes) => {
     const db = getFirestore();
     const out = new Map<string, UserRow>();
-    const profiles: Array<{ uid: string; code: string; data: Record<string, unknown> }> = [];
+    const profiles: Array<{ uid: string; code: string; data: Record<string, unknown> | null }> = [];
     for (const part of chunks(codes, 30)) {
       const snap = await db.collection("user_profiles").where("displayCode", "in", part).get();
       snap.docs.forEach((d) => profiles.push({ uid: d.id, code: String(d.get("displayCode")), data: d.data() }));
+    }
+    // Invited accounts that haven't registered yet have no profile: their code is reserved for the profile-to-be.
+    const found = new Set(profiles.map((p) => p.code));
+    const missing = codes.filter((c) => !found.has(c));
+    if (missing.length) {
+      const regs = await db.getAll(...missing.map((c) => db.collection(DISPLAY_CODES_COLLECTION).doc(c)));
+      regs.forEach((r) => {
+        const target = String(r.get("targetPath") ?? "");
+        if (r.exists && r.get("kind") === "U" && r.get("reserved") === true && /^user_profiles\/[^/]+$/.test(target)) {
+          profiles.push({ uid: target.slice("user_profiles/".length), code: r.id, data: null });
+        }
+      });
     }
     if (!profiles.length) return out;
     const auth = await getAuth().getUsers(profiles.map((p) => ({ uid: p.uid })));
@@ -172,14 +275,26 @@ export const LIVE_SALES_DEPS: SalesDeps = {
     const snap = await getFirestore().collection(PAYMENTS).where("uid", "==", uid).limit(500).get();
     return snap.docs.map((d) => d.data() as PaymentEvent);
   },
-  takeLookupSlot: async (agentId, now) => {
+  takeLookupSlot: (agentId, now) => takeSlot(agentId, "lookups", LOOKUPS_PER_HOUR, now),
+  takeInviteSlot: (agentId, now) => takeSlot(agentId, "invites", INVITES_PER_HOUR, now),
+  inviteByEmail: (req, ctx, now) => inviteByEmail(req, ctx.agentId, ctx.leadId, now),
+  invites: listInvites,
+  inviteById,
+  joinedUids,
+  resendEmailInvite,
+  tag: async (req, reassign, now) => {
     const db = getFirestore();
-    const ref = db.collection(RATE).doc(`${agentId.replace(/[^A-Za-z0-9._-]/g, "_")}_${Math.floor(now / 3_600_000)}`);
+    const ref = db.collection(ATTRIBUTIONS).doc(req.uid);
     return db.runTransaction(async (tx) => {
-      const n = Number((await tx.get(ref)).get("lookups") ?? 0);
-      if (n >= LOOKUPS_PER_HOUR) return false;
-      tx.set(ref, { lookups: n + 1, expiresAt: now + 2 * 3_600_000 });
-      return true;
+      const snap = await tx.get(ref);
+      const existing: Attribution | null = snap.exists ? { agentId: String(snap.get("agentId") ?? ""), leadId: String(snap.get("leadId") ?? "") } : null;
+      const decision = tagDecision(existing, req.agentId, reassign);
+      const next = { agentId: req.agentId, leadId: req.leadId, userCode: req.code, via: req.via, at: now };
+      if (decision === "create") tx.create(ref, next);
+      if (decision === "reassign") {
+        tx.update(ref, { ...next, reason: req.reason, previous: FieldValue.arrayUnion({ agentId: existing!.agentId, leadId: existing!.leadId, until: now }) });
+      }
+      return { decision, holder: decision === "create" || decision === "reassign" ? { agentId: req.agentId, leadId: req.leadId } : existing! };
     });
   },
   log: async ({ op, ctx, codes, outcome, now }) => {

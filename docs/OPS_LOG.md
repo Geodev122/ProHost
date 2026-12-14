@@ -1433,3 +1433,10 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   voided purchases too) and the Apple handlers (signed price/currency); the push to the console stays off until step 3. Rules
   deny all `sales_*` collections (test added, 65/65); functions tests 317/317. Maintenance `salesadapter` sets the config (503
   until Lead Engine gives its console's runtime account). Contract: `docs/SALES_API.md`. No IAM change; no app change.
+- 14 Dec 2026 ~18:10Z — Sales API step 1 deployed (Backend run 49354948776, every job green); `prodcheck` (run 49357009796): 93
+  deployed, `salesAdapter` ACTIVE as run-admin, no function errors in 6 h. Maintenance `salesadapter` (runs 49356531188, 49356746077,
+  read-only / dry run): not configured yet, so the API answers 503 until the Lead Engine chat gives the console's runtime account.
+- 14 Dec 2026 — Sales API step 2a: B5 `tagAgent` / admin `retagAgent` (one agent per account, conflict never names the other agent)
+  and B3 email invites (`inviteAccount`, `resendInvite`, `getInvites`: an account without a password, linked at once, a bilingual
+  24 h "Choose my password" mail through `passwordSetupLink`; the `U-` code is reserved and kept by the profile on registration).
+  Maintenance `passwordinvites` now skips sales-invited accounts. Tests: functions 326/326, e2e auth 7/7 on the emulators.

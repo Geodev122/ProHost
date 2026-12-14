@@ -97,7 +97,7 @@ export async function mailPasswordReset(email: string, deps: ResetDeps = liveRes
 
 // ─── Invites for accounts that never had a password ─────────────────────────────
 
-export type InviteCategory = "email_code" | "email_link";
+export type InviteCategory = "email_code" | "email_link" | "sales_invite";
 
 export interface AuthUserFacts {
   email?: string;

@@ -4,9 +4,11 @@ The app side of the sales agent platform. Part A, the console, is built by Lead 
 platform: developer spec". Code: `functions/src/sales/`. Config: server-only `app_config/sales_adapter`, set with Maintenance
 `salesadapter`.
 
-Status, 14 Dec 2026: **step 1 is built.** It covers B1 `lookupUser`, B2 `getStatus` and the verified payments ledger for both stores.
-- The push to the console (B6) is off until step 3.
-- B3 (invites), B4 (drafts) and B5 (tagging) come in step 2.
+Status, 14 Dec 2026:
+- **Live:** B1 `lookupUser`, B2 `getStatus` and the verified payments ledger for both stores (step 1, deployed 14 Dec ~18:10Z).
+- **Built next (step 2a):** B5 `tagAgent` / `retagAgent` and B3 email invites (`inviteAccount`, `resendInvite`, `getInvites`).
+- **Coming:** B3 phone invites (a WhatsApp join link, with the app update), B4 drafts with the app's approval card (step 2b), and the
+  push to the console (B6, step 3).
 
 ## Calling it
 - **Endpoint:** `POST https://<salesAdapter's Cloud Run URL>` (europe-west1). Maintenance `salesadapter` prints the host. Every call
@@ -26,8 +28,9 @@ Status, 14 Dec 2026: **step 1 is built.** It covers B1 `lookupUser`, B2 `getStat
 - **Every op except `version` needs `agent_id` and `lead_id`.** These are opaque console ids of 1–80 characters from
   `A-Z a-z 0-9 . _ : -`.
   - `as_admin: true` marks a console admin's call. It reads any linked account, never an unlinked one.
-- **Logging:** every call goes to server-only `sales_api_log`, with op, agent_id, lead_id, as_admin, the account codes touched, the
-  outcome and the time. A Cloud Logging line `sales_api_call` carries the same fields, with no names or contacts.
+- **Logging:** every call except `version` goes to server-only `sales_api_log`, with op, agent_id, lead_id, as_admin, the account
+  codes touched, the outcome and the time. A Cloud Logging line `sales_api_call` carries the same fields for every call, with no
+  names or contacts.
 - **`user_id` is the account code people see in the app (`U-XXXXXX`, Profile).** ProHost's internal ids never leave ProHost.
 - **What it can never do:** publish, delete, change a price, touch an existing listing, or read an account that is not linked to an
   agent. B1 shows the few masked fields needed to link one.
@@ -38,10 +41,17 @@ Status, 14 Dec 2026: **step 1 is built.** It covers B1 `lookupUser`, B2 `getStat
 | `version` | none | `{version: 1, ops: [...]}` |
 | `lookupUser` (B1) | `user_id` | `{user_id, exists: false}`, or `{user_id, exists: true, display_name, phone_hint: "•••456", email_hint: "r***@example.com", already_tagged}`. At most 120 lookups per agent per hour. `already_tagged` is a yes/no and never names the agent. |
 | `getStatus` (B2) | `user_ids` (≤ 100) | `{users: [...]}` in the order asked; details below. |
+| `tagAgent` (B5) | `user_id` | Links the account to the calling agent and lead: `{user_id, tagged: true, agent_id, lead_id, already, reassigned: false}`. The same agent again changes nothing (`already: true`, the first lead stays). Another agent's account: `409 conflict`, never naming them. Unknown code: `404 not_found`. |
+| `retagAgent` (B5, admin) | `user_id`, `to_agent_id`, `to_lead_id`, `reason` (≤ 200), `as_admin: true` | Moves the account to another agent; the old link is kept in the account's history. `{…, reassigned: true}`. |
+| `inviteAccount` (B3) | `name` (2–100) and exactly one of `email` / `phone` | Email: `{status: "already_exists"}` for an address that has any ProHost account (it is never touched; ask the person for their User ID and use `lookupUser` + `tagAgent`), or `{status: "invited", user_id, invite_id, expires_at, mail_queued}`. The account is created without a password, linked to the agent at once, and the person gets a bilingual mail with a 24 h "Choose my password" button. Then they sign in to the app and register; their User ID stays the one returned here. At most 30 invites per agent per hour. Phone: `501 not_ready` until the app's join-link update. |
+| `resendInvite` (B3) | `invite_id` | A new 24 h link (the old one stops working): `{invite_id, user_id, expires_at, mail_queued}`. Only the agent's own invites (`404` otherwise), at most 3 mails per invite per day (`429`), never after the person registered (`409 already_joined`). |
+| `getInvites` (B3) | none | `{invites: [{invite_id, user_id, channel, hint, lead_id, created_at, expires_at, status: sent|expired|joined, sends}]}`, newest first, at most 200 (an admin call: every agent's, with `agent_id`). |
 
 ### `getStatus`, per user
 - **Not linked to this agent** (unknown, unlinked, or another agent's without `as_admin`): `{user_id, status: "not_linked"}`. Nothing
   else is returned, and it never says whether the code exists.
+- An invited person who has not registered yet is linked and answers `status: "ok"` with `account_active: false` and
+  `profile_complete: false`.
 - **Linked:**
   - `status: "ok"`, `agent_id`, `lead_id`;
   - `account_active`: the account is not disabled or suspended, and the profile is complete. `profile_complete` and `suspended` are also
@@ -107,8 +117,9 @@ Without `apply`, each form is a dry run. The values are run parameters and never
 | `sales_api_log` | the call log |
 | `sales_attributions/{uid}` | `agentId`, `leadId`, `userCode`, `via`, `at`. One agent per account. |
 | `sales_payments/{eventId}` | the ledger |
-| `sales_invites`, `sales_outbox` | step 2 and step 3 |
-| `sales_rate` | per-agent lookup counters |
+| `sales_invites/{invite_id}` | `channel`, `uid`, `userCode`, `agentId`, `leadId`, `hint` (masked), `createdAt`, `expiresAt`, `sends[]`. No name is stored. The link's token is kept only as a hash in `auth_password_invites/{uid}` (category `sales_invite`). |
+| `sales_outbox` | step 3 |
+| `sales_rate/{agent}_{hour}` | per-agent hourly counters (`lookups`, `invites`) |
 
 ## Decisions (owner, 14 Dec 2026)
 - A phone invite is a WhatsApp join link that is valid 24 h. It creates no account: the lead signs up with email, Google or Apple. There

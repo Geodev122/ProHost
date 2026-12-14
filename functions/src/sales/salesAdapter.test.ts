@@ -1,8 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { LOOKUPS_PER_HOUR, runSalesOp, SalesDeps, SalesError, salesRefusal, salesSettingsFrom, STATUS_MAX, UserRow } from "./salesAdapter";
+import { LOOKUPS_PER_HOUR, runSalesOp, SalesDeps, SalesError, salesRefusal, salesSettingsFrom, STATUS_MAX, tagDecision, UserRow } from "./salesAdapter";
 import { emailHint, phoneHint, userCodeOf, statusView } from "./salesView";
 import type { PaymentEvent } from "./paymentsLedger";
+import type { InviteRow } from "./salesInvites";
 
 const NOW = Date.UTC(2026, 11, 14, 12, 0, 0);
 const CONSOLE = "run-console@social-agent-999.iam.gserviceaccount.com";
@@ -22,6 +23,10 @@ function fakeDeps(over: Partial<SalesDeps> = {}) {
   ]);
   const attrs = new Map([["uid-a", { agentId: "agent-1", leadId: "lead-1" }], ["uid-c", { agentId: "agent-2", leadId: "lead-9" }]]);
   let slots = 0;
+  let inviteSlots = 0;
+  const invites = new Map<string, InviteRow>();
+  const joined = new Set<string>(["uid-a", "uid-b", "uid-c"]);
+  const mails: string[] = [];
   const deps: SalesDeps = {
     usersByCode: async (codes) => new Map(codes.filter((c) => users.has(c)).map((c) => [c, users.get(c)!])),
     attributions: async (uids) => new Map(uids.filter((u) => attrs.has(u)).map((u) => [u, attrs.get(u)!])),
@@ -29,9 +34,32 @@ function fakeDeps(over: Partial<SalesDeps> = {}) {
     payments: async () => [],
     takeLookupSlot: async () => ++slots <= LOOKUPS_PER_HOUR,
     log: async (e) => { logs.push(e.op); },
+    takeInviteSlot: async () => ++inviteSlots <= 30,
+    inviteByEmail: async (req, ctx, now) => {
+      if (req.email === "guest@example.com") return { status: "already_exists" };
+      const uid = `uid-${req.email}`;
+      users.set("U-NEW001", { uid, code: "U-NEW001", profile: null, disabled: false, email: req.email, authName: req.name });
+      attrs.set(uid, { agentId: ctx.agentId, leadId: ctx.leadId });
+      invites.set("inv_aaaaaaaa", { inviteId: "inv_aaaaaaaa", channel: "email", uid, userCode: "U-NEW001", agentId: ctx.agentId, leadId: ctx.leadId, hint: "n***@example.com", createdAt: now, expiresAt: now + 86_400_000, sends: [now] });
+      mails.push(req.email);
+      return { status: "invited", userCode: "U-NEW001", inviteId: "inv_aaaaaaaa", expiresAt: now + 86_400_000, mailQueued: true };
+    },
+    invites: async (agentId) => [...invites.values()].filter((r) => !agentId || r.agentId === agentId),
+    inviteById: async (id) => invites.get(id) ?? null,
+    joinedUids: async (uids) => new Set(uids.filter((u) => joined.has(u))),
+    resendEmailInvite: async (row, now) => {
+      row.sends.push(now); row.expiresAt = now + 86_400_000; mails.push(row.uid ?? "");
+      return { expiresAt: row.expiresAt, mailQueued: true };
+    },
+    tag: async (req, reassign) => {
+      const existing = attrs.get(req.uid) ?? null;
+      const decision = tagDecision(existing, req.agentId, reassign);
+      if (decision === "create" || decision === "reassign") attrs.set(req.uid, { agentId: req.agentId, leadId: req.leadId });
+      return { decision, holder: attrs.get(req.uid)! };
+    },
     ...over,
   };
-  return { deps, logs };
+  return { deps, logs, attrs, invites, joined, mails };
 }
 const CTX = { agent_id: "agent-1", lead_id: "lead-1" };
 
@@ -107,4 +135,78 @@ test("masking helpers", () => {
   assert.equal(phoneHint("12"), null);
   assert.equal(emailHint("rima@example.com"), "r***@example.com");
   assert.equal(emailHint("no-at"), null);
+});
+
+test("B5 tagAgent: one agent per account; same agent is a no-op; another agent is a conflict that never names them", async () => {
+  const { deps, attrs } = fakeDeps();
+  const first = (await runSalesOp("tagAgent", { ...CTX, user_id: "U-BBBBBB" }, deps, NOW)).result as Record<string, unknown>;
+  assert.deepEqual(first, { user_id: "U-BBBBBB", tagged: true, agent_id: "agent-1", lead_id: "lead-1", already: false, reassigned: false });
+  assert.deepEqual(attrs.get("uid-b"), { agentId: "agent-1", leadId: "lead-1" });
+  const again = (await runSalesOp("tagAgent", { agent_id: "agent-1", lead_id: "lead-2", user_id: "U-BBBBBB" }, deps, NOW)).result as Record<string, unknown>;
+  assert.equal(again.already, true);
+  assert.equal(again.lead_id, "lead-1", "the first lead stays");
+  await assert.rejects(runSalesOp("tagAgent", { ...CTX, user_id: "U-CCCCCC" }, deps, NOW), (e: SalesError) => e.status === 409 && e.code === "conflict" && !e.message.includes("agent-2"));
+  await assert.rejects(runSalesOp("tagAgent", { ...CTX, user_id: "U-ZZZZZZ" }, deps, NOW), (e: SalesError) => e.status === 404);
+  // once tagged, getStatus answers for it
+  const st = (await runSalesOp("getStatus", { ...CTX, user_ids: ["U-BBBBBB"] }, deps, NOW)).result as { users: Array<{ status: string }> };
+  assert.equal(st.users[0].status, "ok");
+});
+
+test("B5 retagAgent: admin only, needs a target and a reason", async () => {
+  const { deps, attrs } = fakeDeps();
+  const args = { ...CTX, user_id: "U-CCCCCC", to_agent_id: "agent-3", to_lead_id: "lead-7", reason: "agent left" };
+  await assert.rejects(runSalesOp("retagAgent", args, deps, NOW), (e: SalesError) => e.status === 403);
+  await assert.rejects(runSalesOp("retagAgent", { ...args, as_admin: true, reason: "" }, deps, NOW), (e: SalesError) => e.code === "reason_required");
+  await assert.rejects(runSalesOp("retagAgent", { ...args, as_admin: true, to_agent_id: "" }, deps, NOW), (e: SalesError) => e.code === "bad_target");
+  const r = (await runSalesOp("retagAgent", { ...args, as_admin: true }, deps, NOW)).result as Record<string, unknown>;
+  assert.equal(r.reassigned, true);
+  assert.deepEqual(attrs.get("uid-c"), { agentId: "agent-3", leadId: "lead-7" });
+});
+
+test("tagDecision", () => {
+  assert.equal(tagDecision(null, "a", false), "create");
+  assert.equal(tagDecision({ agentId: "a", leadId: "l" }, "a", false), "same");
+  assert.equal(tagDecision({ agentId: "a", leadId: "l" }, "b", false), "conflict");
+  assert.equal(tagDecision({ agentId: "a", leadId: "l" }, "b", true), "reassign");
+  assert.equal(tagDecision({ agentId: "a", leadId: "l" }, "a", true), "same");
+});
+
+test("B3 inviteAccount by email: validates, answers already_exists, returns the reserved code; phone waits for the app", async () => {
+  const { deps, mails } = fakeDeps();
+  await assert.rejects(runSalesOp("inviteAccount", { ...CTX, name: "R", email: "new@example.com" }, deps, NOW), (e: SalesError) => e.code === "bad_request");
+  await assert.rejects(runSalesOp("inviteAccount", { ...CTX, name: "Rima", email: "new@example.com", phone: "+96170123456" }, deps, NOW), (e: SalesError) => e.code === "bad_request");
+  await assert.rejects(runSalesOp("inviteAccount", { ...CTX, name: "Rima", phone: "+96170123456" }, deps, NOW), (e: SalesError) => e.status === 501);
+  assert.deepEqual((await runSalesOp("inviteAccount", { ...CTX, name: "Rima", email: "Guest@Example.com" }, deps, NOW)).result, { status: "already_exists" });
+  const r = (await runSalesOp("inviteAccount", { ...CTX, name: "Nadia  Khoury", email: "new@example.com" }, deps, NOW)).result as Record<string, unknown>;
+  assert.equal(r.status, "invited");
+  assert.equal(r.user_id, "U-NEW001");
+  assert.deepEqual(mails, ["new@example.com"]);
+  // linked at once: getStatus answers for the invited account before it registers
+  const st = (await runSalesOp("getStatus", { ...CTX, user_ids: ["U-NEW001"] }, deps, NOW)).result as { users: Array<Record<string, unknown>> };
+  assert.equal(st.users[0].status, "ok");
+  assert.equal(st.users[0].account_active, false);
+  assert.equal(st.users[0].profile_complete, false);
+});
+
+test("B3 invites are rate-limited per agent", async () => {
+  const { deps } = fakeDeps({ takeInviteSlot: async () => false });
+  await assert.rejects(runSalesOp("inviteAccount", { ...CTX, name: "Rima", email: "new@example.com" }, deps, NOW), (e: SalesError) => e.status === 429);
+});
+
+test("B3 resendInvite and getInvites: own invites only, 3 mails a day, never after registration", async () => {
+  const { deps, joined } = fakeDeps();
+  await runSalesOp("inviteAccount", { ...CTX, name: "Nadia", email: "new@example.com" }, deps, NOW);
+  await assert.rejects(runSalesOp("resendInvite", { agent_id: "agent-2", lead_id: "l", invite_id: "inv_aaaaaaaa" }, deps, NOW), (e: SalesError) => e.status === 404);
+  const again = (await runSalesOp("resendInvite", { ...CTX, invite_id: "inv_aaaaaaaa" }, deps, NOW + 1000)).result as Record<string, unknown>;
+  assert.equal(again.user_id, "U-NEW001");
+  await runSalesOp("resendInvite", { ...CTX, invite_id: "inv_aaaaaaaa" }, deps, NOW + 2000);
+  await assert.rejects(runSalesOp("resendInvite", { ...CTX, invite_id: "inv_aaaaaaaa" }, deps, NOW + 3000), (e: SalesError) => e.status === 429);
+  const list = (await runSalesOp("getInvites", CTX, deps, NOW + 4000)).result as { invites: Array<Record<string, unknown>> };
+  assert.deepEqual(list.invites.map((i) => [i.invite_id, i.status, i.sends]), [["inv_aaaaaaaa", "sent", 3]]);
+  assert.equal(((await runSalesOp("getInvites", { agent_id: "agent-2", lead_id: "l" }, deps, NOW)).result as { invites: unknown[] }).invites.length, 0);
+  const later = (await runSalesOp("getInvites", CTX, deps, NOW + 2 * 86_400_000)).result as { invites: Array<Record<string, unknown>> };
+  assert.equal(later.invites[0].status, "expired");
+  joined.add("uid-new@example.com");
+  await assert.rejects(runSalesOp("resendInvite", { ...CTX, invite_id: "inv_aaaaaaaa" }, deps, NOW + 3 * 86_400_000), (e: SalesError) => e.code === "already_joined");
+  assert.equal(((await runSalesOp("getInvites", CTX, deps, NOW)).result as { invites: Array<Record<string, unknown>> }).invites[0].status, "joined");
 });
