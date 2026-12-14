@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { HttpsError } from "firebase-functions/v2/https";
-import { leadDocId, leadTags, normalizeWhatsApp, officeLeadEmail, ownerAlertText, parseOfficeLead, profession } from "./officeLeads";
+import { formChannel, leadDocId, leadTags, normalizeWhatsApp, officeLeadEmail, officeLeadTags, ownerAlertText, parseOfficeLead, profession } from "./officeLeads";
 
 const form = { name: "Rana K", email: "Rana@Example.com", whatsapp: "00961 76 701 865", profession: "life coach", city: "Beirut", consent: true, utm_source: "instagram", utm_medium: "story" };
 
@@ -39,3 +39,21 @@ test("the admin email escapes the visitor's text and links WhatsApp", () => {
   assert.ok(ownerAlertText(l).includes("+96176701865"));
 });
 
+
+test("a lead from the LinkedIn Page button is labelled LinkedIn; story and untagged leads keep their label", () => {
+  const li = parseOfficeLead({ ...form, utm_source: "linkedin", utm_medium: "page_button", utm_campaign: "li_page" });
+  assert.equal(li.utm, "linkedin / page_button / li_page");
+  assert.equal(formChannel(li.utm), "LinkedIn");
+  assert.ok(officeLeadEmail(li).html.includes("LINKEDIN LEAD"));
+  assert.ok(officeLeadEmail(li).html.includes("linkedin / page_button / li_page"));
+  assert.ok(ownerAlertText(li).startsWith("New office lead (LinkedIn form)"));
+  assert.deepEqual(officeLeadTags(li), [...leadTags(li.profession), "linkedin"]);
+
+  const story = parseOfficeLead(form);
+  assert.ok(officeLeadEmail(story).html.includes("INSTAGRAM STORY LEAD"));
+  assert.ok(ownerAlertText(story).startsWith("New office lead (Instagram story form)"));
+  assert.deepEqual(officeLeadTags(story), leadTags(story.profession));
+  assert.equal(formChannel(""), "Instagram story");
+  assert.equal(formChannel("website / header / seo"), "Website");
+  assert.deepEqual(officeLeadTags({ ...li, origin: "dm" }), leadTags(li.profession), "a DM lead is never tagged linkedin");
+});

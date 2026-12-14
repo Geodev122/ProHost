@@ -47,6 +47,21 @@ export interface OfficeLead {
   origin?: "form" | "dm"; instagram?: string;
 }
 
+/**
+ * Where a form lead came from, read from its UTM source ("linkedin / page_button / li_page"): the label on the admin email and
+ * the owner's alerts. No source or "instagram" keeps the original label (the form started with the Instagram story campaign).
+ */
+export function formChannel(utm: string): "LinkedIn" | "Instagram story" | "Website" {
+  const src = (utm.split(" / ")[0] ?? "").trim().toLowerCase();
+  if (src === "linkedin") return "LinkedIn";
+  return !src || src === "instagram" ? "Instagram story" : "Website";
+}
+
+/** The lead's tags: the office-lead tags plus "linkedin" for a lead from LinkedIn (so the address book can filter them). */
+export function officeLeadTags(l: Pick<OfficeLead, "profession" | "utm" | "origin">): string[] {
+  return [...leadTags(l.profession), ...(l.origin !== "dm" && formChannel(l.utm) === "LinkedIn" ? ["linkedin"] : [])];
+}
+
 /** Validates the form fields; throws HttpsError with a visitor-facing message. */
 export function parseOfficeLead(d: Record<string, unknown>): OfficeLead {
   const email = clip(d.email, 254).toLowerCase();
@@ -74,12 +89,12 @@ export function officeLeadEmail(l: OfficeLead) {
   const rows: Array<[string, string]> = [
     ["Name", l.name], ["Email", l.email], ["WhatsApp", l.whatsapp], ["Profession", l.profession], ["City", l.city],
     ["Language", l.lang], ["Instagram", l.instagram ? `@${l.instagram}` : ""],
-    ["Came from", l.utm || (l.origin === "dm" ? "Instagram DM agent" : "pro-host.tech/list-your-office")], ["Tags", leadTags(l.profession).join(", ")],
+    ["Came from", l.utm || (l.origin === "dm" ? "Instagram DM agent" : "pro-host.tech/list-your-office")], ["Tags", officeLeadTags(l).join(", ")],
   ];
   const table = rows.filter(([, v]) => v).map(([k, v]) =>
     `<tr><td style="padding:6px 14px 6px 0;color:#5B6B7F;font:600 13px/1.5 Arial,sans-serif;white-space:nowrap">${k}</td><td style="padding:6px 0;color:#14213D;font:14px/1.5 Arial,sans-serif">${esc(v)}</td></tr>`).join("");
   const html = `<div style="max-width:560px;margin:0 auto;font-family:Arial,sans-serif">
-<p style="margin:0 0 8px"><span style="display:inline-block;background:#F28C28;color:#fff;border-radius:99px;padding:3px 12px;font:700 12px/1.6 Arial,sans-serif;letter-spacing:.04em">${l.origin === "dm" ? "INSTAGRAM DM LEAD" : "INSTAGRAM STORY LEAD"}</span></p>
+<p style="margin:0 0 8px"><span style="display:inline-block;background:#F28C28;color:#fff;border-radius:99px;padding:3px 12px;font:700 12px/1.6 Arial,sans-serif;letter-spacing:.04em">${l.origin === "dm" ? "INSTAGRAM DM LEAD" : `${formChannel(l.utm).toUpperCase()} LEAD`}</span></p>
 <h1 style="margin:0 0 6px;color:#14213D;font:800 22px/1.25 Arial,sans-serif">${esc(l.name)} wants to list their office</h1>
 <p style="margin:0 0 18px;color:#5B6B7F;font:14px/1.6 Arial,sans-serif">${l.origin === "dm" ? "Registered by the Instagram DM agent (they agreed to be contacted)." : "From the pro-host.tech/list-your-office form."} Reply to this email, or message them on WhatsApp.</p>
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px">${table}</table>
@@ -90,13 +105,13 @@ ${l.message ? `<div style="background:#F6F8FB;border-left:4px solid #F28C28;padd
   return {
     subject: `${OFFICE_SUBJECT_TAG} ${l.name}${l.profession ? ` · ${l.profession}` : ""}${l.city ? ` · ${l.city}` : ""}`.slice(0, 140),
     html, text,
-    headers: { "X-ProHost-Form": "office-lead", "X-ProHost-Tags": leadTags(l.profession).join(", "), "X-Priority": "2", Importance: "high" } as Record<string, string>,
+    headers: { "X-ProHost-Form": "office-lead", "X-ProHost-Tags": officeLeadTags(l).join(", "), "X-Priority": "2", Importance: "high" } as Record<string, string>,
   };
 }
 
 /** The short DM / push text for the owner. */
 export function ownerAlertText(l: OfficeLead): string {
-  return `New office lead (${l.origin === "dm" ? "Instagram DM" : "Instagram story form"}): ${l.name}${l.profession ? `, ${l.profession}` : ""}${l.city ? ` in ${l.city}` : ""}. ` +
+  return `New office lead (${l.origin === "dm" ? "Instagram DM" : `${formChannel(l.utm)} form`}): ${l.name}${l.profession ? `, ${l.profession}` : ""}${l.city ? ` in ${l.city}` : ""}. ` +
     `WhatsApp ${l.whatsapp} · ${l.email}`;
 }
 
@@ -110,7 +125,7 @@ function clientIp(raw: { ip?: string; headers?: Record<string, unknown> } | unde
  * contact book, an admin push, the admin email, an Instagram DM to the owner (24 h window) and WhatsApp (when set up).
  */
 export async function recordOfficeLead(lead: OfficeLead, now: number, channels: OwnerChannels = {}): Promise<Record<string, string>> {
-  const tags = leadTags(lead.profession);
+  const tags = officeLeadTags(lead);
   const message = [`Wants to list their office on ProHost.`, lead.profession && `Profession: ${lead.profession}`,
     lead.city && `City: ${lead.city}`, `WhatsApp: ${lead.whatsapp}`, lead.instagram && `Instagram: @${lead.instagram}`,
     lead.utm && `From: ${lead.utm}`, lead.message].filter(Boolean).join("\n");
@@ -146,7 +161,7 @@ export const websiteOfficeLead = onCall({ ...runAs("auth"), cors: true }, async 
   const data = {
     kind: "office_owner", name: lead.name, email: lead.email, whatsapp: lead.whatsapp, profession: lead.profession, city: lead.city,
     role: lead.profession || "Office owner", need: `list my office${lead.city ? ` (${lead.city})` : ""}`, message: lead.message,
-    lang: lead.lang, instagram: "", consentAt: now, source: "insta_story_form", tags: leadTags(lead.profession), utm: lead.utm,
+    lang: lead.lang, instagram: "", consentAt: now, source: "insta_story_form", tags: officeLeadTags(lead), utm: lead.utm,
     updatedAt: now, synced: false,
   };
   // The agent runs in its own project (plan G1): hand the lead over, so its sheet, the owner's DM and the recording back into

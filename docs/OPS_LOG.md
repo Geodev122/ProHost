@@ -1301,6 +1301,13 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - Owner's "yes, build step 1": the research agent (social agent 6121c18, 8308a83) searches LinkedIn company pages through web
   search, 3 of its 20 daily searches, company pages only (LinkedIn's rules forbid member data for leads); on in dry-run; probe found
   4 company pages for $0.013. Steps 2 and 3 of the LinkedIn plan wait for the owner.
+- 14 Dec, owner's "yes, do step 2 with the tagged Page link": ProHost fab014b1. The LinkedIn kit's Custom button (s13) is now
+  `pro-host.tech/list-your-office?utm_source=linkedin&utm_medium=page_button&utm_campaign=li_page` (was `pro-host.tech/li`, the app
+  stores); kit artifact republished (version 4), the owner had not ticked s13 yet. `officeLeads.ts` labels such a lead LinkedIn: admin
+  email badge "LINKEDIN LEAD", alert "LinkedIn form", address-book tag `linkedin`; Instagram story and DM leads unchanged. These leads
+  reach the admin email, alerts, address book and the agent's Leads tab, not the Premium Leads sheet (research prospects only).
+  Playwright check: the form forwards the three utm values. The owner sets the button by hand (LinkedIn has no API for it).
+  Correction to the 11:45Z entry: the repo is public, so those runs' logs are not private.
 
 ## 2026-12-13 — LinkedIn Community Management API granted (J3)
 - **J3 LinkedIn: Community Management API granted (Development tier).** The owner saw it in the Developer Portal
@@ -1378,3 +1385,19 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
     - `logerrors range:` / `rangejson:` (audit evidence; rangejson commits the masked entries);
     - `ipwhois` takes several IPs, asks the registry from IANA's RDAP bootstrap, and prints abuse contacts.
   - **Runs:** 49155322495, 49155783502, 49156479021, 49156629831, 49156762687, 49156938227, 49157751870.
+- 14 Dec 2026 — Owner asked (other chat) how key e5b6952d… leaked; read only.
+  - **Answer:** the repo `Geodev122/ProHost` is PUBLIC. Commit `2d2b36d3` (5 Oct 20:30 UTC) stored the key base64-encoded in
+    `.env.example` (`PLAY_SA_JSON_B64`). It was created at 05:58 UTC that day by the owner's account; its only legitimate use was a Claude
+    session at 09:57.
+  - **Ruled out:**
+    - all refs: a blob scan, plain and base64;
+    - 1,233 Actions job logs from 5–29 Oct;
+    - forks; social-agent; the other repos; Drive; Gmail.
+  - **42 calls:** 19 allowed, 23 denied; no secret value read, Gemini never ran.
+  - **Also exposed:** the upload keystore and its passwords, the FCM server key, 5 API keys (names in `docs/GCP_IAM.md` 14 Dec).
+  - The reply could not be delivered (the other chat had ended), so it was given in this session.
+  - **Owner steps U1–U6:** `docs/OWNER_TODO.md`. Docs corrected: no longer "private repo".
+  - **Runs:** 49159139502 (key creation).
+- 14 Dec 2026 — `logerrors rangejson` now hides a person's IP (only service-account calls keep theirs), in the committed file and the log.
+  The key-creation evidence file (run 49159139502) had the owner's IP; it is masked in the tree. Still public: that run's Actions log,
+  and the file in git history (commit `d4c5b1c`). Deleting the run log and any history rewrite wait for the owner's OK.

@@ -4,7 +4,18 @@
 (newest additions included) until the owner marks them done or decides otherwise. Add new items the moment they arise.
 Update the status column and date when something changes. Never put secrets here.
 
-Last updated: 13 Dec 2026
+Last updated: 14 Dec 2026
+
+## New 14 Dec 2026 — URGENT: the ProHost repository is public (how key e5b6952d… leaked)
+The stolen key was in `.env.example` (base64), committed on 5 Oct, in this **public** repo. Details: `docs/GCP_IAM.md` 14 Dec. In order:
+| # | Step | Where |
+|---|---|---|
+| U1 | Delete key e5b6952d… (makes the public copy useless) | Cloud console › IAM & Admin › Service accounts › App Engine default › Keys › bin |
+| U2 | Decide: make the repo private? Copies already taken stay out there. Private repos have limited free Actions minutes; this repo ran 485 runs in 3 weeks. Nothing depends on it being public | GitHub › ProHost › Settings › General › Danger Zone › Change visibility |
+| U3 | Request an upload key reset: the keystore and its passwords are public. The new keystore goes into GitHub secrets, never the repo | Play Console › Test and release › App integrity › App signing |
+| U4 | Regenerate or restrict `GOOGLE_API_KEY`, `GOOGLE_DEVELOPER_API_KEY`, `MAPS_API_KEY`, `PLACES_API_KEY`; restrict the Firebase key to the apps; delete the legacy FCM server key. Check whether any belongs to the AI Studio project "Huda" (suspended 16 Nov) | Cloud console › APIs & Services › Credentials |
+| U5 | Delete the secret variables of the Claude Code environment "Setup" (or the environment) | claude.ai › Code › Settings › Environments |
+| U6 | OK for Claude to blank the values in `.env.example` (no build reads it), and after U3 to move the keystore into a secret | tell Claude |
 
 ## New 13 Dec 2026 — prospect research agent (moved to the social agent; `docs/RESEARCH_AGENT.md`)
 Done: the research_token (System User, never expires) is saved in the social agent console; Business Discovery, hashtag search, web
@@ -13,8 +24,10 @@ search and the sheet work; a dry run found 20 prospects (8 for the sheet) for $0
 1. Done 13 Dec 04:07Z: ON in dry-run (owner's "on"). Runs hourly 07:00–14:00 Beirut, digest 19:00 Beirut to admin@pro-host.tech.
 2. Done 13 Dec 11:45Z: the digest goes to your Gmail too (`adaptermail add` here, `researchsetup to=…` in the social agent).
    Done 13 Dec (your "yes, build step 1"): LinkedIn company pages through web search, on in dry-run (company pages only,
-   never a person; LinkedIn is never opened). Not approved yet: Page button link with `utm_source=linkedin`, LinkedIn lead forms +
-   Lead Sync, and dropping the comment text from the interested-commenter email.
+   never a person; LinkedIn is never opened). Done 14 Dec (your "yes, do step 2"): leads from the Page button arrive marked LinkedIn.
+   **Your step:** Page admin › Edit page › Header › Buttons › Custom button, "Visit website", link
+   `https://pro-host.tech/list-your-office?utm_source=linkedin&utm_medium=page_button&utm_campaign=li_page` (kit item s13), then tick it.
+   Not approved yet: LinkedIn lead forms + Lead Sync (step 3), and dropping the comment text from the interested-commenter email.
 3. Check the dry-run digest for three days, then say "go live". After that: OK to delete the 10 old Lead Engine routines (all disabled).
 4. Meta App Review for **Page Public Metadata Access** (Pages search; texts in the social agent's `docs/RESEARCH_AGENT.md`).
 5. Optional: remove `run-triggers@prohost-f766f` from the ProHost Premium Leads sheet's sharing (it now uses `run-agent@social-agent-999`).
