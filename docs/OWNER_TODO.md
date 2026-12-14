@@ -18,12 +18,13 @@ The stolen key was in `.env.example` (base64), committed on 5 Oct, in this **pub
 | U6 | OK for Claude to blank the values in `.env.example` (no build reads it), and after U3 to move the keystore into a secret | tell Claude |
 
 ## New 14 Dec 2026 — sales agent platform (in the social agent, social-agent-999; its `docs/SALES_PLATFORM.md`)
-Agents can't sign up or change their password: you create each agent in Sales › Agents › "Add an agent" and give them the email and
-password (your words, 14 Dec). Claude couldn't switch the sign-in settings: the social agent's accounts lack the role (HTTP 403).
+No sign-up: you create each agent in Sales › Agents › "Add an agent" and give them the email and first password; they can change it
+or reset it, and you can set a new one or force a reset (your words, 14 Dec). Claude couldn't switch the sign-in settings: the
+social agent's accounts lack the role (HTTP 403).
 | # | Step | Where |
 |---|---|---|
 | S1 | Email/Password › Enable (leave "Email link" off); then Settings › User actions › untick "Enable create (sign-up)" | Firebase console › social-agent-999 › Authentication › Sign-in method |
-| S2 | Give `run-agent@social-agent-999` the role **Firebase Authentication Admin**. Until then "Add an agent" fails | Cloud console › social-agent-999 › IAM & Admin › IAM › run-agent@ › Edit › Add role |
+| S2 | Give `run-agent@social-agent-999` the role **Firebase Authentication Admin**. Until then adding agents and setting or resetting their passwords fail | Cloud console › social-agent-999 › IAM & Admin › IAM › run-agent@ › Edit › Add role |
 | S3 | Identity Platform (two-step codes) still needs your direct OK; it can't be undone | tell Claude |
 | S4 | Migration: Sheet sync in Premium Management, add the Lead Engine Excel file, dry run, read the report, then Import | social agent console › Sales › Migration |
 | S5 | Later: confirm 35 days against Google Play payouts (wallet) | tell Claude |
