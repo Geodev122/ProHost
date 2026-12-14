@@ -1470,3 +1470,8 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   `salesadapter` (49373474103): not configured yet, queue empty. **Android 1.0.61 (61) released on Play production at 100 %**
   (release-bundle 49371039221; notes en-GB). iOS CI on main was cancelled once without a macOS runner (infra) and re-run.
   Lead Engine told (B3 phone, app release, B6 contract; still needs their runtime account and push URL).
+- 14 Dec 2026 ~21:10Z — **iOS 1.0.5 (34) submitted for App Review** (`WAITING_FOR_REVIEW`, release after approval).
+  ios-testflight 49371115347 was cancelled once without a macOS runner (0 steps) and re-run: attempt 2 uploaded 1.0.5 (34) at
+  20:57 UTC (CFBundleVersion read from the IPA). Snapshot 49392641925: build 34 VALID. ios-inspect 49392926407
+  `newversion,info,version,build,submit`: version 1.0.5 created, subtitle / description / keywords / promotional text from
+  `metadata.json`, What's New EN + AR (no emoji), build 34 attached, submitted. 1.0.4 stays on sale until approval.

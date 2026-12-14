@@ -774,3 +774,5 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   agent-draft banner, EN + AR strings). Next: CI, then the Android + iOS release, then B6. Details: `docs/OPS_LOG.md` 14 Dec.
 - 14 Dec 2026 — §132 step 3: B6 payment events to the console (`sales/salesPush.ts`: queue, push with an ID token, retries,
   alert, backfill on link, voided-purchase sweep). Sends once the console gives its push URL. Details: `docs/OPS_LOG.md` 14 Dec.
+- 14 Dec 2026 — §132 release: Android 1.0.61 on Play production at 100 % (in Google review), iOS 1.0.5 (34) submitted for App
+  Review. Both carry the join link and the agent-draft card. Details: `docs/OPS_LOG.md` 14 Dec.

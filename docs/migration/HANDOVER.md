@@ -17,7 +17,7 @@ Detailed history: `PROGRESS.md` (newest at the bottom), operations: `docs/OPS_LO
 - Sales agent platform Part B (§132, 14 Dec): `salesAdapter` B1–B5, the phone join links (`claimJoinLink`, `/join`) and the B6
   push (`sales/salesPush.ts`) are deployed (97 functions, `prodcheck` clean). Contract `docs/SALES_API.md`. Waiting for Lead Engine:
   the console's runtime account and push URL (Maintenance `salesadapter caller … / push … apply`). Android 1.0.61 (released to Play
-  production 14 Dec, in review) and iOS 1.0.5 carry the join link and the agent-draft card.
+  production 14 Dec, in review) and iOS 1.0.5 (build 34, submitted for App Review 14 Dec) carry the join link and the agent-draft card.
 - Website: 3D home page on `/` and `/ar` (`public/home3d.*`, `node scripts/website/check-home3d.js`), no "studio" wording;
   Netlify is the host (its HTTPS certificate waits for the domain's DNS records).
 - Payments checked read-only 10 Dec: Play 4 base plans active + `red-december`; App Store 4 subscriptions approved + REDDECEMBER.
