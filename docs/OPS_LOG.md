@@ -1401,3 +1401,10 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 14 Dec 2026 — `logerrors rangejson` now hides a person's IP (only service-account calls keep theirs), in the committed file and the log.
   The key-creation evidence file (run 49159139502) had the owner's IP; it is masked in the tree. Still public: that run's Actions log,
   and the file in git history (commit `d4c5b1c`). Deleting the run log and any history rewrite wait for the owner's OK.
+- 14 Dec 2026 — **Sales agent platform Part A, step 1, is live in the social agent** (Geodev122/social-agent, `docs/SALES_PLATFORM.md`).
+  Part B (the app API in prohost-f766f) belongs to the cross-platform session. Spec Verify result for Part B:
+  - Payment data lives in `subscriptions/{linkKey(purchaseToken)}` with `userId`.
+  - Google Play reaches us through `playBillingRtdn` (unmatched events go to `play_billing_unresolved`). The App Store reaches us
+    through `appStoreNotifications` and `verifyAppleTransaction`.
+  - There are no web payments.
+  - So Part B's verified payment events must cover both stores in one format.
