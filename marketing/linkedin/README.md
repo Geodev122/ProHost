@@ -94,9 +94,9 @@ Community Management API: approved 13 Dec 2026 (Development tier) and connected 
 
   ```
   Visit website
-  https://pro-host.tech/li
+  https://pro-host.tech/list-your-office?utm_source=linkedin&utm_medium=page_button&utm_campaign=li_page
   ```
-  pro-host.tech/li already exists: it opens the right store on each phone and is counted as LinkedIn traffic.
+  Changed 14 Dec 2026 (your OK): the button opens the office-owner form, tagged LinkedIn, so a lead from it arrives marked LinkedIn (admin email, alerts, address book). If you already set pro-host.tech/li (the app stores), replace it with this link; the posts still link to the app.
 - **Arabic version** (Edit page › Page info › Manage languages (Add language › Arabic))
 
   ```

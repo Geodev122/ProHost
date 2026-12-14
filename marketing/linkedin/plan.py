@@ -51,8 +51,10 @@ PAGE = {
          "note": "Tick Primary. The street address is optional: leave it empty if it would be a home address. This is the only place "
                  "that names a country or city: captions, slides and the website stay without one."},
         {"id": "s13", "label": "Custom button", "where": "Edit page › Header › Buttons › Custom button",
-         "value": "Visit website\nhttps://pro-host.tech/li",
-         "note": "pro-host.tech/li already exists: it opens the right store on each phone and is counted as LinkedIn traffic."},
+         "value": "Visit website\nhttps://pro-host.tech/list-your-office?utm_source=linkedin&utm_medium=page_button&utm_campaign=li_page",
+         "note": "Changed 14 Dec 2026 (your OK): the button opens the office-owner form, tagged LinkedIn, so a lead from it arrives "
+                 "marked LinkedIn (admin email, alerts, address book). If you already set pro-host.tech/li (the app stores), replace it "
+                 "with this link; the posts still link to the app."},
         {"id": "s14", "label": "Arabic version", "where": "Edit page › Page info › Manage languages (Add language › Arabic)",
          "value": "Name: ProHost\n\nTagline:\nأجّر مكاتب وعيادات واستوديوهات بالساعة، بالشيفت، باليوم أو بالشهر. على Google Play و App Store.\n\n"
                   "Overview:\n"
