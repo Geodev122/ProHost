@@ -17,6 +17,17 @@ The stolen key was in `.env.example` (base64), committed on 5 Oct, in this **pub
 | U5 | Delete the secret variables of the Claude Code environment "Setup" (or the environment) | claude.ai › Code › Settings › Environments |
 | U6 | OK for Claude to blank the values in `.env.example` (no build reads it), and after U3 to move the keystore into a secret | tell Claude |
 
+## New 14 Dec 2026 — sales agent platform (in the social agent, social-agent-999; its `docs/SALES_PLATFORM.md`)
+Agents can't sign up or change their password: you create each agent in Sales › Agents › "Add an agent" and give them the email and
+password (your words, 14 Dec). Claude couldn't switch the sign-in settings: the social agent's accounts lack the role (HTTP 403).
+| # | Step | Where |
+|---|---|---|
+| S1 | Email/Password › Enable (leave "Email link" off); then Settings › User actions › untick "Enable create (sign-up)" | Firebase console › social-agent-999 › Authentication › Sign-in method |
+| S2 | Give `run-agent@social-agent-999` the role **Firebase Authentication Admin**. Until then "Add an agent" fails | Cloud console › social-agent-999 › IAM & Admin › IAM › run-agent@ › Edit › Add role |
+| S3 | Identity Platform (two-step codes) still needs your direct OK; it can't be undone | tell Claude |
+| S4 | Migration: Sheet sync in Premium Management, add the Lead Engine Excel file, dry run, read the report, then Import | social agent console › Sales › Migration |
+| S5 | Later: confirm 35 days against Google Play payouts (wallet) | tell Claude |
+
 ## New 13 Dec 2026 — prospect research agent (moved to the social agent; `docs/RESEARCH_AGENT.md`)
 Done: the research_token (System User, never expires) is saved in the social agent console; Business Discovery, hashtag search, web
 search and the sheet work; a dry run found 20 prospects (8 for the sheet) for $0.19. Nothing to create in ProHost: **no**

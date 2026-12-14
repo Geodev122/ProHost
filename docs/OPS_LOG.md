@@ -1412,3 +1412,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   Sales › Migration in its console). It reads the old lead lists (the agent's store, Premium Leads, Target Population, IG
   Automations, and the Lead Engine export as a file), shows a dry-run report, and imports only after Georges has read it. Nothing
   changes in ProHost; the old sheets become read-only, then archived, after the import (owner).
+- 14 Dec 2026 ~16:40Z — Sales platform A1 update built in the social agent (Geodev122/social-agent): the admin creates each agent's
+  account with a password the admin sets; agents can't sign up or change it. Switching on Email/Password and off sign-up failed with
+  HTTP 403 (the social agent's deploy account has no sign-in role), and its runtime account has no Firebase Authentication role:
+  owner items S1–S2 in `docs/OWNER_TODO.md`. Nothing changed in ProHost.
