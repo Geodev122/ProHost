@@ -284,3 +284,7 @@ No IAM change was made here.
   added or removed. Its callers are allowed by email in `app_config/sales_adapter` (Google ID tokens; no key files on either side).
 - The Play and Apple handlers (run-billing) now also read Play's Orders API for the payments ledger; run-billing already holds every
   Play permission.
+- B6 (step 3): `salesPaymentToConsole`, `salesLinkBackfill` (Firestore triggers) and `salesPushRetry` (every 15 minutes) run as
+  `run-triggers`; the console accepts pushes signed by that account's ID token (minted from the metadata server, no key, no new
+  role). `salesVoidedSweep` (daily, Play `voidedpurchases.list`) runs as `run-billing`, which holds Play's financial-data
+  permission. No role was added or removed.

@@ -160,3 +160,7 @@ History below: how the agent worked while it lived in ProHost (paths no longer e
 - Never add an op that publishes, deletes, changes a price or edits an existing listing. `getStatus` answers `not_linked` for
   unknown, unlinked and other agents' accounts alike (no existence oracle); only `lookupUser` sees an unlinked account, masked
   (`•••123`, `a***@domain`) and rate-limited (120 per agent per hour). The view rules are pure (`sales/salesView.ts`) and tested.
+- B6 (`sales/salesPush.ts`): only verified ledger rows (`sales_payments`) of linked accounts are pushed, never anything the app
+  reports. Queue `sales_outbox` (create-if-absent per event id), POST with a run-triggers ID token, 15-minute retries, one admin
+  alert after 3 days, give up after 14; linking an account sends this month's rows. Store test purchases only with `pushTest`. The
+  console de-duplicates by `event_id`; keep each event's content stable (`pushBody` is the contract, tested).

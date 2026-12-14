@@ -12,7 +12,8 @@ Status, 14 Dec 2026:
 - **Built (step 2c):** B3 phone invites (a WhatsApp join link) with the app's `claimJoinLink`, the `/join` page and the app's handling
   of the link and the agent-draft card. The server side answers as soon as it is deployed; a person is linked once they open the
   link in an app version that has the update (until then the agent links them by User ID with `lookupUser` + `tagAgent`).
-- **Coming:** the push to the console (B6, step 3).
+- **Built (step 3):** B6, verified payment events pushed to the console (below). It sends once the console's push URL is set
+  (Maintenance `salesadapter push <url> apply`); until then events wait in the queue.
 
 ## Calling it
 - **Endpoint:** `POST https://<salesAdapter's Cloud Run URL>` (europe-west1). Maintenance `salesadapter` prints the host. Every call
@@ -119,21 +120,69 @@ Status, 14 Dec 2026:
   - cancellation: auto-renew turned off, amount 0;
   - refund.
 - Free periods (REDDECEMBER, trials) are recorded with amount 0.
-- **Step 3 (B6 push):** each linked user's events go through `sales_outbox` to the console's `pushUrl`. The fields are event_id,
-  user_id, store, type, amount, currency, plan and date (UTC).
-  - Each push is a POST with a Google ID token minted by ProHost's runtime account, with audience `pushAudience`.
-  - It is retried every 15 minutes until a 2xx; after 3 days of failures the admin is alerted.
-  - Linking a user sends this month's events.
-  - The console should de-duplicate by `event_id`.
+
+## B6: payment events pushed to the console (`functions/src/sales/salesPush.ts`)
+- **What goes:** every row of the verified ledger above for an account linked to an agent, once. Nothing for unlinked accounts.
+  Store test purchases (Play license testers, App Store sandbox) go only while `pushTest` is on (Maintenance `salesadapter pushtest
+  on apply`, for an end-to-end check).
+- **How:** one `POST <pushUrl>` per event, `Content-Type: application/json`, `Authorization: Bearer <Google ID token>`.
+  - The token is minted by ProHost's runtime account `run-triggers@prohost-f766f.iam.gserviceaccount.com` (no key file), with
+    audience `pushAudience` (by default the push URL itself). The console checks the signature, the audience and that email.
+  - Any 2xx means received. Anything else, a timeout (20 s) or no answer is retried every 15 minutes. After 3 days of failures the
+    admins get one alert (push + email); after 14 days the event is given up (Maintenance `salesadapter` shows the counts).
+  - An event can arrive more than once (a retry after a lost answer), always with the same content: **de-duplicate by `event_id`.**
+  - Events of one account are not guaranteed to arrive in order: order by `date`.
+- **When:** at once when the store's notification is verified. A Play payment whose amount the Orders API has not given yet waits up
+  to 24 h for it, then goes with `amount: null`. Linking an account (tagAgent, an email invite, a join link, an admin move) sends
+  its events of this month (Asia/Beirut calendar month). A daily sweep of Play's voided purchases catches a refund whose
+  notification was missed.
+- **Body** (version 1):
+
+```json
+{
+  "version": 1,
+  "event_id": "gp:GPA.3301-2233-4455-66778",
+  "user_id": "U-AB12CD",
+  "agent_id": "agent-7",
+  "lead_id": "lead-42",
+  "store": "google_play",
+  "type": "purchase",
+  "amount": 4.49,
+  "amount_micros": 4490000,
+  "currency": "USD",
+  "plan": "single",
+  "interval": "monthly",
+  "product_id": "package_single_mrr",
+  "plan_id": "single-monthly",
+  "date": "2026-12-14T19:00:00.000Z",
+  "month": "2026-12",
+  "test": false
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `event_id` | unique and stable (table above) |
+| `user_id` | the account code (`U-…`); ProHost's internal ids never leave ProHost |
+| `agent_id`, `lead_id` | the link at the time the event was queued |
+| `store` | `google_play` or `app_store` |
+| `type` | `purchase` (first payment), `renewal`, `cancellation` (auto-renew turned off; amount 0), `refund` |
+| `amount`, `amount_micros`, `currency` | what the store charged or refunded, in the buyer's currency, as a positive number (a refund's `type` says it is one); 0 for a free period (REDDECEMBER, trials); null only when the store gave no amount |
+| `plan`, `interval` | `single` (1 listing) or `unlimited`; `monthly` or `yearly` |
+| `product_id`, `plan_id` | the store's ids (Play base plan; App Store product) |
+| `date`, `month` | when it happened (UTC) and its Asia/Beirut month |
+| `test` | true only for store test purchases (sent only while `pushTest` is on) |
 
 ## Config (`app_config/sales_adapter`, server-only)
-The fields are `audience` (the function's URL), `callers` (the console's runtime account), `pushUrl` and `pushAudience`.
+The fields are `audience` (the function's URL), `callers` (the console's runtime account), `pushUrl`, `pushAudience`, `pushTest`
+(store test purchases too, default off) and `alertTo` (B6 alerts, default admin@pro-host.tech).
 
 Maintenance `salesadapter`:
-- empty code: show the state (masked);
+- empty code: show the state (masked) and the B6 queue as counts (pending, failing with the last error codes, sent, given up);
 - `audience apply`;
 - `caller <service-account email> apply`;
-- `push <https URL> apply`.
+- `push <https URL> apply`;
+- `pushtest on|off apply`.
 
 Without `apply`, each form is a dry run. The values are run parameters and never committed.
 
@@ -144,7 +193,7 @@ Without `apply`, each form is a dry run. The values are run parameters and never
 | `sales_attributions/{uid}` | `agentId`, `leadId`, `userCode`, `via`, `at`. One agent per account. |
 | `sales_payments/{eventId}` | the ledger |
 | `sales_invites/{invite_id}` | `channel`, `uid`, `userCode`, `agentId`, `leadId`, `hint` (masked), `createdAt`, `expiresAt`, `sends[]`; a phone invite also `tokenHash` and, once claimed, `uid`, `userCode`, `joinedAt`. No name is stored. An email link's token is kept only as a hash in `auth_password_invites/{uid}` (category `sales_invite`). |
-| `sales_outbox` | step 3 |
+| `sales_outbox/{eventId}` | the B6 queue: `uid`, `agentId`, `leadId`, `userCode`, `state` (pending, sent, expired), `attempts`, `createdAt`, `nextAt`, `firstFailAt`, `lastStatus`, `lastError` (an HTTP status or error kind, never a body), `sentAt`, `alertedAt`, `leaseUntil` |
 | `sales_rate/{agent}_{hour}` | per-agent hourly counters (`lookups`, `invites`) |
 
 ## Decisions (owner, 14 Dec 2026)

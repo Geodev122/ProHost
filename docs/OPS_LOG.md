@@ -1458,3 +1458,9 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   `FirebaseFunctionsClient.kt` replaced the file's tail (the `GrantLookupResult` … `AttendeeBookingStats` data classes). Restored
   from the previous commit with the method inside the class (ab979dc). Lesson in `docs/claude/kotlin-compose.md`. Release prepared:
   Android 1.0.61 (notes `docs/release/1.0.61-notes.txt`), iOS 1.0.5 What's New; NIGHTHAWK 0 critical / 0 high.
+- 14 Dec 2026 — Sales API step 3 (B6) built: `sales/salesPush.ts`. Verified ledger rows of linked accounts are queued once in
+  `sales_outbox` and POSTed to the console's push URL with a `run-triggers` ID token (no key); 15-minute retries
+  (`salesPushRetry`), one admin alert after 3 days, given up after 14; `salesLinkBackfill` sends this month's rows when an account
+  is linked; `salesVoidedSweep` (daily, run-billing) reads Play's voided purchases of the last 3 days. Store test purchases only
+  with `pushTest`. Maintenance `salesadapter` shows the queue as counts and takes `pushtest on|off`. Tests: functions 340/340,
+  e2e flows 15/15 (queue: linked once, unlinked / test / older month never, backfill on link). No IAM change (`GCP_IAM.md`).

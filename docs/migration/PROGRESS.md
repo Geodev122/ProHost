@@ -772,3 +772,5 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   Next: the app's "review and publish" card, B3 phone join links, then B6 push. Details: `docs/OPS_LOG.md` 14 Dec.
 - 14 Dec 2026 — §132 step 2c: B3 phone join links (server, `claimJoinLink`, `/join` page) and the app side (join link handling,
   agent-draft banner, EN + AR strings). Next: CI, then the Android + iOS release, then B6. Details: `docs/OPS_LOG.md` 14 Dec.
+- 14 Dec 2026 — §132 step 3: B6 payment events to the console (`sales/salesPush.ts`: queue, push with an ID token, retries,
+  alert, backfill on link, voided-purchase sweep). Sends once the console gives its push URL. Details: `docs/OPS_LOG.md` 14 Dec.

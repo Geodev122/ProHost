@@ -442,3 +442,52 @@ test("blocking someone closes the pair's pending requests (neutral reason)", asy
   assert.ok(!/block/i.test(b.rejectionReason ?? ""), "the reason never names a block");
   await callable("unblockUser", hostToken, { targetUid: SPEC3 });
 });
+
+// B6 (docs/SALES_API.md): verified ledger rows of accounts linked to a sales agent are queued for the console once; nothing
+// else is. With no push URL configured (as here) the queue waits: no attempt, no alert.
+test("sales console push: a linked account's verified payment is queued once; unlinked, store-test and older months are not; linking queues this month's", async () => {
+  const month = (ms) => {
+    const p = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Beirut", year: "numeric", month: "2-digit" }).formatToParts(new Date(ms));
+    return `${p.find((x) => x.type === "year").value}-${p.find((x) => x.type === "month").value}`;
+  };
+  const now = Date.now();
+  const row = (eventId, uid, over = {}) => ({
+    eventId, uid, store: "google_play", type: "purchase", amountMicros: 4490000, currency: "USD", productId: "package_single_mrr",
+    planId: "single-monthly", tier: "single", interval: "monthly", at: now, month: month(now), ref: eventId.slice(3),
+    verifiedBy: "play_orders_api", test: false, userCode: null, recordedAt: now, ...over,
+  });
+  const outbox = (id) => db.collection("sales_outbox").doc(id).get();
+  const pay = (r) => db.collection("sales_payments").doc(r.eventId).set(r);
+
+  await pay(row("gp:E2E-UNLINKED-1", "e2e-sales-unlinked"));
+  await db.collection("sales_attributions").doc("e2e-sales-1").set({ agentId: "agent-e2e", leadId: "lead-1", userCode: "U-E2ES01", via: "tag", at: now });
+  await pay(row("gp:E2E-LINKED-1", "e2e-sales-1"));
+  await pay(row("gp:E2E-LINKED-TEST", "e2e-sales-1", { test: true }));
+  const queued = await waitFor("linked payment queued", async () => (await outbox("gp:E2E-LINKED-1")).data());
+  assert.equal(queued.state, "pending");
+  assert.equal(queued.agentId, "agent-e2e");
+  assert.equal(queued.leadId, "lead-1");
+  assert.equal(queued.userCode, "U-E2ES01");
+  assert.equal(queued.attempts, 0, "no push URL: nothing was sent");
+
+  // Payments made before the account was linked: this month's go when the link is made, older months' do not.
+  const lastMonth = now - 40 * 24 * 3600 * 1000;
+  await pay(row("gp:E2E-BEFORE-LINK", "e2e-sales-2"));
+  await pay(row("gp:E2E-LAST-MONTH", "e2e-sales-2", { at: lastMonth, month: month(lastMonth) }));
+  await new Promise((r) => setTimeout(r, 1500));
+  assert.equal((await outbox("gp:E2E-BEFORE-LINK")).exists, false, "not linked yet");
+  await db.collection("sales_attributions").doc("e2e-sales-2").set({ agentId: "agent-e2e", leadId: "lead-2", userCode: "U-E2ES02", via: "join", at: now });
+  const backfilled = await waitFor("this month's payment queued on link", async () => (await outbox("gp:E2E-BEFORE-LINK")).data());
+  assert.equal(backfilled.leadId, "lead-2");
+
+  await new Promise((r) => setTimeout(r, 1500));
+  assert.equal((await outbox("gp:E2E-UNLINKED-1")).exists, false, "an unlinked account's payment is never queued");
+  assert.equal((await outbox("gp:E2E-LINKED-TEST")).exists, false, "a store test purchase is not queued");
+  assert.equal((await outbox("gp:E2E-LAST-MONTH")).exists, false, "an older month is not sent on link");
+
+  // A repeat write of the same ledger row does not queue it again.
+  await db.collection("sales_payments").doc("gp:E2E-LINKED-1").update({ completedAt: now });
+  await new Promise((r) => setTimeout(r, 1500));
+  const same = (await outbox("gp:E2E-LINKED-1")).data();
+  assert.equal(same.createdAt, queued.createdAt);
+});
