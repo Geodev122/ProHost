@@ -1385,3 +1385,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   - The reply could not be delivered (the other chat had ended), so it was given in this session.
   - **Owner steps U1–U6:** `docs/OWNER_TODO.md`. Docs corrected: no longer "private repo".
   - **Runs:** 49159139502 (key creation).
+- 14 Dec 2026 — `logerrors rangejson` now hides a person's IP (only service-account calls keep theirs), in the committed file and the log.
+  The key-creation evidence file (run 49159139502) had the owner's IP; it is masked in the tree. Still public: that run's Actions log,
+  and the file in git history (commit `d4c5b1c`). Deleting the run log and any history rewrite wait for the owner's OK.

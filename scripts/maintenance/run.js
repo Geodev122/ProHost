@@ -1067,7 +1067,12 @@ async function auditEvidence(from, to, text, raw = false) {
   }
   notice(`evidence ${from}..${to} "${text}": ${rows.length} audit entries, ${pages + (token ? 0 : 1)} page(s), ${token ? "NOT complete (cap reached)" : "complete"}`);
   const byIp = {};
+  // A person's own IP is personal data (the repo and its Actions logs are public): only service-account calls keep theirs.
+  const personIp = (e) => !String(((e.protoPayload || {}).authenticationInfo || {}).principalEmail || "").endsWith(".gserviceaccount.com");
   for (const e of rows) {
+    if (personIp(e) && e.protoPayload && e.protoPayload.requestMetadata && e.protoPayload.requestMetadata.callerIp) {
+      e.protoPayload.requestMetadata.callerIp = "(person's IP, not recorded)";
+    }
     if (raw) {
       const line = JSON.stringify(e)
         .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, (m) => (m.endsWith(".gserviceaccount.com") ? m : maskEmail(m)))

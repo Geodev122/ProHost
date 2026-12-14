@@ -68,7 +68,8 @@ staged rollouts is history.**
   job if any stay on old code. A new server task answering "unknown task" = check that step first.
 - Maintenance output and secret masking (13 Dec 2026): GitHub masks a multi-line secret (the `FIREBASE_SERVICE_ACCOUNT` JSON) line by
   line, so a bare `{` or `}` in a job log turns into `***`, and even base64 lines can hit a masked fragment. To keep exact data
-  from a run (e.g. `logerrors rangejson` audit entries), write it to a file and let the workflow commit it, masked first in code.
+  from a run (e.g. `logerrors rangejson` audit entries), write it to a file and let the workflow commit it, masked first in code. The repo and its Actions logs are public: mask a
+  person's email and IP too, not only secrets (14 Dec 2026: the owner's IP reached the log and a committed file once).
   Actions artifacts are not reachable from Claude sessions: their storage host is blocked. Public RDAP: `rdap.org` answers 403
   to GitHub runners; `ipwhois` asks the registry named in IANA's bootstrap (`data.iana.org/rdap/ipv4.json`).
 - A function whose Cloud Run service still binds a secret the code no longer declares (the retired
