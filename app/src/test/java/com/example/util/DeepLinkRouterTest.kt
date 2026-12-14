@@ -20,7 +20,7 @@ class DeepLinkRouterTest {
     fun `every vector routes as recorded`() {
         val file = listOf("../tests/vectors/deep-links.json", "tests/vectors/deep-links.json").map(::File).first { it.exists() }
         val cases = Json.parseToJsonElement(file.readText()).jsonObject.getValue("cases").jsonArray
-        assertTrue(cases.size >= 18)
+        assertTrue(cases.size >= 22)
         for (case in cases) {
             val obj = case.jsonObject
             val name = obj.str("name")
@@ -37,6 +37,7 @@ class DeepLinkRouterTest {
             assertEquals("$name: emailVerified", expected.getValue("emailVerified").jsonPrimitive.boolean, route.emailVerified)
             assertEquals("$name: isRedeem", expected.getValue("isRedeem").jsonPrimitive.boolean, route.isRedeem)
             assertEquals("$name: promoCode", expected.str("promoCode"), route.promoCode)
+            assertEquals("$name: joinToken", expected.str("joinToken"), route.joinToken)
         }
     }
 }

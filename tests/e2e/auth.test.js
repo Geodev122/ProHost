@@ -209,6 +209,36 @@ test("sales invite by email: no password, 24 h set-password link, linked to the 
   await waitFor("reserved code", async () => (await db.collection("user_profiles").doc(user.uid).get()).data()?.displayCode === out.userCode);
 });
 
+test("sales invite by phone: a 24 h join link, no account; the app's claim after registration links the account once", async () => {
+  const { inviteByPhone } = require("./lib/sales/salesInvites");
+  const req = { name: "Phone Lead", channel: "phone", email: null, phone: "+96170990001" };
+  const out = await inviteByPhone(req, "agent-e2e", "lead-phone", Date.now());
+  assert.equal(out.status, "invited");
+  assert.match(out.joinUrl, /^https:\/\/pro-host\.tech\/join\/[A-Za-z0-9_-]{24}$/);
+  const token = out.joinUrl.split("/").pop();
+  const row = (await db.collection("sales_invites").doc(out.inviteId).get()).data();
+  assert.equal(row.uid, null, "no account is made");
+  assert.ok(!JSON.stringify(row).includes(token), "only the token's hash is stored");
+  assert.ok(!JSON.stringify(row).includes("Phone Lead"), "no name stored");
+
+  const { body } = await signUp("phone.lead@e2e.test", "Secret123");
+  assert.equal((await callable("claimJoinLink", { token }, body.idToken)).error?.status, "FAILED_PRECONDITION", "registered first");
+  await db.collection("user_profiles").doc(body.localId).set({ role: "SPECIALIST", fullName: "Phone Lead", email: "phone.lead@e2e.test", phone: "+96170990001" });
+  const code = await waitFor("U- code", async () => (await db.collection("user_profiles").doc(body.localId).get()).data()?.displayCode);
+  assert.equal((await callable("claimJoinLink", { token: "nope" }, body.idToken)).error?.status, "INVALID_ARGUMENT");
+  assert.equal((await callable("claimJoinLink", { token })).error?.status, "UNAUTHENTICATED");
+  assert.deepEqual((await callable("claimJoinLink", { token }, body.idToken)).result, { outcome: "linked" });
+  const attr = (await db.collection("sales_attributions").doc(body.localId).get()).data();
+  assert.deepEqual([attr.agentId, attr.leadId, attr.userCode, attr.via], ["agent-e2e", "lead-phone", code, "join"]);
+  const claimed = (await db.collection("sales_invites").doc(out.inviteId).get()).data();
+  assert.deepEqual([claimed.uid, claimed.userCode], [body.localId, code]);
+  assert.deepEqual((await callable("claimJoinLink", { token }, body.idToken)).result, { outcome: "already_linked" }, "the same person again");
+  const other = await signUp("someone.else@e2e.test", "Secret123");
+  await db.collection("user_profiles").doc(other.body.localId).set({ role: "SPECIALIST", fullName: "Someone", email: "someone.else@e2e.test", phone: "" });
+  assert.deepEqual((await callable("claimJoinLink", { token }, other.body.idToken)).result, { outcome: "invalid" }, "a used link");
+  assert.deepEqual(await inviteByPhone(req, "agent-other", "lead-x", Date.now()), { status: "already_exists" }, "the number is on a profile now");
+});
+
 test("retirement switch: with legacyEmailSignIn=false the old code callables answer 'update the app'", async () => {
   const before = await callable("sendEmailOtp", { email: "legacy@e2e.test" });
   assert.deepEqual(before.result, { ok: true });

@@ -141,6 +141,8 @@ class MainActivity : ComponentActivity() {
         }
         if (route.emailVerified) emailVerifiedDeepLink = true
         if (route.isRedeem) com.example.data.billing.PendingPromoCode.offer(route.promoCode)
+        // A sales agent's WhatsApp join link (pro-host.tech/join/{token}): kept until the person is registered, then claimed.
+        com.example.data.sales.PendingJoinLink.offer(route.joinToken, com.example.util.nowMillis())
         route.tab?.let { targetTab = it }
     }
 

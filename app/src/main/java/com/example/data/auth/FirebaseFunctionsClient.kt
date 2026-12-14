@@ -591,60 +591,15 @@ open class FirebaseFunctionsClient : com.example.data.gateway.FunctionsGateway {
             return tokenResult.claims["role"] as? String
         }
     }
+
+    /** A sales agent's join link (functions/src/sales/joinLink.ts); the token is never logged. */
+    override suspend fun claimJoinLink(token: String): Result<String> {
+        return try {
+            val reply = functions.getHttpsCallable("claimJoinLink").call(mapOf("token" to token)).await()
+            Result.success((reply.data as? Map<*, *>)?.get("outcome") as? String ?: "invalid")
+        } catch (e: Exception) {
+            Log.w(tag, "claimJoinLink failed: ${(e as? com.google.firebase.functions.FirebaseFunctionsException)?.code}")
+            Result.failure(e)
+        }
+    }
 }
-
-data class GrantLookupResult(
-    val uid: String,
-    val email: String,
-    val fullName: String,
-    val role: String,
-    val hasProfile: Boolean,
-    val isSuspended: Boolean,
-    val isDisabled: Boolean,
-    val ownerPackageId: String?,
-    val ownerPackageExpiryMillis: Long?,
-    val activeListingCount: Int,
-    val displayCode: String = ""
-)
-
-data class GrantResult(
-    val role: String,
-    val packageId: String,
-    val expiryMillis: Long?,
-    val restoredListings: Int
-)
-
-data class AdminAnalytics(
-    /** (UTC day start millis, upgrades that day), ascending. */
-    val upgrades: List<Pair<Long, Int>>,
-    val upgradesTotal: Int,
-    val proHostsWithoutDate: Int,
-    val listingsTotal: Int,
-    val undatedListings: Int,
-    /** Empty when a single country is selected. */
-    val byCountry: Map<String, Int>,
-    val byCity: Map<String, Int>,
-    val bySpaceType: Map<String, Int>,
-    val divisionsBySpaceType: Map<String, Map<String, Int>>,
-    val countries: List<String>,
-    /** Booking requests in range by renting strategy; "PER_ATTENDEE" is its own row. */
-    val bookingMix: List<BookingMixRow> = emptyList(),
-    val attendeeStats: AttendeeBookingStats = AttendeeBookingStats()
-)
-
-data class BookingMixRow(
-    val key: String,
-    val label: String,
-    val requests: Int,
-    val accepted: Int,
-    val acceptedRevenueUsd: Double
-)
-
-data class AttendeeBookingStats(
-    val requests: Int = 0,
-    val accepted: Int = 0,
-    val acceptedAttendees: Int = 0,
-    val avgGroupSize: Double = 0.0
-)
-
-/** What changeSlotPrice did: bookings affected and how each was handled. */

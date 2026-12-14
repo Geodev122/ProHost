@@ -5,6 +5,8 @@ package com.example.util
  * parts and applies the [Route]. The cases live in tests/vectors/deep-links.json so Android and iOS route identically.
  *
  *  - https://pro-host.tech/listing/{spaceId}?room={roomId}  → listing page ([ListingDeepLink])
+ *  - https://pro-host.tech/join/{token}                      → a sales agent's WhatsApp join link: the token waits in
+ *                                                               [com.example.data.sales.PendingJoinLink] until the person is registered
  *  - prohost://verify-email/success                         → "email verified" return
  *  - prohost://redeem?code=XXXX                             → Premium with the Redeem sheet pre-filled
  *  - prohost://{owner_subscriptions|profile|owner_hub|my_bookings|discovery} → that tab
@@ -24,13 +26,17 @@ object DeepLinkRouter {
         /** True for a redeem link: the platform hands [promoCode] (may be null) to the pending-promo holder. */
         val isRedeem: Boolean = false,
         val promoCode: String? = null,
+        /** A sales agent's join token (pro-host.tech/join/{token}); null when absent or malformed. Never logged. */
+        val joinToken: String? = null,
     )
 
     fun route(link: Link): Route {
         val isProhost = link.scheme == "prohost"
         val isShare = link.host == "pro-host.tech" && link.path?.startsWith("/listing/") == true
+        val isJoin = link.scheme == "https" && link.host == "pro-host.tech" && link.path?.startsWith("/join/") == true
         val source = when {
             isShare -> "share_link"
+            isJoin -> "join_link"
             isProhost && link.host == "verify-email" -> "email"
             isProhost && link.host == "redeem" -> "promo_link"
             isProhost -> "prohost_scheme"
@@ -42,14 +48,18 @@ object DeepLinkRouter {
         val tabFromHost = if (isProhost && !emailVerified) TAB_BY_HOST[link.host] else null
         return Route(
             source = source,
-            analyticsTarget = if (isShare) "space_details" else link.host,
+            analyticsTarget = if (isShare) "space_details" else if (isJoin) "join" else link.host,
             tab = tabFromHost ?: if (isRedeem) "owner_subscriptions" else null,
             listing = ListingDeepLink.parse(link.scheme, link.host, link.path, link.room),
             emailVerified = emailVerified,
             isRedeem = isRedeem,
             promoCode = if (isRedeem) link.code else null,
+            joinToken = if (isJoin) link.path?.removePrefix("/join/")?.trim('/')?.takeIf { JOIN_TOKEN.matches(it) } else null,
         )
     }
+
+    /** Same shape the server checks (functions/src/sales/salesInvites.ts isJoinToken). */
+    private val JOIN_TOKEN = Regex("^[A-Za-z0-9_-]{20,64}$")
 
     private val TAB_BY_HOST = mapOf(
         "owner_subscriptions" to "owner_subscriptions",

@@ -69,3 +69,7 @@
   on the cards under the map in the same room colour. Colours live in `shared/.../ui/map/MarkerColors.kt` (an admin's Schema
   `markerColor` still wins); the drawing is done once in `shared/.../ui/map/MarkerArt.kt` and used by both Android and iOS. Never add a
   second, platform-specific marker drawing.
+- Shell banners (14 Dec 2026): at most one line under the top bar on the main pages. A sales agent's draft waiting for its owner
+  (`SpaceListing.awaitsHostApproval`, read from the server-only `preparedByAgent` / `approvedByHostAt`) shows `AgentDraftBanner` (the
+  shared `ProHostAlertBanner`; Review → the draft's Manage page with a live plan, else Premium) and takes the place of Red December.
+  `pro-host.tech/join/*` is an App Link / Universal Link next to `/listing/*` (manifest, `public/.well-known/apple-app-site-association`).

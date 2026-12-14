@@ -2,8 +2,10 @@
  * B3 inviteAccount for the sales console (docs/SALES_API.md). An email invite creates the account without a password, reserves its
  * U- code, links it to the agent and mails a 24 h "choose your password" button (passwordSetupLink: confirm on GET, act on POST,
  * then Firebase's own reset page, so no password passes through our code). The person then signs in and registers in the app as
- * usual, which records their consent. A phone invite (owner, 14 Dec 2026: a WhatsApp join link, no SMS) comes with the app's
- * /join handling.
+ * usual, which records their consent. A phone invite (owner, 14 Dec 2026: a WhatsApp join link, no SMS, no phone sign-in) creates
+ * no account: it returns a 24 h link https://pro-host.tech/join/<token> that the agent sends on WhatsApp. The person installs the app
+ * and signs up with email, Google or Apple; once registered, the app hands the token to `claimJoinLink` (joinLink.ts), which links the
+ * account to the agent. Only the token's hash is stored.
  */
 import { createHash, randomBytes } from "crypto";
 import * as logger from "firebase-functions/logger";
@@ -15,7 +17,7 @@ import { salesInviteTemplate } from "../lib/emailTemplates";
 import { isPlausibleEmail } from "../lib/emailRateLimit";
 import { reserveDisplayCode } from "../lib/displayCode";
 import { INVITES, inviteUrl, isNoAccountError } from "../auth/passwordReset";
-import { emailHint } from "./salesView";
+import { emailHint, phoneHint } from "./salesView";
 
 export const SALES_INVITES = "sales_invites";
 export const SALES_INVITE_TTL_MS = 24 * 3600 * 1000;
@@ -163,6 +165,54 @@ export async function inviteById(inviteId: string): Promise<InviteRow | null> {
   if (!/^inv_[A-Za-z0-9_-]{6,40}$/.test(inviteId)) return null;
   const snap = await getFirestore().collection(SALES_INVITES).doc(inviteId).get();
   return snap.exists ? (snap.data() as InviteRow) : null;
+}
+
+/** Where a phone invite's link points; the app opens it (App Links / Universal Links), otherwise the website's join page. */
+export const JOIN_BASE = "https://pro-host.tech/join/";
+const JOIN_TOKEN = /^[A-Za-z0-9_-]{20,64}$/;
+export const isJoinToken = (t: unknown): t is string => typeof t === "string" && JOIN_TOKEN.test(t);
+export const joinTokenHash = (token: string) => sha256(token);
+
+export type PhoneInviteOutcome =
+  | { status: "already_exists" }
+  | { status: "invited"; inviteId: string; joinUrl: string; expiresAt: number };
+
+/** B3 by phone: a WhatsApp number already on a profile answers already_exists; otherwise a 24 h join link, and no account. */
+export async function inviteByPhone(req: InviteRequest & { phone: string }, agentId: string, leadId: string, now: number): Promise<PhoneInviteOutcome> {
+  const db = getFirestore();
+  const taken = await db.collection("user_profiles").where("phone", "==", req.phone).limit(1).get();
+  if (!taken.empty) return { status: "already_exists" };
+  const token = randomBytes(18).toString("base64url");
+  const inviteId = `inv_${randomBytes(9).toString("base64url")}`;
+  const expiresAt = now + SALES_INVITE_TTL_MS;
+  await db.collection(SALES_INVITES).doc(inviteId).create({
+    inviteId, channel: "phone", uid: null, userCode: null, agentId, leadId, hint: phoneHint(req.phone), tokenHash: sha256(token),
+    createdAt: now, expiresAt, sends: [now],
+  });
+  logger.info("sales_invite_sent", { channel: "phone", agent: agentId, invite: inviteId });
+  return { status: "invited", inviteId, joinUrl: JOIN_BASE + token, expiresAt };
+}
+
+/** A new 24 h join link for a phone invite (the old link stops working); the agent sends it again. */
+export async function resendPhoneInvite(row: InviteRow, now: number): Promise<{ expiresAt: number; joinUrl: string }> {
+  const token = randomBytes(18).toString("base64url");
+  const expiresAt = now + SALES_INVITE_TTL_MS;
+  await getFirestore().collection(SALES_INVITES).doc(row.inviteId).update({ tokenHash: sha256(token), expiresAt, sends: [...row.sends, now].slice(-20) });
+  logger.info("sales_invite_resent", { channel: "phone", agent: row.agentId, invite: row.inviteId });
+  return { expiresAt, joinUrl: JOIN_BASE + token };
+}
+
+export type ClaimOutcome = "linked" | "already_linked" | "expired" | "invalid";
+
+/**
+ * What a join-link claim does (pure; unit-tested). One agent per account: an account that already has an agent stays with it, and
+ * the answer never says which. A link already used by someone else is invalid; the same person again is idempotent.
+ */
+export function claimDecision(invite: { channel: string; uid: string | null; expiresAt: number } | null, claimer: string, hasAgent: boolean, now: number): ClaimOutcome {
+  if (!invite || invite.channel !== "phone") return "invalid";
+  if (invite.uid) return invite.uid === claimer ? "already_linked" : "invalid";
+  if (now > invite.expiresAt) return "expired";
+  return hasAgent ? "already_linked" : "linked";
 }
 
 /** Mails a new 24 h link for an email invite (the old link stops working). */

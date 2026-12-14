@@ -9,6 +9,8 @@ import com.example.data.repository.ProHostRepository
 /** Callables the repository tests reach, answered locally instead of by Cloud Functions. */
 open class FakeFunctionsClient : FirebaseFunctionsClient() {
     override suspend fun setListingVerification(spaceId: String, verified: Boolean): Result<Unit> = Result.success(Unit)
+    val joinClaims = mutableListOf<String>()
+    override suspend fun claimJoinLink(token: String): Result<String> { joinClaims += token; return Result.success("linked") }
     override suspend fun recordAuditLog(actionType: String, details: String, severity: String): Result<Unit> = Result.success(Unit)
 
     /** Last changeSlotPrice payload; set [changeSlotPriceError] to make the call fail. */

@@ -52,6 +52,15 @@ function fakeDeps(over: Partial<SalesDeps> = {}) {
       row.sends.push(now); row.expiresAt = now + 86_400_000; mails.push(row.uid ?? "");
       return { expiresAt: row.expiresAt, mailQueued: true };
     },
+    inviteByPhone: async (req, ctx, now) => {
+      if (req.phone === "+96170000001") return { status: "already_exists" };
+      invites.set("inv_phone001", { inviteId: "inv_phone001", channel: "phone", uid: null, userCode: null, agentId: ctx.agentId, leadId: ctx.leadId, hint: "•••456", createdAt: now, expiresAt: now + 86_400_000, sends: [now] });
+      return { status: "invited", inviteId: "inv_phone001", joinUrl: "https://pro-host.tech/join/tok1", expiresAt: now + 86_400_000 };
+    },
+    resendPhoneInvite: async (row, now) => {
+      row.sends.push(now); row.expiresAt = now + 86_400_000;
+      return { expiresAt: row.expiresAt, joinUrl: `https://pro-host.tech/join/tok${row.sends.length}` };
+    },
     recentDrafts: async (uid, agentId) => drafts.filter((d) => d.uid === uid && d.agentId === agentId).length,
     createDraft: async (uid, ownerName, fields, photos, agent) => {
       drafts.push({ uid, ownerName, title: fields.title, photos: photos.length, agentId: agent.agentId });
@@ -177,11 +186,10 @@ test("tagDecision", () => {
   assert.equal(tagDecision({ agentId: "a", leadId: "l" }, "a", true), "same");
 });
 
-test("B3 inviteAccount by email: validates, answers already_exists, returns the reserved code; phone waits for the app", async () => {
+test("B3 inviteAccount by email: validates, answers already_exists, returns the reserved code", async () => {
   const { deps, mails } = fakeDeps();
   await assert.rejects(runSalesOp("inviteAccount", { ...CTX, name: "R", email: "new@example.com" }, deps, NOW), (e: SalesError) => e.code === "bad_request");
   await assert.rejects(runSalesOp("inviteAccount", { ...CTX, name: "Rima", email: "new@example.com", phone: "+96170123456" }, deps, NOW), (e: SalesError) => e.code === "bad_request");
-  await assert.rejects(runSalesOp("inviteAccount", { ...CTX, name: "Rima", phone: "+96170123456" }, deps, NOW), (e: SalesError) => e.status === 501);
   assert.deepEqual((await runSalesOp("inviteAccount", { ...CTX, name: "Rima", email: "Guest@Example.com" }, deps, NOW)).result, { status: "already_exists" });
   const r = (await runSalesOp("inviteAccount", { ...CTX, name: "Nadia  Khoury", email: "new@example.com" }, deps, NOW)).result as Record<string, unknown>;
   assert.equal(r.status, "invited");
@@ -231,4 +239,21 @@ test("B4 createDraftListing: linked accounts only, a new draft with the owner's 
   await assert.rejects(runSalesOp("createDraftListing", { ...CTX, user_id: "U-AAAAAA", fields, photos: ["aGVsbG8="] }, deps, NOW), (e: SalesError) => /JPEG, PNG or WebP/.test(e.message));
   for (let i = 0; i < 4; i++) await runSalesOp("createDraftListing", { ...CTX, user_id: "U-AAAAAA", fields }, deps, NOW);
   await assert.rejects(runSalesOp("createDraftListing", { ...CTX, user_id: "U-AAAAAA", fields }, deps, NOW), (e: SalesError) => e.status === 429);
+});
+
+test("B3 inviteAccount by phone: a 24 h WhatsApp join link and no account; resend gives a new link", async () => {
+  const { deps, joined, invites } = fakeDeps();
+  await assert.rejects(runSalesOp("inviteAccount", { ...CTX, name: "Rima", phone: "70 123" }, deps, NOW), (e: SalesError) => e.code === "bad_request");
+  assert.deepEqual((await runSalesOp("inviteAccount", { ...CTX, name: "Rima", phone: "+961 70 000 001" }, deps, NOW)).result, { status: "already_exists" });
+  const r = (await runSalesOp("inviteAccount", { ...CTX, name: "Rima", phone: "00961 70 123 456" }, deps, NOW)).result as Record<string, unknown>;
+  assert.deepEqual(r, { status: "invited", user_id: null, invite_id: "inv_phone001", join_url: "https://pro-host.tech/join/tok1", expires_at: new Date(NOW + 86_400_000).toISOString() });
+  const again = (await runSalesOp("resendInvite", { ...CTX, invite_id: "inv_phone001" }, deps, NOW + 1000)).result as Record<string, unknown>;
+  assert.equal(again.join_url, "https://pro-host.tech/join/tok2");
+  assert.equal(again.user_id, null);
+  // claimed in the app (claimJoinLink): the row gets the account and the code, and getInvites says joined
+  Object.assign(invites.get("inv_phone001")!, { uid: "uid-p", userCode: "U-PHONE1" });
+  joined.add("uid-p");
+  await assert.rejects(runSalesOp("resendInvite", { ...CTX, invite_id: "inv_phone001" }, deps, NOW + 2000), (e: SalesError) => e.code === "already_joined");
+  const list = (await runSalesOp("getInvites", CTX, deps, NOW + 3000)).result as { invites: Array<Record<string, unknown>> };
+  assert.deepEqual(list.invites.map((i) => [i.channel, i.user_id, i.status]), [["phone", "U-PHONE1", "joined"]]);
 });

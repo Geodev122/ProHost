@@ -1447,3 +1447,10 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   own Storage folder, 5 drafts per agent per account per day. Server-only `preparedByAgent`; publishing is the host's approval and
   the publish check stamps `approvedByHostAt` in a transaction (the e2e test caught a double stamp from two near-simultaneous
   writes; fixed). Rules: both fields refused from every client (rules test). Tests: functions 332/332, rules 66/66, e2e flows 14/14.
+- 14 Dec 2026 — B4 deploy: the first main run's Android job failed only because Robolectric could not download its Android jar
+  from Maven (370/601 tests, IOException in MavenArtifactFetcher); re-ran the failed jobs (Android green). Step 2c: B3 phone
+  invites — `inviteAccount` with a phone returns a 24 h `https://pro-host.tech/join/<token>` link and makes no account (only the
+  token's hash stored); new callable `claimJoinLink` (run-auth, `services.map`) links the registered account in a transaction
+  (never over another agent; a used link is invalid for anyone else). App: `/join` App Link + Universal Link (manifest, AASA),
+  `DeepLinkRouter.joinToken` (+4 shared vectors), `PendingJoinLink`, the claim after registration, and `AgentDraftBanner` for a
+  waiting agent draft. Website: bilingual noindex `/join` page. Tests: functions 334/334, e2e auth 8/8.

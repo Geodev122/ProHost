@@ -254,6 +254,23 @@ class ProHostViewModel(
         }
     }
 
+    // A sales agent's WhatsApp join link (pro-host.tech/join/{token}, PendingJoinLink): handed to claimJoinLink once the person
+    // is signed in with a complete profile, then forgotten. Nothing is shown; a failure keeps it for the next start.
+    init {
+        com.example.data.sales.PendingJoinLink.restore(com.example.util.nowMillis())
+        viewModelScope.launch {
+            kotlinx.coroutines.flow.combine(currentUser, com.example.data.sales.PendingJoinLink.token) { user, token ->
+                if (user != null && user.isProfileComplete()) token else null
+            }.distinctUntilChanged().collect { token ->
+                if (token == null) return@collect
+                functionsClient.claimJoinLink(token).onSuccess { outcome ->
+                    com.example.data.sales.PendingJoinLink.clear()
+                    com.example.util.AppLog.i("ProHostVM", "Join link: $outcome")
+                }
+            }
+        }
+    }
+
     // Email + password accounts whose address isn't confirmed yet (Profile shows a reminder).
     private val _needsEmailVerification = MutableStateFlow(false)
     val needsEmailVerification: StateFlow<Boolean> = _needsEmailVerification.asStateFlow()

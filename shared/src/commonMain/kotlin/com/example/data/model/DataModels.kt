@@ -1002,6 +1002,9 @@ data class SpaceListing(
     // restoreListingsAfterRenewal). Admin-SDK-only, same protected-field
     // pattern as isOwnerSuspended — see firestore.rules.
     val isOwnerPackageLapsed: Boolean = false,
+    // A sales agent prepared this draft for the host (`preparedByAgent`, written only by salesAdapter B4) and the host has not
+    // published it yet (`approvedByHostAt` absent). Read-only: never in toFirestoreMap, so a save can't send it (rules refuse it).
+    val awaitsHostApproval: Boolean = false,
     val imageUrls: List<String> = emptyList(),
     val videoTourDurationSec: Int = 10,
     val baseMonthlyRateUsd: Double = 450.0,
@@ -1311,6 +1314,7 @@ data class SpaceListing(
                 isVerified = data["isVerified"] as? Boolean ?: false,
                 isActiveSubscription = data["isActiveSubscription"] as? Boolean ?: true,
                 isOwnerSuspended = data["isOwnerSuspended"] as? Boolean ?: false,
+                awaitsHostApproval = data["preparedByAgent"] is Map<*, *> && data["approvedByHostAt"] == null,
                 isOwnerPackageLapsed = data["isOwnerPackageLapsed"] as? Boolean ?: false,
                 imageUrls = (data["imageUrls"] as? List<*>)?.mapNotNull { it as? String } ?: emptyList(),
                 videoTourDurationSec = (data["videoTourDurationSec"] as? Number)?.toInt() ?: 10,

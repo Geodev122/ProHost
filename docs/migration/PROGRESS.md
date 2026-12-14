@@ -770,3 +770,5 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
 - 14 Dec 2026 — §132 step 2b (server): B4 `createDraftListing` with agent-suggested prices for new drafts only (QuickPrice mirrored
   in TypeScript with shared vectors), `preparedByAgent` / `approvedByHostAt` server-only (rules + tests), approval = publish.
   Next: the app's "review and publish" card, B3 phone join links, then B6 push. Details: `docs/OPS_LOG.md` 14 Dec.
+- 14 Dec 2026 — §132 step 2c: B3 phone join links (server, `claimJoinLink`, `/join` page) and the app side (join link handling,
+  agent-draft banner, EN + AR strings). Next: CI, then the Android + iOS release, then B6. Details: `docs/OPS_LOG.md` 14 Dec.

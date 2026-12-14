@@ -9,7 +9,10 @@ Status, 14 Dec 2026:
 - **Live (step 2a, deployed 14 Dec):** B5 `tagAgent` / `retagAgent` and B3 email invites (`inviteAccount`, `resendInvite`, `getInvites`).
 - **Built (step 2b, server):** B4 `createDraftListing`. The app's "review and publish" card for agent drafts comes with the next app
   release; until then the host finds the draft in My Listings, where it opens and publishes like any draft.
-- **Coming:** B3 phone invites (a WhatsApp join link, with the app update) and the push to the console (B6, step 3).
+- **Built (step 2c):** B3 phone invites (a WhatsApp join link) with the app's `claimJoinLink`, the `/join` page and the app's handling
+  of the link and the agent-draft card. The server side answers as soon as it is deployed; a person is linked once they open the
+  link in an app version that has the update (until then the agent links them by User ID with `lookupUser` + `tagAgent`).
+- **Coming:** the push to the console (B6, step 3).
 
 ## Calling it
 - **Endpoint:** `POST https://<salesAdapter's Cloud Run URL>` (europe-west1). Maintenance `salesadapter` prints the host. Every call
@@ -44,8 +47,8 @@ Status, 14 Dec 2026:
 | `getStatus` (B2) | `user_ids` (≤ 100) | `{users: [...]}` in the order asked; details below. |
 | `tagAgent` (B5) | `user_id` | Links the account to the calling agent and lead: `{user_id, tagged: true, agent_id, lead_id, already, reassigned: false}`. The same agent again changes nothing (`already: true`, the first lead stays). Another agent's account: `409 conflict`, never naming them. Unknown code: `404 not_found`. |
 | `retagAgent` (B5, admin) | `user_id`, `to_agent_id`, `to_lead_id`, `reason` (≤ 200), `as_admin: true` | Moves the account to another agent; the old link is kept in the account's history. `{…, reassigned: true}`. |
-| `inviteAccount` (B3) | `name` (2–100) and exactly one of `email` / `phone` | Email: `{status: "already_exists"}` for an address that has any ProHost account (it is never touched; ask the person for their User ID and use `lookupUser` + `tagAgent`), or `{status: "invited", user_id, invite_id, expires_at, mail_queued}`. The account is created without a password, linked to the agent at once, and the person gets a bilingual mail with a 24 h "Choose my password" button. Then they sign in to the app and register; their User ID stays the one returned here. At most 30 invites per agent per hour. Phone: `501 not_ready` until the app's join-link update. |
-| `resendInvite` (B3) | `invite_id` | A new 24 h link (the old one stops working): `{invite_id, user_id, expires_at, mail_queued}`. Only the agent's own invites (`404` otherwise), at most 3 mails per invite per day (`429`), never after the person registered (`409 already_joined`). |
+| `inviteAccount` (B3) | `name` (2–100) and exactly one of `email` / `phone` | Email: `{status: "already_exists"}` for an address that has any ProHost account (it is never touched; ask the person for their User ID and use `lookupUser` + `tagAgent`), or `{status: "invited", user_id, invite_id, expires_at, mail_queued}`. The account is created without a password, linked to the agent at once, and the person gets a bilingual mail with a 24 h "Choose my password" button. Then they sign in to the app and register; their User ID stays the one returned here. At most 30 invites per agent per hour. Phone: `{status: "already_exists"}` for a WhatsApp number already on a profile, or `{status: "invited", user_id: null, invite_id, join_url, expires_at}`: no account is made; the agent sends `join_url` (`https://pro-host.tech/join/…`, 24 h) on WhatsApp themselves (ProHost sends nothing). The person installs the app, taps the link, and signs up with email, Google or Apple; once registered, the app claims the link and the account is linked to the agent (`getInvites` then shows its `user_id` and `joined`). An account that already has an agent stays with it. |
+| `resendInvite` (B3) | `invite_id` | A new 24 h link (the old one stops working). Email: `{invite_id, user_id, expires_at, mail_queued}`; phone: `{invite_id, user_id: null, join_url, expires_at}` to send again. Only the agent's own invites (`404` otherwise), at most 3 per invite per day (`429`), never after the person registered (`409 already_joined`). |
 | `createDraftListing` (B4) | `user_id`, `fields` (below), `photos` (optional) | A **new** listing in Draft for an account linked to this agent: `{user_id, listing_id: "L-XXXXXX", status: "DRAFT", photos: n}`. It never updates, publishes or prices an existing listing. Not linked: `404 not_linked`. Disabled or suspended account: `409 account_inactive`. Bad fields or photos: `400 bad_request` with the reason. At most 5 drafts per agent per account per day (`429`). |
 | `getInvites` (B3) | none | `{invites: [{invite_id, user_id, channel, hint, lead_id, created_at, expires_at, status: sent|expired|joined, sends}]}`, newest first, at most 200 (an admin call: every agent's, with `agent_id`). |
 
@@ -140,7 +143,7 @@ Without `apply`, each form is a dry run. The values are run parameters and never
 | `sales_api_log` | the call log |
 | `sales_attributions/{uid}` | `agentId`, `leadId`, `userCode`, `via`, `at`. One agent per account. |
 | `sales_payments/{eventId}` | the ledger |
-| `sales_invites/{invite_id}` | `channel`, `uid`, `userCode`, `agentId`, `leadId`, `hint` (masked), `createdAt`, `expiresAt`, `sends[]`. No name is stored. The link's token is kept only as a hash in `auth_password_invites/{uid}` (category `sales_invite`). |
+| `sales_invites/{invite_id}` | `channel`, `uid`, `userCode`, `agentId`, `leadId`, `hint` (masked), `createdAt`, `expiresAt`, `sends[]`; a phone invite also `tokenHash` and, once claimed, `uid`, `userCode`, `joinedAt`. No name is stored. An email link's token is kept only as a hash in `auth_password_invites/{uid}` (category `sales_invite`). |
 | `sales_outbox` | step 3 |
 | `sales_rate/{agent}_{hour}` | per-agent hourly counters (`lookups`, `invites`) |
 

@@ -655,9 +655,30 @@ fun ProHostAppRoot(
                             isOffline = isOfflineMode,
                             syncStatusMessage = syncStatusMessage
                         )
+                        // A sales agent's draft waiting for its owner (docs/SALES_API.md B4): one line on the main pages, ahead of
+                        // Red December. Review opens the draft's Manage page (Edit, Publish) or, without a live plan, Premium first.
+                        var agentDraftHiddenId by remember { mutableStateOf(com.example.ui.components.AgentDraftBannerState.dismissedId()) }
+                        val agentDraft = if (detailedSpace == null && managingSpace == null &&
+                            safeFullScreenDrawerTab != AppNavTab.OwnerSubscriptions.id
+                        ) com.example.ui.components.AgentDraftBannerState.draftFor(currentUser, deepLinkSpaces, agentDraftHiddenId) else null
+                        if (agentDraft != null) {
+                            com.example.ui.components.AgentDraftBanner(
+                                onReview = {
+                                    if (com.example.ui.components.AgentDraftBannerState.canPublish(currentUser, com.example.util.nowMillis())) {
+                                        managingSpace = agentDraft
+                                    } else {
+                                        navigateTo(AppNavTab.OwnerSubscriptions.id)
+                                    }
+                                },
+                                onDismiss = {
+                                    com.example.ui.components.AgentDraftBannerState.dismiss(agentDraft.id)
+                                    agentDraftHiddenId = agentDraft.id
+                                }
+                            )
+                        }
                         // Red December (owner, 1 Dec 2026): one line for people without a plan, on the main pages only.
                         var redDecemberHidden by remember { mutableStateOf(false) }
-                        val showRedDecember = !redDecemberHidden && detailedSpace == null && managingSpace == null &&
+                        val showRedDecember = agentDraft == null && !redDecemberHidden && detailedSpace == null && managingSpace == null &&
                             safeFullScreenDrawerTab != AppNavTab.OwnerSubscriptions.id &&
                             currentUser?.role in setOf(UserRole.SPECIALIST, UserRole.PRO_HOST) &&
                             com.example.ui.components.RedDecemberBannerState.shouldShow(

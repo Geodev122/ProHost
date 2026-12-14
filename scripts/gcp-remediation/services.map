@@ -22,6 +22,7 @@ revokeprohostrole admin
 salesadapter admin
 setaccountsuspended admin
 setlistingverification admin
+claimjoinlink auth
 clickemailotplink auth
 mailingadmincampaign auth
 mailingadmindata auth

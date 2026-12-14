@@ -169,8 +169,8 @@ Written only by `functions/src/sales/` (Admin SDK); rules deny every client, adm
 | Collection | Fields | Writer |
 |---|---|---|
 | `sales_api_log/{auto}` | `op`, `agentId`, `leadId`, `asAdmin`, `userCodes[]`, `outcome` (`ok` / `error:<code>`), `at`, `createdAt` | `salesAdapter`, every call |
-| `sales_attributions/{uid}` | `agentId`, `leadId`, `userCode`, `via` (`tag` / `invite_email` / `admin_reassign`; later `join`), `at`; after an admin move also `reason`, `previous[]` | `tagAgent`, `retagAgent`, `inviteAccount`; read by B1/B2 |
+| `sales_attributions/{uid}` | `agentId`, `leadId`, `userCode`, `via` (`tag` / `invite_email` / `join` / `admin_reassign`), `at`; after an admin move also `reason`, `previous[]` | `tagAgent`, `retagAgent`, `inviteAccount`; read by B1/B2 |
 | `sales_payments/{eventId}` | `eventId`, `uid`, `userCode`, `store` (google_play / app_store), `type` (purchase / renewal / cancellation / refund), `amountMicros` (null until the store confirms), `currency`, `productId`, `planId`, `tier`, `interval`, `at`, `month` (Beirut `YYYY-MM`), `ref` (order or transaction id), `verifiedBy`, `test` | the Play RTDN and Apple handlers after verification |
-| `sales_invites/{inviteId}` | `channel`, `uid`, `userCode`, `agentId`, `leadId`, `hint` (masked email), `createdAt`, `expiresAt`, `sends[]` (no name; the token's hash is in `auth_password_invites/{uid}`, category `sales_invite`) | `inviteAccount`, `resendInvite` |
+| `sales_invites/{inviteId}` | `channel` (email / phone), `uid`, `userCode`, `agentId`, `leadId`, `hint` (masked email or phone), `createdAt`, `expiresAt`, `sends[]`; phone: `tokenHash` (sha256 of the join link's token), then `uid`, `userCode`, `joinedAt` once claimed (no name; an email token's hash is in `auth_password_invites/{uid}`, category `sales_invite`) | `inviteAccount`, `resendInvite`, `claimJoinLink` |
 | `sales_outbox/{eventId}` | payment events waiting for the console push | step 3 |
 | `sales_rate/{agentId}_{hour}` | `lookups`, `invites` (this hour), `expiresAt` | `salesAdapter` (B1, B3) |

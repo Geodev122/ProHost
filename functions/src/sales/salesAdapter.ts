@@ -22,7 +22,7 @@ import { PAYMENTS, PaymentEvent } from "./paymentsLedger";
 import { AccountFacts, ListingCounts, lookupView, statusView, userCodeOf } from "./salesView";
 import {
   EmailInviteOutcome, InviteRequest, inviteByEmail, inviteById, inviteRequestOf, InviteRow, inviteView, INVITES_PER_HOUR, joinedUids,
-  listInvites, resendEmailInvite, SENDS_PER_DAY, sendsToday,
+  inviteByPhone, listInvites, PhoneInviteOutcome, resendEmailInvite, resendPhoneInvite, SENDS_PER_DAY, sendsToday,
 } from "./salesInvites";
 import { DISPLAY_CODES_COLLECTION } from "../lib/displayCode";
 import { createDraft, DraftFields, draftFieldsOf, DRAFTS_PER_ACCOUNT_PER_DAY, PhotoKind, photosOf, recentDrafts, todayUtc } from "./salesDrafts";
@@ -103,6 +103,8 @@ export interface SalesDeps {
   inviteById: (inviteId: string) => Promise<InviteRow | null>;
   joinedUids: (uids: string[]) => Promise<Set<string>>;
   resendEmailInvite: (row: InviteRow, now: number) => Promise<{ expiresAt: number; mailQueued: boolean }>;
+  inviteByPhone: (req: InviteRequest & { phone: string }, ctx: CallContext, now: number) => Promise<PhoneInviteOutcome>;
+  resendPhoneInvite: (row: InviteRow, now: number) => Promise<{ expiresAt: number; joinUrl: string }>;
   /** B4: agent drafts made for this account by this agent in the last day. */
   recentDrafts: (uid: string, agentId: string, now: number) => Promise<number>;
   /** B4: writes the photos and a new DRAFT listing; returns its L- code. */
@@ -172,11 +174,16 @@ export async function runSalesOp(op: unknown, rawArgs: unknown, deps: SalesDeps,
       return { result: { user_id: code, tagged: true, agent_id: holder.agentId, lead_id: holder.leadId, already: decision === "same", reassigned: decision === "reassign" }, codes: [code], ctx };
     }
     // B3: invite someone who has no account yet. Email: account without a password + a 24 h set-password mail.
+    // Phone: a 24 h WhatsApp join link and no account (the person signs up in the app; claimJoinLink links them).
     case "inviteAccount": {
       let req: InviteRequest;
       try { req = inviteRequestOf(args); } catch (e) { throw new SalesError(400, "bad_request", (e as Error).message); }
-      if (req.channel === "phone") throw new SalesError(501, "not_ready", "phone invites (a WhatsApp join link) arrive with the app's join-link update");
       if (!(await deps.takeInviteSlot(ctx.agentId, now))) throw new SalesError(429, "rate_limited", `at most ${INVITES_PER_HOUR} invites per hour`);
+      if (req.channel === "phone") {
+        const out = await deps.inviteByPhone(req as InviteRequest & { phone: string }, ctx, now);
+        if (out.status === "already_exists") return { result: { status: "already_exists" }, codes: [], ctx };
+        return { result: { status: "invited", user_id: null, invite_id: out.inviteId, join_url: out.joinUrl, expires_at: new Date(out.expiresAt).toISOString() }, codes: [], ctx };
+      }
       const out = await deps.inviteByEmail(req as InviteRequest & { email: string }, ctx, now);
       if (out.status === "already_exists") return { result: { status: "already_exists" }, codes: [], ctx };
       return {
@@ -190,8 +197,11 @@ export async function runSalesOp(op: unknown, rawArgs: unknown, deps: SalesDeps,
       if (!row || (!ctx.asAdmin && row.agentId !== ctx.agentId)) throw new SalesError(404, "not_found", "no such invite for this agent");
       const codes = row.userCode ? [row.userCode] : [];
       if (row.uid && (await deps.joinedUids([row.uid])).has(row.uid)) throw new SalesError(409, "already_joined", "this person already registered");
-      if (row.channel !== "email") throw new SalesError(501, "not_ready", "phone invites arrive with the app's join-link update");
-      if (sendsToday(row.sends, now) >= SENDS_PER_DAY) throw new SalesError(429, "rate_limited", `at most ${SENDS_PER_DAY} mails per invite per day`);
+      if (sendsToday(row.sends, now) >= SENDS_PER_DAY) throw new SalesError(429, "rate_limited", `at most ${SENDS_PER_DAY} sends per invite per day`);
+      if (row.channel === "phone") {
+        const fresh = await deps.resendPhoneInvite(row, now);
+        return { result: { invite_id: row.inviteId, user_id: row.userCode, join_url: fresh.joinUrl, expires_at: new Date(fresh.expiresAt).toISOString() }, codes, ctx };
+      }
       const sent = await deps.resendEmailInvite(row, now);
       return { result: { invite_id: row.inviteId, user_id: row.userCode, expires_at: new Date(sent.expiresAt).toISOString(), mail_queued: sent.mailQueued }, codes, ctx };
     }
@@ -310,6 +320,8 @@ export const LIVE_SALES_DEPS: SalesDeps = {
   inviteById,
   joinedUids,
   resendEmailInvite,
+  inviteByPhone: (req, ctx, now) => inviteByPhone(req, ctx.agentId, ctx.leadId, now),
+  resendPhoneInvite,
   recentDrafts,
   createDraft,
   tag: async (req, reassign, now) => {

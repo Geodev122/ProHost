@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { inviteRequestOf, inviteState, normalizePhone, sendsToday } from "./salesInvites";
+import { claimDecision, inviteRequestOf, inviteState, isJoinToken, normalizePhone, sendsToday } from "./salesInvites";
 
 test("phone numbers: international format only", () => {
   assert.equal(normalizePhone("+961 70-123 456"), "+96170123456");
@@ -28,4 +28,19 @@ test("invite state and the daily mail count", () => {
   assert.equal(inviteState({ expiresAt: now - 1 }, false, now), "expired");
   assert.equal(inviteState({ expiresAt: now - 1 }, true, now), "joined");
   assert.equal(sendsToday([now - 25 * 3600 * 1000, now - 3600 * 1000, now], now), 2);
+});
+
+test("join links: token format, and what a claim does", () => {
+  assert.equal(isJoinToken("abcdefghijklmnopqrstuvwx"), true);
+  assert.equal(isJoinToken("short"), false);
+  assert.equal(isJoinToken("abc/def/ghi/jkl/mno/pqr/stu"), false);
+  assert.equal(isJoinToken(42), false);
+  const open = { channel: "phone", uid: null, expiresAt: 2000 };
+  assert.equal(claimDecision(open, "u1", false, 1000), "linked");
+  assert.equal(claimDecision(open, "u1", true, 1000), "already_linked", "one agent per account: the first stays");
+  assert.equal(claimDecision(open, "u1", false, 3000), "expired");
+  assert.equal(claimDecision({ ...open, uid: "u1" }, "u1", true, 3000), "already_linked", "the same person again");
+  assert.equal(claimDecision({ ...open, uid: "u2" }, "u1", false, 1000), "invalid", "used by someone else");
+  assert.equal(claimDecision({ ...open, channel: "email" }, "u1", false, 1000), "invalid");
+  assert.equal(claimDecision(null, "u1", false, 1000), "invalid");
 });
