@@ -83,6 +83,9 @@ History below: how the agent worked while it lived in ProHost (paths no longer e
   approved template with one `{{1}}`, write-only token in server-only `app_config/whatsapp`; never put the token in the sheet).
   The sheet's Leads tab ends with whatsapp, source, tags, profession, city; Status row `health_whatsapp_alerts` shows on/off.
   Shared field rules: `lib/officeLeadFields.ts`. Live check: Maintenance `officeleadsmoke` (form + simulated DM lead).
+  Form leads are labelled by their UTM source (`formChannel`): `utm_source=linkedin` → badge "LINKEDIN LEAD", alert "LinkedIn form",
+  extra tag `linkedin` (`officeLeadTags`); none or `instagram` keeps "Instagram story"; any other source reads "Website". Source codes
+  (`insta_story`, `insta_story_form`) stay as they are. The LinkedIn Page button links here with `utm_campaign=li_page` (14 Dec 2026).
   Story art `marketing/social/story_office(_ar).html` (`story.css`, bundled Inter + Cairo fonts, rendered by `render_posts.py`);
   the link sticker can't be added by the API: the owner posts the Story from the Instagram app.
 - Multi-brand agent (`docs/INSTAGRAM.md` "Multi-brand and platforms", console source `tools/control-room/`): `brands.ts` (profile; ProHost = built-in default,

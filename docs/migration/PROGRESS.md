@@ -758,3 +758,6 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   - Other paths were checked and ruled out.
   - The upload keystore, its passwords and the API keys are exposed too.
   - Owner steps U1–U6 in `OWNER_TODO`; the "private repo" wording is corrected.
+- 14 Dec 2026 — LinkedIn step 2 (owner's OK): the Page's Custom button opens `list-your-office` tagged `utm_source=linkedin`;
+  `officeLeads.ts` labels those leads LinkedIn (email badge, alert, address-book tag `linkedin`). Kit item s13 updated.
+  Details: `docs/OPS_LOG.md` 14 Dec.

@@ -24,8 +24,10 @@ search and the sheet work; a dry run found 20 prospects (8 for the sheet) for $0
 1. Done 13 Dec 04:07Z: ON in dry-run (owner's "on"). Runs hourly 07:00–14:00 Beirut, digest 19:00 Beirut to admin@pro-host.tech.
 2. Done 13 Dec 11:45Z: the digest goes to your Gmail too (`adaptermail add` here, `researchsetup to=…` in the social agent).
    Done 13 Dec (your "yes, build step 1"): LinkedIn company pages through web search, on in dry-run (company pages only,
-   never a person; LinkedIn is never opened). Not approved yet: Page button link with `utm_source=linkedin`, LinkedIn lead forms +
-   Lead Sync, and dropping the comment text from the interested-commenter email.
+   never a person; LinkedIn is never opened). Done 14 Dec (your "yes, do step 2"): leads from the Page button arrive marked LinkedIn.
+   **Your step:** Page admin › Edit page › Header › Buttons › Custom button, "Visit website", link
+   `https://pro-host.tech/list-your-office?utm_source=linkedin&utm_medium=page_button&utm_campaign=li_page` (kit item s13), then tick it.
+   Not approved yet: LinkedIn lead forms + Lead Sync (step 3), and dropping the comment text from the interested-commenter email.
 3. Check the dry-run digest for three days, then say "go live". After that: OK to delete the 10 old Lead Engine routines (all disabled).
 4. Meta App Review for **Page Public Metadata Access** (Pages search; texts in the social agent's `docs/RESEARCH_AGENT.md`).
 5. Optional: remove `run-triggers@prohost-f766f` from the ProHost Premium Leads sheet's sharing (it now uses `run-agent@social-agent-999`).
