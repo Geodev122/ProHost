@@ -15,7 +15,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 | iOS | **1.0.4 live** (build 33, approved and READY_FOR_SALE 11 Dec; subtitle "Clinics, offices & coworking"); the 4 subscriptions APPROVED | 👤 test purchase (B2) → sync proof (B3); 👤 real-iPhone check (B13) |
 | Admin console (web) | live at pro-host.tech/console: all tabs, Bookings, Diagnostics, Change price, header, free Premium grants; listing-wizard web map live 3 Dec, blank until 👤 the key `MAPS_WEB_API_KEY` is added; every admin rules path tested | 👤 walk-through (D7) → fixes (D8, D10) → Android admin removal (D9) |
 | Backend | live (main, deployed 10 Dec, strict prodcheck passes; listing saves replace sent fields with `mergeFields`); Red December offers in both stores; deploy retries quota and IAM-invoker failures; cold starts ~0.3 s (3 Dec); uptime checks on (E10, 5 Dec) | App Check re-measure (E2, 27 Dec; 13 Dec 60.7 %); 👤 security clean-up (E8); cost and resilience backlog (E12) |
-| AI agent | own project social-agent-999 since 1 Dec (1-hour check clean); console app is the main console | G4 clean-up done 10 Dec (agent code out of ProHost, temporary access ended); LinkedIn connected 13 Dec (J3; 👤 build the Page from the kit); 👤 try the redesigned console (K7) |
+| AI agent | own project social-agent-999 since 1 Dec (1-hour check clean); console app is the main console | G4 clean-up done 10 Dec (agent code out of ProHost, temporary access ended); LinkedIn connected 13 Dec, posts P1 and P2 live (J3; 👤 build the Page from the kit); 👤 try the redesigned console (K7) |
 | Marketing | Red December live everywhere (website, agent, push sent 1 Dec); boost ad live on Meta (owner, Arabic reel) and the 3-tile grid row posted 11 Dec (L4 ✅); December kit plan cancelled | 👤 set the bio link; end the campaign after 31 Dec (L7) |
 
 ---
@@ -99,7 +99,9 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
   was already right since the 10 Dec move. **Connected 13 Dec** (owner pressed Connect; read-only `licheck`: token 59 days + refresh,
   3 scopes, organization, switched on); Claude fixed the retired API version (426 on every call → 202607), a stale Channels card,
   post-text escaping and the reply path (social agent deea9e0, f923cb0); the assistant answers Page comments every 90 minutes (Live).
-  Nothing posted. 👤 Standard tier within 12 months
+  Comments were refused (403) until Connect asked for the two `_feed` permissions (acea855); owner reconnected 14 Dec, 5 of 5 scopes.
+  Posted through the API with the owner's yes: P1 PDF (13 Dec, urn:li:ugcPost:7537954424518811648) and P2 video 1 (14 Dec 10:00,
+  urn:li:ugcPost:7538151057697304577; video posts added in 0e4d59d). 👤 Standard tier within 12 months
   (Developer Portal › Products › Request upgrade: form + screen recording). Meanwhile (5 Dec, no Orshot): 👤 Page kit + 12 Page posts 7–30 Dec posted by hand
   from https://claude.ai/artifact/CwRooQ2drJBLTLhw44c29t (`marketing/linkedin/`); Page location Beirut, Lebanon (Page only); founder post
   only after the Page is complete.

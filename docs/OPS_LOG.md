@@ -1332,7 +1332,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   https://lnkd.in/dZrCYkAW, which leads to the full pro-host.tech/get address with its UTM tags (checked from the runner). Owner:
   feature it on the Page (••• › Feature on top of Page) and tick P1 Posted on the kit page (that updates the Calendar task and tells the
   agent).
-- **LinkedIn kit P2 ready, publishing Mon 14 Dec 10:00 Beirut** (owner's request via the other session; his "Yes, tomorrow 10:00" on the
+- **LinkedIn kit P2 ready, publishing Mon 14 Dec 10:00 Beirut** (owner's request via the other session; the owner's "Yes, tomorrow 10:00" on the
   card here). The social agent learned video posts (0e4d59d: Videos API parts + ETags, the grid cover as thumbnail);
   `lipublish check P2` (run 49154160630): "ProHost app" Page, admin yes, video 1 "empty office" (1080×1920, 15.2 s) uploaded with
   its cover and AVAILABLE, text 582 characters (sha256 bf12f5c1cd50), link `/reddecember?…utm_campaign=li_p2_v1`. Nothing posted; a
@@ -1342,9 +1342,15 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   June 2023 migration, and Connect asked only for the older three. Social agent acea855 asks for all five and names the fix in the
   error. Owner: Developer Portal › Auth must list the two `_feed` scopes; then press Connect LinkedIn again. Until then the owner
   answers LinkedIn comments.
-- 14 Dec 2026 04:31Z — **LinkedIn comments fixed.** The owner's Auth tab listed both `_feed` scopes; he pressed Connect LinkedIn again.
+- 14 Dec 2026 04:31Z — **LinkedIn comments fixed.** The owner's Auth tab listed both `_feed` scopes; the owner pressed Connect LinkedIn again.
   Social-agent `licheck` (run 49212821629): scopes 5 of 5, P1's comments read (0) with no 403, nothing posted. The card's "failing"
   was the poller's error from its 04:21Z run with the old token; social agent a911776 now polls once right after Connect.
+- 14 Dec 2026 08:01Z — **LinkedIn kit P2 published** (the owner's "ok, publish P2 at 10 as planned"; the one-time reminder re-checked
+  the text, sha256 bf12f5c1cd50, then ran social-agent `lipublish P2`, run 49240119580):
+  https://www.linkedin.com/feed/update/urn:li:ugcPost:7538151057697304577 on the "ProHost app" Page, video 1 "empty office" with
+  its grid cover. Read back (run 49240358529): every word stored; the link is https://lnkd.in/dQYJW5qA, which leads to
+  pro-host.tech/reddecember with utm_source=linkedin, utm_campaign=li_p2_v1. The poller was ok and had handled 1 comment since the
+  reconnect (agent mode live). Owner: tick P2 Posted on the kit page.
 - 13 Dec 2026 — **E2 App Check re-measure** (scheduled task): Maintenance `appcheck 7` run 49149789078: 61 calls, 60.7 % verified
   (54.1 % on 30 Nov). 0 %: changeSlotPrice (8), sendPasswordResetLink (2), sendVerificationEmailLink (1), websiteOfficeLead (1);
   assignInitialRole 68 % of 22, recordClientAuditLog 81 % of 26. Stays unenforced; re-measure 27 Dec (`docs/APP_CHECK.md`).
