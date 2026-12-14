@@ -1419,3 +1419,10 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 14 Dec 2026 ~16:53Z — Social agent (social-agent-999): with the owner's role grant, Identity Platform, TOTP two-step codes and
   Email/Password were switched on and self sign-up off (its Maintenance run 49340140399). Two-step is not required until the owner
   has set up a code (OWNER_TODO S3b). Nothing changed in ProHost.
+- 14 Dec 2026 — Sales agent platform Part B, step 1 (§132; request from the Lead Engine chat with the owner's Allow): new HTTPS
+  function `salesAdapter` (run-admin) with B1 `lookupUser` and B2 `getStatus`; every call logged (`sales_api_log` + a
+  `sales_api_call` line, ids and codes only). The caller check moved from `agentAdapter` into the shared `lib/serviceCaller.ts`
+  (same behaviour). New verified payments ledger `sales_payments` filled by the Play RTDN (Orders API for the amount and refunds,
+  voided purchases too) and the Apple handlers (signed price/currency); the push to the console stays off until step 3. Rules
+  deny all `sales_*` collections (test added, 65/65); functions tests 317/317. Maintenance `salesadapter` sets the config (503
+  until Lead Engine gives its console's runtime account). Contract: `docs/SALES_API.md`. No IAM change; no app change.

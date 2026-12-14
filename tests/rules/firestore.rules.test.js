@@ -292,6 +292,15 @@ describe("workspace_listings", () => {
       await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), col, id)));
     }
   });
+  test("sales agent API collections are server-only, even for admins and the account they are about", async () => {
+    for (const [col, id] of [["sales_api_log", "c1"], ["sales_attributions", SPEC], ["sales_payments", "gp:GPA.1"], ["sales_invites", "i1"], ["sales_outbox", "gp:GPA.1"], ["sales_rate", "agent-1_2026121412"]]) {
+      await assertFails(getDoc(doc(specCtx(), col, id)));
+      await assertFails(setDoc(doc(specCtx(), col, id), { uid: SPEC, agentId: "agent-1" }));
+      await assertFails(getDoc(doc(adminCtx(), col, id)));
+      await assertFails(setDoc(doc(adminCtx(), col, id), { uid: SPEC, agentId: "agent-1" }));
+      await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), col, id)));
+    }
+  });
   test("website address book, messages, campaigns and admin sessions are server-only", async () => {
     for (const col of ["mailing_list", "mailing_messages", "mail_campaigns", "mailing_admin_sessions"]) {
       await assertFails(getDoc(doc(specCtx(), col, "x1")));

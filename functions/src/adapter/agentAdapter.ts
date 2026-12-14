@@ -9,7 +9,6 @@ import { readAgentOffers } from "./agentOffers";
 import * as logger from "firebase-functions/logger";
 import { onRequest } from "firebase-functions/v2/https";
 import { getFirestore } from "firebase-admin/firestore";
-import { googleApis } from "../lib/googleApis";
 import "../lib/admin";
 import { runAs } from "../lib/runtimeIdentity";
 import { sendEmail } from "../lib/email";
@@ -21,6 +20,7 @@ import { ownerAlertText, recordOfficeLead } from "../website/officeLeads";
 import { RELEASE_KNOWLEDGE } from "./releaseKnowledge.generated";
 import { readContentKnowledge } from "./agentContent";
 import { entryId } from "../website/addressBook";
+import { bearerClaims, callerRefusal, CallerClaims, emailList } from "../lib/serviceCaller";
 
 export const ADAPTER_DOC = "agent_adapter";
 // 2 (13 Dec 2026): `suppressed`, for the prospect research agent that moved to the agent's project.
@@ -38,19 +38,13 @@ export interface AdapterSettings {
 }
 
 export function settingsFrom(d: Record<string, unknown> | undefined): AdapterSettings {
-  const list = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && !!x.trim()).map((x) => x.trim().toLowerCase()) : []);
-  const mailTo = list(d?.mailTo);
-  return { audience: typeof d?.audience === "string" ? d.audience.trim() : "", callers: list(d?.callers), mailTo: mailTo.length ? mailTo : ["admin@pro-host.tech"] };
+  const mailTo = emailList(d?.mailTo);
+  return { audience: typeof d?.audience === "string" ? d.audience.trim() : "", callers: emailList(d?.callers), mailTo: mailTo.length ? mailTo : ["admin@pro-host.tech"] };
 }
 
 /** Why a verified token's claims may not call, or null when they may (pure; unit-tested). */
-export function refusal(claims: { email?: unknown; email_verified?: unknown } | undefined, s: AdapterSettings): string | null {
-  if (!s.audience || !s.callers.length) return "adapter not configured";
-  if (!claims) return "no token";
-  const email = typeof claims.email === "string" ? claims.email.toLowerCase() : "";
-  if (!email || claims.email_verified !== true) return "token has no verified email";
-  if (!s.callers.includes(email)) return "caller not allowed";
-  return null;
+export function refusal(claims: CallerClaims, s: AdapterSettings): string | null {
+  return callerRefusal(claims, s);
 }
 
 export interface AdapterDeps {
@@ -163,20 +157,12 @@ async function settings(now: number): Promise<AdapterSettings> {
   return s;
 }
 
-let oauthClient: InstanceType<ReturnType<typeof googleApis>["auth"]["OAuth2"]> | null = null;
-const oauth = () => (oauthClient ??= new (googleApis().auth).OAuth2());
-
 export const agentAdapter = onRequest({ ...runAs("ig"), cors: false, memory: "512MiB", timeoutSeconds: 120 }, async (req, res) => {
   const now = Date.now();
   res.set("Cache-Control", "no-store");
   if (req.method !== "POST") { res.status(405).json({ error: "method not allowed" }); return; }
   const s = await settings(now);
-  const bearer = String(req.get("authorization") ?? "").match(/^Bearer\s+(.+)$/i)?.[1] ?? "";
-  let claims: { email?: unknown; email_verified?: unknown } | undefined;
-  if (bearer && s.audience) {
-    try { claims = (await oauth().verifyIdToken({ idToken: bearer, audience: s.audience })).getPayload(); } catch { claims = undefined; }
-  }
-  const why = refusal(claims, s);
+  const why = refusal(await bearerClaims(req.get("authorization"), s.audience), s);
   if (why) { logger.warn("agent_adapter_refused", { why }); res.status(why === "adapter not configured" ? 503 : 401).json({ error: why }); return; }
   const body = obj(req.body);
   try {

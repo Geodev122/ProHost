@@ -153,3 +153,13 @@ had changed one digit on the profile and Delete account (15 renders, gate run 48
   bookings". (5) The app's own words still say "room" and "studio" (welcome screen "Rooms, desks or halls" / "Find or list
   a room by the hour", the division types Room and Studio, a new division's default name "Room"), which the website stopped
   using on the owner's word; the videos' own voice and captions avoid both.
+
+## Owner decisions, 14 Dec 2026 (§132, sales agent platform Part B)
+- **Phone invites are a WhatsApp join link** (owner chose "WhatsApp join link (Recommended)"): `inviteAccount` with a phone number
+  creates no account; it returns a 24 h join link the agent sends on WhatsApp, and the lead signs up with email, Google or Apple. No
+  SMS, no phone sign-in (the auth hard rule stands). An email invite creates the account without a password and mails a 24 h link to
+  set one.
+- **Agent drafts may carry the agent's suggested prices, in new drafts only** (owner chose "Yes, new drafts only (Recommended)"): the
+  API creates DRAFT listings and never touches an existing listing or its prices; the host approves by publishing in the app (which
+  needs Premium).
+- No behaviour change for app users in step 1: the API and the ledger are server-only; the app is unchanged.

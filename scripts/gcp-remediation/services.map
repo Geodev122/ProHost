@@ -19,6 +19,7 @@ migratelegacylistingfields admin
 purgedemocontent admin
 recordclientauditlog admin
 revokeprohostrole admin
+salesadapter admin
 setaccountsuspended admin
 setlistingverification admin
 clickemailotplink auth

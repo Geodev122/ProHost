@@ -28,6 +28,7 @@ social agent's accounts lacked the role (HTTP 403) until you granted it at ~16:4
 | S3 | ✅ Done 14 Dec ~16:53Z: Identity Platform on (can't be undone), authenticator codes (TOTP) on | — |
 | S3b | Set up your two-step code once the new console is live, then tell Claude; Claude then makes two-step required for you and the agents | social agent console › Settings › Two-step sign-in |
 | S4 | Migration: Sheet sync in Premium Management, add the Lead Engine Excel file, dry run, read the report, then Import | social agent console › Sales › Migration |
+| S5 | Nothing for you on ProHost's side (Part B, `docs/SALES_API.md`): step 1 is built; Claude sets the API's config once the Lead Engine chat gives the console's runtime account and push URL | — |
 | S5 | Later: confirm 35 days against Google Play payouts (wallet) | tell Claude |
 
 ## New 13 Dec 2026 — prospect research agent (moved to the social agent; `docs/RESEARCH_AGENT.md`)

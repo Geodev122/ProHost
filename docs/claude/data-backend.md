@@ -82,3 +82,7 @@
 - Data model: `docs/DATA_MODEL.md` (collections, who writes/reads, whole place vs divisions). The Instagram agent reads app
   data and writes only `ig_*` + its `app_config/instagram*` docs — `instagram/readOnlyAccess.test.ts` fails otherwise.
   Since 10 Dec 2026 (G4) the agent and that test live in Geodev122/social-agent; in ProHost it only calls `agentAdapter`.
+- Sales agent API collections (14 Dec 2026): `sales_api_log`, `sales_attributions/{uid}`, `sales_payments/{eventId}`,
+  `sales_invites`, `sales_outbox`, `sales_rate` are server-only, admins included (rules + test "sales agent API collections are
+  server-only"). The per-agent rate counter is a plain `tx.set` inside a transaction that read it first (never a merge onto a doc
+  that might not exist). See `docs/SALES_API.md`.

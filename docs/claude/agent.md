@@ -148,3 +148,15 @@ History below: how the agent worked while it lived in ProHost (paths no longer e
   `marketing/live/insights.*`). Every still defaults to the grid look (`marketing/studio/kit/grid.css`). Full list of
   what the studio can do: `marketing/studio/CAPABILITIES.md`.
 
+
+## Sales agent API (`salesAdapter`, 14 Dec 2026, §132)
+- `functions/src/sales/salesAdapter.ts` (runs as `run-admin`): Part B of the sales agent platform, the console's (Lead Engine,
+  social-agent-999) only way into ProHost. Contract: `docs/SALES_API.md`. Same caller check as `agentAdapter`, now shared in
+  `lib/serviceCaller.ts` (Google ID token, audience + caller allow-list in server-only `app_config/sales_adapter`, set with Maintenance
+  `salesadapter`; 503 until configured). Step 1 ops: `version`, `lookupUser` (B1), `getStatus` (B2). Step 2 adds tagAgent, invites and
+  drafts; step 3 the payment push.
+- Every op but `version` needs `agent_id` + `lead_id`; every call is logged (`sales_api_log` + a `sales_api_call` log line with ids,
+  op, outcome and display codes only). `user_id` = the `U-` display code, never a UID.
+- Never add an op that publishes, deletes, changes a price or edits an existing listing. `getStatus` answers `not_linked` for
+  unknown, unlinked and other agents' accounts alike (no existence oracle); only `lookupUser` sees an unlinked account, masked
+  (`•••123`, `a***@domain`) and rate-limited (120 per agent per hour). The view rules are pure (`sales/salesView.ts`) and tested.

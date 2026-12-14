@@ -51,6 +51,8 @@
 //   node scripts/maintenance/run.js apis [apply]     Google APIs the project no longer uses (aiplatform, cloudaicompanion, visionai): dry run shows state + who depends on them; code "apply" disables them
 //   node scripts/maintenance/run.js adaptermail [add|remove EMAIL] who the social agent may email through agentAdapter
 //                                                    (sendAdminMail; the research digest from the social agent): empty = show (masked)
+//   node scripts/maintenance/run.js salesadapter [audience | caller EMAIL | push URL] [apply]  the sales agent API's config
+//                                                    (app_config/sales_adapter): empty = show (masked); a change is a dry run unless it ends in apply
 //   node scripts/maintenance/run.js researchpurge [apply] ProHost's leftover copy of the prospect research agent's data (moved to the
 //                                                    social agent 13 Dec 2026): research_* collections + app_config/research(_secrets);
 //                                                    empty = counts, apply deletes
@@ -2430,6 +2432,52 @@ async function adaptermail(db, arg) {
 }
 
 /**
+ * §132 (14 Dec 2026): the sales agent API's config, server-only `app_config/sales_adapter` (functions/src/sales/salesAdapter.ts,
+ * docs/SALES_API.md). The API answers 503 until audience and a caller are set. Code empty = show the state (callers masked, push URL
+ * as host only). `caller <service-account email>` sets the one caller (the console's runtime account; no key file anywhere);
+ * `push <https URL>` sets where verified payment events go (pushAudience = that URL). The audience is always the deployed function's
+ * own URL, read from Cloud Functions. Every change is a dry run unless the code ends in `apply`. Values are run parameters, never
+ * committed.
+ */
+async function salesadapter(db, arg) {
+  const parts = String(arg || "").trim().split(/\s+/).filter(Boolean);
+  const apply = parts[parts.length - 1] === "apply";
+  if (apply) parts.pop();
+  const [verb, value] = parts;
+  const ref = db.collection("app_config").doc("sales_adapter");
+  const cur = (await ref.get()).data() || {};
+  const host = (u) => { try { return new URL(String(u)).host; } catch { return "none"; } };
+  const callers = Array.isArray(cur.callers) ? cur.callers.filter((x) => typeof x === "string" && x.trim()) : [];
+  const state = (d, cs) => `audience ${d.audience ? host(d.audience) : "not set"} · caller(s) ${cs.length ? cs.map(maskEmail).join(", ") : "none"} · push ${d.pushUrl ? host(d.pushUrl) : "off"}`;
+  const { google } = require(path.join(__dirname, "../../functions/node_modules/googleapis"));
+  const auth = new google.auth.GoogleAuth({ scopes: ["https://www.googleapis.com/auth/cloud-platform"] });
+  const r = await fetch("https://cloudfunctions.googleapis.com/v2/projects/prohost-f766f/locations/europe-west1/functions/salesAdapter", { headers: { Authorization: `Bearer ${await auth.getAccessToken()}` } });
+  const fn = await r.json().catch(() => ({}));
+  const uri = r.ok && fn.serviceConfig && fn.serviceConfig.uri ? String(fn.serviceConfig.uri) : "";
+  notice(`salesadapter: function ${r.ok ? `${fn.state}, ${fn.serviceConfig && fn.serviceConfig.serviceAccountEmail ? maskEmail(fn.serviceConfig.serviceAccountEmail) : "?"}` : `HTTP ${r.status} (not deployed yet?)`} · now: ${state(cur, callers)}`);
+  if (!verb) return;
+  const next = {};
+  if (uri && cur.audience !== uri) next.audience = uri;
+  if (verb === "caller") {
+    const email = String(value || "").trim().toLowerCase();
+    if (!/^[^@\s]+@[a-z0-9-]+\.iam\.gserviceaccount\.com$/.test(email)) throw new Error("salesadapter: caller must be a service-account email (…@<project>.iam.gserviceaccount.com)");
+    next.callers = [email];
+  } else if (verb === "push") {
+    const url = String(value || "").trim();
+    if (!/^https:\/\/[^\s/]+\/\S*$/.test(url)) throw new Error("salesadapter: push needs an https URL");
+    next.pushUrl = url; next.pushAudience = url;
+  } else if (verb !== "audience") {
+    throw new Error("salesadapter: code is empty, audience, caller <email> or push <url>, each optionally followed by apply");
+  }
+  if (!uri && !cur.audience) throw new Error("salesadapter: the function is not deployed yet, so there is no audience to set");
+  const after = { ...cur, ...next };
+  if (!Object.keys(next).length) { notice("salesadapter: nothing to change"); return; }
+  if (!apply) { notice(`salesadapter: dry run → ${state(after, next.callers || callers)} (code ending in apply writes it)`); return; }
+  await ref.set({ ...next, updatedAt: Date.now() }, { merge: true });
+  notice(`salesadapter: written → ${state(after, next.callers || callers)} (the API picks it up within a minute)`);
+}
+
+/**
  * G4 (owner, 8 Dec 2026: "Delete old copy"): ProHost's old copy of the social agent's data, left from before the 1 Dec move. Every
  * root collection starting with `ig_` (with subcollections) and every `app_config/instagram_*` doc is deleted, except the content
  * studio's markers `ig_stats/published` and `ig_stats/li_published`; `app_config/instagram` keeps only the studio's token fields.
@@ -2986,6 +3034,7 @@ async function contentfeed(db, arg) {
     notice(`mapskey: MAPS_IOS_API_KEY ${k ? `present, ${k.length} chars, ${/^AIza[0-9A-Za-z_-]{35}$/.test(k.trim()) ? "looks like a Google API key" : "does NOT look like a Google API key (AIza… 39 chars)"}${k !== k.trim() ? ", has surrounding spaces/newline" : ""}` : "EMPTY or not set"}`);
   }
   else if (task === "adaptermail") await adaptermail(db, arg);
+  else if (task === "salesadapter") await salesadapter(db, arg);
   else if (task === "researchpurge") await researchpurge(db, arg);
   else throw new Error(`unknown task ${task}`);
 })().catch((e) => { fail(`${e && e.message}`); process.exit(1); });

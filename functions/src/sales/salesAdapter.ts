@@ -1,0 +1,233 @@
+/**
+ * salesAdapter: the app side of the ProHost sales agent platform (spec "ProHost sales agent platform: developer spec", Part B;
+ * contract in docs/SALES_API.md). The sales console (Part A, in the social agent's Google project) calls
+ * POST { op, args } with a Google ID token in `Authorization: Bearer`, issued for this function's URL to the console's runtime
+ * service account; both are kept in server-only `app_config/sales_adapter` (no key files anywhere).
+ *
+ * Rules it keeps:
+ *  - Accounts are named by display code (`U-XXXXXX`), never by UID.
+ *  - Every call carries `agent_id` and `lead_id` and is logged (`sales_api_log`, server-only).
+ *  - It never publishes, deletes or changes a price, and never reads an account that isn't linked to an agent, except B1's
+ *    masked pre-link lookup.
+ *  - Payment fields come only from the verified ledger (`sales/paymentsLedger.ts`).
+ */
+import * as logger from "firebase-functions/logger";
+import { onRequest } from "firebase-functions/v2/https";
+import { FieldValue, getFirestore } from "firebase-admin/firestore";
+import { getAuth } from "firebase-admin/auth";
+import "../lib/admin";
+import { runAs } from "../lib/runtimeIdentity";
+import { bearerClaims, callerRefusal, CallerClaims, emailList } from "../lib/serviceCaller";
+import { PAYMENTS, PaymentEvent } from "./paymentsLedger";
+import { AccountFacts, ListingCounts, lookupView, statusView, userCodeOf } from "./salesView";
+
+export const SALES_DOC = "sales_adapter";
+export const SALES_API_VERSION = 1;
+export const ATTRIBUTIONS = "sales_attributions";
+export const API_LOG = "sales_api_log";
+const RATE = "sales_rate";
+/** Most accounts one getStatus call may ask about. */
+export const STATUS_MAX = 100;
+/** B1 lookups one agent may make per hour (account codes are not meant to be guessed). */
+export const LOOKUPS_PER_HOUR = 120;
+
+export interface SalesSettings {
+  audience: string;
+  callers: string[];
+  /** B6: where verified payment events are POSTed, and the audience of the ID token ProHost sends with them. */
+  pushUrl: string;
+  pushAudience: string;
+}
+
+const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+
+export function salesSettingsFrom(d: Record<string, unknown> | undefined): SalesSettings {
+  return { audience: str(d?.audience), callers: emailList(d?.callers), pushUrl: str(d?.pushUrl), pushAudience: str(d?.pushAudience) };
+}
+
+export function salesRefusal(claims: CallerClaims, s: SalesSettings): string | null {
+  return callerRefusal(claims, s);
+}
+
+export class SalesError extends Error {
+  constructor(public status: number, public code: string, message?: string) { super(message ?? code); }
+}
+
+/** The console's agent and lead ids: opaque, short, safe as document-id parts. */
+const ID = /^[A-Za-z0-9._:-]{1,80}$/;
+
+export interface CallContext { agentId: string; leadId: string; asAdmin: boolean }
+
+export function contextOf(args: Record<string, unknown>): CallContext {
+  const agentId = str(args.agent_id);
+  const leadId = str(args.lead_id);
+  if (!ID.test(agentId)) throw new SalesError(400, "agent_id_required", "agent_id required (1-80 of A-Z a-z 0-9 . _ : -)");
+  if (!ID.test(leadId)) throw new SalesError(400, "lead_id_required", "lead_id required (1-80 of A-Z a-z 0-9 . _ : -)");
+  return { agentId, leadId, asAdmin: args.as_admin === true };
+}
+
+export interface Attribution { agentId: string; leadId: string }
+
+export interface UserRow extends AccountFacts { uid: string }
+
+export interface SalesDeps {
+  /** The accounts behind these codes (codes not found are absent). */
+  usersByCode: (codes: string[]) => Promise<Map<string, UserRow>>;
+  attributions: (uids: string[]) => Promise<Map<string, Attribution>>;
+  listingCounts: (uid: string) => Promise<ListingCounts>;
+  payments: (uid: string) => Promise<PaymentEvent[]>;
+  /** False when the agent used up this hour's lookups. */
+  takeLookupSlot: (agentId: string, now: number) => Promise<boolean>;
+  log: (entry: { op: string; ctx: CallContext | null; codes: string[]; outcome: string; now: number }) => Promise<void>;
+}
+
+const obj = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
+
+export const OPS = ["version", "lookupUser", "getStatus"] as const;
+
+/** Runs one operation (pure dispatch; unit-tested with fakes). Returns the result and the account codes it touched. */
+export async function runSalesOp(op: unknown, rawArgs: unknown, deps: SalesDeps, now: number): Promise<{ result: unknown; codes: string[]; ctx: CallContext | null }> {
+  const args = obj(rawArgs);
+  if (op === "version") return { result: { version: SALES_API_VERSION, ops: OPS }, codes: [], ctx: null };
+  const ctx = contextOf(args);
+  switch (op) {
+    // B1: masked pre-link lookup, rate-limited per agent.
+    case "lookupUser": {
+      const code = userCodeOf(args.user_id);
+      if (!code) throw new SalesError(400, "bad_user_id", "user_id must be an account code like U-7K3Q9P");
+      if (!(await deps.takeLookupSlot(ctx.agentId, now))) throw new SalesError(429, "rate_limited", `at most ${LOOKUPS_PER_HOUR} lookups per hour`);
+      const user = (await deps.usersByCode([code])).get(code);
+      if (!user) return { result: { user_id: code, exists: false }, codes: [code], ctx };
+      const tagged = (await deps.attributions([user.uid])).has(user.uid);
+      return { result: lookupView(user, tagged), codes: [code], ctx };
+    }
+    // B2: status of accounts linked to this agent (an admin call: any linked account). Never an unlinked one.
+    case "getStatus": {
+      const raw = Array.isArray(args.user_ids) ? args.user_ids : [];
+      const codes = [...new Set(raw.map(userCodeOf).filter((c): c is string => !!c))];
+      if (!codes.length) throw new SalesError(400, "user_ids_required", "user_ids: account codes like U-7K3Q9P");
+      if (codes.length > STATUS_MAX) throw new SalesError(400, "too_many", `at most ${STATUS_MAX} user_ids`);
+      const users = await deps.usersByCode(codes);
+      const attrs = await deps.attributions([...users.values()].map((u) => u.uid));
+      const results = await Promise.all(codes.map(async (code) => {
+        const user = users.get(code);
+        const attr = user ? attrs.get(user.uid) : undefined;
+        // Unknown and unlinked look the same: getStatus never tells whether an unlinked code exists.
+        if (!user || !attr || (!ctx.asAdmin && attr.agentId !== ctx.agentId)) return { user_id: code, status: "not_linked" as const };
+        const [listings, payments] = await Promise.all([deps.listingCounts(user.uid), deps.payments(user.uid)]);
+        return { ...statusView(user, listings, payments, now), agent_id: attr.agentId, lead_id: attr.leadId };
+      }));
+      return { result: { users: results }, codes, ctx };
+    }
+    default:
+      throw new SalesError(400, "unknown_op");
+  }
+}
+
+// ---- live dependencies ----
+
+const chunks = <T>(a: T[], n: number): T[][] => Array.from({ length: Math.ceil(a.length / n) }, (_v, i) => a.slice(i * n, i * n + n));
+
+export const LIVE_SALES_DEPS: SalesDeps = {
+  usersByCode: async (codes) => {
+    const db = getFirestore();
+    const out = new Map<string, UserRow>();
+    const profiles: Array<{ uid: string; code: string; data: Record<string, unknown> }> = [];
+    for (const part of chunks(codes, 30)) {
+      const snap = await db.collection("user_profiles").where("displayCode", "in", part).get();
+      snap.docs.forEach((d) => profiles.push({ uid: d.id, code: String(d.get("displayCode")), data: d.data() }));
+    }
+    if (!profiles.length) return out;
+    const auth = await getAuth().getUsers(profiles.map((p) => ({ uid: p.uid })));
+    const byUid = new Map(auth.users.map((u) => [u.uid, u]));
+    for (const p of profiles) {
+      const u = byUid.get(p.uid);
+      if (!u) continue; // a profile without an account (deleted): not an account
+      out.set(p.code, { uid: p.uid, code: p.code, profile: p.data, disabled: u.disabled, email: u.email ?? null, authName: u.displayName ?? null });
+    }
+    return out;
+  },
+  attributions: async (uids) => {
+    const out = new Map<string, Attribution>();
+    if (!uids.length) return out;
+    const db = getFirestore();
+    const snaps = await db.getAll(...uids.map((u) => db.collection(ATTRIBUTIONS).doc(u)));
+    snaps.forEach((s) => {
+      if (s.exists) out.set(s.id, { agentId: String(s.get("agentId") ?? ""), leadId: String(s.get("leadId") ?? "") });
+    });
+    return out;
+  },
+  listingCounts: async (uid) => {
+    const snap = await getFirestore().collection("workspace_listings").where("ownerId", "==", uid).select("status").get();
+    const c: ListingCounts = { draft: 0, published: 0, paused: 0 };
+    snap.docs.forEach((d) => {
+      const s = String(d.get("status") ?? "ACTIVE");
+      if (s === "DRAFT") c.draft++;
+      else if (s === "PAUSED") c.paused++;
+      else c.published++;
+    });
+    return c;
+  },
+  payments: async (uid) => {
+    const snap = await getFirestore().collection(PAYMENTS).where("uid", "==", uid).limit(500).get();
+    return snap.docs.map((d) => d.data() as PaymentEvent);
+  },
+  takeLookupSlot: async (agentId, now) => {
+    const db = getFirestore();
+    const ref = db.collection(RATE).doc(`${agentId.replace(/[^A-Za-z0-9._-]/g, "_")}_${Math.floor(now / 3_600_000)}`);
+    return db.runTransaction(async (tx) => {
+      const n = Number((await tx.get(ref)).get("lookups") ?? 0);
+      if (n >= LOOKUPS_PER_HOUR) return false;
+      tx.set(ref, { lookups: n + 1, expiresAt: now + 2 * 3_600_000 });
+      return true;
+    });
+  },
+  log: async ({ op, ctx, codes, outcome, now }) => {
+    // Codes and the console's own ids only: no names, contacts or UIDs.
+    logger.info("sales_api_call", { op, agent: ctx?.agentId ?? "-", lead: ctx?.leadId ?? "-", admin: ctx?.asAdmin === true, accounts: codes.length, outcome });
+    if (op === "version") return;
+    await getFirestore().collection(API_LOG).add({
+      op, agentId: ctx?.agentId ?? null, leadId: ctx?.leadId ?? null, asAdmin: ctx?.asAdmin === true,
+      userCodes: codes.slice(0, STATUS_MAX), outcome: outcome.slice(0, 120), at: now, createdAt: FieldValue.serverTimestamp(),
+    });
+  },
+};
+
+let cached: { at: number; s: SalesSettings } | null = null;
+async function settings(now: number): Promise<SalesSettings> {
+  if (cached && now - cached.at < 60_000) return cached.s;
+  const s = salesSettingsFrom((await getFirestore().collection("app_config").doc(SALES_DOC).get()).data());
+  cached = { at: now, s };
+  return s;
+}
+
+/** Best-effort context for the log of a refused or failed call. */
+const ctxForLog = (args: unknown): CallContext | null => {
+  try { return contextOf(obj(args)); } catch { return null; }
+};
+
+export const salesAdapter = onRequest({ ...runAs("admin"), cors: false, memory: "512MiB", timeoutSeconds: 60 }, async (req, res) => {
+  const now = Date.now();
+  res.set("Cache-Control", "no-store");
+  if (req.method !== "POST") { res.status(405).json({ error: "method_not_allowed" }); return; }
+  const s = await settings(now);
+  const why = salesRefusal(await bearerClaims(req.get("authorization"), s.audience), s);
+  if (why) {
+    logger.warn("sales_api_refused", { why });
+    res.status(why === "adapter not configured" ? 503 : 401).json({ error: why.replace(/ /g, "_") });
+    return;
+  }
+  const body = obj(req.body);
+  const op = typeof body.op === "string" ? body.op.slice(0, 40) : "?";
+  try {
+    const { result, codes, ctx } = await runSalesOp(body.op, body.args, LIVE_SALES_DEPS, now);
+    await LIVE_SALES_DEPS.log({ op, ctx, codes, outcome: "ok", now }).catch((e) => logger.error("sales_api_log_failed", { message: (e as Error).message.slice(0, 120) }));
+    res.status(200).json({ ok: true, result });
+  } catch (e) {
+    const status = e instanceof SalesError ? e.status : 500;
+    const code = e instanceof SalesError ? e.code : "failed";
+    if (status >= 500) logger.error("sales_api_failed", { op, message: (e as Error).message.slice(0, 200) });
+    await LIVE_SALES_DEPS.log({ op, ctx: ctxForLog(body.args), codes: [], outcome: `error:${code}`, now }).catch(() => undefined);
+    res.status(status).json({ error: code, ...(status < 500 && e instanceof SalesError && e.message !== code ? { message: e.message } : {}) });
+  }
+});

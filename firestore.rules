@@ -704,6 +704,28 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Sales agent API (functions/src/sales/, docs/SALES_API.md): call log, agent attributions, the verified
+    // payments ledger, invites, the push outbox and the per-agent rate counters. Server-only, even for
+    // admins and for the account the row is about.
+    match /sales_api_log/{id} {
+      allow read, write: if false;
+    }
+    match /sales_attributions/{uid} {
+      allow read, write: if false;
+    }
+    match /sales_payments/{eventId} {
+      allow read, write: if false;
+    }
+    match /sales_invites/{id} {
+      allow read, write: if false;
+    }
+    match /sales_outbox/{eventId} {
+      allow read, write: if false;
+    }
+    match /sales_rate/{id} {
+      allow read, write: if false;
+    }
+
     // Default deny for anything not explicitly matched above.
     match /{document=**} {
       allow read, write: if false;

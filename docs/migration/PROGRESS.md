@@ -763,3 +763,6 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
 - 14 Dec 2026 — LinkedIn step 2 (owner's OK): the Page's Custom button opens `list-your-office` tagged `utm_source=linkedin`;
   `officeLeads.ts` labels those leads LinkedIn (email badge, alert, address-book tag `linkedin`). Kit item s13 updated.
   Details: `docs/OPS_LOG.md` 14 Dec.
+- 14 Dec 2026 — §132 step 1: sales API `salesAdapter` (B1 lookupUser, B2 getStatus), verified payments ledger for Play + App
+  Store, `sales_*` rules deny-all + test, Maintenance `salesadapter`, `docs/SALES_API.md`. Steps 2 (invites, drafts, tagging, app
+  approval card) and 3 (payment push) next. Details: `docs/OPS_LOG.md` 14 Dec.

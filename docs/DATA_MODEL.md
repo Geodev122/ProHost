@@ -161,3 +161,14 @@ the original `ig_*` collections and `app_config/instagram*`, plus an optional `i
   `agreementUrl` is left out of both. Timestamps are ISO strings (`functions/src/roles/dataExport.ts`, schema version 1).
   The callable answers `{ ok, fileName, json }`: `json` is the finished file text (pretty JSON) that the apps save as it is.
 - `data_export_limits/{uid}` (`lastAt` epoch ms): server-only, one export per hour. Audit log action `DATA_EXPORTED`.
+
+## Sales agent API (`sales_*`, server-only, added 14 Dec 2026)
+Written only by `functions/src/sales/` (Admin SDK); rules deny every client, admins included. Contract: `docs/SALES_API.md`.
+| Collection | Fields | Writer |
+|---|---|---|
+| `sales_api_log/{auto}` | `op`, `agentId`, `leadId`, `asAdmin`, `userCodes[]`, `outcome` (`ok` / `error:<code>`), `at`, `createdAt` | `salesAdapter`, every call |
+| `sales_attributions/{uid}` | `agentId`, `leadId`, `userCode`, `via` (tag / invite / join), `at` | step 2 (tagAgent, invites); read by B1/B2 |
+| `sales_payments/{eventId}` | `eventId`, `uid`, `userCode`, `store` (google_play / app_store), `type` (purchase / renewal / cancellation / refund), `amountMicros` (null until the store confirms), `currency`, `productId`, `planId`, `tier`, `interval`, `at`, `month` (Beirut `YYYY-MM`), `ref` (order or transaction id), `verifiedBy`, `test` | the Play RTDN and Apple handlers after verification |
+| `sales_invites/{id}` | hashed 24 h invite token, channel, agent, lead | step 2 |
+| `sales_outbox/{eventId}` | payment events waiting for the console push | step 3 |
+| `sales_rate/{agentId}_{hour}` | `count` (lookups this hour) | `salesAdapter` (B1) |
