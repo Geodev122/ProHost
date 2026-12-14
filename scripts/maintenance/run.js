@@ -1435,6 +1435,13 @@ async function prodcheck(db, auth) {
       const r = await fetch(`https://pro-host.tech/${page}`);
       out.push(`${page}=${r.status}`);
     }
+    // A sales agent's WhatsApp join link (B3): the page answers for any token (it never reads it); the AASA opens /join/* in the app.
+    const join = await fetch("https://pro-host.tech/join/prohost-probe-not-a-real-token");
+    const joinHtml = join.ok ? await join.text() : "";
+    out.push(`join=${join.status}${join.ok && !/noindex/.test(joinHtml) ? "(no noindex!)" : ""}`);
+    const aasa = await fetch("https://pro-host.tech/.well-known/apple-app-site-association");
+    const aasaText = aasa.ok ? await aasa.text() : "";
+    out.push(`aasa=${aasa.status}${aasa.ok ? ` join:${aasaText.includes("/join/*") ? "yes" : "NO"} listing:${aasaText.includes("/listing/*") ? "yes" : "NO"}` : ""}`);
     for (const alias of ["ig", "qr", "app"]) {  // marketing short links redirect to /get with campaign tags
       const r = await fetch(`https://pro-host.tech/${alias}`, { redirect: "manual" });
       out.push(`/${alias}=${r.status}→${r.headers.get("location") || "-"}`);
