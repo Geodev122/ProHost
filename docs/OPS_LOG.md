@@ -1408,3 +1408,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
     through `appStoreNotifications` and `verifyAppleTransaction`.
   - There are no web payments.
   - So Part B's verified payment events must cover both stores in one format.
+- 14 Dec 2026 ~17:40Z — Sales platform Part A, step 2 (migration, A10), built in the social agent (Geodev122/social-agent,
+  Sales › Migration in its console). It reads the old lead lists (the agent's store, Premium Leads, Target Population, IG
+  Automations, and the Lead Engine export as a file), shows a dry-run report, and imports only after Georges has read it. Nothing
+  changes in ProHost; the old sheets become read-only, then archived, after the import (owner).
