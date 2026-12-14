@@ -66,6 +66,11 @@ staged rollouts is history.**
   Maintenance said "unknown task"). `build-and-deploy.yml` step "Redeploy functions that did not update (quota)" compares
   updating/created lines with "Successful" lines in the deploy log and redeploys the rest in batches of 6 with pauses; it fails the
   job if any stay on old code. A new server task answering "unknown task" = check that step first.
+- Maintenance output and secret masking (13 Dec 2026): GitHub masks a multi-line secret (the `FIREBASE_SERVICE_ACCOUNT` JSON) line by
+  line, so a bare `{` or `}` in a job log turns into `***`, and even base64 lines can hit a masked fragment. To keep exact data
+  from a run (e.g. `logerrors rangejson` audit entries), write it to a file and let the workflow commit it, masked first in code.
+  Actions artifacts are not reachable from Claude sessions: their storage host is blocked. Public RDAP: `rdap.org` answers 403
+  to GitHub runners; `ipwhois` asks the registry named in IANA's bootstrap (`data.iana.org/rdap/ipv4.json`).
 - A function whose Cloud Run service still binds a secret the code no longer declares (the retired
   `HOSTINGER_SMTP_API_KEY`) fails every deploy with "Permission denied on secret" and keeps running old code — this
   froze the email callables on Hostinger SMTP until Oct 2026. Maintenance task `clearstalesecrets` removes such bindings.

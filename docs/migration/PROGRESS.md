@@ -750,3 +750,7 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   `HOURS:any:text`); no new demand, only the reinstatement's Access Transparency entry. Hosting serves. Server fix: Forgot password
   for an address with no account no longer crashes (`isNoAccountError`, account lookup first). Details: `docs/GCP_IAM.md` 12 Dec.
 - 13 Dec 2026 — E2 App Check: 60.7 % of 61 calls verified in 7 days (target ≥ 99 %); stays unenforced, re-measure 27 Dec.
+- 13 Dec 2026 — Abuse reports on the stolen App Engine key drafted, not sent (the owner reviews first).
+  - Drafts for RackNerd (23.95.170.108, 198.23.132.121) and Zappie Host (185.121.179.67).
+  - Evidence, with the raw audit entries kept past Logging's retention: `docs/drafts/abuse-evidence-2026-11.md`.
+  - Maintenance gained read-only `logerrors range:`/`rangejson:` and multi-IP `ipwhois` with abuse contacts.

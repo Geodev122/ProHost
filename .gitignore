@@ -36,3 +36,4 @@ hs_err_pid*.log
 # Admin console build output (copied by site-deploy.yml)
 public/console/
 docs/business/charts/
+maintenance-out/

@@ -1348,3 +1348,27 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 13 Dec 2026 — **E2 App Check re-measure** (scheduled task): Maintenance `appcheck 7` run 49149789078: 61 calls, 60.7 % verified
   (54.1 % on 30 Nov). 0 %: changeSlotPrice (8), sendPasswordResetLink (2), sendVerificationEmailLink (1), websiteOfficeLead (1);
   assignInitialRole 68 % of 22, recordClientAuditLog 81 % of 26. Stays unenforced; re-measure 27 Dec (`docs/APP_CHECK.md`).
+- 13 Dec 2026 — Owner asked (other chat) about Google Cloud steps 1-2, read only: the App Engine key e5b6952d… (stolen, abused 29 Oct-6 Nov,
+  disabled 7 Nov, quiet since; no use by ProHost) can be deleted; Editor can come off the App Engine default account with no role added
+  first (no function, Scheduler job or build runs as it). Fresh checks: `iamtrim` dry run 49154815187 = editor + firebaseextensions.viewer;
+  `activityaudit 30` 49154919256: no admin activity by the App Engine account in 30 days. Console steps sent to the owner; nothing changed.
+- 13 Dec 2026 — Owner asked (other chat) for abuse reports on the stolen App Engine key; read only, nothing sent.
+  - **Evidence:** Cloud Audit Logs hold 42 calls from 3 IPs.
+    - 23.95.170.108 (RackNerd, Buffalo): 15 calls, 29 Oct 08:15:53 to 5 Nov 08:55:40 UTC.
+    - 185.121.179.67 (Zappie Host / WEYRO): 2 calls, 2 Nov 05:21:38 to 05:21:40 UTC.
+    - 198.23.132.121 (RackNerd, Dallas): 25 calls, 6 Nov 13:07:04 to 13:12:16 UTC.
+  - **What they did:**
+    - Allowed: they turned on APIs (Vertex AI, Firebase AI Logic, API Keys), listed service accounts and secret names, and read the IAM
+      policy and the project.
+    - Denied: 17 token-impersonation attempts, 3 secret-value reads and 3 Gemini calls (Google's policy check).
+  - **Scope checks:** no other calls from those IPs (1 Oct–14 Dec, complete searches), and no use of the key since it was disabled on
+    7 Nov.
+  - **Abuse contacts (registry RDAP):** reportabuse@racknerd.com (ARIN RAD128-ARIN) and abuse@zappiehost.com (RIPE ZAPP-RIPE).
+  - **Files:**
+    - drafts: `docs/drafts/abuse-report-racknerd-DRAFT.md`, `abuse-report-zappie-DRAFT.md` (no project id, key, account or secret names);
+    - evidence: `docs/drafts/abuse-evidence-2026-11.md`;
+    - raw JSONL: `docs/incidents/evidence/`.
+  - **Maintenance additions (read only):**
+    - `logerrors range:` / `rangejson:` (audit evidence; rangejson commits the masked entries);
+    - `ipwhois` takes several IPs, asks the registry from IANA's RDAP bootstrap, and prints abuse contacts.
+  - **Runs:** 49155322495, 49155783502, 49156479021, 49156629831, 49156762687, 49156938227, 49157751870.

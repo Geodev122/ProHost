@@ -12,7 +12,7 @@ on:
         type: choice
         options: [audit, prodcheck, adaptermail, researchpurge, grantpremium, hostingcheck, ipwhois, iamaudit, iamtrim, legalnotice, activityaudit, keysecurity, apis, playcatalog, playofferfix, singleplan, unlimitedprice, reddecember, campaignpush, profilereminder, clearsaves, applekey, applesync, reviewaccounts, appleusers, crashes, mapskey, appcheck, alerts, uptime, contentfeed, smsauth, authorphans, authuser, logerrors, authconfig, passwordinvites, integrity, mailingcode, mailingsmoke, officeleadsmoke, igpurge, fndelete, igmedia, igpublish, iginsights, j8, retiregrowth, retiredsubcancel, occupancy, favrecount, ttl, backups, lifecycle, emailauth, enableemaillink, mailtest, clearstalesecrets]
       code:
-        description: "mailingcode / mailingsmoke: the pro-host.tech/admin code (digits); playofferfix: apply (else dry run); smsauth: allow:SY (or empty to only read); authuser: the Auth uid; grantpremium: <uid> [unlimited|single apply | email]; logerrors: hours (default 48) | hours:text | hours:logs | hours:any:text; authconfig: apply|retire|retirephone; passwordinvites: send|resend; integrity: enable; appleusers: delete:<uid>; crashes: days [android]; apis: mapsios | mapsjs; uptime: apply; contentfeed: [apply] <base64 JSON item> | remove <id> [apply]; adaptermail: add <email> | remove <email>; researchpurge / fndelete: apply; other tasks ignore it"
+        description: "mailingcode / mailingsmoke: the pro-host.tech/admin code (digits); playofferfix: apply (else dry run); smsauth: allow:SY (or empty to only read); authuser: the Auth uid; grantpremium: <uid> [unlimited|single apply | email]; logerrors: hours (default 48) | hours:text | hours:logs | hours:any:text | range[json]:YYYY-MM-DD:YYYY-MM-DD:text (audit evidence; json prints full entries); ipwhois: IPv4[,IPv4…]; authconfig: apply|retire|retirephone; passwordinvites: send|resend; integrity: enable; appleusers: delete:<uid>; crashes: days [android]; apis: mapsios | mapsjs; uptime: apply; contentfeed: [apply] <base64 JSON item> | remove <id> [apply]; adaptermail: add <email> | remove <email>; researchpurge / fndelete: apply; other tasks ignore it"
         required: false
         default: ""
 
@@ -58,6 +58,20 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           MAPS_IOS_API_KEY: ${{ secrets.MAPS_IOS_API_KEY }}
         run: node scripts/maintenance/run.js "$TASK" "$CODE"
+
+      # logerrors rangejson: the full audit entries (already masked by run.js) are committed to docs/incidents/evidence, so they
+      # outlive Cloud Logging's retention (in the log, GitHub's secret masking garbles JSON).
+      - name: Commit audit evidence (logerrors rangejson)
+        if: ${{ inputs.task == 'logerrors' && hashFiles('maintenance-out/audit-evidence.jsonl') != '' }}
+        run: |
+          mkdir -p docs/incidents/evidence
+          f="docs/incidents/evidence/audit-$(date -u +%Y%m%d)-${{ github.run_id }}.jsonl"
+          cp maintenance-out/audit-evidence.jsonl "$f"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$f"
+          git commit -m "logerrors rangejson: audit evidence ($(wc -l < "$f") entries) in $f"
+          git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"
 
       # reviewaccounts: the task put the Specialist login and the notes line (masked) into $GITHUB_ENV;
       # this fills App Store Connect's App Review form with them. Nothing is submitted for review.
