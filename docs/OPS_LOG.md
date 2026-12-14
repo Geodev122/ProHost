@@ -1419,6 +1419,13 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 14 Dec 2026 ~16:53Z — Social agent (social-agent-999): with the owner's role grant, Identity Platform, TOTP two-step codes and
   Email/Password were switched on and self sign-up off (its Maintenance run 49340140399). Two-step is not required until the owner
   has set up a code (OWNER_TODO S3b). Nothing changed in ProHost.
+- 14 Dec 2026 ~17:00Z–18:00Z — Social agent (Geodev122/social-agent): every fix from the review of the sales platform (75942a3)
+  is built; the serious ones went live first (deploy run 49347897982, 17:36Z): End/Suspend/invite no longer depend on Firebase Auth
+  (with "Try again"), lists page on (time, id) with "Load more" and Pool search, consent on the first contact that reaches the lead,
+  suspend only to an active agent. The rest went live at 17:49Z (deploy run 49350916575): opt-out and unsubscribe sync to Do not
+  contact, hashed log ids, the smaller fixes; and Identity Platform now enforces 10–128 character passwords (its Maintenance run
+  49349423855). The migration import (OWNER_TODO S4)
+  is unblocked. Details and commits: its `docs/OPS_LOG.md`. Nothing changed in ProHost.
 - 14 Dec 2026 — Sales agent platform Part B, step 1 (§132; request from the Lead Engine chat with the owner's Allow): new HTTPS
   function `salesAdapter` (run-admin) with B1 `lookupUser` and B2 `getStatus`; every call logged (`sales_api_log` + a
   `sales_api_call` line, ids and codes only). The caller check moved from `agentAdapter` into the shared `lib/serviceCaller.ts`
