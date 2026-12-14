@@ -1464,3 +1464,9 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   is linked; `salesVoidedSweep` (daily, run-billing) reads Play's voided purchases of the last 3 days. Store test purchases only
   with `pushTest`. Maintenance `salesadapter` shows the queue as counts and takes `pushtest on|off`. Tests: functions 340/340,
   e2e flows 15/15 (queue: linked once, unlinked / test / older month never, backfill on link). No IAM change (`GCP_IAM.md`).
+- 14 Dec 2026 ~19:20Z–20:30Z — Step 2c deployed (Backend run 49367738604; site deploy 49367738720: `/join` and the AASA live),
+  then B6 (run 49370892520). `prodcheck` (49373099152): 97 exported, all active (run-triggers 21, run-billing 19, run-auth 21,
+  run-admin 32), 7 indexes READY, no function errors in 6 h; new probes `join=200` (noindex) and AASA `/join/*` + `/listing/*`.
+  `salesadapter` (49373474103): not configured yet, queue empty. **Android 1.0.61 (61) released on Play production at 100 %**
+  (release-bundle 49371039221; notes en-GB). iOS CI on main was cancelled once without a macOS runner (infra) and re-run.
+  Lead Engine told (B3 phone, app release, B6 contract; still needs their runtime account and push URL).

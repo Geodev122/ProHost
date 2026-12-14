@@ -7,12 +7,12 @@ platform: developer spec". Code: `functions/src/sales/`. Config: server-only `ap
 Status, 14 Dec 2026:
 - **Live:** B1 `lookupUser`, B2 `getStatus` and the verified payments ledger for both stores (step 1, deployed 14 Dec ~18:10Z).
 - **Live (step 2a, deployed 14 Dec):** B5 `tagAgent` / `retagAgent` and B3 email invites (`inviteAccount`, `resendInvite`, `getInvites`).
-- **Built (step 2b, server):** B4 `createDraftListing`. The app's "review and publish" card for agent drafts comes with the next app
-  release; until then the host finds the draft in My Listings, where it opens and publishes like any draft.
-- **Built (step 2c):** B3 phone invites (a WhatsApp join link) with the app's `claimJoinLink`, the `/join` page and the app's handling
-  of the link and the agent-draft card. The server side answers as soon as it is deployed; a person is linked once they open the
-  link in an app version that has the update (until then the agent links them by User ID with `lookupUser` + `tagAgent`).
-- **Built (step 3):** B6, verified payment events pushed to the console (below). It sends once the console's push URL is set
+- **Live (step 2b, deployed 14 Dec):** B4 `createDraftListing`.
+- **Live (step 2c, server deployed 14 Dec ~19:20Z):** B3 phone invites (a WhatsApp join link), the app's `claimJoinLink` and the
+  `/join` page. The app side (the join link and the "Your ProHost agent prepared a listing for you · Review" card) ships in Android
+  1.0.61 (released to Play production 14 Dec) and iOS 1.0.5; until people have it, the agent links them by User ID with
+  `lookupUser` + `tagAgent`, and an agent draft is found in My Listings like any draft.
+- **Step 3 (B6):** verified payment events pushed to the console (below). It sends once the console's push URL is set
   (Maintenance `salesadapter push <url> apply`); until then events wait in the queue.
 
 ## Calling it
