@@ -14,7 +14,7 @@ import org.junit.Test
 /** A sales agent's draft (docs/SALES_API.md B4) and WhatsApp join link (B3) on the app side. */
 class AgentDraftTest {
     private fun listing(id: String, owner: String, status: String, prepared: Boolean, approvedAt: Long? = null) =
-        SpaceListing.fromFirestoreMap(id, buildMap {
+        SpaceListing.fromFirestoreMap(id, buildMap<String, Any?> {
             put("title", "Office"); put("ownerId", owner); put("status", status)
             if (prepared) put("preparedByAgent", mapOf("agentId" to "agent-1", "leadId" to "lead-1", "at" to 1L))
             if (approvedAt != null) put("approvedByHostAt", approvedAt)
