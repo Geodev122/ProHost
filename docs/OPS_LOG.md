@@ -1342,6 +1342,9 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   June 2023 migration, and Connect asked only for the older three. Social agent acea855 asks for all five and names the fix in the
   error. Owner: Developer Portal › Auth must list the two `_feed` scopes; then press Connect LinkedIn again. Until then the owner
   answers LinkedIn comments.
+- 14 Dec 2026 04:31Z — **LinkedIn comments fixed.** The owner's Auth tab listed both `_feed` scopes; he pressed Connect LinkedIn again.
+  Social-agent `licheck` (run 49212821629): scopes 5 of 5, P1's comments read (0) with no 403, nothing posted. The card's "failing"
+  was the poller's error from its 04:21Z run with the old token; social agent a911776 now polls once right after Connect.
 - 13 Dec 2026 — **E2 App Check re-measure** (scheduled task): Maintenance `appcheck 7` run 49149789078: 61 calls, 60.7 % verified
   (54.1 % on 30 Nov). 0 %: changeSlotPrice (8), sendPasswordResetLink (2), sendVerificationEmailLink (1), websiteOfficeLead (1);
   assignInitialRole 68 % of 22, recordClientAuditLog 81 % of 26. Stays unenforced; re-measure 27 Dec (`docs/APP_CHECK.md`).
