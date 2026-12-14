@@ -11,6 +11,7 @@ import * as path from "node:path";
 import { bookingTerm, hasEnded, termsOverlap } from "../bookings/bookingTerms";
 import { lowestPriceFor, roomPrice } from "../listings/listingPrices";
 import { pricingFromLegacyFormula } from "../listings/legacyPricing";
+import { applyQuickPrice, forStrategy } from "../listings/quickPrice";
 
 // Compiled to functions/lib/lib/vectors.test.js → the repository root is three levels up.
 const DIR = path.resolve(__dirname, "..", "..", "..", "tests", "vectors");
@@ -58,5 +59,15 @@ function digest(p: Data): Data {
 test("legacy pricing vectors", () => {
   for (const c of load("legacy-pricing.json").cases) {
     assert.deepEqual(digest(pricingFromLegacyFormula(c.formula)), c.expected, c.name);
+  }
+});
+
+test("quick price vectors", () => {
+  const cases = load("quick-price.json").cases;
+  assert.ok(cases.length >= 10);
+  for (const c of cases) {
+    const i = c.input;
+    const p = applyQuickPrice(forStrategy(i.strategyType, i.today), i.price, i.operatingDays, i.openingHour, i.closingHour, i.today);
+    assert.deepEqual(digest(p as unknown as Data), c.expected, c.name);
   }
 });

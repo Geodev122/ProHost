@@ -25,6 +25,7 @@ import {
   listInvites, resendEmailInvite, SENDS_PER_DAY, sendsToday,
 } from "./salesInvites";
 import { DISPLAY_CODES_COLLECTION } from "../lib/displayCode";
+import { createDraft, DraftFields, draftFieldsOf, DRAFTS_PER_ACCOUNT_PER_DAY, PhotoKind, photosOf, recentDrafts, todayUtc } from "./salesDrafts";
 
 export const SALES_DOC = "sales_adapter";
 export const SALES_API_VERSION = 1;
@@ -102,6 +103,10 @@ export interface SalesDeps {
   inviteById: (inviteId: string) => Promise<InviteRow | null>;
   joinedUids: (uids: string[]) => Promise<Set<string>>;
   resendEmailInvite: (row: InviteRow, now: number) => Promise<{ expiresAt: number; mailQueued: boolean }>;
+  /** B4: agent drafts made for this account by this agent in the last day. */
+  recentDrafts: (uid: string, agentId: string, now: number) => Promise<number>;
+  /** B4: writes the photos and a new DRAFT listing; returns its L- code. */
+  createDraft: (uid: string, ownerName: string, fields: DraftFields, photos: Array<{ bytes: Buffer; kind: PhotoKind }>, agent: Attribution, now: number) => Promise<string>;
   log: (entry: { op: string; ctx: CallContext | null; codes: string[]; outcome: string; now: number }) => Promise<void>;
   /** B5: links the account in one transaction (tagDecision) and returns the decision and the attribution that holds now. */
   tag: (req: TagRequest, reassign: boolean, now: number) => Promise<{ decision: TagDecision; holder: Attribution }>;
@@ -109,7 +114,7 @@ export interface SalesDeps {
 
 const obj = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
 
-export const OPS = ["version", "lookupUser", "getStatus", "tagAgent", "retagAgent", "inviteAccount", "resendInvite", "getInvites"] as const;
+export const OPS = ["version", "lookupUser", "getStatus", "tagAgent", "retagAgent", "inviteAccount", "resendInvite", "getInvites", "createDraftListing"] as const;
 
 /** Runs one operation (pure dispatch; unit-tested with fakes). Returns the result and the account codes it touched. */
 export async function runSalesOp(op: unknown, rawArgs: unknown, deps: SalesDeps, now: number): Promise<{ result: unknown; codes: string[]; ctx: CallContext | null }> {
@@ -197,6 +202,29 @@ export async function runSalesOp(op: unknown, rawArgs: unknown, deps: SalesDeps,
       const list = rows.map((r) => ({ ...inviteView(r, !!r.uid && joined.has(r.uid), now), ...(ctx.asAdmin ? { agent_id: r.agentId } : {}) }));
       return { result: { invites: list }, codes: rows.map((r) => r.userCode).filter((c): c is string => !!c).slice(0, STATUS_MAX), ctx };
     }
+    // B4: a NEW draft listing for an account linked to this agent. Never updates, publishes or prices an existing listing.
+    case "createDraftListing": {
+      const code = userCodeOf(args.user_id);
+      if (!code) throw new SalesError(400, "bad_user_id", "user_id must be an account code like U-7K3Q9P");
+      let fields: DraftFields;
+      let photos: Array<{ bytes: Buffer; kind: PhotoKind }>;
+      try {
+        fields = draftFieldsOf(args.fields, todayUtc(now));
+        photos = photosOf(args.photos);
+      } catch (e) {
+        throw new SalesError(400, "bad_request", (e as Error).message);
+      }
+      const user = (await deps.usersByCode([code])).get(code);
+      const attr = user ? (await deps.attributions([user.uid])).get(user.uid) : undefined;
+      if (!user || !attr || (!ctx.asAdmin && attr.agentId !== ctx.agentId)) throw new SalesError(404, "not_linked", "this account is not linked to this agent");
+      if (user.disabled || user.profile?.isSuspended === true) throw new SalesError(409, "account_inactive");
+      if ((await deps.recentDrafts(user.uid, attr.agentId, now)) >= DRAFTS_PER_ACCOUNT_PER_DAY) {
+        throw new SalesError(429, "rate_limited", `at most ${DRAFTS_PER_ACCOUNT_PER_DAY} drafts per account per day`);
+      }
+      const ownerName = typeof user.profile?.fullName === "string" && user.profile.fullName.trim() ? user.profile.fullName.trim() : (user.authName ?? "");
+      const listingCode = await deps.createDraft(user.uid, ownerName, fields, photos, attr, now);
+      return { result: { user_id: code, listing_id: listingCode, status: "DRAFT", photos: photos.length }, codes: [code], ctx };
+    }
     default:
       throw new SalesError(400, "unknown_op");
   }
@@ -282,6 +310,8 @@ export const LIVE_SALES_DEPS: SalesDeps = {
   inviteById,
   joinedUids,
   resendEmailInvite,
+  recentDrafts,
+  createDraft,
   tag: async (req, reassign, now) => {
     const db = getFirestore();
     const ref = db.collection(ATTRIBUTIONS).doc(req.uid);

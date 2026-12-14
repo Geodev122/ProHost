@@ -27,6 +27,7 @@ function fakeDeps(over: Partial<SalesDeps> = {}) {
   const invites = new Map<string, InviteRow>();
   const joined = new Set<string>(["uid-a", "uid-b", "uid-c"]);
   const mails: string[] = [];
+  const drafts: Array<{ uid: string; ownerName: string; title: string; photos: number; agentId: string }> = [];
   const deps: SalesDeps = {
     usersByCode: async (codes) => new Map(codes.filter((c) => users.has(c)).map((c) => [c, users.get(c)!])),
     attributions: async (uids) => new Map(uids.filter((u) => attrs.has(u)).map((u) => [u, attrs.get(u)!])),
@@ -51,6 +52,11 @@ function fakeDeps(over: Partial<SalesDeps> = {}) {
       row.sends.push(now); row.expiresAt = now + 86_400_000; mails.push(row.uid ?? "");
       return { expiresAt: row.expiresAt, mailQueued: true };
     },
+    recentDrafts: async (uid, agentId) => drafts.filter((d) => d.uid === uid && d.agentId === agentId).length,
+    createDraft: async (uid, ownerName, fields, photos, agent) => {
+      drafts.push({ uid, ownerName, title: fields.title, photos: photos.length, agentId: agent.agentId });
+      return `L-DRAFT${drafts.length}`;
+    },
     tag: async (req, reassign) => {
       const existing = attrs.get(req.uid) ?? null;
       const decision = tagDecision(existing, req.agentId, reassign);
@@ -59,7 +65,7 @@ function fakeDeps(over: Partial<SalesDeps> = {}) {
     },
     ...over,
   };
-  return { deps, logs, attrs, invites, joined, mails };
+  return { deps, logs, attrs, invites, joined, mails, drafts };
 }
 const CTX = { agent_id: "agent-1", lead_id: "lead-1" };
 
@@ -209,4 +215,20 @@ test("B3 resendInvite and getInvites: own invites only, 3 mails a day, never aft
   joined.add("uid-new@example.com");
   await assert.rejects(runSalesOp("resendInvite", { ...CTX, invite_id: "inv_aaaaaaaa" }, deps, NOW + 3 * 86_400_000), (e: SalesError) => e.code === "already_joined");
   assert.equal(((await runSalesOp("getInvites", CTX, deps, NOW)).result as { invites: Array<Record<string, unknown>> }).invites[0].status, "joined");
+});
+
+const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0x10]).toString("base64");
+
+test("B4 createDraftListing: linked accounts only, a new draft with the owner's name, rate-limited", async () => {
+  const { deps, drafts } = fakeDeps();
+  const fields = { title: "Sunny clinic room", price: { amount: 300, currency: "USD", rented_by: "month" } };
+  const r = (await runSalesOp("createDraftListing", { ...CTX, user_id: "U-AAAAAA", fields, photos: [JPEG] }, deps, NOW)).result as Record<string, unknown>;
+  assert.deepEqual(r, { user_id: "U-AAAAAA", listing_id: "L-DRAFT1", status: "DRAFT", photos: 1 });
+  assert.deepEqual(drafts[0], { uid: "uid-a", ownerName: "Rima Haddad", title: "Sunny clinic room", photos: 1, agentId: "agent-1" });
+  await assert.rejects(runSalesOp("createDraftListing", { ...CTX, user_id: "U-BBBBBB", fields }, deps, NOW), (e: SalesError) => e.status === 404 && e.code === "not_linked");
+  await assert.rejects(runSalesOp("createDraftListing", { ...CTX, user_id: "U-CCCCCC", fields }, deps, NOW), (e: SalesError) => e.status === 404, "another agent's account");
+  await assert.rejects(runSalesOp("createDraftListing", { ...CTX, user_id: "U-AAAAAA", fields: { ...fields, status: "ACTIVE" } }, deps, NOW), (e: SalesError) => e.code === "bad_request" && /unknown field/.test(e.message));
+  await assert.rejects(runSalesOp("createDraftListing", { ...CTX, user_id: "U-AAAAAA", fields, photos: ["aGVsbG8="] }, deps, NOW), (e: SalesError) => /JPEG, PNG or WebP/.test(e.message));
+  for (let i = 0; i < 4; i++) await runSalesOp("createDraftListing", { ...CTX, user_id: "U-AAAAAA", fields }, deps, NOW);
+  await assert.rejects(runSalesOp("createDraftListing", { ...CTX, user_id: "U-AAAAAA", fields }, deps, NOW), (e: SalesError) => e.status === 429);
 });

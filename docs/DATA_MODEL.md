@@ -27,7 +27,9 @@ Written by the host's app (Create listing wizard, Manage page) through
 | `baseMonthlyRateUsd` | Legacy rough monthly figure (display only; the server ignores it): a whole place's monthly equivalent, or for a divided listing the lowest of its priced divisions, 0 when none (1.0.60; it was a default 500) |
 | `status` | `DRAFT` / `ACTIVE` / `PAUSED`; the server demotes an ACTIVE listing that fails `validateListingForPublish` |
 | `favoriteCount`, `favoritesByMonth`, `unsavesByMonth`, `lastFavoriteEvents` | Saves (1.0.46, `users/favoritesSync.ts`): people who have it saved now (owner excluded), saves / un-saves per UTC month `yyyymm` (13 kept), and the last 50 trigger event ids so a retried event never counts twice. Maintenance `favrecount` rebuilds `favoriteCount` from `user_profiles.savedSpaceIds`. Since 23 Nov 2026 a saved entry is a room (`"<listingId>#<roomId>"`) or a whole place (`"<listingId>"`); both count for the listing |
-| Server-owned | `isVerified`, `displayCode`, `isOwnerSuspended`, `isOwnerPackageLapsed`, counters, save fields, `searchName`, `ownerEmail` |
+| `preparedByAgent` | `{agentId, leadId, at}` on a draft a sales agent prepared through `salesAdapter` `createDraftListing` (B4, 14 Dec 2026). Server-only: the rules refuse it from every client, admins included; saves never send it, and the merge keeps it |
+| `approvedByHostAt` | When the host published an agent's draft (their approval), stamped once by the publish check (`publishValidation.ts`, in a transaction). Server-only like `preparedByAgent` |
+| Server-owned | `isVerified`, `displayCode`, `isOwnerSuspended`, `isOwnerPackageLapsed`, counters, save fields, `searchName`, `ownerEmail`, `preparedByAgent`, `approvedByHostAt` |
 
 ### Whole place or divisions
 

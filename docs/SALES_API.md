@@ -6,9 +6,10 @@ platform: developer spec". Code: `functions/src/sales/`. Config: server-only `ap
 
 Status, 14 Dec 2026:
 - **Live:** B1 `lookupUser`, B2 `getStatus` and the verified payments ledger for both stores (step 1, deployed 14 Dec ~18:10Z).
-- **Built next (step 2a):** B5 `tagAgent` / `retagAgent` and B3 email invites (`inviteAccount`, `resendInvite`, `getInvites`).
-- **Coming:** B3 phone invites (a WhatsApp join link, with the app update), B4 drafts with the app's approval card (step 2b), and the
-  push to the console (B6, step 3).
+- **Live (step 2a, deployed 14 Dec):** B5 `tagAgent` / `retagAgent` and B3 email invites (`inviteAccount`, `resendInvite`, `getInvites`).
+- **Built (step 2b, server):** B4 `createDraftListing`. The app's "review and publish" card for agent drafts comes with the next app
+  release; until then the host finds the draft in My Listings, where it opens and publishes like any draft.
+- **Coming:** B3 phone invites (a WhatsApp join link, with the app update) and the push to the console (B6, step 3).
 
 ## Calling it
 - **Endpoint:** `POST https://<salesAdapter's Cloud Run URL>` (europe-west1). Maintenance `salesadapter` prints the host. Every call
@@ -45,6 +46,7 @@ Status, 14 Dec 2026:
 | `retagAgent` (B5, admin) | `user_id`, `to_agent_id`, `to_lead_id`, `reason` (≤ 200), `as_admin: true` | Moves the account to another agent; the old link is kept in the account's history. `{…, reassigned: true}`. |
 | `inviteAccount` (B3) | `name` (2–100) and exactly one of `email` / `phone` | Email: `{status: "already_exists"}` for an address that has any ProHost account (it is never touched; ask the person for their User ID and use `lookupUser` + `tagAgent`), or `{status: "invited", user_id, invite_id, expires_at, mail_queued}`. The account is created without a password, linked to the agent at once, and the person gets a bilingual mail with a 24 h "Choose my password" button. Then they sign in to the app and register; their User ID stays the one returned here. At most 30 invites per agent per hour. Phone: `501 not_ready` until the app's join-link update. |
 | `resendInvite` (B3) | `invite_id` | A new 24 h link (the old one stops working): `{invite_id, user_id, expires_at, mail_queued}`. Only the agent's own invites (`404` otherwise), at most 3 mails per invite per day (`429`), never after the person registered (`409 already_joined`). |
+| `createDraftListing` (B4) | `user_id`, `fields` (below), `photos` (optional) | A **new** listing in Draft for an account linked to this agent: `{user_id, listing_id: "L-XXXXXX", status: "DRAFT", photos: n}`. It never updates, publishes or prices an existing listing. Not linked: `404 not_linked`. Disabled or suspended account: `409 account_inactive`. Bad fields or photos: `400 bad_request` with the reason. At most 5 drafts per agent per account per day (`429`). |
 | `getInvites` (B3) | none | `{invites: [{invite_id, user_id, channel, hint, lead_id, created_at, expires_at, status: sent|expired|joined, sends}]}`, newest first, at most 200 (an admin call: every agent's, with `agent_id`). |
 
 ### `getStatus`, per user
@@ -66,6 +68,27 @@ Status, 14 Dec 2026:
     - Read only from the verified ledger below; never from the app or a client.
     - Store test purchases are left out.
     - `amount` is null only while the store has not yet confirmed it.
+
+### `createDraftListing` fields and photos
+- **`fields`** (snake_case; any other key is refused with `400`, so a typo never passes silently):
+  - `title` (3–80, required), `description` (≤ 2000), `street_address` (≤ 120), `district`, `city` (≤ 100 each), `country` (≤ 60),
+    `floor` (≤ 40);
+  - `lat` and `lng` together (a real map position; the draft is then pinned, otherwise the host drops the pin in the app);
+  - `capacity` (1–500 people);
+  - `opening_hour` / `closing_hour` as whole hours (`"08:00"` … `"24:00"`, closing after opening; defaults 08:00–20:00);
+  - `operating_days`: some of `Mon Tue Wed Thu Fri Sat Sun` (default Mon–Sat);
+  - `price`: `{amount, currency: "USD", rented_by: "month" | "day" | "hour" | "shift"}`. The amount becomes the app's own "one price
+    for everything" for that way of renting (every open day, hour or shift; a month from the current month on), exactly as if the host
+    had typed it. Without a price the draft is monthly with no price yet.
+- **`photos`:** at most 8, each a base64 string (a `data:` prefix is fine) or `{data: "<base64>"}`, at most 5 MB each, JPEG, PNG or
+  WebP (checked from the file's bytes). They are stored in the listing's own photo folder, as the app stores them.
+  - Cloud Run takes at most 32 MB per request, and base64 is a third larger than the file, so keep all photos together under about
+    23 MB. The host can add more in the app.
+- **What the draft is:** the whole place rented as one (no divisions), owned by the account, `status: "DRAFT"`, not verified, and
+  marked with who prepared it (`preparedByAgent`: agent_id, lead_id, time; server-only, the rules refuse it from every client).
+- **The host's approval:** the host opens the draft in the app, edits anything, gets Premium if needed, and publishes. Publishing is
+  the approval: the server's publish check then stamps `approvedByHostAt` once (also server-only). `getStatus` counts the listing
+  under `published` from then on.
 
 ## Verified payments ledger (`sales_payments`, both stores; the B6 source)
 - **Writers:** only the server handlers, after the store has verified the event.

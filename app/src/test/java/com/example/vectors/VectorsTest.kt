@@ -9,7 +9,10 @@ import com.example.data.model.RentalPricingConfig
 import com.example.data.model.RentalStrategyType
 import com.example.data.model.Subdivision
 import com.example.data.model.SubdivisionPricingMode
+import com.example.ui.util.ListingDefaults
+import com.example.ui.util.QuickPrice
 import com.example.ui.util.SpaceCalculationUtils
+import kotlinx.datetime.LocalDate
 import java.io.File
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -184,6 +187,25 @@ class VectorsTest {
             }
             val actual = digest(RentalPricingConfig.fromLegacyFormula(formula))
             assertEquals(o.string("name"), o["expected"]!!.toMap(), actual)
+        }
+    }
+
+    @Test
+    fun `one price for everything builds the same pricing as the server's agent drafts`() {
+        for (c in load("quick-price.json")["cases"]!!.jsonArray) {
+            val o = c.jsonObject
+            val i = o["input"]!!.jsonObject
+            val today = i["today"]!!.jsonObject.let { LocalDate(it["year"]!!.jsonPrimitive.int, it["month"]!!.jsonPrimitive.int, 1) }
+            val type = RentalStrategyType.valueOf(i.string("strategyType")!!)
+            val actual = QuickPrice.apply(
+                ListingDefaults.forStrategy(type, today),
+                i["price"]!!.jsonPrimitive.double,
+                i["operatingDays"]!!.jsonArray.map { it.jsonPrimitive.content },
+                i.string("openingHour")!!,
+                i.string("closingHour")!!,
+                today
+            )
+            assertEquals(o.string("name"), o["expected"]!!.toMap(), digest(actual))
         }
     }
 }

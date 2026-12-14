@@ -230,6 +230,19 @@ describe("workspace_listings", () => {
     await assertFails(setDoc(doc(hostCtx(), "workspace_listings", "L-NEW3"), { ownerId: HOST, status: "DRAFT", title: "X", adminHidden: false }));
     await assertSucceeds(setDoc(doc(hostCtx(), "workspace_listings", "L-NEW4"), { ownerId: HOST, status: "DRAFT", title: "X", isActiveSubscription: false }));
   });
+  test("a sales agent's draft: the host edits and publishes it, but no client writes who prepared it or the approval stamp", async () => {
+    await env.withSecurityRulesDisabled(async (c) => {
+      await setDoc(doc(c.firestore(), "workspace_listings", "L-AGT"), { ownerId: HOST, status: "DRAFT", title: "Prepared", preparedByAgent: { agentId: "agent-1", leadId: "lead-1", at: 1 } });
+    });
+    await assertSucceeds(getDoc(doc(hostCtx(), "workspace_listings", "L-AGT")));
+    await assertSucceeds(setDoc(doc(hostCtx(), "workspace_listings", "L-AGT"), { title: "Mine now" }, { merge: true }));
+    await assertFails(updateDoc(doc(hostCtx(), "workspace_listings", "L-AGT"), { approvedByHostAt: 5 }));
+    await assertFails(updateDoc(doc(hostCtx(), "workspace_listings", "L-AGT"), { preparedByAgent: null }));
+    await assertFails(updateDoc(doc(adminCtx(), "workspace_listings", "L-AGT"), { preparedByAgent: { agentId: "agent-2" } }));
+    await assertFails(setDoc(doc(hostCtx(), "workspace_listings", "L-NEW5"), { ownerId: HOST, status: "DRAFT", title: "X", preparedByAgent: { agentId: "a" } }));
+    await assertFails(setDoc(doc(hostCtx(), "workspace_listings", "L-NEW6"), { ownerId: HOST, status: "DRAFT", title: "X", approvedByHostAt: 1 }));
+    await assertFails(setDoc(doc(adminCtx(), "workspace_listings", "L-NEW7"), { ownerId: HOST, status: "DRAFT", title: "X", preparedByAgent: { agentId: "a" } }));
+  });
   // tests/vectors/listing-owner-write.json is exactly what the app's listing save sends (ListingWriteVectorTest pins it),
   // written as a merge (FirestoreService.updateWorkspaceListingFields). Before 10 Dec 2026 the app also sent the
   // server-owned flags, with isActiveSubscription=true, so a Pro Host's first save of a new listing was refused.

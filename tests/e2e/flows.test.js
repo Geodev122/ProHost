@@ -271,27 +271,28 @@ test("dated requests: a valid date + slot stays pending, a wrong price or a day 
 
 // A host's own save, as the phone makes it: the app's payload (tests/vectors/listing-owner-write.json, pinned by
 // ListingWriteVectorTest) merged with the host's ID token, so firestore.rules decide, then the server's triggers.
+// A listing save as the apps send it, under the host's own token: set(fields, mergeFields = the sent keys) = PATCH with an
+// update mask of the sent top-level keys, so each sent field is replaced whole and the other fields (the server's) stay.
+const firestoreValue = (v) => v === null ? { nullValue: null }
+  : typeof v === "boolean" ? { booleanValue: v }
+  : typeof v === "number" ? (Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v })
+  : typeof v === "string" ? { stringValue: v }
+  : Array.isArray(v) ? { arrayValue: { values: v.map(firestoreValue) } }
+  : { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, firestoreValue(x)])) } };
+const listingSaver = (token) => async (id, fields) => {
+  const mask = Object.keys(fields).map((k) => `updateMask.fieldPaths=${encodeURIComponent(k)}`).join("&");
+  const res = await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/v1/projects/${PROJECT}/databases/(default)/documents/workspace_listings/${id}?${mask}`, {
+    method: "PATCH", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ fields: Object.fromEntries(Object.entries(fields).map(([k, x]) => [k, firestoreValue(x)])) }),
+  });
+  return res.status;
+};
+
 test("a Pro Host creates a draft and publishes it through the rules; the server keeps it live and gives it an L- code", async () => {
   const OWNER = "e2e-vector-host";
   await db.collection("user_profiles").doc(OWNER).set({ role: "PRO_HOST", fullName: "vector", email: `${OWNER}@e2e.test`, phone: "", ownerPackageId: "pro-montly" });
-  const token = await idTokenFor(OWNER, "PRO_HOST");
+  const save = listingSaver(await idTokenFor(OWNER, "PRO_HOST"));
   const vector = JSON.parse(readFileSync(new URL("../vectors/listing-owner-write.json", import.meta.url), "utf8"));
-  const value = (v) => v === null ? { nullValue: null }
-    : typeof v === "boolean" ? { booleanValue: v }
-    : typeof v === "number" ? (Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v })
-    : typeof v === "string" ? { stringValue: v }
-    : Array.isArray(v) ? { arrayValue: { values: v.map(value) } }
-    : { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, value(x)])) } };
-  // The apps write set(fields, mergeFields = the sent keys) = PATCH with an update mask of the sent top-level keys:
-  // each sent field is replaced whole, the other fields (the server's) stay.
-  const save = async (id, fields) => {
-    const mask = Object.keys(fields).map((k) => `updateMask.fieldPaths=${encodeURIComponent(k)}`).join("&");
-    const res = await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/v1/projects/${PROJECT}/databases/(default)/documents/workspace_listings/${id}?${mask}`, {
-      method: "PATCH", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ fields: Object.fromEntries(Object.entries(fields).map(([k, x]) => [k, value(x)])) }),
-    });
-    return res.status;
-  };
   const ID = "E2E-VECTOR-1";
   const draft = { ...vector.ownerWrite, id: ID, ownerId: OWNER, updatedAt: Date.now() };
   assert.equal(await save(ID, { ...draft, isActiveSubscription: true }), 403, "the old payload (server flags, isActiveSubscription=true) is refused");
@@ -316,6 +317,29 @@ test("a Pro Host creates a draft and publishes it through the rules; the server 
   assert.deepEqual(edited.pricing.hourly.cellPrices, { "Mon-9": 10 }, "the removed hour is gone");
   assert.equal(edited.pricing.bookingHorizonMonths, undefined, "the removed booking window is gone");
   assert.match(edited.displayCode || "", /^L-/, "server-owned fields the save did not send stay");
+});
+
+test("a sales agent's draft: the host publishes it as an ordinary save, and the server stamps the approval once", async () => {
+  const OWNER = "e2e-agent-host";
+  await db.collection("user_profiles").doc(OWNER).set({ role: "PRO_HOST", fullName: "agent host", email: `${OWNER}@e2e.test`, phone: "", ownerPackageId: "pro-montly" });
+  const save = listingSaver(await idTokenFor(OWNER, "PRO_HOST"));
+  const vector = JSON.parse(readFileSync(new URL("../vectors/listing-owner-write.json", import.meta.url), "utf8"));
+  const ID = "E2E-AGENT-1";
+  const draft = { ...vector.ownerWrite, id: ID, ownerId: OWNER, updatedAt: Date.now() };
+  const prepared = { agentId: "agent-e2e", leadId: "lead-e2e", at: 1 };
+  // salesAdapter's createDraftListing writes with the Admin SDK (no client may write preparedByAgent).
+  await db.collection("workspace_listings").doc(ID).set({ ...draft, status: "DRAFT", isVerified: false, isActiveSubscription: false, preparedByAgent: prepared });
+  assert.equal(await save(ID, { ...draft, approvedByHostAt: 5, updatedAt: Date.now() }), 403, "the host can't stamp the approval");
+  assert.equal(await save(ID, { ...draft, status: "ACTIVE", updatedAt: Date.now() }), 200, "Publish (the approval)");
+  const live = await waitFor("the approval stamp", async () => {
+    const d = (await db.collection("workspace_listings").doc(ID).get()).data();
+    return typeof d?.approvedByHostAt === "number" && d;
+  });
+  assert.equal(live.status, "ACTIVE", `still live; reasons: ${JSON.stringify(live.publishBlockedReasons)}`);
+  assert.deepEqual(live.preparedByAgent, prepared, "who prepared it stays");
+  assert.equal(await save(ID, { ...draft, status: "ACTIVE", title: "Agent office, edited", updatedAt: Date.now() }), 200, "a later edit saves");
+  await new Promise((r) => setTimeout(r, 3000));
+  assert.equal((await db.collection("workspace_listings").doc(ID).get()).data().approvedByHostAt, live.approvedByHostAt, "stamped once");
 });
 
 test("1-listing plan: a second publish is moved back to Draft with the plan reason", async () => {

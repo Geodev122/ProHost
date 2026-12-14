@@ -1440,3 +1440,10 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   and B3 email invites (`inviteAccount`, `resendInvite`, `getInvites`: an account without a password, linked at once, a bilingual
   24 h "Choose my password" mail through `passwordSetupLink`; the `U-` code is reserved and kept by the profile on registration).
   Maintenance `passwordinvites` now skips sales-invited accounts. Tests: functions 326/326, e2e auth 7/7 on the emulators.
+- 14 Dec 2026 — Step 2a deployed (bcbe061: Backend deploy, Rules, e2e, Android all green). Step 2b server: B4
+  `createDraftListing` — a new whole-place Draft for an account linked to the agent, whitelisted fields, one suggested price applied
+  with the app's own "one price for everything" (new TypeScript mirror `listings/quickPrice.ts` + shared vectors
+  `tests/vectors/quick-price.json`, Kotlin `VectorsTest`), up to 8 photos (≤ 5 MB, JPEG/PNG/WebP by magic bytes) in the listing's
+  own Storage folder, 5 drafts per agent per account per day. Server-only `preparedByAgent`; publishing is the host's approval and
+  the publish check stamps `approvedByHostAt` in a transaction (the e2e test caught a double stamp from two near-simultaneous
+  writes; fixed). Rules: both fields refused from every client (rules test). Tests: functions 332/332, rules 66/66, e2e flows 14/14.
