@@ -20,12 +20,13 @@ The stolen key was in `.env.example` (base64), committed on 5 Oct, in this **pub
 ## New 14 Dec 2026 — sales agent platform (in the social agent, social-agent-999; its `docs/SALES_PLATFORM.md`)
 No sign-up: you create each agent in Sales › Agents › "Add an agent" and give them the email and first password; they can change it
 or reset it, and you can set a new one or force a reset (your words, 14 Dec). Claude couldn't switch the sign-in settings: the
-social agent's accounts lack the role (HTTP 403).
+social agent's accounts lacked the role (HTTP 403) until you granted it at ~16:48Z.
 | # | Step | Where |
 |---|---|---|
-| S1 | Email/Password › Enable (leave "Email link" off); then Settings › User actions › untick "Enable create (sign-up)" | Firebase console › social-agent-999 › Authentication › Sign-in method |
-| S2 | Give `run-agent@social-agent-999` the role **Firebase Authentication Admin**. Until then adding agents and setting or resetting their passwords fail | Cloud console › social-agent-999 › IAM & Admin › IAM › run-agent@ › Edit › Add role |
-| S3 | Identity Platform (two-step codes) still needs your direct OK; it can't be undone | tell Claude |
+| S1 | ✅ Done 14 Dec ~16:53Z (Maintenance run 49340140399): Email/Password on (email link off), self sign-up off | — |
+| S2 | ✅ Done 14 Dec ~16:48Z: you gave deploy@ and run-agent@ "Firebase Authentication Admin". run-agent@ keeps it; deploy@ may lose it after S3b | Cloud console › IAM |
+| S3 | ✅ Done 14 Dec ~16:53Z: Identity Platform on (can't be undone), authenticator codes (TOTP) on | — |
+| S3b | Set up your two-step code once the new console is live, then tell Claude; Claude then makes two-step required for you and the agents | social agent console › Settings › Two-step sign-in |
 | S4 | Migration: Sheet sync in Premium Management, add the Lead Engine Excel file, dry run, read the report, then Import | social agent console › Sales › Migration |
 | S5 | Later: confirm 35 days against Google Play payouts (wallet) | tell Claude |
 

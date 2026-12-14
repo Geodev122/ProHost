@@ -1416,3 +1416,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   account with a first password; no sign-up; agents can change or reset it and the admin can force a reset (owner's correction). Switching on Email/Password and off sign-up failed with
   HTTP 403 (the social agent's deploy account has no sign-in role), and its runtime account has no Firebase Authentication role:
   owner items S1–S2 in `docs/OWNER_TODO.md`. Nothing changed in ProHost.
+- 14 Dec 2026 ~16:53Z — Social agent (social-agent-999): with the owner's role grant, Identity Platform, TOTP two-step codes and
+  Email/Password were switched on and self sign-up off (its Maintenance run 49340140399). Two-step is not required until the owner
+  has set up a code (OWNER_TODO S3b). Nothing changed in ProHost.
