@@ -1454,3 +1454,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   (never over another agent; a used link is invalid for anyone else). App: `/join` App Link + Universal Link (manifest, AASA),
   `DeepLinkRouter.joinToken` (+4 shared vectors), `PendingJoinLink`, the claim after registration, and `AgentDraftBanner` for a
   waiting agent draft. Website: bilingual noindex `/join` page. Tests: functions 334/334, e2e auth 8/8.
+- 14 Dec 2026 — Step 2c branch CI (Kotlin side of the vectors) did not compile `:app`: the edit that added `claimJoinLink` to
+  `FirebaseFunctionsClient.kt` replaced the file's tail (the `GrantLookupResult` … `AttendeeBookingStats` data classes). Restored
+  from the previous commit with the method inside the class (ab979dc). Lesson in `docs/claude/kotlin-compose.md`. Release prepared:
+  Android 1.0.61 (notes `docs/release/1.0.61-notes.txt`), iOS 1.0.5 What's New; NIGHTHAWK 0 critical / 0 high.

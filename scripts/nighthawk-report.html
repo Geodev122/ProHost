@@ -32,12 +32,12 @@
 <body>
 <header>
   <h1>🦅 NIGHTHAWK — ProHost Enhanced Debug Report</h1>
-  <p>63 issues found · 32 checks passed</p>
+  <p>69 issues found · 32 checks passed</p>
 </header>
 <div class="stats">
   <div class="stat crit"><div class="num">0</div><div class="lbl">Critical</div></div>
   <div class="stat high"><div class="num">0</div><div class="lbl">High</div></div>
-  <div class="stat med"><div class="num">45</div><div class="lbl">Medium</div></div>
+  <div class="stat med"><div class="num">51</div><div class="lbl">Medium</div></div>
   <div class="stat low"><div class="num">18</div><div class="lbl">Low</div></div>
   <div class="stat pass"><div class="num">32</div><div class="lbl">Passing</div></div>
 </div>
@@ -238,6 +238,15 @@
     <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
     <td><code class="tag">consistency</code></td>
     <td><strong>Orphaned Module</strong></td>
+    <td><code>functions/src/billing/playOrders.ts</code></td>
+    <td>Module &quot;billing/playOrders&quot; has exports but is not imported from index.ts.</td>
+    <td class="suggestion">Export or remove.</td>
+  </tr>
+
+  <tr style="background:#FFF3E0">
+    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
+    <td><code class="tag">consistency</code></td>
+    <td><strong>Orphaned Module</strong></td>
     <td><code>functions/src/billing/playRedDecember.ts</code></td>
     <td>Module &quot;billing/playRedDecember&quot; has exports but is not imported from index.ts.</td>
     <td class="suggestion">Export or remove.</td>
@@ -364,6 +373,15 @@
     <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
     <td><code class="tag">consistency</code></td>
     <td><strong>Orphaned Module</strong></td>
+    <td><code>functions/src/listings/quickPrice.ts</code></td>
+    <td>Module &quot;listings/quickPrice&quot; has exports but is not imported from index.ts.</td>
+    <td class="suggestion">Export or remove.</td>
+  </tr>
+
+  <tr style="background:#FFF3E0">
+    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
+    <td><code class="tag">consistency</code></td>
+    <td><strong>Orphaned Module</strong></td>
     <td><code>functions/src/listings/slotUsage.ts</code></td>
     <td>Module &quot;listings/slotUsage&quot; has exports but is not imported from index.ts.</td>
     <td class="suggestion">Export or remove.</td>
@@ -402,6 +420,42 @@
     <td><strong>Orphaned Module</strong></td>
     <td><code>functions/src/roles/registrationDraft.ts</code></td>
     <td>Module &quot;roles/registrationDraft&quot; has exports but is not imported from index.ts.</td>
+    <td class="suggestion">Export or remove.</td>
+  </tr>
+
+  <tr style="background:#FFF3E0">
+    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
+    <td><code class="tag">consistency</code></td>
+    <td><strong>Orphaned Module</strong></td>
+    <td><code>functions/src/sales/paymentsLedger.ts</code></td>
+    <td>Module &quot;sales/paymentsLedger&quot; has exports but is not imported from index.ts.</td>
+    <td class="suggestion">Export or remove.</td>
+  </tr>
+
+  <tr style="background:#FFF3E0">
+    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
+    <td><code class="tag">consistency</code></td>
+    <td><strong>Orphaned Module</strong></td>
+    <td><code>functions/src/sales/salesDrafts.ts</code></td>
+    <td>Module &quot;sales/salesDrafts&quot; has exports but is not imported from index.ts.</td>
+    <td class="suggestion">Export or remove.</td>
+  </tr>
+
+  <tr style="background:#FFF3E0">
+    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
+    <td><code class="tag">consistency</code></td>
+    <td><strong>Orphaned Module</strong></td>
+    <td><code>functions/src/sales/salesInvites.ts</code></td>
+    <td>Module &quot;sales/salesInvites&quot; has exports but is not imported from index.ts.</td>
+    <td class="suggestion">Export or remove.</td>
+  </tr>
+
+  <tr style="background:#FFF3E0">
+    <td><span class="badge" style="background:#F57C00">MEDIUM</span></td>
+    <td><code class="tag">consistency</code></td>
+    <td><strong>Orphaned Module</strong></td>
+    <td><code>functions/src/sales/salesView.ts</code></td>
+    <td>Module &quot;sales/salesView&quot; has exports but is not imported from index.ts.</td>
     <td class="suggestion">Export or remove.</td>
   </tr>
 
@@ -619,13 +673,13 @@
   <tbody>
   <tr>
     <td><span class="badge" style="background:#388E3C">PASS</span></td>
-    <td colspan="4">All 22 getHttpsCallable() calls match exported functions in index.ts.</td>
+    <td colspan="4">All 23 getHttpsCallable() calls match exported functions in index.ts.</td>
     <td>—</td>
   </tr>
 
   <tr>
     <td><span class="badge" style="background:#388E3C">PASS</span></td>
-    <td colspan="4">All 14 Firestore collections used in Cloud Functions are covered.</td>
+    <td colspan="4">All 16 Firestore collections used in Cloud Functions are covered.</td>
     <td>—</td>
   </tr>
 
