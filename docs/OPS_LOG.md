@@ -1426,3 +1426,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   contact, hashed log ids, the smaller fixes; and Identity Platform now enforces 10–128 character passwords (its Maintenance run
   49349423855). The migration import (OWNER_TODO S4)
   is unblocked. Details and commits: its `docs/OPS_LOG.md`. Nothing changed in ProHost.
+- 16 Dec 2026 ~11:20Z — Social agent: the owner's two-step setup failed at first ("That didn't work"; Firebase wants a recent
+  sign-in, and the web plugin hid the error). After signing in again it worked, and two-step is now required for the sales admin
+  and agents (its Maintenance run 49784359069). A console fix that names the error and offers "Confirm it's you" is on the
+  social agent's sales-platform branch, not released. Nothing changed in ProHost.

@@ -26,7 +26,7 @@ social agent's accounts lacked the role (HTTP 403) until you granted it at ~16:4
 | S1 | ✅ Done 14 Dec ~16:53Z (Maintenance run 49340140399): Email/Password on (email link off), self sign-up off | — |
 | S2 | ✅ Done 14 Dec ~16:48Z: you gave deploy@ and run-agent@ "Firebase Authentication Admin". run-agent@ keeps it; deploy@ may lose it after S3b | Cloud console › IAM |
 | S3 | ✅ Done 14 Dec ~16:53Z: Identity Platform on (can't be undone), authenticator codes (TOTP) on | — |
-| S3b | Set up your two-step code (the console with it has been live since 17:09Z on 14 Dec), then tell Claude; Claude then makes two-step required for you and the agents | social agent console › Settings › Two-step sign-in |
+| S3b | ✅ Done 16 Dec ~11:20Z: your code is set up and two-step is now required for you and the agents (social agent Maintenance run 49784359069). Optional: deploy@ may lose "Firebase Authentication Admin" | — |
 | S4 | Migration: Sheet sync in Premium Management, add the Lead Engine Excel file, dry run, read the report, then Import. Ready now: the paging fixes it waited for are live (14 Dec 17:36Z) | social agent console › Sales › Migration |
 | S5 | Later: confirm 35 days against Google Play payouts (wallet) | tell Claude |
 
