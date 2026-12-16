@@ -1,9 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  afterAttempt, ALERT_AFTER_MS, AMOUNT_WAIT_MS, beforeSend, GIVE_UP_AFTER_MS, LedgerRow, linkOf, needsAlert, newEntry, OutboxEntry,
-  pushBody, pushSettingsFrom, RETRY_MS, shouldQueue,
+  afterAttempt, ALERT_AFTER_MS, AMOUNT_WAIT_MS, beforeSend, beforeSendStatus, GIVE_UP_AFTER_MS, LedgerRow, linkOf, needsAlert,
+  needsUserCode, newEntry, newStatusEntry, OutboxEntry, pushBody, pushSettingsFrom, RETRY_MS, shouldQueue, statusPushBody,
 } from "./salesPush";
+import { LISTING_SETTLE_MS } from "./salesStatusEvents";
 
 const T = Date.UTC(2026, 11, 14, 19, 0, 0);
 const row = (over: Partial<LedgerRow> = {}): LedgerRow => ({
@@ -37,7 +38,7 @@ test("only linked accounts' events are queued, store test purchases only while p
 test("the console's event: the store's own amount and currency, the account code, never a ProHost id", () => {
   const body = pushBody(row(), entry(), "U-AB12CD");
   assert.deepEqual(body, {
-    version: 1, event_id: "gp:GPA.3301-2233-4455-66778", user_id: "U-AB12CD", agent_id: "agent-7", lead_id: "lead-42",
+    version: 1, kind: "payment", event_id: "gp:GPA.3301-2233-4455-66778", user_id: "U-AB12CD", agent_id: "agent-7", lead_id: "lead-42",
     store: "google_play", type: "purchase", amount: 4.49, amount_micros: 4_490_000, currency: "USD", plan: "single", interval: "monthly",
     product_id: "package_single_mrr", plan_id: "single-monthly", date: "2026-12-14T19:00:00.000Z", month: "2026-12", test: false,
   });
@@ -85,4 +86,49 @@ test("a new queue entry carries the agent and the account code, and is due at on
     createdAt: T, nextAt: T, firstFailAt: null, lastStatus: null, lastError: null, sentAt: null, alertedAt: null, leaseUntil: 0,
   });
   assert.equal(newEntry(row(), { agentId: "a", leadId: "l", userCode: null }, T).userCode, "U-AB12CD", "the ledger's code when the link has none");
+});
+
+test("status events: one entry holds the event, a listing waits before its first try", () => {
+  const e = newStatusEntry({ status: "activated", key: "uid-1", at: T }, "uid-1", link, T);
+  assert.equal(e.kind, "status");
+  assert.equal(e.status, "activated");
+  assert.equal(e.nextAt, T, "due at once");
+  assert.match(e.eventId, /^st:activated:[0-9a-f]{20}$/);
+  assert.ok(!e.eventId.includes("uid-1"), "the UID is hashed");
+  const l = newStatusEntry({ status: "listing_published", key: "space-9", at: T, listingId: "space-9", listingCode: "L-QW12ER" }, "uid-1", link, T, LISTING_SETTLE_MS);
+  assert.equal(l.nextAt, T + LISTING_SETTLE_MS);
+  assert.equal(l.listingId, "space-9");
+});
+
+test("the console's status event: the account code, the agent and lead, never a ProHost id", () => {
+  const act = newStatusEntry({ status: "activated", key: "uid-1", at: T }, "uid-1", link, T);
+  assert.deepEqual(statusPushBody(act, "U-AB12CD"), {
+    version: 1, kind: "status", event_id: act.eventId, status: "activated", user_id: "U-AB12CD", agent_id: "agent-7", lead_id: "lead-42",
+    invite_id: null, channel: null, listing_id: null, date: "2026-12-14T19:00:00.000Z",
+  });
+  const lst = newStatusEntry({ status: "listing_published", key: "space-9", at: T, listingId: "space-9", listingCode: "L-QW12ER" }, "uid-1", link, T);
+  const body = statusPushBody(lst, "U-AB12CD");
+  assert.equal(body.listing_id, "L-QW12ER");
+  assert.ok(!JSON.stringify(body).includes("space-9") && !JSON.stringify(body).includes("uid-1"), "no listing id or UID leaves ProHost");
+  const inv = newStatusEntry({ status: "invited", key: "inv_abc123XYZ", at: T, inviteId: "inv_abc123XYZ", channel: "phone" }, "", { ...link, userCode: null }, T);
+  assert.equal(inv.eventId, "st:invited:inv_abc123XYZ");
+  const ib = statusPushBody(inv, null);
+  assert.equal(ib.user_id, null, "a phone invite has no account yet");
+  assert.equal(ib.invite_id, "inv_abc123XYZ");
+  assert.equal(ib.channel, "phone");
+  assert.equal(needsUserCode(inv), false);
+  assert.equal(needsUserCode(act), true);
+  assert.equal(needsUserCode(entry()), true, "payments always need the code");
+});
+
+test("before sending a status event: a listing only while it is still live, never twice at once", () => {
+  const act = newStatusEntry({ status: "activated", key: "uid-1", at: T }, "uid-1", link, T);
+  const lst = newStatusEntry({ status: "listing_published", key: "space-9", at: T, listingId: "space-9", listingCode: "L-QW12ER" }, "uid-1", link, T);
+  assert.equal(beforeSendStatus(act, null, "https://c.example/b6", T), "send");
+  assert.equal(beforeSendStatus(act, null, "", T), "hold", "no push URL yet");
+  assert.equal(beforeSendStatus({ ...act, state: "sent" }, null, "https://c.example/b6", T), "skip");
+  assert.equal(beforeSendStatus({ ...act, leaseUntil: T + 1 }, null, "https://c.example/b6", T), "skip");
+  assert.equal(beforeSendStatus(lst, true, "https://c.example/b6", T), "send");
+  assert.equal(beforeSendStatus(lst, false, "https://c.example/b6", T), "drop", "demoted or paused: not sent");
+  assert.equal(beforeSendStatus(lst, false, "", T), "drop");
 });

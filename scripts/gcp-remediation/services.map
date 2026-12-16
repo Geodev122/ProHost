@@ -96,3 +96,6 @@ salespaymenttoconsole triggers
 saleslinkbackfill triggers
 salespushretry triggers
 salesvoidedsweep billing
+salesinvitedtoconsole triggers
+salesactivatedtoconsole triggers
+saleslistingtoconsole triggers

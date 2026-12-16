@@ -4,6 +4,15 @@ One entry per executed step, newest at the bottom. Every step names its evidence
 
 Gate tooling in place (8 Nov 2026): `Parity Gate` workflow (build + unit tests + R8 + 280-render diff vs `refs/design-shots/golden-v1047`, never deploys), `Migration Checks` (shared TS/Kotlin test vectors, parity-table check, diff-tool tests), `scripts/migration/{diff_shots,fetch_ref,compare_android_ios,export_vectors,gen_parity_table,web_smoke}`.
 
+### 16 Dec 2026 — sales API step 4: status events to the sales console (backend only, no app change, not deployed)
+- B6 gains invited, activated and listing published events on the existing `sales_outbox` (rules `functions/src/sales/salesStatusEvents.ts`,
+  triggers `salesStatus.ts`, queue and body `salesPush.ts`; contract `docs/SALES_API.md` "Status events"). Only server-side state of
+  accounts linked to an agent; event ids hash ProHost ids with agent and lead (no UID or listing id leaves ProHost). A listing is
+  re-checked before sending (publish validation can demote it). Evidence: functions `npm test` 277/277, sales tests 44/44,
+  runtime-group test with the 3 new functions in `services.map`. No rules change (no new collection).
+- Lesson: an event that depends on another trigger's outcome (publish validation demoting a listing) waits and re-checks at send time,
+  rather than racing that trigger.
+
 ### 13 Dec 2026 — research agent moves to the social agent's project (backend only, no app change)
 - agentAdapter `suppressed` op (version 2) + Maintenance `adaptermail`, so the agent's copy of the research agent can drop unsubscribed
   addresses and email its digest through ProHost. Evidence: adapter tests 6/6, functions `npm test`. Next: the agent copy (Geodev122/

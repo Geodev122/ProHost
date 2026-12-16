@@ -64,6 +64,7 @@ export { agentAdapter } from "./adapter/agentAdapter";
 export { salesAdapter } from "./sales/salesAdapter";
 export { claimJoinLink } from "./sales/joinLink";
 export { salesPaymentToConsole, salesLinkBackfill, salesPushRetry, salesVoidedSweep } from "./sales/salesPush";
+export { salesInvitedToConsole, salesActivatedToConsole, salesListingToConsole } from "./sales/salesStatus";
 export {
   mailingAdminLogin,
   mailingAdminData,

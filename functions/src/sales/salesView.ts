@@ -54,11 +54,16 @@ export const amountOf = (micros: number | null) => (micros === null ? null : Mat
 
 export interface ListingCounts { draft: number; published: number; paused: number }
 
+/** Registered, as getStatus reports it (`profile_complete`): an admin, or a profile with a name. */
+export function profileCompleteOf(p: Record<string, unknown> | null | undefined): boolean {
+  return !!p && (p.role === "ADMIN" || (typeof p.fullName === "string" && p.fullName.trim().length > 0));
+}
+
 /** B2: one linked account's status. [payments] are all of the account's ledger rows. */
 export function statusView(a: AccountFacts, listings: ListingCounts, payments: PaymentEvent[], now: number) {
   const p = a.profile ?? {};
   const suspended = p.isSuspended === true;
-  const profileComplete = p.role === "ADMIN" || (typeof p.fullName === "string" && p.fullName.trim().length > 0);
+  const profileComplete = profileCompleteOf(p);
   const source = typeof p.entitlementSource === "string" ? p.entitlementSource : null;
   const store = source === "google_play" || source === "app_store" ? source : null;
   const status = (typeof p.billingStatus === "string" ? p.billingStatus : "EXPIRED") as BillingStatus;

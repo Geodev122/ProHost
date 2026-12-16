@@ -164,3 +164,8 @@ History below: how the agent worked while it lived in ProHost (paths no longer e
   reports. Queue `sales_outbox` (create-if-absent per event id), POST with a run-triggers ID token, 15-minute retries, one admin
   alert after 3 days, give up after 14; linking an account sends this month's rows. Store test purchases only with `pushTest`. The
   console de-duplicates by `event_id`; keep each event's content stable (`pushBody` is the contract, tested).
+- B6 status events (16 Dec 2026; `sales/salesStatusEvents.ts` rules, `sales/salesStatus.ts` triggers): invited (a `sales_invites`
+  create), activated (`becameActive` on `user_profiles`), listing published (`becamePublished` on `workspace_listings`, sent after 5
+  minutes and only if still live), plus what an account already is when `salesLinkBackfill` links it. Same queue; the entry holds
+  the event (`kind: "status"`, `statusPushBody` is the contract). Event ids hash ProHost ids with the agent and lead: never put a UID
+  or listing document id in an event. Payment bodies carry `kind: "payment"`.

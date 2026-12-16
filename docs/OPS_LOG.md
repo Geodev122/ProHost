@@ -1485,3 +1485,10 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   sign-in, and the web plugin hid the error). After signing in again it worked, and two-step is now required for the sales admin
   and agents (its Maintenance run 49784359069). A console fix that names the error and offers "Confirm it's you" is on the
   social agent's sales-platform branch, not released. Nothing changed in ProHost.
+- 16 Dec 2026 ~12:30Z — Sales API step 4 (built on `claude/epic-sagan-641uup`, **not deployed**): B6 status events. Besides
+  verified payments, ProHost now queues invited (a console invite), activated (a linked account registers, not suspended or
+  disabled) and listing published (a linked account's listing is live with its L- code, sent after 5 minutes and only if still
+  live) on the same `sales_outbox`, plus what an account already is when it gets linked. Three new `run-triggers` functions
+  (`salesInvitedToConsole`, `salesActivatedToConsole`, `salesListingToConsole`), no role change. Payment bodies gain
+  `"kind": "payment"` (nothing was sent yet: no push URL). Contract: `docs/SALES_API.md` "Status events". Functions `npm test`
+  277/277 (sales 44/44). Deploying needs the owner's OK; the console side (receiver) is being built in the social agent.

@@ -288,3 +288,6 @@ No IAM change was made here.
   `run-triggers`; the console accepts pushes signed by that account's ID token (minted from the metadata server, no key, no new
   role). `salesVoidedSweep` (daily, Play `voidedpurchases.list`) runs as `run-billing`, which holds Play's financial-data
   permission. No role was added or removed.
+- B6 status events (16 Dec 2026, built, not deployed): `salesInvitedToConsole`, `salesActivatedToConsole` and
+  `salesListingToConsole` (Firestore triggers on `sales_invites`, `user_profiles`, `workspace_listings`) run as `run-triggers`, like
+  the rest of B6. No role was added or removed.

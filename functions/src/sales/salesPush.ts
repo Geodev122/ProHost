@@ -11,6 +11,8 @@
  *  - A Play refund the notification missed is caught by the daily voided-purchases sweep (`salesVoidedSweep`).
  * The console de-duplicates by `event_id`: an event may arrive twice (a retry after a lost answer), never with different content.
  * Store test purchases (Play license testers, App Store sandbox) are not sent unless `pushTest` is on in `app_config/sales_adapter`.
+ * Status events (invited, activated, listing published; salesStatusEvents.ts, triggers in salesStatus.ts) use the same queue: their
+ * entry holds the event itself (`kind: "status"`), a payment's entry points at its ledger row.
  */
 import * as logger from "firebase-functions/logger";
 import { onDocumentWritten } from "firebase-functions/v2/firestore";
@@ -26,6 +28,7 @@ import { sendPushToAdmins } from "../lib/push";
 import { getPlayPublisher, PACKAGE_NAME } from "../billing/billingHelpers";
 import { resolvePurchaseUid } from "../billing/purchaseLinks";
 import { beirutMonth, ledgerFromPlayVoided, PAYMENTS, PaymentEvent } from "./paymentsLedger";
+import { isPublishedListing, StatusFact, statusEventId, statusFactsAtLink, StatusKind } from "./salesStatusEvents";
 
 export const OUTBOX = "sales_outbox";
 const ATTRIBUTIONS = "sales_attributions";
@@ -68,6 +71,15 @@ export interface OutboxEntry {
   sentAt: number | null;
   alertedAt: number | null;
   leaseUntil: number;
+  /** Absent on payment entries (the first kind). A status entry carries the event; a payment entry points at its ledger row. */
+  kind?: "payment" | "status";
+  status?: StatusKind;
+  at?: number;
+  inviteId?: string | null;
+  channel?: "email" | "phone" | null;
+  /** Server-side only: the listing re-checked before sending. Never sent. */
+  listingId?: string | null;
+  listingCode?: string | null;
 }
 
 export interface PushSettings {
@@ -112,6 +124,37 @@ export function newEntry(row: LedgerRow, link: Link, now: number): OutboxEntry {
   };
 }
 
+/** A status event's queue entry (pure). [delayMs] holds the first attempt back (a listing waits for publish validation). */
+export function newStatusEntry(fact: StatusFact, uid: string, link: Link, now: number, delayMs = 0): OutboxEntry {
+  return {
+    eventId: statusEventId(fact, link), uid, agentId: link.agentId, leadId: link.leadId, userCode: link.userCode,
+    state: "pending", attempts: 0, createdAt: now, nextAt: now + delayMs, firstFailAt: null, lastStatus: null, lastError: null,
+    sentAt: null, alertedAt: null, leaseUntil: 0,
+    kind: "status", status: fact.status, at: fact.at, inviteId: fact.inviteId ?? null, channel: fact.channel ?? null,
+    listingId: fact.listingId ?? null, listingCode: fact.listingCode ?? null,
+  };
+}
+
+/**
+ * A status event as the console receives it (pure; the contract in docs/SALES_API.md, "Status events"). `user_id` is null only for
+ * a phone invite, which has no account yet. No names, contacts or ProHost ids.
+ */
+export function statusPushBody(entry: OutboxEntry, userCode: string | null): Record<string, unknown> {
+  return {
+    version: PUSH_VERSION,
+    kind: "status",
+    event_id: entry.eventId,
+    status: entry.status,
+    user_id: userCode,
+    agent_id: entry.agentId,
+    lead_id: entry.leadId,
+    invite_id: entry.inviteId ?? null,
+    channel: entry.channel ?? null,
+    listing_id: entry.listingCode ?? null,
+    date: new Date(entry.at ?? entry.createdAt).toISOString(),
+  };
+}
+
 /**
  * The one event the console receives (pure; the contract in docs/SALES_API.md). Amounts are what the store charged or refunded,
  * as a positive number in [currency]; `type` says which. No names, contacts or ProHost ids: `user_id` is the account code.
@@ -120,6 +163,7 @@ export function pushBody(row: LedgerRow, entry: Pick<OutboxEntry, "agentId" | "l
   const micros = typeof row.amountMicros === "number" && Number.isFinite(row.amountMicros) ? Math.round(row.amountMicros) : null;
   return {
     version: PUSH_VERSION,
+    kind: "payment",
     event_id: row.eventId,
     user_id: userCode,
     agent_id: entry.agentId,
@@ -150,6 +194,19 @@ export function beforeSend(entry: OutboxEntry, row: LedgerRow | null, pushUrl: s
   return "send";
 }
 
+/**
+ * The same for a status event (pure). [listingLive] is the listing's state now (null for other kinds): a listing that is no longer
+ * live is dropped, and its entry deleted so that publishing it again queues it again.
+ */
+export function beforeSendStatus(entry: OutboxEntry, listingLive: boolean | null, pushUrl: string, now: number): SendStep {
+  if (entry.state !== "pending" || entry.leaseUntil > now) return "skip";
+  if (entry.status === "listing_published" && listingLive !== true) return "drop";
+  return pushUrl ? "send" : "hold";
+}
+
+/** A phone invite has no account yet; every other event needs the account code. */
+export const needsUserCode = (entry: Pick<OutboxEntry, "kind" | "status">): boolean => !(entry.kind === "status" && entry.status === "invited");
+
 export type PostResult = { status: number } | { error: string };
 
 /** The queue entry's update after one attempt (pure). */
@@ -172,7 +229,7 @@ export function needsAlert(entry: OutboxEntry, now: number): boolean {
   return entry.state === "pending" && entry.firstFailAt !== null && now - entry.firstFailAt >= ALERT_AFTER_MS && !entry.alertedAt;
 }
 
-async function loadSettings(): Promise<PushSettings> {
+export async function loadSettings(): Promise<PushSettings> {
   return pushSettingsFrom((await getFirestore().collection("app_config").doc(CONFIG_DOC).get()).data());
 }
 
@@ -196,19 +253,31 @@ async function postEvent(url: string, audience: string, body: Record<string, unk
   }
 }
 
-/** Queues the rows once each (create-if-absent); returns the event ids newly queued. */
-async function enqueue(rows: LedgerRow[], link: Link, now: number): Promise<string[]> {
+/** Queues the entries once each (create-if-absent); returns the event ids newly queued. */
+async function enqueue(entries: OutboxEntry[]): Promise<string[]> {
   const db = getFirestore();
   const created: string[] = [];
-  for (const row of rows) {
+  for (const entry of entries) {
     try {
-      await db.collection(OUTBOX).doc(row.eventId).create(newEntry(row, link, now));
-      created.push(row.eventId);
+      await db.collection(OUTBOX).doc(entry.eventId).create(entry);
+      created.push(entry.eventId);
     } catch (err) {
       if ((err as { code?: number }).code !== 6) throw err; // ALREADY_EXISTS: queued before
     }
   }
   return created;
+}
+
+/**
+ * Queues one status event of a linked account (or of an invite) and, unless it has to wait, tries it at once. Idempotent: the
+ * event id is stable, so a second trigger or a retry queues nothing new.
+ */
+export async function queueStatus(fact: StatusFact, uid: string, link: Link, opts: { delayMs?: number; now?: number } = {}): Promise<boolean> {
+  const now = opts.now ?? Date.now();
+  const entry = newStatusEntry(fact, uid, link, now, opts.delayMs ?? 0);
+  const created = await enqueue([entry]);
+  if (created.length && !opts.delayMs) await deliver(entry.eventId, await loadSettings(), now);
+  return created.length > 0;
 }
 
 /** One delivery attempt of a queued event. Returns what happened; never throws. */
@@ -220,6 +289,18 @@ export async function deliver(eventId: string, s: PushSettings, now = Date.now()
       const snap = await tx.get(ref);
       if (!snap.exists) return null;
       const entry = snap.data() as OutboxEntry;
+      if (entry.kind === "status") {
+        // A listing is checked again: only one that is still live (and still the account's) goes.
+        let listingLive: boolean | null = null;
+        if (entry.status === "listing_published") {
+          const l = entry.listingId ? await tx.get(db.collection("workspace_listings").doc(entry.listingId)) : null;
+          listingLive = !!l?.exists && isPublishedListing(l.data()) && l.get("ownerId") === entry.uid;
+        }
+        const step = beforeSendStatus(entry, listingLive, s.pushUrl, now);
+        if (step === "send") tx.update(ref, { leaseUntil: now + LEASE_MS });
+        if (step === "drop") tx.delete(ref);
+        return { step, entry, row: null };
+      }
       const rowSnap = await tx.get(db.collection(PAYMENTS).doc(eventId));
       const row = rowSnap.exists ? (rowSnap.data() as LedgerRow) : null;
       const step = beforeSend(entry, row, s.pushUrl, now);
@@ -230,20 +311,22 @@ export async function deliver(eventId: string, s: PushSettings, now = Date.now()
       return { step, entry, row };
     });
     if (!claim) return "missing";
-    if (claim.step !== "send" || !claim.row) return claim.step;
-    let userCode = claim.entry.userCode ?? claim.row.userCode ?? null;
-    if (!userCode) {
-      const code = (await db.collection("user_profiles").doc(claim.entry.uid).get()).get("displayCode");
+    const { entry, row } = claim;
+    if (claim.step !== "send" || (entry.kind !== "status" && !row)) return claim.step;
+    let userCode = entry.userCode ?? row?.userCode ?? null;
+    if (!userCode && entry.uid) {
+      const code = (await db.collection("user_profiles").doc(entry.uid).get()).get("displayCode");
       userCode = typeof code === "string" && code ? code : null;
     }
-    const result: PostResult = userCode
-      ? await postEvent(s.pushUrl, s.pushAudience || s.pushUrl, pushBody(claim.row, claim.entry, userCode))
+    const body = entry.kind === "status" ? statusPushBody(entry, userCode) : row && userCode ? pushBody(row, entry, userCode) : null;
+    const result: PostResult = body && (userCode || !needsUserCode(entry))
+      ? await postEvent(s.pushUrl, s.pushAudience || s.pushUrl, body)
       : { error: "no_user_code" };
-    const update = afterAttempt(claim.entry, result, Date.now());
-    await ref.update(userCode && !claim.entry.userCode ? { ...update, userCode } : update);
+    const update = afterAttempt(entry, result, Date.now());
+    await ref.update(userCode && !entry.userCode ? { ...update, userCode } : update);
     logger.info("sales_push", {
-      store: claim.row.store, type: claim.row.type, outcome: update.state, attempts: update.attempts,
-      status: update.lastStatus ?? null, error: update.lastError ?? null,
+      kind: entry.kind ?? "payment", ...(row ? { store: row.store, type: row.type } : { status: entry.status }),
+      outcome: update.state, attempts: update.attempts, http: update.lastStatus ?? null, error: update.lastError ?? null,
     });
     return update.state === "sent" ? "sent" : "failed";
   } catch (err) {
@@ -266,35 +349,44 @@ export const salesPaymentToConsole = onDocumentWritten(
     const link = linkOf(attr.data());
     if (!shouldQueue(row, link, s.pushTest)) return;
     const now = Date.now();
-    await enqueue([row], link!, now);
+    await enqueue([newEntry(row, link!, now)]);
     // A new row, or a row that just got its amount from the store: try now (the retry job covers the rest).
     await deliver(row.eventId, s, now);
   }
 );
 
-/** An account linked to an agent (or moved to another): its payments of this month go to the console. */
+/**
+ * An account linked to an agent (or moved to another agent or lead): what it already is (activated, live listings) and its payments
+ * of this month go to the console.
+ */
 export const salesLinkBackfill = onDocumentWritten(
   { document: `${ATTRIBUTIONS}/{uid}`, ...runAs("triggers"), retry: true },
   async (event) => {
     if (isTooOldToRetry(event.time, TRIGGER_MAX_AGE_MS)) return;
     const before = linkOf(event.data?.before?.data());
     const after = linkOf(event.data?.after?.data());
-    if (!after || (before && before.agentId === after.agentId)) return;
+    if (!after || (before && before.agentId === after.agentId && before.leadId === after.leadId)) return;
     const uid = event.params.uid;
     const now = Date.now();
     const db = getFirestore();
     const s = await loadSettings();
-    const snap = await db.collection(PAYMENTS).where("uid", "==", uid).where("month", "==", beirutMonth(now)).get();
-    const rows = snap.docs.map((d) => d.data() as LedgerRow).filter((r) => shouldQueue(r, after, s.pushTest));
-    const created = await enqueue(rows, after, now);
-    for (const id of created) await deliver(id, s, now);
-    logger.info("sales_push_backfill", { rows: snap.size, queued: created.length });
+    const facts = await statusFactsAtLink(uid, now);
+    const statusIds = await enqueue(facts.map((f) => newStatusEntry(f, uid, after, now)));
+    // Payments follow the agent: a new lead of the same agent already has them.
+    let paymentIds: string[] = [], rows = 0;
+    if (!before || before.agentId !== after.agentId) {
+      const snap = await db.collection(PAYMENTS).where("uid", "==", uid).where("month", "==", beirutMonth(now)).get();
+      rows = snap.size;
+      paymentIds = await enqueue(snap.docs.map((d) => d.data() as LedgerRow).filter((r) => shouldQueue(r, after, s.pushTest)).map((r) => newEntry(r, after, now)));
+    }
+    for (const id of [...statusIds, ...paymentIds]) await deliver(id, s, now);
+    logger.info("sales_push_backfill", { status: statusIds.length, rows, queued: paymentIds.length });
   }
 );
 
 async function alertAdmins(count: number, lastError: string | null, s: PushSettings): Promise<void> {
-  const title = "Sales console: payment events not delivered";
-  const body = `${count} verified payment event(s) could not reach the sales console for 3 days${lastError ? ` (last answer: ${lastError})` : ""}. ProHost keeps retrying for 14 days.`;
+  const title = "Sales console: events not delivered";
+  const body = `${count} payment or status event(s) could not reach the sales console for 3 days${lastError ? ` (last answer: ${lastError})` : ""}. ProHost keeps retrying for 14 days.`;
   await sendPushToAdmins(title, body, { category: "ADMIN_SUBSCRIPTION" });
   await sendEmail({
     to: s.alertTo,

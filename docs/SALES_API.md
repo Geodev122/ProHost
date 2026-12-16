@@ -14,6 +14,8 @@ Status, 14 Dec 2026:
   `lookupUser` + `tagAgent`, and an agent draft is found in My Listings like any draft.
 - **Step 3 (B6):** verified payment events pushed to the console (below). It sends once the console's push URL is set
   (Maintenance `salesadapter push <url> apply`); until then events wait in the queue.
+- **Step 4 (built 16 Dec, not deployed):** status events on the same queue: invited, activated, listing published ("Status events"
+  below). Payment bodies gain `"kind": "payment"`; nothing had been sent yet (no push URL), so no console saw the old body.
 
 ## Calling it
 - **Endpoint:** `POST https://<salesAdapter's Cloud Run URL>` (europe-west1). Maintenance `salesadapter` prints the host. Every call
@@ -141,6 +143,7 @@ Status, 14 Dec 2026:
 ```json
 {
   "version": 1,
+  "kind": "payment",
   "event_id": "gp:GPA.3301-2233-4455-66778",
   "user_id": "U-AB12CD",
   "agent_id": "agent-7",
@@ -162,6 +165,7 @@ Status, 14 Dec 2026:
 
 | Field | Meaning |
 |---|---|
+| `kind` | `payment` (a status event says `status`; below) |
 | `event_id` | unique and stable (table above) |
 | `user_id` | the account code (`U-…`); ProHost's internal ids never leave ProHost |
 | `agent_id`, `lead_id` | the link at the time the event was queued |
@@ -172,6 +176,48 @@ Status, 14 Dec 2026:
 | `product_id`, `plan_id` | the store's ids (Play base plan; App Store product) |
 | `date`, `month` | when it happened (UTC) and its Asia/Beirut month |
 | `test` | true only for store test purchases (sent only while `pushTest` is on) |
+
+## Status events (`functions/src/sales/salesStatus.ts`, rules in `salesStatusEvents.ts`)
+The same queue, URL, token, retries, alert and de-duplication as payment events. Each comes from ProHost's own server-side state,
+never from what the app reports, and only for accounts linked to an agent (an invite is the agent's own).
+
+| `status` | Sent when | `event_id` |
+|---|---|---|
+| `invited` | the console's invite (B3, email or phone) is created; a resend sends nothing new | `st:invited:<invite_id>` |
+| `activated` | the linked account is registered (a name on the profile) and in good standing (not suspended, not disabled): when it becomes so, or at linking if it already is | `st:activated:<hash>` |
+| `listing_published` | a listing of the linked account is live (ACTIVE) with its `L-` code: when it goes live, or at linking for each live listing (at most 50). It is sent 5 to 20 minutes later and only if it is still live then (publish validation can send it back to Draft); one that is not is dropped and goes again when it is published again | `st:listing:<hash>` |
+
+- The hash is of ProHost's own ids with the agent and lead, so the id is stable (a retry or a second trigger is the same event) and
+  an account moved to another agent or lead is reported to that one too. Neither a UID nor a listing's document id leaves ProHost.
+- A status is reported once per lead: unsuspending an account, or pausing and re-publishing a listing that was already sent, sends
+  nothing new. The console moves a lead forward only (invited < activated < listing published < paying).
+- `paying` is not a status event: the console reads it from the payment events (planned rule, awaiting the owner's OK: the first
+  verified payment above 0, not a store test).
+
+```json
+{
+  "version": 1,
+  "kind": "status",
+  "event_id": "st:activated:3f9c0a1b2c3d4e5f6a7b",
+  "status": "activated",
+  "user_id": "U-AB12CD",
+  "agent_id": "agent-7",
+  "lead_id": "lead-42",
+  "invite_id": null,
+  "channel": null,
+  "listing_id": null,
+  "date": "2026-12-16T12:00:00.000Z"
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `status` | `invited`, `activated` or `listing_published` |
+| `user_id` | the account code; null only for a phone invite (no account until the person signs up and opens the link) |
+| `agent_id`, `lead_id` | the link at the time the event was queued (an invite's own) |
+| `invite_id`, `channel` | for `invited`: the invite and `email` or `phone`; otherwise null |
+| `listing_id` | for `listing_published`: the listing's `L-` code; otherwise null |
+| `date` | when ProHost saw it (UTC); for what an account already was when it got linked, the time of the link |
 
 ## Config (`app_config/sales_adapter`, server-only)
 The fields are `audience` (the function's URL), `callers` (the console's runtime account), `pushUrl`, `pushAudience`, `pushTest`
@@ -193,7 +239,7 @@ Without `apply`, each form is a dry run. The values are run parameters and never
 | `sales_attributions/{uid}` | `agentId`, `leadId`, `userCode`, `via`, `at`. One agent per account. |
 | `sales_payments/{eventId}` | the ledger |
 | `sales_invites/{invite_id}` | `channel`, `uid`, `userCode`, `agentId`, `leadId`, `hint` (masked), `createdAt`, `expiresAt`, `sends[]`; a phone invite also `tokenHash` and, once claimed, `uid`, `userCode`, `joinedAt`. No name is stored. An email link's token is kept only as a hash in `auth_password_invites/{uid}` (category `sales_invite`). |
-| `sales_outbox/{eventId}` | the B6 queue: `uid`, `agentId`, `leadId`, `userCode`, `state` (pending, sent, expired), `attempts`, `createdAt`, `nextAt`, `firstFailAt`, `lastStatus`, `lastError` (an HTTP status or error kind, never a body), `sentAt`, `alertedAt`, `leaseUntil` |
+| `sales_outbox/{eventId}` | the B6 queue: `uid`, `agentId`, `leadId`, `userCode`, `state` (pending, sent, expired), `attempts`, `createdAt`, `nextAt`, `firstFailAt`, `lastStatus`, `lastError` (an HTTP status or error kind, never a body), `sentAt`, `alertedAt`, `leaseUntil`; a status event also `kind: "status"`, `status`, `at`, `inviteId`, `channel`, `listingId` (server-side only, never sent), `listingCode` (a payment entry has no `kind` and points at its ledger row) |
 | `sales_rate/{agent}_{hour}` | per-agent hourly counters (`lookups`, `invites`) |
 
 ## Decisions (owner, 14 Dec 2026)
