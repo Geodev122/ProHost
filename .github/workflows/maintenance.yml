@@ -26,6 +26,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      # 16 Dec 2026: the repo and its logs are public, and a step's header prints its env (CODE included). Email addresses in the
+      # code (adaptermail add <email>, salesadapter caller <email>) are masked first, read from the event file so this step's own
+      # header shows no value.
+      - name: Mask addresses in the code
+        run: |
+          jq -r '.inputs.code // ""' "$GITHUB_EVENT_PATH" | grep -oE '[^[:space:]]+@[^[:space:]]+' | while IFS= read -r a; do echo "::add-mask::$a"; done || true
+
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
