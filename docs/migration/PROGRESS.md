@@ -799,3 +799,8 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
 - Unit protocol: learn (existing B1–B6) → plan (missing status events) → execute (step 4) → compare (cross-repo 30/30, emulator
   23/23, functions 277/277) → confirm (owner's go, deploys green, both sides read back). No app UI change.
 
+
+### 16 Dec 2026 — wallet alerts reach the owner's Gmail; email addresses masked in Maintenance logs
+- `adaptermail add <Gmail>` (run 49861299220): the agent adapter may now email admin@ and the owner's Gmail (the social agent's
+  wallet alerts and digests). Maintenance masks email addresses in `code` first (the repo and its logs are public); proven with a
+  fake address (run 49860472730). Workflow change on `claude/epic-sagan-641uup`, to main with the next release. No UI change.

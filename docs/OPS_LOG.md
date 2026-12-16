@@ -1509,3 +1509,10 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   (49843272046, 49844069798). Read-only `salesadapter` (49844317584): active, caller, audience and push set; queue pending 0,
   failing 0; test pushes off. Lesson: the console's adapter URL and this side's audience must be the same string (the run.app
   URI); re-run both if salesAdapter is ever recreated.
+- 16 Dec 2026 ~17:40Z — Wallet alerts to the owner's Gmail (owner, voice, relayed 17:29Z: set up the Gmail so the notifications
+  reach us). Maintenance `adaptermail add <Gmail>` (run 49861299220, from this branch): `app_config/agent_adapter.mailTo` now holds
+  2 recipients (admin@ and the Gmail), so the social agent's `sendAdminMail` may write to it. Before that run, `maintenance.yml`
+  gained a first step that masks every email address in `code` (read from the event file); test run 49860472730 with a fake
+  address showed `CODE: list ***` and no address anywhere in the log. The workflow change is on `claude/epic-sagan-641uup` only:
+  pushing it to main starts the full build-and-deploy, so it goes with the next ProHost release; until then run email-carrying
+  tasks (adaptermail, salesadapter caller) from that branch. No app or function change in ProHost.
