@@ -1358,6 +1358,12 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   its grid cover. Read back (run 49240358529): every word stored; the link is https://lnkd.in/dQYJW5qA, which leads to
   pro-host.tech/reddecember with utm_source=linkedin, utm_campaign=li_p2_v1. The poller was ok and had handled 1 comment since the
   reconnect (agent mode live). Owner: tick P2 Posted on the kit page.
+- 16 Dec 2026 ~11:15Z — **LinkedIn kit P4 published: "One clinic, five ways to rent it"** (the owner's request from the coordinator
+  session, with the owner's Allow: publish now, once, text word for word; the kit's P4 reworked for clinic owners). The 8-page PDF
+  from that session's artifact (sha256 matched) became social-agent kit item P4 (0bce834); `lipublish check P4` READY, then
+  `lipublish P4` (run 49782521923): https://www.linkedin.com/feed/update/urn:li:ugcPost:7538923255634534402. Read back: every word
+  stored; https://lnkd.in/dT3jY5xM leads to pro-host.tech/list-your-office with utm_source=linkedin, utm_campaign=li_p4_offices
+  (the form keeps the tags). The PDF's last page prints /list-your-space; the caption links /list-your-office.
 - 13 Dec 2026 — **E2 App Check re-measure** (scheduled task): Maintenance `appcheck 7` run 49149789078: 61 calls, 60.7 % verified
   (54.1 % on 30 Nov). 0 %: changeSlotPrice (8), sendPasswordResetLink (2), sendVerificationEmailLink (1), websiteOfficeLead (1);
   assignInitialRole 68 % of 22, recordClientAuditLog 81 % of 26. Stays unenforced; re-measure 27 Dec (`docs/APP_CHECK.md`).

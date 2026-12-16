@@ -743,6 +743,8 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   14 Dec 10:00 Beirut. Comment reads answered 403: Connect now asks for the `_feed` comment permissions (acea855); owner reconnects.
 - 2026-12-14: LinkedIn kit P2 (video 1, empty office) published at 10:00 Beirut with the owner's yes: urn:li:ugcPost:7538151057697304577;
   text stored in full, link shortened to lnkd.in and checked to lead to /reddecember with li_p2_v1. Comments read again since the reconnect.
+- 2026-12-16: LinkedIn kit P4 "One clinic, five ways to rent it" (8-page PDF for clinic owners) published on the owner's request from the
+  coordinator session: urn:li:ugcPost:7538923255634534402; link checked to lead to /list-your-office with li_p4_offices.
 - 2026-12-10: YouTube Pro Host guide videos (owner request): 2 videos (sign-in → published listing; requests, Manage, edit and
   price, Renting Progress, revenue) × EN and Lebanese AR × Shorts 1080×1920 and landscape 1920×1080, from real app screens
   (Design Screenshots `data=tutorial`, refs tutorial-v2 and tutorial-v2b; `Tap.LastLiteral` for taps behind a sheet) with
