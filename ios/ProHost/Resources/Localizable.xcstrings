@@ -885,6 +885,57 @@
         }
       }
     },
+    "agent_draft_banner_action": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "راجِعه"
+          }
+        }
+      }
+    },
+    "agent_draft_banner_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check it, change anything, then publish it."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "راجعه وعدّل ما تريد، ثم انشره."
+          }
+        }
+      }
+    },
+    "agent_draft_banner_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your ProHost agent prepared a listing for you"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جهّز لك وكيل ProHost إعلانًا"
+          }
+        }
+      }
+    },
     "agreement_x_usd": {
       "extractionState": "manual",
       "localizations": {

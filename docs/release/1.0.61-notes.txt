@@ -1,0 +1,8 @@
+<en-US>
+If a ProHost agent helped you, the listing they prepared for you waits at the top of the app: review it, change anything, then publish it.
+Red December 🎁 Your first year of ProHost Premium (1 listing) is free with code REDDECEMBER until 31 December (Profile › ProHost Premium).
+</en-US>
+<ar>
+إذا ساعدك وكيل ProHost، يظهر الإعلان الذي جهّزه لك في أعلى التطبيق: راجعه وعدّل ما تريد، ثم انشره.
+ديسمبر الأحمر 🎁 سنتك الأولى من ProHost Premium (مساحة واحدة) مجانًا مع الرمز REDDECEMBER حتى 31 ديسمبر (الملف الشخصي › ProHost Premium).
+</ar>

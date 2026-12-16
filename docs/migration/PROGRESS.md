@@ -743,6 +743,8 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   14 Dec 10:00 Beirut. Comment reads answered 403: Connect now asks for the `_feed` comment permissions (acea855); owner reconnects.
 - 2026-12-14: LinkedIn kit P2 (video 1, empty office) published at 10:00 Beirut with the owner's yes: urn:li:ugcPost:7538151057697304577;
   text stored in full, link shortened to lnkd.in and checked to lead to /reddecember with li_p2_v1. Comments read again since the reconnect.
+- 2026-12-16: LinkedIn kit P4 "One clinic, five ways to rent it" (8-page PDF for clinic owners) published on the owner's request from the
+  coordinator session: urn:li:ugcPost:7538923255634534402; link checked to lead to /list-your-office with li_p4_offices.
 - 2026-12-10: YouTube Pro Host guide videos (owner request): 2 videos (sign-in → published listing; requests, Manage, edit and
   price, Renting Progress, revenue) × EN and Lebanese AR × Shorts 1080×1920 and landscape 1920×1080, from real app screens
   (Design Screenshots `data=tutorial`, refs tutorial-v2 and tutorial-v2b; `Tap.LastLiteral` for taps behind a sheet) with
@@ -763,3 +765,16 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
 - 14 Dec 2026 — LinkedIn step 2 (owner's OK): the Page's Custom button opens `list-your-office` tagged `utm_source=linkedin`;
   `officeLeads.ts` labels those leads LinkedIn (email badge, alert, address-book tag `linkedin`). Kit item s13 updated.
   Details: `docs/OPS_LOG.md` 14 Dec.
+- 14 Dec 2026 — §132 step 1: sales API `salesAdapter` (B1 lookupUser, B2 getStatus), verified payments ledger for Play + App
+  Store, `sales_*` rules deny-all + test, Maintenance `salesadapter`, `docs/SALES_API.md`. Steps 2 (invites, drafts, tagging, app
+  approval card) and 3 (payment push) next. Details: `docs/OPS_LOG.md` 14 Dec.
+- 14 Dec 2026 — §132 step 1 deployed and checked (`prodcheck` clean). Step 2a: B5 tagging and B3 email invites (`docs/SALES_API.md`).
+- 14 Dec 2026 — §132 step 2b (server): B4 `createDraftListing` with agent-suggested prices for new drafts only (QuickPrice mirrored
+  in TypeScript with shared vectors), `preparedByAgent` / `approvedByHostAt` server-only (rules + tests), approval = publish.
+  Next: the app's "review and publish" card, B3 phone join links, then B6 push. Details: `docs/OPS_LOG.md` 14 Dec.
+- 14 Dec 2026 — §132 step 2c: B3 phone join links (server, `claimJoinLink`, `/join` page) and the app side (join link handling,
+  agent-draft banner, EN + AR strings). Next: CI, then the Android + iOS release, then B6. Details: `docs/OPS_LOG.md` 14 Dec.
+- 14 Dec 2026 — §132 step 3: B6 payment events to the console (`sales/salesPush.ts`: queue, push with an ID token, retries,
+  alert, backfill on link, voided-purchase sweep). Sends once the console gives its push URL. Details: `docs/OPS_LOG.md` 14 Dec.
+- 14 Dec 2026 — §132 release: Android 1.0.61 on Play production at 100 % (in Google review), iOS 1.0.5 (34) submitted for App
+  Review. Both carry the join link and the agent-draft card. Details: `docs/OPS_LOG.md` 14 Dec.

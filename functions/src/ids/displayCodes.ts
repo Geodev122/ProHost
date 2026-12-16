@@ -3,16 +3,19 @@ import { HttpsError } from "firebase-functions/v2/https";
 import { logger } from "firebase-functions/v2";
 import { getFirestore, DocumentReference } from "firebase-admin/firestore";
 import { onCall } from "../lib/callable";
-import { claimDisplayCode, isCodeOwnedBy, mintDisplayCode, DisplayCodeKind } from "../lib/displayCode";
+import { claimDisplayCode, isCodeOwnedBy, mintDisplayCode, reservedDisplayCode, DisplayCodeKind } from "../lib/displayCode";
 import "../lib/admin";
 import { runAs } from "../lib/runtimeIdentity";
 
 type Data = Record<string, unknown>;
 
-/** Gives a top-level doc a code unless it already has a registered one. */
+/**
+ * Gives a top-level doc a code unless it already has a registered one. A user code reserved before the profile existed (an account
+ * a sales agent invited, `reserveDisplayCode`) is used instead of a new one, so the code the agent was given stays the person's.
+ */
 async function ensureDocCode(ref: DocumentReference, data: Data, kind: DisplayCodeKind): Promise<boolean> {
   if (await isCodeOwnedBy(data.displayCode, ref.path)) return false;
-  const code = await mintDisplayCode(kind, ref.path);
+  const code = (kind === "U" ? await reservedDisplayCode(kind, ref.path) : null) ?? await mintDisplayCode(kind, ref.path);
   await ref.set({ displayCode: code }, { merge: true });
   return true;
 }

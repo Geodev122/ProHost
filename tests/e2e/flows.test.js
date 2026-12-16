@@ -271,27 +271,28 @@ test("dated requests: a valid date + slot stays pending, a wrong price or a day 
 
 // A host's own save, as the phone makes it: the app's payload (tests/vectors/listing-owner-write.json, pinned by
 // ListingWriteVectorTest) merged with the host's ID token, so firestore.rules decide, then the server's triggers.
+// A listing save as the apps send it, under the host's own token: set(fields, mergeFields = the sent keys) = PATCH with an
+// update mask of the sent top-level keys, so each sent field is replaced whole and the other fields (the server's) stay.
+const firestoreValue = (v) => v === null ? { nullValue: null }
+  : typeof v === "boolean" ? { booleanValue: v }
+  : typeof v === "number" ? (Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v })
+  : typeof v === "string" ? { stringValue: v }
+  : Array.isArray(v) ? { arrayValue: { values: v.map(firestoreValue) } }
+  : { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, firestoreValue(x)])) } };
+const listingSaver = (token) => async (id, fields) => {
+  const mask = Object.keys(fields).map((k) => `updateMask.fieldPaths=${encodeURIComponent(k)}`).join("&");
+  const res = await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/v1/projects/${PROJECT}/databases/(default)/documents/workspace_listings/${id}?${mask}`, {
+    method: "PATCH", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ fields: Object.fromEntries(Object.entries(fields).map(([k, x]) => [k, firestoreValue(x)])) }),
+  });
+  return res.status;
+};
+
 test("a Pro Host creates a draft and publishes it through the rules; the server keeps it live and gives it an L- code", async () => {
   const OWNER = "e2e-vector-host";
   await db.collection("user_profiles").doc(OWNER).set({ role: "PRO_HOST", fullName: "vector", email: `${OWNER}@e2e.test`, phone: "", ownerPackageId: "pro-montly" });
-  const token = await idTokenFor(OWNER, "PRO_HOST");
+  const save = listingSaver(await idTokenFor(OWNER, "PRO_HOST"));
   const vector = JSON.parse(readFileSync(new URL("../vectors/listing-owner-write.json", import.meta.url), "utf8"));
-  const value = (v) => v === null ? { nullValue: null }
-    : typeof v === "boolean" ? { booleanValue: v }
-    : typeof v === "number" ? (Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v })
-    : typeof v === "string" ? { stringValue: v }
-    : Array.isArray(v) ? { arrayValue: { values: v.map(value) } }
-    : { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, value(x)])) } };
-  // The apps write set(fields, mergeFields = the sent keys) = PATCH with an update mask of the sent top-level keys:
-  // each sent field is replaced whole, the other fields (the server's) stay.
-  const save = async (id, fields) => {
-    const mask = Object.keys(fields).map((k) => `updateMask.fieldPaths=${encodeURIComponent(k)}`).join("&");
-    const res = await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/v1/projects/${PROJECT}/databases/(default)/documents/workspace_listings/${id}?${mask}`, {
-      method: "PATCH", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ fields: Object.fromEntries(Object.entries(fields).map(([k, x]) => [k, value(x)])) }),
-    });
-    return res.status;
-  };
   const ID = "E2E-VECTOR-1";
   const draft = { ...vector.ownerWrite, id: ID, ownerId: OWNER, updatedAt: Date.now() };
   assert.equal(await save(ID, { ...draft, isActiveSubscription: true }), 403, "the old payload (server flags, isActiveSubscription=true) is refused");
@@ -316,6 +317,29 @@ test("a Pro Host creates a draft and publishes it through the rules; the server 
   assert.deepEqual(edited.pricing.hourly.cellPrices, { "Mon-9": 10 }, "the removed hour is gone");
   assert.equal(edited.pricing.bookingHorizonMonths, undefined, "the removed booking window is gone");
   assert.match(edited.displayCode || "", /^L-/, "server-owned fields the save did not send stay");
+});
+
+test("a sales agent's draft: the host publishes it as an ordinary save, and the server stamps the approval once", async () => {
+  const OWNER = "e2e-agent-host";
+  await db.collection("user_profiles").doc(OWNER).set({ role: "PRO_HOST", fullName: "agent host", email: `${OWNER}@e2e.test`, phone: "", ownerPackageId: "pro-montly" });
+  const save = listingSaver(await idTokenFor(OWNER, "PRO_HOST"));
+  const vector = JSON.parse(readFileSync(new URL("../vectors/listing-owner-write.json", import.meta.url), "utf8"));
+  const ID = "E2E-AGENT-1";
+  const draft = { ...vector.ownerWrite, id: ID, ownerId: OWNER, updatedAt: Date.now() };
+  const prepared = { agentId: "agent-e2e", leadId: "lead-e2e", at: 1 };
+  // salesAdapter's createDraftListing writes with the Admin SDK (no client may write preparedByAgent).
+  await db.collection("workspace_listings").doc(ID).set({ ...draft, status: "DRAFT", isVerified: false, isActiveSubscription: false, preparedByAgent: prepared });
+  assert.equal(await save(ID, { ...draft, approvedByHostAt: 5, updatedAt: Date.now() }), 403, "the host can't stamp the approval");
+  assert.equal(await save(ID, { ...draft, status: "ACTIVE", updatedAt: Date.now() }), 200, "Publish (the approval)");
+  const live = await waitFor("the approval stamp", async () => {
+    const d = (await db.collection("workspace_listings").doc(ID).get()).data();
+    return typeof d?.approvedByHostAt === "number" && d;
+  });
+  assert.equal(live.status, "ACTIVE", `still live; reasons: ${JSON.stringify(live.publishBlockedReasons)}`);
+  assert.deepEqual(live.preparedByAgent, prepared, "who prepared it stays");
+  assert.equal(await save(ID, { ...draft, status: "ACTIVE", title: "Agent office, edited", updatedAt: Date.now() }), 200, "a later edit saves");
+  await new Promise((r) => setTimeout(r, 3000));
+  assert.equal((await db.collection("workspace_listings").doc(ID).get()).data().approvedByHostAt, live.approvedByHostAt, "stamped once");
 });
 
 test("1-listing plan: a second publish is moved back to Draft with the plan reason", async () => {
@@ -417,4 +441,53 @@ test("blocking someone closes the pair's pending requests (neutral reason)", asy
   assert.equal(b.rejectedBySystem, true);
   assert.ok(!/block/i.test(b.rejectionReason ?? ""), "the reason never names a block");
   await callable("unblockUser", hostToken, { targetUid: SPEC3 });
+});
+
+// B6 (docs/SALES_API.md): verified ledger rows of accounts linked to a sales agent are queued for the console once; nothing
+// else is. With no push URL configured (as here) the queue waits: no attempt, no alert.
+test("sales console push: a linked account's verified payment is queued once; unlinked, store-test and older months are not; linking queues this month's", async () => {
+  const month = (ms) => {
+    const p = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Beirut", year: "numeric", month: "2-digit" }).formatToParts(new Date(ms));
+    return `${p.find((x) => x.type === "year").value}-${p.find((x) => x.type === "month").value}`;
+  };
+  const now = Date.now();
+  const row = (eventId, uid, over = {}) => ({
+    eventId, uid, store: "google_play", type: "purchase", amountMicros: 4490000, currency: "USD", productId: "package_single_mrr",
+    planId: "single-monthly", tier: "single", interval: "monthly", at: now, month: month(now), ref: eventId.slice(3),
+    verifiedBy: "play_orders_api", test: false, userCode: null, recordedAt: now, ...over,
+  });
+  const outbox = (id) => db.collection("sales_outbox").doc(id).get();
+  const pay = (r) => db.collection("sales_payments").doc(r.eventId).set(r);
+
+  await pay(row("gp:E2E-UNLINKED-1", "e2e-sales-unlinked"));
+  await db.collection("sales_attributions").doc("e2e-sales-1").set({ agentId: "agent-e2e", leadId: "lead-1", userCode: "U-E2ES01", via: "tag", at: now });
+  await pay(row("gp:E2E-LINKED-1", "e2e-sales-1"));
+  await pay(row("gp:E2E-LINKED-TEST", "e2e-sales-1", { test: true }));
+  const queued = await waitFor("linked payment queued", async () => (await outbox("gp:E2E-LINKED-1")).data());
+  assert.equal(queued.state, "pending");
+  assert.equal(queued.agentId, "agent-e2e");
+  assert.equal(queued.leadId, "lead-1");
+  assert.equal(queued.userCode, "U-E2ES01");
+  assert.equal(queued.attempts, 0, "no push URL: nothing was sent");
+
+  // Payments made before the account was linked: this month's go when the link is made, older months' do not.
+  const lastMonth = now - 40 * 24 * 3600 * 1000;
+  await pay(row("gp:E2E-BEFORE-LINK", "e2e-sales-2"));
+  await pay(row("gp:E2E-LAST-MONTH", "e2e-sales-2", { at: lastMonth, month: month(lastMonth) }));
+  await new Promise((r) => setTimeout(r, 1500));
+  assert.equal((await outbox("gp:E2E-BEFORE-LINK")).exists, false, "not linked yet");
+  await db.collection("sales_attributions").doc("e2e-sales-2").set({ agentId: "agent-e2e", leadId: "lead-2", userCode: "U-E2ES02", via: "join", at: now });
+  const backfilled = await waitFor("this month's payment queued on link", async () => (await outbox("gp:E2E-BEFORE-LINK")).data());
+  assert.equal(backfilled.leadId, "lead-2");
+
+  await new Promise((r) => setTimeout(r, 1500));
+  assert.equal((await outbox("gp:E2E-UNLINKED-1")).exists, false, "an unlinked account's payment is never queued");
+  assert.equal((await outbox("gp:E2E-LINKED-TEST")).exists, false, "a store test purchase is not queued");
+  assert.equal((await outbox("gp:E2E-LAST-MONTH")).exists, false, "an older month is not sent on link");
+
+  // A repeat write of the same ledger row does not queue it again.
+  await db.collection("sales_payments").doc("gp:E2E-LINKED-1").update({ completedAt: now });
+  await new Promise((r) => setTimeout(r, 1500));
+  const same = (await outbox("gp:E2E-LINKED-1")).data();
+  assert.equal(same.createdAt, queued.createdAt);
 });

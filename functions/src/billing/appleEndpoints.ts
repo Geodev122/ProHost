@@ -10,6 +10,7 @@ import { HttpsError, onRequest } from "firebase-functions/v2/https";
 import { logger } from "firebase-functions/v2";
 import { onCall } from "../lib/callable";
 import { runAs } from "../lib/runtimeIdentity";
+import { ledgerFromApple } from "../sales/paymentsLedger";
 import { appAccountTokenFor, isAppleProduct } from "./appleCatalog";
 import {
   appleSubscriptionOwner,
@@ -31,8 +32,10 @@ export const verifyAppleTransaction = onCall<{ signedTransaction: string; signed
     }
 
     let facts;
+    let verifiedTx: Awaited<ReturnType<typeof verifyAppleTransactionJws>> | undefined;
     try {
       const tx = await verifyAppleTransactionJws(signedTransaction);
+      verifiedTx = tx;
       const renewal = typeof signedRenewalInfo === "string" && signedRenewalInfo
         ? await verifyAppleRenewalJws(signedRenewalInfo).catch(() => null)
         : null;
@@ -55,6 +58,8 @@ export const verifyAppleTransaction = onCall<{ signedTransaction: string; signed
     }
 
     const result = await syncAppleSubscription(uid, facts, { source: "app_verify" });
+    // Apple-signed, so a verified payment even though the app delivered it (sales console ledger; never throws).
+    await ledgerFromApple(uid, verifiedTx!, "", "", Date.now());
     return { status: result.status, hasAccess: result.hasAccess };
   }
 );
@@ -101,6 +106,7 @@ export const appStoreNotifications = onRequest({ ...runAs("billing") }, async (r
     }
     const result = await syncAppleSubscription(uid, facts, { source: `assn_${type.toLowerCase()}` });
     logger.info(`appStoreNotifications: ${type} → ${result.status}`);
+    await ledgerFromApple(uid, tx, type, String(notification.subtype ?? ""), Number(notification.signedDate) || Date.now());
     res.status(200).send("ok");
   } catch (e) {
     // Apple retries a non-2xx notification; a transient failure gets another chance.

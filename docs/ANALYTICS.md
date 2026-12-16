@@ -41,7 +41,7 @@ How analytics is wired, what is tracked, and the console steps that only the pro
 
 | Area | Event | Main params |
 |---|---|---|
-| Acquisition | `deep_link_open` | `source` (share_link/email/prohost_scheme/web_link), `target` |
+| Acquisition | `deep_link_open` | `source` (share_link/join_link/email/promo_link/prohost_scheme/web_link), `target` (`join` for a sales agent's join link; never the token) |
 | | `notification_open` | `notification_type`, `target` |
 | | `notification_permission` | `granted` |
 | | `notification_mark_read` | `action`=all |

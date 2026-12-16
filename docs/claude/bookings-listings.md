@@ -95,6 +95,10 @@
   place shows its price read-only with Change price; `EditListingDialog` applies `ListingDivisions.withLivePrices` so a save never
   puts back a price `changeSlotPrice` changed while the wizard was open. New price sets come from `ListingDefaults` (current month,
   shifts 08-12-16-20-24); "One price for every time" is `QuickPrice`. Floors are stored in English (`FloorInfo`), shown localized.
+- `ListingDefaults.forStrategy` + `QuickPrice.apply` are mirrored in `functions/src/listings/quickPrice.ts` (14 Dec 2026) for the
+  sales agents' drafts (`salesAdapter` B4): change both only with `tests/vectors/quick-price.json` (`export_vectors.js`, checked by
+  `vectors.test.ts` and the Kotlin `VectorsTest`). An agent draft is a whole place in DRAFT with server-only `preparedByAgent`;
+  publishing it is the host's approval and stamps `approvedByHostAt` (`publishValidation.ts`).
 - Listing saves replace each sent top-level field whole (10 Dec 2026, R1.0.60 review): `updateWorkspaceListingFields` is
   `set(data, mergeFields = data.keys)` on Android (`SetOptions.mergeFields`), iOS (`FirestoreBridge.setDocumentFields`) and the web
   console (`AdminGateway.replaceFields`). Never a deep merge (`merge: true`): it kept a removed hourly cell, distribution key or

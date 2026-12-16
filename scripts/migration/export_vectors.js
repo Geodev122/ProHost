@@ -28,6 +28,7 @@ const OUT = path.join(ROOT, "tests", "vectors");
 const terms = require(path.join(LIB, "bookings", "bookingTerms.js"));
 const prices = require(path.join(LIB, "listings", "listingPrices.js"));
 const legacy = require(path.join(LIB, "listings", "legacyPricing.js"));
+const quick = require(path.join(LIB, "listings", "quickPrice.js"));
 
 // ---------------------------------------------------------------- booking terms
 const TERM_CASES = [
@@ -189,11 +190,38 @@ function legacyPricingFile() {
   };
 }
 
+// ---------------------------------------------------------------- quick price (one price for everything)
+const Q = (strategyType, price, operatingDays, openingHour, closingHour) => ({ strategyType, price, operatingDays, openingHour, closingHour, today: { year: 2026, month: 12 } });
+const QUICK_CASES = [
+  ["MONTHLY: the month's rate", Q("MONTHLY", 450, ["Mon", "Tue"], "08:00", "20:00")],
+  ["HOURLY: every open hour of every open day", Q("HOURLY", 15, ["Mon", "Wed"], "09:00", "12:00")],
+  ["HOURLY: closing at opening still offers one hour", Q("HOURLY", 20, ["Fri"], "10:00", "10:00")],
+  ["HOURLY: hours with minutes are truncated", Q("HOURLY", 12.5, ["Sat"], "9:30", "11:45")],
+  ["HOURLY: unparseable hours read as 0", Q("HOURLY", 10, ["Sun"], "abc", "2")],
+  ["SHIFT_BASED: shifts overlapping 08-20", Q("SHIFT_BASED", 60, ["Mon", "Tue", "Wed"], "08:00", "20:00")],
+  ["SHIFT_BASED: evening only", Q("SHIFT_BASED", 40, ["Thu"], "17:00", "21:00")],
+  ["SHIFT_BASED: closing at or before opening runs to 24", Q("SHIFT_BASED", 40, ["Thu"], "21:00", "06:00")],
+  ["SHIFT_BASED: no overlap offers every shift", Q("SHIFT_BASED", 40, ["Thu"], "02:00", "05:00")],
+  ["DAY_BASED: every open day", Q("DAY_BASED", 120, ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], "08:00", "20:00")],
+  ["DAY_BASED: no days offered", Q("DAY_BASED", 120, [], "08:00", "20:00")],
+];
+
+function quickPriceFile() {
+  return {
+    description: "Mirrors QuickPrice.apply(ListingDefaults.forStrategy(type, today), ...) (Kotlin, ListingDefaults.kt) and functions/src/listings/quickPrice.ts (agent drafts of the sales API). `expected` is the same normalised digest as legacy-pricing.json.",
+    cases: QUICK_CASES.map(([name, input]) => ({
+      name, input,
+      expected: digest(quick.applyQuickPrice(quick.forStrategy(input.strategyType, input.today), input.price, input.operatingDays, input.openingHour, input.closingHour, input.today)),
+    })),
+  };
+}
+
 // ---------------------------------------------------------------- write / check
 const FILES = {
   "booking-terms.json": bookingTermsFile(),
   "listing-prices.json": listingPricesFile(),
   "legacy-pricing.json": legacyPricingFile(),
+  "quick-price.json": quickPriceFile(),
 };
 
 let drift = 0;

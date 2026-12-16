@@ -38,6 +38,11 @@ interface FunctionsGateway {
     suspend fun exportMyData(): Result<DataExportFile>
     suspend fun sendPasswordResetLink(email: String): Result<Unit>
     suspend fun sendVerificationEmailLink(): Result<Unit>
+    /**
+     * A sales agent's WhatsApp join link, handed over once the person is registered (`claimJoinLink`, docs/SALES_API.md B3).
+     * The outcome: `linked`, `already_linked`, `expired` or `invalid`; a failure means "try again later".
+     */
+    suspend fun claimJoinLink(token: String): Result<String>
 }
 
 /** What changeSlotPrice did. */

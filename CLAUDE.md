@@ -24,7 +24,7 @@ Hard rules first; the full detail (every rule, path and lesson, moved verbatim o
 | Kotlin and Compose hygiene | `docs/claude/kotlin-compose.md` | any Kotlin |
 | KMP migration (shared/, iOS, admin web) | `docs/claude/kmp-migration.md` | `shared/`, `ios/`, `adminWeb/`, seams, Gradle |
 | Website and SEO | `docs/claude/website.md` | `public/`, `scripts/website/`, legal pages |
-| AI agent (Instagram, WhatsApp, LinkedIn) | `docs/claude/agent.md` | `functions/src/adapter/`, `website/officeLeads.ts` (the agent itself: repo Geodev122/social-agent) |
+| AI agent (Instagram, WhatsApp, LinkedIn) | `docs/claude/agent.md` | `functions/src/adapter/`, `functions/src/sales/`, `website/officeLeads.ts` (the agent itself: repo Geodev122/social-agent) |
 | Prospect research agent | `docs/RESEARCH_AGENT.md` | the agent (now in Geodev122/social-agent), Maintenance `adaptermail` / `researchpurge` |
 | Instagram content studio | `docs/claude/content-studio.md` | `marketing/studio/`, studio skills, `captions.json`, `igpublish`, `iginsights` |
 | Releases, build and CI | `docs/claude/build-release.md` | Gradle, workflows, release scripts, deploys |
@@ -109,6 +109,8 @@ Hard rules first; the full detail (every rule, path and lesson, moved verbatim o
   ProHost on 10 Dec (G4). ProHost keeps only `agentAdapter` (the agent's one way in) and the website lead hand-over; change the agent
   in its repo. ProHost's CI account has no access to that project any more.
 - No AI-presenter video or synthetic people. Instagram has no API to like comments: never promise likes.
+- The sales console (Lead Engine) reaches ProHost only through `salesAdapter` (`docs/SALES_API.md`): no publish, delete or price
+  change, never an account not linked to an agent; `user_id` is the display code; payments only from the verified `sales_payments`.
 
 ### Prospect research agent — `docs/RESEARCH_AGENT.md`
 - Moved to the social agent (Geodev122/social-agent, `functions/src/research`) on 13 Dec 2026: change it there. ProHost keeps only the

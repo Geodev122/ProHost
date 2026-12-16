@@ -15,6 +15,7 @@ import { classifyPlayError, PlaySubscription } from "./playSubscription";
 import { parkPendingActivation, resolvePendingActivation } from "./activatePurchase";
 import "../lib/admin";
 import { runAs } from "../lib/runtimeIdentity";
+import { ledgerFromPlayNotification, ledgerFromPlayVoided } from "../sales/paymentsLedger";
 
 // Google Play subscription notification types (DeveloperNotification spec)
 const SUBSCRIPTION_RECOVERED = 1;     // payment recovered after a hold
@@ -66,6 +67,20 @@ export const playBillingRtdn = onMessagePublished(
       ? { lastSelfTestAt: Date.now() }
       : { lastRtdnAt: Date.now(), lastRtdnPackage: String(notification.packageName ?? "") };
     await getFirestore().doc("app_config/billing_health").set(heartbeat, { merge: true }).catch(() => undefined);
+
+    const eventMillis = Number(notification.eventTimeMillis) || Date.now();
+
+    // A refund or chargeback (voidedPurchaseNotification): the verified payments ledger for the sales console records it once
+    // the order itself says it was refunded (sales/paymentsLedger.ts). Access is settled by the REVOKED notification, not here.
+    const voided = notification.voidedPurchaseNotification as Record<string, unknown> | undefined;
+    if (voided && notification.packageName === PACKAGE_NAME) {
+      const token = typeof voided.purchaseToken === "string" ? voided.purchaseToken : "";
+      const orderId = typeof voided.orderId === "string" ? voided.orderId : "";
+      const uid = token ? await resolvePurchaseUid(null, token, null) : null;
+      if (uid && orderId) await ledgerFromPlayVoided({ uid, orderId, eventMillis, productId: "", basePlanId: null, isTest: false });
+      logger.info(`playBillingRtdn: voided purchase ${uid ? "of a linked account" : "not linked"} refundType=${String(voided.refundType ?? "?")}`);
+      return;
+    }
 
     // Test notifications (from Play Console's "Send test notification") have no
     // subscriptionNotification — just ignore them after a log line.
@@ -163,6 +178,8 @@ export const playBillingRtdn = onMessagePublished(
       override: notificationType === SUBSCRIPTION_REVOKED ? "REVOKED" : undefined,
     });
     logger.info(`playBillingRtdn: uid=${uid} type=${notificationType} status=${result.status} access=${result.hasAccess}`);
+    // Verified payments ledger (sales console B2/B6): never throws, never blocks the grant below.
+    await ledgerFromPlayNotification({ uid, purchaseToken, notificationType, eventMillis, sub: purchase });
 
     // 4. Side effects per notification type (the role is already settled above).
     const emailTo = async (build: (ctx: UserContext) => { subject: string; html: string; text?: string }) => {

@@ -28,12 +28,13 @@ function randomCode(kind: DisplayCodeKind): string {
  * "workspace_listings/SPC-…#SUB-…" for a division). create() fails if the code
  * already exists, so reservation is atomic without a transaction.
  */
-export async function mintDisplayCode(kind: DisplayCodeKind, targetPath: string): Promise<string> {
+export async function mintDisplayCode(kind: DisplayCodeKind, targetPath: string, extra: Record<string, unknown> = {}): Promise<string> {
   const db = getFirestore();
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
     const code = randomCode(kind);
     try {
       await db.collection(DISPLAY_CODES_COLLECTION).doc(code).create({
+        ...extra,
         kind,
         targetPath,
         createdAt: Date.now(),
@@ -67,4 +68,19 @@ export async function isCodeOwnedBy(code: unknown, targetPath: string): Promise<
   if (typeof code !== "string" || !/^[ULDB]-[0-9A-Z]{6}$/.test(code)) return false;
   const snap = await getFirestore().collection(DISPLAY_CODES_COLLECTION).doc(code).get();
   return snap.exists && snap.data()?.targetPath === targetPath;
+}
+
+/**
+ * Reserves a code for a document that doesn't exist yet (14 Dec 2026: an account a sales agent invited, whose profile is written
+ * when the person signs up). The profile trigger takes this code instead of minting another (`reservedDisplayCode`).
+ */
+export async function reserveDisplayCode(kind: DisplayCodeKind, targetPath: string): Promise<string> {
+  return (await reservedDisplayCode(kind, targetPath)) ?? mintDisplayCode(kind, targetPath, { reserved: true });
+}
+
+/** The code reserved for [targetPath], or null. */
+export async function reservedDisplayCode(kind: DisplayCodeKind, targetPath: string): Promise<string | null> {
+  const snap = await getFirestore().collection(DISPLAY_CODES_COLLECTION).where("targetPath", "==", targetPath).limit(5).get();
+  const doc = snap.docs.find((d) => d.get("kind") === kind && d.get("reserved") === true);
+  return doc ? doc.id : null;
 }

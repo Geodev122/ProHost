@@ -9,6 +9,7 @@ word per idea: a listing is never also "workspace listing" or "ad".
 | Space | مساحة | The place itself (clinic, office, studio…) |
 | Division | قسم | A rentable part of a space (room, desk, hall). Room types keep their own names |
 | Whole place | المكان كاملًا | A listing rented as one (no divisions); "The whole place" in the wizard |
+| ProHost agent | وكيل ProHost | A sales agent who helps a host list (sales console). "Your ProHost agent prepared a listing for you" = «جهّز لك وكيل ProHost إعلانًا» |
 | Your place | مكانك | Step 1 of the listing wizard (since 1.0.60; the cover photo it replaced is gone: photos come from the whole place or the divisions) |
 | Category | الفئة | Space category (dropdown) |
 | Facilities | المرافق | Shared by the whole space |

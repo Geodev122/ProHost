@@ -277,3 +277,14 @@ Done by Claude with a temporary admin account (`claude-remediation`, to be delet
 - clear the "Setup" variables.
 
 No IAM change was made here.
+
+## 14 Dec 2026 — sales agent API (`salesAdapter`): no role change
+- New HTTPS function `salesAdapter` runs as `run-admin` (`scripts/gcp-remediation/services.map`), which already has Firestore,
+  Firebase Auth admin and Play access ("View financial data" in Play Console since 29 Nov, needed for the Orders API). No role was
+  added or removed. Its callers are allowed by email in `app_config/sales_adapter` (Google ID tokens; no key files on either side).
+- The Play and Apple handlers (run-billing) now also read Play's Orders API for the payments ledger; run-billing already holds every
+  Play permission.
+- B6 (step 3): `salesPaymentToConsole`, `salesLinkBackfill` (Firestore triggers) and `salesPushRetry` (every 15 minutes) run as
+  `run-triggers`; the console accepts pushes signed by that account's ID token (minted from the metadata server, no key, no new
+  role). `salesVoidedSweep` (daily, Play `voidedpurchases.list`) runs as `run-billing`, which holds Play's financial-data
+  permission. No role was added or removed.

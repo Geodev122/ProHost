@@ -30,6 +30,8 @@
 /delete-account /delete-account.html 200
 /emaillink /emaillink.html 200
 /get /get.html 200
+# a sales agent's WhatsApp join link: the app opens it (App Links / Universal Links); otherwise this page
+/join/* /join.html 200
 /list-your-office /list-your-office.html 200
 /list-your-space /list-your-space.html 200
 /meeting-room-rental /meeting-room-rental.html 200

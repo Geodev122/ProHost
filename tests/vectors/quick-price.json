@@ -1,0 +1,412 @@
+{
+  "description": "Mirrors QuickPrice.apply(ListingDefaults.forStrategy(type, today), ...) (Kotlin, ListingDefaults.kt) and functions/src/listings/quickPrice.ts (agent drafts of the sales API). `expected` is the same normalised digest as legacy-pricing.json.",
+  "cases": [
+    {
+      "name": "MONTHLY: the month's rate",
+      "input": {
+        "strategyType": "MONTHLY",
+        "price": 450,
+        "operatingDays": [
+          "Mon",
+          "Tue"
+        ],
+        "openingHour": "08:00",
+        "closingHour": "20:00",
+        "today": {
+          "year": 2026,
+          "month": 12
+        }
+      },
+      "expected": {
+        "strategyType": "MONTHLY",
+        "rateUsd": 450
+      }
+    },
+    {
+      "name": "HOURLY: every open hour of every open day",
+      "input": {
+        "strategyType": "HOURLY",
+        "price": 15,
+        "operatingDays": [
+          "Mon",
+          "Wed"
+        ],
+        "openingHour": "09:00",
+        "closingHour": "12:00",
+        "today": {
+          "year": 2026,
+          "month": 12
+        }
+      },
+      "expected": {
+        "strategyType": "HOURLY",
+        "cellPrices": {
+          "Mon|10": 15,
+          "Mon|11": 15,
+          "Mon|9": 15,
+          "Wed|10": 15,
+          "Wed|11": 15,
+          "Wed|9": 15
+        }
+      }
+    },
+    {
+      "name": "HOURLY: closing at opening still offers one hour",
+      "input": {
+        "strategyType": "HOURLY",
+        "price": 20,
+        "operatingDays": [
+          "Fri"
+        ],
+        "openingHour": "10:00",
+        "closingHour": "10:00",
+        "today": {
+          "year": 2026,
+          "month": 12
+        }
+      },
+      "expected": {
+        "strategyType": "HOURLY",
+        "cellPrices": {
+          "Fri|10": 20
+        }
+      }
+    },
+    {
+      "name": "HOURLY: hours with minutes are truncated",
+      "input": {
+        "strategyType": "HOURLY",
+        "price": 12.5,
+        "operatingDays": [
+          "Sat"
+        ],
+        "openingHour": "9:30",
+        "closingHour": "11:45",
+        "today": {
+          "year": 2026,
+          "month": 12
+        }
+      },
+      "expected": {
+        "strategyType": "HOURLY",
+        "cellPrices": {
+          "Sat|10": 12.5,
+          "Sat|9": 12.5
+        }
+      }
+    },
+    {
+      "name": "HOURLY: unparseable hours read as 0",
+      "input": {
+        "strategyType": "HOURLY",
+        "price": 10,
+        "operatingDays": [
+          "Sun"
+        ],
+        "openingHour": "abc",
+        "closingHour": "2",
+        "today": {
+          "year": 2026,
+          "month": 12
+        }
+      },
+      "expected": {
+        "strategyType": "HOURLY",
+        "cellPrices": {
+          "Sun|0": 10,
+          "Sun|1": 10
+        }
+      }
+    },
+    {
+      "name": "SHIFT_BASED: shifts overlapping 08-20",
+      "input": {
+        "strategyType": "SHIFT_BASED",
+        "price": 60,
+        "operatingDays": [
+          "Mon",
+          "Tue",
+          "Wed"
+        ],
+        "openingHour": "08:00",
+        "closingHour": "20:00",
+        "today": {
+          "year": 2026,
+          "month": 12
+        }
+      },
+      "expected": {
+        "strategyType": "SHIFT_BASED",
+        "shifts": [
+          [
+            "MORNING",
+            false,
+            60,
+            8,
+            12
+          ],
+          [
+            "MID",
+            false,
+            60,
+            12,
+            16
+          ],
+          [
+            "EVENING",
+            false,
+            60,
+            16,
+            20
+          ],
+          [
+            "NIGHT",
+            false,
+            60,
+            20,
+            24
+          ]
+        ],
+        "distribution": {
+          "Mon": [
+            "MORNING",
+            "MID",
+            "EVENING"
+          ],
+          "Tue": [
+            "MORNING",
+            "MID",
+            "EVENING"
+          ],
+          "Wed": [
+            "MORNING",
+            "MID",
+            "EVENING"
+          ]
+        }
+      }
+    },
+    {
+      "name": "SHIFT_BASED: evening only",
+      "input": {
+        "strategyType": "SHIFT_BASED",
+        "price": 40,
+        "operatingDays": [
+          "Thu"
+        ],
+        "openingHour": "17:00",
+        "closingHour": "21:00",
+        "today": {
+          "year": 2026,
+          "month": 12
+        }
+      },
+      "expected": {
+        "strategyType": "SHIFT_BASED",
+        "shifts": [
+          [
+            "MORNING",
+            false,
+            40,
+            8,
+            12
+          ],
+          [
+            "MID",
+            false,
+            40,
+            12,
+            16
+          ],
+          [
+            "EVENING",
+            false,
+            40,
+            16,
+            20
+          ],
+          [
+            "NIGHT",
+            false,
+            40,
+            20,
+            24
+          ]
+        ],
+        "distribution": {
+          "Thu": [
+            "EVENING",
+            "NIGHT"
+          ]
+        }
+      }
+    },
+    {
+      "name": "SHIFT_BASED: closing at or before opening runs to 24",
+      "input": {
+        "strategyType": "SHIFT_BASED",
+        "price": 40,
+        "operatingDays": [
+          "Thu"
+        ],
+        "openingHour": "21:00",
+        "closingHour": "06:00",
+        "today": {
+          "year": 2026,
+          "month": 12
+        }
+      },
+      "expected": {
+        "strategyType": "SHIFT_BASED",
+        "shifts": [
+          [
+            "MORNING",
+            false,
+            40,
+            8,
+            12
+          ],
+          [
+            "MID",
+            false,
+            40,
+            12,
+            16
+          ],
+          [
+            "EVENING",
+            false,
+            40,
+            16,
+            20
+          ],
+          [
+            "NIGHT",
+            false,
+            40,
+            20,
+            24
+          ]
+        ],
+        "distribution": {
+          "Thu": [
+            "NIGHT"
+          ]
+        }
+      }
+    },
+    {
+      "name": "SHIFT_BASED: no overlap offers every shift",
+      "input": {
+        "strategyType": "SHIFT_BASED",
+        "price": 40,
+        "operatingDays": [
+          "Thu"
+        ],
+        "openingHour": "02:00",
+        "closingHour": "05:00",
+        "today": {
+          "year": 2026,
+          "month": 12
+        }
+      },
+      "expected": {
+        "strategyType": "SHIFT_BASED",
+        "shifts": [
+          [
+            "MORNING",
+            false,
+            40,
+            8,
+            12
+          ],
+          [
+            "MID",
+            false,
+            40,
+            12,
+            16
+          ],
+          [
+            "EVENING",
+            false,
+            40,
+            16,
+            20
+          ],
+          [
+            "NIGHT",
+            false,
+            40,
+            20,
+            24
+          ]
+        ],
+        "distribution": {
+          "Thu": [
+            "MORNING",
+            "MID",
+            "EVENING",
+            "NIGHT"
+          ]
+        }
+      }
+    },
+    {
+      "name": "DAY_BASED: every open day",
+      "input": {
+        "strategyType": "DAY_BASED",
+        "price": 120,
+        "operatingDays": [
+          "Mon",
+          "Tue",
+          "Wed",
+          "Thu",
+          "Fri",
+          "Sat"
+        ],
+        "openingHour": "08:00",
+        "closingHour": "20:00",
+        "today": {
+          "year": 2026,
+          "month": 12
+        }
+      },
+      "expected": {
+        "strategyType": "DAY_BASED",
+        "useFacilityHours": true,
+        "customStartHour": null,
+        "customEndHour": null,
+        "distribution": {
+          "Fri": 120,
+          "Mon": 120,
+          "Sat": 120,
+          "Thu": 120,
+          "Tue": 120,
+          "Wed": 120
+        }
+      }
+    },
+    {
+      "name": "DAY_BASED: no days offered",
+      "input": {
+        "strategyType": "DAY_BASED",
+        "price": 120,
+        "operatingDays": [],
+        "openingHour": "08:00",
+        "closingHour": "20:00",
+        "today": {
+          "year": 2026,
+          "month": 12
+        }
+      },
+      "expected": {
+        "strategyType": "DAY_BASED",
+        "useFacilityHours": true,
+        "customStartHour": null,
+        "customEndHour": null,
+        "distribution": {}
+      }
+    }
+  ]
+}

@@ -9,6 +9,10 @@
      {
       "/": "/listing/*",
       "comment": "listing share links open the listing in the app"
+     },
+     {
+      "/": "/join/*",
+      "comment": "a sales agent's WhatsApp join link: the app keeps the token until the person is registered"
      }
     ]
    }

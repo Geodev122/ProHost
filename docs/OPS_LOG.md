@@ -1358,6 +1358,12 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   its grid cover. Read back (run 49240358529): every word stored; the link is https://lnkd.in/dQYJW5qA, which leads to
   pro-host.tech/reddecember with utm_source=linkedin, utm_campaign=li_p2_v1. The poller was ok and had handled 1 comment since the
   reconnect (agent mode live). Owner: tick P2 Posted on the kit page.
+- 16 Dec 2026 ~11:15Z — **LinkedIn kit P4 published: "One clinic, five ways to rent it"** (the owner's request from the coordinator
+  session, with the owner's Allow: publish now, once, text word for word; the kit's P4 reworked for clinic owners). The 8-page PDF
+  from that session's artifact (sha256 matched) became social-agent kit item P4 (0bce834); `lipublish check P4` READY, then
+  `lipublish P4` (run 49782521923): https://www.linkedin.com/feed/update/urn:li:ugcPost:7538923255634534402. Read back: every word
+  stored; https://lnkd.in/dT3jY5xM leads to pro-host.tech/list-your-office with utm_source=linkedin, utm_campaign=li_p4_offices
+  (the form keeps the tags). The PDF's last page prints /list-your-space; the caption links /list-your-office.
 - 13 Dec 2026 — **E2 App Check re-measure** (scheduled task): Maintenance `appcheck 7` run 49149789078: 61 calls, 60.7 % verified
   (54.1 % on 30 Nov). 0 %: changeSlotPrice (8), sendPasswordResetLink (2), sendVerificationEmailLink (1), websiteOfficeLead (1);
   assignInitialRole 68 % of 22, recordClientAuditLog 81 % of 26. Stays unenforced; re-measure 27 Dec (`docs/APP_CHECK.md`).
@@ -1426,6 +1432,55 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   contact, hashed log ids, the smaller fixes; and Identity Platform now enforces 10–128 character passwords (its Maintenance run
   49349423855). The migration import (OWNER_TODO S4)
   is unblocked. Details and commits: its `docs/OPS_LOG.md`. Nothing changed in ProHost.
+- 14 Dec 2026 — Sales agent platform Part B, step 1 (§132; request from the Lead Engine chat with the owner's Allow): new HTTPS
+  function `salesAdapter` (run-admin) with B1 `lookupUser` and B2 `getStatus`; every call logged (`sales_api_log` + a
+  `sales_api_call` line, ids and codes only). The caller check moved from `agentAdapter` into the shared `lib/serviceCaller.ts`
+  (same behaviour). New verified payments ledger `sales_payments` filled by the Play RTDN (Orders API for the amount and refunds,
+  voided purchases too) and the Apple handlers (signed price/currency); the push to the console stays off until step 3. Rules
+  deny all `sales_*` collections (test added, 65/65); functions tests 317/317. Maintenance `salesadapter` sets the config (503
+  until Lead Engine gives its console's runtime account). Contract: `docs/SALES_API.md`. No IAM change; no app change.
+- 14 Dec 2026 ~18:10Z — Sales API step 1 deployed (Backend run 49354948776, every job green); `prodcheck` (run 49357009796): 93
+  deployed, `salesAdapter` ACTIVE as run-admin, no function errors in 6 h. Maintenance `salesadapter` (runs 49356531188, 49356746077,
+  read-only / dry run): not configured yet, so the API answers 503 until the Lead Engine chat gives the console's runtime account.
+- 14 Dec 2026 — Sales API step 2a: B5 `tagAgent` / admin `retagAgent` (one agent per account, conflict never names the other agent)
+  and B3 email invites (`inviteAccount`, `resendInvite`, `getInvites`: an account without a password, linked at once, a bilingual
+  24 h "Choose my password" mail through `passwordSetupLink`; the `U-` code is reserved and kept by the profile on registration).
+  Maintenance `passwordinvites` now skips sales-invited accounts. Tests: functions 326/326, e2e auth 7/7 on the emulators.
+- 14 Dec 2026 — Step 2a deployed (bcbe061: Backend deploy, Rules, e2e, Android all green). Step 2b server: B4
+  `createDraftListing` — a new whole-place Draft for an account linked to the agent, whitelisted fields, one suggested price applied
+  with the app's own "one price for everything" (new TypeScript mirror `listings/quickPrice.ts` + shared vectors
+  `tests/vectors/quick-price.json`, Kotlin `VectorsTest`), up to 8 photos (≤ 5 MB, JPEG/PNG/WebP by magic bytes) in the listing's
+  own Storage folder, 5 drafts per agent per account per day. Server-only `preparedByAgent`; publishing is the host's approval and
+  the publish check stamps `approvedByHostAt` in a transaction (the e2e test caught a double stamp from two near-simultaneous
+  writes; fixed). Rules: both fields refused from every client (rules test). Tests: functions 332/332, rules 66/66, e2e flows 14/14.
+- 14 Dec 2026 — B4 deploy: the first main run's Android job failed only because Robolectric could not download its Android jar
+  from Maven (370/601 tests, IOException in MavenArtifactFetcher); re-ran the failed jobs (Android green). Step 2c: B3 phone
+  invites — `inviteAccount` with a phone returns a 24 h `https://pro-host.tech/join/<token>` link and makes no account (only the
+  token's hash stored); new callable `claimJoinLink` (run-auth, `services.map`) links the registered account in a transaction
+  (never over another agent; a used link is invalid for anyone else). App: `/join` App Link + Universal Link (manifest, AASA),
+  `DeepLinkRouter.joinToken` (+4 shared vectors), `PendingJoinLink`, the claim after registration, and `AgentDraftBanner` for a
+  waiting agent draft. Website: bilingual noindex `/join` page. Tests: functions 334/334, e2e auth 8/8.
+- 14 Dec 2026 — Step 2c branch CI (Kotlin side of the vectors) did not compile `:app`: the edit that added `claimJoinLink` to
+  `FirebaseFunctionsClient.kt` replaced the file's tail (the `GrantLookupResult` … `AttendeeBookingStats` data classes). Restored
+  from the previous commit with the method inside the class (ab979dc). Lesson in `docs/claude/kotlin-compose.md`. Release prepared:
+  Android 1.0.61 (notes `docs/release/1.0.61-notes.txt`), iOS 1.0.5 What's New; NIGHTHAWK 0 critical / 0 high.
+- 14 Dec 2026 — Sales API step 3 (B6) built: `sales/salesPush.ts`. Verified ledger rows of linked accounts are queued once in
+  `sales_outbox` and POSTed to the console's push URL with a `run-triggers` ID token (no key); 15-minute retries
+  (`salesPushRetry`), one admin alert after 3 days, given up after 14; `salesLinkBackfill` sends this month's rows when an account
+  is linked; `salesVoidedSweep` (daily, run-billing) reads Play's voided purchases of the last 3 days. Store test purchases only
+  with `pushTest`. Maintenance `salesadapter` shows the queue as counts and takes `pushtest on|off`. Tests: functions 340/340,
+  e2e flows 15/15 (queue: linked once, unlinked / test / older month never, backfill on link). No IAM change (`GCP_IAM.md`).
+- 14 Dec 2026 ~19:20Z–20:30Z — Step 2c deployed (Backend run 49367738604; site deploy 49367738720: `/join` and the AASA live),
+  then B6 (run 49370892520). `prodcheck` (49373099152): 97 exported, all active (run-triggers 21, run-billing 19, run-auth 21,
+  run-admin 32), 7 indexes READY, no function errors in 6 h; new probes `join=200` (noindex) and AASA `/join/*` + `/listing/*`.
+  `salesadapter` (49373474103): not configured yet, queue empty. **Android 1.0.61 (61) released on Play production at 100 %**
+  (release-bundle 49371039221; notes en-GB). iOS CI on main was cancelled once without a macOS runner (infra) and re-run.
+  Lead Engine told (B3 phone, app release, B6 contract; still needs their runtime account and push URL).
+- 14 Dec 2026 ~21:10Z — **iOS 1.0.5 (34) submitted for App Review** (`WAITING_FOR_REVIEW`, release after approval).
+  ios-testflight 49371115347 was cancelled once without a macOS runner (0 steps) and re-run: attempt 2 uploaded 1.0.5 (34) at
+  20:57 UTC (CFBundleVersion read from the IPA). Snapshot 49392641925: build 34 VALID. ios-inspect 49392926407
+  `newversion,info,version,build,submit`: version 1.0.5 created, subtitle / description / keywords / promotional text from
+  `metadata.json`, What's New EN + AR (no emoji), build 34 attached, submitted. 1.0.4 stays on sale until approval.
 - 16 Dec 2026 ~11:20Z — Social agent: the owner's two-step setup failed at first ("That didn't work"; Firebase wants a recent
   sign-in, and the web plugin hid the error). After signing in again it worked, and two-step is now required for the sales admin
   and agents (its Maintenance run 49784359069). A console fix that names the error and offers "Confirm it's you" is on the

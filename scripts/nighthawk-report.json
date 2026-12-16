@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-10T09:42:52.702Z",
+  "generatedAt": "2026-12-14T18:46:59.071Z",
   "trigger": "NIGHTHAWK",
   "summary": {
-    "total": 63,
+    "total": 69,
     "critical": 0,
     "high": 0,
-    "medium": 45,
+    "medium": 51,
     "low": 18,
     "info": 0,
     "passes": 32
@@ -204,6 +204,15 @@
       "severity": "MEDIUM",
       "category": "consistency",
       "check": "Orphaned Module",
+      "file": "functions/src/billing/playOrders.ts",
+      "line": null,
+      "message": "Module \"billing/playOrders\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
       "file": "functions/src/billing/playRedDecember.ts",
       "line": null,
       "message": "Module \"billing/playRedDecember\" has exports but is not imported from index.ts.",
@@ -330,6 +339,15 @@
       "severity": "MEDIUM",
       "category": "consistency",
       "check": "Orphaned Module",
+      "file": "functions/src/listings/quickPrice.ts",
+      "line": null,
+      "message": "Module \"listings/quickPrice\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
       "file": "functions/src/listings/slotUsage.ts",
       "line": null,
       "message": "Module \"listings/slotUsage\" has exports but is not imported from index.ts.",
@@ -369,6 +387,42 @@
       "file": "functions/src/roles/registrationDraft.ts",
       "line": null,
       "message": "Module \"roles/registrationDraft\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
+      "file": "functions/src/sales/paymentsLedger.ts",
+      "line": null,
+      "message": "Module \"sales/paymentsLedger\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
+      "file": "functions/src/sales/salesDrafts.ts",
+      "line": null,
+      "message": "Module \"sales/salesDrafts\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
+      "file": "functions/src/sales/salesInvites.ts",
+      "line": null,
+      "message": "Module \"sales/salesInvites\" has exports but is not imported from index.ts.",
+      "suggestion": "Export or remove."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "consistency",
+      "check": "Orphaned Module",
+      "file": "functions/src/sales/salesView.ts",
+      "line": null,
+      "message": "Module \"sales/salesView\" has exports but is not imported from index.ts.",
       "suggestion": "Export or remove."
     },
     {
@@ -582,11 +636,11 @@
   "passes": [
     {
       "check": "CF Name Consistency",
-      "message": "All 22 getHttpsCallable() calls match exported functions in index.ts."
+      "message": "All 23 getHttpsCallable() calls match exported functions in index.ts."
     },
     {
       "check": "Firestore Rules Coverage",
-      "message": "All 14 Firestore collections used in Cloud Functions are covered."
+      "message": "All 16 Firestore collections used in Cloud Functions are covered."
     },
     {
       "check": "Empty Catch Block",

@@ -27,7 +27,9 @@ Written by the host's app (Create listing wizard, Manage page) through
 | `baseMonthlyRateUsd` | Legacy rough monthly figure (display only; the server ignores it): a whole place's monthly equivalent, or for a divided listing the lowest of its priced divisions, 0 when none (1.0.60; it was a default 500) |
 | `status` | `DRAFT` / `ACTIVE` / `PAUSED`; the server demotes an ACTIVE listing that fails `validateListingForPublish` |
 | `favoriteCount`, `favoritesByMonth`, `unsavesByMonth`, `lastFavoriteEvents` | Saves (1.0.46, `users/favoritesSync.ts`): people who have it saved now (owner excluded), saves / un-saves per UTC month `yyyymm` (13 kept), and the last 50 trigger event ids so a retried event never counts twice. Maintenance `favrecount` rebuilds `favoriteCount` from `user_profiles.savedSpaceIds`. Since 23 Nov 2026 a saved entry is a room (`"<listingId>#<roomId>"`) or a whole place (`"<listingId>"`); both count for the listing |
-| Server-owned | `isVerified`, `displayCode`, `isOwnerSuspended`, `isOwnerPackageLapsed`, counters, save fields, `searchName`, `ownerEmail` |
+| `preparedByAgent` | `{agentId, leadId, at}` on a draft a sales agent prepared through `salesAdapter` `createDraftListing` (B4, 14 Dec 2026). Server-only: the rules refuse it from every client, admins included; saves never send it, and the merge keeps it |
+| `approvedByHostAt` | When the host published an agent's draft (their approval), stamped once by the publish check (`publishValidation.ts`, in a transaction). Server-only like `preparedByAgent` |
+| Server-owned | `isVerified`, `displayCode`, `isOwnerSuspended`, `isOwnerPackageLapsed`, counters, save fields, `searchName`, `ownerEmail`, `preparedByAgent`, `approvedByHostAt` |
 
 ### Whole place or divisions
 
@@ -161,3 +163,14 @@ the original `ig_*` collections and `app_config/instagram*`, plus an optional `i
   `agreementUrl` is left out of both. Timestamps are ISO strings (`functions/src/roles/dataExport.ts`, schema version 1).
   The callable answers `{ ok, fileName, json }`: `json` is the finished file text (pretty JSON) that the apps save as it is.
 - `data_export_limits/{uid}` (`lastAt` epoch ms): server-only, one export per hour. Audit log action `DATA_EXPORTED`.
+
+## Sales agent API (`sales_*`, server-only, added 14 Dec 2026)
+Written only by `functions/src/sales/` (Admin SDK); rules deny every client, admins included. Contract: `docs/SALES_API.md`.
+| Collection | Fields | Writer |
+|---|---|---|
+| `sales_api_log/{auto}` | `op`, `agentId`, `leadId`, `asAdmin`, `userCodes[]`, `outcome` (`ok` / `error:<code>`), `at`, `createdAt` | `salesAdapter`, every call |
+| `sales_attributions/{uid}` | `agentId`, `leadId`, `userCode`, `via` (`tag` / `invite_email` / `join` / `admin_reassign`), `at`; after an admin move also `reason`, `previous[]` | `tagAgent`, `retagAgent`, `inviteAccount`; read by B1/B2 |
+| `sales_payments/{eventId}` | `eventId`, `uid`, `userCode`, `store` (google_play / app_store), `type` (purchase / renewal / cancellation / refund), `amountMicros` (null until the store confirms), `currency`, `productId`, `planId`, `tier`, `interval`, `at`, `month` (Beirut `YYYY-MM`), `ref` (order or transaction id), `verifiedBy`, `test` | the Play RTDN and Apple handlers after verification |
+| `sales_invites/{inviteId}` | `channel` (email / phone), `uid`, `userCode`, `agentId`, `leadId`, `hint` (masked email or phone), `createdAt`, `expiresAt`, `sends[]`; phone: `tokenHash` (sha256 of the join link's token), then `uid`, `userCode`, `joinedAt` once claimed (no name; an email token's hash is in `auth_password_invites/{uid}`, category `sales_invite`) | `inviteAccount`, `resendInvite`, `claimJoinLink` |
+| `sales_outbox/{eventId}` | B6 queue: `uid`, `agentId`, `leadId`, `userCode`, `state` (pending / sent / expired), `attempts`, `createdAt`, `nextAt`, `firstFailAt`, `lastStatus`, `lastError`, `sentAt`, `alertedAt`, `leaseUntil` | `salesPaymentToConsole`, `salesLinkBackfill`, `salesPushRetry` (`sales/salesPush.ts`) |
+| `sales_rate/{agentId}_{hour}` | `lookups`, `invites` (this hour), `expiresAt` | `salesAdapter` (B1, B3) |

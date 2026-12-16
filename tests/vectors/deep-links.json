@@ -18,7 +18,8 @@
     "roomId": null,
     "emailVerified": false,
     "isRedeem": false,
-    "promoCode": null
+    "promoCode": null,
+    "joinToken": null
    }
   },
   {
@@ -38,7 +39,8 @@
     "roomId": "r_1",
     "emailVerified": false,
     "isRedeem": false,
-    "promoCode": null
+    "promoCode": null,
+    "joinToken": null
    }
   },
   {
@@ -58,7 +60,8 @@
     "roomId": null,
     "emailVerified": false,
     "isRedeem": false,
-    "promoCode": null
+    "promoCode": null,
+    "joinToken": null
    }
   },
   {
@@ -78,7 +81,8 @@
     "roomId": null,
     "emailVerified": false,
     "isRedeem": false,
-    "promoCode": null
+    "promoCode": null,
+    "joinToken": null
    }
   },
   {
@@ -98,7 +102,8 @@
     "roomId": null,
     "emailVerified": false,
     "isRedeem": false,
-    "promoCode": null
+    "promoCode": null,
+    "joinToken": null
    }
   },
   {
@@ -118,7 +123,8 @@
     "roomId": null,
     "emailVerified": false,
     "isRedeem": false,
-    "promoCode": null
+    "promoCode": null,
+    "joinToken": null
    }
   },
   {
@@ -138,7 +144,8 @@
     "roomId": null,
     "emailVerified": false,
     "isRedeem": false,
-    "promoCode": null
+    "promoCode": null,
+    "joinToken": null
    }
   },
   {
@@ -158,7 +165,8 @@
     "roomId": null,
     "emailVerified": true,
     "isRedeem": false,
-    "promoCode": null
+    "promoCode": null,
+    "joinToken": null
    }
   },
   {
@@ -178,7 +186,8 @@
     "roomId": null,
     "emailVerified": false,
     "isRedeem": false,
-    "promoCode": null
+    "promoCode": null,
+    "joinToken": null
    }
   },
   {
@@ -198,7 +207,8 @@
     "roomId": null,
     "emailVerified": false,
     "isRedeem": true,
-    "promoCode": "PROHOST2026"
+    "promoCode": "PROHOST2026",
+    "joinToken": null
    }
   },
   {
@@ -218,7 +228,8 @@
     "roomId": null,
     "emailVerified": false,
     "isRedeem": true,
-    "promoCode": null
+    "promoCode": null,
+    "joinToken": null
    }
   },
   {
@@ -238,7 +249,8 @@
     "roomId": null,
     "emailVerified": false,
     "isRedeem": false,
-    "promoCode": null
+    "promoCode": null,
+    "joinToken": null
    }
   },
   {
@@ -258,7 +270,8 @@
     "roomId": null,
     "emailVerified": false,
     "isRedeem": false,
-    "promoCode": null
+    "promoCode": null,
+    "joinToken": null
    }
   },
   {
@@ -278,7 +291,8 @@
     "roomId": null,
     "emailVerified": false,
     "isRedeem": false,
-    "promoCode": null
+    "promoCode": null,
+    "joinToken": null
    }
   },
   {
@@ -298,7 +312,8 @@
     "roomId": null,
     "emailVerified": false,
     "isRedeem": false,
-    "promoCode": null
+    "promoCode": null,
+    "joinToken": null
    }
   },
   {
@@ -318,7 +333,8 @@
     "roomId": null,
     "emailVerified": false,
     "isRedeem": false,
-    "promoCode": null
+    "promoCode": null,
+    "joinToken": null
    }
   },
   {
@@ -338,7 +354,8 @@
     "roomId": null,
     "emailVerified": false,
     "isRedeem": false,
-    "promoCode": null
+    "promoCode": null,
+    "joinToken": null
    }
   },
   {
@@ -358,7 +375,92 @@
     "roomId": null,
     "emailVerified": false,
     "isRedeem": false,
-    "promoCode": null
+    "promoCode": null,
+    "joinToken": null
+   }
+  },
+  {
+   "name": "sales join link",
+   "link": {
+    "scheme": "https",
+    "host": "pro-host.tech",
+    "path": "/join/Ab3_x-Yz0123456789abcdef",
+    "room": null,
+    "code": null
+   },
+   "expected": {
+    "source": "join_link",
+    "analyticsTarget": "join",
+    "tab": null,
+    "spaceId": null,
+    "roomId": null,
+    "emailVerified": false,
+    "isRedeem": false,
+    "promoCode": null,
+    "joinToken": "Ab3_x-Yz0123456789abcdef"
+   }
+  },
+  {
+   "name": "sales join link trailing slash",
+   "link": {
+    "scheme": "https",
+    "host": "pro-host.tech",
+    "path": "/join/Ab3_x-Yz0123456789abcdef/",
+    "room": null,
+    "code": null
+   },
+   "expected": {
+    "source": "join_link",
+    "analyticsTarget": "join",
+    "tab": null,
+    "spaceId": null,
+    "roomId": null,
+    "emailVerified": false,
+    "isRedeem": false,
+    "promoCode": null,
+    "joinToken": "Ab3_x-Yz0123456789abcdef"
+   }
+  },
+  {
+   "name": "sales join link with a malformed token opens nothing",
+   "link": {
+    "scheme": "https",
+    "host": "pro-host.tech",
+    "path": "/join/short",
+    "room": null,
+    "code": null
+   },
+   "expected": {
+    "source": "join_link",
+    "analyticsTarget": "join",
+    "tab": null,
+    "spaceId": null,
+    "roomId": null,
+    "emailVerified": false,
+    "isRedeem": false,
+    "promoCode": null,
+    "joinToken": null
+   }
+  },
+  {
+   "name": "http join link is not a join link",
+   "link": {
+    "scheme": "http",
+    "host": "pro-host.tech",
+    "path": "/join/Ab3_x-Yz0123456789abcdef",
+    "room": null,
+    "code": null
+   },
+   "expected": {
+    "source": "web_link",
+    "analyticsTarget": "pro-host.tech",
+    "tab": null,
+    "spaceId": null,
+    "roomId": null,
+    "emailVerified": false,
+    "isRedeem": false,
+    "promoCode": null,
+    "joinToken": null
    }
   }
  ]

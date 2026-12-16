@@ -81,6 +81,8 @@ export interface PlaySubscription {
   currency: string | null;
   /** When the purchase was made — Play's 3-day acknowledgement window counts from here. */
   startMillis?: number | null;
+  /** A license tester's purchase (no money moved). */
+  isTest?: boolean;
 }
 
 /** Maps a subscriptionsv2 resource to [PlaySubscription]. */
@@ -119,6 +121,7 @@ export function fromV2(data: androidpublisher_v3.Schema$SubscriptionPurchaseV2, 
     priceMicros: priceMicros && priceMicros > 0 ? priceMicros : null,
     currency: price?.currencyCode ?? null,
     startMillis: Date.parse(data.startTime ?? "") || null,
+    isTest: !!data.testPurchase,
   };
 }
 
@@ -141,6 +144,8 @@ export function fromV1(data: androidpublisher_v3.Schema$SubscriptionPurchase, pr
     priceMicros: data.priceAmountMicros ? Number(data.priceAmountMicros) : null,
     currency: data.priceCurrencyCode ?? null,
     startMillis: parseInt(data.startTimeMillis ?? "0", 10) || null,
+    // purchaseType 0 = test (license tester).
+    isTest: data.purchaseType === 0,
   };
 }
 

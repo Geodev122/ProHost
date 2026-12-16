@@ -29,6 +29,7 @@ social agent's accounts lacked the role (HTTP 403) until you granted it at ~16:4
 | S3b | ✅ Done 16 Dec ~11:20Z: your code is set up and two-step is now required for you and the agents (social agent Maintenance run 49784359069). Optional: deploy@ may lose "Firebase Authentication Admin" | — |
 | S4 | Migration: Sheet sync in Premium Management, add the Lead Engine Excel file, dry run, read the report, then Import. Ready now: the paging fixes it waited for are live (14 Dec 17:36Z) | social agent console › Sales › Migration |
 | S5 | Later: confirm 35 days against Google Play payouts (wallet) | tell Claude |
+| S6 | Nothing for you on ProHost's side (Part B, `docs/SALES_API.md`): step 1 is built; Claude sets the API's config once the Lead Engine chat gives the console's runtime account and push URL | — |
 
 ## New 13 Dec 2026 — prospect research agent (moved to the social agent; `docs/RESEARCH_AGENT.md`)
 Done: the research_token (System User, never expires) is saved in the social agent console; Business Discovery, hashtag search, web

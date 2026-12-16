@@ -67,3 +67,12 @@
   password setup with `authconfig` (dry run prints the policy, authorized domains, email sign-in settings).
 - Auth steps draw `AuthBackdrop` (blurred `auth_background.webp` from `scripts/marketing/blur_background.py` + surface scrim)
   inside `AuthStepScaffold`; don't put `proHostScreenBackground()` back there.
+- Sales agent invites (14 Dec 2026, `sales/salesInvites.ts`): `inviteAccount` creates an email account with **no password** and a
+  `auth_password_invites/{uid}` doc of category `sales_invite` that lasts **24 h**; the mail's button is the same `passwordSetupLink`
+  (confirm on GET, act on POST, then Firebase's own reset page). Maintenance `passwordinvites` skips those accounts (they never get the
+  old migration mail). The account's `U-` code is reserved at invite time (`reserveDisplayCode`, `display_codes/{code}.reserved`) and
+  `onUserProfileCreatedAssignCode` uses it when the person registers. No SMS, no phone sign-in: phone invites are a join link.
+- Phone invites (14 Dec 2026): `https://pro-host.tech/join/{token}` (24 h, only the hash in `sales_invites`) creates no account. The
+  app keeps the token (`PendingJoinLink`, routed by `DeepLinkRouter`, vectors in `tests/vectors/deep-links.json`) and hands it to the
+  `claimJoinLink` callable (`sales/joinLink.ts`, run-auth) once the person is signed in with a complete profile; the claim writes
+  `sales_attributions` (via `join`) in a transaction, never over an existing agent, and a used link is invalid for anyone else.

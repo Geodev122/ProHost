@@ -112,4 +112,8 @@ class CallableFunctionsGateway(private val transport: CallableTransport) : Funct
     override suspend fun sendPasswordResetLink(email: String): Result<Unit> = unit("sendPasswordResetLink", mapOf("email" to email))
 
     override suspend fun sendVerificationEmailLink(): Result<Unit> = unit("sendVerificationEmailLink", null)
+
+    override suspend fun claimJoinLink(token: String): Result<String> = runCatching {
+        call("claimJoinLink", mapOf("token" to token))["outcome"] as? String ?: "invalid"
+    }
 }

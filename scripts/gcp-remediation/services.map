@@ -19,8 +19,10 @@ migratelegacylistingfields admin
 purgedemocontent admin
 recordclientauditlog admin
 revokeprohostrole admin
+salesadapter admin
 setaccountsuspended admin
 setlistingverification admin
+claimjoinlink auth
 clickemailotplink auth
 mailingadmincampaign auth
 mailingadmindata auth
@@ -90,3 +92,7 @@ verifyappletransaction billing
 appstorenotifications billing
 applesyncjob billing
 onauthuserdeleted admin
+salespaymenttoconsole triggers
+saleslinkbackfill triggers
+salespushretry triggers
+salesvoidedsweep billing

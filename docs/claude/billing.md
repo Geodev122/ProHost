@@ -127,3 +127,12 @@ plan + recurring price + date;
   from GitHub secrets `APPLE_IAP_KEY_ID` / `APPLE_IAP_KEY_P8` / `ASC_ISSUER_ID` (then one `applesync`); never log the key.
 - Debug/App Distribution APKs are not Play-installed: billing returns DEVELOPER_ERROR there.
   Test purchases with an internal-testing track install.
+
+- **Verified payments ledger (14 Dec 2026, sales API §132):** `playBillingRtdn` (subscription notifications and
+  `voidedPurchaseNotification`), `appStoreNotifications` and `verifyAppleTransaction` each call a `sales/paymentsLedger.ts` hook
+  after their own verification and sync. The hooks never throw and never change billing. Play amounts come from the Orders API
+  (`billing/playOrders.ts`, REST, not in googleapis 144; needs "View financial data", which run-billing and run-admin have); Apple
+  amounts from the signed transaction's `price`/`currency`. Rows in server-only `sales_payments/{eventId}` are create-if-absent
+  (`gp:<orderId>`, `gp:<orderId>:refund[:n]`, `as:<txId>`, `as:<txId>:refund`, cancellations keyed by token/original id + time);
+  test purchases are flagged `test` (`PlaySubscription.isTest`). Never feed it a client-reported payment. "Play order not readable
+  (403)" in `logerrors` means the runtime account lost the Play permission.

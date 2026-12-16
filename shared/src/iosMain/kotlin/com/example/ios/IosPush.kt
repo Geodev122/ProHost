@@ -65,6 +65,7 @@ object IosPush {
             )
         )
         if (route.isRedeem) com.example.data.billing.PendingPromoCode.offer(route.promoCode)
+        com.example.data.sales.PendingJoinLink.offer(route.joinToken, com.example.util.nowMillis())
         if (route.listing == null && route.tab == null && !route.emailVerified) return
         val previous = pendingTarget
         pendingTarget = PushTarget(

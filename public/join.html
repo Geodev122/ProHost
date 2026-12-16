@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>You're invited to ProHost</title>
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="A ProHost agent invited you to list your space. Install ProHost, then tap your invite link again.">
+  <meta property="og:title" content="You're invited to ProHost">
+  <meta property="og:description" content="List your space on ProHost: clinics, therapy rooms, offices, coworking spaces and meeting rooms.">
+  <meta property="og:image" content="https://pro-host.tech/logo.png">
+  <link rel="icon" type="image/png" href="/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/site.css">
+  <style>
+    .steps { text-align: start; margin: 1rem auto 1.2rem; max-width: 30rem; padding-inline-start: 1.3rem; }
+    .steps li { margin: 0.35rem 0; }
+    .ar { direction: rtl; margin-top: 1.6rem; padding-top: 1.2rem; border-top: 1px solid var(--border); }
+    .android #appstore, .ios #play { display: none; }
+  </style>
+</head>
+<body class="center-page">
+  <nav class="topbar">
+    <a class="home" href="/">
+      <img src="/logo.png" alt="ProHost">
+      <img class="wordmark" src="/logo-wordmark.png" alt="">
+    </a>
+  </nav>
+  <main>
+   <div class="card narrow">
+    <h1>You're invited to ProHost</h1>
+    <p class="lead">A ProHost agent invited you to list your space.</p>
+    <ol class="steps">
+      <li>Install ProHost.</li>
+      <li>Go back to WhatsApp and tap your invite link again: it opens the app.</li>
+      <li>Sign up with Google, Apple or your email.</li>
+    </ol>
+    <a class="btn btn-primary" id="play" href="https://play.google.com/store/apps/details?id=app.geonajjar.prohost&amp;referrer=utm_source%3Djoin%26utm_medium%3Dsales%26utm_campaign%3Dagent_invite">Get it on Google Play</a>
+    <a class="btn btn-primary" id="appstore" href="https://apps.apple.com/app/id6831983164">Download on the App Store</a>
+    <p class="fine">The link works for 24 hours. If it has expired, ask your agent for a new one. See our <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</p>
+
+    <div class="ar" lang="ar">
+      <h2>أنت مدعو إلى ProHost</h2>
+      <p>دعاك أحد وكلاء ProHost لنشر إعلان عن مساحتك.</p>
+      <ol class="steps">
+        <li>ثبّت تطبيق ProHost.</li>
+        <li>ارجع إلى واتساب واضغط على رابط الدعوة مرة ثانية: سيفتح التطبيق.</li>
+        <li>أنشئ حسابك عبر Google أو Apple أو بريدك الإلكتروني.</li>
+      </ol>
+      <p class="fine">الرابط صالح لمدة 24 ساعة. إذا انتهت صلاحيته، اطلب رابطًا جديدًا من الوكيل.</p>
+    </div>
+   </div>
+  </main>
+  <script>
+    (function () {
+      // Only shows the right store; the invite token in the address is never read or sent anywhere by this page.
+      var ua = navigator.userAgent || "";
+      var android = /android/i.test(ua);
+      var ios = /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && "ontouchend" in document);
+      document.body.classList.add(android ? "android" : ios ? "ios" : "desktop");
+    })();
+  </script>
+</body>
+</html>

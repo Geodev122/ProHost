@@ -580,6 +580,17 @@ open class FirebaseFunctionsClient : com.example.data.gateway.FunctionsGateway {
     /** @deprecated Use [sendVerificationEmailLink] instead (Firebase Auth native link). */
     suspend fun resendEmailVerification(): Result<Unit> = sendVerificationEmailLink()
 
+    /** A sales agent's join link (functions/src/sales/joinLink.ts); the token is never logged. */
+    override suspend fun claimJoinLink(token: String): Result<String> {
+        return try {
+            val reply = functions.getHttpsCallable("claimJoinLink").call(mapOf("token" to token)).await()
+            Result.success((reply.data as? Map<*, *>)?.get("outcome") as? String ?: "invalid")
+        } catch (e: Exception) {
+            Log.w(tag, "claimJoinLink failed: ${(e as? com.google.firebase.functions.FirebaseFunctionsException)?.code}")
+            Result.failure(e)
+        }
+    }
+
     companion object {
         /**
          * Reads the role custom claim from the given user's current ID token,

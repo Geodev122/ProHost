@@ -132,6 +132,9 @@ service cloud.firestore {
         (isAdmin() || request.resource.data.get('favoriteCount', 0) == 0) &&
         // Save history (favoritesSync.ts) is server-only from the first write.
         !request.resource.data.keys().hasAny(["favoritesByMonth", "unsavesByMonth", "lastFavoriteEvents"]) &&
+        // A sales agent's draft is made only by salesAdapter (createDraftListing), and the host's approval is stamped only
+        // by the publish check (publishValidation.ts): no client, admin included, writes either.
+        !request.resource.data.keys().hasAny(["preparedByAgent", "approvedByHostAt"]) &&
         // Server fields the update rule already denies: never chosen by the creator either (the app sends none of them,
         // and isActiveSubscription only as false).
         (isAdmin() || (
@@ -175,7 +178,9 @@ service cloud.firestore {
              // every save, so they stay owner-writable; strangers may only +1 a counter.)
              "verificationRequestedAt",
              // set only by setListingSubscriptionActive (admin Hide listing)
-             "adminHidden", "adminHiddenPrevStatus"]
+             "adminHidden", "adminHiddenPrevStatus",
+             // sales agent drafts: set by salesAdapter and the publish check only (Admin SDK)
+             "preparedByAgent", "approvedByHostAt"]
           ) &&
           // A listing ProHost hid after a report stays off the public feed until an admin restores it.
           (isAdmin() || resource.data.get('adminHidden', false) != true || request.resource.data.get('status', 'ACTIVE') != 'ACTIVE') &&
@@ -701,6 +706,28 @@ service cloud.firestore {
     }
     // Maintenance workflow ↔ onMaintenanceRequest (live Play catalog / subscription audits): server-only.
     match /maintenance_requests/{id} {
+      allow read, write: if false;
+    }
+
+    // Sales agent API (functions/src/sales/, docs/SALES_API.md): call log, agent attributions, the verified
+    // payments ledger, invites, the push outbox and the per-agent rate counters. Server-only, even for
+    // admins and for the account the row is about.
+    match /sales_api_log/{id} {
+      allow read, write: if false;
+    }
+    match /sales_attributions/{uid} {
+      allow read, write: if false;
+    }
+    match /sales_payments/{eventId} {
+      allow read, write: if false;
+    }
+    match /sales_invites/{id} {
+      allow read, write: if false;
+    }
+    match /sales_outbox/{eventId} {
+      allow read, write: if false;
+    }
+    match /sales_rate/{id} {
       allow read, write: if false;
     }
 

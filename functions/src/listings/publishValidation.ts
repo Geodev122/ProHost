@@ -249,6 +249,15 @@ export const onWorkspaceListingPublishValidation = onDocumentWritten(
       if (((data as { publishBlockedReasons?: string[] }).publishBlockedReasons ?? []).length) {
         await after.ref.update({ publishBlockedReasons: [] });
       }
+      // A sales agent's draft went live: that is the host's approval (sales API B4; server-owned). Several writes can land
+      // together (the L- code, this function's own update), so the stamp is read and set in one transaction: once only.
+      const agentDraft = data as { preparedByAgent?: unknown; approvedByHostAt?: unknown };
+      if (agentDraft.preparedByAgent && !agentDraft.approvedByHostAt) {
+        await getFirestore().runTransaction(async (tx) => {
+          const now = (await tx.get(after.ref)).data() as { status?: string; approvedByHostAt?: unknown } | undefined;
+          if (now && now.status === "ACTIVE" && !now.approvedByHostAt) tx.update(after.ref, { approvedByHostAt: Date.now() });
+        });
+      }
       return;
     }
 

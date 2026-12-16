@@ -227,6 +227,32 @@ export function passwordSetupInviteTemplate(email: string, link: string) {
   return { subject, html };
 }
 
+/**
+ * Sales agent invite (salesAdapter inviteAccount, 14 Dec 2026): a ProHost sales agent set up an account for this person. The button
+ * opens passwordSetupLink (confirm on GET, act on POST) and lasts 24 hours.
+ */
+export function salesInviteTemplate(name: string, email: string, link: string) {
+  const subject = "Your ProHost account is ready · حسابك على ProHost جاهز";
+  const html = layout(subject, `
+    <h2>Welcome to ProHost${name ? `, ${esc(name)}` : ""}</h2>
+    <p>As agreed with your ProHost sales agent, we set up an account for <strong style="color:#1A1A1A">${esc(email)}</strong>.
+       Choose a password to start using it.</p>
+    <div class="cta"><a class="btn" href="${esc(link)}">Choose my password</a></div>
+    <p>Then open ProHost (Google Play or the App Store) and sign in with this email and your password.
+       This button works for 24 hours; after that, ask your agent for a new one or tap <strong style="color:#1A1A1A">Forgot password</strong> on the sign-in screen.</p>
+    <p class="fine">Didn't expect this email? You can ignore it: nothing is published and nothing is charged without you.</p>
+    ${rtl(`
+      <h2>أهلًا بك في ProHost${name ? `، ${esc(name)}` : ""}</h2>
+      <p>كما اتفقت مع مندوب المبيعات في ProHost، أنشأنا حسابًا للبريد <strong>${esc(email)}</strong>. اختر كلمة مرور لتبدأ باستخدامه.</p>
+      <div class="cta"><a class="btn" href="${esc(link)}">اختر كلمة المرور</a></div>
+      <p>بعد ذلك افتح ProHost (Google Play أو App Store) وسجّل الدخول بهذا البريد وكلمة المرور.
+         يعمل هذا الزر لمدة 24 ساعة؛ بعدها اطلب رابطًا جديدًا من المندوب أو اضغط <strong>نسيت كلمة المرور</strong> في شاشة تسجيل الدخول.</p>
+      <p class="fine">لم تتوقع هذه الرسالة؟ يمكنك تجاهلها: لا يُنشر شيء ولا يُدفع شيء من دونك.</p>
+    `)}
+  `, "Choose a password to start using ProHost");
+  return { subject, html };
+}
+
 // ─── Email Verification ──────────────────────────────────────────────────────
 
 export function emailVerificationTemplate(ctx: UserContext, verifyUrl: string) {

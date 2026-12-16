@@ -134,6 +134,10 @@
         "destination": "/get.html"
       },
       {
+        "source": "/join/**",
+        "destination": "/join.html"
+      },
+      {
         "source": "/admin",
         "destination": "/admin.html"
       },
