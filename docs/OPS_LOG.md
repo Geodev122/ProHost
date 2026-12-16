@@ -1497,3 +1497,8 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   all through `salesAdapter`; `salesEvents` receives this repo's payment and status events. Read-only Maintenance `salesadapter`
   (run 49794487453): function ACTIVE, audience, callers and push not set, B6 queue empty. Switching on needs the owner's OK
   (`docs/OWNER_TODO.md` S6).
+- 16 Dec 2026 ~16:35Z — Part B verified end to end before main (owner: main only once everything is checked). The social agent's
+  `scripts/partb_e2e.js` runs this repo's real `runSalesOp`, Play ledger rows, status entries and push bodies against the
+  console's real code: 30/30. Here: functions 277/277, emulator flows `tests/e2e` 23/23 (the three new triggers load and run on
+  profile writes), branch level with main. Owner approved the Paying rule (first real payment; trials earn nothing). Nothing
+  deployed; push to main waits for the owner's go (`docs/OWNER_TODO.md` S6).
