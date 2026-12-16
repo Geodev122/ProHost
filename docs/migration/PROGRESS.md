@@ -4,7 +4,7 @@ One entry per executed step, newest at the bottom. Every step names its evidence
 
 Gate tooling in place (8 Nov 2026): `Parity Gate` workflow (build + unit tests + R8 + 280-render diff vs `refs/design-shots/golden-v1047`, never deploys), `Migration Checks` (shared TS/Kotlin test vectors, parity-table check, diff-tool tests), `scripts/migration/{diff_shots,fetch_ref,compare_android_ios,export_vectors,gen_parity_table,web_smoke}`.
 
-### 16 Dec 2026 — sales API step 4: status events to the sales console (backend only, no app change, not deployed)
+### 16 Dec 2026 — sales API step 4: status events to the sales console (backend only, no app change; live 16 Dec, see below)
 - B6 gains invited, activated and listing published events on the existing `sales_outbox` (rules `functions/src/sales/salesStatusEvents.ts`,
   triggers `salesStatus.ts`, queue and body `salesPush.ts`; contract `docs/SALES_API.md` "Status events"). Only server-side state of
   accounts linked to an agent; event ids hash ProHost ids with agent and lead (no UID or listing id leaves ProHost). A listing is
@@ -787,3 +787,15 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   alert, backfill on link, voided-purchase sweep). Sends once the console gives its push URL. Details: `docs/OPS_LOG.md` 14 Dec.
 - 14 Dec 2026 — §132 release: Android 1.0.61 on Play production at 100 % (in Google review), iOS 1.0.5 (34) submitted for App
   Review. Both carry the join link and the agent-draft card. Details: `docs/OPS_LOG.md` 14 Dec.
+
+### 16 Dec 2026 — Part B live: the app link with the sales console is on (owner's go, voice, relayed 16:03Z)
+- `claude/epic-sagan-641uup` fast-forwarded to main (679965e1..c1c342cb); `build-and-deploy.yml` run 49841028952 green (all test
+  jobs; `salesInvitedToConsole`, `salesActivatedToConsole`, `salesListingToConsole` created). Console side: social agent main
+  1c40f2f, deploy 49841125478 green.
+- Switch-on (Maintenance, each success): here `salesadapter caller run-agent@social-agent-999… apply` (49843548052, audience = the
+  run.app URL) and `salesadapter push …/salesEvents apply` (49843806186); console `saleslink apply` (49843272046) and
+  `saleslink adapter <run.app URL> apply` (49844069798). Read-only checks 49844317584 (here: active, caller, audience and push set,
+  queue empty, test pushes off) and console 49844316300 (incoming from run-triggers@prohost-f766f, adapter set, 0 events).
+- Unit protocol: learn (existing B1–B6) → plan (missing status events) → execute (step 4) → compare (cross-repo 30/30, emulator
+  23/23, functions 277/277) → confirm (owner's go, deploys green, both sides read back). No app UI change.
+

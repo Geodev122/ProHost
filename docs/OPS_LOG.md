@@ -1502,3 +1502,10 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   console's real code: 30/30. Here: functions 277/277, emulator flows `tests/e2e` 23/23 (the three new triggers load and run on
   profile writes), branch level with main. Owner approved the Paying rule (first real payment; trials earn nothing). Nothing
   deployed; push to main waits for the owner's go (`docs/OWNER_TODO.md` S6).
+- 16 Dec 2026 ~16:40Z — **Part B live and switched on** (owner's go, voice, relayed 16:03Z). Branch fast-forwarded to main
+  (679965e1..c1c342cb); deploy 49841028952 green, three event triggers created. Maintenance `salesadapter caller
+  run-agent@social-agent-999… apply` (49843548052; audience = salesAdapter's run.app URL) and `salesadapter push
+  https://europe-west1-social-agent-999.cloudfunctions.net/salesEvents apply` (49843806186); the console set its side
+  (49843272046, 49844069798). Read-only `salesadapter` (49844317584): active, caller, audience and push set; queue pending 0,
+  failing 0; test pushes off. Lesson: the console's adapter URL and this side's audience must be the same string (the run.app
+  URI); re-run both if salesAdapter is ever recreated.

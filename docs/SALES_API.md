@@ -14,8 +14,10 @@ Status, 14 Dec 2026:
   `lookupUser` + `tagAgent`, and an agent draft is found in My Listings like any draft.
 - **Step 3 (B6):** verified payment events pushed to the console (below). It sends once the console's push URL is set
   (Maintenance `salesadapter push <url> apply`); until then events wait in the queue.
-- **Step 4 (built 16 Dec, not deployed):** status events on the same queue: invited, activated, listing published ("Status events"
-  below). Payment bodies gain `"kind": "payment"`; nothing had been sent yet (no push URL), so no console saw the old body.
+- **Step 4 (live 16 Dec 2026, deploy run 49841028952):** status events on the same queue: invited, activated, listing published
+  ("Status events" below). Payment bodies gain `"kind": "payment"`; nothing had been sent before (no push URL), so no console saw
+  the old body. Switched on the same day: caller run-agent@social-agent-999 and audience = this function's run.app URL (Maintenance
+  run 49843548052), push to the console's `salesEvents` (49843806186). The console's adapter URL must equal that audience.
 
 ## Calling it
 - **Endpoint:** `POST https://<salesAdapter's Cloud Run URL>` (europe-west1). Maintenance `salesadapter` prints the host. Every call
