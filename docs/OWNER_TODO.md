@@ -27,9 +27,9 @@ social agent's accounts lacked the role (HTTP 403) until you granted it at ~16:4
 | S2 | ✅ Done 14 Dec ~16:48Z: you gave deploy@ and run-agent@ "Firebase Authentication Admin". run-agent@ keeps it; deploy@ may lose it after S3b | Cloud console › IAM |
 | S3 | ✅ Done 14 Dec ~16:53Z: Identity Platform on (can't be undone), authenticator codes (TOTP) on | — |
 | S3b | ✅ Done 16 Dec ~11:20Z: your code is set up and two-step is now required for you and the agents (social agent Maintenance run 49784359069). Optional: deploy@ may lose "Firebase Authentication Admin" | — |
-| S4 | Migration: Sheet sync in Premium Management, add the Lead Engine Excel file, dry run, read the report, then Import. Ready now: the paging fixes it waited for are live (14 Dec 17:36Z) | social agent console › Sales › Migration |
+| S4 | ✅ Done 16 Dec: Migration imported (about 2,043 rows read, 1,939 new, 94 merged, 10 left out); Claude checked the Lead Store | — |
 | S5 | Later: confirm 35 days against Google Play payouts (wallet) | tell Claude |
-| S6 | Nothing for you on ProHost's side (Part B, `docs/SALES_API.md`): step 1 is built; Claude sets the API's config once the Lead Engine chat gives the console's runtime account and push URL | — |
+| S6 | Part B app link, built 16 Dec, not deployed (ProHost branch `claude/epic-sagan-641uup`, social agent branch `sales-platform`). Your OK for: (a) the Paying rule (first purchase or renewal above 0 that is not a store test); (b) deploying both sides; (c) switching it on: ProHost Maintenance `salesadapter audience apply`, `caller run-agent@social-agent-999.iam.gserviceaccount.com apply`, `push https://europe-west1-social-agent-999.cloudfunctions.net/salesEvents apply`, and the social agent's `saleslink apply` and `saleslink adapter <URL> apply`. Read-only check 16 Dec (run 49794487453): salesAdapter live, audience, caller and push not set, queue empty | tell Claude |
 
 ## New 13 Dec 2026 — prospect research agent (moved to the social agent; `docs/RESEARCH_AGENT.md`)
 Done: the research_token (System User, never expires) is saved in the social agent console; Business Discovery, hashtag search, web

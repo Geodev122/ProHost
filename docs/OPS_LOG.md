@@ -1492,3 +1492,8 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   (`salesInvitedToConsole`, `salesActivatedToConsole`, `salesListingToConsole`), no role change. Payment bodies gain
   `"kind": "payment"` (nothing was sent yet: no push URL). Contract: `docs/SALES_API.md` "Status events". Functions `npm test`
   277/277 (sales 44/44). Deploying needs the owner's OK; the console side (receiver) is being built in the social agent.
+- 16 Dec 2026 ~14:25Z — Part B console side built on the social agent's `sales-platform` branch (not deployed): agents invite to
+  ProHost (email or WhatsApp join link), link by User ID after a masked look-up, check the linked account and resend invites,
+  all through `salesAdapter`; `salesEvents` receives this repo's payment and status events. Read-only Maintenance `salesadapter`
+  (run 49794487453): function ACTIVE, audience, callers and push not set, B6 queue empty. Switching on needs the owner's OK
+  (`docs/OWNER_TODO.md` S6).
