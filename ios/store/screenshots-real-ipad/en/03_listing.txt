@@ -1,0 +1,40 @@
+Attributes: Application, 0x11436ca00, pid: 77319, label: 'ProHost'
+Element subtree:
+ →Application, 0x11436ca00, pid: 77319, label: 'ProHost'
+    Window (Main), 0x11436cb40, {{0.0, 0.0}, {1032.0, 1376.0}}
+      Other, 0x11436cc80, {{0.0, 0.0}, {1032.0, 1376.0}}
+        Other, 0x11436cdc0, {{0.0, 0.0}, {1032.0, 1376.0}}
+          Other, 0x11436d400, {{0.0, 0.0}, {1032.0, 1376.0}}
+            Other, 0x11436d180, {{0.0, 0.0}, {1032.0, 1376.0}}
+              Other, 0x11436d2c0, {{0.0, 0.0}, {1032.0, 1376.0}}
+                Other, 0x11436cf00, {{0.0, 0.0}, {1032.0, 1376.0}}
+                  Other, 0x11436e080, {{0.0, 0.0}, {1032.0, 1376.0}}
+                  Other, 0x11436c140, {{0.0, 0.0}, {1032.0, 1376.0}}
+                  ScrollView, 0x11436c280, {{0.0, 0.0}, {1032.0, 1376.0}}
+                    Other, 0x11436f840, {{0.0, 0.0}, {1032.0, 1376.0}}
+        Other, 0x11436c000, {{0.0, 0.0}, {1032.0, 1376.0}}
+          Other, 0x11436f980, {{0.0, 0.0}, {1032.0, 1376.0}}
+            Other, 0x11436e440, {{0.0, 0.0}, {1032.0, 1376.0}}
+              Other, 0x11436e580, {{0.0, 0.0}, {1032.0, 1376.0}}
+            Other, 0x11436e300, {{0.0, 0.0}, {1032.0, 1376.0}}
+            ScrollView, 0x11436fe80, {{0.0, 0.0}, {1032.0, 1376.0}}
+              Other, 0x11436fd40, {{0.0, 0.0}, {1032.0, 1376.0}}
+                Other, 0x11436f480, {{0.0, 0.0}, {1032.0, 1376.0}}
+                  Other, 0x11436f340, {{0.0, 0.0}, {1032.0, 1376.0}}
+                  Other, 0x11436ea80, {{226.0, 549.5}, {580.0, 289.0}}
+                  StaticText, 0x11436ebc0, {{313.0, 617.5}, {406.5, 24.5}}, label: 'Allow ProHost to access this device's location?'
+                  StaticText, 0x11436c780, {{250.0, 658.0}, {532.0, 36.5}}, label: 'Used to show spaces near you and to centre the map on where you are. ProHost never tracks your location.'
+                  Button, 0x11436e6c0, {{250.0, 710.5}, {532.0, 48.0}}, label: 'Allow'
+                    StaticText, 0x11436e800, {{498.5, 726.5}, {35.5, 16.5}}, label: 'Allow'
+                  Button, 0x11436dcc0, {{250.0, 766.5}, {532.0, 48.0}}, label: 'Not now'
+                    StaticText, 0x11436de00, {{489.5, 782.5}, {53.0, 16.5}}, label: 'Not now'
+    Window, 0x11436db80, {{0.0, 0.0}, {1032.0, 1376.0}}
+      Other, 0x11436d680, {{0.0, 0.0}, {1032.0, 1376.0}}
+        Other, 0x11436d540, {{0.0, 0.0}, {1032.0, 1376.0}}
+Path to element:
+ →Application, 0x11436ca00, pid: 77319, label: 'ProHost'
+Query chain:
+ →Find: Target Application 'app.geonajjar.prohost'
+  Output: {
+    Application, 0x11436d7c0, pid: 77319, label: 'ProHost'
+  }
