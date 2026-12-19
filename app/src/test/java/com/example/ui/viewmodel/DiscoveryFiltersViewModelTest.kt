@@ -17,10 +17,12 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /** The Explore filter window's setters (owner, 19 Dec 2026): Clear removes everything; the When and Price rules hold. */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
 class DiscoveryFiltersViewModelTest {
     private lateinit var vm: DiscoveryViewModel
 
