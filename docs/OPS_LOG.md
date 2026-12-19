@@ -1529,3 +1529,19 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   Lyria/Imagen deletion is on main since 6bff1ac; still missing the Cloud-TTS-only voiceover, the CI guard and 2 unused JSONs;
   merging conflicts in 5 files). Play: trader status confirmed by Play's 5 Nov mail; Data safety edited 22 Nov; the location
   declaration can't be read from outside (C11 waits for the owner's look).
+- 19 Dec 2026 — **42 branches fully in main deleted** (owner's Allow, sent from his other chat): each re-checked (no commit outside
+  `main`) right before deletion. Last commits, to recreate any (`git push origin <sha>:refs/heads/<name>`):
+  archive/prohost-ui-refinement-sync-2026-09-21 086721e9e4; claude/prohost-ui-refinement-sync-c7c985 086721e9e4; 
+  claude/fervent-albattani-npbvn9 0885da0520; claude/legal-pages-worldwide-compliance 0885da0520; claude/gcp-hardening-2026-11-04 
+  0257c23aa3; claude/hostingcheck-compact 4999e055aa; claude/hostingcheck-compact-2 cf919b5241; claude/play-canary-maintenance 
+  d50188110b; claude/runtime-identities-auth f2e8fa008f; claude/runtime-identities-billing 38a666de88; 
+  claude/runtime-identities-ig-agent a99174898f; claude/runtime-identities-ig-sheets d523fc2916; claude/runtime-identities-public 
+  db7dba19f3; claude/runtime-identities-triggers ccc201943a; claude/ops-log-and-ios-plan a4856c79e7; claude/owner-todo-decisions 
+  10381c7d98; claude/owner-todo-update db3fd81c8e; claude/appeal-status 2bb46724c9; claude/log-queries b58437059c; 
+  claude/mobile-app-analysis-sqxny6 143a64d208; claude/watch-and-quotas 8d70493d16; claude/appspot-key-abuse-note 158636317b; 
+  claude/incident-appspot-key 2db103f02a; claude/ipwhois-option 934f710fb5; claude/ipwhois-task ed2835efc1; 
+  claude/pending-implementation 6ca343647c; ios-beta/1 97ea4dee4e; ios-beta/10 71b3fcad26; ios-beta/11 17534abdff; ios-beta/12 
+  0376355d64; ios-beta/2 73b9074973; ios-beta/3 73b9074973; ios-beta/4 b942e42b40; ios-beta/5 7fb3296ff7; ios-beta/6 db1a212fde; 
+  ios-beta/7 08b8f1fc59; ios-beta/8 eaa0088e28; ios-beta/9 ed3961425e; ios-inspect/1 72ede13edf; ios-inspect/2 0eb01db3db; 
+  claude/stoic-thompson-ejxi12 03b3615cc5; claude/implement-containment 087245ffb4; 
+  Kept: claude/sharp-clarke-w4rlh2, claude/epic-sagan-641uup, claude/loving-pasteur-p3xh00.
