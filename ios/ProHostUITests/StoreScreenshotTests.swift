@@ -144,6 +144,9 @@ final class StoreScreenshotTests: XCTestCase {
     }
 
     private func shot(_ app: XCUIApplication, _ name: String) {
+        // The app's own location prompt can come up after settle() (seen on iPad after a deep link, 19 Dec 2026): close it first,
+        // so no store screenshot shows it.
+        if tap(app, ["Not now", "ليس الآن"], timeout: 1) { sleep(2) }
         let s = XCUIScreen.main.screenshot()
         try? s.pngRepresentation.write(to: outDir.appendingPathComponent("\(name).png"))
         let a = XCTAttachment(screenshot: s)
