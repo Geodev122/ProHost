@@ -1522,3 +1522,10 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 19 Dec 2026 — CI: the rules-test and e2e jobs failed on every branch since firebase-tools 16 (16 Dec) needs Java 25; pinned the
   emulator installs to `firebase-tools@15` (migration-checks, build-and-deploy). On the branch with the five texts; `main` keeps the
   failing jobs until that lands (owner's go).
+- 19 Dec 2026 — Read-only answers to the owner's other chat (nothing deleted or merged). Branches (full history): 45 besides main;
+  42 have every commit on main (14 ios-beta/ios-inspect triggers, 23 work branches of 4–8 Nov incl. implement-containment's merge,
+  the two 21 Sep UI-sync branches, fervent-albattani, legal-pages-worldwide-compliance, stoic-thompson); 3 hold work: this release
+  branch, epic-sagan-641uup (Maintenance email masking + 3 doc notes, 16 Dec) and loving-pasteur-p3xh00 (AI clean-up, 6 Nov: the
+  Lyria/Imagen deletion is on main since 6bff1ac; still missing the Cloud-TTS-only voiceover, the CI guard and 2 unused JSONs;
+  merging conflicts in 5 files). Play: trader status confirmed by Play's 5 Nov mail; Data safety edited 22 Nov; the location
+  declaration can't be read from outside (C11 waits for the owner's look).
