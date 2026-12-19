@@ -56,7 +56,7 @@ final class StoreScreenshotTests: XCTestCase {
         if let listing = env["LISTING_ID"], !listing.isEmpty {
             open(app, "https://pro-host.tech/listing/\(listing)")
             shot(app, "03_listing")
-            if tap(app, lang == "ar" ? ["التوفر", "Availability"] : ["Availability", "Check Availability"]) { settle(app, 4); shot(app, "04_availability") }
+            if tap(app, lang == "ar" ? ["تحقق من التوفّر", "التوفّر", "Availability"] : ["Availability", "Check Availability"]) { settle(app, 4); shot(app, "04_availability") }
         }
     }
 
