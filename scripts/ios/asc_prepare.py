@@ -531,15 +531,20 @@ SHOTS_DIR = os.path.join(ROOT, "ios/store/screenshots")
 # SCREENSHOT_SRC=mockups forces the old set. Empty-state screens (rentals, saved) are left out on purpose.
 REAL_DIR = os.path.join(ROOT, "ios/store/screenshots-real")
 REAL_PICK = ["01_explore", "03_listing", "04_availability", "05_premium", "07_profile", "00_welcome"]
+# iPad (19 Dec 2026): real 13-inch captures (ios-screenshots.yml device=ipad); Apple requires them once the app runs on iPad.
+REAL_IPAD_DIR = os.path.join(ROOT, "ios/store/screenshots-real-ipad")
+SHOT_SETS = [("APP_IPHONE_67", REAL_DIR, "6.9-inch iPhone"), ("APP_IPAD_PRO_3GEN_129", REAL_IPAD_DIR, "13-inch iPad")]
 
 
-def _shot_files(locale):
-    """(folder, ordered file names) for one App Store locale: real captures first, else the mock-ups."""
-    real = os.path.join(REAL_DIR, locale.split("-")[0])
+def _shot_files(locale, real_dir=REAL_DIR):
+    """(folder, ordered file names) for one App Store locale: real captures first, else the mock-ups (iPhone only)."""
+    real = os.path.join(real_dir, locale.split("-")[0])
     if os.environ.get("SCREENSHOT_SRC", "real") != "mockups" and os.path.isdir(real):
         files = [f"{n}.png" for n in REAL_PICK if os.path.isfile(os.path.join(real, f"{n}.png"))]
         if len(files) >= 3:
             return real, files
+    if real_dir != REAL_DIR:
+        return real, []
     folder = os.path.join(SHOTS_DIR, locale)
     return folder, (sorted(f for f in os.listdir(folder) if f.lower().endswith((".jpg", ".png"))) if os.path.isdir(folder) else [])
 
@@ -579,31 +584,33 @@ def _md5(path):
 if want("screenshots") and version:
     for loc in get_all(f'/v1/appStoreVersions/{version["id"]}/appStoreVersionLocalizations?limit=50'):
         locale = loc["attributes"]["locale"]
-        folder, files = _shot_files(locale)
-        if not files:
-            print(f"SKIP    screenshots {locale}: no files in ios/store/screenshots/{locale}")
-            continue
-        sets = get_all(f'/v1/appStoreVersionLocalizations/{loc["id"]}/appScreenshotSets?limit=50')
-        cur = next((x for x in sets if x["attributes"]["screenshotDisplayType"] == "APP_IPHONE_67"), None)
-        existing = get_all(f'/v1/appScreenshotSets/{cur["id"]}/appScreenshots?limit=50') if cur else []
-        have = [(x["attributes"].get("fileName"), x["attributes"].get("sourceFileChecksum")) for x in existing]
-        wanted = [(f, _md5(os.path.join(folder, f))) for f in files]
-        if have == wanted:
-            same(f"screenshots {locale}: {len(files)} files")
-            continue
-        if not args.apply:
-            print(f"PLAN    screenshots {locale}: upload {len(files)} files from {os.path.relpath(folder, ROOT)} (6.9-inch iPhone), replacing {len(existing)}")
-            continue
-        if not cur:
-            created = write("POST", "/v1/appScreenshotSets", {"data": {"type": "appScreenshotSets", "attributes": {"screenshotDisplayType": "APP_IPHONE_67"},
-                            "relationships": {"appStoreVersionLocalization": rel("appStoreVersionLocalizations", loc["id"])}}}, f"screenshot set {locale}")
-            cur = (created or {}).get("data")
-            if not cur:
+        sets = None
+        for display, real_dir, device in SHOT_SETS:
+            folder, files = _shot_files(locale, real_dir)
+            if not files:
+                print(f"SKIP    screenshots {locale} ({device}): no files in {os.path.relpath(folder, ROOT)}")
                 continue
-        for x in existing:
-            api.request("DELETE", f'/v1/appScreenshots/{x["id"]}')
-        for f in files:
-            _upload("appScreenshots", {"appScreenshotSet": rel("appScreenshotSets", cur["id"])}, os.path.join(folder, f), f"screenshot {locale} {f}")
+            sets = sets if sets is not None else get_all(f'/v1/appStoreVersionLocalizations/{loc["id"]}/appScreenshotSets?limit=50')
+            cur = next((x for x in sets if x["attributes"]["screenshotDisplayType"] == display), None)
+            existing = get_all(f'/v1/appScreenshotSets/{cur["id"]}/appScreenshots?limit=50') if cur else []
+            have = [(x["attributes"].get("fileName"), x["attributes"].get("sourceFileChecksum")) for x in existing]
+            wanted = [(f, _md5(os.path.join(folder, f))) for f in files]
+            if have == wanted:
+                same(f"screenshots {locale} ({device}): {len(files)} files")
+                continue
+            if not args.apply:
+                print(f"PLAN    screenshots {locale}: upload {len(files)} files from {os.path.relpath(folder, ROOT)} ({device}), replacing {len(existing)}")
+                continue
+            if not cur:
+                created = write("POST", "/v1/appScreenshotSets", {"data": {"type": "appScreenshotSets", "attributes": {"screenshotDisplayType": display},
+                                "relationships": {"appStoreVersionLocalization": rel("appStoreVersionLocalizations", loc["id"])}}}, f"screenshot set {locale} ({device})")
+                cur = (created or {}).get("data")
+                if not cur:
+                    continue
+            for x in existing:
+                api.request("DELETE", f'/v1/appScreenshots/{x["id"]}')
+            for f in files:
+                _upload("appScreenshots", {"appScreenshotSet": rel("appScreenshotSets", cur["id"])}, os.path.join(folder, f), f"screenshot {locale} ({device}) {f}")
 
 if want("subreview"):
     shot = os.path.join(SHOTS_DIR, "review/premium-plans.png")

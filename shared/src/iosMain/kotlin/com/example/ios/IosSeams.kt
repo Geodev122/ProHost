@@ -59,10 +59,8 @@ object IosPlatformActions : PlatformActions {
     }
 
     private fun present(controller: UIViewController) {
-        var top = UIApplication.sharedApplication.keyWindow?.rootViewController ?: return
-        while (true) top = top.presentedViewController ?: break
-        controller.popoverPresentationController?.sourceView = top.view // iPad: the sheet needs an anchor
-        top.presentViewController(controller, animated = true, completion = null)
+        val top = topViewController() ?: return
+        presentAnchored(top, controller) // iPad: the sheet needs an anchor
     }
 }
 

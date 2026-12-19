@@ -39,7 +39,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: app.geonajjar.prohost
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
-        TARGETED_DEVICE_FAMILY: "1"
+        # iPhone and iPad (owner, 19 Dec 2026: the tablet layout ships on Android tablets and iPad together).
+        TARGETED_DEVICE_FAMILY: "1,2"
         SUPPORTS_MACCATALYST: NO
         # :shared (Kotlin Multiplatform + Compose Multiplatform) as the static framework ProHostShared.
         FRAMEWORK_SEARCH_PATHS: ["$(inherited)", "$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"]
@@ -114,6 +115,8 @@ targets:
         CADisableMinimumFrameDurationOnPhone: true
         UIAppFonts: [manrope_semibold.ttf, manrope_bold.ttf, manrope_extrabold.ttf, roboto_regular.ttf, roboto_medium.ttf, roboto_bold.ttf]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        # iPad turns every way (Split View and Stage Manager need all four); the tablet layout fits each width.
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         ITSAppUsesNonExemptEncryption: false
         FIREBASE_ANALYTICS_COLLECTION_ENABLED: false
         FIREBASE_AUTOMATIC_SCREEN_REPORTING_ENABLED: false

@@ -3,7 +3,7 @@ import XCTest
 /// App Store screenshots of the real app (workflow `ios-screenshots.yml`, iPhone 6.9" simulator). Runs only when the workflow
 /// passes SHOT_LANG (en or ar) and SCREENSHOT_DIR; every other test run skips it. The English pass signs in with the App Review
 /// Specialist demo account (DEMO_EMAIL / DEMO_PASSWORD, from server-only app_config/app_review); the Arabic pass signs in
-/// again (unsigned simulator builds keep no keychain session). Navigation taps the bottom-nav tabs by test tag (nav_item_<id>); Premium and the listing open last
+/// again (unsigned simulator builds keep no keychain session). Navigation taps the tabs by test tag (rail_item_<id> on iPad, nav_item_<id>); Premium and the listing open last
 /// through deep links (a relaunch signs in again), so no step depends on translated button text. Each step writes
 /// NN_name.png plus NN_name.txt (the accessibility tree), so a step that missed can be fixed from text alone.
 final class StoreScreenshotTests: XCTestCase {
@@ -20,6 +20,8 @@ final class StoreScreenshotTests: XCTestCase {
         try? FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
         let app = XCUIApplication()
         app.launchArguments += ["-AppleLanguages", "(\(lang))", "-AppleLocale", lang == "ar" ? "ar_SA" : "en_US"]
+        // iPad screenshots of the tablet layout before it is switched on for everyone (workflow input tablet_preview).
+        if env["TABLET_PREVIEW"] == "1" { app.launchEnvironment["PROHOST_TABLET_PREVIEW"] = "1" }
         app.launch()
         settle(app, 8)
         settle(app, 2)
@@ -39,6 +41,14 @@ final class StoreScreenshotTests: XCTestCase {
         if tab(app, "pro_rentals") { shot(app, "06_rentals") }
         if tab(app, "pro_profile") { shot(app, "07_profile") }
         if tab(app, "my_favorites") { shot(app, "08_saved") }
+        // iPad only, for the owner's review (not uploaded): Explore turned sideways.
+        if UIDevice.current.userInterfaceIdiom == .pad, tab(app, "search_map") {
+            XCUIDevice.shared.orientation = .landscapeLeft
+            settle(app, 6)
+            shot(app, "09_explore_landscape")
+            XCUIDevice.shared.orientation = .portrait
+            settle(app, 3)
+        }
 
         // Deep links last: opening a URL may relaunch the app (then it signs in again and re-opens the link).
         open(app, "prohost://owner_subscriptions")
@@ -85,9 +95,10 @@ final class StoreScreenshotTests: XCTestCase {
         }
     }
 
-    /// Bottom-nav tab by its test tag (`nav_item_<id>`); opens the collapsed pill's handle first when needed.
+    /// Tab by its test tag: the side rail on tablets (`rail_item_<id>`), else the bottom pill (`nav_item_<id>`), opening the
+    /// collapsed pill's handle first when needed.
     private func tab(_ app: XCUIApplication, _ id: String) -> Bool {
-        var item = byId(app, "nav_item_\(id)", timeout: 3)
+        var item = byId(app, "rail_item_\(id)", timeout: 1) ?? byId(app, "nav_item_\(id)", timeout: 3)
         if item == nil, let handle = byId(app, "bottom_navigation_handle", timeout: 2) { handle.tap(); sleep(1); item = byId(app, "nav_item_\(id)", timeout: 3) }
         guard let found = item else { dump(app, "fail_tab_\(id)"); return false }
         found.tap()

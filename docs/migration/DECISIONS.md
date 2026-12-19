@@ -164,6 +164,18 @@ had changed one digit on the profile and Delete account (15 renders, gate run 48
   "Monthly prices of your listings" / «الأسعار الشهرية لإعلاناتك» (all the host's listings are counted, so not "active"). (5) The
   welcome screen title is "Clinics, offices and coworking by the hour" / «عيادات ومكاتب ومساحات عمل بالساعة». Left as they are
   for now (owner): the listing hint "Rooms, desks or halls" and the Room / Studio division types.
+- **Decided (owner, 19 Dec, his other chat): a tablet layout, on every page.** His words: «بدي الانترفيس… يكون ريسبونسيف اكثر على
+  التابلتس، يكون عنده شكل مختلف» and «اكيد نتاكد انه كل الصفحات عم تفتح بالانترفيس الخاص تبع التابلتس». Phones (under 600 dp) stay
+  exactly as they are. Tablets get a side rail in place of the bottom pill, Explore and Saved as card grids, Explore as list + map side
+  by side on wide screens (840 dp and up), and reading-width pages, forms and dialogs; built switched off
+  (`AdaptiveLayout.tabletEnabled`) until his go.
+- **Decided (owner, 19 Dec): one release with everything.** «النصوص والتابلت والاندرويد والايباد والاندرويد كله مع بعضه» — the five
+  texts, the Android tablet layout and iPad ship together as the next Android + iOS release, after his review and his go. iPad
+  support is part of it: the iOS app runs on iPad (`TARGETED_DEVICE_FAMILY` 1,2), turns every way on iPad (iPhone stays upright), and
+  gets 13-inch iPad store screenshots.
+- **Decided (owner, 19 Dec): fix what is found on the way.** «اذا طلع في اي باج او اي شيء غلط او اي شيء بده تصحيح، تحسين بالثيم واليو
+  اي، زبطه قول لي» — bugs and theme/UI corrections found while doing this are fixed on the same branch and each is listed in his
+  review; none ships before his go.
 
 ## Owner decisions, 14 Dec 2026 (§132, sales agent platform Part B)
 - **Phone invites are a WhatsApp join link** (owner chose "WhatsApp join link (Recommended)"): `inviteAccount` with a phone number

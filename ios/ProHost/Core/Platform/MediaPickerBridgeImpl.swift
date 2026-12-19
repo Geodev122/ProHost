@@ -66,7 +66,12 @@ final class MediaPickerBridgeImpl: NSObject, MediaPickerBridge {
             .first { $0.isKeyWindow }
         guard var top = window?.rootViewController else { return false }
         while let presented = top.presentedViewController { top = presented }
-        controller.popoverPresentationController?.sourceView = top.view
+        // iPad: a picker shown as a popover needs an anchor; it opens in the middle of the screen with no arrow.
+        if let pop = controller.popoverPresentationController {
+            pop.sourceView = top.view
+            pop.sourceRect = CGRect(x: top.view.bounds.midX, y: top.view.bounds.midY, width: 0, height: 0)
+            pop.permittedArrowDirections = []
+        }
         top.present(controller, animated: true)
         return true
     }

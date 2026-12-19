@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 # Prints the id of the first available iPhone simulator (newest runtime first), creating nothing.
+# `pick_simulator.sh ipad` prints the first available iPad instead (iPad support, 19 Dec 2026).
 set -euo pipefail
-xcrun simctl list devices available -j | python3 -c '
-import json,sys
+KIND="${1:-iphone}"
+xcrun simctl list devices available -j | KIND="$KIND" python3 -c '
+import json,os,sys
+prefix = "iPad" if os.environ["KIND"] == "ipad" else "iPhone"
 d=json.load(sys.stdin)["devices"]
-best=None
 for rt,devs in sorted(d.items(), reverse=True):
     if "iOS" not in rt: continue
     for x in devs:
-        if x["name"].startswith("iPhone") and x.get("isAvailable",True):
+        if x["name"].startswith(prefix) and x.get("isAvailable",True):
             print(x["udid"]); sys.exit(0)
-sys.exit("no iPhone simulator available")
+sys.exit("no " + prefix + " simulator available")
 '

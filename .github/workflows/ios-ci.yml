@@ -1,6 +1,6 @@
 name: iOS CI
 
-# Builds the iOS app (Swift host + the shared Kotlin/Compose framework) and runs unit tests on a simulator. No Apple secrets needed (no signing).
+# Builds the iOS app (Swift host + the shared Kotlin/Compose framework) and runs unit tests on an iPhone and an iPad simulator. No Apple secrets needed (no signing).
 # Android-only code (app/src/main/java) is not an input of the iOS build, so it does not start this macOS job (3 Dec: CI cost, E12);
 # app/build.gradle.kts stays because Gradle configures every module when Xcode builds :shared. Store text (ios/store) and the
 # App Store Connect scripts (scripts/ios/asc_*.py) are not build inputs either.
@@ -75,10 +75,12 @@ jobs:
         working-directory: ios
         run: |
           SIM=$(../scripts/ios/pick_simulator.sh)
-          echo "Simulator: $SIM"
+          # iPad too (19 Dec 2026): the same tests, including the launch smoke test, on an iPad simulator.
+          IPAD=$(../scripts/ios/pick_simulator.sh ipad)
+          echo "Simulators: iPhone $SIM, iPad $IPAD"
           xcodebuild test \
             -project ProHost.xcodeproj -scheme ProHost \
-            -destination "id=$SIM" \
+            -destination "id=$SIM" -destination "id=$IPAD" \
             -resultBundlePath build/test.xcresult \
             CODE_SIGNING_ALLOWED=NO
 
