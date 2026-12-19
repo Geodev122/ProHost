@@ -1,141 +1,141 @@
-Attributes: Application, 0x113c47980, pid: 69091, label: 'ProHost'
+Attributes: Application, 0x106e7f980, pid: 70177, label: 'ProHost'
 Element subtree:
- →Application, 0x113c47980, pid: 69091, label: 'ProHost'
-    Window (Main), 0x113c47d40, {{0.0, 0.0}, {1376.0, 1032.0}}
-      Other, 0x113c47200, {{0.0, 0.0}, {1376.0, 1032.0}}
-        Other, 0x113c46940, {{0.0, 0.0}, {1376.0, 1032.0}}
-          Other, 0x113c470c0, {{0.0, 0.0}, {1376.0, 1032.0}}
-            Other, 0x113c475c0, {{0.0, 0.0}, {1376.0, 1032.0}}
-              Other, 0x113c46440, {{0.0, 0.0}, {1376.0, 1032.0}}
-                Other, 0x113c47c00, {{0.0, 0.0}, {1376.0, 1032.0}}
-                  Other, 0x113c47e80, {{0.0, 0.0}, {1376.0, 1032.0}}
-                  Other, 0x113c47840, {{0.0, 0.0}, {1376.0, 1032.0}}
-                  ScrollView, 0x113c461c0, {{0.0, 0.0}, {1376.0, 1032.0}}
-                    Other, 0x113c45e00, {{0.0, 0.0}, {1376.0, 1032.0}}
-                      Other, 0x113c46300, {{0.0, 0.0}, {1376.0, 1032.0}}
-                        Other, 0x113c45b80, {{0.0, 0.0}, {1376.0, 1032.0}}
-                        Other, 0x113c45cc0, {{0.0, 32.0}, {80.0, 980.0}}, identifier: 'navigation_rail'
-                        Other, 0x113c45540, {{0.0, 36.0}, {80.0, 972.0}}
-                          Button, 0x113c46800, {{0.0, 52.0}, {80.0, 56.0}}, identifier: 'rail_item_search_map', label: 'Explore', Selected
-                            Other, 0x113c457c0, {{12.0, 45.0}, {56.0, 48.0}}
-                            Other, 0x113c45900, {{12.0, 45.0}, {56.0, 48.0}}
-                            Other, 0x113c44640, {{28.0, 57.0}, {24.0, 24.0}}
-                            Other, 0x113c45680, {{16.0, 72.0}, {48.0, 48.0}}
-                              StaticText, 0x113c45a40, {{18.0, 89.0}, {43.5, 14.0}}, label: 'Explore'
-                          Button, 0x113c44a00, {{0.0, 120.0}, {80.0, 56.0}}, identifier: 'rail_item_my_favorites', label: 'Saved'
-                            Other, 0x113c44500, {{16.0, 113.0}, {48.0, 48.0}}
-                            Other, 0x113c44b40, {{12.0, 113.0}, {56.0, 48.0}}
-                            Other, 0x113c44780, {{28.0, 125.0}, {24.0, 24.0}}
-                            Other, 0x113c448c0, {{16.0, 140.0}, {48.0, 48.0}}
-                              StaticText, 0x113c44c80, {{22.5, 157.0}, {35.0, 14.0}}, label: 'Saved'
-                          Button, 0x113c47ac0, {{0.0, 188.0}, {80.0, 56.0}}, identifier: 'rail_item_pro_rentals', label: 'Rentals'
-                            Other, 0x113c45040, {{16.0, 181.0}, {48.0, 48.0}}
-                            Other, 0x113c443c0, {{12.0, 181.0}, {56.0, 48.0}}
-                            Other, 0x113c44dc0, {{28.0, 193.0}, {24.0, 24.0}}
-                            Other, 0x113c45400, {{16.0, 208.0}, {48.0, 48.0}}
-                              StaticText, 0x113c452c0, {{18.0, 225.0}, {43.5, 14.0}}, label: 'Rentals'
-                          Button, 0x113c44f00, {{0.0, 256.0}, {80.0, 56.0}}, identifier: 'rail_item_pro_profile', label: 'Profile'
-                            Other, 0x113c46a80, {{16.0, 249.0}, {48.0, 48.0}}
-                            Other, 0x113c47700, {{12.0, 249.0}, {56.0, 48.0}}
-                            Other, 0x113c45180, {{28.0, 261.0}, {24.0, 24.0}}
-                            Other, 0x113c47340, {{16.0, 276.0}, {48.0, 48.0}}
-                              StaticText, 0x113c47480, {{20.5, 293.0}, {38.5, 14.0}}, label: 'Profile'
-                        Other, 0x113c46e40, {{96.0, 36.0}, {1264.0, 48.0}}
-                        Button, 0x113c46d00, {{96.0, 36.0}, {1264.0, 48.0}}, label: 'Red December 🎁 Your first year of Premium free'
-                          StaticText, 0x113c46580, {{136.0, 51.0}, {1098.0, 18.5}}, label: 'Red December 🎁 Your first year of Premium free'
-                        Button, 0x113c46bc0, {{1242.0, 36.0}, {58.0, 48.0}}, label: 'See'
-                          StaticText, 0x113c466c0, {{1259.0, 50.0}, {24.5, 20.0}}, label: 'See'
-                        Button, 0x113c46080, {{1308.0, 36.0}, {48.0, 48.0}}, label: 'Close'
-                          Image, 0x113c45f40, {{1323.0, 51.0}, {18.0, 18.0}}, label: 'Close'
-                        Other, 0x113c46f80, {{80.0, 88.0}, {1296.0, 924.0}}
-                        Other, 0x11436c3c0, {{80.0, 88.0}, {1296.0, 924.0}}
-                        Other, 0x11436c000, {{80.0, 88.0}, {1296.0, 924.0}}
-                        Other, 0x11436c140, {{92.0, 96.0}, {44.0, 44.0}}
-                        Other, 0x11436c280, {{92.0, 96.0}, {376.0, 52.0}}
-                        Button, 0x1029f3340, {{90.0, 94.0}, {48.0, 48.0}}, label: 'Search workspaces'
-                          Image, 0x1029f3980, {{102.0, 106.0}, {24.0, 24.0}}, label: 'Search workspaces'
-                        Image, 0x1029f3ac0, {{267.0, 105.0}, {26.0, 26.0}}, label: 'ProHost Logo'
-                        Other, 0x1029f3480, {{424.0, 96.0}, {44.0, 44.0}}
-                        Button, 0x1029f3200, {{422.0, 94.0}, {48.0, 48.0}}, label: 'Filters'
-                          Image, 0x1029f3c00, {{434.0, 106.0}, {24.0, 24.0}}, label: 'Filters'
-                        Other, 0x1029f35c0, {{480.0, 88.0}, {896.0, 924.0}}
-                        Other, 0x1029f3e80, {{80.0, 156.0}, {400.0, 820.0}}
-                          Button, 0x1029f3840, {{96.0, 160.0}, {368.0, 392.0}}, label: 'Consultation Room · Life Clinic, Office, Consultation Room · Life Clinic, $40, /shift'
-                            Other, 0x113c59a40, {{112.0, 176.0}, {336.0, 189.0}}
-                              Image, 0x113c59e00, {{112.0, 176.0}, {336.0, 189.0}}, label: 'Consultation Room · Life Clinic'
-                              Other, 0x113c58640, {{120.0, 339.0}, {48.0, 18.0}}
-                                StaticText, 0x113c59900, {{126.0, 341.0}, {36.0, 14.0}}, label: 'Office'
-                            StaticText, 0x113c59cc0, {{112.0, 377.0}, {268.0, 19.0}}, label: 'Consultation Room · Life Clinic'
-                            StaticText, 0x113c5a1c0, {{388.0, 377.0}, {28.0, 19.0}}, label: '$40'
-                            StaticText, 0x113c583c0, {{416.0, 382.0}, {32.0, 14.0}}, label: '/shift'
-                            StaticText, 0x113c58780, {{130.0, 400.0}, {161.5, 15.0}}, label: 'Dekouaneh, Matn, Lebanon'
-                            Other, 0x113c59040, {{112.0, 423.0}, {104.5, 18.0}}
-                              StaticText, 0x113c59180, {{132.0, 425.0}, {78.5, 14.0}}, label: '⁦08:00 - 20:00⁩'
-                            Other, 0x113c59540, {{224.5, 423.0}, {85.5, 18.0}}
-                              StaticText, 0x113c5b980, {{244.5, 425.0}, {59.5, 14.0}}, label: '6 days/wk'
-                            Other, 0x113c5b480, {{112.0, 449.0}, {78.5, 18.0}}
-                              StaticText, 0x113c5ad00, {{117.0, 451.0}, {68.5, 14.0}}, label: 'Shift-Based'
-                          Button, 0x113c5b340, {{400.0, 176.0}, {48.0, 48.0}}, label: 'Save space'
-                            Image, 0x113c59400, {{415.0, 191.0}, {18.0, 18.0}}, label: 'Save space'
-                          Button, 0x113c58c80, {{112.0, 488.0}, {164.0, 48.0}}, label: 'Availability'
-                            StaticText, 0x113c58dc0, {{171.0, 505.0}, {64.5, 14.0}}, label: 'Availability'
-                          Button, 0x114368000, {{284.0, 488.0}, {164.0, 48.0}}, label: 'WhatsApp'
-                            StaticText, 0x114368140, {{346.0, 505.0}, {58.5, 14.0}}, label: 'WhatsApp'
-                          Button, 0x114368280, {{96.0, 568.0}, {368.0, 392.0}}, label: 'Therapy Room · Life Clinic, Room, Therapy Room · Life Clinic, $15, /hr'
-                            Other, 0x1143683c0, {{112.0, 584.0}, {336.0, 189.0}}
-                              Image, 0x114368500, {{112.0, 584.0}, {336.0, 189.0}}, label: 'Therapy Room · Life Clinic'
-                              Other, 0x114368640, {{120.0, 747.0}, {46.0, 18.0}}
-                                StaticText, 0x114368780, {{126.0, 749.0}, {34.0, 14.0}}, label: 'Room'
-                            StaticText, 0x1143688c0, {{112.0, 785.0}, {282.5, 19.0}}, label: 'Therapy Room · Life Clinic'
-                            StaticText, 0x114368a00, {{402.5, 785.0}, {28.0, 19.0}}, label: '$15'
-                            StaticText, 0x114368b40, {{430.5, 790.0}, {17.5, 14.0}}, label: '/hr'
-                            StaticText, 0x114368c80, {{130.0, 808.0}, {161.5, 15.0}}, label: 'Dekouaneh, Matn, Lebanon'
-                            Other, 0x114368dc0, {{112.0, 831.0}, {104.5, 18.0}}
-                              StaticText, 0x114368f00, {{132.0, 833.0}, {78.5, 14.0}}, label: '⁦08:00 - 20:00⁩'
-                            Other, 0x114369040, {{224.5, 831.0}, {85.5, 18.0}}
-                              StaticText, 0x114369180, {{244.5, 833.0}, {59.5, 14.0}}, label: '6 days/wk'
-                            Other, 0x1143692c0, {{112.0, 857.0}, {63.0, 18.0}}
-                              StaticText, 0x114369400, {{117.0, 859.0}, {53.0, 14.0}}, label: 'Per-Hour'
-                          Button, 0x114369540, {{400.0, 584.0}, {48.0, 48.0}}, label: 'Save space'
-                            Image, 0x114369680, {{415.0, 599.0}, {18.0, 18.0}}, label: 'Save space'
-                          Button, 0x1143697c0, {{112.0, 896.0}, {164.0, 48.0}}, label: 'Availability'
-                            StaticText, 0x114369900, {{171.0, 913.0}, {64.5, 14.0}}, label: 'Availability'
-                          Button, 0x114369a40, {{284.0, 896.0}, {164.0, 48.0}}, label: 'WhatsApp'
-                            StaticText, 0x114369b80, {{346.0, 913.0}, {58.5, 14.0}}, label: 'WhatsApp'
-                        Other, 0x114369cc0, {{480.0, 857.0}, {896.0, 147.0}}
-                        Button, 0x114369e00, {{853.5, 857.0}, {149.0, 48.0}}, label: 'Collapse Map List'
-                          StaticText, 0x114369f40, {{885.5, 874.0}, {105.0, 14.0}}, label: 'Collapse Map List'
-                        Button, 0x11436a080, {{1304.0, 821.0}, {56.0, 56.0}}, label: 'High-Accuracy GPS Locate'
-                          Image, 0x11436a1c0, {{1320.0, 837.0}, {24.0, 24.0}}, label: 'High-Accuracy GPS Locate'
-                        Other, 0x11436a300, {{480.0, 911.0}, {896.0, 93.0}}
-                        Other, 0x11436a440, {{480.0, 911.0}, {896.0, 85.0}}
-                          Button, 0x11436a580, {{492.0, 911.0}, {260.0, 85.0}}, label: 'Consultation Room, Office, $40, /shift, Consultation Room'
-                            Other, 0x11436a6c0, {{502.0, 929.5}, {48.0, 48.0}}
-                              Image, 0x11436a800, {{502.0, 929.5}, {48.0, 48.0}}, label: 'Consultation Room'
-                            Other, 0x11436a940, {{562.0, 921.0}, {44.0, 18.0}}
-                              StaticText, 0x11436aa80, {{566.0, 923.0}, {36.0, 14.0}}, label: 'Office'
-                            StaticText, 0x11436abc0, {{685.5, 922.0}, {24.5, 16.5}}, label: '$40'
-                            StaticText, 0x11436ad00, {{710.0, 924.5}, {32.0, 14.0}}, label: '/shift'
-                            StaticText, 0x11436ae40, {{562.0, 943.0}, {115.5, 15.0}}, label: 'Consultation Room'
-                            StaticText, 0x11436af80, {{562.0, 958.0}, {58.5, 14.0}}, label: 'Life Clinic'
-                            StaticText, 0x11436b0c0, {{576.0, 972.0}, {164.5, 14.0}}, label: 'Select choices, and Request'
-                          Button, 0x11436b200, {{764.0, 911.0}, {260.0, 85.0}}, label: 'Therapy Room, Room, $15, /hr, Therapy Room'
-                            Other, 0x11436b340, {{774.0, 929.5}, {48.0, 48.0}}
-                              Image, 0x11436b480, {{774.0, 929.5}, {48.0, 48.0}}, label: 'Therapy Room'
-                            Other, 0x11436b5c0, {{834.0, 921.0}, {42.0, 18.0}}
-                              StaticText, 0x11436b700, {{838.0, 923.0}, {34.0, 14.0}}, label: 'Room'
-                            StaticText, 0x11436b840, {{972.0, 922.0}, {24.5, 16.5}}, label: '$15'
-                            StaticText, 0x11436b980, {{996.5, 924.5}, {17.5, 14.0}}, label: '/hr'
-                            StaticText, 0x11436bac0, {{834.0, 943.0}, {88.0, 15.0}}, label: 'Therapy Room'
-                            StaticText, 0x11436bc00, {{834.0, 958.0}, {58.5, 14.0}}, label: 'Life Clinic'
-                            StaticText, 0x11436bd40, {{848.0, 972.0}, {164.5, 14.0}}, label: 'Select choices, and Request'
-    Window, 0x11436be80, {{0.0, 0.0}, {1376.0, 1032.0}}
-      Other, 0x114380000, {{0.0, 0.0}, {1376.0, 1032.0}}
-        Other, 0x114380140, {{0.0, 0.0}, {1376.0, 1032.0}}
+ →Application, 0x106e7f980, pid: 70177, label: 'ProHost'
+    Window (Main), 0x106e7f340, {{0.0, 0.0}, {1376.0, 1032.0}}
+      Other, 0x106e7fac0, {{0.0, 0.0}, {1376.0, 1032.0}}
+        Other, 0x106e7f700, {{0.0, 0.0}, {1376.0, 1032.0}}
+          Other, 0x106e7fe80, {{0.0, 0.0}, {1376.0, 1032.0}}
+            Other, 0x106e7fc00, {{0.0, 0.0}, {1376.0, 1032.0}}
+              Other, 0x106e7f5c0, {{0.0, 0.0}, {1376.0, 1032.0}}
+                Other, 0x106e7fd40, {{0.0, 0.0}, {1376.0, 1032.0}}
+                  Other, 0x106e7f840, {{0.0, 0.0}, {1376.0, 1032.0}}
+                  Other, 0x106e7f200, {{0.0, 0.0}, {1376.0, 1032.0}}
+                  ScrollView, 0x11793c500, {{0.0, 0.0}, {1376.0, 1032.0}}
+                    Other, 0x11793c000, {{0.0, 0.0}, {1376.0, 1032.0}}
+                      Other, 0x11793c140, {{0.0, 0.0}, {1376.0, 1032.0}}
+                        Other, 0x11793c280, {{0.0, 0.0}, {1376.0, 1032.0}}
+                        Other, 0x11792ef80, {{0.0, 32.0}, {80.0, 980.0}}, identifier: 'navigation_rail'
+                        Other, 0x11792f200, {{0.0, 36.0}, {80.0, 972.0}}
+                          Button, 0x11792fd40, {{0.0, 52.0}, {80.0, 56.0}}, identifier: 'rail_item_search_map', label: 'Explore', Selected
+                            Other, 0x11792fac0, {{12.0, 45.0}, {56.0, 48.0}}
+                            Other, 0x11792f480, {{12.0, 45.0}, {56.0, 48.0}}
+                            Other, 0x11792f980, {{28.0, 57.0}, {24.0, 24.0}}
+                            Other, 0x11792f340, {{16.0, 72.0}, {48.0, 48.0}}
+                              StaticText, 0x11792f840, {{18.0, 89.0}, {43.5, 14.0}}, label: 'Explore'
+                          Button, 0x11792fc00, {{0.0, 120.0}, {80.0, 56.0}}, identifier: 'rail_item_my_favorites', label: 'Saved'
+                            Other, 0x11792f700, {{16.0, 113.0}, {48.0, 48.0}}
+                            Other, 0x11792f0c0, {{12.0, 113.0}, {56.0, 48.0}}
+                            Other, 0x11792ed00, {{28.0, 125.0}, {24.0, 24.0}}
+                            Other, 0x11792ee40, {{16.0, 140.0}, {48.0, 48.0}}
+                              StaticText, 0x11792f5c0, {{22.5, 157.0}, {35.0, 14.0}}, label: 'Saved'
+                          Button, 0x11792ebc0, {{0.0, 188.0}, {80.0, 56.0}}, identifier: 'rail_item_pro_rentals', label: 'Rentals'
+                            Other, 0x11792ea80, {{16.0, 181.0}, {48.0, 48.0}}
+                            Other, 0x11792e940, {{12.0, 181.0}, {56.0, 48.0}}
+                            Other, 0x11792fe80, {{28.0, 193.0}, {24.0, 24.0}}
+                            Other, 0x118aa5900, {{16.0, 208.0}, {48.0, 48.0}}
+                              StaticText, 0x118aa70c0, {{18.0, 225.0}, {43.5, 14.0}}, label: 'Rentals'
+                          Button, 0x118aa6940, {{0.0, 256.0}, {80.0, 56.0}}, identifier: 'rail_item_pro_profile', label: 'Profile'
+                            Other, 0x118aa57c0, {{16.0, 249.0}, {48.0, 48.0}}
+                            Other, 0x118aa7e80, {{12.0, 249.0}, {56.0, 48.0}}
+                            Other, 0x118aa75c0, {{28.0, 261.0}, {24.0, 24.0}}
+                            Other, 0x118aa7840, {{16.0, 276.0}, {48.0, 48.0}}
+                              StaticText, 0x118aa7c00, {{20.5, 293.0}, {38.5, 14.0}}, label: 'Profile'
+                        Other, 0x118aa7980, {{96.0, 36.0}, {1264.0, 48.0}}
+                        Button, 0x118aa61c0, {{96.0, 36.0}, {1264.0, 48.0}}, label: 'Red December 🎁 Your first year of Premium free'
+                          StaticText, 0x118aa6300, {{136.0, 51.0}, {1098.0, 18.5}}, label: 'Red December 🎁 Your first year of Premium free'
+                        Button, 0x118aa6d00, {{1242.0, 36.0}, {58.0, 48.0}}, label: 'See'
+                          StaticText, 0x118aa6f80, {{1259.0, 50.0}, {24.5, 20.0}}, label: 'See'
+                        Button, 0x118aa5f40, {{1308.0, 36.0}, {48.0, 48.0}}, label: 'Close'
+                          Image, 0x118aa6080, {{1323.0, 51.0}, {18.0, 18.0}}, label: 'Close'
+                        Other, 0x118aa6bc0, {{80.0, 88.0}, {1296.0, 924.0}}
+                        Other, 0x118aa6580, {{80.0, 88.0}, {1296.0, 924.0}}
+                        Other, 0x118aa6a80, {{80.0, 88.0}, {1296.0, 924.0}}
+                        Other, 0x118aa5cc0, {{92.0, 96.0}, {44.0, 44.0}}
+                        Other, 0x118aa7700, {{92.0, 96.0}, {376.0, 52.0}}
+                        Button, 0x118aa6e40, {{90.0, 94.0}, {48.0, 48.0}}, label: 'Search workspaces'
+                          Image, 0x118aa7480, {{102.0, 106.0}, {24.0, 24.0}}, label: 'Search workspaces'
+                        Image, 0x118aa66c0, {{267.0, 105.0}, {26.0, 26.0}}, label: 'ProHost Logo'
+                        Other, 0x118aa7340, {{424.0, 96.0}, {44.0, 44.0}}
+                        Button, 0x118aa5180, {{422.0, 94.0}, {48.0, 48.0}}, label: 'Filters'
+                          Image, 0x118aa4dc0, {{434.0, 106.0}, {24.0, 24.0}}, label: 'Filters'
+                        Other, 0x118aa5040, {{480.0, 88.0}, {896.0, 924.0}}
+                        Other, 0x118aa4f00, {{80.0, 156.0}, {400.0, 820.0}}
+                          Button, 0x118aa5400, {{96.0, 160.0}, {368.0, 392.0}}, label: 'Consultation Room · Life Clinic, Office, Consultation Room · Life Clinic, $40, /shift'
+                            Other, 0x118aa52c0, {{112.0, 176.0}, {336.0, 189.0}}
+                              Image, 0x118aa43c0, {{112.0, 176.0}, {336.0, 189.0}}, label: 'Consultation Room · Life Clinic'
+                              Other, 0x118aa4a00, {{120.0, 339.0}, {48.0, 18.0}}
+                                StaticText, 0x118aa48c0, {{126.0, 341.0}, {36.0, 14.0}}, label: 'Office'
+                            StaticText, 0x118aa7ac0, {{112.0, 377.0}, {268.0, 19.0}}, label: 'Consultation Room · Life Clinic'
+                            StaticText, 0x118aa4c80, {{388.0, 377.0}, {28.0, 19.0}}, label: '$40'
+                            StaticText, 0x118aa4780, {{416.0, 382.0}, {32.0, 14.0}}, label: '/shift'
+                            StaticText, 0x118aa4b40, {{130.0, 400.0}, {161.5, 15.0}}, label: 'Dekouaneh, Matn, Lebanon'
+                            Other, 0x118aa5b80, {{112.0, 423.0}, {104.5, 18.0}}
+                              StaticText, 0x118aa5680, {{132.0, 425.0}, {78.5, 14.0}}, label: '⁦08:00 - 20:00⁩'
+                            Other, 0x118aa4500, {{224.5, 423.0}, {85.5, 18.0}}
+                              StaticText, 0x118aa5a40, {{244.5, 425.0}, {59.5, 14.0}}, label: '6 days/wk'
+                            Other, 0x118aa4640, {{112.0, 449.0}, {78.5, 18.0}}
+                              StaticText, 0x118aa6800, {{117.0, 451.0}, {68.5, 14.0}}, label: 'Shift-Based'
+                          Button, 0x118aa5540, {{400.0, 176.0}, {48.0, 48.0}}, label: 'Save space'
+                            Image, 0x118aa5e00, {{415.0, 191.0}, {18.0, 18.0}}, label: 'Save space'
+                          Button, 0x118aa6440, {{112.0, 488.0}, {164.0, 48.0}}, label: 'Availability'
+                            StaticText, 0x118aa7d40, {{171.0, 505.0}, {64.5, 14.0}}, label: 'Availability'
+                          Button, 0x118a9c000, {{284.0, 488.0}, {164.0, 48.0}}, label: 'WhatsApp'
+                            StaticText, 0x118a9c140, {{346.0, 505.0}, {58.5, 14.0}}, label: 'WhatsApp'
+                          Button, 0x118a9c280, {{96.0, 568.0}, {368.0, 392.0}}, label: 'Therapy Room · Life Clinic, Room, Therapy Room · Life Clinic, $15, /hr'
+                            Other, 0x118a9c3c0, {{112.0, 584.0}, {336.0, 189.0}}
+                              Image, 0x118a9c500, {{112.0, 584.0}, {336.0, 189.0}}, label: 'Therapy Room · Life Clinic'
+                              Other, 0x118a9c640, {{120.0, 747.0}, {46.0, 18.0}}
+                                StaticText, 0x118a9c780, {{126.0, 749.0}, {34.0, 14.0}}, label: 'Room'
+                            StaticText, 0x118a9c8c0, {{112.0, 785.0}, {282.5, 19.0}}, label: 'Therapy Room · Life Clinic'
+                            StaticText, 0x118a9ca00, {{402.5, 785.0}, {28.0, 19.0}}, label: '$15'
+                            StaticText, 0x118a9cb40, {{430.5, 790.0}, {17.5, 14.0}}, label: '/hr'
+                            StaticText, 0x118a9cc80, {{130.0, 808.0}, {161.5, 15.0}}, label: 'Dekouaneh, Matn, Lebanon'
+                            Other, 0x118a9cdc0, {{112.0, 831.0}, {104.5, 18.0}}
+                              StaticText, 0x118a9cf00, {{132.0, 833.0}, {78.5, 14.0}}, label: '⁦08:00 - 20:00⁩'
+                            Other, 0x118a9d040, {{224.5, 831.0}, {85.5, 18.0}}
+                              StaticText, 0x118a9d180, {{244.5, 833.0}, {59.5, 14.0}}, label: '6 days/wk'
+                            Other, 0x118a9d2c0, {{112.0, 857.0}, {63.0, 18.0}}
+                              StaticText, 0x118a9d400, {{117.0, 859.0}, {53.0, 14.0}}, label: 'Per-Hour'
+                          Button, 0x118a9d540, {{400.0, 584.0}, {48.0, 48.0}}, label: 'Save space'
+                            Image, 0x118a9d680, {{415.0, 599.0}, {18.0, 18.0}}, label: 'Save space'
+                          Button, 0x118a9d7c0, {{112.0, 896.0}, {164.0, 48.0}}, label: 'Availability'
+                            StaticText, 0x118a9d900, {{171.0, 913.0}, {64.5, 14.0}}, label: 'Availability'
+                          Button, 0x118a9da40, {{284.0, 896.0}, {164.0, 48.0}}, label: 'WhatsApp'
+                            StaticText, 0x118a9db80, {{346.0, 913.0}, {58.5, 14.0}}, label: 'WhatsApp'
+                        Other, 0x118a9dcc0, {{480.0, 857.0}, {896.0, 147.0}}
+                        Button, 0x118a9de00, {{853.5, 857.0}, {149.0, 48.0}}, label: 'Collapse Map List'
+                          StaticText, 0x118a9df40, {{885.5, 874.0}, {105.0, 14.0}}, label: 'Collapse Map List'
+                        Button, 0x118a9e080, {{1304.0, 821.0}, {56.0, 56.0}}, label: 'High-Accuracy GPS Locate'
+                          Image, 0x118a9e1c0, {{1320.0, 837.0}, {24.0, 24.0}}, label: 'High-Accuracy GPS Locate'
+                        Other, 0x118a9e300, {{480.0, 911.0}, {896.0, 93.0}}
+                        Other, 0x118a9e440, {{480.0, 911.0}, {896.0, 85.0}}
+                          Button, 0x118a9e580, {{492.0, 911.0}, {260.0, 85.0}}, label: 'Consultation Room, Office, $40, /shift, Consultation Room'
+                            Other, 0x118a9e6c0, {{502.0, 929.5}, {48.0, 48.0}}
+                              Image, 0x118a9e800, {{502.0, 929.5}, {48.0, 48.0}}, label: 'Consultation Room'
+                            Other, 0x118a9e940, {{562.0, 921.0}, {44.0, 18.0}}
+                              StaticText, 0x118a9ea80, {{566.0, 923.0}, {36.0, 14.0}}, label: 'Office'
+                            StaticText, 0x118a9ebc0, {{685.5, 922.0}, {24.5, 16.5}}, label: '$40'
+                            StaticText, 0x118a9ed00, {{710.0, 924.5}, {32.0, 14.0}}, label: '/shift'
+                            StaticText, 0x118a9ee40, {{562.0, 943.0}, {115.5, 15.0}}, label: 'Consultation Room'
+                            StaticText, 0x118a9ef80, {{562.0, 958.0}, {58.5, 14.0}}, label: 'Life Clinic'
+                            StaticText, 0x118a9f0c0, {{576.0, 972.0}, {164.5, 14.0}}, label: 'Select choices, and Request'
+                          Button, 0x118a9f200, {{764.0, 911.0}, {260.0, 85.0}}, label: 'Therapy Room, Room, $15, /hr, Therapy Room'
+                            Other, 0x118a9f340, {{774.0, 929.5}, {48.0, 48.0}}
+                              Image, 0x118a9f480, {{774.0, 929.5}, {48.0, 48.0}}, label: 'Therapy Room'
+                            Other, 0x118a9f5c0, {{834.0, 921.0}, {42.0, 18.0}}
+                              StaticText, 0x118a9f700, {{838.0, 923.0}, {34.0, 14.0}}, label: 'Room'
+                            StaticText, 0x118a9f840, {{972.0, 922.0}, {24.5, 16.5}}, label: '$15'
+                            StaticText, 0x118a9f980, {{996.5, 924.5}, {17.5, 14.0}}, label: '/hr'
+                            StaticText, 0x118a9fac0, {{834.0, 943.0}, {88.0, 15.0}}, label: 'Therapy Room'
+                            StaticText, 0x118a9fc00, {{834.0, 958.0}, {58.5, 14.0}}, label: 'Life Clinic'
+                            StaticText, 0x118a9fd40, {{848.0, 972.0}, {164.5, 14.0}}, label: 'Select choices, and Request'
+    Window, 0x118a9fe80, {{0.0, 0.0}, {1376.0, 1032.0}}
+      Other, 0x1176b8000, {{0.0, 0.0}, {1376.0, 1032.0}}
+        Other, 0x1176b8140, {{0.0, 0.0}, {1376.0, 1032.0}}
 Path to element:
- →Application, 0x113c47980, pid: 69091, label: 'ProHost'
+ →Application, 0x106e7f980, pid: 70177, label: 'ProHost'
 Query chain:
  →Find: Target Application 'app.geonajjar.prohost'
   Output: {
-    Application, 0x114380280, pid: 69091, label: 'ProHost'
+    Application, 0x1176b8280, pid: 70177, label: 'ProHost'
   }

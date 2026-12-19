@@ -1,40 +1,151 @@
-Attributes: Application, 0x11436ca00, pid: 77319, label: 'ProHost'
+Attributes: Application, 0x11793f980, pid: 79763, label: 'ProHost'
 Element subtree:
- →Application, 0x11436ca00, pid: 77319, label: 'ProHost'
-    Window (Main), 0x11436cb40, {{0.0, 0.0}, {1032.0, 1376.0}}
-      Other, 0x11436cc80, {{0.0, 0.0}, {1032.0, 1376.0}}
-        Other, 0x11436cdc0, {{0.0, 0.0}, {1032.0, 1376.0}}
-          Other, 0x11436d400, {{0.0, 0.0}, {1032.0, 1376.0}}
-            Other, 0x11436d180, {{0.0, 0.0}, {1032.0, 1376.0}}
-              Other, 0x11436d2c0, {{0.0, 0.0}, {1032.0, 1376.0}}
-                Other, 0x11436cf00, {{0.0, 0.0}, {1032.0, 1376.0}}
-                  Other, 0x11436e080, {{0.0, 0.0}, {1032.0, 1376.0}}
-                  Other, 0x11436c140, {{0.0, 0.0}, {1032.0, 1376.0}}
-                  ScrollView, 0x11436c280, {{0.0, 0.0}, {1032.0, 1376.0}}
-                    Other, 0x11436f840, {{0.0, 0.0}, {1032.0, 1376.0}}
-        Other, 0x11436c000, {{0.0, 0.0}, {1032.0, 1376.0}}
-          Other, 0x11436f980, {{0.0, 0.0}, {1032.0, 1376.0}}
-            Other, 0x11436e440, {{0.0, 0.0}, {1032.0, 1376.0}}
-              Other, 0x11436e580, {{0.0, 0.0}, {1032.0, 1376.0}}
-            Other, 0x11436e300, {{0.0, 0.0}, {1032.0, 1376.0}}
-            ScrollView, 0x11436fe80, {{0.0, 0.0}, {1032.0, 1376.0}}
-              Other, 0x11436fd40, {{0.0, 0.0}, {1032.0, 1376.0}}
-                Other, 0x11436f480, {{0.0, 0.0}, {1032.0, 1376.0}}
-                  Other, 0x11436f340, {{0.0, 0.0}, {1032.0, 1376.0}}
-                  Other, 0x11436ea80, {{226.0, 549.5}, {580.0, 289.0}}
-                  StaticText, 0x11436ebc0, {{313.0, 617.5}, {406.5, 24.5}}, label: 'Allow ProHost to access this device's location?'
-                  StaticText, 0x11436c780, {{250.0, 658.0}, {532.0, 36.5}}, label: 'Used to show spaces near you and to centre the map on where you are. ProHost never tracks your location.'
-                  Button, 0x11436e6c0, {{250.0, 710.5}, {532.0, 48.0}}, label: 'Allow'
-                    StaticText, 0x11436e800, {{498.5, 726.5}, {35.5, 16.5}}, label: 'Allow'
-                  Button, 0x11436dcc0, {{250.0, 766.5}, {532.0, 48.0}}, label: 'Not now'
-                    StaticText, 0x11436de00, {{489.5, 782.5}, {53.0, 16.5}}, label: 'Not now'
-    Window, 0x11436db80, {{0.0, 0.0}, {1032.0, 1376.0}}
-      Other, 0x11436d680, {{0.0, 0.0}, {1032.0, 1376.0}}
-        Other, 0x11436d540, {{0.0, 0.0}, {1032.0, 1376.0}}
+ →Application, 0x11793f980, pid: 79763, label: 'ProHost'
+    Window (Main), 0x11793e940, {{0.0, 0.0}, {1032.0, 1376.0}}
+      Other, 0x11793d040, {{0.0, 0.0}, {1032.0, 1376.0}}
+        Other, 0x11793d180, {{0.0, 0.0}, {1032.0, 1376.0}}
+          Other, 0x11793d400, {{0.0, 0.0}, {1032.0, 1376.0}}
+            Other, 0x11793d2c0, {{0.0, 0.0}, {1032.0, 1376.0}}
+              Other, 0x11793cf00, {{0.0, 0.0}, {1032.0, 1376.0}}
+                Other, 0x11793cdc0, {{0.0, 0.0}, {1032.0, 1376.0}}
+                  Other, 0x11793cb40, {{0.0, 0.0}, {1032.0, 1376.0}}
+                  Other, 0x11793f840, {{0.0, 0.0}, {1032.0, 1376.0}}
+                  ScrollView, 0x11793c140, {{0.0, 0.0}, {1032.0, 1376.0}}
+                    Other, 0x11793ef80, {{0.0, 0.0}, {1032.0, 1376.0}}
+                      Other, 0x11793f0c0, {{0.0, 0.0}, {1032.0, 1376.0}}
+                        Other, 0x11793f200, {{0.0, 0.0}, {1032.0, 1376.0}}
+                        Other, 0x11793f5c0, {{0.0, 32.0}, {1032.0, 1324.0}}
+                        Other, 0x11793f700, {{0.0, 32.0}, {1032.0, 1324.0}}
+                        Other, 0x11793f480, {{0.0, 32.0}, {1032.0, 1190.5}}
+                          Button, 0x11793c280, {{161.0, 33.0}, {48.0, 48.0}}, label: 'Back'
+                            Image, 0x11793cc80, {{174.0, 46.0}, {22.0, 22.0}}, label: 'Back'
+                          Other, 0x11793ca00, {{740.0, 36.0}, {128.0, 42.0}}
+                          Button, 0x11793d900, {{737.0, 33.0}, {43.0, 48.0}}, label: 'Save'
+                            Image, 0x11793d7c0, {{750.5, 46.5}, {21.0, 21.0}}, label: 'Save'
+                          Other, 0x11793da40, {{758.5, 33.0}, {21.5, 48.0}}
+                          Button, 0x11793df40, {{780.0, 33.0}, {43.0, 48.0}}, label: 'Share'
+                            Image, 0x11793e080, {{794.0, 47.0}, {20.0, 20.0}}, label: 'Share'
+                          Other, 0x11793e1c0, {{801.5, 33.0}, {21.5, 48.0}}
+                          Other, 0x11793e300, {{156.0, 32.0}, {720.0, 230.0}}
+                          Button, 0x11793e580, {{823.0, 33.0}, {48.0, 48.0}}, label: 'More options'
+                            Image, 0x11793e440, {{837.0, 47.0}, {20.0, 20.0}}, label: 'More options'
+                          Other, 0x11793e800, {{156.0, 32.0}, {720.0, 230.0}}
+                          Other, 0x11793e6c0, {{156.0, 32.0}, {720.0, 230.0}}
+                          Other, 0x11793de00, {{472.0, 103.0}, {88.0, 88.0}}
+                          StaticText, 0x11793db80, {{505.5, 130.5}, {21.0, 33.0}}, label: 'M'
+                          Other, 0x11793dcc0, {{170.0, 175.5}, {257.5, 22.0}}
+                          StaticText, 0x11793d680, {{178.0, 179.5}, {241.5, 14.0}}, label: 'Private Office • Shared co-working space'
+                          StaticText, 0x11793d540, {{170.0, 205.5}, {97.5, 27.5}}, label: 'Life Clinic'
+                          StaticText, 0x11793c8c0, {{188.0, 233.0}, {214.5, 15.0}}, label: 'Dekouaneh, Matn, Lebanon • Floor 4'
+                          Other, 0x11793c780, {{172.0, 278.0}, {688.0, 518.5}}
+                          Other, 0x11793ebc0, {{188.0, 294.0}, {656.0, 39.5}}, label: 'Spaces to rent (2), Tap a space to see its details and availability'
+                            Other, 0x11793ea80, {{165.5, 290.0}, {48.0, 48.0}}
+                            Other, 0x11793c640, {{199.0, 298.0}, {32.0, 32.0}}
+                            StaticText, 0x11793c500, {{243.0, 294.0}, {157.0, 24.5}}, label: 'Spaces to rent (2)'
+                            StaticText, 0x11793ed00, {{243.0, 318.5}, {266.0, 15.0}}, label: 'Tap a space to see its details and availability'
+                          Button, 0x11793fc00, {{188.0, 345.5}, {324.0, 155.0}}, identifier: 'room_tile_SUB-E1668F', label: 'Consultation Room, Open, Consultation Room, Office, from $40/shift'
+                            Other, 0x11793fd40, {{188.0, 345.5}, {324.0, 84.0}}
+                              Image, 0x11793fac0, {{188.0, 345.5}, {324.0, 84.0}}, label: 'Consultation Room'
+                              Other, 0x11793fe80, {{459.5, 351.5}, {46.5, 18.0}}
+                                StaticText, 0x11793ee40, {{467.5, 353.5}, {30.5, 14.0}}, label: 'Open'
+                            StaticText, 0x11793f340, {{198.0, 439.5}, {122.5, 16.5}}, label: 'Consultation Room'
+                            StaticText, 0x118aac500, {{198.0, 458.0}, {35.0, 14.0}}, label: 'Office'
+                            StaticText, 0x118aac640, {{198.0, 474.0}, {93.0, 16.5}}, label: 'from $40/shift'
+                          Button, 0x118aae940, {{520.0, 345.5}, {324.0, 155.0}}, identifier: 'room_tile_SUB-4868A3', label: 'Therapy Room, Open, Therapy Room, Room, from $15/hr'
+                            Other, 0x118aaea80, {{520.0, 345.5}, {324.0, 84.0}}
+                              Image, 0x118aaebc0, {{520.0, 345.5}, {324.0, 84.0}}, label: 'Therapy Room'
+                              Other, 0x118aac780, {{791.5, 351.5}, {46.5, 18.0}}
+                                StaticText, 0x118aac8c0, {{799.5, 353.5}, {30.5, 14.0}}, label: 'Open'
+                            StaticText, 0x118aad540, {{530.0, 439.5}, {93.0, 16.5}}, label: 'Therapy Room'
+                            StaticText, 0x118aad680, {{530.0, 458.0}, {33.5, 14.0}}, label: 'Room'
+                            StaticText, 0x118aadb80, {{530.0, 474.0}, {77.0, 16.5}}, label: 'from $15/hr'
+                          Button, 0x118aadcc0, {{188.0, 512.5}, {656.0, 268.0}}, label: 'Consultation Room, Consultation Room, Office, Shift-Based · from $40/shift, Standing Desk'
+                            Other, 0x118aade00, {{188.0, 512.5}, {656.0, 130.0}}
+                              Other, 0x118aae6c0, {{188.0, 512.5}, {656.0, 130.0}}
+                                Image, 0x118aae800, {{188.0, 512.5}, {656.0, 130.0}}, label: 'Consultation Room'
+                              Other, 0x118aae440, {{488.0, 609.5}, {48.0, 42.0}}
+                              Other, 0x118aae580, {{497.0, 608.5}, {48.0, 43.0}}
+                            StaticText, 0x118aae300, {{200.0, 651.5}, {576.5, 16.5}}, label: 'Consultation Room'
+                            Other, 0x118aae1c0, {{784.5, 650.5}, {47.5, 18.0}}
+                              StaticText, 0x118aae080, {{790.5, 652.5}, {35.5, 14.0}}, label: 'Office'
+                            StaticText, 0x118aadf40, {{200.0, 676.5}, {163.0, 14.0}}, label: 'Shift-Based · from $40/shift'
+                            Other, 0x118aada40, {{200.0, 698.5}, {372.0, 18.0}}
+                              Other, 0x118aad7c0, {{200.0, 698.5}, {96.0, 18.0}}
+                                StaticText, 0x118aad900, {{206.0, 700.5}, {84.0, 14.0}}, label: 'Standing Desk'
+                              Other, 0x118aaca00, {{300.0, 698.5}, {98.0, 18.0}}
+                                StaticText, 0x118aacb40, {{306.0, 700.5}, {86.0, 14.0}}, label: 'Soundproofing'
+                              Other, 0x118aacc80, {{402.0, 698.5}, {106.0, 18.0}}
+                                StaticText, 0x118aacdc0, {{408.0, 700.5}, {94.0, 14.0}}, label: 'Natural Lighting'
+                              Other, 0x118aacf00, {{512.0, 698.5}, {60.0, 18.0}}
+                                StaticText, 0x118aad2c0, {{518.0, 700.5}, {48.0, 14.0}}, label: '+2 more'
+                          Button, 0x118aad400, {{796.0, 553.5}, {48.0, 48.0}}, label: 'Next photo'
+                            Other, 0x118aad180, {{796.0, 553.5}, {48.0, 48.0}}
+                              Image, 0x118aad040, {{813.0, 570.5}, {14.0, 14.0}}, label: 'Next photo'
+                          Button, 0x118aa5e00, {{200.0, 724.5}, {632.0, 48.0}}, label: 'Check Availability'
+                            StaticText, 0x118aa5f40, {{476.5, 741.5}, {103.5, 14.0}}, label: 'Check Availability'
+                          Other, 0x118aa6080, {{172.0, 820.5}, {688.0, 136.0}}
+                          Other, 0x118aa6d00, {{188.0, 836.5}, {44.0, 44.0}}
+                          StaticText, 0x118aa6e40, {{202.5, 846.5}, {15.0, 24.0}}, label: 'M'
+                          StaticText, 0x118aa7340, {{244.0, 841.5}, {61.0, 19.0}}, label: 'Member'
+                          Other, 0x118aa7480, {{757.0, 847.5}, {87.0, 22.0}}
+                          StaticText, 0x118aa75c0, {{782.0, 851.5}, {54.0, 14.0}}, label: 'Available'
+                          StaticText, 0x118aa7e80, {{244.0, 860.5}, {67.0, 15.0}}, label: 'Space host'
+                          Button, 0x118aa7c00, {{188.0, 892.5}, {656.0, 48.0}}, label: 'Ask the host on WhatsApp'
+                            StaticText, 0x118aa7d40, {{445.0, 908.5}, {168.5, 16.5}}, label: 'Ask the host on WhatsApp'
+                          Other, 0x118aa7ac0, {{172.0, 980.5}, {688.0, 135.5}}
+                          Other, 0x118aa7980, {{188.0, 996.5}, {656.0, 39.5}}, label: 'Facilities & Utilities, 3 amenities included'
+                            Other, 0x118aa7840, {{165.5, 992.5}, {48.0, 48.0}}
+                            Other, 0x118aa7700, {{199.0, 1000.5}, {32.0, 32.0}}
+                            StaticText, 0x118aa7200, {{243.0, 996.5}, {167.0, 24.5}}, label: 'Facilities & Utilities'
+                            StaticText, 0x118aa6f80, {{243.0, 1021.0}, {124.0, 15.0}}, label: '3 amenities included'
+                          Other, 0x118aa70c0, {{188.0, 1044.0}, {215.5, 26.0}}
+                          StaticText, 0x118aa61c0, {{216.0, 1050.0}, {177.5, 14.0}}, label: '24/7 Solar & Generator Backup'
+                          Other, 0x118aa6300, {{407.5, 1044.0}, {246.5, 26.0}}
+                          StaticText, 0x118aa6440, {{435.5, 1050.0}, {208.5, 14.0}}, label: 'High-Speed Fiber Wi-Fi (100+ Mbps)'
+                          Other, 0x118aa6580, {{188.0, 1074.0}, {236.0, 26.0}}
+                          StaticText, 0x118aa66c0, {{216.0, 1080.0}, {198.0, 14.0}}, label: 'Receptionist & Front Desk Support'
+                          Other, 0x118aa6a80, {{172.0, 1140.0}, {688.0, 82.5}}
+                          Other, 0x118aa6bc0, {{188.0, 1156.0}, {656.0, 32.0}}, label: 'Description'
+                            Other, 0x118aa6940, {{165.5, 1148.0}, {48.0, 48.0}}
+                            Other, 0x118aa6800, {{199.0, 1156.0}, {32.0, 32.0}}
+                            StaticText, 0x118aa5cc0, {{243.0, 1160.0}, {102.5, 24.5}}, label: 'Description'
+                          StaticText, 0x118aa57c0, {{188.0, 1196.0}, {166.0, 16.5}}, label: 'One place for holistic care'
+                          StaticText, 0x118aa5900, {{744.0, 1272.5}, {92.0, 14.0}}, label: '72 hrs/wk Open'
+                          StaticText, 0x118aa5a40, {{216.0, 1271.5}, {113.0, 16.5}}, label: 'Smart Availability'
+                          StaticText, 0x118aa5680, {{204.0, 1306.5}, {139.5, 14.0}}, label: 'Operating: 08:00 - 20:00'
+                          StaticText, 0x118aa5540, {{685.0, 1306.5}, {159.0, 14.0}}, label: 'Mon, Tue, Wed, Thu, Fri, Sat'
+                          StaticText, 0x118aa5400, {{188.0, 1336.5}, {114.5, 14.0}}, label: 'Capacity Allocation'
+                          StaticText, 0x118aa52c0, {{773.0, 1336.5}, {71.0, 14.0}}, label: '0%% Rented'
+                          StaticText, 0x118aa5180, {{200.0, 1368.5}, {70.5, 14.0}}, label: 'Rented (0 h)'
+                          StaticText, 0x118aa5040, {{294.5, 1368.5}, {125.5, 14.0}}, label: 'Blackout/Closed (0 h)'
+                          StaticText, 0x118aa4f00, {{444.0, 1368.5}, {90.0, 14.0}}, label: 'Available (72 h)'
+                          StaticText, 0x118aa4dc0, {{200.0, 1408.5}, {12.5, 24.5}}, label: '0'
+                          StaticText, 0x118aa4c80, {{532.0, 1408.5}, {22.0, 24.5}}, label: '69'
+                          StaticText, 0x118aa4b40, {{200.0, 1433.0}, {72.5, 14.0}}, label: 'Rented slots'
+                          StaticText, 0x118aa4a00, {{532.0, 1433.0}, {93.0, 14.0}}, label: 'Remaining slots'
+                          StaticText, 0x118aa48c0, {{188.0, 1473.0}, {221.0, 14.0}}, label: 'Slots over the next 7 days · 69 in total'
+                          Other, 0x118aa4780, {{188.0, 1543.0}, {656.0, 39.5}}
+                          StaticText, 0x118aa4640, {{188.0, 1590.5}, {211.5, 15.0}}, label: 'Target Complementary Disciplines:'
+                        Other, 0x118aa4500, {{0.0, 1222.5}, {1032.0, 133.5}}
+                        Other, 0x118aa4280, {{492.0, 1208.5}, {48.0, 28.5}}
+                        Button, 0x118aa43c0, {{16.0, 1237.0}, {1000.0, 48.0}}, label: 'Consultation Room, 9 slots open, Open availability'
+                          Other, 0x118aa4140, {{16.0, 1246.5}, {166.5, 28.5}}
+                            StaticText, 0x118aa4000, {{50.0, 1252.5}, {122.5, 16.5}}, label: 'Consultation Room'
+                          Other, 0x1175e21c0, {{556.0, 1237.0}, {48.0, 48.0}}
+                          StaticText, 0x1175e1180, {{590.0, 1254.0}, {70.5, 14.0}}, label: '9 slots open'
+                          Image, 0x1175e0140, {{666.5, 1251.0}, {20.0, 20.0}}, label: 'Open availability'
+                        StaticText, 0x1175e0280, {{16.0, 1300.5}, {35.0, 24.5}}, label: '$40'
+                        StaticText, 0x1175e1900, {{51.0, 1308.0}, {59.0, 14.0}}, label: ' USD/shift'
+                        Button, 0x1175e3d40, {{887.5, 1296.0}, {128.5, 48.0}}, label: 'Availability'
+                          StaticText, 0x1175e0dc0, {{929.5, 1312.0}, {70.5, 16.5}}, label: 'Availability'
+                        StaticText, 0x1175e0640, {{16.0, 1325.0}, {133.5, 15.0}}, label: 'Shift / Time-Slot Basis'
+    Window, 0x1175e1040, {{0.0, 0.0}, {1032.0, 1376.0}}
+      Other, 0x1175e2a80, {{0.0, 0.0}, {1032.0, 1376.0}}
+        Other, 0x1175e2440, {{0.0, 0.0}, {1032.0, 1376.0}}
 Path to element:
- →Application, 0x11436ca00, pid: 77319, label: 'ProHost'
+ →Application, 0x11793f980, pid: 79763, label: 'ProHost'
 Query chain:
  →Find: Target Application 'app.geonajjar.prohost'
   Output: {
-    Application, 0x11436d7c0, pid: 77319, label: 'ProHost'
+    Application, 0x1175e3840, pid: 79763, label: 'ProHost'
   }
