@@ -60,7 +60,7 @@ How analytics is wired, what is tracked, and the console steps that only the pro
 | | `requirements_shown` | `source`, `missing` (photo,whatsapp,address) |
 | | `profile_photo_upload`, `profile_update` | `result` / `action` (profile/address) |
 | Discovery | ★`search` | `search_term` (≥3 chars, 1.5 s settled), `result_count` |
-| | `filter_apply` | `filter_type` (category/division_type/strategy/price/country/verified_only/search_area), `filter_value` |
+| | `filter_apply` | `filter_type` (category/division_type/strategy/price/price_unit/date/time/people/country/verified_only/search_area), `filter_value` (date: any/today/tomorrow/later; time: any/MORNING…/hours) |
 | | `filter_sheet_open` | `result_count` = filters already active |
 | | `search_clear` | — |
 | | `filter_reset`, `map_toggle` | `view` |

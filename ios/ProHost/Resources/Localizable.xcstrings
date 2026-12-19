@@ -1140,6 +1140,40 @@
         }
       }
     },
+    "any_day": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Any day"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أي يوم"
+          }
+        }
+      }
+    },
+    "any_time": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Any time"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أي وقت"
+          }
+        }
+      }
+    },
     "app_language": {
       "extractionState": "manual",
       "localizations": {
@@ -3432,23 +3466,6 @@
         }
       }
     },
-    "choose_a_single_pricing_formula_to_filter": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choose a single pricing formula to filter by price."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اختر صيغة تسعير واحدة للتصفية حسب السعر."
-          }
-        }
-      }
-    },
     "choose_a_valid_number_of_attendees_first": {
       "extractionState": "manual",
       "localizations": {
@@ -3496,6 +3513,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "اختر ملفًا"
+          }
+        }
+      }
+    },
+    "choose_hours": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose hours"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر الساعات"
           }
         }
       }
@@ -3615,6 +3649,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "المدينة"
+          }
+        }
+      }
+    },
+    "clear_all": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear all"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مسح الكل"
           }
         }
       }
@@ -7336,6 +7387,23 @@
         }
       }
     },
+    "fewer_people": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fewer people"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أشخاص أقل"
+          }
+        }
+      }
+    },
     "fill_all_hours": {
       "extractionState": "manual",
       "localizations": {
@@ -7366,23 +7434,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "الكل"
-          }
-        }
-      }
-    },
-    "filter_workspaces": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Filter Workspaces"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تصفية المساحات"
           }
         }
       }
@@ -8662,6 +8713,23 @@
         }
       }
     },
+    "how_it_s_rented": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How it's rented"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طريقة الإيجار"
+          }
+        }
+      }
+    },
     "how_it_works": {
       "extractionState": "manual",
       "localizations": {
@@ -8692,6 +8760,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "كم المدة؟"
+          }
+        }
+      }
+    },
+    "how_many_people": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How many people"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كم شخصاً"
           }
         }
       }
@@ -10158,6 +10243,23 @@
         }
       }
     },
+    "more_people": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More people"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أشخاص أكثر"
+          }
+        }
+      }
+    },
     "my_listings": {
       "extractionState": "manual",
       "localizations": {
@@ -11513,6 +11615,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "لا فترات مسعّرة مُعدّة هنا بعد. أضفها بتعديل الإعلان."
+          }
+        }
+      }
+    },
+    "no_prices_to_filter": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No prices to filter by yet."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا توجد أسعار للتصفية بعد."
           }
         }
       }
@@ -12945,6 +13064,40 @@
         }
       }
     },
+    "people_filter": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "People"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأشخاص"
+          }
+        }
+      }
+    },
+    "people_filter_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows places that fit this many people."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تظهر الأماكن التي تتّسع لهذا العدد."
+          }
+        }
+      }
+    },
     "per_attendee": {
       "extractionState": "manual",
       "localizations": {
@@ -13251,6 +13404,23 @@
         }
       }
     },
+    "pick_a_date": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a date"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر تاريخاً"
+          }
+        }
+      }
+    },
     "pick_an_end_date": {
       "extractionState": "manual",
       "localizations": {
@@ -13366,6 +13536,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "حرّك الخريطة حتى يقع الدبوس على مكانك."
+          }
+        }
+      }
+    },
+    "place_filter": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Place"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المكان"
           }
         }
       }
@@ -13761,6 +13948,23 @@
         }
       }
     },
+    "price_per": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Price per"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السعر لكل"
+          }
+        }
+      }
+    },
     "price_per_day_usd": {
       "extractionState": "manual",
       "localizations": {
@@ -13893,23 +14097,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "تختلف الأسعار حسب الوقت. حدّدها واحدًا تلو الآخر أدناه."
-          }
-        }
-      }
-    },
-    "pricing_formula": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pricing formula"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "صيغة التسعير"
           }
         }
       }
@@ -20937,6 +21124,23 @@
         }
       }
     },
+    "time_of_day": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الوقت"
+          }
+        }
+      }
+    },
     "to": {
       "extractionState": "manual",
       "localizations": {
@@ -21086,6 +21290,40 @@
           "stringUnit": {
             "state": "translated",
             "value": " بـ%1$@؟"
+          }
+        }
+      }
+    },
+    "today": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليوم"
+          }
+        }
+      }
+    },
+    "tomorrow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tomorrow"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غداً"
           }
         }
       }
@@ -21324,6 +21562,91 @@
           "stringUnit": {
             "state": "translated",
             "value": "تراجع"
+          }
+        }
+      }
+    },
+    "unit_day": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوم"
+          }
+        }
+      }
+    },
+    "unit_hour": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hour"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ساعة"
+          }
+        }
+      }
+    },
+    "unit_month": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Month"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شهر"
+          }
+        }
+      }
+    },
+    "unit_person": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Person"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شخص"
+          }
+        }
+      }
+    },
+    "unit_shift": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shift"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مناوبة"
           }
         }
       }
@@ -22191,6 +22514,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "متى تبدأ؟"
+          }
+        }
+      }
+    },
+    "when_filter": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متى"
+          }
+        }
+      }
+    },
+    "when_filter_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows only places free then."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تظهر فقط الأماكن المتاحة في هذا الوقت."
           }
         }
       }

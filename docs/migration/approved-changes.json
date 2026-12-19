@@ -5,7 +5,8 @@
     "requirements_host",
     "listing_wizard",
     "listing_division_sheet",
-    "listing_edit"
+    "listing_edit",
+    "filters"
   ],
   "files": [
     "profile_ar.png",
@@ -37,7 +38,8 @@
     "listing_edit": "Owner 10 Dec 2026: edits use the same two-step modal and open on Divisions.",
     "profile_* / profile_verify_email_* (files)": "Owner 10 Dec 2026: a member without a place (the one-screen sign-up asks for none) has no place line on the profile card; the member ID takes the row.",
     "auth_welcome_* (files)": "Owner 19 Dec 2026 (five app texts): welcome title \"Clinics, offices and coworking by the hour\" / «عيادات ومكاتب ومساحات عمل بالساعة».",
-    "manage_listing_* (files)": "Owner 19 Dec 2026 (five app texts): Manage's calendar legend says \"Available\" / «متاح» (was \"Free\" / «مجانًا»)."
+    "manage_listing_* (files)": "Owner 19 Dec 2026 (five app texts): Manage's calendar legend says \"Available\" / «متاح» (was \"Free\" / «مجانًا»).",
+    "filters": "Owner 19 Dec 2026: the filter window is rebuilt (When: day and time; People; Price always visible with how it's rented and the unit; Place: space type, division type, country, verified), with a pinned Clear all + Show N results. filters = empty, filters_2 = filled in."
   },
   "suffixes": [],
   "_comment_suffixes": "Emptied 3 Dec 2026: golden-v1058 already has the 23 Nov dark-mode contrast, so every _dark render must match it again."

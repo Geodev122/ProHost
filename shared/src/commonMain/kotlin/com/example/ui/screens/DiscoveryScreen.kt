@@ -43,6 +43,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.selection.selectable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.data.model.*
@@ -54,16 +59,48 @@ import com.example.ui.util.SpaceCalculationUtils
 import com.example.ui.util.LayoutClass
 import com.example.ui.util.hasTwoPanes
 import com.example.ui.viewmodel.DiscoveryViewModel
+import com.example.ui.viewmodel.MAX_PEOPLE_FILTER
+import com.example.ui.util.ExploreFilter
+import com.example.ui.util.IsoDate
 import com.example.ui.viewmodel.ProHostViewModel
 import com.example.ui.theme.proHostScreenBackground
 import com.example.ui.theme.Spacing
 import com.example.shared.resources.Res
-import com.example.shared.resources.choose_a_single_pricing_formula_to_filter
+import com.example.shared.resources.any_day
+import com.example.shared.resources.any_time
+import com.example.shared.resources.cancel
+import com.example.shared.resources.choose_hours
+import com.example.shared.resources.clear_all
+import com.example.shared.resources.close
+import com.example.shared.resources.done
+import com.example.shared.resources.fewer_people
+import com.example.shared.resources.filter_any
+import com.example.shared.resources.how_it_s_rented
+import com.example.shared.resources.how_many_people
+import com.example.shared.resources.more_people
+import com.example.shared.resources.no_prices_to_filter
+import com.example.shared.resources.people_filter
+import com.example.shared.resources.people_filter_hint
+import com.example.shared.resources.pick_a_date
+import com.example.shared.resources.place_filter
+import com.example.shared.resources.price
+import com.example.shared.resources.price_per
+import com.example.shared.resources.time_of_day
+import com.example.shared.resources.today
+import com.example.shared.resources.tomorrow
+import com.example.shared.resources.unit_day
+import com.example.shared.resources.unit_hour
+import com.example.shared.resources.unit_month
+import com.example.shared.resources.unit_person
+import com.example.shared.resources.unit_shift
+import com.example.shared.resources.when_filter
+import com.example.shared.resources.when_filter_hint
+import com.example.shared.resources.from
+import com.example.shared.resources.to
 import com.example.shared.resources.clear_and_close_search
 import com.example.shared.resources.couldn_t_load_workspaces
 import com.example.shared.resources.country
 import com.example.shared.resources.division_type
-import com.example.shared.resources.filter_workspaces
 import com.example.shared.resources.filters
 import com.example.shared.resources.filters_x_active
 import com.example.shared.resources.load_more_workspaces
@@ -71,8 +108,6 @@ import com.example.shared.resources.name_area_specialty_room_type
 import com.example.shared.resources.no_workspaces_found
 import com.example.shared.resources.open_menu
 import com.example.shared.resources.price_range
-import com.example.shared.resources.pricing_formula
-import com.example.shared.resources.reset
 import com.example.shared.resources.reset_all_filters
 import com.example.shared.resources.retry
 import com.example.shared.resources.search
@@ -116,7 +151,7 @@ fun DiscoveryScreen(
         categoryOptions = categoryOptions,
         divisionTypeOptions = uiState.availableDivisionTypes,
         availableCountries = uiState.availableCountries,
-        priceBounds = uiState.priceBounds,
+        priceBoundsByFormula = uiState.priceBoundsByFormula,
         matchingSubdivisionIds = uiState.matchingSubdivisionIds,
         savedSpaceIds = uiState.savedSpaceIds,
         isMapView = uiState.isMapViewActive,
@@ -133,6 +168,10 @@ fun DiscoveryScreen(
         onSelectCountries = { discoveryViewModel.setCountryFilter(it) },
         onSelectStrategies = { discoveryViewModel.setFormulaFilter(it) },
         onPriceRangeChange = { discoveryViewModel.setPriceRange(it) },
+        onPriceUnitChange = { discoveryViewModel.setPriceUnit(it) },
+        onDateChange = { discoveryViewModel.setDate(it) },
+        onTimeChange = { shift, from, to -> discoveryViewModel.setTime(shift, from, to) },
+        onPeopleChange = { discoveryViewModel.setPeople(it) },
         onToggleVerifiedOnly = { discoveryViewModel.toggleVerifiedOnly(it) },
         onToggleSavedSpace = { discoveryViewModel.toggleSavedSpace(it) },
         onResetFilters = { discoveryViewModel.resetFilters() },
@@ -187,7 +226,7 @@ fun DiscoveryScreenContent(
     categoryOptions: List<SchemaItem> = SpaceType.values().map { SchemaItem(id = it.name, name = localizedLabel(it.displayName), category = "SPACE_TYPE") },
     divisionTypeOptions: List<Level2Type> = Level2Type.entries.toList(),
     availableCountries: List<String> = emptyList(),
-    priceBounds: ClosedFloatingPointRange<Float>? = null,
+    priceBoundsByFormula: Map<PricingFormulaFilter, ClosedFloatingPointRange<Float>> = emptyMap(),
     matchingSubdivisionIds: Map<String, Set<String>> = emptyMap(),
     savedSpaceIds: List<String>,
     isMapView: Boolean,
@@ -204,6 +243,10 @@ fun DiscoveryScreenContent(
     onSelectCountries: (Set<String>) -> Unit = {},
     onSelectStrategies: (Set<PricingFormulaFilter>) -> Unit,
     onPriceRangeChange: (ClosedFloatingPointRange<Float>?) -> Unit,
+    onPriceUnitChange: (PricingFormulaFilter?) -> Unit = {},
+    onDateChange: (String?) -> Unit = {},
+    onTimeChange: (ShiftName?, Int?, Int?) -> Unit = { _, _, _ -> },
+    onPeopleChange: (Int) -> Unit = {},
     onToggleVerifiedOnly: (Boolean) -> Unit,
     onToggleSavedSpace: (String) -> Unit,
     onResetFilters: () -> Unit,
@@ -254,6 +297,14 @@ fun DiscoveryScreenContent(
             listOf(space to null)
         }
     }
+    // The map shows the same rooms as the list: each listing with only its matching rooms (markers, colours, carousel
+    // and counts). Taps open the full listing.
+    val mapSpaces = remember(spaces, matchingSubdivisionIds) {
+        spaces.map { space ->
+            matchingSubdivisionIds[space.id]?.let { ids -> space.copy(subdivisions = space.subdivisions.filter { it.id in ids }) } ?: space
+        }
+    }
+    val fullListing: (SpaceListing) -> SpaceListing = { shown -> spaces.firstOrNull { it.id == shown.id } ?: shown }
     val exploreCard: @Composable (SpaceListing, Subdivision?) -> Unit = { space, sub ->
         if (sub != null) {
             SubdivisionDiscoveryCard(
@@ -409,10 +460,10 @@ fun DiscoveryScreenContent(
                     Box(modifier = Modifier.weight(1f).fillMaxWidth()) { exploreListBody(1) }
                 }
                 LebanonMapCanvas(
-                    spaces = spaces,
+                    spaces = mapSpaces,
                     onSpaceSelected = {},
-                    onNavigateToDetails = { onSelectSpace(it, null) },
-                    onDivisionSelected = { space, subdivisionId -> onSelectSpace(space, subdivisionId) },
+                    onNavigateToDetails = { onSelectSpace(fullListing(it), null) },
+                    onDivisionSelected = { space, subdivisionId -> onSelectSpace(fullListing(space), subdivisionId) },
                     onCenterCountryDetected = { country -> onMapCenterCountryDetected(country) },
                     onSearchArea = { if (hasMore) onLoadMore() },
                     initialCamera = initialMapCamera,
@@ -428,15 +479,15 @@ fun DiscoveryScreenContent(
             }
         } else if (isMapView) {
             LebanonMapCanvas(
-                spaces = spaces,
+                spaces = mapSpaces,
                 // Only update the map's own local marker preview — never navigate here.
                 // Navigation only happens from an explicit "Check Details" tap
                 // (onNavigateToDetails) or an explicit division-card tap
                 // (onDivisionSelected); a plain marker tap, cluster tap, or the
                 // carousel settling from a scroll must never leave this screen.
                 onSpaceSelected = {},
-                onNavigateToDetails = { onSelectSpace(it, null) },
-                onDivisionSelected = { space, subdivisionId -> onSelectSpace(space, subdivisionId) },
+                onNavigateToDetails = { onSelectSpace(fullListing(it), null) },
+                onDivisionSelected = { space, subdivisionId -> onSelectSpace(fullListing(space), subdivisionId) },
                 onCenterCountryDetected = { country -> onMapCenterCountryDetected(country) },
                 onSearchArea = { if (hasMore) onLoadMore() },
                 initialCamera = initialMapCamera,
@@ -494,19 +545,27 @@ fun DiscoveryScreenContent(
         com.example.ui.components.TrackScreen("explore_filters")
         DiscoveryFilterSheet(
             filterState = filterState,
-            resultCount = spaces.size,
+            // What the list shows: one card per matching room.
+            resultCount = listCards.size,
             categoryOptions = categoryOptions,
             divisionTypeOptions = divisionTypeOptions,
             availableCountries = availableCountries,
-            priceBounds = priceBounds,
+            priceBoundsByFormula = priceBoundsByFormula,
             onDismiss = { onSetFilterSheetVisible(false) },
             onSelectCategories = onSelectCategories,
             onSelectDivisionTypes = onSelectDivisionTypes,
             onSelectCountries = onSelectCountries,
             onSelectStrategies = onSelectStrategies,
             onPriceRangeChange = onPriceRangeChange,
+            onPriceUnitChange = onPriceUnitChange,
+            onDateChange = onDateChange,
+            onTimeChange = onTimeChange,
+            onPeopleChange = onPeopleChange,
             onToggleVerifiedOnly = onToggleVerifiedOnly,
-            onResetFilters = onResetFilters
+            onResetFilters = {
+                onResetFilters()
+                searchExpanded = false
+            }
         )
     }
 }
@@ -530,7 +589,7 @@ private fun SearchingMoreRow() {
 }
 
 private fun formulaLabel(formula: PricingFormulaFilter): String =
-    formula.strategy?.displayName ?: sharedText("per_attendee")
+    formula.strategy?.let { localizedLabel(it.displayName) } ?: sharedText("per_attendee")
 
 /** The price unit a formula's range slider is in: per person for per-attendee rooms. */
 private fun formulaUnitLabel(formula: PricingFormulaFilter): String =
@@ -803,6 +862,11 @@ private fun ExploreSearchField(
     }
 }
 
+/**
+ * Explore's filter window (owner, 19 Dec 2026: clear, well organised, smooth; every filter really changes the list and the
+ * map, alone or together; Clear removes everything). A fixed-height sheet, so it never changes height while open: a header,
+ * four sections that scroll (When, People, Price, Place) and a pinned footer with Clear all and Show N results.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DiscoveryFilterSheet(
@@ -810,135 +874,410 @@ private fun DiscoveryFilterSheet(
     resultCount: Int,
     categoryOptions: List<SchemaItem>,
     divisionTypeOptions: List<Level2Type>,
-    availableCountries: List<String> = emptyList(),
-    priceBounds: ClosedFloatingPointRange<Float>?,
+    availableCountries: List<String>,
+    priceBoundsByFormula: Map<PricingFormulaFilter, ClosedFloatingPointRange<Float>>,
     onDismiss: () -> Unit,
     onSelectCategories: (Set<String>) -> Unit,
     onSelectDivisionTypes: (Set<Level2Type>) -> Unit,
-    onSelectCountries: (Set<String>) -> Unit = {},
+    onSelectCountries: (Set<String>) -> Unit,
     onSelectStrategies: (Set<PricingFormulaFilter>) -> Unit,
     onPriceRangeChange: (ClosedFloatingPointRange<Float>?) -> Unit,
+    onPriceUnitChange: (PricingFormulaFilter?) -> Unit,
+    onDateChange: (String?) -> Unit,
+    onTimeChange: (ShiftName?, Int?, Int?) -> Unit,
+    onPeopleChange: (Int) -> Unit,
     onToggleVerifiedOnly: (Boolean) -> Unit,
     onResetFilters: () -> Unit
 ) {
     ProHostBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        contentWindowInsets = { WindowInsets(0) }
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = Spacing.lg, vertical = Spacing.md),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md)
-        ) {
+        Column(modifier = Modifier.fillMaxWidth().fillMaxHeight(0.92f).navigationBarsPadding()) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth().padding(start = Spacing.lg, end = Spacing.sm, bottom = Spacing.sm),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(appString(Res.string.filter_workspaces), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                TextButton(onClick = onResetFilters, contentPadding = PaddingValues(horizontal = 8.dp)) {
-                    Text(appString(Res.string.reset), style = MaterialTheme.typography.labelMedium)
+                Text(
+                    appString(Res.string.filters),
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.weight(1f).semantics { heading() }
+                )
+                IconButton(onClick = onDismiss) {
+                    Icon(Icons.Default.Close, contentDescription = appString(Res.string.close))
                 }
             }
-
-            MultiSelectDropdownField(
-                label = appString(Res.string.space_type),
-                options = categoryOptions.map { it.id },
-                selected = filterState.selectedCategoryIds,
-                optionLabel = { id -> categoryOptions.firstOrNull { it.id == id }?.name ?: id },
-                onSelectionChange = onSelectCategories,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            MultiSelectDropdownField(
-                label = appString(Res.string.division_type),
-                options = divisionTypeOptions,
-                selected = filterState.selectedDivisionTypes,
-                optionLabel = { localizedLabel(it.displayName) },
-                onSelectionChange = onSelectDivisionTypes,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            // Always offered: it used to hide unless listings spanned 2+ countries, which
-            // (with legacy listings' blank country) meant it never appeared.
-            MultiSelectDropdownField(
-                label = appString(Res.string.country),
-                options = (availableCountries + filterState.selectedCountries).distinct().sorted(),
-                selected = filterState.selectedCountries,
-                optionLabel = { it },
-                onSelectionChange = onSelectCountries,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            MultiSelectDropdownField(
-                label = appString(Res.string.pricing_formula),
-                options = PricingFormulaFilter.entries.toList(),
-                selected = filterState.selectedStrategies,
-                optionLabel = { "${formulaLabel(it)} (${formulaUnitLabel(it).removePrefix("/")})" },
-                onSelectionChange = onSelectStrategies,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            // Prices are only comparable within one unit, so the range opens once a
-            // single formula is chosen.
-            val singleStrategy = filterState.selectedStrategies.singleOrNull()
-            if (singleStrategy != null && priceBounds != null) {
-                val unit = formulaUnitLabel(singleStrategy)
-                val current = (filterState.priceRange ?: priceBounds).let { range ->
-                    range.start.coerceIn(priceBounds)..range.endInclusive.coerceIn(priceBounds)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = Spacing.lg, vertical = Spacing.lg),
+                verticalArrangement = Arrangement.spacedBy(Spacing.lg)
+            ) {
+                WhenFilterSection(filterState, onDateChange, onTimeChange)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                PeopleFilterSection(filterState.people, onPeopleChange)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                PriceFilterSection(filterState, priceBoundsByFormula, onSelectStrategies, onPriceUnitChange, onPriceRangeChange)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                PlaceFilterSection(
+                    filterState, categoryOptions, divisionTypeOptions, availableCountries,
+                    onSelectCategories, onSelectDivisionTypes, onSelectCountries, onToggleVerifiedOnly
+                )
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.md),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Clear removes everything, the search too.
+                TextButton(onClick = onResetFilters, enabled = filterState != DiscoveryFilterState()) {
+                    Text(appString(Res.string.clear_all), style = MaterialTheme.typography.labelLarge)
                 }
-                Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(appString(Res.string.price_range), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                        Text(
-                            "$${current.start.toInt()} – $${current.endInclusive.toInt()}$unit",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                    RangeSlider(
-                        value = current,
-                        onValueChange = { onPriceRangeChange(if (it == priceBounds) null else it) },
-                        valueRange = priceBounds,
-                        modifier = Modifier.fillMaxWidth()
+                Button(
+                    colors = proPrimaryButtonColors(),
+                    onClick = onDismiss,
+                    modifier = Modifier.weight(1f),
+                    shape = MaterialTheme.shapes.medium,
+                    contentPadding = PaddingValues(vertical = 10.dp)
+                ) {
+                    Text(appPlural(Res.plurals.show_results, resultCount, resultCount))
+                }
+            }
+        }
+    }
+}
+
+/** One filter section: a heading, an optional one-line hint, then its controls. */
+@Composable
+private fun FilterSection(title: String, hint: String? = null, content: @Composable ColumnScope.() -> Unit) {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.semantics { heading() }
+            )
+            if (hint != null) {
+                Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        content()
+    }
+}
+
+@Composable
+private fun FilterLabel(text: String) {
+    Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+/** A filter choice: ticked when selected. */
+@Composable
+private fun FilterChoice(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null
+) {
+    val shownIcon = if (selected) Icons.Default.Check else icon
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        enabled = enabled,
+        label = { Text(label, style = MaterialTheme.typography.labelLarge) },
+        leadingIcon = if (shownIcon != null) {
+            { Icon(shownIcon, contentDescription = null, modifier = Modifier.size(16.dp)) }
+        } else null
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FilterChoices(content: @Composable () -> Unit) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+        verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+    ) { content() }
+}
+
+private fun hourText(hour: Int): String = hour.toString().padStart(2, '0') + ":00"
+
+/** When: a day (any, today, tomorrow or a picked date) and, once a day is set, a time (a shift or chosen hours). */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun WhenFilterSection(
+    filterState: DiscoveryFilterState,
+    onDateChange: (String?) -> Unit,
+    onTimeChange: (ShiftName?, Int?, Int?) -> Unit
+) {
+    val today = remember { IsoDate.todayIso() }
+    val tomorrow = remember(today) { IsoDate.addDays(today, 1) ?: today }
+    val nowHour = remember { IsoDate.nowHour() }
+    val language = rememberAppLanguageTag()
+    var showDatePicker by remember { mutableStateOf(false) }
+    val date = filterState.date
+    val pickedDate = date?.takeIf { it != today && it != tomorrow }
+
+    FilterSection(appString(Res.string.when_filter), appString(Res.string.when_filter_hint)) {
+        FilterChoices {
+            FilterChoice(appString(Res.string.any_day), date == null, { onDateChange(null) })
+            FilterChoice(appString(Res.string.today), date == today, { onDateChange(today) })
+            FilterChoice(appString(Res.string.tomorrow), date == tomorrow, { onDateChange(tomorrow) })
+            FilterChoice(
+                pickedDate?.let { datedLabel(it, language) } ?: appString(Res.string.pick_a_date),
+                pickedDate != null,
+                { showDatePicker = true },
+                icon = Icons.Default.CalendarMonth
+            )
+        }
+        if (date != null) {
+            val hoursChosen = filterState.fromHour != null && filterState.toHour != null
+            FilterLabel(appString(Res.string.time_of_day))
+            FilterChoices {
+                FilterChoice(appString(Res.string.any_time), filterState.shift == null && !hoursChosen, { onTimeChange(null, null, null) })
+                ShiftName.entries.forEach { shift ->
+                    val (start, end) = ExploreFilter.shiftHours(shift)
+                    FilterChoice(
+                        "${localizedLabel(shift.displayName)} ${com.example.ui.util.timeRange(start, end, "–")}",
+                        filterState.shift == shift,
+                        { onTimeChange(shift, null, null) },
+                        // Today, a time that has already started can't be booked any more.
+                        enabled = date != today || start > nowHour || filterState.shift == shift
                     )
                 }
-            } else if (filterState.selectedStrategies.size > 1) {
-                Text(
-                    appString(Res.string.choose_a_single_pricing_formula_to_filter),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                FilterChoice(appString(Res.string.choose_hours), hoursChosen, {
+                    if (!hoursChosen) {
+                        val from = if (date == today) (nowHour + 1).coerceAtMost(23) else 9
+                        onTimeChange(null, from, (from + 3).coerceAtMost(24))
+                    }
+                })
             }
-
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                FilterChip(
-                    selected = filterState.onlyVerified,
-                    onClick = { onToggleVerifiedOnly(!filterState.onlyVerified) },
-                    leadingIcon = if (filterState.onlyVerified) {
-                        { Icon(Icons.Default.Verified, contentDescription = null, modifier = Modifier.size(16.dp)) }
-                    } else null,
-                    label = { Text(appString(Res.string.verified_only), style = MaterialTheme.typography.labelSmall) }
-                )
+            val from = filterState.fromHour
+            val to = filterState.toHour
+            if (from != null && to != null) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                    SelectField(
+                        label = appString(Res.string.from),
+                        options = (0..23).toList(),
+                        selected = from,
+                        optionLabel = ::hourText,
+                        onSelect = { newFrom -> onTimeChange(null, newFrom, maxOf(to, newFrom + 1)) },
+                        modifier = Modifier.weight(1f)
+                    )
+                    SelectField(
+                        label = appString(Res.string.to),
+                        options = ((from + 1)..24).toList(),
+                        selected = to,
+                        optionLabel = ::hourText,
+                        onSelect = { newTo -> onTimeChange(null, from, newTo) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
+        }
+    }
 
-            Button(
-                colors = proPrimaryButtonColors(),
-                onClick = onDismiss,
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.medium,
-                contentPadding = PaddingValues(vertical = 10.dp)
+    if (showDatePicker) {
+        val todayMillis = remember { IsoDate.startOfDayUtcMillis(IsoDate.todayDate()) }
+        val pickerState = rememberDatePickerState(
+            initialSelectedDateMillis = date?.let { IsoDate.parse(it) }?.let { IsoDate.startOfDayUtcMillis(it) },
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean = utcTimeMillis >= todayMillis
+            }
+        )
+        DatePickerDialog(
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = {
+                TextButton(
+                    shape = MaterialTheme.shapes.medium,
+                    enabled = pickerState.selectedDateMillis != null,
+                    onClick = {
+                        pickerState.selectedDateMillis?.let { onDateChange(IsoDate.dateFromUtcMillis(it).toString()) }
+                        showDatePicker = false
+                    }
+                ) { Text(appString(Res.string.done)) }
+            },
+            dismissButton = {
+                TextButton(shape = MaterialTheme.shapes.medium, onClick = { showDatePicker = false }) {
+                    Text(appString(Res.string.cancel))
+                }
+            }
+        ) {
+            DatePicker(state = pickerState)
+        }
+    }
+}
+
+/** People: how many (Any, or 1 and up). */
+@Composable
+private fun PeopleFilterSection(people: Int, onPeopleChange: (Int) -> Unit) {
+    FilterSection(appString(Res.string.people_filter), appString(Res.string.people_filter_hint)) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.medium,
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            color = MaterialTheme.colorScheme.surface
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.md, vertical = Spacing.xs),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(appPlural(Res.plurals.show_results, resultCount, resultCount))
+                Text(appString(Res.string.how_many_people), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                IconButton(onClick = { onPeopleChange(people - 1) }, enabled = people > 0) {
+                    Icon(Icons.Default.Remove, contentDescription = appString(Res.string.fewer_people))
+                }
+                Text(
+                    if (people == 0) appString(Res.string.filter_any) else people.toString(),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.widthIn(min = 40.dp)
+                )
+                IconButton(onClick = { onPeopleChange(people + 1) }, enabled = people < MAX_PEOPLE_FILTER) {
+                    Icon(Icons.Default.Add, contentDescription = appString(Res.string.more_people))
+                }
             }
+        }
+    }
+}
 
-            Spacer(modifier = Modifier.navigationBarsPadding().height(12.dp))
+@Composable
+private fun priceUnitName(formula: PricingFormulaFilter): String = appString(
+    when (formula) {
+        PricingFormulaFilter.HOURLY -> Res.string.unit_hour
+        PricingFormulaFilter.SHIFT_BASED -> Res.string.unit_shift
+        PricingFormulaFilter.DAY_BASED -> Res.string.unit_day
+        PricingFormulaFilter.MONTHLY -> Res.string.unit_month
+        PricingFormulaFilter.PER_ATTENDEE -> Res.string.unit_person
+    }
+)
+
+/**
+ * Price (owner: always visible, the pricing type asked inside): how it's rented, then the range in one unit (per hour,
+ * shift, day, month or person). The unit is the one way picked, else the one chosen here, else the first that has prices.
+ */
+@Composable
+private fun PriceFilterSection(
+    filterState: DiscoveryFilterState,
+    priceBoundsByFormula: Map<PricingFormulaFilter, ClosedFloatingPointRange<Float>>,
+    onSelectStrategies: (Set<PricingFormulaFilter>) -> Unit,
+    onPriceUnitChange: (PricingFormulaFilter?) -> Unit,
+    onPriceRangeChange: (ClosedFloatingPointRange<Float>?) -> Unit
+) {
+    FilterSection(appString(Res.string.price)) {
+        FilterLabel(appString(Res.string.how_it_s_rented))
+        FilterChoices {
+            PricingFormulaFilter.entries.forEach { formula ->
+                val selected = formula in filterState.selectedStrategies
+                FilterChoice(formulaLabel(formula), selected, {
+                    onSelectStrategies(if (selected) filterState.selectedStrategies - formula else filterState.selectedStrategies + formula)
+                })
+            }
+        }
+        val offered = PricingFormulaFilter.entries.filter {
+            it in priceBoundsByFormula && (filterState.selectedStrategies.isEmpty() || it in filterState.selectedStrategies)
+        }
+        val currentUnit = ExploreFilter.priceUnitOf(filterState)
+        val unit = currentUnit?.takeIf { it in offered } ?: offered.firstOrNull()
+        val bounds = unit?.let { priceBoundsByFormula[it] }
+        if (unit == null || bounds == null) {
+            Text(
+                appString(Res.string.no_prices_to_filter),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else {
+            if (offered.size > 1) {
+                FilterLabel(appString(Res.string.price_per))
+                FilterChoices {
+                    offered.forEach { formula -> FilterChoice(priceUnitName(formula), formula == unit, { onPriceUnitChange(formula) }) }
+                }
+            }
+            val range = filterState.priceRange.takeIf { currentUnit == unit } ?: bounds
+            val shown = range.start.coerceIn(bounds)..range.endInclusive.coerceIn(bounds)
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(appString(Res.string.price_range), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                Text(
+                    "$${shown.start.toInt()} – $${shown.endInclusive.toInt()}${formulaUnitLabel(unit)}",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            RangeSlider(
+                value = shown,
+                onValueChange = { picked ->
+                    // The unit shown becomes the filter's unit the moment the range moves.
+                    if (currentUnit != unit) onPriceUnitChange(unit)
+                    onPriceRangeChange(if (picked == bounds) null else picked)
+                },
+                valueRange = bounds,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+}
+
+/** Place: space type, division type, country and verified listings. */
+@Composable
+private fun PlaceFilterSection(
+    filterState: DiscoveryFilterState,
+    categoryOptions: List<SchemaItem>,
+    divisionTypeOptions: List<Level2Type>,
+    availableCountries: List<String>,
+    onSelectCategories: (Set<String>) -> Unit,
+    onSelectDivisionTypes: (Set<Level2Type>) -> Unit,
+    onSelectCountries: (Set<String>) -> Unit,
+    onToggleVerifiedOnly: (Boolean) -> Unit
+) {
+    FilterSection(appString(Res.string.place_filter)) {
+        FilterLabel(appString(Res.string.space_type))
+        FilterChoices {
+            categoryOptions.forEach { option ->
+                val selected = option.id in filterState.selectedCategoryIds
+                FilterChoice(option.name, selected, {
+                    onSelectCategories(if (selected) filterState.selectedCategoryIds - option.id else filterState.selectedCategoryIds + option.id)
+                })
+            }
+        }
+        FilterLabel(appString(Res.string.division_type))
+        FilterChoices {
+            divisionTypeOptions.forEach { type ->
+                val selected = type in filterState.selectedDivisionTypes
+                FilterChoice(localizedLabel(type.displayName), selected, {
+                    onSelectDivisionTypes(if (selected) filterState.selectedDivisionTypes - type else filterState.selectedDivisionTypes + type)
+                })
+            }
+        }
+        // Always offered: it used to hide unless listings spanned 2+ countries, which
+        // (with legacy listings' blank country) meant it never appeared.
+        MultiSelectDropdownField(
+            label = appString(Res.string.country),
+            options = (availableCountries + filterState.selectedCountries).distinct().sorted(),
+            selected = filterState.selectedCountries,
+            optionLabel = { it },
+            onSelectionChange = onSelectCountries,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.medium)
+                .toggleable(value = filterState.onlyVerified, role = Role.Switch, onValueChange = onToggleVerifiedOnly)
+                .padding(vertical = Spacing.xs),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+        ) {
+            Icon(Icons.Default.Verified, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+            Text(appString(Res.string.verified_only), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            Switch(checked = filterState.onlyVerified, onCheckedChange = null)
         }
     }
 }

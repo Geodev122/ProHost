@@ -106,7 +106,6 @@
     <string name="checking_google_play_for_updates">جارٍ البحث عن تحديثات في Google Play...</string>
     <string name="choose_a_day">اختر يومًا:</string>
     <string name="choose_a_shift">اختر مناوبة:</string>
-    <string name="choose_a_single_pricing_formula_to_filter">اختر صيغة تسعير واحدة للتصفية حسب السعر.</string>
     <string name="choose_file">اختر ملفًا</string>
     <string name="choose_one_or_more_priced_days">اختر يومًا أو أكثر من الأيام المسعّرة:</string>
     <string name="choose_one_or_more_priced_hours">اختر ساعة أو أكثر من الساعات المسعّرة:</string>
@@ -238,7 +237,6 @@
     <string name="failed_to_update_profile_please_try_again">تعذّر تحديث الملف الشخصي — يرجى المحاولة مرة أخرى</string>
     <string name="fewer_attendees">عدد حضور أقل</string>
     <string name="fill_all_hours">ملء كل الساعات</string>
-    <string name="filter_workspaces">تصفية المساحات</string>
     <string name="filters">الفلاتر</string>
     <string name="filters_x_active">الفلاتر، %1$s مفعّلة</string>
     <string name="financials">الماليّات</string>
@@ -426,7 +424,6 @@
     <string name="price_per_day_usd">السعر لكل يوم ($ دولار)</string>
     <string name="price_per_shift_usd">السعر لكل مناوبة ($ دولار)</string>
     <string name="price_range">نطاق السعر</string>
-    <string name="pricing_formula">صيغة التسعير</string>
     <string name="privacy">الخصوصية</string>
     <string name="privacy_policy">سياسة الخصوصية</string>
     <string name="pro_host">مضيف محترف</string>
@@ -1360,4 +1357,29 @@
     <string name="preparing_your_data">جارٍ تجهيز بياناتك…</string>
     <string name="download_my_data_once_an_hour">يمكنك تنزيل بياناتك مرة واحدة كل ساعة. يُرجى المحاولة لاحقًا.</string>
     <string name="download_my_data_failed">تعذّر تجهيز بياناتك. يُرجى المحاولة مرة أخرى.</string>
+    <!-- Explore filters (owner, 19 Dec 2026) -->
+    <string name="when_filter">متى</string>
+    <string name="any_day">أي يوم</string>
+    <string name="today">اليوم</string>
+    <string name="tomorrow">غداً</string>
+    <string name="pick_a_date">اختر تاريخاً</string>
+    <string name="time_of_day">الوقت</string>
+    <string name="any_time">أي وقت</string>
+    <string name="choose_hours">اختر الساعات</string>
+    <string name="when_filter_hint">تظهر فقط الأماكن المتاحة في هذا الوقت.</string>
+    <string name="people_filter">الأشخاص</string>
+    <string name="how_many_people">كم شخصاً</string>
+    <string name="people_filter_hint">تظهر الأماكن التي تتّسع لهذا العدد.</string>
+    <string name="fewer_people">أشخاص أقل</string>
+    <string name="more_people">أشخاص أكثر</string>
+    <string name="how_it_s_rented">طريقة الإيجار</string>
+    <string name="price_per">السعر لكل</string>
+    <string name="unit_hour">ساعة</string>
+    <string name="unit_shift">مناوبة</string>
+    <string name="unit_day">يوم</string>
+    <string name="unit_month">شهر</string>
+    <string name="unit_person">شخص</string>
+    <string name="no_prices_to_filter">لا توجد أسعار للتصفية بعد.</string>
+    <string name="place_filter">المكان</string>
+    <string name="clear_all">مسح الكل</string>
 </resources>

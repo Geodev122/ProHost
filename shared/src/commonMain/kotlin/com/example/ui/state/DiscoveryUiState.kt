@@ -21,8 +21,12 @@ enum class PricingFormulaFilter(val strategy: RentalStrategyType?) {
 
 /**
  * Filter criteria for space discovery. Every list is multi-select and means "any of";
- * an empty set means no restriction. [priceRange] only applies while exactly one
- * pricing formula is selected, because prices are only comparable within one unit.
+ * an empty set means no restriction. Room-level filters are applied by ui/util/ExploreFilter.kt.
+ *
+ * Price (owner, 19 Dec 2026: always visible): [priceRange] is read in [priceUnit] (per hour, shift, day, month or person),
+ * else in the single pricing formula picked; prices are only comparable within one unit.
+ * When: [date] (ISO) with [shift] or the hours [fromHour] until [toHour] (none = any time); the time needs a date.
+ * [people] = how many people (0 = any).
  */
 data class DiscoveryFilterState(
     val query: String = "",
@@ -31,10 +35,18 @@ data class DiscoveryFilterState(
     val selectedStrategies: Set<PricingFormulaFilter> = emptySet(),
     val priceRange: ClosedFloatingPointRange<Float>? = null,
     val onlyVerified: Boolean = false,
-    val selectedCountries: Set<String> = emptySet()
+    val selectedCountries: Set<String> = emptySet(),
+    val priceUnit: PricingFormulaFilter? = null,
+    val date: String? = null,
+    val shift: ShiftName? = null,
+    val fromHour: Int? = null,
+    val toHour: Int? = null,
+    val people: Int = 0
 ) {
     val activeFilterCount: Int
         get() = listOf(
+            date != null,
+            people > 0,
             selectedCategoryIds.isNotEmpty(),
             selectedDivisionTypes.isNotEmpty(),
             selectedStrategies.isNotEmpty(),
@@ -57,6 +69,8 @@ data class DiscoveryUiState(
     val availableCountries: List<String> = emptyList(),
     // Min..max price across live listings for the single selected formula, else null.
     val priceBounds: ClosedFloatingPointRange<Float>? = null,
+    // Min..max price across live listings for every pricing formula that has one (the price section's units).
+    val priceBoundsByFormula: Map<PricingFormulaFilter, ClosedFloatingPointRange<Float>> = emptyMap(),
     val filterState: DiscoveryFilterState = DiscoveryFilterState(),
     val isFilterSheetVisible: Boolean = false,
     val isMapViewActive: Boolean = false,

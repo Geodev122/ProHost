@@ -9,7 +9,8 @@ import com.example.data.repository.ProHostRepository
 import com.example.ui.state.DiscoveryFilterState
 import com.example.ui.state.DiscoveryUiState
 import com.example.ui.state.PricingFormulaFilter
-import com.example.ui.util.SpaceCalculationUtils
+import com.example.ui.util.ExploreFilter
+import com.example.ui.util.IsoDate
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
@@ -20,6 +21,12 @@ private const val SEARCH_DEBOUNCE_MS = 300L
 const val AUTO_LOAD_TARGET_MATCHES = 20
 // Upper bound on listings auto-loaded for one search, to keep a phone's memory in check.
 const val AUTO_LOAD_MAX_LISTINGS = 1000
+
+// The When filter reads each listing's accepted bookings (booking_occupancy); at most this many listings are followed at
+// once. A listing past the cap counts as having no bookings (its own page still shows the exact free times).
+const val MAX_OCCUPANCY_LISTINGS = 60
+// The people filter's top value.
+const val MAX_PEOPLE_FILTER = 200
 
 /** True when Explore should load another page for the active search (see auto-load). */
 fun shouldSearchMore(searchActive: Boolean, hasMore: Boolean, matches: Int, loaded: Int): Boolean =
@@ -56,6 +63,10 @@ class DiscoveryViewModel(
         .debounce(SEARCH_DEBOUNCE_MS)
         .onStart { emit(_filterState.value.query.trim()) }
 
+    // Accepted bookings per listing, followed only while the When filter has a date (see startOccupancyWhileDated).
+    private val _occupancy = MutableStateFlow<Map<String, List<BookingRequest>>>(emptyMap())
+    private val occupancyListeners = mutableMapOf<String, com.example.data.gateway.ListenerHandle>()
+
     // Combined UI State Flow
     val uiState: StateFlow<DiscoveryUiState> = combine(
         repository.spaces,
@@ -66,7 +77,8 @@ class DiscoveryViewModel(
         repository.hasLoadedSpacesOnce,
         debouncedQuery,
         repository.spacesLoadError,
-        repository.hasMoreSpaces
+        repository.hasMoreSpaces,
+        _occupancy
     ) { values ->
         val spaces = (values[0] as? List<*>)?.filterIsInstance<SpaceListing>() ?: emptyList()
         val filter = values[1] as DiscoveryFilterState
@@ -77,6 +89,7 @@ class DiscoveryViewModel(
         val query = values[6] as String
         val loadError = values[7] as String?
         val hasMore = values[8] as Boolean
+        val occupancy: Map<*, *> = values[9] as? Map<*, *> ?: emptyMap<String, List<BookingRequest>>()
         val savedIds = user?.savedSpaceIds ?: emptyList()
 
         // isOwnerPackageLapsed hides a listing from a fresh Discovery browse (the
@@ -89,10 +102,10 @@ class DiscoveryViewModel(
             it.status == ListingStatus.ACTIVE && !it.isOwnerSuspended && !it.isOwnerPackageLapsed && it.ownerId !in blocked
         }
         val tokens = query.lowercase().split(Regex("\\s+")).filter { it.isNotBlank() }
-        val singleStrategy = filter.selectedStrategies.singleOrNull()
-        val priceRange = filter.priceRange.takeIf { singleStrategy != null }
-        val divisionLevelFilterActive = filter.selectedDivisionTypes.isNotEmpty() ||
-            filter.selectedStrategies.isNotEmpty() || priceRange != null
+        // Room-level filters (division type, how it's rented, price, people, When): ui/util/ExploreFilter.kt.
+        val roomFilterActive = ExploreFilter.hasRoomFilter(filter)
+        val today = IsoDate.todayIso()
+        val nowHour = IsoDate.nowHour()
 
         val matchingSubdivisionIds = mutableMapOf<String, Set<String>>()
         val filtered = liveSpaces.filter { space ->
@@ -103,27 +116,19 @@ class DiscoveryViewModel(
             val matchesCountry = filter.selectedCountries.isEmpty() || effectiveCountry(space) in filter.selectedCountries
             if (!(matchesQuery && matchesType && matchesVerified && matchesCountry)) return@filter false
 
-            val matchingUnits = rentableUnits(space).filter { unit ->
-                (filter.selectedDivisionTypes.isEmpty() || unit.divisionType in filter.selectedDivisionTypes) &&
-                    (filter.selectedStrategies.isEmpty() || unit.formula in filter.selectedStrategies) &&
-                    (priceRange == null || (unit.price != null && unit.price.toFloat() in priceRange))
+            val bookings = (occupancy[space.id] as? List<*>)?.filterIsInstance<BookingRequest>().orEmpty()
+            val matchingUnits = ExploreFilter.units(space).filter { unit ->
+                ExploreFilter.matches(unit, filter, today, nowHour, bookings)
             }
-            if (divisionLevelFilterActive && space.subdivisions.isNotEmpty()) {
+            if (roomFilterActive && space.subdivisions.isNotEmpty()) {
                 matchingSubdivisionIds[space.id] = matchingUnits.mapNotNull { it.subdivisionId }.toSet()
             }
             matchingUnits.isNotEmpty()
         }
 
-        val priceBounds = singleStrategy?.let { strategy ->
-            val prices = liveSpaces.flatMap { rentableUnits(it) }
-                .filter { it.formula == strategy }
-                .mapNotNull { it.price?.toFloat() }
-            if (prices.isEmpty()) null else {
-                val min = kotlin.math.floor(prices.min())
-                val max = kotlin.math.ceil(prices.max())
-                min..(if (max > min) max else min + 1f)
-            }
-        }
+        // Slider bounds per price unit, over every live listing (they stay put while other filters change).
+        val priceBoundsByFormula = ExploreFilter.priceBounds(liveSpaces.flatMap { ExploreFilter.units(it) })
+        val priceBounds = ExploreFilter.priceUnitOf(filter)?.let { priceBoundsByFormula[it] }
 
         val searchActive = tokens.isNotEmpty() || filter.activeFilterCount > 0
         val searchingMore = shouldSearchMore(searchActive, hasMore, filtered.size, spaces.size)
@@ -134,6 +139,7 @@ class DiscoveryViewModel(
             availableDivisionTypes = Level2Type.entries.toList(),
             availableCountries = liveSpaces.map { effectiveCountry(it) }.distinct().sorted(),
             priceBounds = priceBounds,
+            priceBoundsByFormula = priceBoundsByFormula,
             filterState = filter,
             isFilterSheetVisible = sheetVisible,
             isMapViewActive = mapActive,
@@ -187,48 +193,42 @@ class DiscoveryViewModel(
         }
     }
 
+    // The When filter needs each listing's accepted bookings: follow booking_occupancy for the live listings only while a
+    // date is set, and stop as soon as it is cleared (no reads when nobody filters by date).
+    private fun startOccupancyWhileDated() {
+        viewModelScope.launch {
+            runCatching {
+                combine(_filterState.map { it.date != null }.distinctUntilChanged(), repository.spaces) { dated, spaces ->
+                    if (!dated) emptySet<String>() else spaces.asSequence()
+                        .filter { it.status == ListingStatus.ACTIVE }
+                        .map { it.id }
+                        .take(MAX_OCCUPANCY_LISTINGS)
+                        .toSet()
+                }.distinctUntilChanged().collect { followOccupancy(it) }
+            }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+        }
+    }
+
+    private fun followOccupancy(spaceIds: Set<String>) {
+        (occupancyListeners.keys - spaceIds).forEach { id -> occupancyListeners.remove(id)?.remove() }
+        _occupancy.update { it.filterKeys { id -> id in spaceIds } }
+        (spaceIds - occupancyListeners.keys).forEach { id ->
+            repository.firestoreService.listenOccupancy(id) { list -> _occupancy.update { it + (id to list) } }
+                ?.let { occupancyListeners[id] = it }
+        }
+    }
+
     init {
         startAnalytics()
         startAutoLoad()
+        startOccupancyWhileDated()
     }
 
-    /** One bookable unit: a division, or the whole space when it has no divisions. */
-    private data class RentableUnit(
-        val subdivisionId: String?,
-        val divisionType: Level2Type?,
-        val formula: PricingFormulaFilter,
-        // In the formula's own unit: per person for PER_ATTENDEE.
-        val price: Double?
-    )
-
-    private fun rentableUnits(space: SpaceListing): List<RentableUnit> =
-        if (space.subdivisions.isNotEmpty()) {
-            space.subdivisions.map { sub ->
-                // A per-attendee room's slot prices are availability markers; its real price
-                // is per person, so it is its own formula with its cheapest tier as the price.
-                if (com.example.ui.util.AttendeePricing.isPerAttendee(sub)) {
-                    RentableUnit(
-                        sub.id, sub.type, PricingFormulaFilter.PER_ATTENDEE,
-                        com.example.ui.util.AttendeePricing.tiersFor(sub).minOfOrNull { it.pricePerAttendeeUsd }
-                    )
-                } else {
-                    RentableUnit(
-                        sub.id, sub.type, PricingFormulaFilter.of(sub.pricing.strategyType),
-                        SpaceCalculationUtils.lowestPriceFor(sub.pricing)?.amount
-                    )
-                }
-            }
-        } else {
-            listOf(
-                RentableUnit(
-                    subdivisionId = null,
-                    divisionType = null,
-                    formula = PricingFormulaFilter.of(space.pricing.strategyType),
-                    price = SpaceCalculationUtils.lowestPriceFor(space.pricing)?.amount
-                        ?: space.baseMonthlyRateUsd.takeIf { it > 0.0 }
-                )
-            )
-        }
+    override fun onCleared() {
+        occupancyListeners.values.forEach { it.remove() }
+        occupancyListeners.clear()
+        super.onCleared()
+    }
 
     // Listings saved before the country field existed have it blank; they are all in
     // Lebanon (governorate is the Lebanese enum), so they still match a country filter.
@@ -269,17 +269,54 @@ class DiscoveryViewModel(
     }
 
     fun setFormulaFilter(strategies: Set<PricingFormulaFilter>) {
-        // A price range is only meaningful within one formula's unit — drop it when
-        // the formula selection changes.
-        _filterState.update {
-            it.copy(selectedStrategies = strategies, priceRange = if (strategies == it.selectedStrategies) it.priceRange else null)
+        // A price range is read in one unit: the price unit stays only while it is among the ways picked, and the range
+        // goes when the unit it was read in changes.
+        _filterState.update { old ->
+            val unit = old.priceUnit?.takeIf { strategies.isEmpty() || it in strategies }
+            val next = old.copy(selectedStrategies = strategies, priceUnit = unit)
+            next.copy(priceRange = old.priceRange.takeIf { ExploreFilter.priceUnitOf(next) == ExploreFilter.priceUnitOf(old) })
         }
         com.example.analytics.AnalyticsTracker.filterApply("strategy", strategies.map { it.name }.sorted().joinToString(",").ifEmpty { "any" })
     }
 
+    /** The unit the price range is read in (per hour, shift, day, month or person); a new unit starts with no range. */
+    fun setPriceUnit(unit: PricingFormulaFilter?) {
+        if (_filterState.value.priceUnit == unit) return
+        _filterState.update { it.copy(priceUnit = unit, priceRange = null) }
+        com.example.analytics.AnalyticsTracker.filterApply("price_unit", unit?.name ?: "any")
+    }
+
+    /** A range in the current price unit ([ExploreFilter.priceUnitOf]); without a unit there is nothing to read it in. */
     fun setPriceRange(range: ClosedFloatingPointRange<Float>?) {
-        _filterState.update { it.copy(priceRange = range) }
+        _filterState.update { state -> state.copy(priceRange = if (ExploreFilter.priceUnitOf(state) != null) range else null) }
         com.example.analytics.AnalyticsTracker.filterApply("price", range?.let { "${it.start.toInt()}-${it.endInclusive.toInt()}" } ?: "any")
+    }
+
+    /** When: a day (ISO) or null for any day. Clearing the day clears its time too. */
+    fun setDate(date: String?) {
+        _filterState.update {
+            if (date == null) it.copy(date = null, shift = null, fromHour = null, toHour = null) else it.copy(date = date)
+        }
+        val today = IsoDate.todayIso()
+        com.example.analytics.AnalyticsTracker.filterApply(
+            "date",
+            when (date) { null -> "any"; today -> "today"; IsoDate.addDays(today, 1) -> "tomorrow"; else -> "later" }
+        )
+    }
+
+    /** When, time of day: a [shift], or the hours [fromHour] until [toHour], or neither for any time. */
+    fun setTime(shift: ShiftName?, fromHour: Int?, toHour: Int?) {
+        val hours = if (shift == null && fromHour != null && toHour != null && toHour > fromHour) fromHour to toHour else null
+        _filterState.update { it.copy(shift = shift, fromHour = hours?.first, toHour = hours?.second) }
+        com.example.analytics.AnalyticsTracker.filterApply("time", shift?.name ?: hours?.let { "hours" } ?: "any")
+    }
+
+    /** How many people (0 = any). */
+    fun setPeople(people: Int) {
+        val value = people.coerceIn(0, MAX_PEOPLE_FILTER)
+        if (_filterState.value.people == value) return
+        _filterState.update { it.copy(people = value) }
+        com.example.analytics.AnalyticsTracker.filterApply("people", value.toString())
     }
 
     fun toggleVerifiedOnly(verifiedOnly: Boolean) {
@@ -331,8 +368,9 @@ class DiscoveryViewModel(
     }
 
     fun resetFilters() {
-        // Keep what the user typed — Reset is about the filter sheet.
-        _filterState.update { DiscoveryFilterState(query = it.query) }
+        // Clear removes everything, the search too (owner, 19 Dec 2026).
+        if (_filterState.value.query.isNotBlank()) com.example.analytics.AnalyticsTracker.searchClear()
+        _filterState.value = DiscoveryFilterState()
         com.example.analytics.AnalyticsTracker.filterReset()
     }
 

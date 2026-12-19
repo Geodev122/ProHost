@@ -816,3 +816,8 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   public); WhatsApp owner alerts already live and switchable in the agent console; Play Console items checked, Location Permissions
   declaration due 27 Jan 2027 (browser-only); Explore filters cover every pricing type in the data, missing date/shift/time/people
   filters offered for his go. New read-only Maintenance task `listingoptions` (pricing types, division types, shifts, price spans).
+- 19 Dec 2026 — Explore filters (owner's go, voice 20:26Z): `ui/util/ExploreFilter.kt` (pure room-level filters: division type, how
+  it's rented, price in one unit, people, When via `DateSlots`), `DiscoveryFilterState` gains `priceUnit`/`date`/`shift`/`fromHour`/
+  `toHour`/`people`, `DiscoveryViewModel` follows `booking_occupancy` only while a day is set, Clear resets everything, the map gets only
+  matching rooms, new sectioned filter window (24 strings EN + AR, 3 unused removed, iOS catalog regenerated). Tests
+  `ExploreFilterTest`, `DiscoveryFiltersViewModelTest`; renders `filters` (approved) and new `filters_2` (filled in).

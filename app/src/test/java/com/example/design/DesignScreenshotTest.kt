@@ -399,6 +399,7 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
             "profile_details" -> user?.let { ProfileDetailsPage(viewModel = vm, user = it, onClose = {}) }
             "registration" -> LoginAuthScreen(onLoginSuccess = {}, resumeAtRegistration = true, authViewModel = AuthViewModel(vm.repository))
             "filters" -> ExploreWithFilters()
+            "filters_2" -> ExploreWithFilters(filled = true)
             "availability_sheet" -> SpaceDetailsScreenContent(
                 space = mockSpace1, viewModel = vm, acceptedBookings = emptyList(),
                 myRequestsForThisSpace = emptyList(), selectedFormula = mockFormula1,
@@ -456,12 +457,28 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
         }
     }
 
-    /** Explore list with the filter sheet open (same data as the explore_list preview). */
+    /**
+     * Explore list with the filter window open (same data as the explore_list preview): empty, or [filled] in (tomorrow
+     * morning, 3 people, hourly rooms up to a price) to show every section in use.
+     */
     @Composable
-    private fun ExploreWithFilters() {
+    private fun ExploreWithFilters(filled: Boolean = false) {
+        val spaces = listOf(mockSpace1, mockSpace2, mockSpace3)
+        val bounds = com.example.ui.util.ExploreFilter.priceBounds(spaces.flatMap { com.example.ui.util.ExploreFilter.units(it) })
+        val filter = if (!filled) com.example.ui.state.DiscoveryFilterState() else {
+            val unit = bounds.keys.minByOrNull { it.ordinal }
+            com.example.ui.state.DiscoveryFilterState(
+                date = com.example.ui.util.IsoDate.addDays(com.example.ui.util.IsoDate.todayIso(), 1),
+                shift = com.example.data.model.ShiftName.MORNING,
+                people = 3,
+                selectedStrategies = setOfNotNull(unit),
+                priceRange = unit?.let { bounds[it] }?.let { it.start..(it.start + (it.endInclusive - it.start) / 2f) }
+            )
+        }
         DiscoveryScreenContent(
-            spaces = listOf(mockSpace1, mockSpace2, mockSpace3),
-            filterState = com.example.ui.state.DiscoveryFilterState(),
+            spaces = spaces,
+            filterState = filter,
+            priceBoundsByFormula = bounds,
             savedSpaceIds = listOf(mockSpace1.id),
             isMapView = false,
             showFilterSheet = true,
@@ -520,7 +537,7 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
         val OVERLAYS = listOf(
             "splash", "auth_welcome", "auth_providers_signin", "auth_providers_create", "auth_email", "auth_password_signin",
             "auth_password_create", "auth_forgot", "auth_reset_sent", "registration", "registration_2", "registration_3",
-            "profile_verify_email", "profile_details", "filters", "availability_sheet", "request_sent", "requirements",
+            "profile_verify_email", "profile_details", "filters", "filters_2", "availability_sheet", "request_sent", "requirements",
             "requirements_host", "rebook", "edit_booking", "cancel_booking", "country_picker", "legal_documents", "notifications",
             "analytics_consent", "delete_account", "redeem_code", "reject_request", "request_detail", "change_price",
             "listing_wizard_1", "listing_wizard_2", "listing_wizard_3", "listing_wizard_3_empty", "listing_division_sheet",
@@ -583,6 +600,7 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
             "explore_list" to (UserRole.SPECIALIST to com.example.ui.navigation.AppNavTab.SearchMap),
             "explore_map" to (UserRole.SPECIALIST to com.example.ui.navigation.AppNavTab.SearchMap),
             "filters" to (UserRole.SPECIALIST to com.example.ui.navigation.AppNavTab.SearchMap),
+            "filters_2" to (UserRole.SPECIALIST to com.example.ui.navigation.AppNavTab.SearchMap),
             "saved" to (UserRole.SPECIALIST to com.example.ui.navigation.AppNavTab.MyFavorites),
             "my_rentals" to (UserRole.SPECIALIST to com.example.ui.navigation.AppNavTab.ProfessionalRentals),
             "profile" to (UserRole.SPECIALIST to com.example.ui.navigation.AppNavTab.ProfessionalProfile),

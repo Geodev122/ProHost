@@ -1589,3 +1589,8 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   Sent him the way to Play Console › App content › Actions needed › Location permissions (Google's own App content link from Play's
   3 Nov mail; untested from here) and asked which filters to add: "When" (date + shift or time), number of people, price range always
   visible (recommended: all three). Nothing built or released yet.
+- 19 Dec 2026 — Owner (voice 20:26Z, his other chat): add all three filters and make the filter window clear and organised; every
+  filter must really change the list and the map, alone or together; Clear removes everything. Built on `claude/sharp-clarke-w4rlh2`
+  (not released, his go needed): When (day + shift or hours, free rooms only, `DateSlots` + `booking_occupancy` read only while a day is
+  set), People (stepper; rooms without a stated capacity stay in), Price always visible (how it's rented + unit + range), sectioned
+  fixed-height window with pinned Clear all / Show N results, map now shows only the matching rooms, Arabic pricing-type names fixed.

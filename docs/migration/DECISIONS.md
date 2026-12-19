@@ -176,6 +176,22 @@ had changed one digit on the profile and Delete account (15 renders, gate run 48
 - **Decided (owner, 19 Dec): fix what is found on the way.** «اذا طلع في اي باج او اي شيء غلط او اي شيء بده تصحيح، تحسين بالثيم واليو
   اي، زبطه قول لي» — bugs and theme/UI corrections found while doing this are fixed on the same branch and each is listed in his
   review; none ships before his go.
+- **Decided (owner, 19 Dec 20:26Z, voice, his other chat): all three new Explore filters, and a proper filter window.** «زيد كل
+  الفلترز اللي عم تحكي عنهم انت، وتأكد بالاخر انه يكون الفلتر ويندو عنده proper UI، well organized، واضح، سلس. وكل الفلترز الموجودين
+  واللي عم بتزيدهم functional عن جد بغيره بالليستينجز. on both list و map view. وكلهم able انه يكون يا كلهم عم بيشتغلوا مع بعضهم، او اذا
+  حتى استعمل وحدة بس عم تمشي وحدة بس. وكلير، كون عم بتشيل كل شيء.» Built on the branch, not released until his go:
+  (1) **When**: Any day / Today / Tomorrow / Pick a date, then Any time / Morning 8–12 / Mid 12–16 / Evening 16–20 / Night 20–24 /
+  Choose hours (From, To); only rooms free then show, by the same rules the availability sheet books with (`DateSlots`; accepted
+  bookings from `booking_occupancy`, read only while a day is set, at most 60 listings; today's started times don't count).
+  A shift room asked for a shift needs that shift free; other rooms need every hour of the time covered; a monthly room needs a month
+  from that day free. (2) **People**: a stepper (Any, 1–200); per-person rooms take their tier range; other rooms up to their stated
+  capacity, and **a room with no stated capacity stays in** (on 19 Dec no live room stated one, so a strict rule would empty Explore;
+  asking hosts for capacity is his call). (3) **Price always visible**: "How it's rented" chips, then "Price per" (hour, shift, day,
+  month, person; only units live rooms use) and the range; a room's price is its lowest, as on its card. (4) The window: one
+  fixed-height sheet with sections When · People · Price · Place (space type and division type as chips, country, Verified switch),
+  a pinned footer **Clear all** (clears every filter and the search) + **Show N results** (N = the cards the list shows).
+  (5) **Map fix**: the map now shows only the matching rooms (it showed every room of a matching listing). (6) Fixes on the way:
+  the pricing-type names were English in Arabic; three unused strings removed.
 
 ## Owner decisions, 14 Dec 2026 (§132, sales agent platform Part B)
 - **Phone invites are a WhatsApp join link** (owner chose "WhatsApp join link (Recommended)"): `inviteAccount` with a phone number
