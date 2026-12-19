@@ -1553,3 +1553,5 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   requests, rentals, My Listings, sign-in, the wizard and legal pages in a centred column; dialogs capped. Tablet renders of every page:
   workflow "Design Screenshots", input `tablet=true` (834 × 1194 EN + AR, 1194 × 834); it fails if any page has no tablet layout.
   Waiting on the owner: iPad in this release? the five texts first? and his look at the tablet renders before it is switched on.
+- 19 Dec 2026 — Five app texts sent to the owner for review (his other chat): what changed, the checks (Parity Gate 285 compared,
+  0 unexpected), draft EN/AR release notes, the release steps at his go (merge, Android 1.0.62, iOS 1.0.6). Nothing released.
