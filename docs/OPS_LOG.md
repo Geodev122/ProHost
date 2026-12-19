@@ -1529,8 +1529,9 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   Lyria/Imagen deletion is on main since 6bff1ac; still missing the Cloud-TTS-only voiceover, the CI guard and 2 unused JSONs;
   merging conflicts in 5 files). Play: trader status confirmed by Play's 5 Nov mail; Data safety edited 22 Nov; the location
   declaration can't be read from outside (C11 waits for the owner's look).
-- 19 Dec 2026 — **42 branches fully in main deleted** (owner's Allow, sent from his other chat): each re-checked (no commit outside
-  `main`) right before deletion. Last commits, to recreate any (`git push origin <sha>:refs/heads/<name>`):
+- 19 Dec 2026 — **42 branches fully in main, to delete** (owner's Allow, sent from his other chat): each re-checked (no commit outside
+  `main`; tip unchanged); the delete was refused here (this session may push only its own branch, HTTP 403), so the owner deletes them
+  on GitHub. Last commits, to recreate any (`git push origin <sha>:refs/heads/<name>`):
   archive/prohost-ui-refinement-sync-2026-09-21 086721e9e4; claude/prohost-ui-refinement-sync-c7c985 086721e9e4; 
   claude/fervent-albattani-npbvn9 0885da0520; claude/legal-pages-worldwide-compliance 0885da0520; claude/gcp-hardening-2026-11-04 
   0257c23aa3; claude/hostingcheck-compact 4999e055aa; claude/hostingcheck-compact-2 cf919b5241; claude/play-canary-maintenance 
