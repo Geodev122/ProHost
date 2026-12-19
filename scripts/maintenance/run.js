@@ -3000,11 +3000,13 @@ async function contentfeed(db, arg) {
 // listingoptions (read-only, owner 19 Dec 2026): which booking and pricing options the listings really use, to compare with Explore's
 // filters. Counts only (no names, ids or owners). Live = status ACTIVE; every division counts once.
 async function listingoptions(db) {
-  const snap = await db.collection("workspace_listings").select("status", "spaceType", "subdivisions").get();
+  const snap = await db.collection("workspace_listings").select("status", "spaceType", "subdivisions", "pricing", "capacity", "schedule").get();
   const by = (m, k) => m.set(k, (m.get(k) || 0) + 1);
   const status = new Map(), space = new Map(), formula = new Map(), divType = new Map(), shifts = new Map(), mode = new Map();
   const prices = new Map();
-  let live = 0, divisions = 0;
+  let live = 0, divisions = 0, whole = 0, withCapacity = 0, maxCapacity = 0;
+  const wholeFormula = new Map(), openDays = new Map();
+  const cap = (c) => { if (typeof c === "number" && c > 0) { withCapacity++; maxCapacity = Math.max(maxCapacity, c); } };
   const addPrice = (f, v) => { if (typeof v === "number" && v > 0) { const r = prices.get(f) || [v, v]; prices.set(f, [Math.min(r[0], v), Math.max(r[1], v)]); } };
   for (const d of snap.docs) {
     const x = d.data();
@@ -3012,8 +3014,11 @@ async function listingoptions(db) {
     if (x.status !== "ACTIVE") continue;
     live++;
     by(space, x.spaceType || "(none)");
+    for (const day of (x.schedule && x.schedule.operatingDays) || []) by(openDays, day);
+    if (!Array.isArray(x.subdivisions) || !x.subdivisions.length) { whole++; by(wholeFormula, (x.pricing && x.pricing.strategyType) || "(none)"); cap(x.capacity); }
     for (const sub of Array.isArray(x.subdivisions) ? x.subdivisions : []) {
       divisions++;
+      cap(sub.capacity);
       by(divType, sub.type || "(none)");
       const perAttendee = sub.pricingMode === "PER_ATTENDEE";
       by(mode, perAttendee ? "PER_ATTENDEE" : "STRATEGY_BASED");
@@ -3034,6 +3039,8 @@ async function listingoptions(db) {
   notice(`listingoptions: live divisions by type: ${fmt(divType)}`);
   notice(`listingoptions: live listings by space type: ${fmt(space)}`);
   notice(`listingoptions: shift names used: ${fmt(shifts)}; pricing mode: ${fmt(mode)}`);
+  const occ = await db.collection("booking_occupancy").count().get().then((c) => c.data().count).catch(() => "?");
+  notice(`listingoptions: whole-place listings ${whole} (${fmt(wholeFormula)}); rooms or places with a capacity ${withCapacity} of ${divisions + whole} (max ${maxCapacity}); open days ${fmt(openDays)}; accepted bookings (occupancy) ${occ}`);
   notice(`listingoptions: price span per formula (USD): ${[...prices.entries()].map(([k, r]) => `${k} ${r[0]}–${r[1]}`).join(", ") || "none"}`);
 }
 
