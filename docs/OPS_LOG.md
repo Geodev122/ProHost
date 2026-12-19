@@ -1594,3 +1594,5 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   (not released, his go needed): When (day + shift or hours, free rooms only, `DateSlots` + `booking_occupancy` read only while a day is
   set), People (stepper; rooms without a stated capacity stay in), Price always visible (how it's rented + unit + range), sectioned
   fixed-height window with pinned Clear all / Show N results, map now shows only the matching rooms, Arabic pricing-type names fixed.
+  CI green on ab29de39 (unit tests, Parity Gate 285/0 not identical, 6 tablet renders all in tablet layout, iOS, Admin Web). Proof
+  sent to the owner's chat; release still held for his go.

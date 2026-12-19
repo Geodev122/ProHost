@@ -821,3 +821,6 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   `toHour`/`people`, `DiscoveryViewModel` follows `booking_occupancy` only while a day is set, Clear resets everything, the map gets only
   matching rooms, new sectioned filter window (24 strings EN + AR, 3 unused removed, iOS catalog regenerated). Tests
   `ExploreFilterTest`, `DiscoveryFiltersViewModelTest`; renders `filters` (approved) and new `filters_2` (filled in).
+  Verified on ab29de39: unit tests + build + R8 green (626 run, 0 failed); Parity Gate run 50538822882 "285 compared, 0 not
+  identical, 5 extra, 75 approved"; tablet run 50540621221 "6 tablet renders checked; without a tablet layout: none"
+  (refs/design-shots/tablet-1219-filters); iOS CI, Admin Web, Migration Checks green. Not released (owner's go).
