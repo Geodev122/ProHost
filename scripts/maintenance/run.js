@@ -2997,6 +2997,46 @@ async function contentfeed(db, arg) {
   show(next);
 }
 
+// listingoptions (read-only, owner 19 Dec 2026): which booking and pricing options the listings really use, to compare with Explore's
+// filters. Counts only (no names, ids or owners). Live = status ACTIVE; every division counts once.
+async function listingoptions(db) {
+  const snap = await db.collection("workspace_listings").select("status", "spaceType", "subdivisions").get();
+  const by = (m, k) => m.set(k, (m.get(k) || 0) + 1);
+  const status = new Map(), space = new Map(), formula = new Map(), divType = new Map(), shifts = new Map(), mode = new Map();
+  const prices = new Map();
+  let live = 0, divisions = 0;
+  const addPrice = (f, v) => { if (typeof v === "number" && v > 0) { const r = prices.get(f) || [v, v]; prices.set(f, [Math.min(r[0], v), Math.max(r[1], v)]); } };
+  for (const d of snap.docs) {
+    const x = d.data();
+    by(status, x.status || "(none)");
+    if (x.status !== "ACTIVE") continue;
+    live++;
+    by(space, x.spaceType || "(none)");
+    for (const sub of Array.isArray(x.subdivisions) ? x.subdivisions : []) {
+      divisions++;
+      by(divType, sub.type || "(none)");
+      const perAttendee = sub.pricingMode === "PER_ATTENDEE";
+      by(mode, perAttendee ? "PER_ATTENDEE" : "STRATEGY_BASED");
+      const p = sub.pricing || {};
+      const legacy = Array.isArray(sub.rentalStrategies) && sub.rentalStrategies.length ? sub.rentalStrategies[0].strategy : null;
+      const f = perAttendee ? "PER_ATTENDEE" : (p.strategyType || legacy || "(none)");
+      by(formula, f);
+      if (perAttendee) for (const t of sub.attendeeTiers || []) addPrice(f, t.pricePerAttendeeUsd);
+      else if (f === "MONTHLY") addPrice(f, p.monthly && p.monthly.rateUsd);
+      else if (f === "HOURLY") for (const v of Object.values((p.hourly && p.hourly.cellPrices) || {})) addPrice(f, v);
+      else if (f === "SHIFT_BASED") for (const sh of (p.shiftBased && p.shiftBased.shifts) || []) { by(shifts, sh.name || "(none)"); for (const [k, v] of Object.entries(sh)) if (/price/i.test(k)) addPrice(f, v); }
+      else if (f === "DAY_BASED") JSON.stringify(p.dayBased || {}, (k, v) => { if (/price|rate/i.test(k) && typeof v === "number") addPrice(f, v); return v; });
+    }
+  }
+  const fmt = (m) => [...m.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(", ") || "none";
+  notice(`listingoptions: ${snap.size} listings (${fmt(status)}); live ${live}, live divisions ${divisions}`);
+  notice(`listingoptions: live divisions by pricing formula: ${fmt(formula)}`);
+  notice(`listingoptions: live divisions by type: ${fmt(divType)}`);
+  notice(`listingoptions: live listings by space type: ${fmt(space)}`);
+  notice(`listingoptions: shift names used: ${fmt(shifts)}; pricing mode: ${fmt(mode)}`);
+  notice(`listingoptions: price span per formula (USD): ${[...prices.entries()].map(([k, r]) => `${k} ${r[0]}–${r[1]}`).join(", ") || "none"}`);
+}
+
 (async () => {
   require(`${LIB}/lib/admin`);
   const db = admin.firestore();
@@ -3065,5 +3105,6 @@ async function contentfeed(db, arg) {
   else if (task === "adaptermail") await adaptermail(db, arg);
   else if (task === "salesadapter") await salesadapter(db, arg);
   else if (task === "researchpurge") await researchpurge(db, arg);
+  else if (task === "listingoptions") await listingoptions(db);
   else throw new Error(`unknown task ${task}`);
 })().catch((e) => { fail(`${e && e.message}`); process.exit(1); });
