@@ -73,3 +73,9 @@
   (`SpaceListing.awaitsHostApproval`, read from the server-only `preparedByAgent` / `approvedByHostAt`) shows `AgentDraftBanner` (the
   shared `ProHostAlertBanner`; Review → the draft's Manage page with a live plan, else Premium) and takes the place of Red December.
   `pro-host.tech/join/*` is an App Link / Universal Link next to `/listing/*` (manifest, `public/.well-known/apple-app-site-association`).
+- Tablet layout (owner, 19 Dec 2026: "the app should look different on tablets"; every screen, reviewed before release; in
+  progress). The window's width gives `LocalLayoutClass` (`ui/util/AdaptiveLayout.kt`: PHONE < 600 dp, TABLET 600–839,
+  TABLET_WIDE ≥ 840), provided once by `ProHostAppRoot` (`ProvideLayoutClass`). Tablets show the tabs as `ProHostNavRail` on the
+  start edge instead of the floating pill. Everything sits behind `AdaptiveLayout.tabletEnabled`, which stays **false** until every
+  screen has its tablet layout and the owner has seen it; while false, `ProvideLayoutClass` adds nothing, so phones are unchanged.
+  Phones never change: every tablet rule starts at 600 dp (`AdaptiveLayoutTest`).

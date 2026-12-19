@@ -51,6 +51,7 @@ import com.example.shared.resources.your_account_has_been_suspended_by_prohost
 import com.example.shared.resources.your_package_is_active_publish_a_workspace
 import com.example.ui.util.appString
 import com.example.ui.util.localizedLabel
+import com.example.ui.util.isTablet
 import com.example.ui.util.sharedText
 
 /**
@@ -133,9 +134,37 @@ private fun allowedTabIdsForRole(role: UserRole): Set<String> {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** The app on every platform. Measures the window first, so every screen can read its tablet layout ([LocalLayoutClass]). */
 @Composable
 fun ProHostAppRoot(
+    deepLinkTab: String? = null,
+    deepLinkBookingId: String? = null,
+    deepLinkSpaceId: String? = null,
+    deepLinkRoomId: String? = null,
+    deepLinkNonce: Long = 0L,
+    emailVerifiedDeepLink: Boolean = false,
+    inAppUpdateManager: com.example.util.AppUpdater? = null,
+    slots: AppRootSlots,
+    viewModel: ProHostViewModel = viewModel { ProHostViewModel() }
+) {
+    ProvideLayoutClass {
+        ProHostAppRootContent(
+            deepLinkTab = deepLinkTab,
+            deepLinkBookingId = deepLinkBookingId,
+            deepLinkSpaceId = deepLinkSpaceId,
+            deepLinkRoomId = deepLinkRoomId,
+            deepLinkNonce = deepLinkNonce,
+            emailVerifiedDeepLink = emailVerifiedDeepLink,
+            inAppUpdateManager = inAppUpdateManager,
+            slots = slots,
+            viewModel = viewModel
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ProHostAppRootContent(
     deepLinkTab: String? = null,
     deepLinkBookingId: String? = null,
     deepLinkSpaceId: String? = null,
@@ -628,8 +657,10 @@ fun ProHostAppRoot(
                         }
                     }
                 }
+                // Tablets (owner, 19 Dec 2026): the same tabs as a rail on the start edge instead of the floating pill.
+                val useNavRail = showBottomNav && LocalLayoutClass.current.isTablet
                 val bottomNavInset = when {
-                    !showBottomNav -> 0.dp
+                    !showBottomNav || useNavRail -> 0.dp
                     bottomNavCollapsed -> BottomNavCollapsedInset
                     else -> BottomNavFloatingInset
                 }
@@ -645,7 +676,7 @@ fun ProHostAppRoot(
                         )
                 ) {
                   CompositionLocalProvider(LocalBottomNavInset provides bottomNavInset) {
-                    Column(modifier = Modifier.fillMaxSize()) {
+                    Column(modifier = Modifier.fillMaxSize().padding(start = if (useNavRail) NavRailWidth else 0.dp)) {
                         // In-App Update persistent banner when downloading or downloaded
                         InAppUpdateBanner(
                             updateState = updateState,
@@ -871,7 +902,15 @@ fun ProHostAppRoot(
                         }
                     }
                   }
-                    if (showBottomNav) {
+                    if (useNavRail) {
+                        ProHostNavRail(
+                            tabs = roleTabs,
+                            activeTabId = activeTabId,
+                            onTabSelected = { navigateTo(it) },
+                            highlightWithSecondary = currentRole == UserRole.PRO_HOST,
+                            modifier = Modifier.align(Alignment.CenterStart).width(NavRailWidth)
+                        )
+                    } else if (showBottomNav) {
                         ProHostBottomNavBar(
                             tabs = roleTabs,
                             activeTabId = activeTabId,
