@@ -1585,3 +1585,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   2 divisions (Office by shift $40–55 with all four shifts, Room by the hour $15); the filter offers all five pricing types, the
   division types in use, space type, verified, country, and a price range once one pricing type is picked; not filterable: a date or
   day, a shift name, a time, number of people, amenities (offered to add at his go).
+- 19 Dec 2026 — Owner (voice, his other chat): hold the release until the filters work and every update are in, then one new release.
+  Sent him the way to Play Console › App content › Actions needed › Location permissions (Google's own App content link from Play's
+  3 Nov mail; untested from here) and asked which filters to add: "When" (date + shift or time), number of people, price range always
+  visible (recommended: all three). Nothing built or released yet.
