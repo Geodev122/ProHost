@@ -1567,3 +1567,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   Active / Pending / Past switch ran the full tablet width (now the reading width, loading skeleton too); iPad share sheets and pickers
   were anchored to the top-left corner (now centred, no arrow); the iPad store screenshots of the listing and Premium caught the app's
   location prompt (the test now closes a late prompt before each shot).
+- 19 Dec 2026 — Review sent to the owner (his other chat): five texts + Android tablets + iPad as one release, the proof (171 tablet
+  renders, phones 285/0, iPad CI), the fixes found on the way, the release steps at his go and draft EN/AR notes. Store screenshots
+  being retaken (iPhone: new welcome title; both: the Arabic Availability shot, whose test label lacked the shadda). Nothing released.
