@@ -1519,3 +1519,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   "Available"/«متاح»; Arabic tabs and titles; "Monthly listing value"/«قيمة إعلاناتك بالشهر»; welcome "Clinics, offices and coworking
   by the hour"; pushes in each person's app language (`appLanguage` on the profile, `tr(en, ar)` in every push). Checks here:
   functions 349/349, e2e 16/16 (new "pushes follow the app language"), strings parity 1374 keys / 0 missing, `tsc` clean.
+- 19 Dec 2026 — CI: the rules-test and e2e jobs failed on every branch since firebase-tools 16 (16 Dec) needs Java 25; pinned the
+  emulator installs to `firebase-tools@15` (migration-checks, build-and-deploy). On the branch with the five texts; `main` keeps the
+  failing jobs until that lands (owner's go).
