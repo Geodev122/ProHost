@@ -1570,3 +1570,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 19 Dec 2026 — Review sent to the owner (his other chat): five texts + Android tablets + iPad as one release, the proof (171 tablet
   renders, phones 285/0, iPad CI), the fixes found on the way, the release steps at his go and draft EN/AR notes. Store screenshots
   being retaken (iPhone: new welcome title; both: the Arabic Availability shot, whose test label lacked the shadda). Nothing released.
+- 19 Dec 2026 — Store screenshots retaken on the branch: iPhone 6.9" (run 50529238210, 1320 × 2868, map tiles drawn) and iPad 13"
+  with the tablet preview (run 50529245496, 2064 × 2752), English + Arabic, both with the Arabic Availability shot; checked by text:
+  no permission prompt in any shot, the new welcome title on both, the side rail on iPad. They go to App Store Connect at release.
