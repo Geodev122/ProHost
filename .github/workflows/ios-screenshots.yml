@@ -23,7 +23,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: ios-screenshots-${{ github.ref }}
+  # Per device, so the iPhone and iPad sets can be taken at the same time (each commits only its own folder).
+  group: ios-screenshots-${{ github.ref }}-${{ inputs.device || 'iphone' }}
   cancel-in-progress: true
 
 jobs:
