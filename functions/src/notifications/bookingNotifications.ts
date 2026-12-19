@@ -1,7 +1,7 @@
 import { logger } from "firebase-functions/v2";
 import { onDocumentCreated, onDocumentUpdated } from "firebase-functions/v2/firestore";
 import { getFirestore } from "firebase-admin/firestore";
-import { sendPushToUser } from "../lib/push";
+import { sendPushToUser, tr } from "../lib/push";
 import { sendEmail } from "../lib/email";
 import {
   newBookingRequestTemplate,
@@ -112,10 +112,14 @@ export const onBookingRequestCreated = onDocumentCreated(
     const isEdit = typeof booking.replacesBookingId === "string" && booking.replacesBookingId.length > 0;
     await sendPushToUser(
       booking.ownerId,
-      isEdit ? "Booking Change Request" : "New Booking Request",
+      isEdit ? tr("Booking Change Request", "طلب تعديل حجز") : tr("New Booking Request", "طلب حجز جديد"),
       isEdit
-        ? `${booking.practitionerName ?? "A specialist"} wants to change their booking at "${booking.spaceTitle ?? "your workspace"}" to ${booking.selectedDateTimeRange ?? "new times"}. Accepting replaces the current booking.`
-        : `${booking.practitionerName ?? "A specialist"} requested "${booking.spaceTitle ?? "your workspace"}" — ${booking.selectedDateTimeRange ?? ""}${attendeeSummary ? ` · ${attendeeSummary}` : ""}`.trim(),
+        ? tr(
+          `${booking.practitionerName ?? "A specialist"} wants to change their booking at "${booking.spaceTitle ?? "your workspace"}" to ${booking.selectedDateTimeRange ?? "new times"}. Accepting replaces the current booking.`,
+          `يريد ${booking.practitionerName ?? "أخصائي"} تعديل حجزه في «${booking.spaceTitle ?? "مساحتك"}» إلى ${booking.selectedDateTimeRange ?? "مواعيد جديدة"}. قبول الطلب يستبدل الحجز الحالي.`)
+        : tr(
+          `${booking.practitionerName ?? "A specialist"} requested "${booking.spaceTitle ?? "your workspace"}" — ${booking.selectedDateTimeRange ?? ""}${attendeeSummary ? ` · ${attendeeSummary}` : ""}`.trim(),
+          `طلب ${booking.practitionerName ?? "أخصائي"} حجز «${booking.spaceTitle ?? "مساحتك"}» — ${booking.selectedDateTimeRange ?? ""}${attendeeSummary ? ` · ${attendeeSummary}` : ""}`.trim()),
       {
         category: "BOOKING_REQUEST",
         targetTab: "owner_requests",
@@ -164,8 +168,9 @@ export const onBookingRequestStatusChanged = onDocumentUpdated(
     if (after.status === "ACCEPTED") {
       await sendPushToUser(
         after.practitionerId,
-        "Booking Request Accepted",
-        `${after.ownerName ?? "The host"} accepted your request for "${after.spaceTitle ?? "the workspace"}".`,
+        tr("Booking Request Accepted", "قُبل طلب الحجز"),
+        tr(`${after.ownerName ?? "The host"} accepted your request for "${after.spaceTitle ?? "the workspace"}".`,
+          `قبل ${after.ownerName ?? "المضيف"} طلبك لحجز «${after.spaceTitle ?? "المساحة"}».`),
         {
           category: "BOOKING_UPDATE",
           targetTab: "pro_rentals",
@@ -199,10 +204,12 @@ export const onBookingRequestStatusChanged = onDocumentUpdated(
     } else if (after.status === "REJECTED") {
       await sendPushToUser(
         after.practitionerId,
-        after.rejectedBySystem ? "Booking Request Not Sent" : "Booking Request Declined",
+        after.rejectedBySystem ? tr("Booking Request Not Sent", "لم يُرسَل طلب الحجز") : tr("Booking Request Declined", "رُفض طلب الحجز"),
         after.rejectedBySystem
-          ? `Your request for "${after.spaceTitle ?? "the workspace"}" couldn't be sent: ${after.rejectionReason ?? "please try again."}`
-          : `${after.ownerName ?? "The host"} declined your request for "${after.spaceTitle ?? "the workspace"}"${after.rejectionReason ? `: ${after.rejectionReason}` : "."}`,
+          ? tr(`Your request for "${after.spaceTitle ?? "the workspace"}" couldn't be sent: ${after.rejectionReason ?? "please try again."}`,
+            `تعذّر إرسال طلبك لحجز «${after.spaceTitle ?? "المساحة"}»: ${after.rejectionReason ?? "يرجى المحاولة مرة أخرى."}`)
+          : tr(`${after.ownerName ?? "The host"} declined your request for "${after.spaceTitle ?? "the workspace"}"${after.rejectionReason ? `: ${after.rejectionReason}` : "."}`,
+            `رفض ${after.ownerName ?? "المضيف"} طلبك لحجز «${after.spaceTitle ?? "المساحة"}»${after.rejectionReason ? `: ${after.rejectionReason}` : "."}`),
         {
           category: "BOOKING_UPDATE",
           targetTab: "pro_rentals",
@@ -244,16 +251,18 @@ export const onBookingRequestStatusChanged = onDocumentUpdated(
       if (after.ownerId) {
         await sendPushToUser(
           after.ownerId,
-          "Request withdrawn",
-          `${byAdmin ? "An administrator" : (after.practitionerName ?? "The specialist")} withdrew the request for "${after.spaceTitle ?? "your workspace"}".`,
+          tr("Request withdrawn", "سُحب الطلب"),
+          tr(`${byAdmin ? "An administrator" : (after.practitionerName ?? "The specialist")} withdrew the request for "${after.spaceTitle ?? "your workspace"}".`,
+            `سحب ${byAdmin ? "أحد المشرفين" : (after.practitionerName ?? "الأخصائي")} طلب حجز «${after.spaceTitle ?? "مساحتك"}».`),
           { category: "BOOKING_UPDATE", targetTab: "owner_requests", bookingId: event.params.bookingId }
         );
       }
       if (byAdmin && after.practitionerId) {
         await sendPushToUser(
           after.practitionerId,
-          "Request withdrawn",
-          `An administrator withdrew your request for "${after.spaceTitle ?? "the workspace"}".`,
+          tr("Request withdrawn", "سُحب الطلب"),
+          tr(`An administrator withdrew your request for "${after.spaceTitle ?? "the workspace"}".`,
+            `سحب أحد المشرفين طلبك لحجز «${after.spaceTitle ?? "المساحة"}».`),
           { category: "BOOKING_UPDATE", targetTab: "pro_rentals", bookingId: event.params.bookingId }
         );
       }
@@ -279,6 +288,7 @@ export const onBookingRequestStatusChanged = onDocumentUpdated(
       const cancelledByHost = !after.cancelledByRole || after.cancelledByRole === "PRO_HOST" || after.cancelledByRole === "ADMIN";
       const recipientId = cancelledByHost ? after.practitionerId : after.ownerId;
       const initiatorLabel = cancelledByHost ? (after.ownerName ?? "The host") : (after.practitionerName ?? "The specialist");
+      const initiatorLabelAr = cancelledByHost ? (after.ownerName ?? "المضيف") : (after.practitionerName ?? "الأخصائي");
       const targetTab = cancelledByHost ? "pro_rentals" : "owner_progress";
       const reason = after.cancellationReasonCode ?
         ` (${String(after.cancellationReasonCode).replace(/_/g, " ").toLowerCase()})` : "";
@@ -286,8 +296,9 @@ export const onBookingRequestStatusChanged = onDocumentUpdated(
         // An admin ended it: both sides hear about it.
         for (const [uid, tab] of [[after.practitionerId, "pro_rentals"], [after.ownerId, "owner_progress"]] as const) {
           if (typeof uid === "string" && uid) {
-            await sendPushToUser(uid, "Booking Cancelled",
-              `An administrator ended the accepted booking for "${after.spaceTitle ?? "the workspace"}"${reason}.`,
+            await sendPushToUser(uid, tr("Booking Cancelled", "أُلغي الحجز"),
+              tr(`An administrator ended the accepted booking for "${after.spaceTitle ?? "the workspace"}"${reason}.`,
+                `أنهى أحد المشرفين الحجز المقبول لـ«${after.spaceTitle ?? "المساحة"}»${reason}.`),
               { category: "BOOKING_UPDATE", targetTab: tab, bookingId: event.params.bookingId });
           }
         }
@@ -295,8 +306,9 @@ export const onBookingRequestStatusChanged = onDocumentUpdated(
       }
       await sendPushToUser(
         recipientId,
-        "Booking Cancelled",
-        `${initiatorLabel} ended the accepted booking for "${after.spaceTitle ?? "the workspace"}" early${reason}.`,
+        tr("Booking Cancelled", "أُلغي الحجز"),
+        tr(`${initiatorLabel} ended the accepted booking for "${after.spaceTitle ?? "the workspace"}" early${reason}.`,
+          `أنهى ${initiatorLabelAr} الحجز المقبول لـ«${after.spaceTitle ?? "المساحة"}» قبل موعده${reason}.`),
         {
           category: "BOOKING_UPDATE",
           targetTab,
@@ -322,8 +334,9 @@ export const onBookingPaymentAcknowledged = onDocumentUpdated(
     if (!before.paymentAcknowledgedByHost && after.paymentAcknowledgedByHost) {
       await sendPushToUser(
         after.practitionerId,
-        "Payment Acknowledged",
-        `The host (${after.ownerName ?? "Host"}) has marked your lease payment for "${after.spaceTitle ?? "workspace"}" as paid.`,
+        tr("Payment Acknowledged", "تأكّد الدفع"),
+        tr(`The host (${after.ownerName ?? "Host"}) has marked your lease payment for "${after.spaceTitle ?? "workspace"}" as paid.`,
+          `أكّد المضيف (${after.ownerName ?? "المضيف"}) استلام دفعتك لحجز «${after.spaceTitle ?? "المساحة"}».`),
         {
           category: "PAYMENT_REMINDER",
           targetTab: "pro_rentals",
@@ -339,8 +352,9 @@ export const onBookingPaymentAcknowledged = onDocumentUpdated(
       if (ownerId) {
         await sendPushToUser(
           ownerId,
-          "Specialist Marked Payment as Paid",
-          `${after.practitionerName ?? "The specialist"} has marked their lease payment for "${after.spaceTitle ?? "workspace"}" as paid.`,
+          tr("Specialist Marked Payment as Paid", "أشار الأخصائي إلى أنه دفع"),
+          tr(`${after.practitionerName ?? "The specialist"} has marked their lease payment for "${after.spaceTitle ?? "workspace"}" as paid.`,
+            `أشار ${after.practitionerName ?? "الأخصائي"} إلى أنه دفع ثمن حجز «${after.spaceTitle ?? "المساحة"}».`),
           {
             category: "PAYMENT_REMINDER",
             targetTab: "owner_progress",

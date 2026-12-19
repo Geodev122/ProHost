@@ -17,6 +17,7 @@ import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { getAuth } from "firebase-admin/auth";
 import { logger } from "firebase-functions/v2";
 import { recordAuditLog } from "../lib/auditLog";
+import type { Localized } from "../lib/push";
 import { setClaimsThenFirestore } from "../lib/roles";
 import { PLAN_LIMIT_REASON, validateListingForPublish, WorkspaceListingDoc } from "../listings/publishValidation";
 import { isAdminGrantPlan, listingLimitFor, listingsOverLimit } from "./playCatalog";
@@ -225,7 +226,8 @@ export async function grantProHost(uid: string, p: GrantParams): Promise<void> {
 export interface RemoveParams {
   status: BillingStatus;
   reason: string;
-  pushMessage: string;
+  /** English + Arabic; the push picks the person's app language. */
+  pushMessage: Localized;
   /** The subscription that ended; a different current subscription (upgrade) is left alone. */
   subscriptionId?: string | null;
 }
@@ -302,9 +304,9 @@ export async function removeProHost(uid: string, p: RemoveParams): Promise<boole
       await bw.close();
     }
     const { sendPushToUser } = await import("../lib/push");
-    const title = p.status === "ON_HOLD" ? "Payment problem — Pro Host paused"
-      : p.status === "PAUSED" ? "ProHost Premium paused"
-      : "Pro Host access ended";
+    const title = p.status === "ON_HOLD" ? { en: "Payment problem — Pro Host paused", ar: "مشكلة في الدفع — أُوقفت صلاحيات المضيف المحترف مؤقتًا" }
+      : p.status === "PAUSED" ? { en: "ProHost Premium paused", ar: "أُوقف ProHost Premium مؤقتًا" }
+      : { en: "Pro Host access ended", ar: "انتهت صلاحيات المضيف المحترف" };
     await sendPushToUser(uid, title, p.pushMessage, {
       category: "PACKAGE_EXPIRED",
       targetTab: "owner_subscriptions",

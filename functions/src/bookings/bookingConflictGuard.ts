@@ -2,7 +2,7 @@ import { bookedSlotsOf, occupiedOn } from "./dateSlots";
 import { onDocumentWritten } from "firebase-functions/v2/firestore";
 import { getFirestore } from "firebase-admin/firestore";
 import { recordAuditLog } from "../lib/auditLog";
-import { sendPushToUser } from "../lib/push";
+import { sendPushToUser, tr } from "../lib/push";
 import { hasEnded, termsOverlap, todayIso } from "./bookingTerms";
 import { runAs } from "../lib/runtimeIdentity";
 
@@ -211,8 +211,9 @@ export const onBookingAcceptConflictGuard = onDocumentWritten(
     if (data.ownerId) {
       await sendPushToUser(
         data.ownerId,
-        "Accept Reverted — Booking Conflict",
-        `Accepting "${data.spaceTitle ?? "this booking"}" for ${data.practitionerName ?? "a specialist"} overlapped an already-accepted booking, so it's back to Pending. Please review.`,
+        tr("Accept Reverted — Booking Conflict", "أُلغي القبول — تعارض في الحجوزات"),
+        tr(`Accepting "${data.spaceTitle ?? "this booking"}" for ${data.practitionerName ?? "a specialist"} overlapped an already-accepted booking, so it's back to Pending. Please review.`,
+          `تعارض قبول «${data.spaceTitle ?? "هذا الحجز"}» لـ${data.practitionerName ?? "أخصائي"} مع حجز مقبول سابقًا، فعاد إلى «قيد الانتظار». يرجى مراجعته.`),
         {
           category: "BOOKING_REQUEST",
           targetTab: "owner_requests",
@@ -224,8 +225,9 @@ export const onBookingAcceptConflictGuard = onDocumentWritten(
     if (data.practitionerId) {
       await sendPushToUser(
         data.practitionerId,
-        "Booking back to pending",
-        `Sorry — "${data.spaceTitle ?? "your booking"}" overlapped another confirmed booking, so it isn't confirmed after all. The host will review it again.`,
+        tr("Booking back to pending", "عاد الحجز إلى قيد الانتظار"),
+        tr(`Sorry — "${data.spaceTitle ?? "your booking"}" overlapped another confirmed booking, so it isn't confirmed after all. The host will review it again.`,
+          `نعتذر — تعارض «${data.spaceTitle ?? "حجزك"}» مع حجز مؤكَّد آخر، لذا لم يعد مؤكَّدًا. سيراجعه المضيف مجددًا.`),
         {
           category: "BOOKING_UPDATE",
           targetTab: "pro_rentals",

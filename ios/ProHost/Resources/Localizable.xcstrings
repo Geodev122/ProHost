@@ -1690,13 +1690,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Find or list a room by the hour"
+            "value": "Clinics, offices and coworking by the hour"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ابحث عن غرفة أو اعرض مساحتك بالساعة"
+            "value": "عيادات ومكاتب ومساحات عمل بالساعة"
           }
         }
       }
@@ -7676,23 +7676,6 @@
         }
       }
     },
-    "free": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Free"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "مجانًا"
-          }
-        }
-      }
-    },
     "free_for_x_nothing_to_pay_today": {
       "extractionState": "manual",
       "localizations": {
@@ -7740,23 +7723,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "من"
-          }
-        }
-      }
-    },
-    "from_accepted_bookings": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "From accepted bookings"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "من الحجوزات المقبولة"
           }
         }
       }
@@ -9971,19 +9937,36 @@
         }
       }
     },
-    "monthly_income": {
+    "monthly_listing_value": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Monthly income"
+            "value": "Monthly listing value"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الدخل الشهري"
+            "value": "قيمة إعلاناتك بالشهر"
+          }
+        }
+      }
+    },
+    "monthly_listing_value_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthly prices of your listings"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأسعار الشهرية لإعلاناتك"
           }
         }
       }

@@ -2,7 +2,7 @@ import { HttpsError } from "firebase-functions/v2/https";
 import { onCall } from "../lib/callable";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { recordAuditLog } from "../lib/auditLog";
-import { sendPushToUser, sendPushToAdmins } from "../lib/push";
+import { sendPushToUser, sendPushToAdmins, tr } from "../lib/push";
 import "../lib/admin";
 import { runAs } from "../lib/runtimeIdentity";
 
@@ -43,10 +43,12 @@ export const setListingVerification = onCall<SetListingVerificationData>({ ...ru
   await ref.set({ isVerified: verified, verificationRequestedAt: null, updatedAt: Date.now() }, { merge: true });
 
   if (ownerId) {
-    const title = verified ? "Listing Verified!" : "Verification Status Updated";
+    const title = verified ? tr("Listing Verified!", "وُثّق إعلانك") : tr("Verification Status Updated", "تحدّثت حالة التوثيق");
     const body = verified
-      ? `Your workspace listing "${listing?.title ?? "Workspace"}" has been officially verified by ProHost Admin.`
-      : `Your workspace listing "${listing?.title ?? "Workspace"}" verification status was updated.`;
+      ? tr(`Your workspace listing "${listing?.title ?? "Workspace"}" has been officially verified by ProHost Admin.`,
+        `وثّق فريق ProHost إعلانك «${listing?.title ?? "مساحتك"}».`)
+      : tr(`Your workspace listing "${listing?.title ?? "Workspace"}" verification status was updated.`,
+        `تحدّثت حالة توثيق إعلانك «${listing?.title ?? "مساحتك"}».`);
     await sendPushToUser(ownerId, title, body, {
       category: "LISTING_VERIFICATION",
       targetTab: "manage_listings",

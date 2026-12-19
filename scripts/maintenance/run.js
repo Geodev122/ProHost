@@ -266,8 +266,14 @@ async function grantpremium(db, auth, arg) {
     // One in-app notification with the email (stored in the notification centre; reaches the phone once push is allowed).
     const { sendPushToUser } = require(`${LIB}/lib/push`);
     await step("push", async () => {
-      await sendPushToUser(uid, `Welcome to ProHost Premium ${tier === "SINGLE" ? "(1 listing)" : "Unlimited"}`,
-        "Your guide to publishing your first listing is in your email. Open Listings › Create listing to start.",
+      // English or Arabic by the person's app language (push.ts pushLanguage).
+      await sendPushToUser(uid, {
+        en: `Welcome to ProHost Premium ${tier === "SINGLE" ? "(1 listing)" : "Unlimited"}`,
+        ar: `أهلًا بك في ProHost Premium ${tier === "SINGLE" ? "(إعلان واحد)" : "غير المحدود"}`,
+      }, {
+        en: "Your guide to publishing your first listing is in your email. Open Listings › Create listing to start.",
+        ar: "دليل نشر إعلانك الأول في بريدك الإلكتروني. افتح «إعلاناتي» › «إنشاء إعلان» للبدء.",
+      },
         { category: "PACKAGE_ACTIVATED", targetTab: "manage_listings" });
       return "sent (in-app notification centre + device if allowed)";
     });

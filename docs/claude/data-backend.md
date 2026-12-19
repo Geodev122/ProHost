@@ -79,6 +79,11 @@
   without a device token; the Firestore TTL policy on `ttlAt` deletes expired ones (`pruneExpiredNotifications` retired 22 Nov 2026 once TTL
   was ACTIVE; the `expireAt` collection-group index stays for Maintenance `ttl`'s backlog count). The app lists them from a live listener (`FirestoreService` → `ProHostRepository.onNotificationsSynced`),
   marks read in Firestore (owner may change only `read`/`readAt`), and "Open" routes like a push tap.
+- Push language (owner, 19 Dec 2026): every push to a person passes both languages, `tr(en, ar)` from `lib/push.ts`, and
+  `sendPushToUser` stores and sends the one for the profile's `appLanguage` (`pushLanguage`; missing = English, so older apps
+  are unchanged). Counted days use `arabicDays`, dates `pushDate` (Western digits, like the app). Names, date ranges, reasons
+  and codes inside the text stay as stored. A new push without its Arabic is a bug; the e2e test "pushes follow the app
+  language" guards the request push.
 - Data model: `docs/DATA_MODEL.md` (collections, who writes/reads, whole place vs divisions). The Instagram agent reads app
   data and writes only `ig_*` + its `app_config/instagram*` docs — `instagram/readOnlyAccess.test.ts` fails otherwise.
   Since 10 Dec 2026 (G4) the agent and that test live in Geodev122/social-agent; in ProHost it only calls `agentAdapter`.

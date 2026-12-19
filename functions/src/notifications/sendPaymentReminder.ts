@@ -1,7 +1,7 @@
 import { HttpsError } from "firebase-functions/v2/https";
 import { onCall } from "../lib/callable";
 import { getFirestore } from "firebase-admin/firestore";
-import { sendPushToUser } from "../lib/push";
+import { sendPushToUser, tr } from "../lib/push";
 import "../lib/admin";
 import { runAs } from "../lib/runtimeIdentity";
 
@@ -43,8 +43,9 @@ export const sendPaymentReminder = onCall<SendPaymentReminderData>(runAs("billin
 
   await sendPushToUser(
     String(booking.practitionerId ?? ""),
-    "Payment Reminder",
-    `Friendly reminder to settle payment for your booking of "${booking.spaceTitle ?? "the workspace"}" with host ${booking.ownerName ?? "your host"}.`,
+    tr("Payment Reminder", "تذكير بالدفع"),
+    tr(`Friendly reminder to settle payment for your booking of "${booking.spaceTitle ?? "the workspace"}" with host ${booking.ownerName ?? "your host"}.`,
+      `تذكير ودّي بتسديد دفعة حجزك «${booking.spaceTitle ?? "المساحة"}» لدى ${booking.ownerName ? `المضيف ${booking.ownerName}` : "مضيفك"}.`),
     {
       category: "PAYMENT_REMINDER",
       targetTab: "pro_rentals",

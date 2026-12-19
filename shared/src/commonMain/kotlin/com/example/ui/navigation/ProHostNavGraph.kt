@@ -50,6 +50,7 @@ import com.example.shared.resources.you_re_now_a_pro_host
 import com.example.shared.resources.your_account_has_been_suspended_by_prohost
 import com.example.shared.resources.your_package_is_active_publish_a_workspace
 import com.example.ui.util.appString
+import com.example.ui.util.localizedLabel
 import com.example.ui.util.sharedText
 
 /**
@@ -525,7 +526,7 @@ fun ProHostAppRoot(
                     if (detailedSpace == null && managingSpace == null) {
                         if (safeFullScreenDrawerTab != null) {
                             val title = (PRO_HOST_FULLSCREEN_TABS + ADMIN_FULLSCREEN_TABS + SHARED_FULLSCREEN_TABS)
-                                .firstOrNull { it.id == safeFullScreenDrawerTab }?.title
+                                .firstOrNull { it.id == safeFullScreenDrawerTab }?.title?.let { localizedLabel(it) }
                                 ?: sharedText("pro_host_2")
                             ProHostFullScreenTopAppBar(
                                 title = title,
@@ -547,7 +548,7 @@ fun ProHostAppRoot(
                             val alertsList = viewModel.fcmAlerts.collectAsState().value
                             val unreadCount = alertsList.count { !it.isRead }
 
-                            val currentPageTitle = roleTabs.firstOrNull { it.id == activeTabId }?.title
+                            val currentPageTitle = roleTabs.firstOrNull { it.id == activeTabId }?.title?.let { localizedLabel(it) }
                             ProHostTopAppBar(
                                 currentRole = currentRole,
                                 unreadAlertCount = unreadCount,
@@ -1025,6 +1026,9 @@ fun ProHostAppRoot(
     LaunchedEffect(currentUser, analyticsConsent) {
         com.example.analytics.AnalyticsTracker.setUser(currentUser)
     }
+    // Pushes follow the app language (owner, 19 Dec 2026): ProHostViewModel saves it on the profile.
+    val appLanguageTag = com.example.ui.components.rememberAppLanguageTag()
+    LaunchedEffect(appLanguageTag) { viewModel.appLanguageChanged(appLanguageTag) }
     if (!showSplash && analyticsConsent == com.example.analytics.ConsentState.UNKNOWN) {
         com.example.ui.components.AnalyticsConsentDialog()
     }

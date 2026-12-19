@@ -65,7 +65,9 @@ price per slot, `PER_ATTENDEE` = price per person from `attendeeTiers`, slots ca
   blank `specialty`, `governorate`, `city` and no photo (a missing `country` key reads back as "Lebanon", so the key is
   always written); photo, country and city are asked later by the requirements sheet; billing/entitlement mirror fields are server-only. Push: `fcmToken` = the latest device,
   `fcmTokens` = every signed-in device (owner-written arrayUnion; removed on sign-out and by `sendPushToUser` when FCM
-  reports a token dead); `lib/push.ts` sends to all of them (`deviceTokens`, max 10). `ownerListingLimit` (server-only):
+  reports a token dead); `lib/push.ts` sends to all of them (`deviceTokens`, max 10). `appLanguage` ("ar" | "en", owner-written
+  by the app, `ProfilesRepository.saveAppLanguage`; next release after 19 Dec 2026): the language pushes are written in (missing =
+  English). `ownerListingLimit` (server-only):
   1 on the single-listing plan and on the free 1-listing admin grant, absent for Unlimited; the publish trigger enforces it.
   Admin grants (`entitlementSource: admin_forced`, platform `admin`, lifetime expiry): `ownerPackageId` `admin_forced` (Unlimited)
   or `admin_forced_single` (1 listing), set by `forceProHostUpgrade` / Maintenance `grantpremium` (`admin/adminGrantPremium.ts`).

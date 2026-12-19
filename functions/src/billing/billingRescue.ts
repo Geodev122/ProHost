@@ -3,7 +3,7 @@ import { getFirestore } from "firebase-admin/firestore";
 import { googleApis } from "../lib/googleApis";
 import { onCall } from "../lib/callable";
 import { recordAuditLog } from "../lib/auditLog";
-import { sendPushToUser } from "../lib/push";
+import { sendPushToUser, tr } from "../lib/push";
 import { PACKAGE_NAME, getPlayPublisher, queryPlaySubscription } from "./billingHelpers";
 import { classifyPlayError } from "./playSubscription";
 import { PENDING_COLLECTION, activatePlayPurchase, parkPendingActivation, resolvePendingActivation } from "./activatePurchase";
@@ -235,7 +235,9 @@ export const adminActivatePurchase = onCall<{
     // Any parked copy under the same token is done too.
     await db.collection(PENDING_COLLECTION).doc(linkKey(token)).update({ resolved: true, outcome: "granted_by_admin", resolvedAt: Date.now() })
       .catch(() => undefined);
-    await sendPushToUser(targetUid, "Your Pro Host plan is active", "Your Google Play payment is confirmed — your Pro Host plan is now active.", {
+    await sendPushToUser(targetUid, tr("Your Pro Host plan is active", "خطتك كمضيف محترف فعّالة"),
+      tr("Your Google Play payment is confirmed — your Pro Host plan is now active.",
+        "تأكّدت دفعتك عبر Google Play — أصبحت خطتك كمضيف محترف فعّالة الآن."), {
       category: "PACKAGE_ACTIVATED",
       targetTab: "owner_subscriptions",
     });

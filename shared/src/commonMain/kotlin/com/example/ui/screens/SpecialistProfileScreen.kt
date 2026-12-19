@@ -75,7 +75,6 @@ import com.example.shared.resources.explore_available_clinics_studios_and_exec
 import com.example.shared.resources.find_space
 import com.example.shared.resources.for_space_owners
 import com.example.shared.resources.formula_x_x_xx
-import com.example.shared.resources.from_accepted_bookings
 import com.example.shared.resources.full_name
 import com.example.shared.resources.governorate_area
 import com.example.shared.resources.help_legal_and_your_session
@@ -88,7 +87,8 @@ import com.example.shared.resources.listed_and_active
 import com.example.shared.resources.live_listings
 import com.example.shared.resources.manage_subscription
 import com.example.shared.resources.manage_subscription_in_google_play
-import com.example.shared.resources.monthly_income
+import com.example.shared.resources.monthly_listing_value
+import com.example.shared.resources.monthly_listing_value_hint
 import com.example.shared.resources.more
 import com.example.shared.resources.no_active_workspace_leases
 import com.example.shared.resources.not_signed_in
@@ -453,9 +453,9 @@ fun SpecialistProfileScreen(
                                         horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                                     ) {
                                         ProMetricTile(
-                                            title = appString(Res.string.monthly_income),
+                                            title = appString(Res.string.monthly_listing_value),
                                             value = sharedText("x_usd", estimatedYieldUsd.toInt()),
-                                            subtitle = appString(Res.string.from_accepted_bookings),
+                                            subtitle = appString(Res.string.monthly_listing_value_hint),
                                             icon = Icons.Default.AttachMoney,
                                             iconTint = MaterialTheme.proColors.success,
                                             modifier = Modifier.weight(1f)

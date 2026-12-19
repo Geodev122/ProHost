@@ -316,6 +316,28 @@ class ProfilesRepository(private val repo: ProHostRepository) {
     suspend fun registerFcmToken(uid: String, token: String): Boolean =
         with(repo) { firestoreService.saveFcmToken(uid, token) }
 
+    /** The last (uid, language) saved in this run, so the language is written once per run and again only when it changes. */
+    private var savedAppLanguage: Pair<String, String>? = null
+
+    /**
+     * Saves the app's language ("ar", else "en") as `appLanguage` on the profile, so pushes come in it (server `push.ts`
+     * `pushLanguage`; owner, 19 Dec 2026). A plain update(), never a merge: a missing profile is skipped. False on failure
+     * (tried again on the next start or language change).
+     */
+    suspend fun saveAppLanguage(uid: String, language: String): Boolean {
+        val lang = if (language == "ar") "ar" else "en"
+        if (savedAppLanguage == (uid to lang)) return true
+        return try {
+            with(repo) { firestoreService.updateUserProfileDocument(uid, mapOf("appLanguage" to lang)) }
+            savedAppLanguage = uid to lang
+            true
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            false
+        }
+    }
+
     /** Address-only profile update (RequirementsSheet's hosting step). */
     suspend fun updateAddress(country: String, city: String): Boolean {
         return with(repo) {

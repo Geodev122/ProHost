@@ -27,6 +27,7 @@ import { BillingStatus, adminEventFor, grantsAccess } from "./playCatalog";
 import { grantProHost, removeProHost } from "./entitlementManager";
 import { notifyAdminsOfSubscriptionChange } from "./adminBillingAlerts";
 import { SUBSCRIPTIONS, SyncResult } from "./subscriptionService";
+import type { Localized } from "../lib/push";
 import "../lib/admin";
 
 const APPLE_ROOT_G3_URL = "https://www.apple.com/certificateauthority/AppleRootCA-G3.cer";
@@ -103,10 +104,19 @@ export function factsOf(tx: JWSTransactionDecodedPayload, renewal?: JWSRenewalIn
   };
 }
 
-const REMOVAL_MESSAGES: Partial<Record<BillingStatus, string>> = {
-  EXPIRED: "Your ProHost Premium subscription has expired. Subscribe again to restore Pro Host access and your listings.",
-  REVOKED: "Your ProHost Premium subscription was refunded or revoked by the App Store. Your Pro Host access has ended.",
-  ON_HOLD: "Your ProHost Premium payment didn't go through. Update your payment method in the App Store to restore Pro Host access.",
+const REMOVAL_MESSAGES: Partial<Record<BillingStatus, Localized>> = {
+  EXPIRED: {
+    en: "Your ProHost Premium subscription has expired. Subscribe again to restore Pro Host access and your listings.",
+    ar: "انتهى اشتراكك في ProHost Premium. اشترك مجددًا لاستعادة صلاحيات المضيف المحترف وإعلاناتك.",
+  },
+  REVOKED: {
+    en: "Your ProHost Premium subscription was refunded or revoked by the App Store. Your Pro Host access has ended.",
+    ar: "أعاد App Store قيمة اشتراكك في ProHost Premium أو ألغاه. انتهت صلاحيات المضيف المحترف.",
+  },
+  ON_HOLD: {
+    en: "Your ProHost Premium payment didn't go through. Update your payment method in the App Store to restore Pro Host access.",
+    ar: "لم تتمّ دفعة ProHost Premium. حدّث طريقة الدفع في App Store لاستعادة صلاحيات المضيف المحترف.",
+  },
 };
 
 /** Records [f] for [uid] and applies it like `syncSubscription` does for Play. */

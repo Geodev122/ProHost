@@ -3,7 +3,7 @@ import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
 import { logger } from "firebase-functions/v2";
 import { recordAuditLog } from "../lib/auditLog";
-import { sendPushToUser } from "../lib/push";
+import { arabicDays, sendPushToUser, tr } from "../lib/push";
 import { setClaimsThenFirestore } from "../lib/roles";
 import { sendEmail } from "../lib/email";
 import { subscriptionExpiringTemplate, subscriptionExpiredTemplate, UserContext } from "../lib/emailTemplates";
@@ -68,8 +68,9 @@ export const expirePackages = onSchedule({ ...runAs("billing"), ...ONE_INSTANCE,
       const daysLeft = Math.max(1, Math.ceil((expiry - now) / (24 * 60 * 60 * 1000)));
       await sendPushToUser(
         userId,
-        "ProHost Premium ends soon",
-        `Your Pro Host access ends in ${daysLeft} day(s) and your listings will be hidden. Resubscribe from ProHost Premium to keep them live.`,
+        tr("ProHost Premium ends soon", "ينتهي ProHost Premium قريبًا"),
+        tr(`Your Pro Host access ends in ${daysLeft} day(s) and your listings will be hidden. Resubscribe from ProHost Premium to keep them live.`,
+          `تنتهي صلاحيات المضيف المحترف خلال ${arabicDays(daysLeft)} وستُخفى إعلاناتك. جدّد اشتراكك من ProHost Premium لتبقى منشورة.`),
         {
           category: "PAYMENT_REMINDER",
           targetTab: "owner_subscriptions",
@@ -202,8 +203,9 @@ export const expirePackages = onSchedule({ ...runAs("billing"), ...ONE_INSTANCE,
 
           await sendPushToUser(
             uid,
-            "ProHost Premium expired",
-            "Your Pro Host access has ended and your listings are hidden. Subscribe to ProHost Premium to restore them.",
+            tr("ProHost Premium expired", "انتهى ProHost Premium"),
+            tr("Your Pro Host access has ended and your listings are hidden. Subscribe to ProHost Premium to restore them.",
+              "انتهت صلاحيات المضيف المحترف وأُخفيت إعلاناتك. اشترك في ProHost Premium لاستعادتها."),
             { category: "PACKAGE_EXPIRED", targetTab: "owner_subscriptions" }
           );
           try {

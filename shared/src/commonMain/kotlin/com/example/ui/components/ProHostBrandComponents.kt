@@ -99,6 +99,7 @@ import com.example.shared.resources.collapse_drawer
 import com.example.shared.resources.hide_navigation
 import com.example.shared.resources.show_navigation
 import com.example.ui.util.appString
+import com.example.ui.util.localizedLabel
 
 /**
  * ProHost shared brand component library for the Specialist and Pro Host surfaces.
@@ -463,13 +464,13 @@ private fun BottomNavPillItem(
     ) {
         Icon(
             imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
-            contentDescription = if (selected) null else tab.title,
+            contentDescription = if (selected) null else localizedLabel(tab.title),
             tint = content,
             modifier = Modifier.size(22.dp)
         )
         if (selected) {
             Text(
-                tab.shortLabel,
+                localizedLabel(tab.shortLabel),
                 style = MaterialTheme.typography.labelLarge.copy(fontFamily = MaterialTheme.typography.titleLarge.fontFamily) /* Manrope, the theme's display font */,
                 fontWeight = FontWeight.ExtraBold,
                 color = content,

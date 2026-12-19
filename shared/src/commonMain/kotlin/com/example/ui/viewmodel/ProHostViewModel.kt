@@ -271,6 +271,25 @@ class ProHostViewModel(
         }
     }
 
+    // Pushes come in each person's app language (owner, 19 Dec 2026). The shell reports the language ([appLanguageChanged]); it is
+    // saved as `appLanguage` on a signed-in, complete profile: once per run, and again when the person changes it. Nothing is shown.
+    private val appLanguage = MutableStateFlow<String?>(null)
+
+    /** The app's language tag ("ar", "ar-LB", "en-US"…), from the shell. */
+    fun appLanguageChanged(languageTag: String) {
+        appLanguage.value = if (languageTag.substringBefore('-').lowercase() == "ar") "ar" else "en"
+    }
+
+    init {
+        viewModelScope.launch {
+            combine(currentUser, appLanguage) { user, language ->
+                if (user != null && user.isProfileComplete() && language != null) user.id to language else null
+            }.distinctUntilChanged().collect { saved ->
+                if (saved != null) repository.saveAppLanguage(saved.first, saved.second)
+            }
+        }
+    }
+
     // Email + password accounts whose address isn't confirmed yet (Profile shows a reminder).
     private val _needsEmailVerification = MutableStateFlow(false)
     val needsEmailVerification: StateFlow<Boolean> = _needsEmailVerification.asStateFlow()

@@ -173,6 +173,12 @@ describe("user_profiles", () => {
     // The same write with any protected field is refused.
     await assertFails(setDoc(doc(specCtx(), "user_profiles", SPEC), { ...write, role: "SPECIALIST", isVerified: true }, { merge: true }));
   });
+  test("the app language is the owner's to save (pushes follow it; owner, 19 Dec 2026)", async () => {
+    // ProfilesRepository.saveAppLanguage: a plain update() of appLanguage only.
+    await assertSucceeds(updateDoc(doc(specCtx(), "user_profiles", SPEC), { appLanguage: "ar" }));
+    await assertSucceeds(updateDoc(doc(specCtx(), "user_profiles", SPEC), { appLanguage: "en" }));
+    await assertFails(updateDoc(doc(spec2Ctx(), "user_profiles", SPEC2), { appLanguage: "ar" }));
+  });
   test("the WhatsApp contact number stays editable", async () => {
     await assertSucceeds(updateDoc(doc(specCtx(), "user_profiles", SPEC), { phone: "+96179999999" }));
   });

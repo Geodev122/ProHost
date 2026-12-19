@@ -2,7 +2,7 @@ import { onDocumentDeleted } from "firebase-functions/v2/firestore";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import { getStorage } from "firebase-admin/storage";
 import { recordAuditLog } from "../lib/auditLog";
-import { sendPushToUser } from "../lib/push";
+import { sendPushToUser, tr } from "../lib/push";
 import { runAs } from "../lib/runtimeIdentity";
 
 /**
@@ -68,8 +68,9 @@ export const onWorkspaceListingDeletedCleanup = onDocumentDeleted(
           if (!practitionerId) return Promise.resolve();
           return sendPushToUser(
             practitionerId,
-            "Listing Removed",
-            `"${listing?.title ?? "A workspace listing"}" was removed by its host, so your booking request has been cancelled.`,
+            tr("Listing Removed", "أُزيل الإعلان"),
+            tr(`"${listing?.title ?? "A workspace listing"}" was removed by its host, so your booking request has been cancelled.`,
+              listing?.title ? `أزال المضيف «${listing.title}»، لذا أُلغي طلب حجزك.` : "أزال المضيف الإعلان، لذا أُلغي طلب حجزك."),
             {
               category: "BOOKING_UPDATE",
               targetTab: "pro_rentals",

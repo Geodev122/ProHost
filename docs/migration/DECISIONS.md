@@ -153,6 +153,17 @@ had changed one digit on the profile and Delete account (15 renders, gate run 48
   bookings". (5) The app's own words still say "room" and "studio" (welcome screen "Rooms, desks or halls" / "Find or list
   a room by the hour", the division types Room and Studio, a new division's default name "Room"), which the website stopped
   using on the owner's word; the videos' own voice and captions avoid both.
+- **Decided (owner, 19 Dec, from his other chat with his Allow): the five app texts.** Built on branch `claude/sharp-clarke-w4rlh2`
+  for the next Android + iPhone release; **not released, not on `main`, until his go.** (1) Manage's calendar legend says
+  "Available" / «متاح» (the existing `available` string). (2) In Arabic the bottom tabs and top-bar titles are translated
+  (`AR_LABELS`: استكشف · المحفوظة · إيجاراتي · حسابي, إعلاناتي · طلبات الإيجار · متابعة الإيجار · الماليّات); "ProHost Premium" stays
+  the brand name and the admin tabs stay English. (3) Pushes come in each person's app language: the app saves `appLanguage`
+  ("ar"/"en") on the profile and `sendPushToUser` picks the text by it; English for a profile without it (older apps), so nothing
+  changes for English users. Names, date ranges, reasons and codes inside a push stay as stored. (4) Profile's "Monthly income"
+  tile keeps its number (the listings' monthly prices) and is renamed "Monthly listing value" / «قيمة إعلاناتك بالشهر», subtitle
+  "Monthly prices of your listings" / «الأسعار الشهرية لإعلاناتك» (all the host's listings are counted, so not "active"). (5) The
+  welcome screen title is "Clinics, offices and coworking by the hour" / «عيادات ومكاتب ومساحات عمل بالساعة». Left as they are
+  for now (owner): the listing hint "Rooms, desks or halls" and the Room / Studio division types.
 
 ## Owner decisions, 14 Dec 2026 (§132, sales agent platform Part B)
 - **Phone invites are a WhatsApp join link** (owner chose "WhatsApp join link (Recommended)"): `inviteAccount` with a phone number

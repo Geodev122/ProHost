@@ -90,7 +90,12 @@ private val AR_LABELS: Map<String, String> = mapOf(
     "Mon" to "الإثنين", "Tue" to "الثلاثاء", "Wed" to "الأربعاء", "Thu" to "الخميس",
     "Fri" to "الجمعة", "Sat" to "السبت", "Sun" to "الأحد",
     "Monday" to "الإثنين", "Tuesday" to "الثلاثاء", "Wednesday" to "الأربعاء", "Thursday" to "الخميس",
-    "Friday" to "الجمعة", "Saturday" to "السبت", "Sunday" to "الأحد"
+    "Friday" to "الجمعة", "Saturday" to "السبت", "Sunday" to "الأحد",
+    // Tab and page titles (`AppNavTab.title` / `shortLabel`; owner, 19 Dec 2026). "ProHost Premium" is the brand and stays;
+    // the admin tabs stay English like every admin tool.
+    "Explore" to "استكشف", "Saved" to "المحفوظة", "My Rentals" to "إيجاراتي", "Rentals" to "إيجاراتي", "Profile" to "حسابي",
+    "My Listings" to "إعلاناتي", "Listings" to "إعلاناتي", "Renting Requests" to "طلبات الإيجار", "Requests" to "الطلبات",
+    "Renting Progress" to "متابعة الإيجار", "Progress" to "المتابعة", "Financials" to "الماليّات"
 )
 
 /**

@@ -23,6 +23,8 @@
   initialised in `ProHostApplication`). Fixed English labels from the data layer (enum `displayName`, Play badges, shift and
   day names) are translated only at display sites with `localizedLabel()` — stored values, comparisons and analytics stay
   English. New strings: add both languages; `scripts/i18n/` re-runs the extraction passes. Admin-only tools stay English.
+  The bottom tabs and top-bar titles are translated the same way (`AR_LABELS`, owner 19 Dec 2026); "ProHost Premium" stays
+  the brand name. The app's language is saved on the profile (`appLanguage`) so pushes come in it (`data-backend.md`).
 - Per-app language: `res/xml/locales_config.xml` (en, ar) + Profile › More › Language.
 - Counted sentences are `res/values*/plurals.xml` (Arabic needs zero/one/two/few/many/other): `pluralStringResource` in
   composables, `uiPlural(R.plurals.x, count, args)` elsewhere. Resource strings that end or start with a space use

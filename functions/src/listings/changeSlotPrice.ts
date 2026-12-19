@@ -2,7 +2,7 @@ import { HttpsError } from "firebase-functions/v2/https";
 import { getFirestore } from "firebase-admin/firestore";
 import { onCall } from "../lib/callable";
 import { recordAuditLog } from "../lib/auditLog";
-import { sendPushToUser } from "../lib/push";
+import { sendPushToUser, tr } from "../lib/push";
 import { isPerAttendee } from "../lib/attendeePricing";
 import { pricingFromLegacyFormula } from "./legacyPricing";
 import { hasEnded, todayIso } from "../bookings/bookingTerms";
@@ -77,6 +77,30 @@ export function slotLabel(ref: SlotRef, tiers: TierDoc[] | undefined): string {
   return "Slot";
 }
 
+const DAY_NAMES_AR: Record<string, string> = {
+  Mon: "الإثنين", Tue: "الثلاثاء", Wed: "الأربعاء", Thu: "الخميس", Fri: "الجمعة", Sat: "السبت", Sun: "الأحد",
+};
+const SHIFT_NAMES_AR: Record<string, string> = {
+  MORNING: "المناوبة الصباحية", AFTERNOON: "مناوبة بعد الظهر", EVENING: "المناوبة المسائية", NIGHT: "المناوبة الليلية",
+};
+
+/** [slotLabel] in Arabic, for the push to a specialist whose app runs in Arabic (the app's own words, `LocalizedLabels.kt`). */
+export function slotLabelAr(ref: SlotRef, tiers: TierDoc[] | undefined): string {
+  switch (ref.kind) {
+  case "MONTHLY": return "الإيجار الشهري";
+  case "SHIFT": return SHIFT_NAMES_AR[ref.key] ?? ref.key;
+  case "DAY": return DAY_NAMES_AR[ref.key] ?? ref.key;
+  case "HOURLY": {
+    const [day, h] = ref.key.split("|");
+    const hour = Number(h);
+    const pad = (n: number) => `${String(n).padStart(2, "0")}:00`;
+    return `${DAY_NAMES_AR[day] ?? day} \u2066${pad(hour)}–${pad(hour + 1)}\u2069`;
+  }
+  case "TIER": return `${(tiers ?? []).find((t) => t.id === ref.key)?.name ?? "باقة الحضور"} (للشخص)`;
+  }
+  return "الفترة";
+}
+
 export const changeSlotPrice = onCall<ChangeSlotPriceData>(runAs("billing"), async (request) => {
   const auth = request.auth;
   if (!auth) throw new HttpsError("unauthenticated", "Sign in required.");
@@ -147,6 +171,7 @@ export const changeSlotPrice = onCall<ChangeSlotPriceData>(runAs("billing"), asy
 
     // 1. The listing: exactly one price changes; every other key (displayCode included) is kept.
     const label = slotLabel(ref, tiers);
+    const labelAr = slotLabelAr(ref, tiers);
     if (sub) {
       const nextSubs = subs.map((s, i) => {
         if (i !== subIndex) return s;
@@ -190,7 +215,7 @@ export const changeSlotPrice = onCall<ChangeSlotPriceData>(runAs("billing"), asy
         mode, oldTotal, newTotal: r.newTotal, effectiveFrom: r.effectiveFrom,
       });
     }
-    return { applied, oldPrice: round2(oldPrice), label, title: String(listing.title ?? "your space"), roomName: sub?.name };
+    return { applied, oldPrice: round2(oldPrice), label, labelAr, title: String(listing.title ?? "your space"), roomName: sub?.name };
   });
 
   // Side effects once, after commit.
@@ -198,17 +223,25 @@ export const changeSlotPrice = onCall<ChangeSlotPriceData>(runAs("billing"), asy
   for (const a of outcome.applied) {
     if (!a.practitionerId) continue;
     const change = `${outcome.label} from ${money(outcome.oldPrice)} to ${money(price)}`;
+    const changeAr = `سعر ${outcome.labelAr} من ${money(outcome.oldPrice)} إلى ${money(price)}`;
     let body: string;
+    let bodyAr: string;
     if (a.mode === "KEEP") {
       body = `Your host changed ${change}. Your booking keeps its current price: ${money(a.oldTotal)}.`;
+      bodyAr = `غيّر مضيفك ${changeAr}. يحتفظ حجزك بسعره الحالي: ${money(a.oldTotal)}.`;
     } else if (a.newTotal === a.oldTotal) {
       body = `Your host changed ${change}. Your current booking stays at ${money(a.oldTotal)}; the new price applies when you renew.`;
+      bodyAr = `غيّر مضيفك ${changeAr}. يبقى حجزك الحالي بسعر ${money(a.oldTotal)}، ويسري السعر الجديد عند التجديد.`;
     } else {
-      const when = a.effectiveFrom && a.effectiveFrom > today ? `from ${a.effectiveFrom}` : "from today";
+      const future = a.effectiveFrom && a.effectiveFrom > today;
+      const when = future ? `from ${a.effectiveFrom}` : "from today";
+      const whenAr = future ? `ابتداءً من ${a.effectiveFrom}` : "ابتداءً من اليوم";
       body = `Your host changed ${change}. Your total is now ${money(a.newTotal)} (was ${money(a.oldTotal)}), ${when}. ` +
         "Not OK? You can withdraw or cancel it in My Rentals.";
+      bodyAr = `غيّر مضيفك ${changeAr}. أصبح مجموعك ${money(a.newTotal)} (كان ${money(a.oldTotal)})، ${whenAr}. ` +
+        "لا يناسبك؟ يمكنك سحبه أو إلغاؤه من «إيجاراتي».";
     }
-    await sendPushToUser(a.practitionerId, `Price update · ${place}`, body, {
+    await sendPushToUser(a.practitionerId, tr(`Price update · ${place}`, `تحديث السعر · ${place}`), tr(body, bodyAr), {
       category: "PRICE_CHANGE",
       targetTab: "pro_rentals",
       bookingId: a.bookingId,

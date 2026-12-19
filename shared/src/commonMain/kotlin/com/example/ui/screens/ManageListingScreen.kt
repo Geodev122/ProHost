@@ -563,7 +563,7 @@ private fun onOccupancyColor(booked: Boolean): androidx.compose.ui.graphics.Colo
 @Composable
 private fun OccupancyLegend() {
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md), verticalAlignment = Alignment.CenterVertically) {
-        listOf(false to sharedText("free"), true to sharedText("booked")).forEach { (booked, label) ->
+        listOf(false to sharedText("available"), true to sharedText("booked")).forEach { (booked, label) ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(12.dp).background(occupancyColor(booked), Radius.Xs))
                 Spacer(Modifier.width(Spacing.xs))
@@ -641,7 +641,7 @@ private fun AvailabilitySlotCell(slot: RentableSlot, booked: Boolean) {
         shape = MaterialTheme.shapes.small,
         modifier = Modifier
             .width(84.dp)
-            .semantics { contentDescription = "$timingLabel ${if (booked) "booked" else "free"}" }
+            .semantics { contentDescription = "$timingLabel ${if (booked) "booked" else "available"}" }
     ) {
         Column(
             modifier = Modifier.padding(vertical = 10.dp, horizontal = 6.dp),

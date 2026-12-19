@@ -799,3 +799,5 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
 - Unit protocol: learn (existing B1–B6) → plan (missing status events) → execute (step 4) → compare (cross-repo 30/30, emulator
   23/23, functions 277/277) → confirm (owner's go, deploys green, both sides read back). No app UI change.
 - 19 Dec 2026 — Firebase phone sign-in provider off (owner's OK; Maintenance `authconfig retirephone`, no account used phone).
+- 19 Dec 2026 — Owner's five app texts + pushes in the app language, on branch `claude/sharp-clarke-w4rlh2` for the next release
+  (not merged, not released until the owner's go). Rules test for `appLanguage`; e2e Arabic push test; renders to approve after the gate.

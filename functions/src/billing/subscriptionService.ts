@@ -14,6 +14,7 @@ import { PlaySubscription } from "./playSubscription";
 import { grantProHost, removeProHost } from "./entitlementManager";
 import { linkKey } from "./purchaseLinks";
 import { notifyAdminsOfSubscriptionChange } from "./adminBillingAlerts";
+import type { Localized } from "../lib/push";
 import "../lib/admin";
 
 export const SUBSCRIPTIONS = "subscriptions";
@@ -27,12 +28,27 @@ export interface SyncResult {
   removed: boolean;
 }
 
-const REMOVAL_MESSAGES: Partial<Record<BillingStatus, string>> = {
-  EXPIRED: "Your ProHost Premium subscription has expired. Subscribe again to restore Pro Host access and your listings.",
-  REVOKED: "Your ProHost Premium subscription was refunded or revoked by Google Play. Your Pro Host access has ended.",
-  REFUNDED: "Your ProHost Premium subscription was refunded. Your Pro Host access has ended.",
-  ON_HOLD: "Your ProHost Premium payment is on hold. Update your payment method in Google Play to restore Pro Host access.",
-  PAUSED: "Your ProHost Premium subscription is paused. Resume it in Google Play to restore your Pro Host access and listings.",
+const REMOVAL_MESSAGES: Partial<Record<BillingStatus, Localized>> = {
+  EXPIRED: {
+    en: "Your ProHost Premium subscription has expired. Subscribe again to restore Pro Host access and your listings.",
+    ar: "انتهى اشتراكك في ProHost Premium. اشترك مجددًا لاستعادة صلاحيات المضيف المحترف وإعلاناتك.",
+  },
+  REVOKED: {
+    en: "Your ProHost Premium subscription was refunded or revoked by Google Play. Your Pro Host access has ended.",
+    ar: "أعاد Google Play قيمة اشتراكك في ProHost Premium أو ألغاه. انتهت صلاحيات المضيف المحترف.",
+  },
+  REFUNDED: {
+    en: "Your ProHost Premium subscription was refunded. Your Pro Host access has ended.",
+    ar: "أُعيدت قيمة اشتراكك في ProHost Premium. انتهت صلاحيات المضيف المحترف.",
+  },
+  ON_HOLD: {
+    en: "Your ProHost Premium payment is on hold. Update your payment method in Google Play to restore Pro Host access.",
+    ar: "دفعة ProHost Premium معلّقة. حدّث طريقة الدفع في Google Play لاستعادة صلاحيات المضيف المحترف.",
+  },
+  PAUSED: {
+    en: "Your ProHost Premium subscription is paused. Resume it in Google Play to restore your Pro Host access and listings.",
+    ar: "اشتراكك في ProHost Premium متوقف مؤقتًا. استأنفه في Google Play لاستعادة صلاحيات المضيف المحترف وإعلاناتك.",
+  },
 };
 
 export async function syncSubscription(

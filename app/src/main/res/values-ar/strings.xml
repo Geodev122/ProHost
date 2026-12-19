@@ -252,7 +252,6 @@
     <string name="formula_timing">الصيغة والتوقيت</string>
     <string name="formula_x_x_xx">الصيغة: %1$s • %2$s @ %3$s%4$s</string>
     <string name="from">من</string>
-    <string name="from_accepted_bookings">من الحجوزات المقبولة</string>
     <string name="from_hh_mm">من (HH:mm)</string>
     <string name="from_hr">من (ساعة)</string>
     <string name="full_name">الاسم الكامل</string>
@@ -319,7 +318,8 @@
     <string name="message_host_on_whatsapp">راسل المضيف على واتساب</string>
     <string name="message_on_whatsapp">راسل على واتساب</string>
     <string name="min_attendees">الحد الأدنى للحضور</string>
-    <string name="monthly_income">الدخل الشهري</string>
+    <string name="monthly_listing_value">قيمة إعلاناتك بالشهر</string>
+    <string name="monthly_listing_value_hint">الأسعار الشهرية لإعلاناتك</string>
     <string name="monthly_potential">الإمكانية الشهرية</string>
     <string name="more">المزيد</string>
     <string name="more_actions">إجراءات إضافية</string>
@@ -801,7 +801,6 @@
     <string name="failed_to_send_request_please_check_your_c">تعذّر إرسال الطلب — يرجى التحقّق من اتصالك والمحاولة مرة أخرى.</string>
     <string name="fix_payment">إصلاح الدفع</string>
     <string name="for_your_x">لـ %1$s</string>
-    <string name="free">مجانًا</string>
     <string name="free_for_x_nothing_to_pay_today">مجانًا لمدة %1$s. لا شيء تدفعه اليوم.</string>
     <string name="free_for_x_then">مجانًا لمدة %1$s، ثم\u0020</string>
     <string name="from_any">من: أي وقت</string>
@@ -1179,7 +1178,7 @@
     <string name="continue_">متابعة</string>
     <string name="continue_with_email">المتابعة بالبريد الإلكتروني</string>
     <string name="continue_with_apple">المتابعة باستخدام Apple</string>
-    <string name="auth_welcome_title">ابحث عن غرفة أو اعرض مساحتك بالساعة</string>
+    <string name="auth_welcome_title">عيادات ومكاتب ومساحات عمل بالساعة</string>
     <string name="auth_welcome_subtitle">عيادات ومكاتب واستوديوهات وقاعات اجتماعات، تُحجز خلال دقائق.</string>
     <string name="auth_have_account">لديّ حساب بالفعل</string>
     <string name="auth_providers_signin_title">سجّل الدخول عبر</string>

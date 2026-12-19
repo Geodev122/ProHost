@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { NOTIFICATION_TTL_MS, deviceTokens, fcmMessage, isDeadTokenError, notificationDoc, prunedTokenList } from "./push";
+import {
+  NOTIFICATION_TTL_MS, arabicDays, deviceTokens, fcmMessage, isDeadTokenError, notificationDoc, prunedTokenList, pushDate,
+  pushLanguage, pushText, tr,
+} from "./push";
 
 test("in-app notifications keep the push routing and expire after 48 h", () => {
   const doc = notificationDoc("Booking accepted", "See you there", { category: "BOOKING_UPDATE", targetTab: "pro_rentals", bookingId: "b1" }, 1000);
@@ -56,4 +59,24 @@ test("the stored token list drops dead tokens and keeps the newest 10", () => {
   assert.deepEqual(prunedTokenList(twelve, ["t11"]), ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9", "t10"]);
   assert.deepEqual(prunedTokenList(["a", "a", "b"], []), ["a", "b"]);
   assert.deepEqual(prunedTokenList(undefined, []), []);
+});
+
+test("push text follows the app language saved on the profile; anything else is English", () => {
+  assert.equal(pushLanguage({ appLanguage: "ar" }), "ar");
+  for (const p of [{ appLanguage: "en" }, { appLanguage: "fr" }, { appLanguage: "AR" }, {}, undefined]) {
+    assert.equal(pushLanguage(p as { appLanguage?: unknown } | undefined), "en");
+  }
+  const t = tr("New Booking Request", "طلب حجز جديد");
+  assert.equal(pushText(t, "en"), "New Booking Request");
+  assert.equal(pushText(t, "ar"), "طلب حجز جديد");
+  assert.equal(pushText("Admin text", "ar"), "Admin text");
+  assert.equal(pushText(tr("English", ""), "ar"), "English");
+});
+
+test("Arabic day counts agree with the number; push dates use Western digits in both languages", () => {
+  assert.deepEqual([1, 2, 3, 10, 11, 30].map(arabicDays), ["يوم واحد", "يومين", "3 أيام", "10 أيام", "11 يومًا", "30 يومًا"]);
+  const d = pushDate(Date.UTC(2026, 11, 19, 12));
+  assert.equal(d.en, "19 Dec 2026");
+  assert.match(d.ar, /^19 .+ 2026$/);
+  assert.ok(!/[٠-٩]/.test(d.ar));
 });

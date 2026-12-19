@@ -491,3 +491,18 @@ test("sales console push: a linked account's verified payment is queued once; un
   const same = (await outbox("gp:E2E-LINKED-1")).data();
   assert.equal(same.createdAt, queued.createdAt);
 });
+
+// Owner, 19 Dec 2026: pushes follow the person's app language (user_profiles.appLanguage, saved by the app). No field or
+// "en" reads as English, which every test above relies on.
+test("pushes follow the app language: a host whose app runs in Arabic gets the request in Arabic", async () => {
+  const SPEC4 = "e2e-spec4";
+  await db.collection("user_profiles").doc(SPEC4).set({ role: "SPECIALIST", fullName: "spec4", email: "spec4@e2e.test", phone: "" });
+  await db.collection("user_profiles").doc(HOST).update({ appLanguage: "ar" });
+  try {
+    await db.collection("booking_requests").doc("BAR1").set(booking("BAR1", SPEC4));
+    const n = await waitFor("Arabic host push", hasNotification(HOST, "طلب حجز جديد", "BOOKING_REQUEST"));
+    assert.match(n.body, /^طلب e2e-spec4 حجز «E2E Clinic»/);
+  } finally {
+    await db.collection("user_profiles").doc(HOST).update({ appLanguage: "en" });
+  }
+});

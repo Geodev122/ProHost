@@ -1514,3 +1514,8 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   `authconfig retirephone` (run 50509567028): all Auth accounts listed, none signs in by phone, provider off; the config read back
   shows `phoneProvider=off`, email + password on, enumeration protection on. Undo: Firebase › Authentication › Sign-in method ›
   Phone (not to be used). The five app texts (DECISIONS 10 Dec) and the loading screen still wait for his choices.
+- 19 Dec 2026 — **The owner's five app texts built on the branch, not released** (his choices, sent from his other chat with his
+  Allow; DECISIONS 19 Dec). Branch `claude/sharp-clarke-w4rlh2` only, nothing on `main` or the stores until his go: calendar legend
+  "Available"/«متاح»; Arabic tabs and titles; "Monthly listing value"/«قيمة إعلاناتك بالشهر»; welcome "Clinics, offices and coworking
+  by the hour"; pushes in each person's app language (`appLanguage` on the profile, `tr(en, ar)` in every push). Checks here:
+  functions 349/349, e2e 16/16 (new "pushes follow the app language"), strings parity 1374 keys / 0 missing, `tsc` clean.

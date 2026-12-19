@@ -8,7 +8,7 @@ import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
 import { HttpsError } from "firebase-functions/v2/https";
 import { recordAuditLog } from "../lib/auditLog";
-import { sendPushToUser } from "../lib/push";
+import { sendPushToUser, tr } from "../lib/push";
 import { sendEmail } from "../lib/email";
 import { grantProHost } from "../billing/entitlementManager";
 import { notifyAdminsOfSubscriptionChange } from "../billing/adminBillingAlerts";
@@ -73,10 +73,12 @@ export async function adminGrantPremium(
     actorEmail: actor.email ?? "system@prohost.app",
     severity: "SECURE",
   });
-  await sendPushToUser(targetUid, "ProHost Premium is on us",
+  await sendPushToUser(targetUid, tr("ProHost Premium is on us", "ProHost Premium هدية منّا"),
     tier === "SINGLE"
-      ? "An administrator gave you ProHost Premium (1 listing) for free. You can publish your listing now."
-      : "An administrator gave you ProHost Premium Unlimited for free. You can publish your listings now.",
+      ? tr("An administrator gave you ProHost Premium (1 listing) for free. You can publish your listing now.",
+        "منحك أحد المشرفين ProHost Premium (إعلان واحد) مجانًا. يمكنك نشر إعلانك الآن.")
+      : tr("An administrator gave you ProHost Premium Unlimited for free. You can publish your listings now.",
+        "منحك أحد المشرفين ProHost Premium غير المحدود مجانًا. يمكنك نشر إعلاناتك الآن."),
     { category: "PACKAGE_ACTIVATED", targetTab: "owner_subscriptions" });
   await notifyAdminsOfSubscriptionChange(targetUid, "FORCED_UPGRADE", { planId, note: `by ${actorLabel}` });
   const emailQueued = opts.sendEmail ? await sendPremiumGrantEmail(targetUid, tier) : false;

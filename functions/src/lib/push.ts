@@ -4,6 +4,43 @@ import { logger } from "firebase-functions/v2";
 import "./admin";
 
 export const NOTIFICATIONS = "notifications";
+
+/**
+ * Push text in the person's app language (owner, 19 Dec 2026). The app saves `user_profiles/{uid}.appLanguage` ("en" | "ar",
+ * `FirestoreGateway.saveAppLanguage`); anything else, or no field (an older app), reads as English, exactly as before.
+ * Call sites pass `tr(english, arabic)`; a plain string (admin pushes, Maintenance campaigns) is sent as it is.
+ */
+export type PushLanguage = "en" | "ar";
+export interface Localized { en: string; ar: string }
+export type PushText = string | Localized;
+
+export const tr = (en: string, ar: string): Localized => ({ en, ar });
+
+export function pushLanguage(profile: { appLanguage?: unknown } | undefined): PushLanguage {
+  return profile?.appLanguage === "ar" ? "ar" : "en";
+}
+
+export function pushText(text: PushText, lang: PushLanguage): string {
+  if (typeof text === "string") return text;
+  return (lang === "ar" ? text.ar : text.en) || text.en;
+}
+
+/** "3 أيام" with the Arabic number agreement (1, 2, 3–10, 11+). */
+export function arabicDays(n: number): string {
+  if (n === 1) return "يوم واحد";
+  if (n === 2) return "يومين";
+  if (n >= 3 && n <= 10) return `${n} أيام`;
+  return `${n} يومًا`;
+}
+
+/** A date the way the push shows it: "19 Dec 2026" / "19 ديسمبر 2026" (Western digits in both). */
+export function pushDate(millis: number): Localized {
+  const d = new Date(millis);
+  return {
+    en: d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }),
+    ar: d.toLocaleDateString("ar-u-nu-latn", { day: "numeric", month: "long", year: "numeric" }),
+  };
+}
 /** How long a notification stays in the in-app centre. */
 export const NOTIFICATION_TTL_MS = 48 * 60 * 60 * 1000;
 
@@ -94,8 +131,8 @@ export function prunedTokenList(stored: unknown, dead: string[]): string[] {
 
 export async function sendPushToUser(
   uid: string,
-  title: string,
-  body: string,
+  titleText: PushText,
+  bodyText: PushText,
   data: Record<string, string> = {}
 ): Promise<void> {
   try {
@@ -103,6 +140,10 @@ export async function sendPushToUser(
     const profileRef = db.collection("user_profiles").doc(uid);
     const profileSnap = await profileRef.get();
     if (!profileSnap.exists) return; // a deleted account: no inbox, no push
+    // The in-app copy and the device push are in the person's app language.
+    const lang = pushLanguage(profileSnap.data());
+    const title = pushText(titleText, lang);
+    const body = pushText(bodyText, lang);
 
     // In-app notification centre: every push is kept for 48 h (the Firestore TTL
     // policy on ttlAt deletes it afterwards), whether or not a device can receive it right now.
@@ -156,8 +197,8 @@ export async function sendPushToUser(
  * delivery to the rest.
  */
 export async function sendPushToAdmins(
-  title: string,
-  body: string,
+  title: PushText,
+  body: PushText,
   data: Record<string, string> = {}
 ): Promise<void> {
   try {

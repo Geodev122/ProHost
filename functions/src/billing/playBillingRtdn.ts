@@ -1,7 +1,7 @@
 import { onMessagePublished } from "firebase-functions/v2/pubsub";
 import { getFirestore } from "firebase-admin/firestore";
 import { logger } from "firebase-functions/v2";
-import { sendPushToUser } from "../lib/push";
+import { pushDate, sendPushToUser, tr } from "../lib/push";
 import { sendEmail } from "../lib/email";
 import { subscriptionActivatedTemplate, subscriptionRenewedTemplate, UserContext } from "../lib/emailTemplates";
 import { recordAuditLog } from "../lib/auditLog";
@@ -198,7 +198,9 @@ export const playBillingRtdn = onMessagePublished(
     switch (notificationType) {
       case SUBSCRIPTION_PURCHASED:
         if (result.hasAccess) {
-          await sendPushToUser(uid, "ProHost Premium is active", "Welcome! Your Pro Host access is active — start publishing workspace listings.", {
+          await sendPushToUser(uid, tr("ProHost Premium is active", "ProHost Premium فعّال"),
+            tr("Welcome! Your Pro Host access is active — start publishing workspace listings.",
+              "أهلًا بك! صلاحيات المضيف المحترف فعّالة — ابدأ بنشر إعلاناتك."), {
             category: "PACKAGE_ACTIVATED",
             // owner_subscriptions is reachable even while the device still holds the
             // pre-upgrade SPECIALIST claim; manage_listings is not.
@@ -209,7 +211,9 @@ export const playBillingRtdn = onMessagePublished(
         break;
       case SUBSCRIPTION_RENEWED:
         if (result.hasAccess) {
-          await sendPushToUser(uid, "Subscription Renewed", "Your ProHost Premium subscription has renewed — your access continues uninterrupted.", {
+          await sendPushToUser(uid, tr("Subscription Renewed", "تجدّد الاشتراك"),
+            tr("Your ProHost Premium subscription has renewed — your access continues uninterrupted.",
+              "تجدّد اشتراكك في ProHost Premium — تستمر صلاحياتك دون انقطاع."), {
             category: "PACKAGE_RENEWED",
             targetTab: "owner_subscriptions",
           });
@@ -222,8 +226,9 @@ export const playBillingRtdn = onMessagePublished(
         const until = new Date(purchase.expiryMillis).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
         await sendPushToUser(
           uid,
-          "Subscription canceled",
-          `ProHost Premium won't renew. You keep Pro Host access until ${until}. Changed your mind? Resubscribe from ProHost Premium.`,
+          tr("Subscription canceled", "أُلغي الاشتراك"),
+          tr(`ProHost Premium won't renew. You keep Pro Host access until ${until}. Changed your mind? Resubscribe from ProHost Premium.`,
+            `لن يتجدّد ProHost Premium. تبقى صلاحيات المضيف المحترف لديك حتى ${pushDate(purchase.expiryMillis).ar}. غيّرت رأيك؟ اشترك مجددًا من ProHost Premium.`),
           { category: "PACKAGE_EXPIRED", targetTab: "owner_subscriptions" }
         );
         await recordAuditLog({
@@ -237,7 +242,9 @@ export const playBillingRtdn = onMessagePublished(
       case SUBSCRIPTION_RECOVERED:
       case SUBSCRIPTION_RESTARTED:
         if (result.hasAccess) {
-          await sendPushToUser(uid, "Welcome back to ProHost Premium", "Your subscription is active again — your Pro Host access and listings are restored.", {
+          await sendPushToUser(uid, tr("Welcome back to ProHost Premium", "أهلًا بعودتك إلى ProHost Premium"),
+            tr("Your subscription is active again — your Pro Host access and listings are restored.",
+              "اشتراكك فعّال من جديد — استُعيدت صلاحيات المضيف المحترف وإعلاناتك."), {
             category: "PACKAGE_ACTIVATED",
             targetTab: "owner_subscriptions",
           });
@@ -246,8 +253,9 @@ export const playBillingRtdn = onMessagePublished(
       case SUBSCRIPTION_IN_GRACE_PERIOD:
         await sendPushToUser(
           uid,
-          "Payment Issue — Action Needed",
-          "Your ProHost Premium payment failed. Update your payment method in Google Play to keep your Pro Host access.",
+          tr("Payment Issue — Action Needed", "مشكلة في الدفع — مطلوب إجراء"),
+          tr("Your ProHost Premium payment failed. Update your payment method in Google Play to keep your Pro Host access.",
+            "تعذّر دفع ProHost Premium. حدّث طريقة الدفع في Google Play لتحتفظ بصلاحيات المضيف المحترف."),
           { category: "PAYMENT_REMINDER", targetTab: "owner_subscriptions" }
         );
         break;

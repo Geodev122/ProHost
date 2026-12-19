@@ -2,7 +2,7 @@ import { onSchedule } from "firebase-functions/v2/scheduler";
 import { getFirestore } from "firebase-admin/firestore";
 import { logger } from "firebase-functions/v2";
 import { recordAuditLog } from "../lib/auditLog";
-import { sendPushToUser } from "../lib/push";
+import { sendPushToUser, tr } from "../lib/push";
 import "../lib/admin";
 import { PENDING_COLLECTION, activatePlayPurchase } from "./activatePurchase";
 import { notifyAdminsOfSubscriptionChange } from "./adminBillingAlerts";
@@ -65,7 +65,8 @@ export const retryPendingPlayActivations = onSchedule({ ...runAs("billing"), ...
         // A row parked only because the acknowledgement failed was already granted (and
         // announced) — don't tell the person their plan is "now active" a second time.
         if (d.lastError !== "acknowledge failed") {
-          await sendPushToUser(uid, "Your Pro Host plan is active", "Your payment was confirmed — your Pro Host plan is now active.", {
+          await sendPushToUser(uid, tr("Your Pro Host plan is active", "خطتك كمضيف محترف فعّالة"),
+            tr("Your payment was confirmed — your Pro Host plan is now active.", "تأكّدت دفعتك — أصبحت خطتك كمضيف محترف فعّالة الآن."), {
             category: "PACKAGE_ACTIVATED",
             targetTab: "owner_subscriptions",
           });
