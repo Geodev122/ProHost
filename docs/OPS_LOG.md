@@ -1509,3 +1509,8 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   (49843272046, 49844069798). Read-only `salesadapter` (49844317584): active, caller, audience and push set; queue pending 0,
   failing 0; test pushes off. Lesson: the console's adapter URL and this side's audience must be the same string (the run.app
   URI); re-run both if salesAdapter is ever recreated.
+- 19 Dec 2026 — **Firebase phone sign-in turned off** on the owner's OK (sent from his other chat with his Allow, after the
+  explanation: no app has offered it; the public key could still send paid SMS and create phone-only accounts). Maintenance
+  `authconfig retirephone` (run 50509567028): all Auth accounts listed, none signs in by phone, provider off; the config read back
+  shows `phoneProvider=off`, email + password on, enumeration protection on. Undo: Firebase › Authentication › Sign-in method ›
+  Phone (not to be used). The five app texts (DECISIONS 10 Dec) and the loading screen still wait for his choices.

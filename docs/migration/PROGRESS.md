@@ -798,4 +798,4 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   queue empty, test pushes off) and console 49844316300 (incoming from run-triggers@prohost-f766f, adapter set, 0 events).
 - Unit protocol: learn (existing B1–B6) → plan (missing status events) → execute (step 4) → compare (cross-repo 30/30, emulator
   23/23, functions 277/277) → confirm (owner's go, deploys green, both sides read back). No app UI change.
-
+- 19 Dec 2026 — Firebase phone sign-in provider off (owner's OK; Maintenance `authconfig retirephone`, no account used phone).

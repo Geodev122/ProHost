@@ -72,9 +72,9 @@ Then the other parked items: delete the 42 old GitHub branches (list in `docs/OP
 the console) · B2 iPhone test purchase · B13 a day on the iPhone app with the testers · C11 a 1-minute Play Console look · D7 the console
 walk · J3 LinkedIn Page from the kit (API connected 13 Dec) · J9 Calendar buttons · K5, K9, K10 · Instagram bio link + archive the old Red December row ·
 K7 say what to change in the console. Items 1–9 of "Your list" below stay valid.
-The four app questions are answered (10 Dec, `docs/migration/DECISIONS.md`). One OK left from them: no phone-only accounts exist
-(121 checked), but Firebase's phone sign-in is still switched on and unused. Say "OK, turn off phone sign-in" and Claude runs
-Maintenance `authconfig retirephone` (refuses if any account still uses phone; undo is one switch in Firebase › Authentication).
+The four app questions are answered (10 Dec, `docs/migration/DECISIONS.md`). **Done 19 Dec:** on your OK, Firebase's unused phone
+sign-in is off (Maintenance `authconfig retirephone`, run 50509567028: no account used phone). Undo would be one switch in Firebase ›
+Authentication, but it stays off.
 
 ## Your list (5 Dec 2026) — only what you do; same IDs as the live tracker and `docs/ROADMAP.md`
 1. **LinkedIn Page, today (J3, posted by hand; the API is connected since 13 Dec and answers comments).** Open https://claude.ai/artifact/CwRooQ2drJBLTLhw44c29t:

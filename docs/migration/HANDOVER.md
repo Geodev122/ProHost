@@ -23,8 +23,8 @@ Detailed history: `PROGRESS.md` (newest at the bottom), operations: `docs/OPS_LO
 - Payments checked read-only 10 Dec: Play 4 base plans active + `red-december`; App Store 4 subscriptions approved + REDDECEMBER.
   A real purchase on each store is the owner's B2.
 - The four §125 questions are answered (owner, 10 Dec; `DECISIONS.md`): no place line for a member without a place (done),
-  admins keep editing booked divisions, the location text stays, no phone-only accounts exist. One OK is left: turn off the
-  unused Firebase phone sign-in provider (Maintenance `authconfig retirephone`, waits for the owner's OK).
+  admins keep editing booked divisions, the location text stays, no phone-only accounts exist. The unused Firebase phone sign-in
+  provider is off since 19 Dec (owner's OK; Maintenance `authconfig retirephone`, run 50509567028).
 - J6 done 12 Dec: the Instagram token renews itself again (social-agent 3abc77a), expires about 10 Feb 2027, studio copy
   handed over. Scheduled: E2 App Check 27 Dec (13 Dec: 60.7 % verified, stays unenforced); L7 end Red December 1 Jan; B14 4 Jan.
 
