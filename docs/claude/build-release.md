@@ -135,3 +135,6 @@ staged rollouts is history.**
   version from the Play Store cache even after production moved on. Check `probe` first (public page = live version); the fix is on
   the account: leave the program (https://play.google.com/apps/testing/app.geonajjar.prohost), untick the email lists, clear the
   Play Store cache.
+- CI installs firebase-tools for the emulator jobs (rules tests, e2e) pinned to `@15` (19 Dec 2026): firebase-tools 16 (16 Dec)
+  refuses Java below 25 and every rules/e2e job failed with "no longer supports Java version before 25". Move to 16 only together
+  with `java-version: "25"` in those jobs. Deploys stay on `firebase-tools@14`.
