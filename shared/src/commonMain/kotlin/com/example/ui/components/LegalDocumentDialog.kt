@@ -144,7 +144,7 @@ fun LegalDocumentDialog(
 
                 when {
                     !isAdminManaged -> {
-                        HtmlDocumentView(html = document.toHtml(), url = null, modifier = Modifier.fillMaxSize().padding(top = 4.dp))
+                        HtmlDocumentView(html = document.toHtml(), url = null, modifier = Modifier.fillMaxSize().readingWidth().padding(top = 4.dp))
                     }
                     !hasCheckedAdminVersion -> {
                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -162,7 +162,7 @@ fun LegalDocumentDialog(
                     }
                     else -> {
                         val version = adminVersion!!
-                        HtmlDocumentView(html = null, url = version.url, modifier = Modifier.fillMaxSize().padding(top = 4.dp))
+                        HtmlDocumentView(html = null, url = version.url, modifier = Modifier.fillMaxSize().readingWidth().padding(top = 4.dp))
                     }
                 }
             }

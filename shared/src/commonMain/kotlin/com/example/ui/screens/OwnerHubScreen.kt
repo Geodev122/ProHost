@@ -384,11 +384,13 @@ fun OwnerHubScreenContent(
             .proHostScreenBackground(),
         contentAlignment = Alignment.TopCenter
     ) {
+        // Tablets (owner, 19 Dec 2026): the list stays full width (it scrolls from anywhere); its items sit in a centred column.
+        WithReadingGutter { gutter ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxWidth()
                 .widthIn(max = 840.dp),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(start = 16.dp + gutter, end = 16.dp + gutter, top = 16.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(Spacing.lg)
         ) {
         // Top Space Owner Subscription & Entitlement Banner
@@ -1003,6 +1005,7 @@ fun OwnerHubScreenContent(
             }
         }
     }
+        }
         }
         FloatingActionButton(
             onClick = {

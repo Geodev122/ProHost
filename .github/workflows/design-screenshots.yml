@@ -1,6 +1,7 @@
 name: Design Screenshots
 
-# Renders key screens in light, dark, a 360 dp phone at the 1.15 text cap, RTL and Arabic (app/src/test/.../design/DesignScreenshotTest.kt)
+# Renders key screens in light, dark, a 360 dp phone at the 1.15 text cap, RTL and Arabic (app/src/test/.../design/DesignScreenshotTest.kt),
+# or (input tablet) every screen on a tablet (TabletScreenshotTest)
 # and uploads them, for reviewing design changes (docs/design/UI_AUDIT.md). Separate from CI/CD: it never gates
 # a deploy.
 
@@ -21,6 +22,10 @@ on:
         default: ""
       data:
         description: "Sample data set: empty = the design set (goldens); tutorial = the YouTube guide's screens, light + Arabic (app/src/test/.../design/TutorialData.kt)"
+        required: false
+        default: ""
+      tablet:
+        description: "true = the tablet renders instead of the phone set: every screen at 834 x 1194 dp (English, Arabic) and 1194 x 834 dp (TabletScreenshotTest). Store them under their own name (store_as), never the golden's."
         required: false
         default: ""
 
@@ -89,7 +94,17 @@ jobs:
           DESIGN_EXTRA_SETTLE_MS: ${{ inputs.settle }}
         run: |
           set -o pipefail
-          gradle :app:testDebugUnitTest -Proborazzi.test.record=true --tests "com.example.design.*" -PdesignOnly="${{ inputs.only }}" -PdesignData="${{ inputs.data }}" --no-build-cache --no-daemon --stacktrace 2>&1 | tee gradle.log
+          gradle :app:testDebugUnitTest -Proborazzi.test.record=true --tests "com.example.design.*" -PdesignOnly="${{ inputs.only }}" -PdesignData="${{ inputs.data }}" -PdesignTablet="${{ inputs.tablet }}" --no-build-cache --no-daemon --stacktrace 2>&1 | tee gradle.log
+
+      # Tablet renders: every page must show a tablet layout (owner, 19 Dec 2026); each render wrote <name>.tablet.txt.
+      - name: Tablet layout on every page
+        if: ${{ inputs.tablet == 'true' }}
+        run: |
+          cd app/build/design-shots
+          total=$(ls *.tablet.txt 2>/dev/null | wc -l)
+          missing=$(grep -l -E "^(MISSING|ERROR)" *.tablet.txt 2>/dev/null | sed 's/[.]tablet[.]txt$//' | tr '\n' ' ')
+          echo "::notice title=tablet layout::${total} tablet renders checked; without a tablet layout: ${missing:-none}"
+          [ "$total" -gt 0 ] && [ -z "$missing" ]
 
       # Logs aren't readable from every client; surface compile errors as annotations instead.
       - name: Report compile errors
@@ -117,7 +132,7 @@ jobs:
           git -c user.name="design-shots" -c user.email="design-shots@users.noreply.github.com" \
             commit -q -m "Design screenshots for ${GITHUB_SHA}"
           name="${{ inputs.store_as }}"
-          [ -n "$name" ] || name="${GITHUB_REF_NAME//\//-}"
+          [ -n "$name" ] || name="${GITHUB_REF_NAME//\//-}${{ inputs.tablet == 'true' && '-tablet' || '' }}"
           ref="refs/design-shots/${name}"
           git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${ref}"
           echo "::notice title=design-shots::$(git rev-parse HEAD) ${ref} for ${GITHUB_SHA}"

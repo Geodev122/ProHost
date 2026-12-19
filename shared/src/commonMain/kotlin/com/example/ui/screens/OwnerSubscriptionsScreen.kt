@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.WithReadingGutter
 import com.example.ui.util.localizedLabel
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
@@ -263,10 +264,13 @@ fun OwnerSubscriptionsScreen(
     val showPlayGift = giftEligible && canUsePromo && com.example.data.billing.RedDecember.isCampaignCode(livePromo?.code)
     val showAppStoreGift = giftEligible && onAppStore && com.example.data.billing.RedDecember.isLive(promoNow)
 
+    // Tablets (owner, 19 Dec 2026): the list stays full width (it scrolls from anywhere); its items sit in a centred column.
+    WithReadingGutter { gutter ->
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .padding(Spacing.lg),
+        contentPadding = PaddingValues(horizontal = gutter),
         verticalArrangement = Arrangement.spacedBy(Spacing.lg)
     ) {
         if (showPlayGift && livePromo != null) {
@@ -602,6 +606,7 @@ fun OwnerSubscriptionsScreen(
         item {
             Spacer(modifier = Modifier.height(Spacing.sm))
         }
+    }
     }
 
     if (showKycDialog) {

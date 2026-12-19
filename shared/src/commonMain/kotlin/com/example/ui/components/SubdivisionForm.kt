@@ -696,7 +696,7 @@ private fun SearchablePickerDialog(
         Surface(
             shape = MaterialTheme.shapes.extraLarge,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            modifier = Modifier.fillMaxWidth(0.95f).fillMaxHeight(0.88f).padding(8.dp)
+            modifier = Modifier.tabletMaxWidth().fillMaxWidth(0.95f).fillMaxHeight(0.88f).padding(8.dp)
         ) {
             Column(
                 modifier = Modifier.padding(Spacing.lg),

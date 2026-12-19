@@ -1546,3 +1546,10 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   ios-beta/7 08b8f1fc59; ios-beta/8 eaa0088e28; ios-beta/9 ed3961425e; ios-inspect/1 72ede13edf; ios-inspect/2 0eb01db3db; 
   claude/stoic-thompson-ejxi12 03b3615cc5; claude/implement-containment 087245ffb4; 
   Kept: claude/sharp-clarke-w4rlh2, claude/epic-sagan-641uup, claude/loving-pasteur-p3xh00.
+- 19 Dec 2026 — **Tablet layout built on the branch, switched off** (owner's words, from his other chat: the interface should be more
+  responsive on tablets with a different look, and every page must open in the tablet layout). `claude/sharp-clarke-w4rlh2` only;
+  `AdaptiveLayout.tabletEnabled` stays false, so no phone render changes (Parity Gate). Tablets get: the tabs as a side rail; Explore as a
+  2-column grid upright and list + map side by side on its side; Saved as a grid; the listing page, profile, Premium, analytics, Manage,
+  requests, rentals, My Listings, sign-in, the wizard and legal pages in a centred column; dialogs capped. Tablet renders of every page:
+  workflow "Design Screenshots", input `tablet=true` (834 × 1194 EN + AR, 1194 × 834); it fails if any page has no tablet layout.
+  Waiting on the owner: iPad in this release? the five texts first? and his look at the tablet renders before it is switched on.

@@ -12,6 +12,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -47,6 +51,8 @@ import com.example.ui.components.Button
 import com.example.ui.state.DiscoveryFilterState
 import com.example.ui.state.PricingFormulaFilter
 import com.example.ui.util.SpaceCalculationUtils
+import com.example.ui.util.LayoutClass
+import com.example.ui.util.hasTwoPanes
 import com.example.ui.viewmodel.DiscoveryViewModel
 import com.example.ui.viewmodel.ProHostViewModel
 import com.example.ui.theme.proHostScreenBackground
@@ -221,8 +227,15 @@ fun DiscoveryScreenContent(
 ) {
     val bottomNavInset = LocalBottomNavInset.current
     val exploreListState = androidx.compose.foundation.lazy.rememberLazyListState(initialListIndex, initialListOffset)
-    DisposableEffect(exploreListState) {
-        onDispose { onListPositionSaved(exploreListState.firstVisibleItemIndex, exploreListState.firstVisibleItemScrollOffset) }
+    // Tablets (owner, 19 Dec 2026): upright, the list is a grid of cards; on its side, the list and the map sit side by side.
+    val layoutClass = LocalLayoutClass.current
+    val listIsGrid = layoutClass == LayoutClass.TABLET
+    val exploreGridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState(initialListIndex, initialListOffset)
+    DisposableEffect(exploreListState, listIsGrid) {
+        onDispose {
+            if (listIsGrid) onListPositionSaved(exploreGridState.firstVisibleItemIndex, exploreGridState.firstVisibleItemScrollOffset)
+            else onListPositionSaved(exploreListState.firstVisibleItemIndex, exploreListState.firstVisibleItemScrollOffset)
+        }
     }
     var searchExpanded by rememberSaveable { mutableStateOf(filterState.query.isNotEmpty()) }
     // The keyboard opens only when the person taps search — not when Explore re-opens
@@ -230,10 +243,190 @@ fun DiscoveryScreenContent(
     var searchFocusRequested by remember { mutableStateOf(false) }
     val searchQuery = filterState.query
 
+    // Flatten: one card per (matching) subdivision, or one card for a whole-space listing.
+    val listCards = spaces.flatMap { space ->
+        if (space.subdivisions.isNotEmpty()) {
+            val visibleSubs = matchingSubdivisionIds[space.id]
+                ?.let { ids -> space.subdivisions.filter { it.id in ids } }
+                ?: space.subdivisions
+            visibleSubs.map { sub -> space to sub }
+        } else {
+            listOf(space to null)
+        }
+    }
+    val exploreCard: @Composable (SpaceListing, Subdivision?) -> Unit = { space, sub ->
+        if (sub != null) {
+            SubdivisionDiscoveryCard(
+                space = space,
+                subdivision = sub,
+                isSaved = savedSpaceIds.contains(com.example.data.model.SavedKeys.key(space.id, sub.id)),
+                onClick = { onSelectSpace(space, sub.id) },
+                onAvailability = onOpenAvailability?.let { open -> { open(space, sub.id) } },
+                onQuickWhatsApp = { onQuickWhatsApp(space, sub) },
+                onToggleSave = { onToggleSavedSpace(com.example.data.model.SavedKeys.key(space.id, sub.id)) }
+            )
+        } else {
+            SpaceListingCard(
+                space = space,
+                isSaved = savedSpaceIds.contains(space.id),
+                onClick = { onSelectSpace(space, null) },
+                onAvailability = onOpenAvailability?.let { open -> { open(space, null) } },
+                onQuickWhatsApp = { onQuickWhatsApp(space, null) },
+                onToggleSave = { onToggleSavedSpace(space.id) }
+            )
+        }
+    }
+    // The list's states (loading, error, empty, cards): one column on phones, [gridColumns] on upright tablets.
+    val exploreListBody: @Composable (gridColumns: Int) -> Unit = { gridColumns ->
+        if (isLoading) {
+            ShimmerLoadingList(modifier = Modifier.padding(top = 4.dp), itemHeight = 220.dp)
+        } else if (loadError != null) {
+            Box(modifier = Modifier.fillMaxSize().padding(top = 8.dp, bottom = bottomNavInset)) {
+                ProEmptyState(
+                    title = appString(Res.string.couldn_t_load_workspaces),
+                    description = loadError,
+                    icon = Icons.Default.WifiOff,
+                    actionButtonText = appString(Res.string.retry),
+                    onActionClick = onRetryLoad
+                )
+            }
+        } else if (spaces.isEmpty() && isSearchingMore) {
+            // The whole catalog hasn't been searched yet — not a "no results" state.
+            Box(modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = bottomNavInset)) {
+                SearchingMoreRow()
+            }
+        } else if (spaces.isEmpty()) {
+            Box(modifier = Modifier.fillMaxSize().padding(top = 8.dp, bottom = bottomNavInset)) {
+                ProEmptyState(
+                    title = appString(Res.string.no_workspaces_found),
+                    description = if (searchQuery.isNotBlank()) {
+                        sharedText("nothing_matches_x_with_the_current_filters", searchQuery.trim())
+                    } else {
+                        sharedText("try_a_different_space_type_division_type_o")
+                    },
+                    icon = Icons.Default.SearchOff,
+                    // Search and filters run over the loaded page: offer the next one
+                    // before suggesting the person change their search.
+                    actionButtonText = if (hasMore) appString(Res.string.search_more_listings) else appString(Res.string.reset_all_filters),
+                    onActionClick = {
+                        if (hasMore) {
+                            onLoadMore()
+                        } else {
+                            onResetFilters()
+                            onSearchQueryChange("")
+                            searchExpanded = false
+                        }
+                    }
+                )
+            }
+        } else {
+            if (gridColumns > 1) {
+            // Upright tablets: the same cards, footer and paging in a grid.
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(gridColumns),
+                state = exploreGridState,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp + bottomNavInset),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.lg),
+                verticalArrangement = Arrangement.spacedBy(Spacing.lg)
+            ) {
+                gridItems(listCards, key = { (space, sub) -> "${space.id}_${sub?.id ?: "whole"}" }) { (space, sub) ->
+                    exploreCard(space, sub)
+                }
+                if (isSearchingMore) {
+                    item(key = "searching_more", span = { GridItemSpan(maxLineSpan) }) { SearchingMoreRow() }
+                }
+                if (hasMore && !isSearchingMore) {
+                    item(key = "load_more_footer", span = { GridItemSpan(maxLineSpan) }) {
+                        LaunchedEffect(listCards.size) { onLoadMore() }
+                        Box(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
+                            TextButton(onClick = onLoadMore) {
+                                Text(appString(Res.string.load_more_workspaces), style = MaterialTheme.typography.labelLarge)
+                            }
+                        }
+                    }
+                }
+            }
+            } else {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.TopCenter
+            ) {
+                LazyColumn(
+                    state = exploreListState,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .widthIn(max = 840.dp),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp + bottomNavInset),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.lg)
+                ) {
+                items(listCards, key = { (space, sub) -> "${space.id}_${sub?.id ?: "whole"}" }) { (space, sub) ->
+                    exploreCard(space, sub)
+                }
+                if (isSearchingMore) {
+                    item(key = "searching_more") { SearchingMoreRow() }
+                }
+                // Paging footer: composing it (scrolled near the end) loads the next
+                // page automatically; the button covers a failed or slow load.
+                if (hasMore && !isSearchingMore) {
+                    item(key = "load_more_footer") {
+                        LaunchedEffect(listCards.size) { onLoadMore() }
+                        Box(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
+                            TextButton(onClick = onLoadMore) {
+                                Text(appString(Res.string.load_more_workspaces), style = MaterialTheme.typography.labelLarge)
+                            }
+                        }
+                    }
+                }
+                }
+            }
+            }
+        }
+    }
+
     Box(modifier = Modifier
         .fillMaxSize()
         .proHostScreenBackground()) {
-        if (isMapView) {
+        if (layoutClass.hasTwoPanes) {
+            // A tablet on its side: the list, with search and filters, beside the map (both at once, so no Map | List switch).
+            Row(modifier = Modifier.fillMaxSize().tabletLayout("two_panes")) {
+                Column(modifier = Modifier.width(ListPaneWidth).fillMaxHeight()) {
+                    ExploreOverlayHeader(
+                        isMapView = false,
+                        searchQuery = searchQuery,
+                        searchExpanded = searchExpanded,
+                        onSearchExpandedChange = { searchExpanded = it; searchFocusRequested = it },
+                        focusSearchOnOpen = searchFocusRequested,
+                        onSearchFocusConsumed = { searchFocusRequested = false },
+                        activeFilterCount = filterState.activeFilterCount,
+                        onToggleMapView = onToggleMapView,
+                        onSearchQueryChange = onSearchQueryChange,
+                        onOpenFilters = { onSetFilterSheetVisible(true) },
+                        showBrand = showBrand,
+                        onOpenMenu = onOpenMenu,
+                        showMapToggle = false
+                    )
+                    Box(modifier = Modifier.weight(1f).fillMaxWidth()) { exploreListBody(1) }
+                }
+                LebanonMapCanvas(
+                    spaces = spaces,
+                    onSpaceSelected = {},
+                    onNavigateToDetails = { onSelectSpace(it, null) },
+                    onDivisionSelected = { space, subdivisionId -> onSelectSpace(space, subdivisionId) },
+                    onCenterCountryDetected = { country -> onMapCenterCountryDetected(country) },
+                    onSearchArea = { if (hasMore) onLoadMore() },
+                    initialCamera = initialMapCamera,
+                    onCameraSaved = onMapCameraSaved,
+                    modifier = Modifier.weight(1f).fillMaxHeight().clipToBounds(),
+                    spaceTypeSchema = spaceTypeSchema,
+                    bottomInset = bottomNavInset,
+                    onUserGesture = onMapGesture,
+                    topControls = { searchAreaPill ->
+                        Box(modifier = Modifier.align(Alignment.TopCenter).padding(top = Spacing.sm)) { searchAreaPill() }
+                    }
+                )
+            }
+        } else if (isMapView) {
             LebanonMapCanvas(
                 spaces = spaces,
                 // Only update the map's own local marker preview — never navigate here.
@@ -290,113 +483,7 @@ fun DiscoveryScreenContent(
                 onOpenMenu = onOpenMenu
             )
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            // List View
-            if (isLoading) {
-                ShimmerLoadingList(modifier = Modifier.padding(top = 4.dp), itemHeight = 220.dp)
-            } else if (loadError != null) {
-                Box(modifier = Modifier.fillMaxSize().padding(top = 8.dp, bottom = bottomNavInset)) {
-                    ProEmptyState(
-                        title = appString(Res.string.couldn_t_load_workspaces),
-                        description = loadError,
-                        icon = Icons.Default.WifiOff,
-                        actionButtonText = appString(Res.string.retry),
-                        onActionClick = onRetryLoad
-                    )
-                }
-            } else if (spaces.isEmpty() && isSearchingMore) {
-                // The whole catalog hasn't been searched yet — not a "no results" state.
-                Box(modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = bottomNavInset)) {
-                    SearchingMoreRow()
-                }
-            } else if (spaces.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize().padding(top = 8.dp, bottom = bottomNavInset)) {
-                    ProEmptyState(
-                        title = appString(Res.string.no_workspaces_found),
-                        description = if (searchQuery.isNotBlank()) {
-                            sharedText("nothing_matches_x_with_the_current_filters", searchQuery.trim())
-                        } else {
-                            sharedText("try_a_different_space_type_division_type_o")
-                        },
-                        icon = Icons.Default.SearchOff,
-                        // Search and filters run over the loaded page: offer the next one
-                        // before suggesting the person change their search.
-                        actionButtonText = if (hasMore) appString(Res.string.search_more_listings) else appString(Res.string.reset_all_filters),
-                        onActionClick = {
-                            if (hasMore) {
-                                onLoadMore()
-                            } else {
-                                onResetFilters()
-                                onSearchQueryChange("")
-                                searchExpanded = false
-                            }
-                        }
-                    )
-                }
-            } else {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.TopCenter
-                ) {
-                    LazyColumn(
-                        state = exploreListState,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .widthIn(max = 840.dp),
-                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp + bottomNavInset),
-                        verticalArrangement = Arrangement.spacedBy(Spacing.lg)
-                    ) {
-                    // Flatten: one card per (matching) subdivision, or one card for a
-                    // whole-space listing.
-                    val listCards = spaces.flatMap { space ->
-                        if (space.subdivisions.isNotEmpty()) {
-                            val visibleSubs = matchingSubdivisionIds[space.id]
-                                ?.let { ids -> space.subdivisions.filter { it.id in ids } }
-                                ?: space.subdivisions
-                            visibleSubs.map { sub -> space to sub }
-                        } else {
-                            listOf(space to null)
-                        }
-                    }
-                    items(listCards, key = { (space, sub) -> "${space.id}_${sub?.id ?: "whole"}" }) { (space, sub) ->
-                        if (sub != null) {
-                            SubdivisionDiscoveryCard(
-                                space = space,
-                                subdivision = sub,
-                                isSaved = savedSpaceIds.contains(com.example.data.model.SavedKeys.key(space.id, sub.id)),
-                                onClick = { onSelectSpace(space, sub.id) },
-                                onAvailability = onOpenAvailability?.let { open -> { open(space, sub.id) } },
-                                onQuickWhatsApp = { onQuickWhatsApp(space, sub) },
-                                onToggleSave = { onToggleSavedSpace(com.example.data.model.SavedKeys.key(space.id, sub.id)) }
-                            )
-                        } else {
-                            SpaceListingCard(
-                                space = space,
-                                isSaved = savedSpaceIds.contains(space.id),
-                                onClick = { onSelectSpace(space, null) },
-                                onAvailability = onOpenAvailability?.let { open -> { open(space, null) } },
-                                onQuickWhatsApp = { onQuickWhatsApp(space, null) },
-                                onToggleSave = { onToggleSavedSpace(space.id) }
-                            )
-                        }
-                    }
-                    if (isSearchingMore) {
-                        item(key = "searching_more") { SearchingMoreRow() }
-                    }
-                    // Paging footer: composing it (scrolled near the end) loads the next
-                    // page automatically; the button covers a failed or slow load.
-                    if (hasMore && !isSearchingMore) {
-                        item(key = "load_more_footer") {
-                            LaunchedEffect(listCards.size) { onLoadMore() }
-                            Box(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
-                                TextButton(onClick = onLoadMore) {
-                                    Text(appString(Res.string.load_more_workspaces), style = MaterialTheme.typography.labelLarge)
-                                }
-                            }
-                        }
-                    }
-                    }
-                }
-            }
+                WithCardColumns(Modifier.fillMaxSize()) { columns -> exploreListBody(columns) }
             }
           }
         }
@@ -471,7 +558,9 @@ private fun ExploreOverlayHeader(
     onOpenMenu: (() -> Unit)? = null,
     focusSearchOnOpen: Boolean = false,
     onSearchFocusConsumed: () -> Unit = {},
-    belowControls: @Composable () -> Unit = {}
+    belowControls: @Composable () -> Unit = {},
+    // Tablets on their side show the list and the map together, so the Map | List switch is left out (the logo stays).
+    showMapToggle: Boolean = true
 ) {
     Column(
         modifier = modifier
@@ -512,13 +601,17 @@ private fun ExploreOverlayHeader(
                 }
             }
             }
-            MapListToggle(
-                isMapView = isMapView,
-                floating = isMapView,
-                onToggle = onToggleMapView,
-                showBrand = showBrand,
-                modifier = Modifier.align(Alignment.Center)
-            )
+            if (showMapToggle) {
+                MapListToggle(
+                    isMapView = isMapView,
+                    floating = isMapView,
+                    onToggle = onToggleMapView,
+                    showBrand = showBrand,
+                    modifier = Modifier.align(Alignment.Center)
+                )
+            } else if (showBrand) {
+                ProHostBrandLogo(size = 26.dp, modifier = Modifier.align(Alignment.Center))
+            }
             BadgedControl(
                 badge = activeFilterCount.takeIf { it > 0 }?.toString(),
                 modifier = Modifier.align(Alignment.CenterEnd)

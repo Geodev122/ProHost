@@ -78,6 +78,13 @@ private val PRO_HOST_BOTTOM_TABS = listOf(
     AppNavTab.ProfessionalProfile
 )
 
+/** The tabs a role sees in the bottom pill (phones) or the side rail (tablets); Admin has none. */
+fun bottomTabsFor(role: UserRole): List<AppNavTab> = when (role) {
+    UserRole.SPECIALIST -> SPECIALIST_BOTTOM_TABS
+    UserRole.PRO_HOST -> PRO_HOST_BOTTOM_TABS
+    UserRole.ADMIN -> emptyList()
+}
+
 /**
  * Pro Host destinations — reachable only via the drawer's "Pro Host" section,
  * rendered full-screen (see fullScreenDrawerTab below) with no bottom nav.
@@ -469,11 +476,7 @@ private fun ProHostAppRootContent(
         val scope = rememberCoroutineScope()
 
         // Determine visible bottom-nav tabs strictly according to role
-        val roleTabs: List<AppNavTab> = when (currentRole) {
-            UserRole.SPECIALIST -> SPECIALIST_BOTTOM_TABS
-            UserRole.PRO_HOST -> PRO_HOST_BOTTOM_TABS
-            UserRole.ADMIN -> emptyList()
-        }
+        val roleTabs: List<AppNavTab> = bottomTabsFor(currentRole)
         // Specialists have one screen with every route (Explore at the centre, bottom
         // nav, Profile › More) — no drawer and no menu button anywhere.
         val isSpecialistShell = currentRole == UserRole.SPECIALIST

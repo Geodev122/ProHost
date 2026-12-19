@@ -379,6 +379,8 @@ fun SpaceDetailsScreenContent(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
+                // Tablets (owner, 19 Dec 2026): the page reads in a centred column; it still scrolls from anywhere.
+                .readingWidth()
         ) {
             // Fullscreen hero — fills width, extends to status bar. Back/save/share
             // buttons float over the top-start and top-end corners with a subtle scrim.

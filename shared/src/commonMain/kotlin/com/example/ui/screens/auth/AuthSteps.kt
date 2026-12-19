@@ -117,6 +117,8 @@ fun AuthStepScaffold(
             .statusBarsPadding()
             .navigationBarsPadding()
             .imePadding()
+            // Tablets (owner, 19 Dec 2026): every step is a centred form column over the full-screen backdrop.
+            .readingWidth(com.example.ui.util.AdaptiveLayout.FORM_MAX_WIDTH_DP.dp)
             .padding(horizontal = Spacing.lg)
             .testTag("login_auth_screen")
     ) {

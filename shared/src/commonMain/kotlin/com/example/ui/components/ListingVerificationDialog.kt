@@ -89,6 +89,7 @@ fun ListingVerificationDialog(
     ) {
         Surface(
             modifier = Modifier
+                .tabletMaxWidth(com.example.ui.util.AdaptiveLayout.READING_MAX_WIDTH_DP.dp)
                 .fillMaxWidth(0.94f)
                 .fillMaxHeight(0.85f),
             shape = MaterialTheme.shapes.extraLarge,

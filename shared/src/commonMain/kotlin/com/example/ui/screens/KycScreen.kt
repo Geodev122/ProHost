@@ -65,6 +65,7 @@ fun KycScreen(
                 .background(MaterialTheme.colorScheme.background)
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
+                .readingWidth(com.example.ui.util.AdaptiveLayout.FORM_MAX_WIDTH_DP.dp) // tablets: a centred form column
                 .padding(Spacing.lg),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {

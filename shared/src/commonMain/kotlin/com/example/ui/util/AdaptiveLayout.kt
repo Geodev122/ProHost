@@ -20,6 +20,9 @@ object AdaptiveLayout {
     /** Readable width of a single column of text and forms on a tablet. */
     const val READING_MAX_WIDTH_DP = 720
 
+    /** Narrower column for short forms (sign-in, registration, WhatsApp number). */
+    const val FORM_MAX_WIDTH_DP = 560
+
     /**
      * Off until every screen has its tablet layout and the owner has reviewed it (nothing ships half done). The render test
      * switches it on for its tablet variants.
@@ -31,6 +34,9 @@ object AdaptiveLayout {
         widthDp < WIDE_MIN_WIDTH_DP -> LayoutClass.TABLET
         else -> LayoutClass.TABLET_WIDE
     }
+
+    /** Side gutter that centres a column of at most [maxWidthDp] in a container [containerWidthDp] wide; 0 when it already fits. */
+    fun readingGutter(maxWidthDp: Float, containerWidthDp: Float): Float = ((containerWidthDp - maxWidthDp) / 2f).coerceAtLeast(0f)
 
     /** Columns for a grid of cards (Explore, Saved, My Listings): 1 on phones, then one more per ~360 dp, at most 3. */
     fun cardColumns(widthDp: Float, layoutClass: LayoutClass): Int =

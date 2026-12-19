@@ -801,3 +801,8 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
 - 19 Dec 2026 — Firebase phone sign-in provider off (owner's OK; Maintenance `authconfig retirephone`, no account used phone).
 - 19 Dec 2026 — Owner's five app texts + pushes in the app language, on branch `claude/sharp-clarke-w4rlh2` for the next release
   (not merged, not released until the owner's go). Rules test for `appLanguage`; e2e Arabic push test; renders to approve after the gate.
+- 19 Dec 2026 — Tablet layout (owner: "the app should look different on tablets"; every page in it; reviewed before any release), on the
+  same branch, switched OFF (`AdaptiveLayout.tabletEnabled = false`, so phones and the five-texts release are unchanged): width classes,
+  side rail in the shell, reading width / list gutter / card grids / two panes (Explore list beside the map) on every page, dialogs
+  capped. Tablet renders of every page: "Design Screenshots" with `tablet=true` (`TabletScreenshotTest`); its check fails on any page
+  without a tablet layout. Open: the owner's answers (iPad now? texts first?), then his review of the tablet renders.

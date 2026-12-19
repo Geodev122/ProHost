@@ -208,11 +208,14 @@ fun SpecialistProfileScreen(
         var isExportingData by remember { mutableStateOf(false) }
         val saveDataFile = com.example.ui.components.rememberSaveTextFile("application/json")
 
+        // Tablets (owner, 19 Dec 2026): the list stays full width (it scrolls from anywhere); its items sit in a centred column.
+        WithReadingGutter { gutter ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxWidth()
                 .widthIn(max = 840.dp)
                 .padding(Spacing.lg),
+            contentPadding = PaddingValues(horizontal = gutter),
             verticalArrangement = Arrangement.spacedBy(Spacing.lg)
         ) {
             item {
@@ -759,6 +762,7 @@ fun SpecialistProfileScreen(
                     }
                 }
             }
+        }
         }
         if (showRequirementsSheet) {
             com.example.ui.components.RequirementsSheet(

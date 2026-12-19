@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.ui.unit.dp
@@ -71,7 +72,7 @@ import java.io.File
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w390dp-h844dp-xxhdpi", sdk = [34])
-class DesignScreenshotTest(private val screen: String, private val variant: String) {
+open class DesignScreenshotTest(private val screen: String, private val variant: String) {
 
     @get:Rule val compose = androidx.compose.ui.test.junit4.createAndroidComposeRule<androidx.activity.ComponentActivity>()
 
@@ -117,9 +118,11 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
         // The profile and Delete account print the app version: render the golden's, so a version bump is never a design change
         // (1.0.58 -> 1.0.59 changed one digit in 15 renders on 10 Dec 2026). Move it with the golden when it is re-baselined.
         com.example.util.AppInfo.versionName = GOLDEN_VERSION_NAME
+        // Tablet renders (TabletScreenshotTest) switch the tablet layout on for this render only; phones never see it.
+        com.example.ui.util.AdaptiveLayout.tabletEnabled = isTablet(variant)
         try {
             // -PdesignData=tutorial: the YouTube guide's screens with neutral sample data (TutorialData), not the design set.
-            val sample = if (TutorialData.enabled) TutorialData.Sample(ar = variant == "ar") else null
+            val sample = if (TutorialData.enabled) TutorialData.Sample(ar = isArabic(variant)) else null
             val vm = if (sample != null) TutorialData.viewModel(screen, sample)
                 else signedInViewModel(if (screen in HOST_SCREENS) UserRole.PRO_HOST else UserRole.SPECIALIST)
             applyVariantToActivity(variant)
@@ -155,11 +158,39 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
             }
             if (screen in OVERLAYS || sample != null) captureWithWindows("$OUT_DIR/$name.png")
             else compose.onRoot().captureRoboImage(filePath = "$OUT_DIR/$name.png")
+            if (isTablet(variant)) recordTabletLayout(name)
         } catch (e: Throwable) {
             File(out, "$name.error.txt").writeText(e.stackTraceToString())
         } finally {
             runCatching { compose.mainClock.autoAdvance = true }
+            com.example.ui.util.AdaptiveLayout.tabletEnabled = false
         }
+    }
+
+    /**
+     * Tablet renders: which tablet layout the page used (the kinds marked with TabletLayoutKey, and the side rail), "self-sized" for
+     * a sheet or dialog that sizes itself, or MISSING. The workflow fails on any MISSING (owner: every page opens in its tablet layout).
+     */
+    private fun recordTabletLayout(name: String) {
+        val file = File(OUT_DIR, "$name.tablet.txt")
+        val kinds = try {
+            val marked = compose.onAllNodes(androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(TabletLayoutKey), useUnmergedTree = true)
+                .fetchSemanticsNodes().map { it.config[TabletLayoutKey] }.toSortedSet()
+            if (compose.onAllNodes(androidx.compose.ui.test.hasTestTag("navigation_rail"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()) {
+                marked += "rail"
+            }
+            marked
+        } catch (e: Throwable) {
+            file.writeText("ERROR ${e.message}")
+            return
+        }
+        file.writeText(
+            when {
+                kinds.isNotEmpty() -> kinds.joinToString(",")
+                screen in SELF_SIZED_OVERLAYS -> "self-sized"
+                else -> "MISSING"
+            }
+        )
     }
 
     /** Dialogs and sheets live in their own windows: capture the whole screen, not just the activity's root. */
@@ -216,7 +247,7 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
      * their configuration (locale, night mode) from the activity, not from the composition.
      */
     private fun applyVariantToActivity(variant: String) {
-        if (variant != "dark" && variant != "ar" && variant != SMALL) {
+        if (variant != "dark" && !isArabic(variant) && variant != SMALL) {
             com.example.ui.util.UiText.init(compose.activity.resources)
             return
         }
@@ -247,7 +278,7 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
         if (variant == "dark") {
             config.uiMode = (config.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or Configuration.UI_MODE_NIGHT_YES
         }
-        if (variant == "ar") {
+        if (isArabic(variant)) {
             config.setLocale(java.util.Locale("ar"))
             config.setLayoutDirection(java.util.Locale("ar"))
         }
@@ -259,12 +290,36 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
             LocalConfiguration provides config,
             LocalDensity provides if (variant == SMALL) {
                 Density(BASE_DENSITY * SMALL_SCALE, com.example.ui.theme.FontScaleCap.MAX_FONT_SCALE)
+            } else if (isTablet(variant)) {
+                Density(TABLET_DENSITY, 1f)
             } else {
                 Density(BASE_DENSITY, 1f)
             },
-            LocalLayoutDirection provides if (variant == "rtl" || variant == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr,
-            content = content
+            LocalLayoutDirection provides if (variant == "rtl" || isArabic(variant)) LayoutDirection.Rtl else LayoutDirection.Ltr,
+            content = { if (isTablet(variant)) ProvideLayoutClass { TabletFrame(content) } else content() }
         )
+    }
+
+    /**
+     * A tab's page on a tablet sits beside the side rail, as in the app's shell (ProHostAppRoot): the same tabs, order and accent.
+     * Pages that open full-screen (a listing, Premium, the sheets' own pages) have no rail, as in the app.
+     */
+    @Composable
+    private fun TabletFrame(content: @Composable () -> Unit) {
+        val (role, tab) = TABLET_TABS[screen] ?: run { content(); return }
+        androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
+            androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().padding(start = NavRailWidth)) { content() }
+            ProHostTheme {
+                ProHostNavRail(
+                    tabs = com.example.ui.navigation.bottomTabsFor(role),
+                    activeTabId = tab.id,
+                    onTabSelected = {},
+                    highlightWithSecondary = role == UserRole.PRO_HOST,
+                    modifier = Modifier.align(androidx.compose.ui.Alignment.CenterStart)
+                        .width(NavRailWidth)
+                )
+            }
+        }
     }
 
     /** Hermetic view model (never production Firebase) with the mock listings and a signed-in user. */
@@ -439,7 +494,7 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
             introPeriods = listOf("P1Y" to 1), headlinePerMonth = "≈ $3.33 / month"
         )
         Column(
-            Modifier.fillMaxSize().proHostScreenBackground().padding(16.dp),
+            Modifier.fillMaxSize().proHostScreenBackground().padding(16.dp).readingWidth(),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -502,10 +557,46 @@ class DesignScreenshotTest(private val screen: String, private val variant: Stri
         const val BASE_DENSITY = 3f // xxhdpi, as in @Config
         val VARIANTS = listOf("light", "dark", SMALL, "rtl", "ar")
 
+        /** Tablet variants (TabletScreenshotTest): an 11-inch tablet upright (tablet, tablet_ar) and on its side (tabletwide). */
+        const val TABLET = "tablet"
+        const val TABLET_AR = "tablet_ar"
+        const val TABLET_WIDE = "tabletwide"
+        const val TABLET_DENSITY = 2f // xhdpi, as in TabletScreenshotTest's @Config
+        fun isTablet(variant: String) = variant.startsWith(TABLET)
+        fun isArabic(variant: String) = variant == "ar" || variant.endsWith("_ar")
+        /** -PdesignTablet=true renders the tablet set only; otherwise the phone set only (the Parity Gate's). */
+        val tabletRun: Boolean get() = System.getProperty("design.tablet") == "true"
+        fun tabletParams(variants: List<String>): List<Array<Any>> =
+            if (!tabletRun || TutorialData.enabled) emptyList()
+            else (SCREENS + OVERLAYS).flatMap { s -> variants.map { v -> arrayOf<Any>(s, v) } }
+        /**
+         * Overlays rendered on their own that size themselves on a tablet: Material sheets (at most 640 dp wide) and dialogs at the
+         * platform's dialog width. Every other render must show a tablet layout (recordTabletLayout).
+         */
+        val SELF_SIZED_OVERLAYS = setOf(
+            "splash", "request_sent", "requirements", "requirements_host", "rebook", "edit_booking", "cancel_booking", "country_picker",
+            "legal_documents", "notifications", "analytics_consent", "request_detail", "change_price", "change_price_slots",
+            "change_price_new", "listing_division_sheet", "location_prompt"
+        )
+        /** Pages that are a tab (or open over one) and so sit beside the rail on a tablet: the role whose tabs show, and the tab. */
+        val TABLET_TABS: Map<String, Pair<UserRole, com.example.ui.navigation.AppNavTab>> = mapOf(
+            "explore_list" to (UserRole.SPECIALIST to com.example.ui.navigation.AppNavTab.SearchMap),
+            "explore_map" to (UserRole.SPECIALIST to com.example.ui.navigation.AppNavTab.SearchMap),
+            "filters" to (UserRole.SPECIALIST to com.example.ui.navigation.AppNavTab.SearchMap),
+            "saved" to (UserRole.SPECIALIST to com.example.ui.navigation.AppNavTab.MyFavorites),
+            "my_rentals" to (UserRole.SPECIALIST to com.example.ui.navigation.AppNavTab.ProfessionalRentals),
+            "profile" to (UserRole.SPECIALIST to com.example.ui.navigation.AppNavTab.ProfessionalProfile),
+            "profile_verify_email" to (UserRole.SPECIALIST to com.example.ui.navigation.AppNavTab.ProfessionalProfile),
+            "delete_account" to (UserRole.SPECIALIST to com.example.ui.navigation.AppNavTab.ProfessionalProfile),
+            "owner_hub" to (UserRole.PRO_HOST to com.example.ui.navigation.AppNavTab.ManageListings),
+            "delete_listing" to (UserRole.PRO_HOST to com.example.ui.navigation.AppNavTab.ManageListings)
+        )
+
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}_{1}")
         fun params(): List<Array<Any>> =
-            if (TutorialData.enabled) TutorialData.SCREENS.flatMap { s -> TutorialData.VARIANTS.map { v -> arrayOf<Any>(s, v) } }
+            if (tabletRun) emptyList()
+            else if (TutorialData.enabled) TutorialData.SCREENS.flatMap { s -> TutorialData.VARIANTS.map { v -> arrayOf<Any>(s, v) } }
             else (SCREENS + OVERLAYS).flatMap { s -> VARIANTS.map { v -> arrayOf<Any>(s, v) } }
     }
 }

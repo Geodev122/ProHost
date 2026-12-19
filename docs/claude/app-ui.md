@@ -79,3 +79,12 @@
   start edge instead of the floating pill. Everything sits behind `AdaptiveLayout.tabletEnabled`, which stays **false** until every
   screen has its tablet layout and the owner has seen it; while false, `ProvideLayoutClass` adds nothing, so phones are unchanged.
   Phones never change: every tablet rule starts at 600 dp (`AdaptiveLayoutTest`).
+  - Patterns (`ui/components/AdaptiveLayoutLocals.kt`; each is a no-op on phones): `Modifier.readingWidth()` after `verticalScroll`
+    centres a page at 720 dp (forms 560 dp) while it still scrolls from anywhere; `WithReadingGutter { gutter -> }` adds the gutter to
+    a list's `contentPadding`; `WithCardColumns { columns -> }` turns card lists into 2–3 column grids (Explore upright, Saved);
+    `Modifier.tabletMaxWidth()` caps floating dialogs. Explore on a tablet on its side shows the list (`ListPaneWidth`) beside the map.
+    Material sheets already stop at 640 dp and platform dialogs size themselves: leave them.
+  - Every page carries `TabletLayoutKey` (set by those helpers). Tablet renders of every screen: workflow "Design Screenshots" with
+    input `tablet=true` (`TabletScreenshotTest`, 834 × 1194 dp EN + AR and 1194 × 834 dp; stored as `refs/design-shots/<branch>-tablet`);
+    its step "Tablet layout on every page" fails on any page without a tablet layout. A new page uses a helper or joins
+    `SELF_SIZED_OVERLAYS` (sheets and platform dialogs only). The phone Parity Gate never renders tablets.

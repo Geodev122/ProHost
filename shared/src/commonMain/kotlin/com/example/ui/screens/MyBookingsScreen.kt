@@ -309,12 +309,14 @@ fun MyBookingsScreen(
                 )
             }
         } else {
+            // Tablets (owner, 19 Dec 2026): the list stays full width (it scrolls from anywhere); its items sit in a centred column.
+            WithReadingGutter { gutter ->
             LazyColumn(
                 state = bookingsListState,
                 modifier = Modifier.fillMaxSize(),
                 // bottom = 24.dp (rather than Spacing.md) so the last card always
                 // clears the bottom nav bar with real breathing room.
-                contentPadding = PaddingValues(start = Spacing.lg, end = Spacing.lg, top = Spacing.md, bottom = 24.dp),
+                contentPadding = PaddingValues(start = Spacing.lg + gutter, end = Spacing.lg + gutter, top = Spacing.md, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(Spacing.lg)
             ) {
                 items(filteredBookings, key = { it.id }) { booking ->
@@ -382,6 +384,7 @@ fun MyBookingsScreen(
                     )
                 }
                 }
+            }
             }
         }
         }

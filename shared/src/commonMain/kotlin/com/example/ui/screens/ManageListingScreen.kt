@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.readingWidth
 import com.example.ui.util.timeRange
 import com.example.ui.util.localizedLabel
 import com.example.ui.theme.Radius
@@ -164,6 +165,7 @@ fun ManageListingScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .verticalScroll(scrollState)
+                .readingWidth() // tablets: a centred column that still scrolls from anywhere
         ) {
             Column(
                 modifier = Modifier.padding(Spacing.lg),

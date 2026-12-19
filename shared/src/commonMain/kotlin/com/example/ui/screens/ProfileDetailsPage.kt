@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.readingWidth
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -96,6 +97,7 @@ fun ProfileDetailsPage(viewModel: ProHostViewModel, user: AppUser, onClose: () -
                         .fillMaxWidth()
                         .weight(1f)
                         .verticalScroll(rememberScrollState())
+                        .readingWidth(com.example.ui.util.AdaptiveLayout.FORM_MAX_WIDTH_DP.dp) // tablets: a centred form column
                         .imePadding()
                         .padding(Spacing.lg),
                     horizontalAlignment = Alignment.CenterHorizontally

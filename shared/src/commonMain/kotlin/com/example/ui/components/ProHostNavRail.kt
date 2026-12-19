@@ -96,3 +96,6 @@ val NavRailWidth = 80.dp
 /** Space between items in a tablet's two panes. */
 val TwoPaneGap = Spacing.lg
 
+
+/** Width of the list beside a map or a detail on a tablet on its side: one card wide. */
+val ListPaneWidth = 400.dp

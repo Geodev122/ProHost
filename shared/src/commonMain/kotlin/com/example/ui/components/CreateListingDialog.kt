@@ -472,6 +472,8 @@ fun CreateListingDialog(
                   modifier = Modifier
                       .fillMaxSize()
                       .windowInsetsPadding(WindowInsets.safeDrawing.union(WindowInsets(top = outerTop, bottom = outerBottom)))
+                      // Tablets (owner, 19 Dec 2026): the page stays full screen; its steps sit in a centred column.
+                      .readingWidth()
                       .padding(horizontal = Spacing.lg, vertical = Spacing.sm)
               ) {
                   // Header
@@ -1280,7 +1282,7 @@ private fun FacilityPickerDialog(
         Surface(
             shape = MaterialTheme.shapes.extraLarge,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            modifier = Modifier.fillMaxWidth(0.95f).fillMaxHeight(0.88f).padding(8.dp)
+            modifier = Modifier.tabletMaxWidth().fillMaxWidth(0.95f).fillMaxHeight(0.88f).padding(8.dp)
         ) {
             Column(
                 modifier = Modifier.fillMaxSize().padding(16.dp),

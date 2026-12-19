@@ -75,11 +75,13 @@ fun OwnerRentalRequestsScreenContent(
     viewModel: ProHostViewModel,
     modifier: Modifier = Modifier
 ) {
+    // Tablets (owner, 19 Dec 2026): the list stays full width (it scrolls from anywhere); its items sit in a centred column.
+    WithReadingGutter { gutter ->
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
             .proHostScreenBackground(),
-        contentPadding = PaddingValues(start = Spacing.lg, end = Spacing.lg, top = Spacing.lg, bottom = Spacing.xl),
+        contentPadding = PaddingValues(start = Spacing.lg + gutter, end = Spacing.lg + gutter, top = Spacing.lg, bottom = Spacing.xl),
         verticalArrangement = Arrangement.spacedBy(Spacing.lg)
     ) {
         item {
@@ -112,5 +114,6 @@ fun OwnerRentalRequestsScreenContent(
                 viewModel = viewModel
             )
         }
+    }
     }
 }

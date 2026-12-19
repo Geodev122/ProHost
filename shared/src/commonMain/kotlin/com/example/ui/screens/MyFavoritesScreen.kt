@@ -3,6 +3,10 @@ package com.example.ui.screens
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.FavoriteBorder
@@ -18,6 +22,7 @@ import com.example.data.model.SpaceListing
 import com.example.ui.components.ProEmptyState
 import com.example.ui.components.ProHostAlertBanner
 import com.example.ui.components.ProHostAlertSeverity
+import com.example.ui.components.WithCardColumns
 import com.example.ui.theme.Spacing
 import com.example.ui.viewmodel.ProHostViewModel
 import com.example.shared.resources.Res
@@ -107,6 +112,36 @@ fun MyFavoritesScreen(
                 )
             }
         } else {
+          // Tablets (owner, 19 Dec 2026): the same cards in 2–3 columns; phones keep the one-column list exactly as it was.
+          WithCardColumns(Modifier.fillMaxSize().padding(innerPadding)) { columns ->
+          if (columns > 1) {
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(columns),
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = Spacing.lg, end = Spacing.lg, top = Spacing.lg, bottom = 80.dp),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.lg),
+                verticalArrangement = Arrangement.spacedBy(Spacing.lg)
+            ) {
+                groupedSavedSpaces.forEach { (category, spacesInCategory) ->
+                    item(key = "header_$category", contentType = "header", span = { GridItemSpan(maxLineSpan) }) {
+                        SavedCategoryHeader(category, spacesInCategory.size, first = category == groupedSavedSpaces.keys.first())
+                    }
+                    items(spacesInCategory, key = { it.first }) { (key, space, room) ->
+                        Box(Modifier.animateItem()) { SavedEntryCard(key, space, room, viewModel, onSelectSpace) }
+                    }
+                }
+                if (unavailableIds.isNotEmpty()) {
+                    item(key = "header_unavailable", span = { GridItemSpan(maxLineSpan) }) {
+                        UnavailableHeader(unavailableIds.size, first = groupedSavedSpaces.isEmpty())
+                    }
+                    items(unavailableIds.toList(), key = { it }) { spaceId ->
+                        Box(Modifier.animateItem()) {
+                            UnavailableFavoriteCard(onRemove = { viewModel.toggleSavedSpace(spaceId, announce = true) })
+                        }
+                    }
+                }
+            }
+          } else {
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
@@ -116,58 +151,78 @@ fun MyFavoritesScreen(
             ) {
                 groupedSavedSpaces.forEach { (category, spacesInCategory) ->
                     item(key = "header_$category", contentType = "header") {
-                        Text(
-                            text = "$category (${spacesInCategory.size})",
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.padding(top = if (category == groupedSavedSpaces.keys.first()) 0.dp else Spacing.sm)
-                        )
+                        SavedCategoryHeader(category, spacesInCategory.size, first = category == groupedSavedSpaces.keys.first())
                     }
                     items(spacesInCategory, key = { it.first }) { (key, space, room) ->
                         // Inserted/removed rows slide and fade instead of jumping.
-                        Box(Modifier.animateItem()) {
-                        if (room != null) {
-                            SubdivisionDiscoveryCard(
-                                space = space,
-                                subdivision = room,
-                                isSaved = true,
-                                onClick = { onSelectSpace(space, room.id) },
-                                onQuickWhatsApp = { viewModel.launchWhatsAppInquiry(space, subdivision = room) },
-                                onToggleSave = { viewModel.toggleSavedSpace(key, announce = true) }
-                            )
-                        } else {
-                            SpaceListingCard(
-                                space = space,
-                                onClick = { onSelectSpace(space, null) },
-                                onQuickWhatsApp = { viewModel.launchWhatsAppInquiry(space, null) },
-                                isSaved = true,
-                                onToggleSave = { viewModel.toggleSavedSpace(key, announce = true) }
-                            )
-                        }
+                        Box(Modifier.animateItem()) { SavedEntryCard(key, space, room, viewModel, onSelectSpace) }
                     }
-}
                 }
                 if (unavailableIds.isNotEmpty()) {
                     item(key = "header_unavailable") {
-                        Text(
-                            text = appString(Res.string.no_longer_available_x, unavailableIds.size),
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(top = if (groupedSavedSpaces.isEmpty()) 0.dp else Spacing.sm)
-                        )
+                        UnavailableHeader(unavailableIds.size, first = groupedSavedSpaces.isEmpty())
                     }
                     items(unavailableIds.toList(), key = { it }) { spaceId ->
                         // Inserted/removed rows slide and fade instead of jumping.
                         Box(Modifier.animateItem()) {
-                        UnavailableFavoriteCard(
-                            onRemove = { viewModel.toggleSavedSpace(spaceId, announce = true) }
-                        )
+                            UnavailableFavoriteCard(onRemove = { viewModel.toggleSavedSpace(spaceId, announce = true) })
+                        }
                     }
-}
                 }
             }
+          }
+          }
         }
         }
+    }
+}
+
+@Composable
+private fun SavedCategoryHeader(category: String, count: Int, first: Boolean) {
+    Text(
+        text = "$category ($count)",
+        style = MaterialTheme.typography.titleLarge,
+        color = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.padding(top = if (first) 0.dp else Spacing.sm)
+    )
+}
+
+@Composable
+private fun UnavailableHeader(count: Int, first: Boolean) {
+    Text(
+        text = appString(Res.string.no_longer_available_x, count),
+        style = MaterialTheme.typography.titleLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = if (first) 0.dp else Spacing.sm)
+    )
+}
+
+/** One saved room (its room card) or whole listing (the listing card). */
+@Composable
+private fun SavedEntryCard(
+    key: String,
+    space: SpaceListing,
+    room: com.example.data.model.Subdivision?,
+    viewModel: ProHostViewModel,
+    onSelectSpace: (SpaceListing, String?) -> Unit
+) {
+    if (room != null) {
+        SubdivisionDiscoveryCard(
+            space = space,
+            subdivision = room,
+            isSaved = true,
+            onClick = { onSelectSpace(space, room.id) },
+            onQuickWhatsApp = { viewModel.launchWhatsAppInquiry(space, subdivision = room) },
+            onToggleSave = { viewModel.toggleSavedSpace(key, announce = true) }
+        )
+    } else {
+        SpaceListingCard(
+            space = space,
+            onClick = { onSelectSpace(space, null) },
+            onQuickWhatsApp = { viewModel.launchWhatsAppInquiry(space, null) },
+            isSaved = true,
+            onToggleSave = { viewModel.toggleSavedSpace(key, announce = true) }
+        )
     }
 }
 
