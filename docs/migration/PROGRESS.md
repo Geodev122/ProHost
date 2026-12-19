@@ -812,3 +812,7 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
 - 19 Dec 2026 — Tablet + iPad verified on the branch: phones unchanged (Parity Gate 285 compared, 0 not identical), 171 tablet renders
   with a tablet layout on every page, iOS CI on iPhone + iPad simulators green. Fixes: My Rentals switch width on tablets, centred
   iPad popovers, store-screenshot test closes a late location prompt. Next: the owner's review, then his go.
+- 19 Dec 2026 — Owner's questions answered (report only): social-agent Actions blocked by the free-minutes limit (ProHost unaffected,
+  public); WhatsApp owner alerts already live and switchable in the agent console; Play Console items checked, Location Permissions
+  declaration due 27 Jan 2027 (browser-only); Explore filters cover every pricing type in the data, missing date/shift/time/people
+  filters offered for his go. New read-only Maintenance task `listingoptions` (pricing types, division types, shifts, price spans).

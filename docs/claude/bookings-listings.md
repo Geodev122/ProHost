@@ -42,6 +42,8 @@
 - Explore filters: country matching uses `effectiveCountry` (blank = Lebanon, legacy listings) and the
   Country dropdown is always shown. "Pricing formula" options are `PricingFormulaFilter` (four strategies
   + PER_ATTENDEE, priced per person from the cheapest tier); never list `RentalStrategyType.entries` there.
+  The price range shows only when exactly one pricing formula is picked. To see which pricing formulas, division types, shift
+  names and price spans live listings really use, run the read-only Maintenance task `listingoptions` (counts only, 19 Dec 2026).
 - Booking timing on screen (owner, 22 Nov 2026): `ui/util/BookingTiming.kt` (`lines`/`duration`/`start`/`progress`). Hour, shift
   and day bookings ARE their booked times (one bullet each, `BookingTimeBullets` in `MyBookingsScreen.kt`), their duration is the
   hours/shifts/days and they start at the first time; only monthly bookings show months. `durationMonths` defaults to 1 on every

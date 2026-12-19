@@ -1573,3 +1573,15 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 19 Dec 2026 — Store screenshots retaken on the branch: iPhone 6.9" (run 50529238210, 1320 × 2868, map tiles drawn) and iPad 13"
   with the tablet preview (run 50529245496, 2064 × 2752), English + Arabic, both with the Arabic Availability shot; checked by text:
   no permission prompt in any shot, the new welcome title on both, the side rail on iPad. They go to App Store Connect at release.
+- 19 Dec 2026 — Read-only answers to the owner's other chat (his voice notes 17:23Z, 19:29Z, 19:30Z; nothing changed or released).
+  (1) Social agent GitHub Actions: every job refused since 16 Dec 22:09 UTC ("payments failed or spending limit"); the private repo used
+  ≈ 2,008 of 2,000 free Linux minutes on 1–16 Dec (Checks 1,224, Deploy 538, Maintenance 178, Console preview 68; 4 Dec 701); amount
+  due only on the owner's Billing page; ProHost is public, so its Actions are free. WhatsApp owner alerts are already live (since
+  4 Dec; WhatsApp for crisis only by the owner's choice): more kinds are a console switch (Settings › Alerts to your WhatsApp), no
+  deploy; code deploys without Actions = `firebase deploy` from his computer or Cloud Build. (2) Play Console: trader (5 Nov mail),
+  Data safety (22 Nov), the site side of deep links and 1.0.61's production acceptance check out; browser-only: the Location
+  Permissions declaration (Play's 3 Dec mail: enforced from 27 Jan 2027 on apps listing fine location without one; C11) and the
+  credential-sharing switch. (3) Filters vs data: new read-only Maintenance `listingoptions` (run 50534820268): 1 live listing,
+  2 divisions (Office by shift $40–55 with all four shifts, Room by the hour $15); the filter offers all five pricing types, the
+  division types in use, space type, verified, country, and a price range once one pricing type is picked; not filterable: a date or
+  day, a shift name, a time, number of people, amenities (offered to add at his go).
