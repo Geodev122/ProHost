@@ -1527,7 +1527,8 @@ fun ShimmerLoadingList(
     itemHeight: Dp = 120.dp
 ) {
     Column(
-        modifier = modifier.fillMaxWidth().padding(16.dp),
+        // Tablets: the skeleton keeps the reading width of the list it stands in for (phones: unchanged).
+        modifier = modifier.fillMaxWidth().readingWidth().fillMaxWidth().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(Spacing.md)
     ) {
         repeat(count) { ShimmerLoadingCard(height = itemHeight) }

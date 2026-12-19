@@ -441,7 +441,8 @@ fun DiscoveryScreenContent(
                 onSearchArea = { if (hasMore) onLoadMore() },
                 initialCamera = initialMapCamera,
                 onCameraSaved = onMapCameraSaved,
-                modifier = Modifier.fillMaxSize().clipToBounds(),
+                // Tablets upright: the map fills the screen beside the rail (its own tablet layout).
+                modifier = Modifier.fillMaxSize().clipToBounds().tabletLayout("map"),
                 spaceTypeSchema = spaceTypeSchema,
                 bottomInset = bottomNavInset,
                 onUserGesture = onMapGesture,

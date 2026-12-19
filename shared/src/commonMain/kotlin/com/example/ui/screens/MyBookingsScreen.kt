@@ -229,6 +229,9 @@ fun MyBookingsScreen(
             SingleChoiceSegmentedButtonRow(
                 modifier = Modifier
                     .fillMaxWidth()
+                    // Tablets: the Active / Pending / Past switch keeps the list's reading width instead of the whole screen.
+                    .readingWidth()
+                    .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
                 SegmentedButton(
