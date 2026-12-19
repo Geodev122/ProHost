@@ -1560,3 +1560,10 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   branch: the app runs on iPad and turns every way there (iPhone stays upright), share sheets and pickers anchored in the middle of the
   screen, iOS CI on an iPhone + an iPad simulator, iPad 13" store screenshots (`ios-screenshots.yml device=ipad`, uploaded as
   `APP_IPAD_PRO_3GEN_129`). Recorded in DECISIONS. Nothing released.
+- 19 Dec 2026 — Tablet + iPad checks on the branch (switch still off, nothing released): Parity Gate 285 phone renders compared,
+  0 not identical (runs 50516104303, 50521567034); tablet renders of every page 171 (57 screens × EN upright, AR upright, landscape),
+  none without a tablet layout (Design Screenshots 50521573834, `refs/design-shots/tablet-1219b`); iOS CI green on an iPhone 17 Pro and
+  an iPad Pro 13" simulator (the app launches and stays up on both; 50518064353, 50521567051). Found on the way and fixed: My Rentals'
+  Active / Pending / Past switch ran the full tablet width (now the reading width, loading skeleton too); iPad share sheets and pickers
+  were anchored to the top-left corner (now centred, no arrow); the iPad store screenshots of the listing and Premium caught the app's
+  location prompt (the test now closes a late prompt before each shot).

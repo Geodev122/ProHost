@@ -809,3 +809,6 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
 - 19 Dec 2026 — iPad on the same branch (owner: texts + Android tablets + iPad in one release): `TARGETED_DEVICE_FAMILY` 1,2, iPad in
   all four orientations, `presentAnchored` for share sheets (iosMain) and a centred anchor for the Swift pickers, iOS CI on an iPad
   simulator too, iPad 13" store screenshots in `ios-screenshots.yml` and `asc_prepare.py`. Switch still off; nothing released.
+- 19 Dec 2026 — Tablet + iPad verified on the branch: phones unchanged (Parity Gate 285 compared, 0 not identical), 171 tablet renders
+  with a tablet layout on every page, iOS CI on iPhone + iPad simulators green. Fixes: My Rentals switch width on tablets, centred
+  iPad popovers, store-screenshot test closes a late location prompt. Next: the owner's review, then his go.
