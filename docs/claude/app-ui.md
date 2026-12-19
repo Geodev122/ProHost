@@ -88,3 +88,10 @@
     input `tablet=true` (`TabletScreenshotTest`, 834 × 1194 dp EN + AR and 1194 × 834 dp; stored as `refs/design-shots/<branch>-tablet`);
     its step "Tablet layout on every page" fails on any page without a tablet layout. A new page uses a helper or joins
     `SELF_SIZED_OVERLAYS` (sheets and platform dialogs only). The phone Parity Gate never renders tablets.
+  - iPad (owner, 19 Dec 2026: ships with the Android tablets): `ios/project.yml` `TARGETED_DEVICE_FAMILY` "1,2"; iPad turns every way
+    (`UISupportedInterfaceOrientations~ipad`), iPhone stays upright. On iPad a share sheet or picker is a popover and needs an anchor:
+    present through `presentAnchored` (iosMain) or, in Swift, set `sourceView` + a centred `sourceRect` with no arrow. iOS CI tests on
+    an iPhone and an iPad simulator. iPad store screenshots: "iOS store screenshots" with `device=ipad` (iPad Pro 13",
+    `ios/store/screenshots-real-ipad/`), uploaded by `asc_prepare.py` as `APP_IPAD_PRO_3GEN_129`; Apple needs them once the app runs on
+    iPad. `tablet_preview` shows the tablet layout while the switch is still off (launch environment `PROHOST_TABLET_PREVIEW`, set only
+    by that test).

@@ -806,3 +806,6 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   side rail in the shell, reading width / list gutter / card grids / two panes (Explore list beside the map) on every page, dialogs
   capped. Tablet renders of every page: "Design Screenshots" with `tablet=true` (`TabletScreenshotTest`); its check fails on any page
   without a tablet layout. Open: the owner's answers (iPad now? texts first?), then his review of the tablet renders.
+- 19 Dec 2026 — iPad on the same branch (owner: texts + Android tablets + iPad in one release): `TARGETED_DEVICE_FAMILY` 1,2, iPad in
+  all four orientations, `presentAnchored` for share sheets (iosMain) and a centred anchor for the Swift pickers, iOS CI on an iPad
+  simulator too, iPad 13" store screenshots in `ios-screenshots.yml` and `asc_prepare.py`. Switch still off; nothing released.

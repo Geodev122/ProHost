@@ -1555,3 +1555,8 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   Waiting on the owner: iPad in this release? the five texts first? and his look at the tablet renders before it is switched on.
 - 19 Dec 2026 — Five app texts sent to the owner for review (his other chat): what changed, the checks (Parity Gate 285 compared,
   0 unexpected), draft EN/AR release notes, the release steps at his go (merge, Android 1.0.62, iOS 1.0.6). Nothing released.
+- 19 Dec 2026 — Owner's answers (his other chat): **one release with everything** (the five texts, the Android tablet layout and iPad
+  together, after his review and go) and **fix bugs and theme/UI issues found on the way, listing each in his review**. iPad on the
+  branch: the app runs on iPad and turns every way there (iPhone stays upright), share sheets and pickers anchored in the middle of the
+  screen, iOS CI on an iPhone + an iPad simulator, iPad 13" store screenshots (`ios-screenshots.yml device=ipad`, uploaded as
+  `APP_IPAD_PRO_3GEN_129`). Recorded in DECISIONS. Nothing released.
