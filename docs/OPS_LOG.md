@@ -1616,3 +1616,5 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   0 not identical, 115 approved = 75 before + 40 `splash`/`auth_`; iOS CI, Admin Web, Migration Checks). Screenshots: Android
   phone `launch-1221`, tablet `tablet-1221-launch`, iPhone and iPad store sets (committed by ios-screenshots.yml). Owner (voice
   11:17Z, «يس، نفس الابديت بليز»): it joins 1.0.62; fast-forwarded into the release branch. Not merged to main, not released.
+- 21 Dec 2026 — Release branch green at 959099ad with the launch background (Parity Gate 50797127580: 285 compared, 0 not identical,
+  15 extra, 115 approved; iOS CI, Admin Web, Migration Checks). Waits for the owner's go; open question: a dark-mode logo.
