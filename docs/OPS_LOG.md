@@ -1612,3 +1612,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   loading screen (lockup + spinner, no satin art) and every sign-in / sign-up step (no blurred room photo); iOS `UILaunchScreen`
   now shows the `LaunchBackground` colour asset. Renders `splash*` and `auth_*` approved. Which release it joins is his call;
   nothing merged or released.
+- 21 Dec 2026 — Launch background checks green on `claude/launch-background` 0e6269f0 (Parity Gate 50789529233: 285 compared,
+  0 not identical, 115 approved = 75 before + 40 `splash`/`auth_`; iOS CI, Admin Web, Migration Checks). Screenshots: Android
+  phone `launch-1221`, tablet `tablet-1221-launch`, iPhone and iPad store sets (committed by ios-screenshots.yml). Owner (voice
+  11:17Z, «يس، نفس الابديت بليز»): it joins 1.0.62; fast-forwarded into the release branch. Not merged to main, not released.

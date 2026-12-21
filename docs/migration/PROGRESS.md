@@ -837,4 +837,5 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   `claude/max-capacity` (unit tests, Parity Gate 285 compared / 0 not identical, iOS, Admin Web, Migration Checks).
 - 21 Dec 2026 — Launch background (owner, voice 11:16Z): launch screen, loading screen and sign-in steps share one flat colour
   (`ProHostColors.launchBackground`, mirrored by Android `splash_background` and the iOS `LaunchBackground` asset); the blurred
-  sign-in photo and the satin splash art are no longer drawn. Branch `claude/launch-background`; approvals `splash`, `auth_`.
+  sign-in photo and the satin splash art are no longer drawn. Branch `claude/launch-background`, joined the release branch
+  (1.0.62, owner 11:17Z); approvals `splash`, `auth_`.
