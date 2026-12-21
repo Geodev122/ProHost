@@ -1,58 +1,58 @@
-Attributes: Application, 0x10665bac0, pid: 78937, label: 'ProHost'
+Attributes: Application, 0x10a529040, pid: 74696, label: 'ProHost'
 Element subtree:
- →Application, 0x10665bac0, pid: 78937, label: 'ProHost'
-    Window (Main), 0x10665bd40, {{0.0, 0.0}, {440.0, 956.0}}
-      Other, 0x10665b0c0, {{0.0, 0.0}, {440.0, 956.0}}
-        Other, 0x10665b980, {{0.0, 0.0}, {440.0, 956.0}}
-          Other, 0x10665af80, {{0.0, 0.0}, {440.0, 956.0}}
-            Other, 0x10665b200, {{0.0, 0.0}, {440.0, 956.0}}
-              Other, 0x10665b840, {{0.0, 0.0}, {440.0, 956.0}}
-                Other, 0x10665be80, {{0.0, 0.0}, {440.0, 956.0}}
-                Other, 0x10665b5c0, {{0.0, 0.0}, {440.0, 956.0}}
-                ScrollView, 0x10665b700, {{0.0, 0.0}, {440.0, 956.0}}
-                  Other, 0x10665b480, {{0.0, 0.0}, {440.0, 956.0}}
-                    Other, 0x10665b340, {{0.0, 0.0}, {440.0, 956.0}}
-                      Other, 0x116c54000, {{0.0, 0.0}, {440.0, 126.0}}
-                      Image, 0x116c55b80, {{20.0, 77.0}, {34.0, 34.0}}, label: 'ProHost Logo'
-                      StaticText, 0x116c54a00, {{62.0, 77.7}, {59.7, 18.7}}, label: 'ProHost'
-                      Button, 0x116c56f80, {{384.0, 70.0}, {48.0, 48.0}}, identifier: 'top_bar_notifications_button', label: 'Notifications'
-                        Image, 0x116c548c0, {{396.0, 82.0}, {24.0, 24.0}}, label: 'Notifications'
-                      Other, 0x116c56940, {{0.0, 0.0}, {440.0, 956.0}}
-                      StaticText, 0x116c57700, {{62.0, 96.3}, {35.7, 14.0}}, label: 'Saved'
-                      Other, 0x116c56bc0, {{16.0, 130.0}, {408.0, 54.0}}
-                      Button, 0x116c56e40, {{16.0, 130.0}, {408.0, 54.0}}, label: 'Red December 🎁 Your first year of Premium free'
-                        StaticText, 0x116c543c0, {{56.0, 138.0}, {242.0, 38.0}}, label: 'Red December 🎁 Your first year of Premium free'
-                      Button, 0x116c57d40, {{306.0, 133.0}, {58.0, 48.0}}, label: 'See'
-                        StaticText, 0x116c54dc0, {{323.0, 147.0}, {24.3, 20.0}}, label: 'See'
-                      Button, 0x116c56800, {{372.0, 133.0}, {48.0, 48.0}}, label: 'Close'
-                        Image, 0x116c56440, {{387.0, 148.0}, {18.0, 18.0}}, label: 'Close'
-                      Other, 0x116c57340, {{0.0, 188.0}, {440.0, 646.0}}
-                      Other, 0x116c55cc0, {{0.0, 188.0}, {440.0, 734.0}}
-                      Other, 0x116c57e80, {{0.0, 188.0}, {440.0, 646.0}}
-                      Other, 0x116c56d00, {{188.0, 220.0}, {64.0, 64.0}}
-                      StaticText, 0x116c55f40, {{154.3, 300.0}, {131.3, 18.7}}, label: 'Nothing saved yet'
-                      StaticText, 0x116c57ac0, {{69.0, 326.7}, {302.3, 15.3}}, label: 'Tap the heart on any space to keep it here for later.'
-                      Button, 0x116c557c0, {{152.7, 358.0}, {135.0, 48.0}}, label: 'Explore spaces'
-                        StaticText, 0x116c55680, {{176.7, 375.0}, {87.0, 14.0}}, label: 'Explore spaces'
-                      Other, 0x116c55040, {{16.0, 846.0}, {408.0, 64.0}}
-                      Other, 0x116c55400, {{16.0, 846.0}, {408.0, 64.0}}, identifier: 'bottom_navigation_bar'
-                      Button, 0x116c56080, {{41.3, 854.0}, {48.0, 48.0}}, identifier: 'nav_item_search_map', label: 'Explore'
-                        Image, 0x116c57c00, {{54.3, 867.0}, {22.0, 22.0}}, label: 'Explore'
-                      Button, 0x116c56580, {{106.3, 854.0}, {105.0, 48.0}}, identifier: 'nav_item_my_favorites', label: 'Saved', Selected
-                        StaticText, 0x116c54500, {{152.3, 868.7}, {43.0, 19.0}}, label: 'Saved'
-                      Button, 0x116c570c0, {{228.7, 854.0}, {48.0, 48.0}}, identifier: 'nav_item_pro_rentals', label: 'My Rentals'
-                        Image, 0x116c55e00, {{241.7, 867.0}, {22.0, 22.0}}, label: 'My Rentals'
-                      Button, 0x116c54280, {{292.7, 854.0}, {48.0, 48.0}}, identifier: 'nav_item_pro_profile', label: 'Profile'
-                        Image, 0x116c57840, {{305.7, 867.0}, {22.0, 22.0}}, label: 'Profile'
-                      Button, 0x116c55900, {{354.0, 854.0}, {48.0, 48.0}}, label: 'Hide navigation'
-                        Image, 0x116c561c0, {{366.0, 866.0}, {24.0, 24.0}}, label: 'Hide navigation'
-    Window, 0x116fee1c0, {{0.0, 0.0}, {440.0, 956.0}}
-      Other, 0x116fee440, {{0.0, 0.0}, {440.0, 956.0}}
-        Other, 0x116fee580, {{0.0, 0.0}, {440.0, 956.0}}
+ →Application, 0x10a529040, pid: 74696, label: 'ProHost'
+    Window (Main), 0x10a529e00, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a52a080, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a52bd40, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a529400, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x10a529f40, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a529a40, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10a52b980, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10a52b5c0, {{0.0, 0.0}, {440.0, 956.0}}
+                ScrollView, 0x10a52bc00, {{0.0, 0.0}, {440.0, 956.0}}
+                  Other, 0x10a52b700, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10a5288c0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10a5297c0, {{0.0, 0.0}, {440.0, 126.0}}
+                      Image, 0x10a528c80, {{20.0, 77.0}, {34.0, 34.0}}, label: 'ProHost Logo'
+                      StaticText, 0x10a52be80, {{62.0, 77.7}, {59.7, 18.7}}, label: 'ProHost'
+                      Button, 0x10a52af80, {{384.0, 70.0}, {48.0, 48.0}}, identifier: 'top_bar_notifications_button', label: 'Notifications'
+                        Image, 0x10a528b40, {{396.0, 82.0}, {24.0, 24.0}}, label: 'Notifications'
+                      Other, 0x10a52a940, {{0.0, 0.0}, {440.0, 956.0}}
+                      StaticText, 0x10a5292c0, {{62.0, 96.3}, {35.7, 14.0}}, label: 'Saved'
+                      Other, 0x10a52a1c0, {{16.0, 130.0}, {408.0, 54.0}}
+                      Button, 0x106e63200, {{16.0, 130.0}, {408.0, 54.0}}, label: 'Red December 🎁 Your first year of Premium free'
+                        StaticText, 0x106e63840, {{56.0, 138.0}, {242.0, 38.0}}, label: 'Red December 🎁 Your first year of Premium free'
+                      Button, 0x10a4543c0, {{306.0, 133.0}, {58.0, 48.0}}, label: 'See'
+                        StaticText, 0x10a455b80, {{323.0, 147.0}, {24.3, 20.0}}, label: 'See'
+                      Button, 0x10a456e40, {{372.0, 133.0}, {48.0, 48.0}}, label: 'Close'
+                        Image, 0x10a454280, {{387.0, 148.0}, {18.0, 18.0}}, label: 'Close'
+                      Other, 0x10a454140, {{0.0, 188.0}, {440.0, 646.0}}
+                      Other, 0x10a455cc0, {{0.0, 188.0}, {440.0, 734.0}}
+                      Other, 0x10a4561c0, {{0.0, 188.0}, {440.0, 646.0}}
+                      Other, 0x10a457340, {{188.0, 220.0}, {64.0, 64.0}}
+                      StaticText, 0x10a455680, {{154.3, 300.0}, {131.3, 18.7}}, label: 'Nothing saved yet'
+                      StaticText, 0x10a456800, {{69.0, 326.7}, {302.3, 15.3}}, label: 'Tap the heart on any space to keep it here for later.'
+                      Button, 0x10a454f00, {{152.7, 358.0}, {135.0, 48.0}}, label: 'Explore spaces'
+                        StaticText, 0x10a456440, {{176.7, 375.0}, {87.0, 14.0}}, label: 'Explore spaces'
+                      Other, 0x10a457ac0, {{16.0, 846.0}, {408.0, 64.0}}
+                      Other, 0x10a455540, {{16.0, 846.0}, {408.0, 64.0}}, identifier: 'bottom_navigation_bar'
+                      Button, 0x10a454dc0, {{41.3, 854.0}, {48.0, 48.0}}, identifier: 'nav_item_search_map', label: 'Explore'
+                        Image, 0x10a456d00, {{54.3, 867.0}, {22.0, 22.0}}, label: 'Explore'
+                      Button, 0x10a4557c0, {{106.3, 854.0}, {105.0, 48.0}}, identifier: 'nav_item_my_favorites', label: 'Saved', Selected
+                        StaticText, 0x10a454000, {{152.3, 868.7}, {43.0, 19.0}}, label: 'Saved'
+                      Button, 0x10a457480, {{228.7, 854.0}, {48.0, 48.0}}, identifier: 'nav_item_pro_rentals', label: 'My Rentals'
+                        Image, 0x10a454a00, {{241.7, 867.0}, {22.0, 22.0}}, label: 'My Rentals'
+                      Button, 0x10a455900, {{292.7, 854.0}, {48.0, 48.0}}, identifier: 'nav_item_pro_profile', label: 'Profile'
+                        Image, 0x10a4570c0, {{305.7, 867.0}, {22.0, 22.0}}, label: 'Profile'
+                      Button, 0x10a455e00, {{354.0, 854.0}, {48.0, 48.0}}, label: 'Hide navigation'
+                        Image, 0x10a454c80, {{366.0, 866.0}, {24.0, 24.0}}, label: 'Hide navigation'
+    Window, 0x10a455a40, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a4566c0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a456bc0, {{0.0, 0.0}, {440.0, 956.0}}
 Path to element:
- →Application, 0x10665bac0, pid: 78937, label: 'ProHost'
+ →Application, 0x10a529040, pid: 74696, label: 'ProHost'
 Query chain:
  →Find: Target Application 'app.geonajjar.prohost'
   Output: {
-    Application, 0x116fed680, pid: 78937, label: 'ProHost'
+    Application, 0x10a456a80, pid: 74696, label: 'ProHost'
   }
