@@ -228,6 +228,14 @@ had changed one digit on the profile and Delete account (15 renders, gate run 48
   light and dark) and the lockup where the loading screen draws it. Android's system launch screen stays its colour + icon: since
   Android 12 it can only be a colour. The flat `launchBackground` token is gone. Inside the app (`proHostScreenBackground()` on
   BrandBackdrop) is a trial on its own branch `claude/inapp-background-trial`, kept out of the release until he chooses.
+- **Chosen (owner, 21 Dec, voice 13:28–13:29Z): inside the app too.** «بدي اياها كمان الان اب كمان الباك جراوند تكون نفس الشيء،
+  هيدي البلورينج.» then «لك مشيها مشيها يلا، ان اب كمان تكون بلوري مثل هذيك اللي عملناها… كل الان اب باك جراوند يكون مثلها.» (Inside
+  the app the background should be the same blurred photo too; go ahead, every in-app page like it.) Built on
+  `claude/inapp-background` for Android 1.0.62 + iOS 1.0.6 (not merged, not released): `proHostScreenBackground()` is now the
+  photo + scrim laid out over the whole window (each page draws its part, so nested pages meet the shell without a seam); the
+  page gradient with the dot texture is gone. Pages that had their own plain fill (a listing's page, Saved, Manage listing, the
+  WhatsApp-number page) now sit on it too. Cards, sheets, dialogs, app bars and the bottom pill keep their own surfaces, so text
+  stays on the same backgrounds as before; page-level headings sit on the scrim (light at the top in light, dark in dark).
 
 ## Owner decisions, 14 Dec 2026 (§132, sales agent platform Part B)
 - **Phone invites are a WhatsApp join link** (owner chose "WhatsApp join link (Recommended)"): `inviteAccount` with a phone number

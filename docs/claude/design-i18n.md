@@ -51,5 +51,8 @@
   background (owner, 21 Dec 2026): `BrandBackdrop()` (blurred room + scrim) on the loading screen (lockup + spinner) and every
   sign-in step; iOS `LaunchScreen.storyboard` shows its baked copy `LaunchPhoto` (`scripts/ios/make_launch_photo.py`, re-run when
   the photo or scrim changes). Android's system splash stays `splash_background` + icon (Android 12+ allows only a colour).
+  Inside the app too (owner, 21 Dec 2026, 13:29Z): every page's background is the same photo through
+  `proHostScreenBackground()` (window-aligned, no seams); text sits on cards/surfaces or on the scrim, which keeps the top light
+  (light) / dark (dark) for headings.
 - The Design Screenshots harness covers screens and every sheet/dialog/form (`OVERLAYS`, `TAPS` in
   `DesignScreenshotTest`); add a new overlay there when you add one.

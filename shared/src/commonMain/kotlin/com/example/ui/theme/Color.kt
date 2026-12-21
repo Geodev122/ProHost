@@ -53,8 +53,8 @@ val ProHostSecondaryText = OxfordBlue.copy(alpha = 0.70f)
 val SecondaryTextLight = Color(0xFF5A6372)
 val SecondaryTextDark = Color(0xFFCDD5E2)  // owner 23 Nov 2026: was B4BDCC, raised for dark-mode readability
 
-// Light page background: white, shading to a whisper of Steel Blue at the bottom. The fine
-// texture on top comes from Modifier.proHostScreenBackground() (Theme.kt).
+// Light gradient: white, shading to a whisper of Steel Blue at the bottom. Pages no longer use it
+// (owner, 21 Dec 2026: Modifier.proHostScreenBackground() draws the blurred sign-in photo); kept for premiumBackgroundBrush().
 val PremiumBackgroundGradient = Brush.verticalGradient(
     colors = listOf(
         Color(0xFFFFFFFF),

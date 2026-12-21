@@ -71,8 +71,8 @@ screenshot variant for every changed screen.
 
 ## Product UI rules that must not regress (from CLAUDE.md)
 
-Floating pill bottom nav overlaying content (`LocalBottomNavInset`); specialists have no drawer; white textured
-page background via `proHostScreenBackground()`; Explore draws its own header; listing page bottom bar is
+Floating pill bottom nav overlaying content (`LocalBottomNavInset`); specialists have no drawer; blurred-photo
+page background via `proHostScreenBackground()` (owner, 21 Dec 2026); Explore draws its own header; listing page bottom bar is
 `DetailsBookingBar`; Premium: only the selected plan card is orange, always exactly two `PlanTile`s; no
 `FLAG_SECURE`; Profile and Premium are `LazyColumn`s with sections gated outside `item {}`; first-load lists use
 `ShimmerLoadingList`; never resize an open sheet's content height.

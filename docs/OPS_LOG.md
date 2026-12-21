@@ -1629,3 +1629,8 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 21 Dec 2026 — In-app background TRIAL (owner 12:10Z, «اعطيني شوف تيست»): branch `claude/inapp-background-trial` (from
   `claude/launch-background`) puts every in-app screen on `BrandBackdrop` through `proHostScreenBackground()`
   (`IN_APP_BRAND_BACKDROP = true`). For his review only; not in the release branch unless he chooses it.
+- 21 Dec 2026 — Owner (voice 13:28–13:29Z) chose the photo inside the app too: «كل الان اب باك جراوند يكون مثلها». Branch
+  `claude/inapp-background` (from the release branch a5d1cd7c + the trial): `proHostScreenBackground()` = `brandBackdropBackground()`
+  laid out over the whole window (no seams between the shell and nested pages), the trial flag and the gradient + dot texture
+  removed; the listing page, Saved, Manage listing and the WhatsApp-number page lost their plain fills (transparent Scaffolds).
+  Not merged to main, not released.

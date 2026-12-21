@@ -15,8 +15,11 @@
   shell pads non-Explore tabs; Explore/map read it). It collapses to a handle on every page, both roles: on Explore's
   map via `DiscoveryViewModel.navExpandedOnMap` (re-collapses on map gesture / tab pick), elsewhere via the shell's
   `navExpandedOffMap` (tucks away on scroll down, returns on scroll up — nested-scroll connection on the shell).
-- Page backgrounds are white: `Modifier.proHostScreenBackground()` (`ui/theme/Theme.kt`) = the theme gradient plus a
-  faint dot texture in light theme only (one shader tile, not per-dot drawing). The shell Scaffold is transparent over it;
+- Page backgrounds are the blurred sign-in photo (owner, 21 Dec 2026: «كل الان اب باك جراوند يكون مثلها»):
+  `Modifier.proHostScreenBackground()` (`ui/theme/ProHostThemeBase.kt`) = `brandBackdropBackground()` (`BrandBackdrop.kt`), the
+  `auth_background` room + `brandScrim(surface)` laid out over the whole window, so a page nested in the shell meets the shell
+  without a seam (the old gradient + dot texture is gone). Nested Scaffolds that are whole pages (listing page, Saved, Manage,
+  WhatsApp number) use it with `containerColor = Transparent`. The shell Scaffold is transparent over it;
   drawer and app bars use `surface` with tonal elevation 0 (no blue tint); cards keep their 1 dp outline. Never
   `.background(premiumBackgroundBrush())` a screen directly.
 - Brand blue is Steel Blue `#2B5A8C` (dark `#93B8E0`, `SteelBlue` in `Color.kt`); never reintroduce `#246BEE`. Tapping a room in Explore opens
