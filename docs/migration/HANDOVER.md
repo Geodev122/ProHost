@@ -4,6 +4,11 @@ Read this, then CLAUDE.md (hard rules) and the topic file in `docs/claude/` for 
 Detailed history: `PROGRESS.md` (newest at the bottom), operations: `docs/OPS_LOG.md`, decisions: `DECISIONS.md`.
 
 ## Where things stand (11 Dec 2026) — read this block first; the older blocks below are history where they differ
+- **21 Dec 2026 release (owner's go + Allow, 16:16–16:19Z):** `main` = 0fe0c3c3 (backend deployed, `prodcheck` clean: 100
+  functions, no errors in 6 h). **Android 1.0.62 (62)** released on Play production at 100 % (run 50848736291), in Google's
+  review; `published.txt` moves to 1.0.62 when it is public (1.0.61 is live). **iOS 1.0.6 (build 35)** WAITING_FOR_REVIEW (run
+  50858570729) with iPhone + 13" iPad screenshots. In it: the five texts, Explore filters, Maximum capacity, the blurred photo
+  from launch through every page, the tablet layout on (Android tablets + iPad; phones on their side stay phones).
 - Google reinstated the project on 9 Dec ("fix any outstanding issues"): the remaining steps are the owner's console steps,
   parked with every other owner item in tracker **M6 "Remind me later"** (owner: remind him when the dev work is done).
   12 Dec: Cloud Logging read at every severity: no new demand (only the reinstatement's Access Transparency entry); Hosting

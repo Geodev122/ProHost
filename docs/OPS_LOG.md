@@ -1645,3 +1645,10 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   with the short-side rule (a phone on its side stays a phone; `AdaptiveLayoutTest`), the render test restores the shipped default,
   Android 1.0.62 (62), notes `docs/release/1.0.62-notes.txt`, iOS What's New 1.0.6. Merge to main and the store steps wait for his
   Allow card (hard to reverse).
+- 21 Dec 2026 — **Released at the owner's go** (voice 16:16–16:17Z, Allow card 16:19Z). Checks on 0fe0c3c3: Parity Gate 50844794870
+  (285 compared, 0 not identical, 165 approved), Migration Checks, Admin Web, NIGHTHAWK 0/0, functions 349/349. `main`
+  fast-forwarded to 0fe0c3c3; Backend deploy 50848727769 success; `prodcheck` 50852758211 clean (100 functions, no errors in 6 h).
+  **Android 1.0.62 (62)** on Play production at 100 % (release-bundle 50848736291; notes en-GB, Arabic not a listing language), in
+  Google's review. **iOS 1.0.6**: TestFlight build 35 (50845363692, VALID), `ios-inspect` apply 50858570729: version created,
+  What's New EN/AR, build 35 attached, iPhone 6.9" + iPad 13" screenshots EN/AR, submitted: WAITING_FOR_REVIEW. `published.txt`
+  set to 1.0.61 (live since 14 Dec; it had not been moved); 1.0.62 when Google's review passes.
