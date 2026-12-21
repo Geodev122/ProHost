@@ -209,7 +209,14 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
             is Tap.Scroll -> hasText(com.example.ui.util.UiText.get(target.id), substring = true)
             is Tap.Type -> androidx.compose.ui.test.hasSetTextAction()
         }
-        runCatching { compose.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(matcher) }
+        runCatching { compose.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(matcher) }.onFailure {
+            // A scroll-only step may sit in a later scroller (a sheet's form below a photo strip): try the others in turn.
+            if (target is Tap.Scroll) {
+                val scrollers = compose.onAllNodes(hasScrollToNodeAction())
+                val count = runCatching { scrollers.fetchSemanticsNodes().size }.getOrDefault(0)
+                for (i in 1 until count) if (runCatching { scrollers[i].performScrollToNode(matcher) }.isSuccess) break
+            }
+        }
         when (target) {
             is Tap.Scroll -> Unit
             is Tap.Type -> compose.onAllNodes(matcher).onFirst().performTextInput(target.text)
