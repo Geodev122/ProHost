@@ -43,6 +43,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import com.example.R
 import com.example.data.model.COUNTRIES
@@ -214,7 +215,9 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
             if (target is Tap.Scroll) {
                 val scrollers = compose.onAllNodes(hasScrollToNodeAction())
                 val count = runCatching { scrollers.fetchSemanticsNodes().size }.getOrDefault(0)
-                for (i in 1 until count) if (runCatching { scrollers[i].performScrollToNode(matcher) }.isSuccess) break
+                val listed = (1 until count).any { i -> runCatching { scrollers[i].performScrollToNode(matcher) }.isSuccess }
+                // A plain scrolling column (a form, not a list): scroll its nearest scrolling parent to the node.
+                if (!listed) runCatching { compose.onAllNodes(matcher, useUnmergedTree = true).onFirst().performScrollTo() }
             }
         }
         when (target) {
