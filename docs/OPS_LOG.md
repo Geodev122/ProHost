@@ -1621,3 +1621,8 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 21 Dec 2026 — Owner (voice 12:09–12:10Z) rejected the flat colour: the sign-in's blurred photo goes on launch, loading and
   sign-in (1.0.62). `BrandBackdrop()` shared by the loading screen and the sign-in steps; iOS `LaunchScreen.storyboard` with a baked
   `LaunchPhoto` (`scripts/ios/make_launch_photo.py`). Inside the app is a separate trial branch for him to see first.
+- 21 Dec 2026 — Sign-in photo from launch: green on `claude/launch-background` 3bb5aed4 and on the release branch (Parity Gate
+  50810782935: 285 compared, 0 not identical, 80 approved = 75 + `splash`; iOS CI 50810782865 compiles the launch storyboard;
+  Admin Web, Migration Checks). iPhone and iPad store screenshots retaken on the photo (two runs restarted after GitHub had no
+  Mac runner). In-app trial `claude/inapp-background-trial` 7aa2726c: builds, unit tests and iOS CI green; its screen check
+  flags 60 changed screens, approved only if the owner chooses it. Neither merged to main nor released.
