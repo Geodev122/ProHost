@@ -432,8 +432,21 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
                 spaceId = mockSpace1.id, initial = null, onSave = {}, onDismiss = {},
                 operatingDays = listOf("Mon", "Tue", "Wed", "Thu", "Fri"), openingHour = "08:00", closingHour = "20:00"
             )
-            "listing_edit" -> CreateListingDialog(
+            "listing_edit", "listing_edit_2" -> CreateListingDialog(
                 currentUser = user, onDismiss = {}, onListingCreated = {}, existingDraft = mockSpace1, onListingUpdated = {}
+            )
+            "listing_division_sheet_2" -> DivisionSheet(
+                spaceId = mockSpace1.id,
+                initial = com.example.data.model.Subdivision(
+                    id = "SUB-DESIGN", name = "Consultation room", type = com.example.data.model.Level2Type.ROOMS,
+                    pricing = com.example.data.model.RentalPricingConfig(
+                        com.example.data.model.RentalStrategyType.MONTHLY,
+                        monthly = com.example.data.model.MonthlyConfig(rateUsd = 400.0)
+                    ),
+                    capacity = 3
+                ),
+                onSave = {}, onDismiss = {},
+                operatingDays = listOf("Mon", "Tue", "Wed", "Thu", "Fri"), openingHour = "08:00", closingHour = "20:00"
             )
             "listing_wizard_3_empty" -> CreateListingDialog(
                 currentUser = user, onDismiss = {}, onListingCreated = {},
@@ -541,7 +554,7 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
             "requirements_host", "rebook", "edit_booking", "cancel_booking", "country_picker", "legal_documents", "notifications",
             "analytics_consent", "delete_account", "redeem_code", "reject_request", "request_detail", "change_price",
             "listing_wizard_1", "listing_wizard_2", "listing_wizard_3", "listing_wizard_3_empty", "listing_division_sheet",
-            "listing_edit", "listing_verification", "location_prompt",
+            "listing_division_sheet_2", "listing_edit", "listing_edit_2", "listing_verification", "location_prompt",
             "delete_listing", "share_menu", "change_price_slots", "change_price_new"
         )
         /** Dialogs holding a text field: rendered on a manual clock (see capture()). */
@@ -556,6 +569,9 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
             "listing_wizard_2" to listOf(Tap.Res(R.string.more_details)),
             "listing_wizard_3" to listOf(Tap.Res(R.string.next)),
             "listing_wizard_3_empty" to listOf(Tap.Res(R.string.next)),
+            // Maximum capacity (owner, 21 Dec 2026): a room filled in with 3, and an older listing that still needs it.
+            "listing_division_sheet_2" to listOf(Tap.Scroll(R.string.max_capacity_hint)),
+            "listing_edit_2" to listOf(Tap.Scroll(R.string.max_capacity_hint)),
             "delete_listing" to listOf(Tap.Desc(R.string.delete_listing_2)),
             "share_menu" to listOf(Tap.Desc(R.string.share)),
             "change_price_slots" to listOf(Tap.Literal(mockSpace1.title)),
@@ -564,7 +580,7 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
         val HOST_SCREENS = setOf(
             "renting_requests", "owner_analytics", "manage_listing", "requirements_host", "redeem_code", "reject_request",
             "request_detail", "change_price", "listing_wizard_1", "listing_wizard_2", "listing_wizard_3", "listing_wizard_3_empty",
-            "listing_division_sheet", "listing_edit", "listing_verification",
+            "listing_division_sheet", "listing_division_sheet_2", "listing_edit", "listing_edit_2", "listing_verification",
             "delete_listing", "change_price_slots", "change_price_new"
         )
         /** Smallest common phone (360 dp wide) at the largest text the app allows. */
@@ -593,7 +609,7 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
         val SELF_SIZED_OVERLAYS = setOf(
             "splash", "request_sent", "requirements", "requirements_host", "rebook", "edit_booking", "cancel_booking", "country_picker",
             "legal_documents", "notifications", "analytics_consent", "request_detail", "change_price", "change_price_slots",
-            "change_price_new", "listing_division_sheet", "location_prompt"
+            "change_price_new", "listing_division_sheet", "listing_division_sheet_2", "location_prompt"
         )
         /** Pages that are a tab (or open over one) and so sit beside the rail on a tablet: the role whose tabs show, and the tab. */
         val TABLET_TABS: Map<String, Pair<UserRole, com.example.ui.navigation.AppNavTab>> = mapOf(
