@@ -831,3 +831,7 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   `listing_wizard*`, `listing_division_sheet*`, `listing_edit*` change (approved prefixes, why updated).
 - 21 Dec 2026 — Owner (voice): Maximum capacity goes into this update. `claude/max-capacity` fast-forwarded into the release branch
   `claude/sharp-clarke-w4rlh2`; the release (Android 1.0.62 + iOS 1.0.6) still waits for his go; nothing merged to main.
+- 21 Dec 2026 — Capacity renders `listing_division_sheet_2` (a room with 3) and `listing_edit_2` (an older listing that still needs
+  it). Lesson: a render's `Tap.Scroll` only reached lists (`performScrollToNode` needs a lazy list); forms are plain scrolling
+  columns, so a scroll-only step now tries every scroller, then `performScrollTo` on the node. Capacity checks green on
+  `claude/max-capacity` (unit tests, Parity Gate 285 compared / 0 not identical, iOS, Admin Web, Migration Checks).
