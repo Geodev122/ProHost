@@ -237,6 +237,13 @@ had changed one digit on the profile and Delete account (15 renders, gate run 48
   WhatsApp-number page) now sit on it too. Cards, sheets, dialogs, app bars and the bottom pill keep their own surfaces, so text
   stays on the same backgrounds as before; page-level headings sit on the scrim (light at the top in light, dark in dark).
 
+- **Released at his go (owner, 21 Dec, voice 16:16–16:17Z): «يلا merge to main and publish to stores» … «نحن فينا ننشر هلا».**
+  Android 1.0.62 (production 100 %) and iOS 1.0.6 (iPhone + iPad) with the five texts, Explore filters, Maximum capacity, the
+  blurred photo from launch through every page, and the tablet layout switched on (`AdaptiveLayout.tabletEnabled = true`). Added
+  with the switch, so phones never change: the tablet layout needs 600 dp on both sides (Android's smallest-width rule), so a phone
+  on its side keeps the phone layout instead of getting the side rail and two panes; tablets, foldables and iPad Split View at half
+  width are unaffected. Release notes: `docs/release/1.0.62-notes.txt`, iOS `metadata.json` What's New (iPad named there).
+
 ## Owner decisions, 14 Dec 2026 (§132, sales agent platform Part B)
 - **Phone invites are a WhatsApp join link** (owner chose "WhatsApp join link (Recommended)"): `inviteAccount` with a phone number
   creates no account; it returns a 24 h join link the agent sends on WhatsApp, and the lead signs up with email, Google or Apple. No

@@ -37,7 +37,7 @@ fun ProvideLayoutClass(content: @Composable () -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val width = maxWidth.value
         CompositionLocalProvider(
-            LocalLayoutClass provides AdaptiveLayout.classFor(width),
+            LocalLayoutClass provides AdaptiveLayout.classFor(width, heightDp = maxHeight.value),
             LocalWindowWidthDp provides width
         ) { content() }
     }

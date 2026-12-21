@@ -1,0 +1,14 @@
+<en-US>
+A new look: the same calm background from launch to every page.
+Explore filters: choose when, how many people and your price range, on the list and on the map.
+Hosts: add each space's maximum capacity.
+Tablets: a layout made for the bigger screen.
+Red December 🎁 Your first year of ProHost Premium (1 listing) is free with code REDDECEMBER until 31 December (Profile › ProHost Premium).
+</en-US>
+<ar>
+مظهر جديد: الخلفية نفسها من فتح التطبيق إلى كل صفحاته.
+فلاتر الاستكشاف: اختر متى وعدد الأشخاص ونطاق السعر، في القائمة وعلى الخريطة.
+للمضيفين: أضف السعة القصوى لكل مساحة.
+الأجهزة اللوحية: تصميم مخصّص للشاشة الأكبر.
+ديسمبر الأحمر 🎁 سنتك الأولى من ProHost Premium (مساحة واحدة) مجانًا مع الرمز REDDECEMBER حتى 31 ديسمبر (الملف الشخصي › ProHost Premium).
+</ar>

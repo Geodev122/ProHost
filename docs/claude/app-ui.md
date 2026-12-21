@@ -76,12 +76,13 @@
   (`SpaceListing.awaitsHostApproval`, read from the server-only `preparedByAgent` / `approvedByHostAt`) shows `AgentDraftBanner` (the
   shared `ProHostAlertBanner`; Review → the draft's Manage page with a live plan, else Premium) and takes the place of Red December.
   `pro-host.tech/join/*` is an App Link / Universal Link next to `/listing/*` (manifest, `public/.well-known/apple-app-site-association`).
-- Tablet layout (owner, 19 Dec 2026: "the app should look different on tablets"; every screen, reviewed before release; in
-  progress). The window's width gives `LocalLayoutClass` (`ui/util/AdaptiveLayout.kt`: PHONE < 600 dp, TABLET 600–839,
-  TABLET_WIDE ≥ 840), provided once by `ProHostAppRoot` (`ProvideLayoutClass`). Tablets show the tabs as `ProHostNavRail` on the
-  start edge instead of the floating pill. Everything sits behind `AdaptiveLayout.tabletEnabled`, which stays **false** until every
-  screen has its tablet layout and the owner has seen it; while false, `ProvideLayoutClass` adds nothing, so phones are unchanged.
-  Phones never change: every tablet rule starts at 600 dp (`AdaptiveLayoutTest`).
+- Tablet layout (owner, 19 Dec 2026: "the app should look different on tablets"; every screen, reviewed; **on since Android
+  1.0.62 / iOS 1.0.6**, owner's go 21 Dec 2026). The window gives `LocalLayoutClass` (`ui/util/AdaptiveLayout.kt`: PHONE when
+  either side is < 600 dp, else TABLET below 840 dp wide and TABLET_WIDE from 840), provided once by `ProHostAppRoot`
+  (`ProvideLayoutClass`). The short-side rule keeps a phone on its side (e.g. 800 x 360 dp) in the phone layout. Tablets show the
+  tabs as `ProHostNavRail` on the start edge instead of the floating pill. `AdaptiveLayout.tabletEnabled` (true) is the switch;
+  while false, `ProvideLayoutClass` adds nothing. Phones never change: every tablet rule needs 600 dp both ways
+  (`AdaptiveLayoutTest`).
   - Patterns (`ui/components/AdaptiveLayoutLocals.kt`; each is a no-op on phones): `Modifier.readingWidth()` after `verticalScroll`
     centres a page at 720 dp (forms 560 dp) while it still scrolls from anywhere; `WithReadingGutter { gutter -> }` adds the gutter to
     a list's `contentPadding`; `WithCardColumns { columns -> }` turns card lists into 2–3 column grids (Explore upright, Saved);

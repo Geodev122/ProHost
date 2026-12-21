@@ -843,3 +843,5 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   and the sign-in steps, and baked into the iOS launch screen; the flat colour token is removed. In-app trial on its own branch.
 - 21 Dec 2026 — In-app background (owner 13:29Z, chosen): every in-app page on the same blurred photo, window-aligned
   (`brandBackdropBackground()`), on `claude/inapp-background` for 1.0.62 / iOS 1.0.6; nested whole-page Scaffolds transparent.
+- 21 Dec 2026 — Release go (owner 16:16Z): tablet layout switched on (short-side rule keeps phones on their side unchanged), Android
+  1.0.62 (62) and iOS 1.0.6 notes; merge and store steps after his Allow.

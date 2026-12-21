@@ -26,8 +26,23 @@ class AdaptiveLayoutTest {
     }
 
     @Test
-    fun switchedOffByDefaultUntilEveryScreenIsDone() {
-        assertFalse(AdaptiveLayout.tabletEnabled)
+    fun switchedOnForTheRelease() {
+        // Owner, 21 Dec 2026: the tablet layout ships in Android 1.0.62 / iOS 1.0.6.
+        assertTrue(AdaptiveLayout.tabletEnabled)
+    }
+
+    @Test
+    fun phonesOnTheirSideKeepThePhoneLayout() {
+        // A phone on its side is wide but low: never the rail or two panes.
+        assertEquals(LayoutClass.PHONE, AdaptiveLayout.classFor(800f, enabled = true, heightDp = 360f))
+        assertEquals(LayoutClass.PHONE, AdaptiveLayout.classFor(915f, enabled = true, heightDp = 412f))
+        // Tablets both ways, a foldable open, and iPad Split View at half width.
+        assertEquals(LayoutClass.TABLET, AdaptiveLayout.classFor(800f, enabled = true, heightDp = 1280f))
+        assertEquals(LayoutClass.TABLET_WIDE, AdaptiveLayout.classFor(1280f, enabled = true, heightDp = 800f))
+        assertEquals(LayoutClass.TABLET, AdaptiveLayout.classFor(673f, enabled = true, heightDp = 841f))
+        assertEquals(LayoutClass.TABLET, AdaptiveLayout.classFor(678f, enabled = true, heightDp = 1024f))
+        // iPad Slide Over: phone-sized.
+        assertEquals(LayoutClass.PHONE, AdaptiveLayout.classFor(320f, enabled = true, heightDp = 1024f))
     }
 
     @Test

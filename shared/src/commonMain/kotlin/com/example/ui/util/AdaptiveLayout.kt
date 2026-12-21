@@ -2,8 +2,9 @@ package com.example.ui.util
 
 /**
  * Tablet layout (owner, 19 Dec 2026: "the app should look different on tablets, because their screens are bigger"; every screen,
- * reviewed before release). The class comes from the window's width only; phones (< 600 dp) keep the phone layout unchanged.
- * - [LayoutClass.PHONE]: below 600 dp, or while [AdaptiveLayout.tabletEnabled] is off.
+ * reviewed before release). The class comes from the window's width, once its short side is at least 600 dp (Android's
+ * smallest-width rule): phones keep the phone layout unchanged, held upright or on their side.
+ * - [LayoutClass.PHONE]: narrower or lower than 600 dp (every phone, also on its side), or while [AdaptiveLayout.tabletEnabled] is off.
  * - [LayoutClass.TABLET]: 600–839 dp (a tablet held upright, a foldable open): side rail, wider grids, centred reading width.
  * - [LayoutClass.TABLET_WIDE]: 840 dp and wider (a tablet on its side): the same plus two panes side by side.
  * Screens read it from `LocalLayoutClass` (ui/components/AdaptiveLayoutLocals.kt), provided once by the shell.
@@ -24,13 +25,17 @@ object AdaptiveLayout {
     const val FORM_MAX_WIDTH_DP = 560
 
     /**
-     * Off until every screen has its tablet layout and the owner has reviewed it (nothing ships half done). The render test
-     * switches it on for its tablet variants.
+     * On since Android 1.0.62 / iOS 1.0.6 (owner, 21 Dec 2026: every screen has its tablet layout and he reviewed it). The render
+     * test still sets it per render (tablet variants on, phone variants off).
      */
-    var tabletEnabled: Boolean = false
+    var tabletEnabled: Boolean = true
 
-    fun classFor(widthDp: Float, enabled: Boolean = tabletEnabled): LayoutClass = when {
-        !enabled || widthDp < TABLET_MIN_WIDTH_DP -> LayoutClass.PHONE
+    /**
+     * [heightDp]: the window's height. A phone on its side is wide but low (e.g. 800 x 360 dp), so it stays [LayoutClass.PHONE];
+     * a tablet is at least 600 dp both ways.
+     */
+    fun classFor(widthDp: Float, enabled: Boolean = tabletEnabled, heightDp: Float = Float.POSITIVE_INFINITY): LayoutClass = when {
+        !enabled || widthDp < TABLET_MIN_WIDTH_DP || heightDp < TABLET_MIN_WIDTH_DP -> LayoutClass.PHONE
         widthDp < WIDE_MIN_WIDTH_DP -> LayoutClass.TABLET
         else -> LayoutClass.TABLET_WIDE
     }

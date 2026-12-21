@@ -119,7 +119,9 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
         // The profile and Delete account print the app version: render the golden's, so a version bump is never a design change
         // (1.0.58 -> 1.0.59 changed one digit in 15 renders on 10 Dec 2026). Move it with the golden when it is re-baselined.
         com.example.util.AppInfo.versionName = GOLDEN_VERSION_NAME
-        // Tablet renders (TabletScreenshotTest) switch the tablet layout on for this render only; phones never see it.
+        // Tablet renders (TabletScreenshotTest) switch the tablet layout on for this render only; phones never see it. The shipped
+        // default (on since 1.0.62) comes back afterwards, so other tests in the same JVM see the app's real setting.
+        val shippedTabletDefault = com.example.ui.util.AdaptiveLayout.tabletEnabled
         com.example.ui.util.AdaptiveLayout.tabletEnabled = isTablet(variant)
         try {
             // -PdesignData=tutorial: the YouTube guide's screens with neutral sample data (TutorialData), not the design set.
@@ -164,7 +166,7 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
             File(out, "$name.error.txt").writeText(e.stackTraceToString())
         } finally {
             runCatching { compose.mainClock.autoAdvance = true }
-            com.example.ui.util.AdaptiveLayout.tabletEnabled = false
+            com.example.ui.util.AdaptiveLayout.tabletEnabled = shippedTabletDefault
         }
     }
 

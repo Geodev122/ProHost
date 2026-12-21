@@ -27,8 +27,8 @@ import platform.UIKit.UIViewController
 /** The iOS app's Compose root, hosted by the Swift app (`ios/ProHost/App/RootView.swift`): the shared shell, as on Android. */
 fun MainViewController(): UIViewController {
     IosSeams.install()
-    // Set only by the store screenshot test (ios-screenshots.yml, tablet_preview): iPad screenshots of the tablet layout before it
-    // is switched on for everyone. People cannot set an app's launch environment, so this never changes the shipped app.
+    // Set only by the store screenshot test (ios-screenshots.yml, tablet_preview). Since 1.0.6 the tablet layout is on for everyone
+    // (AdaptiveLayout.tabletEnabled), so this changes nothing; kept so the screenshot workflow's input keeps working.
     if (NSProcessInfo.processInfo.environment["PROHOST_TABLET_PREVIEW"] == "1") AdaptiveLayout.tabletEnabled = true
     // Edge swipe = back: Compose Multiplatform 1.12 sends the iOS back gesture to BackHandler by default
     // (PlatformBackHandler's iOS actual), so screens, sheets and dialogs close with it like Android's back gesture.

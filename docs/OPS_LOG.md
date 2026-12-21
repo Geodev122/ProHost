@@ -1638,3 +1638,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   Checks, Admin Web, iOS CI 50824373440 (second attempt; the first two had no Mac runner). Renders: Design Screenshots phone
   (`inapp-phone`) and tablet (`inapp-tablet`), iOS store screenshots iPhone + iPad committed (f78e82dd, d8c787e1, also the 1.0.6
   store set). Release branch `claude/sharp-clarke-w4rlh2` fast-forwarded to it; review page Version 7. Not merged, not released.
+- 21 Dec 2026 — Owner's release go (voice 16:16–16:17Z, his other chat). Prepared on the release branch: `tabletEnabled = true`
+  with the short-side rule (a phone on its side stays a phone; `AdaptiveLayoutTest`), the render test restores the shipped default,
+  Android 1.0.62 (62), notes `docs/release/1.0.62-notes.txt`, iOS What's New 1.0.6. Merge to main and the store steps wait for his
+  Allow card (hard to reverse).
