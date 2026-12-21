@@ -839,3 +839,5 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   (`ProHostColors.launchBackground`, mirrored by Android `splash_background` and the iOS `LaunchBackground` asset); the blurred
   sign-in photo and the satin splash art are no longer drawn. Branch `claude/launch-background`, joined the release branch
   (1.0.62, owner 11:17Z); approvals `splash`, `auth_`.
+- 21 Dec 2026 — Launch background, second take (owner 12:09Z): the blurred room photo (`BrandBackdrop()`) on the loading screen
+  and the sign-in steps, and baked into the iOS launch screen; the flat colour token is removed. In-app trial on its own branch.

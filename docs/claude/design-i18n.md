@@ -48,7 +48,8 @@
   tappable; closing never loses work (new/draft → saved as a draft, edit → "Discard your changes?"); a division with live
   bookings can't be deleted, a booked listing keeps its shape (`activeBookingsFor`) and a booked price changes only through
   Change price. Terms: `docs/design/GLOSSARY.md` (sentence case, one helper line at most). Launch to sign-in is one
-  background (owner, 21 Dec 2026): `ProHostColors.launchBackground` = Android `splash_background` (`values(-night)/colors.xml`)
-  = iOS `LaunchBackground` colour asset (`UILaunchScreen`); the loading screen is the lockup + spinner on it; change all three together.
+  background (owner, 21 Dec 2026): `BrandBackdrop()` (blurred room + scrim) on the loading screen (lockup + spinner) and every
+  sign-in step; iOS `LaunchScreen.storyboard` shows its baked copy `LaunchPhoto` (`scripts/ios/make_launch_photo.py`, re-run when
+  the photo or scrim changes). Android's system splash stays `splash_background` + icon (Android 12+ allows only a colour).
 - The Design Screenshots harness covers screens and every sheet/dialog/form (`OVERLAYS`, `TAPS` in
   `DesignScreenshotTest`); add a new overlay there when you add one.

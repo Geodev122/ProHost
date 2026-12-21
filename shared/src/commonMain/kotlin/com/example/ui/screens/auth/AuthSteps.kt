@@ -1,7 +1,6 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
@@ -109,7 +108,7 @@ fun AuthStepScaffold(
     content: @Composable ColumnScope.() -> Unit
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
-    AuthBackdrop()
+    BrandBackdrop()
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -166,16 +165,6 @@ fun AuthStepScaffold(
         )
     }
     }
-}
-
-/**
- * Behind every sign-in / sign-up step: the launch background, the same colour as the system launch screen and the app's
- * loading screen (owner, 21 Dec 2026: one background from launch to sign-in, no blurred photo; it was a pre-blurred
- * practice room under a scrim since 1.0.46).
- */
-@Composable
-private fun AuthBackdrop() {
-    Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.proColors.launchBackground))
 }
 
 /** Small "By continuing you agree to the Terms of Use and Privacy Policy." line with tappable documents. */

@@ -7,8 +7,7 @@
     "listing_division_sheet",
     "listing_edit",
     "filters",
-    "splash",
-    "auth_"
+    "splash"
   ],
   "files": [
     "profile_ar.png",
@@ -33,7 +32,7 @@
     "manage_listing_small.png"
   ],
   "why": {
-    "registration": "Owner 10 Dec 2026: sign-up is one screen, full name + WhatsApp (no photo, profession, country or area; terms line under Finish). registration = empty, _2 = filled in, _3 = number error. Owner 21 Dec 2026: on the launch background (no blurred photo), like every sign-in step.",
+    "registration": "Owner 10 Dec 2026: sign-up is one screen, full name + WhatsApp (no photo, profession, country or area; terms line under Finish). registration = empty, _2 = filled in, _3 = number error.",
     "requirements_host": "Owner 10 Dec 2026 (sign-up change): hosting's country-and-city step gains 'Use my current location' (moved from sign-up).",
     "listing_wizard": "Owner 10 Dec 2026: listing is two steps, Your place (category, name, pin set where the map stops, address on one line, the rest folded under More details) and Divisions (whole place with its photos and price inline, or division cards); no cover photo; hours as whole-hour menus; one price for every time. _1 = new, _2 = More details open, _3 = Divisions, _3_empty = Divisions with no price. Owner 21 Dec 2026 (1.0.62): Maximum capacity shown and required unless rented per attendee.",
     "listing_division_sheet": "Owner 10 Dec 2026 (listing change): the division sheet leads with photos and name, the Sunday switch (same as the Sun chip) is gone, capacity and amenities fold under More options, one price for every time. Owner 21 Dec 2026 (1.0.62): Maximum capacity shown and required unless rented per attendee.",
@@ -42,8 +41,7 @@
     "auth_welcome_* (files)": "Owner 19 Dec 2026 (five app texts): welcome title \"Clinics, offices and coworking by the hour\" / «عيادات ومكاتب ومساحات عمل بالساعة».",
     "manage_listing_* (files)": "Owner 19 Dec 2026 (five app texts): Manage's calendar legend says \"Available\" / «متاح» (was \"Free\" / «مجانًا»).",
     "filters": "Owner 19 Dec 2026: the filter window is rebuilt (When: day and time; People; Price always visible with how it's rented and the unit; Place: space type, division type, country, verified), with a pinned Clear all + Show N results. filters = empty, filters_2 = filled in.",
-    "splash": "Owner 21 Dec 2026: one background from launch to sign-in. The loading screen is the ProHost lockup with the spinner on the launch background (#ECEDF0, dark #121824), the same colour as the system launch screen; no full-bleed satin art.",
-    "auth_": "Owner 21 Dec 2026: one background from launch to sign-in. Every sign-in / sign-up step sits on the launch background instead of the blurred room photo under a scrim."
+    "splash": "Owner 21 Dec 2026: the same blurred room from launch to sign-in. The loading screen is the ProHost lockup and spinner on BrandBackdrop (the sign-in pages' blurred photo under its scrim) instead of the full-bleed satin art."
   },
   "suffixes": [],
   "_comment_suffixes": "Emptied 3 Dec 2026: golden-v1058 already has the 23 Nov dark-mode contrast, so every _dark render must match it again."

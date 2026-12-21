@@ -1618,3 +1618,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   11:17Z, «يس، نفس الابديت بليز»): it joins 1.0.62; fast-forwarded into the release branch. Not merged to main, not released.
 - 21 Dec 2026 — Release branch green at 959099ad with the launch background (Parity Gate 50797127580: 285 compared, 0 not identical,
   15 extra, 115 approved; iOS CI, Admin Web, Migration Checks). Waits for the owner's go; open question: a dark-mode logo.
+- 21 Dec 2026 — Owner (voice 12:09–12:10Z) rejected the flat colour: the sign-in's blurred photo goes on launch, loading and
+  sign-in (1.0.62). `BrandBackdrop()` shared by the loading screen and the sign-in steps; iOS `LaunchScreen.storyboard` with a baked
+  `LaunchPhoto` (`scripts/ios/make_launch_photo.py`). Inside the app is a separate trial branch for him to see first.

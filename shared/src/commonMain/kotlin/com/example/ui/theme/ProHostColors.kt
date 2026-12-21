@@ -44,12 +44,6 @@ data class ProHostColors(
     val headerSuccess: Color,
     val headerWarning: Color,
     val headerError: Color,
-    /**
-     * The one background from app launch to the sign-in pages (owner, 21 Dec 2026): the system launch screen, the app's
-     * loading screen and every sign-in / sign-up step. Mirrors Android `values(-night)/colors.xml` `splash_background` and
-     * the iOS `LaunchBackground` colour asset (Info.plist `UILaunchScreen`); change all three together.
-     */
-    val launchBackground: Color,
     val isDark: Boolean
 )
 
@@ -76,7 +70,6 @@ val LightProHostColors = ProHostColors(
     headerSuccess = Color(0xFFA8EEC4),
     headerWarning = Color(0xFFFFD9A0),
     headerError = Color(0xFFFFC2B8),
-    launchBackground = Color(0xFFECEDF0),
     isDark = false
 )
 
@@ -103,7 +96,6 @@ val DarkProHostColors = ProHostColors(
     headerSuccess = Color(0xFFA8EEC4),
     headerWarning = Color(0xFFFFD9A0),
     headerError = Color(0xFFFFC2B8),
-    launchBackground = Color(0xFF121824),
     isDark = true
 )
 

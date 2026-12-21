@@ -219,6 +219,15 @@ had changed one digit on the profile and Delete account (15 renders, gate run 48
   (Android `drawable*`, iOS `composeResources`) and `auth_background.webp`; removing them is clean-up for later. Open question
   to him: in dark mode the lockup's dark-blue «Pro» is faint on #121824 (the welcome page already was); the old dark splash art
   used a light-blue «Pro». A dark-mode lockup only if he wants it.
+- **Changed (owner, 21 Dec, voice 12:09–12:10Z): the blurred photo, not a flat colour.** «لا ما حلوة، كانت قبل أجمل… نحن كنا حاطين
+  اللوجن في صورة وبلور عليها. هيدي الصورة والبلور هي اللي بدي إياها على كل شيء من الأول… بقلب الاب كمان» then «الشغله بس الان اب
+  اعطيني شوف تيست، يا بنعمل ان اب يا بس بنخليها من الاول لودينج لانشينج لودينج لوجن.» (The flat colour isn't nice; the sign-in's
+  blurred photo is what he wants on everything from the start; inside the app only as a test first, then he chooses.)
+  Definite for 1.0.62: `BrandBackdrop()` (the sign-in pages' blurred room + scrim, as since 1.0.46) on the loading screen (lockup +
+  spinner) and every sign-in / sign-up step; the iOS launch screen is `LaunchScreen.storyboard` with a baked copy (`LaunchPhoto`,
+  light and dark) and the lockup where the loading screen draws it. Android's system launch screen stays its colour + icon: since
+  Android 12 it can only be a colour. The flat `launchBackground` token is gone. Inside the app (`proHostScreenBackground()` on
+  BrandBackdrop) is a trial on its own branch `claude/inapp-background-trial`, kept out of the release until he chooses.
 
 ## Owner decisions, 14 Dec 2026 (§132, sales agent platform Part B)
 - **Phone invites are a WhatsApp join link** (owner chose "WhatsApp join link (Recommended)"): `inviteAccount` with a phone number
