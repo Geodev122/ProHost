@@ -158,6 +158,7 @@ fun premiumBackgroundBrush(): Brush =
  */
 @Composable
 fun Modifier.proHostScreenBackground(): Modifier {
+    if (IN_APP_BRAND_BACKDROP) return brandBackdropBackground()
     val brush = premiumBackgroundBrush()
     val light = MaterialTheme.colorScheme.background.luminance() >= 0.5f
     val dot = MaterialTheme.colorScheme.primary.copy(alpha = 0.045f)

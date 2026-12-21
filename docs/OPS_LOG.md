@@ -1621,3 +1621,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 21 Dec 2026 — Owner (voice 12:09–12:10Z) rejected the flat colour: the sign-in's blurred photo goes on launch, loading and
   sign-in (1.0.62). `BrandBackdrop()` shared by the loading screen and the sign-in steps; iOS `LaunchScreen.storyboard` with a baked
   `LaunchPhoto` (`scripts/ios/make_launch_photo.py`). Inside the app is a separate trial branch for him to see first.
+- 21 Dec 2026 — In-app background TRIAL (owner 12:10Z, «اعطيني شوف تيست»): branch `claude/inapp-background-trial` (from
+  `claude/launch-background`) puts every in-app screen on `BrandBackdrop` through `proHostScreenBackground()`
+  (`IN_APP_BRAND_BACKDROP = true`). For his review only; not in the release branch unless he chooses it.
