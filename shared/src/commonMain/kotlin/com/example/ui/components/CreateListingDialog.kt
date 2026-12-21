@@ -74,7 +74,10 @@ import com.example.shared.resources.discard
 import com.example.shared.resources.discard_changes_body
 import com.example.shared.resources.discard_changes_title
 import com.example.shared.resources.discipline
-import com.example.shared.resources.division_capacity
+import com.example.shared.resources.max_capacity
+import com.example.shared.resources.max_capacity_hint
+import com.example.shared.resources.publish_needs_capacity
+import com.example.shared.resources.publish_needs_capacity_of
 import com.example.shared.resources.division_how_rented
 import com.example.shared.resources.division_how_rented_hint
 import com.example.shared.resources.division_photos_hint
@@ -93,7 +96,6 @@ import com.example.shared.resources.more_details
 import com.example.shared.resources.more_details_hint
 import com.example.shared.resources.n_dates
 import com.example.shared.resources.next
-import com.example.shared.resources.no_limit
 import com.example.shared.resources.off_hours_access
 import com.example.shared.resources.one_or_two_lines_a_specialist_sees_before
 import com.example.shared.resources.pets_allowed
@@ -429,12 +431,17 @@ fun CreateListingDialog(
     val totalSteps = 2
 
     // The one thing still missing before Publish (and before an edit can be saved) — never a silently greyed-out button.
+    val roomMissingCapacity = ListingDivisions.missingCapacity(divisions)
     val publishBlocker: String? = when {
         // A save while photos upload would leave them out (the upload finishes after the listing is written).
         isUploadingPhoto -> appString(Res.string.uploading)
         pickedLatLng == null -> appString(Res.string.publish_needs_pin)
         rentMode == RentMode.DIVIDED && divisions.isEmpty() -> appString(Res.string.publish_needs_division)
         !ListingDivisions.hasRealPricing(divisions) -> appString(Res.string.publish_needs_price)
+        // Owner, 21 Dec 2026: every space that is not rented per attendee states its maximum capacity.
+        roomMissingCapacity != null ->
+            if (rentMode == RentMode.DIVIDED && roomMissingCapacity.name.isNotBlank()) appString(Res.string.publish_needs_capacity_of, roomMissingCapacity.name)
+            else appString(Res.string.publish_needs_capacity)
         ListingDivisions.photosOf(rentMode, divisions).isEmpty() -> appString(Res.string.publish_needs_photo)
         else -> null
     }
@@ -924,8 +931,8 @@ fun CreateListingDialog(
                                               wholeCapacityInput = digits
                                               updateWholePlace { it.copy(capacity = digits.toIntOrNull()?.takeIf { n -> n > 0 }) }
                                           },
-                                          label = appString(Res.string.division_capacity),
-                                          placeholder = appString(Res.string.no_limit),
+                                          label = appString(Res.string.max_capacity),
+                                          helperText = appString(Res.string.max_capacity_hint),
                                           leadingIcon = Icons.Default.People,
                                           singleLine = true,
                                           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),

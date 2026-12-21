@@ -5860,23 +5860,6 @@
         }
       }
     },
-    "division_capacity": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fits up to (people)"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يتّسع حتى (أشخاص)"
-          }
-        }
-      }
-    },
     "division_deleted": {
       "extractionState": "manual",
       "localizations": {
@@ -9916,6 +9899,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "الحد الأقصى للحضور أقل من الحد الأدنى."
+          }
+        }
+      }
+    },
+    "max_capacity": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maximum capacity"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السعة القصوى"
+          }
+        }
+      }
+    },
+    "max_capacity_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How many people it fits at once. A desk is 1; a room with three chairs is 3."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كم شخصًا يتّسع في الوقت نفسه. المكتب الواحد 1، والغرفة التي فيها ثلاثة كراسٍ 3."
           }
         }
       }
@@ -14743,6 +14760,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "نشر الإعلان"
+          }
+        }
+      }
+    },
+    "publish_needs_capacity": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add the maximum capacity."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضف السعة القصوى."
+          }
+        }
+      }
+    },
+    "publish_needs_capacity_of": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add the maximum capacity of %1$@."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضف السعة القصوى لـ%1$@."
           }
         }
       }

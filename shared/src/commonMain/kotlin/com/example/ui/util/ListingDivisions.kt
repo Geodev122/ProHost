@@ -65,6 +65,14 @@ object ListingDivisions {
         if (AttendeePricing.isPerAttendee(it)) AttendeePricing.isConfigured(it) else it.pricing.hasRealPrice()
     }
 
+    /**
+     * The first space still missing its maximum capacity, or null when every one states it (owner, 21 Dec 2026: hosts say how
+     * many people a space fits; a desk is 1, a room with three chairs is 3). Per-attendee divisions set their numbers with
+     * their tiers and need none. The whole place is the one division of a WHOLE listing.
+     */
+    fun missingCapacity(divisions: List<Subdivision>): Subdivision? =
+        divisions.firstOrNull { !AttendeePricing.isPerAttendee(it) && (it.capacity ?: 0) <= 0 }
+
     /** The listing's photos: the whole place's, or each division's first photo in order. */
     fun photosOf(mode: RentMode, divisions: List<Subdivision>): List<String> = when (mode) {
         RentMode.WHOLE -> divisions.firstOrNull()?.imageUrls.orEmpty().distinct()

@@ -165,4 +165,26 @@ class ListingDivisionsTest {
         assertEquals("New name", saved.title)
         assertEquals(livePrice, saved.pricing)
     }
+
+    @Test
+    fun everySpaceNotRentedPerAttendeeStatesItsMaximumCapacity() {
+        // Owner, 21 Dec 2026: a desk is 1, a room with three chairs is 3; per-attendee rooms set their numbers with their tiers.
+        val desk = room.copy(id = "DESK", name = "Desk", capacity = 1)
+        val threeChairs = roomB.copy(capacity = 3)
+        val perPerson = room.copy(
+            id = "HALL", name = "Hall", capacity = null,
+            pricing = RentalPricingConfig(RentalStrategyType.HOURLY),
+            pricingMode = SubdivisionPricingMode.PER_ATTENDEE,
+            attendeeTiers = listOf(AttendeePackage(id = "T1", name = "Up to 10", pricePerAttendeeUsd = 10.0))
+        )
+        assertEquals(null, ListingDivisions.missingCapacity(listOf(desk, threeChairs, perPerson)))
+        assertEquals("Room A", ListingDivisions.missingCapacity(listOf(desk, room, roomB))?.name)
+        assertEquals("Room B", ListingDivisions.missingCapacity(listOf(desk, roomB.copy(capacity = 0)))?.name)
+        // The whole place is the listing's one division and needs it too.
+        val whole = ListingDivisions.wholePlace("Clinic", Level2Type.OFFICE, monthly, listOf("p1"))
+        assertEquals(ListingDivisions.WHOLE_PLACE_ID, ListingDivisions.missingCapacity(listOf(whole))?.id)
+        assertEquals(null, ListingDivisions.missingCapacity(listOf(whole.copy(capacity = 6))))
+        // A monthly room is never per person, so it always needs a capacity.
+        assertEquals("Room A", ListingDivisions.missingCapacity(listOf(room.copy(pricingMode = SubdivisionPricingMode.PER_ATTENDEE)))?.name)
+    }
 }

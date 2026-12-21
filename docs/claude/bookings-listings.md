@@ -99,7 +99,8 @@
   card saved as the listing's own `pricing` / `capacity` / photos with no `subdivisions`; DIVIDED = `subdivisions` (one division
   stays a division). There is no cover: `imageUrls` = the whole place's photos, or each division's first photo
   (`ListingDivisions.photosOf`); `openForEditing` puts an old listing's own photos after its first division's photos (never in front: a logo cover would replace the room's photo on Explore). Publish
-  needs a pin, a real price and ≥ 1 photo (the server's `publishValidation` check reads `imageUrls`). A booked division or whole
+  needs a pin, a real price, a Maximum capacity for every space not rented per attendee (`ListingDivisions.missingCapacity`; owner
+  21 Dec 2026, branch `claude/max-capacity`, not merged; also needed to save a division or an edit, never a draft) and ≥ 1 photo (the server's `publishValidation` check reads `imageUrls`). A booked division or whole
   place shows its price read-only with Change price; `EditListingDialog` applies `ListingDivisions.withLivePrices` so a save never
   puts back a price `changeSlotPrice` changed while the wizard was open. New price sets come from `ListingDefaults` (current month,
   shifts 08-12-16-20-24); "One price for every time" is `QuickPrice`. Floors are stored in English (`FloorInfo`), shown localized.

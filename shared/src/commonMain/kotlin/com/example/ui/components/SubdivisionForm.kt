@@ -43,7 +43,9 @@ import com.example.shared.resources.booking_window_hint
 import com.example.shared.resources.cancel
 import com.example.shared.resources.close
 import com.example.shared.resources.custom_hours
-import com.example.shared.resources.division_capacity
+import com.example.shared.resources.max_capacity
+import com.example.shared.resources.max_capacity_hint
+import com.example.shared.resources.publish_needs_capacity
 import com.example.shared.resources.division_hashtags_hint
 import com.example.shared.resources.division_how_rented
 import com.example.shared.resources.division_how_rented_hint
@@ -261,7 +263,7 @@ fun SubdivisionForm(
     val isSubFormValid = subName.isNotBlank() && !monthlyWindowInvalid && if (isPerAttendee) {
         attendeeBlocker == null
     } else {
-        subPricing.hasRealPrice()
+        subPricing.hasRealPrice() && (subCapacity ?: 0) > 0
     }
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {
@@ -407,29 +409,31 @@ fun SubdivisionForm(
             }
         }
 
+        // Owner, 21 Dec 2026: hosts state how many people a space fits (a desk is 1, a room with three chairs is 3).
+        // Per-person divisions set their numbers with their tiers above, so they get no such field.
+        if (!isPerAttendee) FormSection(title = appString(Res.string.max_capacity)) {
+            InputField(
+                value = subCapacityInput,
+                onValueChange = { raw ->
+                    val digits = raw.filter { it.isDigit() }.take(4)
+                    subCapacityInput = digits
+                    subCapacity = digits.toIntOrNull()?.takeIf { it > 0 }
+                },
+                label = appString(Res.string.max_capacity),
+                helperText = appString(Res.string.max_capacity_hint),
+                leadingIcon = Icons.Default.People,
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
         // Rarely needed settings stay folded away.
         TextButton(onClick = { showMoreOptions = !showMoreOptions }) {
             Text(appString(Res.string.more_options), style = MaterialTheme.typography.labelLarge)
             Icon(if (showMoreOptions) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null)
         }
         if (showMoreOptions) {
-            // Per-person divisions set their max with the tiers.
-            if (!isPerAttendee) FormSection(title = appString(Res.string.division_capacity)) {
-                InputField(
-                    value = subCapacityInput,
-                    onValueChange = { raw ->
-                        val digits = raw.filter { it.isDigit() }.take(4)
-                        subCapacityInput = digits
-                        subCapacity = digits.toIntOrNull()?.takeIf { it > 0 }
-                    },
-                    label = appString(Res.string.division_capacity),
-                    placeholder = appString(Res.string.no_limit),
-                    leadingIcon = Icons.Default.People,
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
             FormSection(title = appString(Res.string.amenities)) {
                 val quickAmenities = (amenityCatalog.take(8) + subAmenitiesSelected).distinct()
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
@@ -629,7 +633,13 @@ fun SubdivisionForm(
         // ── Save / cancel ─────────────────────────────────────────────────
         if (!isSubFormValid && attendeeBlocker == null) {
             Text(
-                appString(if (monthlyWindowInvalid) Res.string.monthly_window_invalid else Res.string.division_save_hint),
+                appString(
+                    when {
+                        monthlyWindowInvalid -> Res.string.monthly_window_invalid
+                        subName.isNotBlank() && subPricing.hasRealPrice() && (subCapacity ?: 0) <= 0 -> Res.string.publish_needs_capacity
+                        else -> Res.string.division_save_hint
+                    }
+                ),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

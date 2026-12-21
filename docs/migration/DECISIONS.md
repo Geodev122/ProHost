@@ -192,6 +192,19 @@ had changed one digit on the profile and Delete account (15 renders, gate run 48
   a pinned footer **Clear all** (clears every filter and the search) + **Show N results** (N = the cards the list shows).
   (5) **Map fix**: the map now shows only the matching rooms (it showed every room of a matching listing). (6) Fixes on the way:
   the pricing-type names were English in Arabic; three unused strings removed.
+- **Decided (owner, 21 Dec, his other chat with his Allow): the release screens are approved; Maximum capacity for hosts.**
+  "Release screens (Android 1.0.62 + iOS 1.0.6) are approved. The release waits until GitHub Actions works again (re-subscribe
+  planned Wed 23 Dec). Do not release or merge anything yet." And: "Room capacity: add a 'Maximum capacity' field that hosts fill
+  in, for spaces that are NOT rented per attendee. Example: a desk has maximum capacity 1; a room with three chairs has 3. Spaces
+  rented per attendee keep the existing pricing formula, which already sets how many attendees and the price per attendee, so they
+  don't get this field. Build it on a branch with screenshots; do not release or merge it." Open: this release or the next one.
+  Built on branch `claude/max-capacity` (from the release branch, not merged): the division sheet shows **Maximum capacity** right
+  after "How it's rented" (it was optional, "Fits up to (people)", under More options), with the line "How many people it fits at
+  once. A desk is 1; a room with three chairs is 3." It is not shown for per-attendee divisions (their tiers and Max attendees
+  stay). The whole place has the same field. Save division and Publish (and saving an edit) wait for it, naming the space
+  ("Add the maximum capacity of Room A."); drafts still save without it. Same stored field (`capacity`), no data migration:
+  listings published before keep showing on Explore, and the People filter still keeps a space with no capacity, until the host
+  edits it. The server's publish check is unchanged (agent drafts and older app versions still publish).
 
 ## Owner decisions, 14 Dec 2026 (§132, sales agent platform Part B)
 - **Phone invites are a WhatsApp join link** (owner chose "WhatsApp join link (Recommended)"): `inviteAccount` with a phone number

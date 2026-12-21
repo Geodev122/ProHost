@@ -1600,3 +1600,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   XuwXpsLaUHi12WkZ1yooAA): the five texts, the Explore filters, Android tablet and iPad screenshots from the branch's renders and the
   19 Dec simulator shots, the fixes made along the way, his two decisions (the go; asking hosts for room capacity). Review only:
   nothing released or merged.
+- 21 Dec 2026 — Owner's decisions on the review page (his other chat, with his Allow): release screens approved, the release waits
+  until GitHub Actions works again (re-subscribe planned 23 Dec), nothing released or merged. Maximum capacity built on branch
+  `claude/max-capacity` (from the release branch) with screenshots for his review; whether it joins 1.0.62 is his call.

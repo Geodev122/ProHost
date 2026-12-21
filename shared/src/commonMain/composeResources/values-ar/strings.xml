@@ -1204,7 +1204,10 @@
     <string name="division_what_is_it">ما نوعه؟</string>
     <string name="division_name">الاسم</string>
     <string name="division_name_placeholder">مثلًا: %1$s 1</string>
-    <string name="division_capacity">يتّسع حتى (أشخاص)</string>
+    <string name="max_capacity">السعة القصوى</string>
+    <string name="max_capacity_hint">كم شخصًا يتّسع في الوقت نفسه. المكتب الواحد 1، والغرفة التي فيها ثلاثة كراسٍ 3.</string>
+    <string name="publish_needs_capacity">أضف السعة القصوى.</string>
+    <string name="publish_needs_capacity_of">أضف السعة القصوى لـ%1$s.</string>
     <string name="division_how_rented">كيف يُؤجَّر؟</string>
     <string name="division_how_rented_hint">اختر طريقة الحجز، ثم حدّد أسعارك.</string>
     <string name="rent_mode_fixed">سعر ثابت</string>

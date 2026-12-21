@@ -1204,7 +1204,10 @@
     <string name="division_what_is_it">What is it?</string>
     <string name="division_name">Name</string>
     <string name="division_name_placeholder">e.g. %1$s 1</string>
-    <string name="division_capacity">Fits up to (people)</string>
+    <string name="max_capacity">Maximum capacity</string>
+    <string name="max_capacity_hint">How many people it fits at once. A desk is 1; a room with three chairs is 3.</string>
+    <string name="publish_needs_capacity">Add the maximum capacity.</string>
+    <string name="publish_needs_capacity_of">Add the maximum capacity of %1$s.</string>
     <string name="division_how_rented">How is it rented?</string>
     <string name="division_how_rented_hint">Choose how guests book it, then set your prices.</string>
     <string name="rent_mode_fixed">Fixed price</string>

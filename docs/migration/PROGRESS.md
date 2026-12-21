@@ -824,3 +824,8 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   Verified on ab29de39: unit tests + build + R8 green (626 run, 0 failed); Parity Gate run 50538822882 "285 compared, 0 not
   identical, 5 extra, 75 approved"; tablet run 50540621221 "6 tablet renders checked; without a tablet layout: none"
   (refs/design-shots/tablet-1219-filters); iOS CI, Admin Web, Migration Checks green. Not released (owner's go).
+- 21 Dec 2026 — Owner approved the release screens (Android 1.0.62 + iOS 1.0.6); the release waits for GitHub Actions (his re-subscribe
+  planned 23 Dec) and his go. Maximum capacity (owner, same day) on its own branch `claude/max-capacity`, not merged: the division
+  sheet and the whole place ask "Maximum capacity" (not per-attendee rooms); Save division / Publish / saving an edit wait for it
+  (`ListingDivisions.missingCapacity`, `ListingDivisionsTest`); 4 strings EN + AR, `division_capacity` removed; renders
+  `listing_wizard*`, `listing_division_sheet*`, `listing_edit*` change (approved prefixes, why updated).
