@@ -7,6 +7,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.isSpecified
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -39,3 +44,33 @@ fun brandScrim(surface: Color): Brush = Brush.verticalGradient(
     0.35f to surface.copy(alpha = 0.78f),
     1f to surface.copy(alpha = 0.92f)
 )
+
+/**
+ * TRIAL (owner, 21 Dec 2026: «بقلب الاب كمان… اعطيني شوف تيست»): every in-app screen on the same blurred room, through
+ * [proHostScreenBackground]. On its own branch for him to see; he then chooses in-app too, or only launch → loading → sign-in.
+ * false = the app's usual page gradient (and dot texture in light theme).
+ */
+const val IN_APP_BRAND_BACKDROP = true
+
+/**
+ * [BrandBackdrop] as a background modifier for a screen's root: the photo cropped to fill (clipped to the screen, so the
+ * content itself is not clipped) under the same scrim.
+ */
+@Composable
+fun Modifier.brandBackdropBackground(): Modifier {
+    val painter = appPainter(AppImage.AUTH_BACKGROUND)
+    val scrim = brandScrim(MaterialTheme.colorScheme.surface)
+    return this.drawBehind {
+        val src = painter.intrinsicSize
+        if (src.isSpecified && src.width > 0f && src.height > 0f && size.width > 0f && size.height > 0f) {
+            val scale = ContentScale.Crop.computeScaleFactor(src, size)
+            val drawn = Size(src.width * scale.scaleX, src.height * scale.scaleY)
+            clipRect {
+                translate((size.width - drawn.width) / 2f, (size.height - drawn.height) / 2f) {
+                    with(painter) { draw(drawn) }
+                }
+            }
+        }
+        drawRect(scrim)
+    }
+}

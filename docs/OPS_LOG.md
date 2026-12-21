@@ -1626,3 +1626,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   Admin Web, Migration Checks). iPhone and iPad store screenshots retaken on the photo (two runs restarted after GitHub had no
   Mac runner). In-app trial `claude/inapp-background-trial` 7aa2726c: builds, unit tests and iOS CI green; its screen check
   flags 60 changed screens, approved only if the owner chooses it. Neither merged to main nor released.
+- 21 Dec 2026 — In-app background TRIAL (owner 12:10Z, «اعطيني شوف تيست»): branch `claude/inapp-background-trial` (from
+  `claude/launch-background`) puts every in-app screen on `BrandBackdrop` through `proHostScreenBackground()`
+  (`IN_APP_BRAND_BACKDROP = true`). For his review only; not in the release branch unless he chooses it.
