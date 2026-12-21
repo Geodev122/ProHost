@@ -18,7 +18,7 @@ Written by the host's app (Create listing wizard, Manage page) through
 | `country` | Standard English name. Blank on legacy listings = Lebanon (`effectiveCountry`) |
 | `governorate` | Lebanese enum kept for legacy readers; nearest centre to the pin. Never shown for a listing abroad: cards print `locationLine()` = city, country (1.0.46) |
 | `pricing` | `RentalPricingConfig` of an **undivided** listing (the whole place) |
-| `capacity` | People an undivided listing fits (1.0.45); divisions carry their own. Shown to hosts as "Maximum capacity" and needed to publish unless rented per attendee (owner 21 Dec 2026, branch `claude/max-capacity`) |
+| `capacity` | People an undivided listing fits (1.0.45); divisions carry their own. Shown to hosts as "Maximum capacity" and needed to publish unless rented per attendee (owner 21 Dec 2026, 1.0.62) |
 | `subdivisions[]` | The divisions of a **divided** listing (see below). Empty for a whole place |
 | `essentialFacilities`, `complementarySpecialties` | Shared facilities, discipline hashtags |
 | `rules` | House rules. `visitorPolicy` is no longer asked; old values are kept |

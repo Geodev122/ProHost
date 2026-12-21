@@ -40,7 +40,7 @@
   policy, kept on old listings). No cover photo. Divisions: `ChoiceGrid` "The whole place" (photos via `ListingPhotoStrip`, how it
   is rented and the price on the page) or "In divisions" (`DivisionCards`, each edited in `DivisionSheet` → `SubdivisionForm`:
   live `DivisionCard` preview, photos, name, type chips, `ChoiceGrid` for strategy and fixed vs per-person, then Maximum capacity
-  (not for per-person rooms; owner 21 Dec 2026, branch `claude/max-capacity`), "More options" for amenities, booking window,
+  (not for per-person rooms; owner 21 Dec 2026, in 1.0.62), "More options" for amenities, booking window,
   hashtags and own hours). The price editor leads with one price box ("One price for every
   time", `QuickPrice`) and folds the table. The mapping is `ui/util/ListingDivisions.kt` and `ListingBuilder.kt` (unit-tested).
   One editor everywhere: new listing, Continue draft and Edit (My Listings card and the Manage page's pencil, both

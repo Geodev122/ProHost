@@ -1603,3 +1603,5 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 21 Dec 2026 — Owner's decisions on the review page (his other chat, with his Allow): release screens approved, the release waits
   until GitHub Actions works again (re-subscribe planned 23 Dec), nothing released or merged. Maximum capacity built on branch
   `claude/max-capacity` (from the release branch) with screenshots for his review; whether it joins 1.0.62 is his call.
+- 21 Dec 2026 — Owner (voice, 10:27Z): Maximum capacity is in this update. Branch `claude/max-capacity` brought into the release
+  branch by fast-forward; its screenshots added to the review page. Not released, not merged to main.

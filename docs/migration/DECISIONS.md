@@ -197,8 +197,9 @@ had changed one digit on the profile and Delete account (15 renders, gate run 48
   planned Wed 23 Dec). Do not release or merge anything yet." And: "Room capacity: add a 'Maximum capacity' field that hosts fill
   in, for spaces that are NOT rented per attendee. Example: a desk has maximum capacity 1; a room with three chairs has 3. Spaces
   rented per attendee keep the existing pricing formula, which already sets how many attendees and the price per attendee, so they
-  don't get this field. Build it on a branch with screenshots; do not release or merge it." Open: this release or the next one.
-  Built on branch `claude/max-capacity` (from the release branch, not merged): the division sheet shows **Maximum capacity** right
+  don't get this field. Build it on a branch with screenshots; do not release or merge it." Then (voice, 10:27Z, «لا لا، بالابديت
+  اللي هلا هيدا»): it goes into this same update, Android 1.0.62 + iOS 1.0.6.
+  Built on branch `claude/max-capacity`, then brought into the release branch `claude/sharp-clarke-w4rlh2` (not merged to main, not released): the division sheet shows **Maximum capacity** right
   after "How it's rented" (it was optional, "Fits up to (people)", under More options), with the line "How many people it fits at
   once. A desk is 1; a room with three chairs is 3." It is not shown for per-attendee divisions (their tiers and Max attendees
   stay). The whole place has the same field. Save division and Publish (and saving an edit) wait for it, naming the space

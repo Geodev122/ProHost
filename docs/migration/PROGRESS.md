@@ -829,3 +829,5 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   sheet and the whole place ask "Maximum capacity" (not per-attendee rooms); Save division / Publish / saving an edit wait for it
   (`ListingDivisions.missingCapacity`, `ListingDivisionsTest`); 4 strings EN + AR, `division_capacity` removed; renders
   `listing_wizard*`, `listing_division_sheet*`, `listing_edit*` change (approved prefixes, why updated).
+- 21 Dec 2026 — Owner (voice): Maximum capacity goes into this update. `claude/max-capacity` fast-forwarded into the release branch
+  `claude/sharp-clarke-w4rlh2`; the release (Android 1.0.62 + iOS 1.0.6) still waits for his go; nothing merged to main.
