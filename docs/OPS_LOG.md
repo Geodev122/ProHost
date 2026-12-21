@@ -1634,3 +1634,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   laid out over the whole window (no seams between the shell and nested pages), the trial flag and the gradient + dot texture
   removed; the listing page, Saved, Manage listing and the WhatsApp-number page lost their plain fills (transparent Scaffolds).
   Not merged to main, not released.
+- 21 Dec 2026 — In-app photo green: Parity Gate 50824373337 (285 compared, 0 not identical, 15 extra, 165 approved), Migration
+  Checks, Admin Web, iOS CI 50824373440 (second attempt; the first two had no Mac runner). Renders: Design Screenshots phone
+  (`inapp-phone`) and tablet (`inapp-tablet`), iOS store screenshots iPhone + iPad committed (f78e82dd, d8c787e1, also the 1.0.6
+  store set). Release branch `claude/sharp-clarke-w4rlh2` fast-forwarded to it; review page Version 7. Not merged, not released.
