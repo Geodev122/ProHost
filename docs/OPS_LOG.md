@@ -1607,3 +1607,8 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   branch by fast-forward; its screenshots added to the review page. Not released, not merged to main.
 - 21 Dec 2026 — Release branch green after capacity (Parity Gate run 50784245192: 285 compared, 0 not identical, 15 extra = the
   filters_2 and the 10 capacity renders, 75 approved). Ready for the owner's go; nothing released or merged.
+- 21 Dec 2026 — Owner (voice, 11:16Z): one background from launch to sign-in, no blurred photo. Branch `claude/launch-background`
+  (from the release branch): `ProHostColors.launchBackground` (#ECEDF0 / dark #121824 = Android `splash_background`) on the
+  loading screen (lockup + spinner, no satin art) and every sign-in / sign-up step (no blurred room photo); iOS `UILaunchScreen`
+  now shows the `LaunchBackground` colour asset. Renders `splash*` and `auth_*` approved. Which release it joins is his call;
+  nothing merged or released.

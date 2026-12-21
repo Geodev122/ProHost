@@ -3,6 +3,7 @@ package com.example.ui.screens
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -19,19 +20,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import com.example.ui.theme.proColors
+import com.example.ui.util.AppImage
+import com.example.ui.util.appPainter
 import kotlinx.coroutines.delay
 
 /**
- * The app's own first screen (the full-bleed splash artwork with a small spinner), shared by Android and iOS. Each platform
- * passes its own copy of the artwork: Android `res/drawable(-night)/splash.png` (see the app's `SplashScreen`), iOS
- * `iosMain/composeResources/drawable(-dark)/splash.png`.
+ * The app's own first screen, shared by Android and iOS: the ProHost lockup with a small spinner on the launch background
+ * (owner, 21 Dec 2026: one background from launch to the sign-in pages, no blurred photo). The background is
+ * `MaterialTheme.proColors.launchBackground`, the colour the system launch screen shows before it, with the same lockup the
+ * welcome page shows, so launch → loading → sign-in keeps one background.
  */
 @Composable
 fun SplashContent(
-    painter: Painter,
     contentDescription: String,
     onSplashCompleted: () -> Unit
 ) {
@@ -51,12 +54,12 @@ fun SplashContent(
         onSplashCompleted()
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.proColors.launchBackground)) {
         Image(
-            painter = painter,
+            painter = appPainter(AppImage.LOGIN_LOCKUP),
             contentDescription = contentDescription,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize()
+            contentScale = ContentScale.Fit,
+            modifier = Modifier.align(Alignment.Center).size(width = 220.dp, height = 144.dp)
         )
 
         CircularProgressIndicator(

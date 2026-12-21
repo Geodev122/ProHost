@@ -47,7 +47,8 @@
   `EditListingDialog`) are the same wizard; Edit opens on Divisions, saves from the header on either step and every step is
   tappable; closing never loses work (new/draft → saved as a draft, edit → "Discard your changes?"); a division with live
   bookings can't be deleted, a booked listing keeps its shape (`activeBookingsFor`) and a booked price changes only through
-  Change price. Terms: `docs/design/GLOSSARY.md` (sentence case, one helper line at most). Dark mode has its own splash art
-  (`drawable-night-*`, `values-night/colors.xml`).
+  Change price. Terms: `docs/design/GLOSSARY.md` (sentence case, one helper line at most). Launch to sign-in is one
+  background (owner, 21 Dec 2026): `ProHostColors.launchBackground` = Android `splash_background` (`values(-night)/colors.xml`)
+  = iOS `LaunchBackground` colour asset (`UILaunchScreen`); the loading screen is the lockup + spinner on it; change all three together.
 - The Design Screenshots harness covers screens and every sheet/dialog/form (`OVERLAYS`, `TAPS` in
   `DesignScreenshotTest`); add a new overlay there when you add one.

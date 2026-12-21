@@ -13,7 +13,6 @@ import com.example.shared.resources.prohost
 import com.example.shared.resources.roboto_bold
 import com.example.shared.resources.roboto_medium
 import com.example.shared.resources.roboto_regular
-import com.example.shared.resources.splash
 import com.example.ui.navigation.AppRootSlots
 import com.example.ui.navigation.ProHostAppRoot
 import com.example.ui.screens.SplashContent
@@ -21,7 +20,6 @@ import com.example.ui.theme.ProHostThemeBase
 import com.example.ui.theme.proHostTypography
 import com.example.ui.util.AdaptiveLayout
 import org.jetbrains.compose.resources.Font
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import platform.Foundation.NSProcessInfo
 import platform.UIKit.UIViewController
@@ -64,7 +62,6 @@ private object IosAppRootSlots : AppRootSlots {
     @Composable
     override fun Splash(onSplashCompleted: () -> Unit) {
         SplashContent(
-            painter = painterResource(Res.drawable.splash),
             contentDescription = stringResource(Res.string.prohost),
             onSplashCompleted = onSplashCompleted
         )

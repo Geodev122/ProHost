@@ -110,7 +110,10 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, ar]
-        UILaunchScreen: {}
+        # One background from launch to sign-in (owner, 21 Dec 2026): the launch screen is the LaunchBackground colour asset,
+        # the same colour as the app's loading screen and sign-in pages (ProHostColors.launchBackground).
+        UILaunchScreen:
+          UIColorName: LaunchBackground
         # Required by Compose Multiplatform (ProMotion frame pacing); it refuses to start without it.
         CADisableMinimumFrameDurationOnPhone: true
         UIAppFonts: [manrope_semibold.ttf, manrope_bold.ttf, manrope_extrabold.ttf, roboto_regular.ttf, roboto_medium.ttf, roboto_bold.ttf]

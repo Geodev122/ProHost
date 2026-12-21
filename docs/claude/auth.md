@@ -65,8 +65,9 @@
   it back on.
 - Diagnose auth mail delivery with the Maintenance task `emailauth` (Auth config, mail queue states, send limits) and the
   password setup with `authconfig` (dry run prints the policy, authorized domains, email sign-in settings).
-- Auth steps draw `AuthBackdrop` (blurred `auth_background.webp` from `scripts/marketing/blur_background.py` + surface scrim)
-  inside `AuthStepScaffold`; don't put `proHostScreenBackground()` back there.
+- Auth steps draw `AuthBackdrop` inside `AuthStepScaffold`: the flat `MaterialTheme.proColors.launchBackground`, the same
+  colour as the system launch screen and the loading screen (owner, 21 Dec 2026: one background from launch to sign-in, no
+  blur; the blurred `auth_background.webp` under a scrim is gone). Don't put `proHostScreenBackground()` or a photo back there.
 - Sales agent invites (14 Dec 2026, `sales/salesInvites.ts`): `inviteAccount` creates an email account with **no password** and a
   `auth_password_invites/{uid}` doc of category `sales_invite` that lasts **24 h**; the mail's button is the same `passwordSetupLink`
   (confirm on GET, act on POST, then Firebase's own reset page). Maintenance `passwordinvites` skips those accounts (they never get the

@@ -206,6 +206,17 @@ had changed one digit on the profile and Delete account (15 renders, gate run 48
   ("Add the maximum capacity of Room A."); drafts still save without it. Same stored field (`capacity`), no data migration:
   listings published before keep showing on Explore, and the People filter still keeps a space with no capacity, until the host
   edits it. The server's publish check is unchanged (agent drafts and older app versions still publish).
+- **Decided (owner, 21 Dec, voice 11:16Z): one background from launch to sign-in, no blur.** «انتبهت اللوجن بيج فيها هيك شيء مثل
+  بالباك جراوند بلوري وكذا. بدي الاب من اول ما تعمل اللانش لللود لا تفتح صفحة اللوجن كلها تكون نفس الباك جراوند.» (The sign-in page
+  has a blurred background; from launch, through loading, to the sign-in page, everything should have the same background.)
+  Built on branch `claude/launch-background` (from the release branch; not merged, not released; which release it joins is his
+  call). Chosen: the one flat brand colour the system launch screen already uses (`splash_background`, #ECEDF0, dark #121824),
+  now `ProHostColors.launchBackground`, on all three: (1) the system launch screen (Android already; iOS `UILaunchScreen` now
+  shows the `LaunchBackground` colour asset instead of plain white/black), (2) the app's loading screen (the ProHost lockup and
+  spinner on that colour; it was full-bleed satin art with the logo baked in, which did not match the flat launch screen), (3)
+  every sign-in / sign-up step (it was a pre-blurred room photo under a scrim since 1.0.46). The alternative, keeping the satin
+  art everywhere, was not taken because the system launch screen can only be a flat colour. Left in place, unused: `splash.png`
+  (Android `drawable*`, iOS `composeResources`) and `auth_background.webp`; removing them is clean-up for later.
 
 ## Owner decisions, 14 Dec 2026 (§132, sales agent platform Part B)
 - **Phone invites are a WhatsApp join link** (owner chose "WhatsApp join link (Recommended)"): `inviteAccount` with a phone number

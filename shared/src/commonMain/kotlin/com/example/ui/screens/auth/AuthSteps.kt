@@ -14,7 +14,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
@@ -170,30 +169,13 @@ fun AuthStepScaffold(
 }
 
 /**
- * Behind every sign-in / sign-up step (1.0.46): a pre-blurred practice room (`auth_background.webp`, made by
- * scripts/marketing/blur_background.py) under a surface scrim — light at the top so the room shows, near-opaque where the
- * fields and buttons sit — so text keeps its contrast in light and dark themes.
+ * Behind every sign-in / sign-up step: the launch background, the same colour as the system launch screen and the app's
+ * loading screen (owner, 21 Dec 2026: one background from launch to sign-in, no blurred photo; it was a pre-blurred
+ * practice room under a scrim since 1.0.46).
  */
 @Composable
 private fun AuthBackdrop() {
-    val surface = MaterialTheme.colorScheme.surface
-    Image(
-        painter = appPainter(AppImage.AUTH_BACKGROUND),
-        contentDescription = null,
-        contentScale = ContentScale.Crop,
-        modifier = Modifier.fillMaxSize()
-    )
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    0f to surface.copy(alpha = 0.55f),
-                    0.35f to surface.copy(alpha = 0.78f),
-                    1f to surface.copy(alpha = 0.92f)
-                )
-            )
-    )
+    Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.proColors.launchBackground))
 }
 
 /** Small "By continuing you agree to the Terms of Use and Privacy Policy." line with tappable documents. */
