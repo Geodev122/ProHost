@@ -124,6 +124,9 @@ fun ManageListingScreen(
     val jumpRequesters = remember(divisions) { divisions.associate { it.id to BringIntoViewRequester() } }
 
     Scaffold(
+        // Every in-app page on the blurred room (owner, 21 Dec 2026), window-aligned with the shell behind it.
+        modifier = Modifier.proHostScreenBackground(),
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(

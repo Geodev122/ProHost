@@ -7,7 +7,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -46,31 +54,39 @@ fun brandScrim(surface: Color): Brush = Brush.verticalGradient(
 )
 
 /**
- * TRIAL (owner, 21 Dec 2026: «بقلب الاب كمان… اعطيني شوف تيست»): every in-app screen on the same blurred room, through
- * [proHostScreenBackground]. On its own branch for him to see; he then chooses in-app too, or only launch → loading → sign-in.
- * false = the app's usual page gradient (and dot texture in light theme).
- */
-const val IN_APP_BRAND_BACKDROP = true
-
-/**
- * [BrandBackdrop] as a background modifier for a screen's root: the photo cropped to fill (clipped to the screen, so the
- * content itself is not clipped) under the same scrim.
+ * [BrandBackdrop] as a background modifier (every in-app page, through [proHostScreenBackground]; owner, 21 Dec 2026). The
+ * photo and scrim are laid out over the whole window, not this element: each element draws its own part of that one window
+ * backdrop, so a page nested in the app shell (or a shell and its page) meet without a seam. Clipped to the element, so its
+ * content is never clipped. Until the first layout pass it draws over its own bounds.
  */
 @Composable
 fun Modifier.brandBackdropBackground(): Modifier {
     val painter = appPainter(AppImage.AUTH_BACKGROUND)
     val scrim = brandScrim(MaterialTheme.colorScheme.surface)
-    return this.drawBehind {
-        val src = painter.intrinsicSize
-        if (src.isSpecified && src.width > 0f && src.height > 0f && size.width > 0f && size.height > 0f) {
-            val scale = ContentScale.Crop.computeScaleFactor(src, size)
-            val drawn = Size(src.width * scale.scaleX, src.height * scale.scaleY)
+    // The window's rectangle in this element's own coordinates; written after layout and read only while drawing.
+    var window by remember { mutableStateOf<Rect?>(null) }
+    return this
+        .onGloballyPositioned { coordinates ->
+            val root = coordinates.findRootCoordinates()
+            val origin = root.localPositionOf(coordinates, Offset.Zero)
+            val rect = Rect(-origin.x, -origin.y, root.size.width - origin.x, root.size.height - origin.y)
+            if (rect != window) window = rect
+        }
+        .drawBehind {
+            val area = window ?: Rect(Offset.Zero, size)
+            if (area.width <= 0f || area.height <= 0f) return@drawBehind
             clipRect {
-                translate((size.width - drawn.width) / 2f, (size.height - drawn.height) / 2f) {
-                    with(painter) { draw(drawn) }
+                translate(area.left, area.top) {
+                    val src = painter.intrinsicSize
+                    if (src.isSpecified && src.width > 0f && src.height > 0f) {
+                        val scale = ContentScale.Crop.computeScaleFactor(src, area.size)
+                        val drawn = Size(src.width * scale.scaleX, src.height * scale.scaleY)
+                        translate((area.width - drawn.width) / 2f, (area.height - drawn.height) / 2f) {
+                            with(painter) { draw(drawn) }
+                        }
+                    }
+                    drawRect(brush = scrim, size = area.size)
                 }
             }
         }
-        drawRect(scrim)
-    }
 }

@@ -336,6 +336,9 @@ fun SpaceDetailsScreenContent(
     }
 
     Scaffold(
+        // Every in-app page on the blurred room (owner, 21 Dec 2026), window-aligned with the shell behind it.
+        modifier = Modifier.proHostScreenBackground(),
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         // Nested inside the app-shell Scaffold's already-inset content area — see
         // MyFavoritesScreen's identical fix for why this is needed.
         contentWindowInsets = WindowInsets(0, 0, 0, 0),

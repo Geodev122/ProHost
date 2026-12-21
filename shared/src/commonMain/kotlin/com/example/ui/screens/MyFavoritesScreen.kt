@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.theme.proHostScreenBackground
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -88,6 +89,9 @@ fun MyFavoritesScreen(
         .toList().sortedBy { it.first }.toMap()
 
     Scaffold(
+        // Every in-app page on the blurred room (owner, 21 Dec 2026), window-aligned with the shell behind it.
+        modifier = Modifier.proHostScreenBackground(),
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         // Nested inside the app-shell Scaffold's already-inset content area — its
         // default contentWindowInsets would otherwise re-apply the status-bar-height
         // top inset a second time, producing extra blank space above this TopAppBar.

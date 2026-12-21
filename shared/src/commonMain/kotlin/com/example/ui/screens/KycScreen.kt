@@ -1,6 +1,5 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -46,6 +45,9 @@ fun KycScreen(
     onDismiss: (() -> Unit)? = null
 ) {
     Scaffold(
+        // Every in-app page on the blurred room (owner, 21 Dec 2026), window-aligned with the shell behind it.
+        modifier = Modifier.proHostScreenBackground(),
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             TopAppBar(
                 title = { Text(appString(Res.string.whatsapp_number), fontWeight = FontWeight.Bold) },
@@ -62,7 +64,6 @@ fun KycScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
                 .readingWidth(com.example.ui.util.AdaptiveLayout.FORM_MAX_WIDTH_DP.dp) // tablets: a centred form column
