@@ -1596,3 +1596,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   fixed-height window with pinned Clear all / Show N results, map now shows only the matching rooms, Arabic pricing-type names fixed.
   CI green on ab29de39 (unit tests, Parity Gate 285/0 not identical, 6 tablet renders all in tablet layout, iOS, Admin Web). Proof
   sent to the owner's chat; release still held for his go.
+- 21 Dec 2026 — Owner's voice call ("show me, let's finish it"): review page of the release screens made for him (private artifact
+  XuwXpsLaUHi12WkZ1yooAA): the five texts, the Explore filters, Android tablet and iPad screenshots from the branch's renders and the
+  19 Dec simulator shots, the fixes made along the way, his two decisions (the go; asking hosts for room capacity). Review only:
+  nothing released or merged.
