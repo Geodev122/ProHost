@@ -1605,3 +1605,5 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   `claude/max-capacity` (from the release branch) with screenshots for his review; whether it joins 1.0.62 is his call.
 - 21 Dec 2026 — Owner (voice, 10:27Z): Maximum capacity is in this update. Branch `claude/max-capacity` brought into the release
   branch by fast-forward; its screenshots added to the review page. Not released, not merged to main.
+- 21 Dec 2026 — Release branch green after capacity (Parity Gate run 50784245192: 285 compared, 0 not identical, 15 extra = the
+  filters_2 and the 10 capacity renders, 75 approved). Ready for the owner's go; nothing released or merged.
