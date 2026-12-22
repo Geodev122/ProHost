@@ -1652,3 +1652,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   Google's review. **iOS 1.0.6**: TestFlight build 35 (50845363692, VALID), `ios-inspect` apply 50858570729: version created,
   What's New EN/AR, build 35 attached, iPhone 6.9" + iPad 13" screenshots EN/AR, submitted: WAITING_FOR_REVIEW. `published.txt`
   set to 1.0.61 (live since 14 Dec; it had not been moved); 1.0.62 when Google's review passes.
+- 22 Dec 2026 — Store check (scheduled): **iOS 1.0.6 live** (ios-inspect 51031268294: READY_FOR_SALE, iPhone + iPad). Play probe
+  51031262787: production track 1.0.62 (62) completed, public store page still "1.0.61 · updated on Dec 14, 2026", so Google is
+  still reviewing; `published.txt` stays 1.0.61. Next Play check 22 Dec 22:13 UTC.

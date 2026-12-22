@@ -847,3 +847,4 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   1.0.62 (62) and iOS 1.0.6 notes; merge and store steps after his Allow.
 - 21 Dec 2026 — Released (owner's Allow): `main` 0fe0c3c3 deployed; Android 1.0.62 on Play production 100 % (in Google review);
   iOS 1.0.6 build 35 submitted, WAITING_FOR_REVIEW, with iPhone + iPad screenshots.
+- 22 Dec 2026 — iOS 1.0.6 live (iPhone + iPad); Android 1.0.62 still in Google's review (public page 1.0.61).
