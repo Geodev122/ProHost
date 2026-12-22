@@ -1655,3 +1655,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 22 Dec 2026 — Store check (scheduled): **iOS 1.0.6 live** (ios-inspect 51031268294: READY_FOR_SALE, iPhone + iPad). Play probe
   51031262787: production track 1.0.62 (62) completed, public store page still "1.0.61 · updated on Dec 14, 2026", so Google is
   still reviewing; `published.txt` stays 1.0.61. Next Play check 22 Dec 22:13 UTC.
+- 22 Dec 2026 22:13 UTC — Play probe 51183596668: production 1.0.62 (62) completed, public store page still "1.0.61 · updated on
+  Dec 14, 2026" (about 30 h in Google's review; 1.0.60 and 1.0.61 took about a day). `published.txt` stays 1.0.61; next check
+  23 Dec 10:13 UTC. The review state itself shows only in Play Console › Publishing overview (owner).
