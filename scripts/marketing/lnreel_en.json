@@ -1,0 +1,54 @@
+{
+ "_about": "LinkedIn reel for clinic owners (23 Dec 2026, marketing/studio/projects/2026-12-23-linkedin-rooms-reel/): one 9:16 English reel, free first year + each room its own listing. flow: lines placed from their real durations. Offer wording: functions/src/billing/offerClaims.ts (1 listing, code by 31 Dec).",
+ "dialect": "You are a native British English speaker with a natural, smooth, contemporary London accent (soft Received Pronunciation). You are narrating a short LinkedIn reel in the second person, talking to one viewer like a friend: relaxed and warm but with a brisk, flowing social-media pace, natural breaths and a smile in your voice; no long pauses. Never theatrical, never a TV advert announcer, never American. Say 'ProHost' as 'Pro-Host'.",
+ "say": "Say exactly this, in natural British English:",
+ "chirpLanguage": "en-GB",
+ "language": "en-GB",
+ "output": "marketing/audio/voiceovers-lnreel-english",
+ "length": 42.0,
+ "engine": "chirp3-hd",
+ "flow": {
+  "lead": 0.25,
+  "gap": 0.4,
+  "tail": 1.8
+ },
+ "posts": [
+  {
+   "id": "lnreel_rooms",
+   "voice": "Achird",
+   "gender": "male",
+   "persona": "Friendly, confident narrator talking to psychologists and clinic owners.",
+   "rate": 1.0,
+   "lines": [
+    {
+     "style": "Punchy and curious, a little provocative, straight to the point; natural, not announcer-like.",
+     "text": "Your clinic sits empty most of the week."
+    },
+    {
+     "style": "Relaxed, confident and warm, explaining something useful to a friend.",
+     "text": "Psychologists and therapists need a room for a few hours, not a lease. On Pro-Host, they book yours."
+    },
+    {
+     "style": "Warm, smiling invitation; clear and unhurried.",
+     "text": "Sign up and list your clinic. This December, code Red December makes your first year of Premium free."
+    },
+    {
+     "style": "Relaxed, confident and warm, explaining something useful to a friend.",
+     "text": "Accept requests on WhatsApp, track how each listing performs, and see your earnings and rental analytics in one place."
+    },
+    {
+     "style": "Relaxed, confident and warm, explaining something useful to a friend.",
+     "text": "Got three rooms? List each room on its own, with its own bookings and its own earnings."
+    },
+    {
+     "style": "Calm, honest aside, quieter; plain and trustworthy.",
+     "text": "The free year covers one listing. Extra rooms go on a bigger plan."
+    },
+    {
+     "style": "Warm, smiling invitation; clear and unhurried.",
+     "text": "Download Pro-Host to start, or message us on WhatsApp and we'll guide you. Use the code by the thirty-first of December."
+    }
+   ]
+  }
+ ]
+}
