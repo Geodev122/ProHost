@@ -1,0 +1,85 @@
+[
+  {
+    "post": "lnreel_rooms",
+    "voice": "Achird",
+    "gender": "male",
+    "lines": [
+      {
+        "line": 1,
+        "engine": "chirp3-hd/en-GB",
+        "start": 0.25,
+        "end": 1.95,
+        "sceneEnd": 1.9469583333333333,
+        "spoken": 1.7,
+        "tempo": 1.0,
+        "text": "Your clinic sits empty most of the week."
+      },
+      {
+        "line": 2,
+        "engine": "chirp3-hd/en-GB",
+        "start": 2.35,
+        "end": 7.62,
+        "sceneEnd": 7.623708333333333,
+        "spoken": 5.28,
+        "tempo": 1.0,
+        "text": "Psychologists and therapists need a room for a few hours, not a lease. On Pro-Host, they book yours."
+      },
+      {
+        "line": 3,
+        "engine": "chirp3-hd/en-GB",
+        "start": 8.02,
+        "end": 13.5,
+        "sceneEnd": 13.498875,
+        "spoken": 5.48,
+        "tempo": 1.0,
+        "text": "Sign up and list your clinic. This December, code Red December makes your first year of Premium free."
+      },
+      {
+        "line": 4,
+        "engine": "chirp3-hd/en-GB",
+        "start": 13.9,
+        "end": 20.04,
+        "sceneEnd": 20.044,
+        "spoken": 6.15,
+        "tempo": 1.0,
+        "text": "Accept requests on WhatsApp, track how each listing performs, and see your earnings and rental analytics in one place."
+      },
+      {
+        "line": 5,
+        "engine": "chirp3-hd/en-GB",
+        "start": 20.44,
+        "end": 24.97,
+        "sceneEnd": 24.974708333333336,
+        "spoken": 4.54,
+        "tempo": 1.0,
+        "text": "Got three rooms? List each room on its own, with its own bookings and its own earnings."
+      },
+      {
+        "line": 6,
+        "engine": "chirp3-hd/en-GB",
+        "start": 25.37,
+        "end": 29.03,
+        "sceneEnd": 29.032083333333333,
+        "spoken": 3.67,
+        "tempo": 1.0,
+        "text": "The free year covers one listing. Extra rooms go on a bigger plan."
+      },
+      {
+        "line": 7,
+        "engine": "chirp3-hd/en-GB",
+        "start": 29.43,
+        "end": 35.56,
+        "sceneEnd": 35.559875,
+        "spoken": 6.14,
+        "tempo": 1.0,
+        "text": "Download Pro-Host to start, or message us on WhatsApp and we'll guide you. Use the code by the thirty-first of December."
+      }
+    ],
+    "trackSeconds": 37.32,
+    "flow": {
+      "lead": 0.25,
+      "gap": 0.4,
+      "tail": 1.8
+    }
+  }
+]
