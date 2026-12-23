@@ -1,0 +1,518 @@
+<!doctype html>
+<!-- LinkedIn reel for clinic owners (23 Dec 2026): 9:16, English, 37.3 s, timed to marketing/audio/voiceovers-lnreel-english/
+     (line times from report.json, phrase times from silencedetect -36 dB / 0.06 s). Real-looking architectural rooms
+     (marketing/backgrounds, no people) on a 3D stage, burned-in captions on every spoken phrase.
+       A hook (therapy room, slow dolly, a 3D week strip goes empty) → cube turn
+       B context (corridor of doors, push toward the open door; "a few hours, not a lease"; a booking request drops) → fly-through
+       C sign up + free year (3D phone with the listing, Listed toggle, gold REDDECEMBER slab, extruded "1st year FREE") → card flip
+       D what you get (WhatsApp request accepted, performance bars, 3D earnings chart, rental analytics) → vertical cube
+       E many rooms (a 3D architectural model of a 3-room clinic; the rooms lift apart into 3 listings with their own earnings) → flip
+       F nuance (paper: the free year covers 1 listing; extra rooms on a bigger plan) → door swing
+       G end card (Download ProHost, WhatsApp number, store badges, code by 31 Dec)
+     Render: node ../../kit/render.js reel.html --lint --strict --blur auto --name lnreel_en
+     Mix:    node ../../kit/mix.js out/lnreel_en.mp4 --voice ../../../audio/voiceovers-lnreel-english/lnreel_rooms_voice.wav --voice-at 0
+             --music ../../../audio/music/post1_hosts.wav -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ProHost LinkedIn reel: rooms</title>
+<link rel="stylesheet" href="../../kit/studio.css">
+<link rel="stylesheet" href="../../kit/grid.css">
+<script src="../../kit/motion.js"></script>
+<style>
+  :root { --nv: #001f4e; --or: #fd631d; --pp: #fefefc; --gold: #ffc857; --wa: #25d366; }
+  body { margin: 0; background: var(--nv); }
+  #rig, #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+  #stage { perspective: 2200px; perspective-origin: 540px 960px; }
+  .sc { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; backface-visibility: hidden; display: none; }
+  .sc.nv { background: var(--nv); color: #fff; }
+  .sc.pp { background: var(--pp); color: var(--nv); }
+  .p3 { position: absolute; transform-style: preserve-3d; }
+  .ph { position: absolute; left: -60px; top: -100px; width: 1200px; height: 2133px; background-size: cover; background-position: center; transform-origin: 50% 50%; }
+  .scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,20,52,.92) 0%, rgba(0,20,52,.72) 26%, rgba(0,20,52,.08) 46%, rgba(0,20,52,.10) 62%, rgba(0,20,52,.86) 82%, rgba(0,20,52,.96) 100%); }
+  .kick { position: absolute; left: 90px; top: 290px; display: inline-block; font-weight: 800; font-size: 32px; letter-spacing: 4px; text-transform: uppercase; color: var(--or);
+    padding: 12px 24px; border: 3px solid currentColor; border-radius: 999px; background: rgba(0,31,78,.35); }
+  .ttl { position: absolute; left: 90px; right: 150px; top: 380px; font-weight: 800; font-size: 96px; line-height: 1.04; letter-spacing: -3.5px; color: #fff; text-shadow: 0 4px 30px rgba(0,0,0,.25); }
+  .ttl em { font-style: normal; color: var(--or); }
+  .pp .ttl { color: var(--nv); text-shadow: none; }
+  /* captions */
+  #capw { position: absolute; left: 0; right: 0; top: 1418px; height: 150px; display: flex; justify-content: center; align-items: flex-start; z-index: 50; pointer-events: none; }
+  #cap { max-width: 860px; padding: 16px 34px 20px; border-radius: 26px; background: rgba(0,12,34,.82); color: #fff; font-weight: 700; font-size: 50px; line-height: 1.18;
+    letter-spacing: -1px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+  #cap b { color: var(--or); font-weight: 800; }
+  #cap.lt { background: var(--nv); }
+  /* A · week strip */
+  .wkw { position: absolute; left: 0; top: 1110px; width: 1080px; height: 260px; perspective: 1400px; perspective-origin: 540px 40px; }
+  #wk { left: 90px; top: 40px; width: 830px; height: 150px; }
+  .dy { position: absolute; top: 0; width: 104px; height: 140px; transform-style: preserve-3d; }
+  .dy i { position: absolute; inset: 0; border-radius: 22px; }
+  .dy .f { display: grid; place-items: center; font-weight: 800; font-size: 46px; color: #fff; background: #ff7a3d; box-shadow: inset 0 0 0 4px rgba(255,255,255,.25); }
+  .dy .f.e { background: rgba(255,255,255,.12); color: rgba(255,255,255,.75); box-shadow: inset 0 0 0 4px rgba(255,255,255,.55); border: 0; }
+  .dy .bk { background: #b34510; }
+  /* B · chips and request */
+  .chw { position: absolute; left: 0; top: 820px; width: 1080px; height: 560px; perspective: 1500px; perspective-origin: 540px 200px; }
+  .chip { position: absolute; left: 90px; height: 132px; display: flex; align-items: center; gap: 24px; padding: 0 44px 0 22px; border-radius: 999px; font-weight: 800; font-size: 56px; letter-spacing: -1.5px; white-space: nowrap; transform-style: preserve-3d; }
+  .chip .ic { width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+  #chY { top: 30px; background: #fff; color: var(--nv); } #chY .ic { background: var(--or); }
+  #chN { top: 190px; background: rgba(255,255,255,.16); color: rgba(255,255,255,.9); box-shadow: inset 0 0 0 4px rgba(255,255,255,.4); } #chN .ic { background: rgba(255,255,255,.22); }
+  #chN .st { position: absolute; left: 130px; right: 40px; top: 63px; height: 7px; background: #fff; border-radius: 4px; transform-origin: 0 50%; }
+  .req { position: absolute; left: 110px; top: 0; width: 820px; padding: 30px 34px; border-radius: 34px; background: #fff; color: var(--nv); box-shadow: 0 30px 80px rgba(0,0,0,.35); }
+  .req .r1 { display: flex; align-items: center; gap: 18px; font-weight: 700; font-size: 32px; color: rgba(0,31,78,.62); }
+  .req .r1 i { width: 52px; height: 40px; background: url("../../../social/assets/mark.png") center / contain no-repeat; flex: none; }
+  .req .r2 { margin-top: 14px; font-weight: 800; font-size: 50px; letter-spacing: -1.4px; line-height: 1.1; }
+  .req .r3 { margin-top: 12px; font-weight: 600; font-size: 34px; color: rgba(0,31,78,.75); }
+  #rqw { position: absolute; left: 0; top: 1060px; width: 1080px; height: 330px; perspective: 1400px; perspective-origin: 540px 0; }
+  #rq { left: 0; top: 0; width: 1080px; transform-origin: 540px 0; }
+  /* C · phone, code, free */
+  .phw { position: absolute; left: 0; top: 700px; width: 1080px; height: 720px; perspective: 1700px; perspective-origin: 300px 300px; }
+  #phone { left: 80px; top: 0; width: 360px; height: 700px; }
+  #phone .lyr { position: absolute; inset: 0; border-radius: 58px; }
+  #phone .scr { position: absolute; inset: 0; border-radius: 58px; background: #0b1730; padding: 16px; }
+  #phone .in { position: relative; width: 100%; height: 100%; border-radius: 44px; background: var(--pp); overflow: hidden; color: var(--nv); }
+  .pbar { height: 86px; background: var(--nv); display: flex; align-items: center; gap: 10px; padding: 16px 24px 0; }
+  .pbar i { display: block; width: 48px; height: 34px; background: url("../../../social/assets/mark.png") center / contain no-repeat; }
+  .pbar b { font-weight: 800; font-size: 32px; color: #fff; letter-spacing: -1px; }
+  .pimg { margin: 18px 18px 0; height: 250px; border-radius: 24px; background: url("../../../backgrounds/clinic.jpg") center 40% / cover; }
+  .pname { margin: 18px 22px 0; font-weight: 800; font-size: 36px; letter-spacing: -1px; }
+  .prow { margin: 14px 22px 0; display: flex; align-items: center; justify-content: space-between; }
+  .prow span { font-weight: 700; font-size: 31px; color: rgba(0,31,78,.72); }
+  .tog { position: relative; width: 100px; height: 56px; border-radius: 999px; background: #c6d0de; flex: none; }
+  .tog i { position: absolute; left: 6px; top: 6px; width: 44px; height: 44px; border-radius: 50%; background: #fff; }
+  .pbtn { margin: 20px 18px 0; height: 88px; border-radius: 22px; background: var(--or); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 32px; }
+  .cdw { position: absolute; left: 0; top: 690px; width: 1080px; height: 760px; perspective: 1500px; perspective-origin: 760px 260px; }
+  #code { left: 490px; top: 30px; width: 430px; height: 140px; }
+  #code .ex { position: absolute; inset: 0; border-radius: 30px; }
+  #code .cf { position: absolute; inset: 0; border-radius: 30px; background: linear-gradient(135deg, #ffe39b, #ffc857 45%, #e0a93c); display: grid; place-items: center;
+    font-weight: 800; font-size: 52px; letter-spacing: 1px; color: var(--nv); font-family: "Inter", monospace; }
+  #code .cap1 { position: absolute; left: 0; top: -54px; font-weight: 700; font-size: 32px; color: rgba(255,255,255,.85); letter-spacing: 1px; }
+  #yr { left: 490px; top: 250px; width: 520px; height: 260px; }
+  #yr b { position: absolute; left: 0; top: 0; font-weight: 800; font-size: 190px; line-height: 1; letter-spacing: -8px; }
+  #yr .yl { position: absolute; left: 0; top: 190px; font-weight: 800; font-size: 54px; letter-spacing: -1.5px; color: #fff; }
+  #stamp { position: absolute; left: 560px; top: 1262px; padding: 6px 34px 14px; border: 9px solid var(--or); border-radius: 26px; color: var(--or); font-weight: 800; font-size: 104px;
+    letter-spacing: 2px; text-transform: uppercase; transform: rotate(-9deg); background: rgba(0,31,78,.55); }
+  .fp { position: absolute; left: 90px; right: 150px; top: 1590px; font-weight: 600; font-size: 30px; line-height: 1.35; color: rgba(255,255,255,.82); }
+  /* D · feature cards */
+  .fw3 { position: absolute; left: 0; top: 700px; width: 1080px; height: 780px; perspective: 1800px; perspective-origin: 540px 200px; }
+  .fc { position: absolute; left: 90px; width: 830px; height: 190px; border-radius: 34px; background: rgba(255,255,255,.97); color: var(--nv); box-shadow: 0 26px 70px rgba(0,0,0,.35);
+    transform-style: preserve-3d; padding: 26px 32px; box-sizing: border-box; }
+  .fc .hd { width: 470px; display: flex; align-items: center; gap: 18px; font-weight: 800; font-size: 44px; letter-spacing: -1.2px; }
+  .fc .hd .ic { width: 74px; height: 74px; border-radius: 22px; display: grid; place-items: center; flex: none; }
+  .fc .sb { width: 470px; margin-top: 10px; font-weight: 600; font-size: 31px; color: rgba(0,31,78,.68); }
+  #fc1 { top: 0; } #fc2 { top: 212px; } #fc3 { top: 424px; height: 216px; }
+  #fc1 .ic { background: var(--wa); }
+  .acc { position: absolute; right: 28px; top: 50px; height: 88px; min-width: 210px; padding: 0 30px; border-radius: 999px; background: var(--wa); color: #fff; display: grid; place-items: center;
+    font-weight: 800; font-size: 38px; box-sizing: border-box; }
+  .bars { position: absolute; right: 36px; top: 26px; width: 250px; height: 138px; display: flex; align-items: flex-end; gap: 16px; }
+  .bars i { flex: 1; border-radius: 10px 10px 4px 4px; background: #9fb6d6; transform-origin: 50% 100%; }
+  .bars i.o { background: var(--or); }
+  #fc2 .ic { background: #e6ecf5; } #fc3 .ic { background: #fff1e9; }
+  .ch3 { position: absolute; right: 20px; top: 14px; width: 320px; height: 190px; perspective: 700px; perspective-origin: 180px -60px; }
+  .ch3 .pl3 { position: absolute; left: 0; top: 0; width: 360px; height: 210px; transform-style: preserve-3d; transform: rotateX(18deg) rotateY(-24deg); }
+  .cb { position: absolute; bottom: 0; width: 40px; transform-style: preserve-3d; transform-origin: 50% 100%; }
+  .cb i { position: absolute; display: block; }
+  .cb .fr { left: 0; right: 0; top: 0; bottom: 0; background: var(--or); border-radius: 6px 6px 0 0; }
+  .cb .sd { top: 0; bottom: 0; right: -18px; width: 18px; background: #b63f08; transform-origin: 0 50%; transform: rotateY(90deg); left: auto; }
+  .cb .tp { left: 0; right: 0; top: -18px; height: 18px; background: #ff9a68; transform-origin: 50% 100%; transform: rotateX(90deg); }
+  /* E · architectural model */
+  .mw { position: absolute; left: 0; top: 610px; width: 1080px; height: 820px; perspective: 1600px; perspective-origin: 540px 120px; }
+  #model { left: 110px; top: 120px; width: 800px; height: 560px; transform-origin: 400px 280px; }
+  .rm { position: absolute; top: 0; width: 266px; height: 560px; transform-style: preserve-3d; }
+  .rm .fl { position: absolute; inset: 0; background-size: cover; background-position: center; box-shadow: inset 0 0 0 6px rgba(255,255,255,.9); }
+  .rm .wl { position: absolute; background: linear-gradient(180deg, #f4f1ea, #d9d2c4); }
+  .rm .wn { left: 0; right: 0; top: 0; height: 110px; transform-origin: 50% 0; transform: rotateX(-90deg); }
+  .rm .ww { left: 0; top: 0; bottom: 0; width: 110px; transform-origin: 0 50%; transform: rotateY(90deg); background: linear-gradient(90deg, #e7e1d4, #cfc6b5); }
+  .rm .we { right: 0; top: 0; bottom: 0; width: 110px; transform-origin: 100% 50%; transform: rotateY(-90deg); background: linear-gradient(270deg, #e7e1d4, #cfc6b5); }
+  .rm .slab { position: absolute; inset: 0; background: #b9b2a5; transform: translateZ(-26px); }
+  .rm .lb { position: absolute; left: 22px; right: 22px; top: 200px; transform-origin: 50% 100%; }
+  .lbx { padding: 16px 18px 18px; border-radius: 22px; background: #fff; color: var(--nv); box-shadow: 0 16px 40px rgba(0,0,0,.35); text-align: center; }
+  .lbx .n { font-weight: 800; font-size: 38px; letter-spacing: -1px; }
+  .lbx .s { margin-top: 4px; font-weight: 700; font-size: 30px; color: var(--or); }
+  .lbx .eb { margin: 12px auto 0; height: 14px; border-radius: 7px; background: #e3e9f2; overflow: hidden; }
+  .lbx .eb i { display: block; height: 100%; background: var(--or); border-radius: 7px; transform-origin: 0 50%; }
+  .fwg { position: absolute; inset: 0; perspective: 900px; perspective-origin: 540px 1200px; pointer-events: none; }
+  .floor { position: absolute; left: -1800px; width: 4680px; top: -1880px; height: 4000px; transform-origin: 50% 100%; transform: rotateX(80deg);
+    background-image: linear-gradient(rgba(84,140,205,.45) 4px, transparent 4px), linear-gradient(90deg, rgba(84,140,205,.45) 4px, transparent 4px);
+    background-size: 180px 180px; -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 55%); mask-image: linear-gradient(to bottom, transparent 0%, #000 55%); }
+  .glow { position: absolute; left: -200px; right: -200px; top: 860px; height: 620px; background: radial-gradient(50% 50% at 50% 50%, rgba(253,99,29,.32) 0%, rgba(253,99,29,0) 70%); }
+  #sub { position: absolute; left: 90px; right: 150px; top: 590px; font-weight: 700; font-size: 42px; line-height: 1.2; color: rgba(255,255,255,.88); }
+  /* F · nuance */
+  .nw { position: absolute; left: 0; top: 760px; width: 1080px; height: 640px; perspective: 1500px; perspective-origin: 540px 160px; }
+  .lc { position: absolute; width: 268px; height: 380px; border-radius: 34px; transform-style: preserve-3d; box-sizing: border-box; padding: 28px 24px; }
+  #lc1 { left: 90px; top: 40px; background: var(--nv); color: #fff; box-shadow: 0 30px 70px rgba(0,31,78,.35); }
+  #lc2, #lc3 { top: 70px; background: #eef2f8; color: rgba(0,31,78,.75); box-shadow: inset 0 0 0 4px rgba(0,31,78,.2); }
+  #lc2 { left: 372px; } #lc3 { left: 652px; }
+  .lc .k { font-weight: 800; font-size: 34px; letter-spacing: 3px; text-transform: uppercase; color: var(--or); }
+  .lc .h { margin-top: 18px; font-weight: 800; font-size: 46px; letter-spacing: -1.4px; line-height: 1.08; }
+  .lc .f { position: absolute; left: 24px; right: 24px; bottom: 28px; padding: 14px 0 16px; border-radius: 18px; text-align: center; font-weight: 800; font-size: 34px; }
+  #lc1 .f { background: var(--or); color: #fff; }
+  #lc2 .f, #lc3 .f { background: rgba(0,31,78,.1); color: var(--nv); }
+  /* G · end */
+  #end .wrap { position: absolute; left: 90px; right: 150px; top: 300px; }
+  .lg { display: flex; align-items: center; gap: 18px; font-weight: 800; font-size: 60px; letter-spacing: -2px; color: #fff; perspective: 700px; }
+  .lg i { display: block; width: 96px; height: 70px; background: url("../../../social/assets/mark.png") center / contain no-repeat; }
+  #hG { margin-top: 56px; font-weight: 800; font-size: 108px; line-height: 1.0; letter-spacing: -4.6px; color: #fff; }
+  #hG em { font-style: normal; color: var(--or); }
+  .ruleo { margin-top: 34px; width: 270px; height: 7px; background: var(--or); transform-origin: 0 50%; }
+  .badges { margin-top: 44px; display: flex; gap: 22px; perspective: 900px; }
+  .badge { display: inline-flex; align-items: center; gap: 16px; background: #000; color: #fff; border-radius: 24px; padding: 14px 28px 16px 22px; box-shadow: inset 0 0 0 3px rgba(255,255,255,.35); }
+  .badge svg { width: 50px; height: 54px; flex: none; }
+  .badge .t1 { font-size: 32px; font-weight: 600; line-height: 1.1; opacity: .92; }
+  .badge .t2 { font-size: 44px; font-weight: 800; line-height: 1.05; letter-spacing: -1px; }
+  .wa { margin-top: 50px; display: flex; align-items: center; gap: 26px; padding: 22px 34px 22px 22px; border-radius: 34px; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 3px rgba(37,211,102,.7); width: max-content; }
+  .wa .ic { width: 104px; height: 104px; border-radius: 50%; background: var(--wa); display: grid; place-items: center; flex: none; }
+  .wa .t1 { font-weight: 700; font-size: 34px; color: rgba(255,255,255,.85); }
+  .wa .t2 { font-weight: 800; font-size: 60px; letter-spacing: -1px; color: #fff; white-space: nowrap; }
+  .cdc { margin-top: 40px; display: inline-block; padding: 16px 30px 20px; border-radius: 22px; background: var(--or); color: #fff; font-weight: 800; font-size: 42px; letter-spacing: -.5px; }
+  .fp2 { margin-top: 22px; font-weight: 600; font-size: 30px; line-height: 1.35; color: rgba(255,255,255,.78); }
+</style>
+</head>
+<body>
+<div id="rig"><div id="stage">
+
+  <!-- A · hook -->
+  <section class="sc nv" id="sA">
+    <div class="ph" id="phA" style="background-image:url('../../../backgrounds/therapy.jpg')"></div>
+    <div class="scrim"></div>
+    <div class="kick" id="kA">For psychologists &amp; clinic owners</div>
+    <div class="ttl" id="tA" style="font-size:118px;letter-spacing:-4.6px">Your clinic sits <em>empty</em> most of the week.</div>
+    <div class="wkw"><div class="p3" id="wk"></div></div>
+  </section>
+
+  <!-- B · context -->
+  <section class="sc nv" id="sB">
+    <div class="ph" id="phB" style="background-image:url('../../../backgrounds/medical.jpg')"></div>
+    <div class="scrim"></div>
+    <div class="ttl" id="tB1">They need a room for <em>a few hours.</em></div>
+    <div class="ttl" id="tB2">On ProHost, <em>they book yours.</em></div>
+    <div class="chw">
+      <div class="chip" id="chY"><span class="ic" id="icY"></span><span>A few hours</span></div>
+      <div class="chip" id="chN"><span class="ic" id="icN"></span><span>A monthly lease</span><i class="st" id="strk"></i></div>
+    </div>
+    <div id="rqw"><div class="p3" id="rq"><div class="req"><div class="r1"><i></i>ProHost · New request</div><div class="r2">Your clinic, Tuesday</div><div class="r3">10:00 to 13:00 · by the hour</div></div></div></div>
+  </section>
+
+  <!-- C · sign up + free year -->
+  <section class="sc nv" id="sC">
+    <div class="ph" id="phC" style="background-image:url('../../../backgrounds/clinic.jpg');filter:blur(10px) brightness(.55)"></div>
+    <div class="scrim" style="opacity:.75"></div>
+    <div class="ttl" id="tC1">Sign up. <em>List your clinic.</em></div>
+    <div class="ttl" id="tC2">Your first year of Premium, <em>free.</em></div>
+    <div class="phw"><div class="p3" id="phone"></div></div>
+    <div class="cdw">
+      <div class="p3" id="code"><div class="cf" id="codeT"></div></div>
+      <div class="p3" id="yr"></div>
+    </div>
+    <div id="stamp">Free</div>
+    <div class="fp" id="fpC">New hosts · 1 listing, yearly plan · use the code by 31&nbsp;Dec. After the free year it renews yearly unless cancelled.</div>
+  </section>
+
+  <!-- D · what you get -->
+  <section class="sc nv" id="sD">
+    <div class="ph" id="phD" style="background-image:url('../../../backgrounds/office.jpg')"></div>
+    <div class="scrim" style="background:rgba(0,20,52,.72)"></div>
+    <div class="ttl" id="tD" style="font-size:84px;letter-spacing:-3px">Requests, performance, <em>earnings.</em></div>
+    <div class="fw3">
+      <div class="fc" id="fc1"><div class="hd"><span class="ic" id="icW"></span>Booking request</div><div class="sb">Accept, then reply on WhatsApp</div><div class="acc" id="acc">Accept</div></div>
+      <div class="fc" id="fc2"><div class="hd"><span class="ic" id="icP"></span>Performance</div><div class="sb">Views, requests, bookings</div><div class="bars" id="bars"><i></i><i></i><i class="o"></i></div></div>
+      <div class="fc" id="fc3"><div class="hd"><span class="ic" id="icE"></span>Earnings</div><div class="sb">Rental analytics, month by month</div><div class="ch3"><div class="pl3" id="pl3"></div></div></div>
+    </div>
+  </section>
+
+  <!-- E · many rooms -->
+  <section class="sc nv" id="sE">
+    <div class="fwg"><div class="floor" id="floorE"></div></div>
+    <div class="glow"></div>
+    <div class="ttl" id="tE">3 rooms? <em>3 listings.</em></div>
+    <div id="sub">Each with its own bookings and earnings.</div>
+    <div class="mw"><div class="p3" id="model"></div></div>
+  </section>
+
+  <!-- F · nuance -->
+  <section class="sc pp" id="sF">
+    <div class="ttl" id="tF">The free year covers <em>1 listing.</em></div>
+    <div class="nw">
+      <div class="lc" id="lc1"><div class="k">Room 1</div><div class="h">Premium,<br>first year</div><div class="f">Free</div></div>
+      <div class="lc" id="lc2"><div class="k" style="color:rgba(0,31,78,.55)">Room 2</div><div class="h">Extra listing</div><div class="f">Bigger plan</div></div>
+      <div class="lc" id="lc3"><div class="k" style="color:rgba(0,31,78,.55)">Room 3</div><div class="h">Extra listing</div><div class="f">Bigger plan</div></div>
+    </div>
+  </section>
+
+  <!-- G · end card -->
+  <section class="sc nv" id="end">
+    <div class="ph" id="phG" style="background-image:url('../../../backgrounds/clinic.jpg');opacity:.16"></div>
+    <div class="wrap">
+      <div class="lg" id="lgG"><i id="mark"></i><span>ProHost</span></div>
+      <div id="hG">Download ProHost <em>to start.</em></div>
+      <div class="ruleo" id="rule"></div>
+      <div class="badges" id="badges"></div>
+      <div class="wa" id="wa"><span class="ic" id="icWA"></span><div><div class="t1">Or WhatsApp us, we’ll guide you</div><div class="t2" id="waN">+961 78 885 080</div></div></div>
+      <div class="cdc" id="cdc">Code REDDECEMBER · use it by 31&nbsp;Dec</div>
+      <div class="fp2" id="fpG">New hosts · 1 listing, yearly plan, first year free, then renews yearly unless cancelled.</div>
+    </div>
+  </section>
+
+</div></div>
+<div id="capw"><div id="cap" data-caption></div></div>
+<script>
+  const $ = (id) => document.getElementById(id);
+  // Narration (report.json, voice mixed at 0 s) and phrases (silencedetect).
+  const L = [[0.25, 1.95], [2.35, 7.62], [8.02, 13.5], [13.9, 20.04], [20.44, 24.97], [25.37, 29.03], [29.43, 35.56]];
+  const END = 37.3;
+  const CAP = [
+    [0.2, 2.2, "Your clinic sits <b>empty</b> most of the week."],
+    [2.3, 4.85, "Psychologists and therapists need a room"],
+    [4.85, 5.85, "for a few hours,"],
+    [5.85, 6.7, "not a lease."],
+    [6.7, 7.9, "On ProHost, they <b>book yours.</b>"],
+    [7.95, 9.5, "Sign up and list your clinic."],
+    [9.5, 11.58, "This December, code <b>Red December</b>"],
+    [11.58, 13.75, "makes your <b>first year of Premium free.</b>"],
+    [13.8, 15.5, "Accept requests on <b>WhatsApp,</b>"],
+    [15.5, 17.4, "track how each listing performs,"],
+    [17.4, 20.2, "and see your <b>earnings</b> and rental analytics in one place."],
+    [20.3, 21.45, "Got <b>three rooms?</b>"],
+    [21.45, 22.95, "List each room on its own,"],
+    [22.95, 25.2, "with its own bookings and its own <b>earnings.</b>"],
+    [25.25, 27.2, "The free year covers <b>one listing.</b>"],
+    [27.2, 29.25, "Extra rooms go on a bigger plan."],
+      ];
+  const ICK = (c, s) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`;
+  const IX = (c, s) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>`;
+  const CHAT = (c, s) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.6a8.4 8.4 0 0 1-12.4 7.4L3.5 20.5l1.6-4.4A8.4 8.4 0 1 1 20.5 11.6z"/><path d="M9 9.5c.3 2 2.2 4.2 4.6 4.9l1.3-1.2 1.8.9"/></svg>`;
+  const CHART = (c, s) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>`;
+  const COINS = (c, s) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>`;
+  $("icY").innerHTML = ICK("#fff", 52); $("icN").innerHTML = IX("#fff", 48);
+  $("icW").innerHTML = CHAT("#fff", 46); $("icP").innerHTML = CHART("#001f4e", 44); $("icE").innerHTML = COINS("#fd631d", 44); $("icWA").innerHTML = CHAT("#fff", 62);
+  function mix(a, b, f) { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return "rgb(" + A.map((v, i) => Math.round(v + (B[i] - v) * f)).join(",") + ")"; }
+  const ex = (n, c0, c1, step) => Array.from({ length: n }, (_, k) => `<i class="ex" style="transform:translateZ(${-(n - k) * step}px);background:${mix(c1, c0, k / (n - 1))}"></i>`).join("");
+  // week strip
+  const DAYS = ["M", "T", "W", "T", "F", "S", "S"], USED = new Set([1, 3]);
+  $("wk").innerHTML = DAYS.map((d, i) => `<div class="dy" id="dy${i}" style="left:${i * 118}px"><i class="bk" style="transform:translateZ(-14px)"></i><i class="f${USED.has(i) ? "" : " fe"}" id="dyf${i}">${d}</i></div>`).join("");
+  // phone
+  $("phone").innerHTML = Array.from({ length: 8 }, (_, k) => `<i class="lyr" style="transform:translateZ(${-(8 - k) * 4}px);background:${mix("#071022", "#26375a", k / 7)}"></i>`).join("") +
+    `<div class="scr"><div class="in"><div class="pbar"><i></i><b>ProHost</b></div><div class="pimg"></div>` +
+    `<div class="pname">Your clinic</div><div class="prow"><span>Listed</span><div class="tog" id="tog"><i id="knob"></i></div></div><div class="pbtn" id="pbtn">List your space</div></div></div>`;
+  // code slab and the extruded "1st"
+  $("code").insertAdjacentHTML("afterbegin", ex(7, "#e0a93c", "#8a5a12", 5));
+  const NL = 10;
+  $("yr").innerHTML = Array.from({ length: NL }, (_, k) => `<b data-lint-ignore style="transform:translateZ(${-(NL - k) * 4}px);color:${mix("#7a2a05", "#ff9a68", k / (NL - 1))}">1st</b>`).join("") +
+    `<b id="yrT" style="color:#fd631d">1st</b><div class="yl">year of Premium</div>`;
+  // 3D earnings bars
+  const EB = [0.32, 0.46, 0.4, 0.62, 0.74, 0.92];
+  $("pl3").innerHTML = EB.map((h, i) => `<div class="cb" id="cb${i}" style="left:${18 + i * 56}px;height:${Math.round(h * 170)}px"><i class="sd"></i><i class="tp"></i><i class="fr"></i></div>`).join("");
+  // architectural model: 3 rooms
+  const RIMG = ["therapy", "clinic", "coaching"];
+  $("model").innerHTML = RIMG.map((r, i) => `<div class="rm" id="rm${i}" style="left:${i * 267}px"><i class="slab"></i><i class="fl" style="background-image:url('../../../backgrounds/${r}.jpg')"></i>` +
+    `<i class="wl wn"></i>${i === 0 ? '<i class="wl ww"></i>' : ""}<i class="wl we"></i>` +
+    `<div class="lb" id="lb${i}"><div class="lbx"><div class="n">Room ${i + 1}</div><div class="s">Listing ${i + 1}</div><div class="eb"><i id="eb${i}"></i></div></div></div></div>`).join("");
+  // store badges
+  const PLAY = '<svg viewBox="0 0 48 52"><path fill="#00d7fe" d="M2 1.5 27 26 2 50.5C1 50 .5 49 .5 47.6V4.4C.5 3 1 2 2 1.5z"/><path fill="#00f076" d="M2 1.5c.8-.4 1.9-.4 3.1.3L35 18.6 27 26z"/><path fill="#ff3a44" d="M27 26l8 7.4L5.1 50.2c-1.2.7-2.3.7-3.1.3z"/><path fill="#ffd400" d="M35 18.6 45 24.2c2 1.1 2 2.9 0 4L35 33.4 27 26z"/></svg>';
+  const APPLE = '<svg viewBox="0 0 24 24"><path fill="#fff" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>';
+  $("badges").innerHTML = `<div class="badge" id="bg1">${PLAY}<div><div class="t1">GET IT ON</div><div class="t2">Google Play</div></div></div>` +
+    `<div class="badge" id="bg2">${APPLE}<div><div class="t1">Download on the</div><div class="t2">App Store</div></div></div>`;
+
+  // ------------------------------------------------------------------ timing
+  const T = { AB: 2.3, BC: 7.82, CD: 13.7, DE: 20.24, EF: 25.18, FG: 29.22 };
+  S.scene({ w: 1080, h: 1920, dur: END, fps: 30, safe: "vertical", bg: "#001f4e", cover: 1.9 });
+
+  S.setup(() => {
+    const cl = (v) => Math.max(0, Math.min(1, v));
+    const turn = S.cubicBezier(0.72, 0, 0.24, 1), io = S.ease.inOut, eo = S.ease.out, ei = S.ease.in;
+    const snap = S.spring(S.springs.snappy), bouncy = S.spring(S.springs.bouncy), door = S.spring({ stiffness: 150, damping: 15 });
+    const P = (t, t0, d, e) => (e || eo)(cl((t - t0) / d));
+    const lerp = S.lerp;
+    const sc = { A: $("sA"), B: $("sB"), C: $("sC"), D: $("sD"), E: $("sE"), F: $("sF"), G: $("end") };
+    const show = (el, tf, op, z, moving) => {
+      const vis = op > 0.003;
+      el.style.display = vis ? "block" : "none";
+      if (!vis) return;
+      el.style.transform = tf; el.style.opacity = op >= 0.999 ? "1" : op.toFixed(3); el.style.zIndex = z || 0;
+      el.toggleAttribute("data-lint-ignore", !!moving);
+    };
+    const mv = (t, t0, d) => t > t0 && t < t0 + d;
+    const D = { AB: 0.62, BC: 0.7, CD: 0.75, DE: 0.55, EF: 0.75, FG: 0.95 };
+    const blurOf = (t0, d, e, px) => (t, dt) => Math.abs(e(cl((t + dt - t0) / d)) - e(cl((t - t0) / d))) * px;
+    S.speed(blurOf(T.AB, D.AB, turn, 1100)); S.speed(blurOf(T.BC, D.BC, io, 1400)); S.speed(blurOf(T.CD, D.CD, io, 1600));
+    S.speed(blurOf(T.DE, D.DE, turn, 1500)); S.speed(blurOf(T.EF, D.EF, io, 1600)); S.speed(blurOf(T.FG, D.FG, (p) => door(p), 900));
+
+    // ===================================================== scene transitions (one owner of every face)
+    S.loop((t) => {
+      // A → B: horizontal cube turn
+      const a = turn(cl((t - T.AB) / D.AB));
+      show(sc.A, `translateZ(-540px) rotateY(${-90 * a}deg) translateZ(540px)`, t < T.AB + D.AB ? 1 - 0.4 * a : 0, 0, mv(t, T.AB, D.AB));
+      // B → C: fly-through (B rushes past the camera, C comes up from depth)
+      const f = io(cl((t - T.BC) / D.BC));
+      const bIn = t < T.AB ? 0 : 1;
+      const bTf = t < T.BC ? `translateZ(-540px) rotateY(${90 * (1 - a)}deg) translateZ(540px)` : `translateZ(${1400 * f}px)`;
+      show(sc.B, bTf, bIn * (t < T.BC ? 0.6 + 0.4 * a : 1 - cl(f / 0.55)), 2, mv(t, T.AB, D.AB) || mv(t, T.BC, D.BC));
+      // C → D: card flip
+      const p = cl((t - T.CD) / D.CD), fl = io(p);
+      const cTf = t < T.CD ? `translateZ(${-1800 * (1 - f)}px)` : `rotateY(${-180 * fl}deg)`;
+      show(sc.C, cTf, t < T.BC ? 0 : t < T.CD ? cl(f * 1.6) : fl < 0.5 ? 1 : 0, 1, mv(t, T.BC, D.BC) || mv(t, T.CD, D.CD));
+      // D → E: vertical cube
+      const v = turn(cl((t - T.DE) / D.DE));
+      const dTf = t < T.DE ? `rotateY(${180 * (1 - fl)}deg)` : `translateZ(-960px) rotateX(${90 * v}deg) translateZ(960px)`;
+      show(sc.D, dTf, t < T.CD ? 0 : t < T.DE ? (fl >= 0.5 ? 1 : 0) : t < T.DE + D.DE ? 1 - 0.4 * v : 0, 3, mv(t, T.CD, D.CD) || mv(t, T.DE, D.DE));
+      // E → F: card flip (to paper)
+      const q = io(cl((t - T.EF) / D.EF));
+      const eTf = t < T.EF ? `translateZ(-960px) rotateX(${-90 * (1 - v)}deg) translateZ(960px)` : `rotateY(${180 * q}deg)`;
+      show(sc.E, eTf, t < T.DE ? 0 : t < T.EF ? 0.6 + 0.4 * v : q < 0.5 ? 1 : 0, 4, mv(t, T.DE, D.DE) || mv(t, T.EF, D.EF));
+      // F → G: the end card swings shut like a door
+      const g = t < T.FG ? 0 : door(cl((t - T.FG) / D.FG));
+      show(sc.F, t < T.FG ? `rotateY(${-180 * (1 - q)}deg)` : `translateZ(${-560 * g}px)`, t < T.EF ? 0 : t < T.FG ? (q >= 0.5 ? 1 : 0) : t > T.FG + D.FG ? 0 : 1 - 0.55 * g, 5, mv(t, T.EF, D.EF) || mv(t, T.FG, D.FG));
+      show(sc.G, `rotateY(${-100 * (1 - g)}deg)`, t < T.FG ? 0 : 1, 6, mv(t, T.FG, D.FG));
+      sc.G.style.transformOrigin = "0 50%";
+      // captions
+      const c = CAP.find((r) => t >= r[0] && t < r[1]);
+      const cap = $("cap"), html = c ? c[2] : "";
+      if (cap.__h !== html) { cap.innerHTML = html; cap.__h = html; }
+      cap.parentElement.style.opacity = c ? "1" : "0";
+      cap.classList.toggle("lt", t >= T.EF && t < T.FG);
+    });
+
+    // ===================================================== A · hook
+    const phA = $("phA");
+    S.loop((t) => { const k = cl(t / 2.8); phA.style.transform = `scale(${lerp(1.16, 1.04, io(k))}) translate(${lerp(-20, 14, k)}px, ${lerp(10, -20, k)}px)`; });
+    S.in("#kA", -0.3, "rise", { amount: 0.6 });
+    const wA = S.split("#tA", { by: "words" });
+    S.in(wA, -0.35, "mask", { stagger: 0.05, sfx: "swish" });
+    for (let i = 0; i < 7; i++) {
+      const el = $("dy" + i), fc = $("dyf" + i), used = USED.has(i);
+      S.loop((t) => {
+        const r = snap(cl((t - (0.05 + i * 0.07)) / 0.7));
+        const flip = used ? 0 : eo(cl((t - (1.05 + i * 0.05)) / 0.42));
+        el.style.transform = `translateY(${(1 - r) * 120}px) rotateX(${(1 - r) * -70 + 26}deg) rotateY(${flip * 180}deg)`;
+        el.style.opacity = cl(r * 3).toFixed(3);
+        fc.classList.toggle("e", flip > 0.5);
+        fc.style.transform = flip > 0.5 ? "rotateY(180deg)" : "";
+        el.firstElementChild.style.display = flip > 0.5 ? "none" : "";
+      });
+    }
+    S.cue(1.05, "tick", 0.6); S.cue(1.35, "tick", 0.6); S.cue(1.62, "impact", 0.7);
+
+    // ===================================================== B · context
+    const phB = $("phB");
+    S.loop((t) => { const k = cl((t - T.AB) / (T.BC - T.AB)); phB.style.transformOrigin = "66% 46%"; phB.style.transform = `scale(${lerp(1.02, 1.42, io(k))})`; });
+    const wB1 = S.split("#tB1", { by: "words" });
+    S.in(wB1, T.AB + 0.55, "mask", { stagger: 0.05 });
+    S.out("#tB1", 6.45, "rise");
+    const wB2 = S.split("#tB2", { by: "words" });
+    S.in(wB2, 6.7, "mask", { stagger: 0.06, sfx: "swish" });
+    const chY = $("chY"), chN = $("chN"), strk = $("strk"), rq = $("rq");
+    S.loop((t) => {
+      const y = snap(cl((t - 4.85) / 0.7)), n = snap(cl((t - 5.6) / 0.7)), s = eo(cl((t - 6.05) / 0.35)), o = eo(cl((t - 6.55) / 0.4));
+      chY.style.transform = `translateZ(${(1 - y) * -900}px) rotateX(${(1 - y) * 40}deg)`; chY.style.opacity = (cl(y * 2) * (1 - o)).toFixed(3);
+      chN.style.transform = `translateZ(${(1 - n) * -900}px) rotateX(${(1 - n) * 40}deg)`; chN.style.opacity = (cl(n * 2) * (1 - o)).toFixed(3);
+      strk.style.transform = `scaleX(${s})`;
+      const r = cl((t - 6.72) / 0.9), sw = Math.exp(-4 * r) * Math.cos(r * 12);
+      rq.style.transform = `translateY(${(1 - eo(r)) * -260}px) rotateX(${(1 - eo(r)) * -60 + sw * 6}deg)`; rq.style.opacity = cl(r * 4).toFixed(3);
+    });
+    S.cue(4.85, "pop"); S.cue(5.6, "pop", 0.7); S.cue(6.08, "swish", 0.7); S.cue(7.0, "chime", 0.8);
+
+    // ===================================================== C · sign up + free year
+    const phC = $("phC"), phone = $("phone"), knob = $("knob"), tog = $("tog"), code = $("code"), codeT = $("codeT"), yr = $("yr"), stamp = $("stamp");
+    S.loop((t) => { const k = cl((t - T.BC) / (T.CD - T.BC)); phC.style.transform = `scale(${lerp(1.2, 1.08, k)})`; });
+    const wC1 = S.split("#tC1", { by: "words" });
+    S.in(wC1, T.BC + 0.45, "mask", { stagger: 0.06 });
+    S.out("#tC1", 11.4, "rise");
+    const wC2 = S.split("#tC2", { by: "words" });
+    S.in(wC2, 11.6, "mask", { stagger: 0.06, sfx: "swish" });
+    S.loop((t) => {
+      const ph = snap(cl((t - (T.BC + 0.35)) / 0.9));
+      const sway = Math.sin(t * 1.3) * 4;
+      phone.style.transform = `translateY(${(1 - ph) * 500}px) rotateY(${lerp(-50, 22, ph) + sway}deg) rotateX(${lerp(30, 6, ph)}deg)`;
+      phone.style.opacity = cl(ph * 3).toFixed(3);
+      const on = eo(cl((t - 9.0) / 0.3));
+      knob.style.transform = `translateX(${on * 44}px)`; tog.style.background = mix("#c6d0de", "#fd631d", on);
+      const c0 = bouncy(cl((t - 9.7) / 0.8));
+      code.style.transform = `translateZ(${(1 - c0) * 700}px) rotateX(${(1 - c0) * -70 + 12}deg) rotateY(-14deg)`; code.style.opacity = cl(c0 * 3).toFixed(3);
+      const W = "REDDECEMBER", nch = Math.round(cl((t - 10.6) / 0.85) * W.length);
+      if (codeT.__n !== nch) { codeT.textContent = W.slice(0, nch) || "\u00a0"; codeT.__n = nch; }
+      const y0 = snap(cl((t - 11.65) / 0.8));
+      yr.style.transform = `translateZ(${(1 - y0) * -1200}px) rotateY(${lerp(60, -16, y0) + Math.sin(t * 1.1) * 5}deg) rotateX(8deg)`; yr.style.opacity = cl(y0 * 2).toFixed(3); yr.toggleAttribute("data-lint-ignore", y0 < 0.98);
+      const s0 = cl((t - 12.75) / 0.35);
+      stamp.style.transform = `rotate(-9deg) scale(${lerp(3.2, 1, ei(s0))})`; stamp.toggleAttribute("data-lint-ignore", s0 < 1); stamp.style.opacity = (s0 > 0 ? cl(s0 * 3) : 0).toFixed(3);
+    });
+    S.in("#fpC", 11.7, "fade");
+    S.cue(T.BC + 0.6, "whoosh", 0.7); S.cue(9.0, "click"); S.cue(9.8, "impact", 0.6); S.cue(10.6, "type", 0.7); S.cue(11.7, "whoosh", 0.6); S.cue(13.08, "impact");
+    S.speed((t, dt) => { const s0 = cl((t - 12.75) / 0.35), s1 = cl((t + dt - 12.75) / 0.35); return Math.abs(s1 - s0) * 900; });
+
+    // ===================================================== D · what you get
+    const phD = $("phD");
+    S.loop((t) => { const k = cl((t - T.CD) / (T.DE - T.CD)); phD.style.transform = `scale(${lerp(1.04, 1.16, k)}) translateX(${lerp(10, -30, k)}px)`; });
+    const wD = S.split("#tD", { by: "words" });
+    S.in(wD, T.CD + 0.3, "mask", { stagger: 0.05 });
+    const fcs = [$("fc1"), $("fc2"), $("fc3")], fT = [13.95, 15.65, 17.5], acc = $("acc"), bars = Array.from(document.querySelectorAll("#bars i")), cbs = EB.map((_, i) => $("cb" + i));
+    S.loop((t) => {
+      fcs.forEach((el, i) => {
+        const r = snap(cl((t - fT[i]) / 0.8));
+        const fl = Math.sin(t * 1.2 + i) * 2;
+        el.style.transform = `translateZ(${(1 - r) * -1000}px) translateY(${(1 - r) * 200}px) rotateX(${(1 - r) * 50 + 6}deg) rotateY(${(i - 1) * -5 + fl}deg)`;
+        el.style.opacity = cl(r * 3).toFixed(3);
+      });
+      const pr = cl((t - 14.85) / 0.25), done = t > 15.0;
+      acc.style.transform = `scale(${1 - 0.12 * Math.sin(pr * Math.PI)})`;
+      const lbl = done ? "Accepted ✓" : "Accept";
+      if (acc.__l !== lbl) { acc.textContent = lbl; acc.__l = lbl; }
+      acc.style.background = done ? "#128c4a" : "#25d366";
+      bars.forEach((b, i) => { b.style.transform = `scaleY(${lerp(0.12, [0.55, 0.78, 1][i], snap(cl((t - (16.1 + i * 0.18)) / 0.7)))})`; });
+      cbs.forEach((b, i) => { b.style.transform = `scaleY(${Math.max(0.02, snap(cl((t - (17.9 + i * 0.12)) / 0.7)))})`; });
+    });
+    S.cue(13.95, "swish"); S.cue(14.9, "click"); S.cue(15.05, "chime", 0.7); S.cue(15.65, "swish"); S.cue(16.1, "pop", 0.6, ); S.cue(17.5, "swish"); S.cue(17.9, "pop", 0.6);
+
+    // ===================================================== E · many rooms (architectural model)
+    const model = $("model"), rms = [0, 1, 2].map((i) => $("rm" + i)), lbs = [0, 1, 2].map((i) => $("lb" + i)), ebs = [0, 1, 2].map((i) => $("eb" + i));
+    const wE = S.split("#tE", { by: "words" });
+    S.in(wE, T.DE + 0.3, "mask", { stagger: 0.07, sfx: "swish" });
+    S.in("#sub", 23.05, "rise");
+    S.loop((t) => {
+      const k = cl((t - T.DE) / (T.EF - T.DE));
+      const orbit = lerp(-34, -20, io(k));
+      model.style.transform = `rotateX(56deg) rotateZ(${orbit}deg) scale(${lerp(0.84, 0.9, k)})`;
+      const sp = snap(cl((t - 21.6) / 0.9));
+      rms.forEach((el, i) => {
+        const lift = snap(cl((t - (21.6 + i * 0.12)) / 0.9));
+        el.style.transform = `translateX(${(i - 1) * 46 * sp}px) translateZ(${lift * (60 + i * 10)}px)`;
+        const lb = snap(cl((t - (21.85 + i * 0.14)) / 0.7));
+        lbs[i].style.transform = `rotateZ(${-orbit}deg) rotateX(-56deg) translateY(${(1 - lb) * 80}px) translateZ(${120 + lb * 40}px)`;
+        lbs[i].style.opacity = cl(lb * 2).toFixed(3);
+        ebs[i].style.transform = `scaleX(${snap(cl((t - (23.7 + i * 0.15)) / 0.8)) * [0.62, 0.84, 0.48][i]})`;
+      });
+    });
+    S.cue(21.6, "whoosh", 0.6); S.cue(21.9, "pop"); S.cue(22.05, "pop"); S.cue(22.2, "pop"); S.cue(23.75, "chime", 0.7);
+    S.speed((t, dt) => { const a0 = snap(cl((t - 21.6) / 0.9)), a1 = snap(cl((t + dt - 21.6) / 0.9)); return Math.abs(a1 - a0) * 160; });
+
+    // ===================================================== F · nuance
+    const wF = S.split("#tF", { by: "words" });
+    S.in(wF, T.EF + 0.45, "mask", { stagger: 0.06 });
+    const lcs = [$("lc1"), $("lc2"), $("lc3")];
+    S.loop((t) => {
+      lcs.forEach((el, i) => {
+        const r = snap(cl((t - (i ? 27.4 + (i - 1) * 0.2 : T.EF + 0.7)) / 0.8));
+        const fl = Math.sin(t * 1.1 + i) * 3;
+        el.style.transform = `translateZ(${(1 - r) * -900}px) rotateY(${(1 - r) * 70 + (i - 1) * -8 + fl}deg) rotateX(6deg)`;
+        el.style.opacity = (cl(r * 3) * (i ? 0.92 : 1)).toFixed(3);
+      });
+    });
+    S.cue(T.EF + 0.75, "swish"); S.cue(27.45, "pop", 0.6); S.cue(27.65, "pop", 0.6);
+
+    // ===================================================== G · end card
+    S.in("#lgG", T.FG + 0.5, "rise");
+    const wG = S.split("#hG", { by: "words" });
+    S.in(wG, T.FG + 0.6, "mask", { stagger: 0.07, sfx: "swish" });
+    S.from("#rule", T.FG + 1.0, 0.5, { sx: 0 });
+    const mark = $("mark"), bg1 = $("bg1"), bg2 = $("bg2"), wa = $("wa"), cdc = $("cdc");
+    S.loop((t) => {
+      mark.style.transform = `rotateY(${eo(cl((t - (T.FG + 0.5)) / 1.1)) * 360}deg)`;
+      [bg1, bg2].forEach((b, i) => { const r = snap(cl((t - (T.FG + 1.2 + i * 0.15)) / 0.7)); b.style.transform = `rotateX(${(1 - r) * -90}deg)`; b.style.opacity = cl(r * 3).toFixed(3); });
+      const w = bouncy(cl((t - 31.05) / 0.8));
+      wa.style.transform = `translateY(${(1 - w) * 80}px) scale(${lerp(0.85, 1, w)})`; wa.style.opacity = cl(w * 3).toFixed(3);
+      const c = snap(cl((t - 33.4) / 0.7));
+      cdc.style.transform = `perspective(800px) rotateX(${(1 - c) * 80}deg)`; cdc.style.opacity = cl(c * 3).toFixed(3);
+    });
+    S.in("#fpG", 33.7, "fade");
+    S.cue(T.FG + 0.55, "sparkle", 0.6); S.cue(T.FG + 1.25, "pop", 0.6); S.cue(T.FG + 1.4, "pop", 0.6); S.cue(31.1, "chime", 0.8); S.cue(33.45, "pop");
+  });
+</script>
+</body>
+</html>
