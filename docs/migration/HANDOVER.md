@@ -6,7 +6,7 @@ Detailed history: `PROGRESS.md` (newest at the bottom), operations: `docs/OPS_LO
 ## Where things stand (11 Dec 2026) — read this block first; the older blocks below are history where they differ
 - **21 Dec 2026 release (owner's go + Allow, 16:16–16:19Z):** `main` = 0fe0c3c3 (backend deployed, `prodcheck` clean: 100
   functions, no errors in 6 h). **Android 1.0.62 (62)** released on Play production at 100 % (run 50848736291), in Google's
-  review (22 Dec 22:15 UTC: public page still 1.0.61); `published.txt` moves to 1.0.62 when it is public. **iOS 1.0.6 (build
+  review (23 Dec 10:15 UTC: public page still 1.0.61; owner to look at Play Console › Publishing overview); `published.txt` moves to 1.0.62 when it is public. **iOS 1.0.6 (build
   35) live** (READY_FOR_SALE 22 Dec, ios-inspect 51031268294; submitted with run 50858570729) on iPhone and iPad. In it: the five texts, Explore filters, Maximum capacity, the blurred photo
   from launch through every page, the tablet layout on (Android tablets + iPad; phones on their side stay phones).
 - Google reinstated the project on 9 Dec ("fix any outstanding issues"): the remaining steps are the owner's console steps,

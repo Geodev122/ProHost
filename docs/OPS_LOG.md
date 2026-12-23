@@ -1658,3 +1658,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 22 Dec 2026 22:13 UTC — Play probe 51183596668: production 1.0.62 (62) completed, public store page still "1.0.61 · updated on
   Dec 14, 2026" (about 30 h in Google's review; 1.0.60 and 1.0.61 took about a day). `published.txt` stays 1.0.61; next check
   23 Dec 10:13 UTC. The review state itself shows only in Play Console › Publishing overview (owner).
+- 23 Dec 2026 10:15 UTC — Play probe 51306694247: production 1.0.62 (62) completed, public store page still "1.0.61 · updated on
+  Dec 14, 2026" (about 42 h; longer than 1.0.60 / 1.0.61). Owner told: the review state, and whether Managed publishing waits for
+  his Publish click, show in Play Console › Publishing overview. `published.txt` stays 1.0.61; next check 24 Dec 10:13 UTC.
