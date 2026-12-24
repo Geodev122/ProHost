@@ -415,8 +415,14 @@ if want("subscriptions"):
                 # taking the first record read an old price as current after a price change (23 Nov 2026 doubling).
                 today_ = time.strftime("%Y-%m-%d", time.gmtime())
                 started = sorted(((c.get("attributes", {}).get("startDate") or "", points_.get(((c.get("relationships", {}).get("subscriptionPricePoint", {}).get("data")) or {}).get("id"))) for c in cur), key=lambda t: t[0])
-                started = [t for t in started if t[0] <= today_]
+                records_ = started
+                started = [t for t in records_ if t[0] <= today_]
                 now_usd = started[-1][1] if started else None
+                # A change already scheduled for a later date (approved subscriptions need a start date) counts as done.
+                ahead_ = [t for t in records_ if t[0] > today_ and t[1] is not None and abs(float(t[1]) - float(usd)) < 0.001]
+                if ahead_ and os.environ.get("ASC_REPRICE_ALL") != "1":
+                    same(f'{p["productId"]} prices (USA {now_usd}, {usd} scheduled from {ahead_[0][0]})')
+                    continue
                 # ASC_REPRICE_ALL=1 re-sends every country (a run cut off half way left some on the old price).
                 if now_usd is not None and abs(float(now_usd) - float(usd)) < 0.001 and os.environ.get("ASC_REPRICE_ALL") != "1":
                     same(f'{p["productId"]} prices (USA {now_usd})')
@@ -437,9 +443,19 @@ if want("subscriptions"):
                 print(f'PLAN    {p["productId"]} price ${usd} in the USA and Apple\'s equivalent in {len(targets) - 1} other countries')
                 continue
             ok, bad, first_err = 0, 0, ""
-            for terr, point in targets:
-                status, data = api.request("POST", "/v1/subscriptionPrices", {"data": {"type": "subscriptionPrices", "attributes": {"preserveCurrentPrice": preserve},
+            # A price change on an APPROVED subscription needs a start date (without one Apple answers 409 "Initial price cannot
+            # be created again after subscription is approved", 24 Dec 2026): today (UTC), or tomorrow if Apple refuses today.
+            start_ = time.strftime("%Y-%m-%d", time.gmtime()) if preserve else None
+            def post_price(terr, point, start):
+                attrs = {"preserveCurrentPrice": preserve, **({"startDate": start} if start else {})}
+                return api.request("POST", "/v1/subscriptionPrices", {"data": {"type": "subscriptionPrices", "attributes": attrs,
                     "relationships": {"subscription": rel("subscriptions", s["id"]), "subscriptionPricePoint": rel("subscriptionPricePoints", point), "territory": rel("territories", terr)}}})
+            for terr, point in targets:
+                status, data = post_price(terr, point, start_)
+                if start_ and ok == 0 and status not in (200, 201) and "date" in json.dumps(data or {}).lower():
+                    start_ = time.strftime("%Y-%m-%d", time.gmtime(time.time() + 86400))
+                    print(f'INFO    {p["productId"]}: Apple refused today as the start date; using {start_}')
+                    status, data = post_price(terr, point, start_)
                 if status in (200, 201):
                     ok += 1
                 else:
@@ -447,7 +463,7 @@ if want("subscriptions"):
                     first_err = first_err or f"{terr} HTTP {status}: " + "; ".join(str(e.get("detail")) for e in (data or {}).get("errors", []))[:300]
                     if ok == 0 and bad >= 3:
                         break  # nothing is being accepted: stop instead of 175 identical errors
-            print(f'DONE    {p["productId"]} price ${usd}: {ok} of {len(targets)} countries' + (f", {bad} refused (first: {first_err})" if bad else ""))
+            print(f'DONE    {p["productId"]} price ${usd}: {ok} of {len(targets)} countries' + (f" from {start_}" if start_ else "") + (f", {bad} refused (first: {first_err})" if bad else ""))
             if ok == 0:
                 failures.append(p["productId"] + " price")
 
