@@ -73,7 +73,7 @@
         "referenceName": "ProHost Premium 1 listing Monthly",
         "period": "ONE_MONTH",
         "groupLevel": 4,
-        "usd": "4.49",
+        "usd": "8.99",
         "name": {
           "en-US": "1 listing Monthly",
           "ar-SA": "إعلان واحد شهري"
@@ -88,7 +88,7 @@
         "referenceName": "ProHost Premium 1 listing Yearly",
         "period": "ONE_YEAR",
         "groupLevel": 3,
-        "usd": "44.99",
+        "usd": "89.99",
         "name": {
           "en-US": "1 listing Yearly",
           "ar-SA": "إعلان واحد سنوي"
