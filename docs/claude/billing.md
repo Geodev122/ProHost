@@ -19,8 +19,9 @@ catalog, no stored price and no admin package management: `package_plans` is ret
 app versions), `grantPackageToUser` is gone. Never reintroduce local plans, prices or durations.
 
 **Second tier (owner, 22 Nov 2026): ProHost Premium · 1 listing** — Play product `package_single_mrr` (base plans
-`single-monthly` $8.99, `single-yearly` $89.99 since 24 Dec 2026 (owner; $4.49 / $44.99 before, current subscribers keep
-theirs); created by Maintenance `singleplan`, dry run · `apply`, prices = Play's
+`single-monthly` $8.99, `single-yearly` $89.99 since 24 Dec 2026 on Play, 25 Dec on the App Store (owner; $4.49 / $44.99
+before, current subscribers keep theirs; Apple takes a price change on an APPROVED subscription only with a start date,
+tomorrow at the earliest, which `asc_prepare` now sends); created by Maintenance `singleplan`, dry run · `apply`, prices = Play's
 conversion of USD for Unlimited's countries; re-priced by Maintenance `singleprice` with the USD prices in its code,
 '8.99 89.99' dry run · '8.99 89.99 apply', current subscribers keep their price), App Store `prohost.single.monthly|yearly` in the same group (levels 4/3, below
 Unlimited; `asc_prepare` section `subscriptions`). `PlayCatalog.tierOf` / `productOf` (app) and `tierOf` / `listingLimitFor`

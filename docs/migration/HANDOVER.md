@@ -4,6 +4,8 @@ Read this, then CLAUDE.md (hard rules) and the topic file in `docs/claude/` for 
 Detailed history: `PROGRESS.md` (newest at the bottom), operations: `docs/OPS_LOG.md`, decisions: `DECISIONS.md`.
 
 ## Where things stand (11 Dec 2026) — read this block first; the older blocks below are history where they differ
+- **24 Dec 2026:** backend redeployed (agent knows 1.0.62); **Premium · 1 listing $8.99 / $89.99** for new subscribers (Play
+  now, App Store from 25 Dec; Unlimited unchanged). Records in OPS_LOG 24 Dec.
 - **21 Dec 2026 release (owner's go + Allow, 16:16–16:19Z):** `main` = 0fe0c3c3 (backend deployed, `prodcheck` clean: 100
   functions, no errors in 6 h). **Android 1.0.62 (62)** released on Play production at 100 % (run 50848736291), **live
   on Google Play** (public page 1.0.62 on 24 Dec, probe 51563282224; `published.txt` = 1.0.62). **iOS 1.0.6 (build

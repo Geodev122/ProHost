@@ -849,3 +849,4 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   iOS 1.0.6 build 35 submitted, WAITING_FOR_REVIEW, with iPhone + iPad screenshots.
 - 22 Dec 2026 — iOS 1.0.6 live (iPhone + iPad); Android 1.0.62 still in Google's review (public page 1.0.61).
 - 24 Dec 2026 — Android 1.0.62 live on Google Play (public page 1.0.62); `published.txt` 1.0.62. Both 21 Dec releases are live.
+- 24 Dec 2026 — Premium · 1 listing $8.99 / $89.99 for new subscribers: Play now, App Store from 25 Dec (owner's Allow); Maintenance `singleprice`, `asc_prepare` start dates.

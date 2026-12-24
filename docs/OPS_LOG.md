@@ -1680,3 +1680,16 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   Premium page at $4.49 / $44.99 (App Store screenshots change only with a new version). Prepared, not deployed: Maintenance
   `singleprice` (Play, prices in the code, dry run unless `apply`, offers with absolute prices scaled, free offers such as
   Red December follow the base price). Waiting for the owner's confirmed yearly figure ($89.99 or $79.99) and start date.
+- 24 Dec 2026 — **Premium · 1 listing re-priced** (owner's Allow 14:18Z: $8.99 a month, $89.99 a year, both stores, new
+  subscribers only, now; Unlimited unchanged; Red December stays first year free and renews at the new price; App Store
+  screenshots keep the old price until the next release). Backend deploy 51603132238 success (the `singleprice` task).
+  - Play: `singleprice "8.99 89.99"` dry run 51606271251, then `apply` 51606451506: single-monthly USD 4.49 → 8.99,
+    single-yearly 44.99 → 89.99, 174 regions (Play's conversion), regions version 2026/01; red-december is free and follows
+    the base price. Read back (dry run 51606629736): "already USD 8.99 / 89.99". Unlimited read back (`unlimitedprice` dry run
+    51607280441): "already USD 17.99 / 159.99".
+  - App Store: plan 51603176517 (4.49 → 8.99, 44.99 → 89.99, 174 other countries, existing subscribers keep theirs). The
+    first apply 51603904753 was refused with nothing changed (HTTP 409 "Initial price cannot be created again after
+    subscription is approved"): approved subscriptions need a start date. `asc_prepare` now sends one (today, else tomorrow);
+    Apple refused today, so apply 51604525867 set both prices in 175 of 175 countries **from 25 Dec 2026**. Read back (plan
+    51606754579): "USA 4.49, 8.99 scheduled from 2026-12-25" and "44.99, 89.99 scheduled from 2026-12-25"; Unlimited 17.99 / 159.99.
+  - Nobody pays for 1 listing on either store (the 4 Pro Hosts are admin grants), so no current price changed.

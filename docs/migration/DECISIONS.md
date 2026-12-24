@@ -260,3 +260,9 @@ had changed one digit on the profile and Delete account (15 renders, gate run 48
   the top bar, "Your ProHost agent prepared a listing for you · Review" (the shared `ProHostAlertBanner`, ✕ hides it for that draft
   on the device). Review opens the draft's Manage page for a Pro Host with a live plan, otherwise Premium first. It takes the place
   of the Red December line while it shows. No other screen changes; publishing stays the existing Edit → Publish.
+
+## 24 Dec 2026 — Premium · 1 listing price raised (owner, Allow 14:18Z)
+$4.49 / $44.99 → $8.99 a month / $89.99 a year in Google Play (24 Dec) and the App Store (from 25 Dec, Apple's earliest date),
+for new subscribers only; anyone subscribed keeps the old price. Unlimited stays $17.99 / $159.99. Red December stays "first
+year free" and renews at the new yearly price. No app release: every price is read from the stores. The App Store screenshots
+show the old price until the next release.
