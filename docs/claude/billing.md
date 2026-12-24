@@ -20,7 +20,8 @@ app versions), `grantPackageToUser` is gone. Never reintroduce local plans, pric
 
 **Second tier (owner, 22 Nov 2026): ProHost Premium · 1 listing** — Play product `package_single_mrr` (base plans
 `single-monthly` $4.49, `single-yearly` $44.99; created by Maintenance `singleplan`, dry run · `apply`, prices = Play's
-conversion of USD for Unlimited's countries), App Store `prohost.single.monthly|yearly` in the same group (levels 4/3, below
+conversion of USD for Unlimited's countries; re-priced by Maintenance `singleprice` with the USD prices in its code,
+'8.99 89.99' dry run · '8.99 89.99 apply', current subscribers keep their price), App Store `prohost.single.monthly|yearly` in the same group (levels 4/3, below
 Unlimited; `asc_prepare` section `subscriptions`). `PlayCatalog.tierOf` / `productOf` (app) and `tierOf` / `listingLimitFor`
 (server) tell the tiers apart; `isSupportedProduct` accepts both products. `grantProHost` mirrors `ownerListingLimit` (1, or
 removed for Unlimited / grants; server-only, rules + test) and moves extra published listings to Draft (newest kept,

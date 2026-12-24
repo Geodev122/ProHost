@@ -21,7 +21,7 @@ import "../lib/admin";
 import { lintOffers, readPlayCatalog, readSinglePlanCatalog } from "../billing/playCatalogLive";
 import { playOfferFix } from "../billing/playOfferFix";
 import { playSinglePlan } from "../billing/playSinglePlan";
-import { playUnlimitedPrice } from "../billing/playUnlimitedPrice";
+import { playSinglePrice, playUnlimitedPrice } from "../billing/playUnlimitedPrice";
 import { playRedDecember } from "../billing/playRedDecember";
 import { runAppleSync } from "../billing/appleServerApi";
 import { PACKAGE_NAME, getPlayPublisher } from "../billing/billingHelpers";
@@ -91,6 +91,7 @@ export const onMaintenanceRequest = onDocumentCreated(
           String(event.data?.get("arg") ?? "").split(":")[1] || undefined
         )
         : task === "playUnlimitedPrice" ? await playUnlimitedPrice(event.data?.get("arg") === "apply")
+        : task === "playSinglePrice" ? await playSinglePrice(String(event.data?.get("arg") ?? ""))
         : task === "playRedDecember" ? await playRedDecember(event.data?.get("arg") === "apply")
         : task === "appleSync" ? await runAppleSync("maintenance_apple_sync")
         : { error: `unknown task ${String(task)}` };

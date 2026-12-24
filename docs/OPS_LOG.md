@@ -1674,3 +1674,9 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   deployed 101 (mail extension), none missing, all nodejs22; indexes 7 READY; no function errors in 6 h; public pages 200; SEO 13
   URLs; RTDN self-test delivered. NIGHTHAWK's MEDIUM "orphaned module `sales/salesStatusEvents`" is a false positive (imported by
   `salesPush.ts` and `salesStatus.ts`).
+- 24 Dec 2026 — Owner (voice, 11:56–11:58Z, via his chat): raise "Premium · 1 listing" in both stores (about $9 a month; asked
+  whether that needs a release). Checked, read-only: no release needed (the app, website, emails and agent read every price from
+  the stores); no one pays for 1 listing on either store (the 4 Pro Hosts are admin grants); the iOS store screenshots show the
+  Premium page at $4.49 / $44.99 (App Store screenshots change only with a new version). Prepared, not deployed: Maintenance
+  `singleprice` (Play, prices in the code, dry run unless `apply`, offers with absolute prices scaled, free offers such as
+  Red December follow the base price). Waiting for the owner's confirmed yearly figure ($89.99 or $79.99) and start date.

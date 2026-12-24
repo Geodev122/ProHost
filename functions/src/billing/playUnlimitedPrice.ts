@@ -5,10 +5,11 @@
  * first year") are re-priced in the same proportion, so the discount stays 50 %; free trials and relative discounts
  * follow the base price by themselves. Play keeps current subscribers on the price they pay (their legacy price cohort)
  * until a price migration is started in Play Console, which this task never does. Dry run unless `apply`; idempotent.
+ * Maintenance `singleprice` re-prices "Premium · 1 listing" (`package_single_mrr`) the same way, with the prices in its code.
  */
 import type { androidpublisher_v3 } from "googleapis";
 import { PACKAGE_NAME, getPlayPublisher } from "./billingHelpers";
-import { PLAY_PRODUCT_ID } from "./playCatalog";
+import { PLAY_PRODUCT_ID, PLAY_SINGLE_PRODUCT_ID } from "./playCatalog";
 import { liveMonthlyPlan } from "./playOfferFix";
 
 type BasePlan = androidpublisher_v3.Schema$BasePlan;
@@ -55,14 +56,44 @@ export interface PriceStep { step: string; action: string; result: string }
 const usPrice = (bp: BasePlan) => bp.regionalConfigs?.find((r) => r.regionCode === "US")?.price ?? null;
 const fmt = (m?: Money | null) => (m ? `${m.currencyCode ?? ""} ${amount(m).toFixed(2)}` : "?");
 
-export async function playUnlimitedPrice(apply: boolean): Promise<{ apply: boolean; steps: PriceStep[] }> {
+export function playUnlimitedPrice(apply: boolean): Promise<{ apply: boolean; steps: PriceStep[] }> {
+  return playPlanPrice(PLAY_PRODUCT_ID, UNLIMITED_PRICES, apply);
+}
+
+/**
+ * Pure: Maintenance `singleprice` code → the new USD prices of "Premium · 1 listing" and whether to apply. The prices come
+ * from the code ("8.99 89.99", then "8.99 89.99 apply") so the owner's figures need no deploy; each is n.nn between 0.99
+ * and 999.99, and the yearly price is above the monthly one. Anything else is refused.
+ */
+export function parseSinglePriceArg(arg: string): { prices: { monthly: Money; yearly: Money }; apply: boolean } | { error: string } {
+  const parts = String(arg ?? "").trim().split(/\s+/).filter(Boolean);
+  const apply = parts[2] === "apply";
+  if (parts.length < 2 || parts.length > 3 || (parts.length === 3 && !apply)) {
+    return { error: "code must be '<monthly> <yearly>' (dry run) or '<monthly> <yearly> apply', e.g. '8.99 89.99'" };
+  }
+  const ok = (t: string) => /^\d{1,3}\.\d{2}$/.test(t) && Number(t) >= 0.99 && Number(t) <= 999.99;
+  if (!ok(parts[0]) || !ok(parts[1])) return { error: "each price must look like 8.99 (0.99 to 999.99 USD)" };
+  if (Number(parts[1]) <= Number(parts[0])) return { error: "the yearly price must be above the monthly price" };
+  return { prices: { monthly: usd(parts[0]), yearly: usd(parts[1]) }, apply };
+}
+
+/** Maintenance `singleprice` (owner, 24 Dec 2026): the same re-pricing as Unlimited, for `package_single_mrr`. */
+export async function playSinglePrice(arg: string): Promise<{ apply: boolean; steps: PriceStep[] }> {
+  const parsed = parseSinglePriceArg(arg);
+  if ("error" in parsed) return { apply: false, steps: [{ step: "code", action: "none", result: parsed.error }] };
+  return playPlanPrice(PLAY_SINGLE_PRODUCT_ID, parsed.prices, parsed.apply);
+}
+
+async function playPlanPrice(
+  productId: string, prices: { monthly: Money; yearly: Money }, apply: boolean,
+): Promise<{ apply: boolean; steps: PriceStep[] }> {
   const publisher = await getPlayPublisher();
   const steps: PriceStep[] = [];
-  const sub = (await publisher.monetization.subscriptions.get({ packageName: PACKAGE_NAME, productId: PLAY_PRODUCT_ID })).data;
+  const sub = (await publisher.monetization.subscriptions.get({ packageName: PACKAGE_NAME, productId })).data;
   const plans = sub.basePlans ?? [];
   const monthly = liveMonthlyPlan(plans);
   const yearly = plans.find((bp) => bp.state === "ACTIVE" && bp.autoRenewingBasePlanType?.billingPeriodDuration === "P1Y") ?? null;
-  const targets: Array<[BasePlan | null, Money, string]> = [[monthly, UNLIMITED_PRICES.monthly, "monthly"], [yearly, UNLIMITED_PRICES.yearly, "yearly"]];
+  const targets: Array<[BasePlan | null, Money, string]> = [[monthly, prices.monthly, "monthly"], [yearly, prices.yearly, "yearly"]];
 
   let regionsVersion: string | undefined;
   const factors: Record<string, number> = {};
@@ -89,7 +120,7 @@ export async function playUnlimitedPrice(apply: boolean): Promise<{ apply: boole
   const offerUpdates: Array<{ offer: Offer; phases: Offer["phases"] }> = [];
   for (const basePlanId of Object.keys(factors)) {
     const offers = (await publisher.monetization.subscriptions.basePlans.offers.list({
-      packageName: PACKAGE_NAME, productId: PLAY_PRODUCT_ID, basePlanId, pageSize: 100,
+      packageName: PACKAGE_NAME, productId, basePlanId, pageSize: 100,
     })).data.subscriptionOffers ?? [];
     for (const o of offers) {
       const phases = o.phases ?? [];
@@ -121,12 +152,12 @@ export async function playUnlimitedPrice(apply: boolean): Promise<{ apply: boole
   if (!apply || !changed) return { apply, steps };
   const version = regionsVersion ?? "2025/03";
   await publisher.monetization.subscriptions.patch({
-    packageName: PACKAGE_NAME, productId: PLAY_PRODUCT_ID, updateMask: "basePlans", "regionsVersion.version": version,
+    packageName: PACKAGE_NAME, productId, updateMask: "basePlans", "regionsVersion.version": version,
     requestBody: { ...sub, basePlans: updated },
   });
   for (const { offer, phases } of offerUpdates) {
     await publisher.monetization.subscriptions.basePlans.offers.patch({
-      packageName: PACKAGE_NAME, productId: PLAY_PRODUCT_ID, basePlanId: offer.basePlanId ?? "", offerId: offer.offerId ?? "",
+      packageName: PACKAGE_NAME, productId, basePlanId: offer.basePlanId ?? "", offerId: offer.offerId ?? "",
       updateMask: "phases", "regionsVersion.version": version, requestBody: { ...offer, phases, state: undefined },
     });
   }

@@ -1670,6 +1670,19 @@ async function unlimitedprice(db, arg) {
   });
 }
 
+// Owner, 24 Dec 2026: "Premium · 1 listing" re-priced on Play the same way, prices from the code: "8.99 89.99" is a dry run,
+// "8.99 89.99 apply" changes Play (new subscribers only; current ones keep their price cohort).
+async function singleprice(db, arg) {
+  const code = String(arg || "").trim();
+  const apply = /\sapply$/.test(code);
+  await step("playSinglePrice", async () => {
+    const res = await serverTask(db, "playSinglePrice", code);
+    if (!Array.isArray(res.steps)) throw new Error(`server answered: ${JSON.stringify(res).slice(0, 300)}`);
+    res.steps.forEach((s) => notice(`playSinglePrice ${s.step}: ${s.action} → ${s.result}`));
+    return `${apply ? "applied" : "dry run (code: '<monthly> <yearly> apply' to change Play)"}: ${res.steps.length} step(s)`;
+  });
+}
+
 // Owner, 1 Dec 2026: one Red December push to everyone without a live ProHost Premium plan (Specialists and lapsed hosts; admin
 // grants and paying members are skipped). Bilingual text (profiles hold no language). Stored in each in-app notification centre and
 // pushed to every signed-in device; a tap opens Premium. Dry run (counts) unless code "apply"; the marker doc
@@ -3089,6 +3102,7 @@ async function listingoptions(db) {
   else if (task === "playcatalog") await playcatalog(db);
   else if (task === "singleplan") await singleplan(db, arg);
   else if (task === "unlimitedprice") await unlimitedprice(db, arg);
+  else if (task === "singleprice") await singleprice(db, arg);
   else if (task === "reddecember") await reddecember(db, arg);
   else if (task === "campaignpush") await campaignpush(db, arg);
   else if (task === "profilereminder") await profilereminder(db, auth, arg);
