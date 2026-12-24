@@ -1665,3 +1665,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   updated on Dec 21, 2026" (about 66 h in Google's review) → `docs/release/published.txt` 1.0.62. The agent's release knowledge
   (`gen-agent-release.js`, run by `npm run build`) moves to 1.0.62 at the next functions deploy; the live `agentAdapter` was built
   with 1.0.60 on 21 Dec. iOS 1.0.6 live since 22 Dec.
+- 24 Dec 2026 — Owner (voice, 11:48–11:49Z): "no new release, just deploy the backend, the functions and everything", and re-run
+  Migration Checks. The 10:18 failure on 1190a26c ("Kotlin side of the vectors") was Maven Central answering HTTP 429 for a
+  Robolectric jar, not a test: failed job re-run. Agent release knowledge regenerated (1.0.62, 3 note blocks); `npm test` 349/349;
+  pushed to main → Backend deploy (functions, Firestore rules + indexes, Storage rules, Hosting). No store upload.
