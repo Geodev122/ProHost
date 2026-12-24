@@ -1661,3 +1661,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 23 Dec 2026 10:15 UTC — Play probe 51306694247: production 1.0.62 (62) completed, public store page still "1.0.61 · updated on
   Dec 14, 2026" (about 42 h; longer than 1.0.60 / 1.0.61). Owner told: the review state, and whether Managed publishing waits for
   his Publish click, show in Play Console › Publishing overview. `published.txt` stays 1.0.61; next check 24 Dec 10:13 UTC.
+- 24 Dec 2026 — **Both 21 Dec releases live.** Play probe 51563282224: production 1.0.62 (62), public store page "version 1.0.62 ·
+  updated on Dec 21, 2026" (about 66 h in Google's review) → `docs/release/published.txt` 1.0.62. The agent's release knowledge
+  (`gen-agent-release.js`, run by `npm run build`) moves to 1.0.62 at the next functions deploy; the live `agentAdapter` was built
+  with 1.0.60 on 21 Dec. iOS 1.0.6 live since 22 Dec.
