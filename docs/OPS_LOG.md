@@ -1669,3 +1669,8 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   Migration Checks. The 10:18 failure on 1190a26c ("Kotlin side of the vectors") was Maven Central answering HTTP 429 for a
   Robolectric jar, not a test: failed job re-run. Agent release knowledge regenerated (1.0.62, 3 note blocks); `npm test` 349/349;
   pushed to main → Backend deploy (functions, Firestore rules + indexes, Storage rules, Hosting). No store upload.
+  Result: Backend deploy 51579125706 success (Android build + tests, e2e flows, functions compile, rules tests, deploy); Migration
+  Checks 51579121272 success (all 3 jobs, incl. "Kotlin side of the vectors"). `prodcheck` 51580271596 clean: exported 100,
+  deployed 101 (mail extension), none missing, all nodejs22; indexes 7 READY; no function errors in 6 h; public pages 200; SEO 13
+  URLs; RTDN self-test delivered. NIGHTHAWK's MEDIUM "orphaned module `sales/salesStatusEvents`" is a false positive (imported by
+  `salesPush.ts` and `salesStatus.ts`).
