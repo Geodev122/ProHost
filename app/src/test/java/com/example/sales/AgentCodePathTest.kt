@@ -2,6 +2,7 @@ package com.example.sales
 
 import android.content.Intent
 import android.net.Uri
+import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import com.example.FakeFunctionsClient
 import com.example.data.firestore.FirestoreService
@@ -18,6 +19,7 @@ import com.example.util.InMemoryKeyValueStore
 import com.example.util.KeyValueStores
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -58,6 +60,8 @@ class AgentCodePathTest {
     }
 
     @After fun tearDown() {
+        // PendingAgentCode is one per process: a view model left running from here would take the next test's code.
+        vm.viewModelScope.cancel()
         PendingAgentCode.clear()
         KeyValueStores.open = openBefore
         RepositoryDefaults.functions = functionsBefore
