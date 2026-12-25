@@ -1693,3 +1693,14 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
     Apple refused today, so apply 51604525867 set both prices in 175 of 175 countries **from 25 Dec 2026**. Read back (plan
     51606754579): "USA 4.49, 8.99 scheduled from 2026-12-25" and "44.99, 89.99 scheduled from 2026-12-25"; Unlimited 17.99 / 159.99.
   - Nobody pays for 1 listing on either store (the 4 Pro Hosts are admin grants), so no current price changed.
+- 25 Dec 2026 — **YouTube Pro Host guides: remake started, then held** (owner, voice, via the coordinator session). The 8 guides
+  of 10 Dec show no price anywhere (voice, captions and every amount on screen checked frame by frame), but 1.0.62 / iOS 1.0.6
+  changed screens they show: the in-app photo background, the wizard's required Maximum capacity, the welcome title, Arabic tabs
+  and titles, the calendar legend "Available"/«متاح», "Monthly listing value". Owner (12:27Z): "وقّف، بدي جددهم", then
+  remake them only once the agents' referral-code work now in development is live, with the steps as they really are.
+  Kept: `TutorialData` (test-only, branch `claude/stoic-thompson-ejxi12` 34293890): the sample suite states capacity 2, a new
+  `listing_wizard_capacity` screen, the request push in Arabic for the Arabic set. The tutorial render run 51785457540 was
+  cancelled at the hold (a partial `refs/design-shots/tutorial-v3` of 5 files, overwritten by the next run). Voice quote sent,
+  nothing generated: English 2 lines (Chirp, no credits); Arabic Fadi 7 lines, 12 credits for all or 2 for the capacity line
+  alone, balance 3 (options A all / B capacity only + word cuts from the 10 Dec takes / C no voice for capacity). The 10 Dec
+  files and their Picsart links are unchanged. Not on main; nothing published.
