@@ -1696,3 +1696,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 25 Dec 2026 — Agent codes built on `claude/agent-codes` (owner, voice: start building). Nothing deployed, no store or live data
   touched. Checks: functions 299/299, rules 67/67, claim flow on the emulator 4/4. Each next step waits for the owner's go: merge and
   Backend deploy, the app release, then the Play offers and, once the new iOS version is live, the App Store ones.
+- 25 Dec 2026 — Agent papers, the two emails (`sendPaperMail`, `functions/src/sales/paperMail.ts`): deployed on the owner's go ("deploy
+  everything", 17:21). Only the console's server can ask for them, only with links to its own two pages; replies go to admin@pro-host.tech.
+  Nothing was sent. Before: main was a7a0cee. Checks: functions 303/303, 13 end-to-end checks with the console's real code.
