@@ -11,12 +11,6 @@ open class FakeFunctionsClient : FirebaseFunctionsClient() {
     override suspend fun setListingVerification(spaceId: String, verified: Boolean): Result<Unit> = Result.success(Unit)
     val joinClaims = mutableListOf<String>()
     override suspend fun claimJoinLink(token: String): Result<String> { joinClaims += token; return Result.success("linked") }
-    val agentCodeClaims = mutableListOf<Pair<String?, String>>()
-    var agentCodeReply = com.example.data.sales.AgentCodeReply(null, com.example.data.sales.AgentCodeState.NONE)
-    override suspend fun claimAgentCode(code: String?, source: String): Result<com.example.data.sales.AgentCodeReply> {
-        agentCodeClaims += code to source
-        return Result.success(agentCodeReply)
-    }
     override suspend fun recordAuditLog(actionType: String, details: String, severity: String): Result<Unit> = Result.success(Unit)
 
     /** Last changeSlotPrice payload; set [changeSlotPriceError] to make the call fail. */

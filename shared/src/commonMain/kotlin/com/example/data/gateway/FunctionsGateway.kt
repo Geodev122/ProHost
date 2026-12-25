@@ -43,18 +43,7 @@ interface FunctionsGateway {
      * The outcome: `linked`, `already_linked`, `expired` or `invalid`; a failure means "try again later".
      */
     suspend fun claimJoinLink(token: String): Result<String>
-    /**
-     * A sales agent's personal code (`claimAgentCode`, docs/SALES_API.md "Agent codes"): claims [code], or only reads what the Premium
-     * page shows when it is null. [source]: `link` (the agent's link or an install through it) or `typed`.
-     */
-    suspend fun claimAgentCode(code: String?, source: String): Result<com.example.data.sales.AgentCodeReply>
-    /** App Store (iOS): Apple's signed answer whether this account may take [productId]'s introductory offer (`appleOfferEligibility`). */
-    suspend fun appleOfferEligibility(productId: String, transactionId: String): Result<AppleOfferEligibility> =
-        Result.failure(UnsupportedOperationException("appleOfferEligibility is iOS only"))
 }
-
-/** [jws] is handed to StoreKit as it is; [eligible] says what it holds. */
-data class AppleOfferEligibility(val eligible: Boolean, val jws: String)
 
 /** What changeSlotPrice did. */
 data class SlotPriceChangeResult(val affected: Int, val now: Int, val nextTerm: Int, val keep: Int)

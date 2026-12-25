@@ -1693,6 +1693,3 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
     Apple refused today, so apply 51604525867 set both prices in 175 of 175 countries **from 25 Dec 2026**. Read back (plan
     51606754579): "USA 4.49, 8.99 scheduled from 2026-12-25" and "44.99, 89.99 scheduled from 2026-12-25"; Unlimited 17.99 / 159.99.
   - Nobody pays for 1 listing on either store (the 4 Pro Hosts are admin grants), so no current price changed.
-- 25 Dec 2026 — Agent codes built on `claude/agent-codes` (owner, voice: start building). Nothing deployed, no store or live data
-  touched. Checks: functions 299/299, rules 67/67, claim flow on the emulator 4/4. Each next step waits for the owner's go: merge and
-  Backend deploy, the app release, then the Play offers and, once the new iOS version is live, the App Store ones.

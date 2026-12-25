@@ -16,8 +16,6 @@ export interface PlayOrder {
   state?: string;
   total?: PlayMoney;
   tax?: PlayMoney;
-  /** What the store pays us for this order: after its fee, taxes and partial refunds, in the buyer's currency. */
-  developerRevenueInBuyerCurrency?: PlayMoney;
   createTime?: string;
   lastEventTime?: string;
   lineItems?: Array<{

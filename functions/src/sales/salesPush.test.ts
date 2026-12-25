@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  afterAttempt, ALERT_AFTER_MS, AMOUNT_WAIT_MS, beforeSend, beforeSendStatus, GIVE_UP_AFTER_MS, LedgerRow, linkOf, needsAlert, NET_WAIT_MS,
+  afterAttempt, ALERT_AFTER_MS, AMOUNT_WAIT_MS, beforeSend, beforeSendStatus, GIVE_UP_AFTER_MS, LedgerRow, linkOf, needsAlert,
   needsUserCode, newEntry, newStatusEntry, OutboxEntry, pushBody, pushSettingsFrom, RETRY_MS, shouldQueue, statusPushBody,
 } from "./salesPush";
 import { LISTING_SETTLE_MS } from "./salesStatusEvents";
@@ -131,26 +131,4 @@ test("before sending a status event: a listing only while it is still live, neve
   assert.equal(beforeSendStatus(lst, true, "https://c.example/b6", T), "send");
   assert.equal(beforeSendStatus(lst, false, "https://c.example/b6", T), "drop", "demoted or paused: not sent");
   assert.equal(beforeSendStatus(lst, false, "", T), "drop");
-});
-
-test("a Play payment waits for the store's net amount, then goes without it; the App Store never waits", () => {
-  const url = "https://c.example/b6";
-  assert.equal(beforeSend(entry(), row({ netMicros: null }), url, T + 1000), "hold");
-  assert.equal(beforeSend(entry(), row({ netMicros: null }), url, T + NET_WAIT_MS), "send");
-  assert.equal(beforeSend(entry(), row({ netMicros: 3_820_000 }), url, T), "send");
-  assert.equal(beforeSend(entry(), row({ netMicros: null, store: "app_store" }), url, T), "send");
-  assert.equal(beforeSend(entry(), row({ netMicros: null, type: "refund" }), url, T), "send");
-  assert.equal(beforeSend(entry(), row({ netMicros: null, test: true }), url, T), "send");
-  assert.equal(pushBody(row({ netMicros: 3_820_000 }), entry(), "U-AB12CD").net_micros, 3_820_000);
-  assert.equal(pushBody(row({ netMicros: null }), entry(), "U-AB12CD").net_micros, null);
-});
-
-test("an account linked with a code tells the console the code and the agent it had before", () => {
-  const l = linkOf({ agentId: "agent-7", leadId: "", userCode: "U-AB12CD", via: "code", code: "MAYA27", movedFrom: "agent-3" })!;
-  assert.deepEqual(l, { agentId: "agent-7", leadId: "", userCode: "U-AB12CD", code: "MAYA27", movedFrom: "agent-3" });
-  const body = statusPushBody(newStatusEntry({ status: "activated", key: "uid-1", at: T }, "uid-1", l, T), "U-AB12CD");
-  assert.equal(body.code, "MAYA27");
-  assert.equal(body.previous_agent_id, "agent-3");
-  assert.equal(body.lead_id, "");
-  assert.equal("code" in linkOf({ agentId: "a", leadId: "l", via: "admin_reassign", code: "MAYA27" })!, false, "moved by an admin: no longer the code's");
 });

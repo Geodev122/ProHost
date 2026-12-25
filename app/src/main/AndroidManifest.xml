@@ -122,11 +122,6 @@
                     android:scheme="https"
                     android:host="pro-host.tech"
                     android:pathPrefix="/join/" />
-                <!-- A sales agent's personal code link (DeepLinkRouter, PendingAgentCode). -->
-                <data
-                    android:scheme="https"
-                    android:host="pro-host.tech"
-                    android:pathPrefix="/c/" />
             </intent-filter>
 
             <!-- Email verification return link: prohost://verify-email/success

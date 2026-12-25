@@ -138,10 +138,6 @@
         "destination": "/join.html"
       },
       {
-        "source": "/c/**",
-        "destination": "/code.html"
-      },
-      {
         "source": "/admin",
         "destination": "/admin.html"
       },

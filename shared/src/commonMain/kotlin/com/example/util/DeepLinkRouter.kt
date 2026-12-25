@@ -7,8 +7,6 @@ package com.example.util
  *  - https://pro-host.tech/listing/{spaceId}?room={roomId}  → listing page ([ListingDeepLink])
  *  - https://pro-host.tech/join/{token}                      → a sales agent's WhatsApp join link: the token waits in
  *                                                               [com.example.data.sales.PendingJoinLink] until the person is registered
- *  - https://pro-host.tech/c/{CODE}                          → Premium with a sales agent's code
- *                                                               ([com.example.data.sales.PendingAgentCode])
  *  - prohost://verify-email/success                         → "email verified" return
  *  - prohost://redeem?code=XXXX                             → Premium with the Redeem sheet pre-filled
  *  - prohost://{owner_subscriptions|profile|owner_hub|my_bookings|discovery} → that tab
@@ -30,20 +28,15 @@ object DeepLinkRouter {
         val promoCode: String? = null,
         /** A sales agent's join token (pro-host.tech/join/{token}); null when absent or malformed. Never logged. */
         val joinToken: String? = null,
-        /** A sales agent's personal code (pro-host.tech/c/{CODE}); null when absent or malformed. */
-        val agentCode: String? = null,
     )
 
     fun route(link: Link): Route {
         val isProhost = link.scheme == "prohost"
         val isShare = link.host == "pro-host.tech" && link.path?.startsWith("/listing/") == true
         val isJoin = link.scheme == "https" && link.host == "pro-host.tech" && link.path?.startsWith("/join/") == true
-        val isAgentCode = link.scheme == "https" && link.host == "pro-host.tech" && link.path?.startsWith("/c/") == true
-        val agentCode = if (isAgentCode) com.example.data.sales.AgentCodes.normalize(link.path) else null
         val source = when {
             isShare -> "share_link"
             isJoin -> "join_link"
-            isAgentCode -> "agent_code_link"
             isProhost && link.host == "verify-email" -> "email"
             isProhost && link.host == "redeem" -> "promo_link"
             isProhost -> "prohost_scheme"
@@ -55,14 +48,13 @@ object DeepLinkRouter {
         val tabFromHost = if (isProhost && !emailVerified) TAB_BY_HOST[link.host] else null
         return Route(
             source = source,
-            analyticsTarget = if (isShare) "space_details" else if (isJoin) "join" else if (isAgentCode) "agent_code" else link.host,
-            tab = tabFromHost ?: if (isRedeem || agentCode != null) "owner_subscriptions" else null,
+            analyticsTarget = if (isShare) "space_details" else if (isJoin) "join" else link.host,
+            tab = tabFromHost ?: if (isRedeem) "owner_subscriptions" else null,
             listing = ListingDeepLink.parse(link.scheme, link.host, link.path, link.room),
             emailVerified = emailVerified,
             isRedeem = isRedeem,
             promoCode = if (isRedeem) link.code else null,
             joinToken = if (isJoin) link.path?.removePrefix("/join/")?.trim('/')?.takeIf { JOIN_TOKEN.matches(it) } else null,
-            agentCode = agentCode,
         )
     }
 

@@ -26,8 +26,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
-import com.example.util.resumeOnce
 
 /**
  * ProHost Premium on iOS (StoreKit 2), the counterpart of Android's BillingController behind the shared [AppBilling] seam.
@@ -109,35 +107,7 @@ class IosAppBilling(
         val regular = _products.value.flatMap { it.offers }.firstOrNull { it.basePlanId == basePlanId && it.offerId == null }
             ?.phases?.lastOrNull()
         AnalyticsTracker.premiumCheckoutStarted(plan, regular?.micros, regular?.currency)
-        val hasIntro = _products.value.flatMap { it.offers }.any { it.basePlanId == basePlanId && it.offerId == AppleCatalog.INTRO_OFFER_ID }
-        if (!hasIntro) return purchase(basePlanId, plan, uid, "")
-        // Apple gives an introductory offer to every new customer unless the purchase says otherwise: the server signs who may take it.
-        scope.launch {
-            val wanted = offerChoice is OfferChoice.Specific
-            val signed = introEligibility(basePlanId)
-            if (signed == null || (wanted && !signed.eligible)) {
-                AnalyticsTracker.premiumPurchaseFailed(plan, "agent_code_offer")
-                _error.value = sharedText(if (wanted) "agent_code_offer_unavailable" else "app_store_purchase_failed")
-                return@launch
-            }
-            purchase(basePlanId, plan, uid, signed.jws)
-        }
-    }
-
-    private suspend fun introEligibility(productId: String): com.example.data.gateway.AppleOfferEligibility? = try {
-        val transactionId = suspendCancellableCoroutine { cont -> store.storeAppTransactionId { cont.resumeOnce(it) } }
-        if (transactionId.isBlank()) null
-        else repository.functionsClient.appleOfferEligibility(productId, transactionId)
-            .onFailure { AppLog.w(TAG, "appleOfferEligibility failed: ${it.message}") }.getOrNull()
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        AppLog.w(TAG, "Offer eligibility not read: ${e.message}")
-        null
-    }
-
-    private fun purchase(basePlanId: String, plan: String, uid: String, introEligibilityJws: String) {
-        store.purchaseStoreProduct(basePlanId, AppleCatalog.appAccountTokenFor(uid), introEligibilityJws) { reply ->
+        store.purchaseStoreProduct(basePlanId, AppleCatalog.appAccountTokenFor(uid)) { reply ->
             scope.launch {
                 when (reply.outcome) {
                     0 -> reply.transaction?.let { verify(it, fromCheckout = true, userInitiated = true) }

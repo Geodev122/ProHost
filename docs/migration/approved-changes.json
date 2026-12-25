@@ -16,8 +16,7 @@
     "my_rentals",
     "owner_analytics",
     "owner_hub",
-    "premium",
-    "redeem_code",
+    "premium_plans",
     "profile_details",
     "reject_request",
     "renting_progress",
@@ -50,7 +49,6 @@
     "manage_listing_small.png"
   ],
   "why": {
-    "premium, redeem_code": "Owner 25 Dec 2026: the Premium page gains a small \"Have a code?\" line for a sales agent's code (redeem_code renders over the same page).",
     "registration": "Owner 10 Dec 2026: sign-up is one screen, full name + WhatsApp (no photo, profession, country or area; terms line under Finish). registration = empty, _2 = filled in, _3 = number error.",
     "requirements_host": "Owner 10 Dec 2026 (sign-up change): hosting's country-and-city step gains 'Use my current location' (moved from sign-up).",
     "listing_wizard": "Owner 10 Dec 2026: listing is two steps, Your place (category, name, pin set where the map stops, address on one line, the rest folded under More details) and Divisions (whole place with its photos and price inline, or division cards); no cover photo; hours as whole-hour menus; one price for every time. _1 = new, _2 = More details open, _3 = Divisions, _3_empty = Divisions with no price. Owner 21 Dec 2026 (1.0.62): Maximum capacity shown and required unless rented per attendee.",

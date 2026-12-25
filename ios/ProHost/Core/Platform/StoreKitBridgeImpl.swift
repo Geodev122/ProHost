@@ -27,7 +27,7 @@ final class StoreKitBridgeImpl: NSObject, StoreKitBridge {
         }
     }
 
-    func purchaseStoreProduct(productId: String, appAccountToken: String, introEligibilityJws: String, completion: @escaping (StorePurchaseReply) -> Void) {
+    func purchaseStoreProduct(productId: String, appAccountToken: String, completion: @escaping (StorePurchaseReply) -> Void) {
         Task {
             let reply: StorePurchaseReply
             do {
@@ -37,12 +37,7 @@ final class StoreKitBridgeImpl: NSObject, StoreKitBridge {
                     await MainActor.run { completion(reply) }
                     return
                 }
-                var options: Set<Product.PurchaseOption> = [.appAccountToken(token)]
-                // The introductory offer goes only to accounts with an agent code; the server signed the answer.
-                if !introEligibilityJws.isEmpty {
-                    options.insert(.introductoryOfferEligibility(compactJWS: introEligibilityJws))
-                }
-                switch try await product.purchase(options: options) {
+                switch try await product.purchase(options: [.appAccountToken(token)]) {
                 case .success(let verification):
                     switch verification {
                     case .verified(let transaction):
@@ -63,14 +58,6 @@ final class StoreKitBridgeImpl: NSObject, StoreKitBridge {
                 reply = StorePurchaseReply(outcome: 3, transaction: nil, error: error.localizedDescription)
             }
             await MainActor.run { completion(reply) }
-        }
-    }
-
-    func storeAppTransactionId(completion: @escaping (String) -> Void) {
-        Task {
-            var id = ""
-            if case .verified(let transaction)? = try? await AppTransaction.shared { id = transaction.appTransactionID }
-            await MainActor.run { completion(id) }
         }
     }
 

@@ -58,8 +58,6 @@ object IosPlatformActions : PlatformActions {
         UIPasteboard.generalPasteboard.string = text
     }
 
-    override fun pasteText(): String? = UIPasteboard.generalPasteboard.string
-
     private fun present(controller: UIViewController) {
         val top = topViewController() ?: return
         presentAnchored(top, controller) // iPad: the sheet needs an anchor

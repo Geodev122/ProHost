@@ -271,47 +271,6 @@ class ProHostViewModel(
         }
     }
 
-    // A sales agent's personal code (docs/SALES_API.md "Agent codes"): one that came by link or install is handed to the server once the
-    // person is signed in with a complete profile; the Premium page reads the state and lets them type one. The server decides.
-    private val _agentCode = MutableStateFlow(com.example.data.sales.AgentCodeState.NONE)
-    val agentCode: StateFlow<com.example.data.sales.AgentCodeState> = _agentCode.asStateFlow()
-
-    init {
-        com.example.data.sales.PendingAgentCode.restore(com.example.util.nowMillis())
-        viewModelScope.launch {
-            combine(currentUser, com.example.data.sales.PendingAgentCode.code) { user, code ->
-                user?.id to (if (user != null && user.isProfileComplete()) code else null)
-            }.distinctUntilChanged().collect { (uid, code) ->
-                if (uid == null) _agentCode.value = com.example.data.sales.AgentCodeState.NONE
-                if (uid == null || code == null) return@collect
-                functionsClient.claimAgentCode(code, "link").onSuccess { reply ->
-                    com.example.data.sales.PendingAgentCode.clear()
-                    if (currentUser.value?.id == uid) _agentCode.value = reply.state
-                    com.example.util.AppLog.i("ProHostVM", "Agent code link: ${reply.outcome}")
-                    com.example.data.sales.AgentCodeReply.errorText(reply.outcome)?.let { com.example.ui.util.UiMessages.show(sharedText(it), long = true) }
-                }
-            }
-        }
-    }
-
-    /** Reads the account's code state for the Premium page (nothing is shown when it can't be read). */
-    fun refreshAgentCode() {
-        val uid = currentUser.value?.id ?: return
-        viewModelScope.launch {
-            functionsClient.claimAgentCode(null, "typed").onSuccess { if (currentUser.value?.id == uid) _agentCode.value = it.state }
-        }
-    }
-
-    /** A typed or pasted code; [done] gets the server's outcome, or null when it couldn't be asked. */
-    fun claimAgentCode(code: String, done: (outcome: String?) -> Unit) {
-        val uid = currentUser.value?.id
-        viewModelScope.launch {
-            val reply = functionsClient.claimAgentCode(code, "typed").getOrNull()
-            if (reply != null && currentUser.value?.id == uid) _agentCode.value = reply.state
-            done(reply?.outcome)
-        }
-    }
-
     // Pushes come in each person's app language (owner, 19 Dec 2026). The shell reports the language ([appLanguageChanged]); it is
     // saved as `appLanguage` on a signed-in, complete profile: once per run, and again when the person changes it. Nothing is shown.
     private val appLanguage = MutableStateFlow<String?>(null)

@@ -1,9 +1,9 @@
 """Fill App Store Connect for ProHost from ios/store/metadata.json. Idempotent; prints a plan and changes nothing unless --apply.
 
-    python3 scripts/ios/asc_prepare.py [--apply] [--only app,categories,info,version,capability,price,availability,nochina,build,age,testflight,subscriptions,review,betareview,tester,offers,screenshots,subreview,newversion,agentoffers]
+    python3 scripts/ios/asc_prepare.py [--apply] [--only app,categories,info,version,capability,price,availability,nochina,build,age,testflight,subscriptions,review,betareview,tester,offers,screenshots,subreview,newversion]
 
 Environment (optional, never printed): ASC_COPYRIGHT ("2026 Legal Name"), REVIEW_FIRST_NAME, REVIEW_LAST_NAME, REVIEW_PHONE, REVIEW_EMAIL,
-REVIEW_DEMO_USER, REVIEW_DEMO_PASSWORD, REVIEW_NOTES, SUBSCRIPTION_YEARLY_USD, AGENT_OFFERS. Sections whose inputs are missing are skipped with a note.
+REVIEW_DEMO_USER, REVIEW_DEMO_PASSWORD, REVIEW_NOTES, SUBSCRIPTION_YEARLY_USD. Sections whose inputs are missing are skipped with a note.
 Nothing here submits the app for review or makes anything public.
 """
 import argparse
@@ -13,7 +13,6 @@ import os
 import sys
 
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
-import agent_offers  # noqa: E402
 from asc_api import ASC  # noqa: E402
 
 ROOT = __file__.rsplit("/", 3)[0]
@@ -515,9 +514,8 @@ if want("tester"):
 
 # ---- introductory offers: none (owner, 1 Dec 2026: Red December, an offer code, is the only promotion). The launch
 # offers (monthly 1 month free, yearly first year at half price) are removed from every subscription; people who already
-# started one keep it. Never re-create them here: offers come from offerClaims.ts (RED_DECEMBER) only. Since 25 Dec 2026 the only
-# introductory offers are the agent codes' (section "agentoffers"), so this runs only when named in --only, never in a full run.
-if "offers" in ONLY:
+# started one keep it. Never re-create them here: offers come from offerClaims.ts (RED_DECEMBER) only.
+if want("offers"):
     group = next((g for g in get_all(f"/v1/apps/{APP}/subscriptionGroups?limit=20") if g["attributes"].get("referenceName") == META["subscriptions"]["groupReferenceName"]), None)
     subs = {x["attributes"]["productId"]: x for x in (get_all(f'/v1/subscriptionGroups/{group["id"]}/subscriptions?limit=50') if group else [])}
     for product, s in sorted(subs.items()):
@@ -538,66 +536,6 @@ if "offers" in ONLY:
         print(f'{"DONE   " if gone == len(existing_offers) else "FAILED "} {product}: introductory offer removed in {gone} of {len(existing_offers)} countries' + (f" · first error: {first_error}" if first_error else ""))
         if gone < len(existing_offers):
             failures.append(product + " intro offer removal")
-
-# ---- agent codes (docs/SALES_API.md): the first period cheaper on the one-listing plan, as Apple's introductory offer. The app takes it
-# only with the server's signed answer (appleOfferEligibility), but app versions before agent codes would give it to every new customer:
-# run it only once the release that carries agent codes is live. The percentages come in with the run (AGENT_OFFERS), never from here.
-if "agentoffers" in ONLY:
-    try:
-        wanted_ = agent_offers.parse(os.environ.get("AGENT_OFFERS"))
-    except ValueError as e:
-        sys.exit(f"FAILED  agent offers: {e}")
-    if wanted_ is None:
-        sys.exit("FAILED  agent offers: AGENT_OFFERS is empty ('<monthly %> <yearly %>' or 'off')")
-    group = next((g for g in get_all(f"/v1/apps/{APP}/subscriptionGroups?limit=20") if g["attributes"].get("referenceName") == META["subscriptions"]["groupReferenceName"]), None)
-    subs = {x["attributes"]["productId"]: x for x in (get_all(f'/v1/subscriptionGroups/{group["id"]}/subscriptions?limit=50') if group else [])}
-    for i_, (product, length) in enumerate(agent_offers.AGENT_OFFER_PLANS):
-        s = subs.get(product)
-        if not s:
-            print(f"FAILED  {product}: not in the App Store"); failures.append(product + " agent offer")
-            continue
-        existing_offers = get_all(f'/v1/subscriptions/{s["id"]}/introductoryOffers?limit=200')
-        if wanted_ == "off":
-            if not existing_offers:
-                same(f"{product}: no agent offer")
-            for o in existing_offers:
-                write("DELETE", f'/v1/subscriptionIntroductoryOffers/{o["id"]}', None, f"{product}: agent offer removed ({o['id'][:6]}…)")
-            continue
-        if existing_offers:
-            same(f"{product}: an introductory offer is there in {len(existing_offers)} countries (switch it 'off' first to change it)")
-            continue
-        _, raw = api.request("GET", f'/v1/subscriptions/{s["id"]}/prices?filter[territory]=USA&include=subscriptionPricePoint&limit=50')
-        prices_ = {x["id"]: x["attributes"].get("customerPrice") for x in (raw or {}).get("included", []) if x.get("type") == "subscriptionPricePoints"}
-        records_ = [((r["attributes"].get("startDate") or ""), prices_.get(((r["relationships"].get("subscriptionPricePoint", {}).get("data")) or {}).get("id"))) for r in (raw or {}).get("data", [])]
-        price = agent_offers.price_in_force(records_, time.strftime("%Y-%m-%d", time.gmtime()))
-        points = [(x["id"], x["attributes"].get("customerPrice")) for x in get_all(f'/v1/subscriptions/{s["id"]}/pricePoints?filter[territory]=USA&limit=200')]
-        point = agent_offers.nearest_point(points, price, wanted_[i_]) if price else None
-        if not point:
-            print(f"FAILED  {product}: no price or no price point for {wanted_[i_]} % off"); failures.append(product + " agent offer")
-            continue
-        targets = [("USA", point[0])]
-        for eq in get_all(f"/v1/subscriptionPricePoints/{point[0]}/equalizations?include=territory&limit=200"):
-            terr = ((eq.get("relationships", {}).get("territory", {}).get("data")) or {}).get("id")
-            if terr and terr != "USA":
-                targets.append((terr, eq["id"]))
-        label = f"{product}: first period USD {point[1]:.2f} in place of {price:.2f} ({wanted_[i_]} % asked, {100 - point[1] * 100 / price:.1f} % real), new customers with an agent code"
-        if not args.apply:
-            print(f"PLAN    {label}, {len(targets)} countries")
-            continue
-        ok, first_error = 0, ""
-        for terr, pid in targets:
-            status, data = api.request("POST", "/v1/subscriptionIntroductoryOffers", {"data": {"type": "subscriptionIntroductoryOffers",
-                "attributes": {"duration": length, "offerMode": agent_offers.AGENT_OFFER_MODE, "numberOfPeriods": 1},
-                "relationships": {"subscription": rel("subscriptions", s["id"]), "territory": rel("territories", terr), "subscriptionPricePoint": rel("subscriptionPricePoints", pid)}}})
-            if status in (200, 201):
-                ok += 1
-            else:
-                first_error = first_error or f"{terr} HTTP {status}: " + "; ".join(str(e.get("detail")) for e in (data or {}).get("errors", []))[:300]
-                if ok == 0:
-                    break  # nothing is being accepted: stop instead of the same error for every country
-        print(f'{"DONE   " if ok == len(targets) else "FAILED "} {label}: {ok} of {len(targets)} countries' + (f" · first error: {first_error}" if first_error else ""))
-        if ok < len(targets):
-            failures.append(product + " agent offer")
 
 # --- media: App Store screenshots and the subscriptions' review screenshot -------------------------------------------------------------
 # Files: ios/store/screenshots/<locale>/*.jpg (scripts/ios/render_store_screenshots.js) and review/premium-plans.png.

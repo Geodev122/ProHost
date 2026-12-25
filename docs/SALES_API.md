@@ -98,29 +98,6 @@ Status, 14 Dec 2026:
   the approval: the server's publish check then stamps `approvedByHostAt` once (also server-only). `getStatus` counts the listing
   under `published` from then on.
 
-## Agent codes (`functions/src/sales/agentCodes.ts`; built 25 Dec 2026, **not live**)
-Every agent has one personal code and link. The server makes the code when the console creates the agent; nobody types or picks one.
-- **Code:** first name + digits (`MAYA27`), link `https://pro-host.tech/c/MAYA27`, stored in `sales_codes/{CODE}`.
-- **Link:** opens the app (App Links / Universal Links) with the code filled in and locked. Without the app, the page
-  `public/code.html` shows the code and the store buttons: Android gets it back through the Play install referrer; the iPhone page
-  copies it and the app has a Paste button (Apple passes nothing through an install, so this step can't be guaranteed there).
-- **`claimAgentCode` (callable):** links the account to the code's agent (`sales_attributions/{uid}`, `via: "code"`, `code`,
-  `source`). Rules: only before the first store subscription; one code per account, the first stays; the code's owner gets the
-  account also when another agent had it (the old link goes to `previous`); at most 20 tries per account per hour. It answers
-  `outcome` (`linked`, `already_linked`, `locked`, `not_new`, `invalid`) and what the Premium page shows. An account its agent
-  linked by hand gets that agent's code by itself.
-- **Discount:** only in the stores, on the plan that carries an offer; the code never holds a price or a percentage.
-  - Google Play: offers tagged `promo` + `agent-code`, one per base plan, shared by all agents (Maintenance `agentoffers`:
-    `<single|unlimited> <monthly %> <yearly %> [apply]`, `… off [apply]`). App versions before agent codes never show them.
-  - App Store: Apple's introductory offer, on the one-listing plan (`asc_prepare.py` section `agentoffers`, percentages in
-    `AGENT_OFFERS`). The app sends the server's signed answer with each purchase (`appleOfferEligibility`), so only accounts with a
-    code get it. **App versions before agent codes don't, so create it only after the release with agent codes is live.**
-- **Admin ops** (`as_admin: true`, no `lead_id` needed): `ensureAgentCode {name}` → `{code, url, label, active, created,
-  created_at}` (again answers the same code); `setAgentCode {active}` switches it for new people; `retagAgent` may leave
-  `to_lead_id` out.
-- **Pushed events:** a linked account's events carry `code` and `previous_agent_id`; payments carry `net_micros`, the store's own
-  figure of what it pays out (Google Play; waits up to 26 h for it), `null` for the App Store, which states the price only.
-
 ## Verified payments ledger (`sales_payments`, both stores; the B6 source)
 - **Writers:** only the server handlers, after the store has verified the event.
 - **Google Play** (`playBillingRtdn`):
@@ -261,8 +238,7 @@ Without `apply`, each form is a dry run. The values are run parameters and never
 | Collection | Holds |
 |---|---|
 | `sales_api_log` | the call log |
-| `sales_attributions/{uid}` | `agentId`, `leadId`, `userCode`, `via`, `at`; with a code also `code`, `source`, `previous[]`. One agent per account. |
-| `sales_codes/{CODE}` | `code`, `agentId`, `label` (first name), `active`, `createdAt`, `updatedAt` |
+| `sales_attributions/{uid}` | `agentId`, `leadId`, `userCode`, `via`, `at`. One agent per account. |
 | `sales_payments/{eventId}` | the ledger |
 | `sales_invites/{invite_id}` | `channel`, `uid`, `userCode`, `agentId`, `leadId`, `hint` (masked), `createdAt`, `expiresAt`, `sends[]`; a phone invite also `tokenHash` and, once claimed, `uid`, `userCode`, `joinedAt`. No name is stored. An email link's token is kept only as a hash in `auth_password_invites/{uid}` (category `sales_invite`). |
 | `sales_outbox/{eventId}` | the B6 queue: `uid`, `agentId`, `leadId`, `userCode`, `state` (pending, sent, expired), `attempts`, `createdAt`, `nextAt`, `firstFailAt`, `lastStatus`, `lastError` (an HTTP status or error kind, never a body), `sentAt`, `alertedAt`, `leaseUntil`; a status event also `kind: "status"`, `status`, `at`, `inviteId`, `channel`, `listingId` (server-side only, never sent), `listingCode` (a payment entry has no `kind` and points at its ledger row) |

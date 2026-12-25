@@ -13,10 +13,6 @@
      {
       "/": "/join/*",
       "comment": "a sales agent's WhatsApp join link: the app keeps the token until the person is registered"
-     },
-     {
-      "/": "/c/*",
-      "comment": "a sales agent's personal code link: the app keeps the code and opens Premium"
      }
     ]
    }

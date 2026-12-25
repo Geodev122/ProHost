@@ -312,7 +312,7 @@ describe("workspace_listings", () => {
     }
   });
   test("sales agent API collections are server-only, even for admins and the account they are about", async () => {
-    for (const [col, id] of [["sales_api_log", "c1"], ["sales_attributions", SPEC], ["sales_payments", "gp:GPA.1"], ["sales_invites", "i1"], ["sales_outbox", "gp:GPA.1"], ["sales_rate", "agent-1_2026121412"], ["sales_codes", "MAYA27"]]) {
+    for (const [col, id] of [["sales_api_log", "c1"], ["sales_attributions", SPEC], ["sales_payments", "gp:GPA.1"], ["sales_invites", "i1"], ["sales_outbox", "gp:GPA.1"], ["sales_rate", "agent-1_2026121412"]]) {
       await assertFails(getDoc(doc(specCtx(), col, id)));
       await assertFails(setDoc(doc(specCtx(), col, id), { uid: SPEC, agentId: "agent-1" }));
       await assertFails(getDoc(doc(adminCtx(), col, id)));

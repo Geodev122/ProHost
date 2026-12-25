@@ -207,7 +207,6 @@ dependencies {
   implementation(libs.play.app.update.ktx)
   implementation(libs.play.billing)
   implementation(libs.play.billing.ktx)
-  implementation(libs.play.installreferrer)
   implementation(libs.play.integrity)
   implementation(libs.play.services.location)
   implementation(libs.maps.compose)

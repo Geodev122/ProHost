@@ -34,15 +34,8 @@ interface StoreKitBridge {
     /** Products for [ids]; [error] is "" on success. */
     fun loadStoreProducts(ids: List<String>, completion: (products: List<StoreProductReply>, error: String) -> Unit)
 
-    /**
-     * Buys [productId] tagged with [appAccountToken] (a UUID string) and finishes the transaction once StoreKit verified it.
-     * [introEligibilityJws] is the server's signed answer whether this account may take the plan's introductory offer
-     * (`appleOfferEligibility`); "" for a plan without one.
-     */
-    fun purchaseStoreProduct(productId: String, appAccountToken: String, introEligibilityJws: String, completion: (StorePurchaseReply) -> Unit)
-
-    /** The App Store's id for this customer's copy of the app (`AppTransaction.appTransactionID`), "" when StoreKit can't say. */
-    fun storeAppTransactionId(completion: (String) -> Unit)
+    /** Buys [productId] tagged with [appAccountToken] (a UUID string) and finishes the transaction once StoreKit verified it. */
+    fun purchaseStoreProduct(productId: String, appAccountToken: String, completion: (StorePurchaseReply) -> Unit)
 
     /** The current, verified subscription entitlements (`Transaction.currentEntitlements`). */
     fun currentStoreEntitlements(completion: (List<StoreTransactionReply>) -> Unit)

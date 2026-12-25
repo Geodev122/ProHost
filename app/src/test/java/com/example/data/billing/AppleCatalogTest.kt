@@ -23,18 +23,13 @@ class AppleCatalogTest {
 
     @Test
     fun storeProductsBecomeTwoPlansWithOffers() {
-        val hidden = AppleCatalog.asPlayProduct(
+        val play = AppleCatalog.asPlayProduct(
             listOf(
                 product(AppleCatalog.PRODUCT_MONTHLY, "P1M", 8_990_000, Triple(0, "P1M", 1)),
                 product(AppleCatalog.PRODUCT_YEARLY, "P1Y", 79_990_000, Triple(39_990_000, "P1Y", 1)),
                 product("other.product", "P1M", 1_000_000),
             )
         )!!
-        // Without an agent code the introductory offers stay off the plan cards.
-        assertNull(PlayOfferText.preferredOffer(hidden, AppleCatalog.PRODUCT_MONTHLY)?.offerId)
-        assertEquals(OfferChoice.Preferred, AgentOffer.choiceFor(hidden, AppleCatalog.PRODUCT_YEARLY))
-        val play = AgentOffer.reveal(listOf(hidden), active = true).single()
-        assertEquals(OfferChoice.Specific(AppleCatalog.INTRO_OFFER_ID), AgentOffer.choiceFor(play, AppleCatalog.PRODUCT_YEARLY))
         assertEquals(PlayCatalog.PRODUCT_ID, play.productId)
         assertEquals(4, play.offers.size)
         val kinds = PlayOfferText.plansByKind(play)
