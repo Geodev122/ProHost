@@ -25,6 +25,7 @@ import {
   inviteByPhone, listInvites, PhoneInviteOutcome, resendEmailInvite, resendPhoneInvite, SENDS_PER_DAY, sendsToday,
 } from "./salesInvites";
 import { DISPLAY_CODES_COLLECTION } from "../lib/displayCode";
+import { CodeRow, codeView, ensureAgentCode, setCodeActive } from "./agentCodes";
 import { createDraft, DraftFields, draftFieldsOf, DRAFTS_PER_ACCOUNT_PER_DAY, PhotoKind, photosOf, recentDrafts, todayUtc } from "./salesDrafts";
 
 export const SALES_DOC = "sales_adapter";
@@ -64,11 +65,12 @@ const ID = /^[A-Za-z0-9._:-]{1,80}$/;
 
 export interface CallContext { agentId: string; leadId: string; asAdmin: boolean }
 
-export function contextOf(args: Record<string, unknown>): CallContext {
+/** [leadOptional]: calls about an agent, not a lead (agent codes; moving an account that came with a code). */
+export function contextOf(args: Record<string, unknown>, leadOptional = false): CallContext {
   const agentId = str(args.agent_id);
   const leadId = str(args.lead_id);
   if (!ID.test(agentId)) throw new SalesError(400, "agent_id_required", "agent_id required (1-80 of A-Z a-z 0-9 . _ : -)");
-  if (!ID.test(leadId)) throw new SalesError(400, "lead_id_required", "lead_id required (1-80 of A-Z a-z 0-9 . _ : -)");
+  if (!ID.test(leadId) && !(leadOptional && leadId === "")) throw new SalesError(400, "lead_id_required", "lead_id required (1-80 of A-Z a-z 0-9 . _ : -)");
   return { agentId, leadId, asAdmin: args.as_admin === true };
 }
 
@@ -110,19 +112,24 @@ export interface SalesDeps {
   /** B4: writes the photos and a new DRAFT listing; returns its L- code. */
   createDraft: (uid: string, ownerName: string, fields: DraftFields, photos: Array<{ bytes: Buffer; kind: PhotoKind }>, agent: Attribution, now: number) => Promise<string>;
   log: (entry: { op: string; ctx: CallContext | null; codes: string[]; outcome: string; now: number }) => Promise<void>;
+  /** Agent codes (agentCodes.ts): the agent's code, made now when they have none; and switching it on or off. */
+  ensureCode: (agentId: string, name: string, now: number) => Promise<{ row: CodeRow; created: boolean }>;
+  setCodeActive: (agentId: string, active: boolean, now: number) => Promise<CodeRow | null>;
   /** B5: links the account in one transaction (tagDecision) and returns the decision and the attribution that holds now. */
   tag: (req: TagRequest, reassign: boolean, now: number) => Promise<{ decision: TagDecision; holder: Attribution }>;
 }
 
 const obj = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
 
-export const OPS = ["version", "lookupUser", "getStatus", "tagAgent", "retagAgent", "inviteAccount", "resendInvite", "getInvites", "createDraftListing"] as const;
+export const OPS = ["version", "lookupUser", "getStatus", "tagAgent", "retagAgent", "inviteAccount", "resendInvite", "getInvites", "createDraftListing", "ensureAgentCode", "setAgentCode"] as const;
+/** Ops about an agent rather than one lead: `lead_id` may be left out. */
+const LEAD_OPTIONAL = new Set<unknown>(["ensureAgentCode", "setAgentCode", "retagAgent"]);
 
 /** Runs one operation (pure dispatch; unit-tested with fakes). Returns the result and the account codes it touched. */
 export async function runSalesOp(op: unknown, rawArgs: unknown, deps: SalesDeps, now: number): Promise<{ result: unknown; codes: string[]; ctx: CallContext | null }> {
   const args = obj(rawArgs);
   if (op === "version") return { result: { version: SALES_API_VERSION, ops: OPS }, codes: [], ctx: null };
-  const ctx = contextOf(args);
+  const ctx = contextOf(args, LEAD_OPTIONAL.has(op));
   switch (op) {
     // B1: masked pre-link lookup, rate-limited per agent.
     case "lookupUser": {
@@ -163,7 +170,8 @@ export async function runSalesOp(op: unknown, rawArgs: unknown, deps: SalesDeps,
       if (reassign) {
         if (!ctx.asAdmin) throw new SalesError(403, "admin_only", "retagAgent needs as_admin");
         toAgent = str(args.to_agent_id); toLead = str(args.to_lead_id); reason = str(args.reason).slice(0, 200);
-        if (!ID.test(toAgent) || !ID.test(toLead)) throw new SalesError(400, "bad_target", "to_agent_id and to_lead_id required (1-80 of A-Z a-z 0-9 . _ : -)");
+        // An account that came with a code has no lead: it may move without one.
+        if (!ID.test(toAgent) || (toLead !== "" && !ID.test(toLead))) throw new SalesError(400, "bad_target", "to_agent_id required, to_lead_id optional (1-80 of A-Z a-z 0-9 . _ : -)");
         if (!reason) throw new SalesError(400, "reason_required");
       }
       const user = (await deps.usersByCode([code])).get(code);
@@ -234,6 +242,22 @@ export async function runSalesOp(op: unknown, rawArgs: unknown, deps: SalesDeps,
       const ownerName = typeof user.profile?.fullName === "string" && user.profile.fullName.trim() ? user.profile.fullName.trim() : (user.authName ?? "");
       const listingCode = await deps.createDraft(user.uid, ownerName, fields, photos, attr, now);
       return { result: { user_id: code, listing_id: listingCode, status: "DRAFT", photos: photos.length }, codes: [code], ctx };
+    }
+    // The agent's personal code and link. The console calls it when it creates an agent; again answers the same code.
+    case "ensureAgentCode": {
+      if (!ctx.asAdmin) throw new SalesError(403, "admin_only", "ensureAgentCode needs as_admin");
+      const name = str(args.name).replace(/\s+/g, " ").slice(0, 100);
+      if (name.length < 2) throw new SalesError(400, "bad_request", "name: 2-100 characters");
+      const { row, created } = await deps.ensureCode(ctx.agentId, name, now);
+      return { result: codeView(row, created), codes: [], ctx };
+    }
+    // Off: the code takes nobody new (an agent whose work ended). Accounts already linked stay.
+    case "setAgentCode": {
+      if (!ctx.asAdmin) throw new SalesError(403, "admin_only", "setAgentCode needs as_admin");
+      if (typeof args.active !== "boolean") throw new SalesError(400, "bad_request", "active: true or false");
+      const row = await deps.setCodeActive(ctx.agentId, args.active, now);
+      if (!row) throw new SalesError(404, "not_found", "this agent has no code");
+      return { result: codeView(row, false), codes: [], ctx };
     }
     default:
       throw new SalesError(400, "unknown_op");
@@ -324,6 +348,8 @@ export const LIVE_SALES_DEPS: SalesDeps = {
   resendPhoneInvite,
   recentDrafts,
   createDraft,
+  ensureCode: (agentId, name, now) => ensureAgentCode(agentId, name, now),
+  setCodeActive: (agentId, active, now) => setCodeActive(agentId, active, now),
   tag: async (req, reassign, now) => {
     const db = getFirestore();
     const ref = db.collection(ATTRIBUTIONS).doc(req.uid);
@@ -360,7 +386,7 @@ async function settings(now: number): Promise<SalesSettings> {
 
 /** Best-effort context for the log of a refused or failed call. */
 const ctxForLog = (args: unknown): CallContext | null => {
-  try { return contextOf(obj(args)); } catch { return null; }
+  try { return contextOf(obj(args), true); } catch { return null; }
 };
 
 export const salesAdapter = onRequest({ ...runAs("admin"), cors: false, memory: "512MiB", timeoutSeconds: 60 }, async (req, res) => {

@@ -27,7 +27,7 @@ import { esc } from "../lib/emailTemplates";
 import { sendPushToAdmins } from "../lib/push";
 import { getPlayPublisher, PACKAGE_NAME } from "../billing/billingHelpers";
 import { resolvePurchaseUid } from "../billing/purchaseLinks";
-import { beirutMonth, ledgerFromPlayVoided, PAYMENTS, PaymentEvent } from "./paymentsLedger";
+import { beirutMonth, completePlayAmounts, ledgerFromPlayVoided, PAYMENTS, PaymentEvent } from "./paymentsLedger";
 import { isPublishedListing, StatusFact, statusEventId, statusFactsAtLink, StatusKind } from "./salesStatusEvents";
 
 export const OUTBOX = "sales_outbox";
@@ -39,6 +39,8 @@ export const ALERT_AFTER_MS = 3 * 24 * 3600_000;
 export const GIVE_UP_AFTER_MS = 14 * 24 * 3600_000;
 /** A row stored before the store gave its amount waits this long for it, then goes with `amount: null`. */
 export const AMOUNT_WAIT_MS = 24 * 3600_000;
+/** A Play payment waits this long for the store's net amount (the daily sweep reads the order again), then goes with `net: null`. */
+export const NET_WAIT_MS = 26 * 3600_000;
 const LEASE_MS = 2 * 60_000;
 const TRIGGER_MAX_AGE_MS = 24 * 3600_000;
 const VOIDED_WINDOW_MS = 3 * 24 * 3600_000;
@@ -53,6 +55,9 @@ export interface Link {
   agentId: string;
   leadId: string;
   userCode: string | null;
+  /** Linked with an agent code: the code, and the agent the account had before, if any. */
+  code?: string;
+  movedFrom?: string | null;
 }
 
 export interface OutboxEntry {
@@ -80,6 +85,9 @@ export interface OutboxEntry {
   /** Server-side only: the listing re-checked before sending. Never sent. */
   listingId?: string | null;
   listingCode?: string | null;
+  /** The agent code the account was linked with (absent when it wasn't), and the agent it had before. */
+  code?: string;
+  movedFrom?: string | null;
 }
 
 export interface PushSettings {
@@ -108,7 +116,8 @@ export function linkOf(d: Record<string, unknown> | undefined): Link | null {
   const leadId = str(d?.leadId);
   if (!agentId) return null;
   const code = str(d?.userCode);
-  return { agentId, leadId, userCode: code || null };
+  const agentCode = d?.via === "code" ? str(d.code) : "";
+  return { agentId, leadId, userCode: code || null, ...(agentCode ? { code: agentCode, movedFrom: str(d?.movedFrom) || null } : {}) };
 }
 
 /** Only linked accounts' events go, and store test purchases only while `pushTest` is on (pure). */
@@ -132,6 +141,7 @@ export function newStatusEntry(fact: StatusFact, uid: string, link: Link, now: n
     sentAt: null, alertedAt: null, leaseUntil: 0,
     kind: "status", status: fact.status, at: fact.at, inviteId: fact.inviteId ?? null, channel: fact.channel ?? null,
     listingId: fact.listingId ?? null, listingCode: fact.listingCode ?? null,
+    ...(link.code ? { code: link.code, movedFrom: link.movedFrom ?? null } : {}),
   };
 }
 
@@ -152,6 +162,7 @@ export function statusPushBody(entry: OutboxEntry, userCode: string | null): Rec
     channel: entry.channel ?? null,
     listing_id: entry.listingCode ?? null,
     date: new Date(entry.at ?? entry.createdAt).toISOString(),
+    ...(entry.code ? { code: entry.code, previous_agent_id: entry.movedFrom ?? null } : {}),
   };
 }
 
@@ -172,6 +183,7 @@ export function pushBody(row: LedgerRow, entry: Pick<OutboxEntry, "agentId" | "l
     type: row.type,
     amount: micros === null ? null : micros / 1_000_000,
     amount_micros: micros,
+    ...(row.netMicros !== undefined ? { net_micros: row.netMicros } : {}),
     currency: row.currency ?? null,
     plan: row.tier,
     interval: row.interval ?? null,
@@ -190,7 +202,10 @@ export function beforeSend(entry: OutboxEntry, row: LedgerRow | null, pushUrl: s
   if (entry.state !== "pending" || entry.leaseUntil > now) return "skip";
   if (!row) return "drop";
   const waitingForAmount = row.amountMicros === null && row.type !== "cancellation" && now - (row.recordedAt ?? row.at) < AMOUNT_WAIT_MS;
-  if (waitingForAmount || !pushUrl) return "hold";
+  // Google gives our share with the order, sometimes a little later; the console pays agents from it.
+  const waitingForNet = row.store === "google_play" && row.netMicros === null && row.type !== "cancellation" && row.type !== "refund" &&
+    row.test !== true && now - (row.recordedAt ?? row.at) < NET_WAIT_MS;
+  if (waitingForAmount || waitingForNet || !pushUrl) return "hold";
   return "send";
 }
 
@@ -452,6 +467,7 @@ export const salesVoidedSweep = onSchedule(
       token = r.data.tokenPagination?.nextPageToken ?? undefined;
       if (!token) break;
     }
-    logger.info("sales_voided_sweep", { seen, known, checked: linked });
+    const amounts = await completePlayAmounts(Date.now() - VOIDED_WINDOW_MS);
+    logger.info("sales_voided_sweep", { seen, known, checked: linked, amountsWaiting: amounts.waiting, amountsCompleted: amounts.completed });
   }
 );

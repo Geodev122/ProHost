@@ -1836,6 +1836,18 @@ async function campaignpush(db, arg) {
   notice(`campaignpush: sent to ${ok} of ${targets.length} accounts (in-app + every device that allows notifications)`);
 }
 
+// The Google Play offers behind the agent codes (docs/SALES_API.md): code "<single|unlimited> <monthly %> <yearly %> [apply]" creates
+// them, "<single|unlimited> off [apply]" switches them off. Dry run without apply.
+async function agentoffers(db, arg) {
+  await step("playAgentOffers", async () => {
+    const res = await serverTask(db, "playAgentOffers", String(arg || ""));
+    if (!Array.isArray(res.steps)) throw new Error(`server answered: ${JSON.stringify(res).slice(0, 300)}`);
+    res.steps.forEach((s) => notice(`playAgentOffers ${s.step}: ${s.action} → ${s.result}`));
+    return `${res.apply ? "applied" : "dry run (add apply to change Play)"}: ${res.steps.length} step(s)`;
+  });
+  if (/\bapply$/.test(String(arg || "").trim())) await playcatalog(db);
+}
+
 // Owner, 1 Dec 2026: Red December is the only promo. Creates + activates the Play offer red-december (1-listing yearly plan,
 // first year free, new customers) and deactivates every other ACTIVE offer on both products. Dry run unless code "apply".
 async function reddecember(db, arg) {
@@ -3104,6 +3116,7 @@ async function listingoptions(db) {
   else if (task === "unlimitedprice") await unlimitedprice(db, arg);
   else if (task === "singleprice") await singleprice(db, arg);
   else if (task === "reddecember") await reddecember(db, arg);
+  else if (task === "agentoffers") await agentoffers(db, arg);
   else if (task === "campaignpush") await campaignpush(db, arg);
   else if (task === "profilereminder") await profilereminder(db, auth, arg);
   else if (task === "clearsaves") await clearsaves(db, arg);

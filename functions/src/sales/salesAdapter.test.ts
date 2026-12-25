@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { LOOKUPS_PER_HOUR, runSalesOp, SalesDeps, SalesError, salesRefusal, salesSettingsFrom, STATUS_MAX, tagDecision, UserRow } from "./salesAdapter";
 import { emailHint, phoneHint, userCodeOf, statusView } from "./salesView";
 import type { PaymentEvent } from "./paymentsLedger";
+import { codeBase, codeLabel, CodeRow } from "./agentCodes";
 import type { InviteRow } from "./salesInvites";
 
 const NOW = Date.UTC(2026, 11, 14, 12, 0, 0);
@@ -24,6 +25,7 @@ function fakeDeps(over: Partial<SalesDeps> = {}) {
   const attrs = new Map([["uid-a", { agentId: "agent-1", leadId: "lead-1" }], ["uid-c", { agentId: "agent-2", leadId: "lead-9" }]]);
   let slots = 0;
   let inviteSlots = 0;
+  const codes = new Map<string, CodeRow>();
   const invites = new Map<string, InviteRow>();
   const joined = new Set<string>(["uid-a", "uid-b", "uid-c"]);
   const mails: string[] = [];
@@ -65,6 +67,19 @@ function fakeDeps(over: Partial<SalesDeps> = {}) {
     createDraft: async (uid, ownerName, fields, photos, agent) => {
       drafts.push({ uid, ownerName, title: fields.title, photos: photos.length, agentId: agent.agentId });
       return `L-DRAFT${drafts.length}`;
+    },
+    ensureCode: async (agentId, name, now) => {
+      const had = codes.get(agentId);
+      if (had) return { row: had, created: false };
+      const row = { code: `${codeBase(name)}27`, agentId, label: codeLabel(name), active: true, createdAt: now, updatedAt: now };
+      codes.set(agentId, row);
+      return { row, created: true };
+    },
+    setCodeActive: async (agentId, active, now) => {
+      const row = codes.get(agentId);
+      if (!row) return null;
+      Object.assign(row, { active, updatedAt: now });
+      return row;
     },
     tag: async (req, reassign) => {
       const existing = attrs.get(req.uid) ?? null;
@@ -256,4 +271,26 @@ test("B3 inviteAccount by phone: a 24 h WhatsApp join link and no account; resen
   await assert.rejects(runSalesOp("resendInvite", { ...CTX, invite_id: "inv_phone001" }, deps, NOW + 2000), (e: SalesError) => e.code === "already_joined");
   const list = (await runSalesOp("getInvites", CTX, deps, NOW + 3000)).result as { invites: Array<Record<string, unknown>> };
   assert.deepEqual(list.invites.map((i) => [i.channel, i.user_id, i.status]), [["phone", "U-PHONE1", "joined"]]);
+});
+
+test("agent codes: the console asks once, the server makes the code; asking again answers the same one", async () => {
+  const { deps } = fakeDeps();
+  const ADMIN = { agent_id: "agent-1", as_admin: true };
+  const first = (await runSalesOp("ensureAgentCode", { ...ADMIN, name: "Maya  Example" }, deps, NOW)).result;
+  assert.deepEqual(first, { code: "MAYA27", url: "https://pro-host.tech/c/MAYA27", label: "Maya", active: true, created: true, created_at: new Date(NOW).toISOString() });
+  assert.deepEqual((await runSalesOp("ensureAgentCode", { ...ADMIN, name: "Another Name" }, deps, NOW + 5)).result, { ...(first as object), created: false });
+  assert.equal(((await runSalesOp("setAgentCode", { ...ADMIN, active: false }, deps, NOW + 9)).result as { active: boolean }).active, false);
+  await assert.rejects(runSalesOp("ensureAgentCode", { agent_id: "agent-1", name: "Maya" }, deps, NOW), (e: SalesError) => e.code === "admin_only");
+  await assert.rejects(runSalesOp("setAgentCode", { agent_id: "agent-1", active: false }, deps, NOW), (e: SalesError) => e.code === "admin_only");
+  await assert.rejects(runSalesOp("setAgentCode", { ...ADMIN, active: "no" }, deps, NOW), (e: SalesError) => e.code === "bad_request");
+  await assert.rejects(runSalesOp("setAgentCode", { agent_id: "agent-9", as_admin: true, active: true }, deps, NOW), (e: SalesError) => e.code === "not_found");
+  await assert.rejects(runSalesOp("ensureAgentCode", { ...ADMIN, name: " " }, deps, NOW), (e: SalesError) => e.code === "bad_request");
+});
+
+test("an account that came with a code moves without a lead", async () => {
+  const { deps, attrs } = fakeDeps();
+  const r = (await runSalesOp("retagAgent", { agent_id: "agent-1", as_admin: true, user_id: "U-AAAAAA", to_agent_id: "agent-2", reason: "agreed" }, deps, NOW)).result;
+  assert.equal((r as { reassigned: boolean }).reassigned, true);
+  assert.deepEqual(attrs.get("uid-a"), { agentId: "agent-2", leadId: "" });
+  await assert.rejects(runSalesOp("retagAgent", { agent_id: "agent-1", as_admin: true, user_id: "U-AAAAAA", to_agent_id: "agent-2", to_lead_id: "a/b", reason: "x" }, deps, NOW), (e: SalesError) => e.code === "bad_target");
 });

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { appleEvents, beirutMonth, playEvents, refundEvents } from "./paymentsLedger";
+import { appleEvents, beirutMonth, playEvents, playNet, refundEvents } from "./paymentsLedger";
 import { moneyMicros, PlayOrder } from "../billing/playOrders";
 import type { PlaySubscription } from "../billing/playSubscription";
 
@@ -106,4 +106,21 @@ test("App Store refund, cancellation, sandbox and non-payment notifications", ()
   assert.equal(sandbox.test, true);
   const [freeYear] = appleEvents("u1", { ...tx, revocationDate: undefined, price: 0 }, "OFFER_REDEEMED", "", T);
   assert.equal(freeYear.amountMicros, 0);
+});
+
+test("net amount: Google Play's own figure, never a guess", () => {
+  const usd = (units: string, nanos = 0) => ({ currencyCode: "USD", units, nanos });
+  const net = { ...ORDER, developerRevenueInBuyerCurrency: usd("38", 241_500_000) };
+  assert.equal(playNet(net), 38_241_500);
+  const [e] = playEvents({ uid: "u1", purchaseToken: "tok", notificationType: 4, eventMillis: T, sub: SUB, order: net });
+  assert.equal(e.netMicros, 38_241_500);
+  assert.equal(playNet(ORDER), null, "not given yet");
+  assert.equal(playNet({ ...net, state: "PARTIALLY_REFUNDED" }), null, "already less a refund that has its own row");
+  assert.equal(playNet({ ...net, developerRevenueInBuyerCurrency: { currencyCode: "EUR", units: "30" } }), null);
+  assert.equal(playNet({ ...net, developerRevenueInBuyerCurrency: usd("45") }), null, "never more than was paid");
+  assert.equal(playNet({ ...ORDER, total: usd("0") }), 0, "a free period");
+  const [waiting] = playEvents({ uid: "u1", purchaseToken: "tok", notificationType: 4, eventMillis: T, sub: SUB, order: null });
+  assert.equal(waiting.netMicros, null);
+  const [a] = appleEvents("u1", { transactionId: "1", originalTransactionId: "1", productId: "prohost.single.yearly", purchaseDate: T, price: 44990, currency: "USD" }, "", "", T);
+  assert.equal(a.netMicros, null, "Apple's signed data has the price only");
 });

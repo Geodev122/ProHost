@@ -30,6 +30,11 @@ export interface PaymentEvent {
   /** Amount in micros of [currency] (1 USD = 1,000,000); 0 for a free period or a cancellation; null while unknown. */
   amountMicros: number | null;
   currency: string | null;
+  /**
+   * What the store pays us for this payment (after its fee and taxes), in micros of [currency]: Google Play's own figure. Null while
+   * unknown and always null for the App Store, whose signed data has the price only. Absent on refunds, cancellations and old rows.
+   */
+  netMicros?: number | null;
   productId: string;
   /** Play base plan, or the App Store product id. */
   planId: string | null;
@@ -83,6 +88,16 @@ export interface PlayInput {
 const PAID_STATES = new Set(["PROCESSED", "PENDING_REFUND", "PARTIALLY_REFUNDED", "REFUNDED"]);
 const REFUNDED_STATES = new Set(["REFUNDED", "PARTIALLY_REFUNDED"]);
 
+/** Our share of an order as Google Play states it; null once a refund touched it (the refund has its own row), or when not given. */
+export function playNet(order: PlayOrder): number | null {
+  if (order.state && order.state !== "PROCESSED") return null;
+  const total = moneyMicros(order.total);
+  if (total === 0) return 0;
+  const net = moneyMicros(order.developerRevenueInBuyerCurrency);
+  const sameCurrency = order.developerRevenueInBuyerCurrency?.currencyCode === order.total?.currencyCode;
+  return net !== null && total !== null && sameCurrency && net > 0 && net <= total ? net : null;
+}
+
 /** The ledger rows one verified Play subscription notification makes (pure; unit-tested). */
 export function playEvents(p: PlayInput): PaymentEvent[] {
   const { sub, order } = p;
@@ -105,6 +120,7 @@ export function playEvents(p: PlayInput): PaymentEvent[] {
         ...base, eventId: `gp:${orderId}`, type: p.notificationType === PLAY_PURCHASED ? "purchase" : "renewal",
         amountMicros: orderMatches ? moneyMicros(order!.total) : null,
         currency: orderMatches ? order!.total?.currencyCode ?? null : null,
+        netMicros: orderMatches ? playNet(order!) : null,
         at, month: beirutMonth(at), ref: orderId, verifiedBy: orderMatches ? "play_orders_api" : "play_rtdn",
       }];
     }
@@ -189,7 +205,7 @@ export function appleEvents(uid: string, tx: AppleTx, type: string, subtype: str
   if (!paymentTypes.has(type) || tx.revocationDate) return [];
   const at = tx.purchaseDate ?? signedMillis;
   const isFirst = !tx.originalTransactionId || tx.originalTransactionId === transactionId;
-  return [{ ...base, eventId: `as:${transactionId}`, type: isFirst ? "purchase" : "renewal", amountMicros: micros, currency, at, month: beirutMonth(at), ref: transactionId, verifiedBy: "apple_jws" }];
+  return [{ ...base, eventId: `as:${transactionId}`, type: isFirst ? "purchase" : "renewal", amountMicros: micros, currency, netMicros: micros === 0 ? 0 : null, at, month: beirutMonth(at), ref: transactionId, verifiedBy: "apple_jws" }];
 }
 
 /**
@@ -206,8 +222,13 @@ export async function recordPayment(e: PaymentEvent, now = Date.now()): Promise<
       tx.create(ref, { ...e, userCode: typeof code === "string" ? code : null, recordedAt: now });
       return true;
     }
+    const net = typeof e.netMicros === "number" && typeof snap.get("netMicros") !== "number" ? { netMicros: e.netMicros } : {};
     if (snap.get("amountMicros") === null && e.amountMicros !== null) {
-      tx.update(ref, { amountMicros: e.amountMicros, currency: e.currency, verifiedBy: e.verifiedBy, completedAt: now });
+      tx.update(ref, { amountMicros: e.amountMicros, currency: e.currency, verifiedBy: e.verifiedBy, ...net, completedAt: now });
+      return true;
+    }
+    if ("netMicros" in net && snap.get("currency") === e.currency) {
+      tx.update(ref, { ...net, completedAt: now });
       return true;
     }
     return false;
@@ -245,6 +266,29 @@ export async function ledgerFromPlayNotification(p: Omit<PlayInput, "order">): P
   } catch (err) {
     logger.warn(`sales ledger (play): ${(err as Error).message.slice(0, 160)}`);
   }
+}
+
+/**
+ * Reads again the Play orders of the last days whose amount or net amount the store had not given yet, and completes their rows.
+ * Run by the daily sweep (salesPush.ts). Returns how many rows were completed.
+ */
+export async function completePlayAmounts(since: number, now = Date.now()): Promise<{ waiting: number; completed: number }> {
+  const db = getFirestore();
+  const snap = await db.collection(PAYMENTS).where("at", ">=", since).limit(500).get();
+  let waiting = 0, completed = 0;
+  for (const d of snap.docs) {
+    const row = d.data() as PaymentEvent;
+    if (row.store !== "google_play" || (row.type !== "purchase" && row.type !== "renewal")) continue;
+    if (row.amountMicros !== null && row.netMicros !== null) continue;
+    waiting++;
+    const order = await readOrder(row.ref);
+    if (!order || order.orderId !== row.ref || (order.state && !PAID_STATES.has(order.state))) continue;
+    const amountMicros = moneyMicros(order.total);
+    if (amountMicros === null) continue;
+    const next: PaymentEvent = { ...row, amountMicros, currency: order.total?.currencyCode ?? null, netMicros: playNet(order), verifiedBy: "play_orders_api" };
+    if (await recordPayment(next, now)) completed++;
+  }
+  return { waiting, completed };
 }
 
 /** A Play voided-purchase notification: the refund is recorded only if the order itself says it was refunded. Never throws. */

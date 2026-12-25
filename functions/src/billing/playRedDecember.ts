@@ -50,20 +50,20 @@ export function campaignOffer(basePlan: BasePlan): Offer {
   };
 }
 
-/** Pure: the ACTIVE offers to switch off — every one except the campaign offer. */
+/** Pure: the ACTIVE offers to switch off: every one except the campaign offer and the agent-code offers (playAgentOffers.ts, off by their own task). */
 export function offersToDeactivate(offers: Offer[]): Offer[] {
-  return offers.filter((o) => o.state === "ACTIVE" && !(
+  return offers.filter((o) => o.state === "ACTIVE" && !(o.offerTags ?? []).some((t) => t.tag === "agent-code") && !(
     o.productId === RED_DECEMBER.playProductId && o.basePlanId === RED_DECEMBER.playBasePlanId && o.offerId === RED_DECEMBER.playOfferId
   ));
 }
 
-const reason = (e: unknown) => {
+export const playReason = (e: unknown) => {
   const err = e as { code?: number; status?: number; message?: string };
   const status = err?.code ?? err?.status;
   return `${status ? `HTTP ${status}: ` : ""}${String(err?.message ?? e).slice(0, 600)}`;
 };
 
-async function listOffers(publisher: androidpublisher_v3.Androidpublisher, productId: string): Promise<Offer[]> {
+export async function listOffers(publisher: androidpublisher_v3.Androidpublisher, productId: string): Promise<Offer[]> {
   const out: Offer[] = [];
   let pageToken: string | undefined;
   do {
@@ -77,7 +77,7 @@ async function listOffers(publisher: androidpublisher_v3.Androidpublisher, produ
 }
 
 /** Creates [offer], trying each regions version and dropping regions Play no longer bills. Returns the dropped regions. */
-async function createOffer(publisher: androidpublisher_v3.Androidpublisher, offer: Offer): Promise<string[]> {
+export async function createOffer(publisher: androidpublisher_v3.Androidpublisher, offer: Offer): Promise<string[]> {
   const dropped: string[] = [];
   let body = offer;
   let lastError: unknown = null;
@@ -124,7 +124,7 @@ export async function playRedDecember(apply: boolean): Promise<{ apply: boolean;
         await publisher.monetization.subscriptions.basePlans.offers.activate({ ...ids, requestBody: ids });
         steps.push({ step: "campaign", action, result: "ACTIVE" });
       } catch (e) {
-        steps.push({ step: "campaign", action, result: `failed — ${reason(e)}` });
+        steps.push({ step: "campaign", action, result: `failed — ${playReason(e)}` });
       }
     }
   } else {
@@ -138,7 +138,7 @@ export async function playRedDecember(apply: boolean): Promise<{ apply: boolean;
         await publisher.monetization.subscriptions.basePlans.offers.activate({ ...ids, requestBody: ids });
         steps.push({ step: "campaign", action, result: `created and ACTIVE${dropped.length ? ` (dropped regions Play no longer bills: ${dropped.join(", ")})` : ""}` });
       } catch (e) {
-        steps.push({ step: "campaign", action, result: `failed — ${reason(e)}` });
+        steps.push({ step: "campaign", action, result: `failed — ${playReason(e)}` });
       }
     }
   }
@@ -155,7 +155,7 @@ export async function playRedDecember(apply: boolean): Promise<{ apply: boolean;
       await publisher.monetization.subscriptions.basePlans.offers.deactivate({ ...offerIds, requestBody: offerIds });
       steps.push({ step: "others", action, result: "INACTIVE (current subscribers keep their terms)" });
     } catch (e) {
-      steps.push({ step: "others", action, result: `failed — ${reason(e)}` });
+      steps.push({ step: "others", action, result: `failed — ${playReason(e)}` });
     }
   }
   return { apply, steps };

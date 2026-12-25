@@ -22,6 +22,7 @@ revokeprohostrole admin
 salesadapter admin
 setaccountsuspended admin
 setlistingverification admin
+claimagentcode auth
 claimjoinlink auth
 clickemailotplink auth
 mailingadmincampaign auth
@@ -89,6 +90,7 @@ suggestschemaitem admin
 unblockuser admin
 expirestalebookingrequests triggers
 verifyappletransaction billing
+appleoffereligibility billing
 appstorenotifications billing
 applesyncjob billing
 onauthuserdeleted admin

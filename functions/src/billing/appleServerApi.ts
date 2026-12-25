@@ -19,9 +19,9 @@ import "../lib/admin";
 
 export const APPLE_IAP_CONFIG = "apple_iap";
 
-interface AppleKey { keyId: string; issuerId: string; privateKey: string }
+export interface AppleKey { keyId: string; issuerId: string; privateKey: string }
 
-async function appleKey(): Promise<AppleKey | null> {
+export async function appleKey(): Promise<AppleKey | null> {
   const d = (await getFirestore().collection("app_config").doc(APPLE_IAP_CONFIG).get()).data();
   if (!d || typeof d.keyId !== "string" || typeof d.issuerId !== "string" || typeof d.privateKey !== "string") return null;
   return { keyId: d.keyId, issuerId: d.issuerId, privateKey: d.privateKey };

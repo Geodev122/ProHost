@@ -63,6 +63,7 @@ export { websiteOfficeLead } from "./website/officeLeads";
 export { agentAdapter } from "./adapter/agentAdapter";
 export { salesAdapter } from "./sales/salesAdapter";
 export { claimJoinLink } from "./sales/joinLink";
+export { claimAgentCode } from "./sales/agentCodes";
 export { salesPaymentToConsole, salesLinkBackfill, salesPushRetry, salesVoidedSweep } from "./sales/salesPush";
 export { salesInvitedToConsole, salesActivatedToConsole, salesListingToConsole } from "./sales/salesStatus";
 export {
@@ -80,6 +81,7 @@ export { playBillingRtdn } from "./billing/playBillingRtdn";
 export { verifyAndRestorePurchase } from "./billing/verifyAndRestorePurchase";
 export { verifyAppleTransaction, appStoreNotifications } from "./billing/appleEndpoints";
 export { appleSyncJob } from "./billing/appleServerApi";
+export { appleOfferEligibility } from "./billing/appleOfferEligibility";
 export { retryPendingPlayActivations } from "./billing/retryPendingPlayActivations";
 export { billingSyncJob, runBillingSync } from "./billing/billingSyncJob";
 export {

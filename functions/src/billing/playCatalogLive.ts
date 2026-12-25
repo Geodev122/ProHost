@@ -197,7 +197,10 @@ export function lintOffers(basePlans: LiveBasePlan[], nowMillis: number, product
         }
         continue;
       }
-      if (!isCampaign(bp.basePlanId, o)) {
+      // The agents' offers (playAgentOffers.ts) are not a promotion of their own: the app shows them only with an agent code.
+      const forAgents = tags.includes("agent-code");
+      if (forAgents && !tags.includes(PROMO_TAG)) out.push(`${where}: agent offer without the ${PROMO_TAG} tag: older app versions would show it to everyone`);
+      if (!forAgents && !isCampaign(bp.basePlanId, o)) {
         out.push(`${where}: ACTIVE, but the only promotion now is ${RED_DECEMBER.name} — deactivate it (maintenance task reddecember)`);
       }
       const maxFree = tags.includes(PROMO_TAG) ? RED_DECEMBER.freeMonths : MAX_PLAIN_FREE_MONTHS;
@@ -212,7 +215,7 @@ export function lintOffers(basePlans: LiveBasePlan[], nowMillis: number, product
       if (o.eligibility.includes("any subscription in this app")) {
         out.push(`${where}: only for accounts that never had any subscription in this app — anyone who ever subscribed never sees it (use "never had this subscription")`);
       }
-      if (!tags.includes(PROMO_TAG)) continue;
+      if (forAgents || !tags.includes(PROMO_TAG)) continue;
       promos.push(where);
       if (!tags.some((t) => /^code-[a-z0-9]+$/.test(t))) out.push(`${where}: promo offer without a code-… tag (the app hides it)`);
       const ends = tags.find((t) => t.startsWith("ends-"));

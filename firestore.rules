@@ -730,6 +730,10 @@ service cloud.firestore {
     match /sales_rate/{id} {
       allow read, write: if false;
     }
+    // Agents' personal codes (functions/src/sales/agentCodes.ts): the app only asks the claimAgentCode callable.
+    match /sales_codes/{code} {
+      allow read, write: if false;
+    }
 
     // Default deny for anything not explicitly matched above.
     match /{document=**} {
