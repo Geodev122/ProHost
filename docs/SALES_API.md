@@ -121,6 +121,14 @@ Every agent has one personal code and link. The server makes the code when the c
 - **Pushed events:** a linked account's events carry `code` and `previous_agent_id`; payments carry `net_micros`, the store's own
   figure of what it pays out (Google Play; waits up to 26 h for it), `null` for the App Store, which states the price only.
 
+## Agent papers (25 Dec 2026)
+The console signs its agents' papers online (its `docs/AGENT_PAPERS.md`) and asks ProHost to send the two emails, whose words are in
+`functions/src/sales/paperMail.ts` (Arabic first, then English). Admin op, no `lead_id`: `sendPaperMail {kind, to, name, url,
+expires_at}` → `{queued}`.
+- `kind`: `sign` (the link to read and sign) or `account` (both are signed: the link to choose a password).
+- `url` must be the console's `/papers#<token>` or `/welcome#<token>`; anything else is `bad_request`. No password is ever emailed.
+- At most 8 emails an address a day and 40 an hour in all (`rate_limited`); `mail_not_queued` when the mail queue refused it.
+
 ## Verified payments ledger (`sales_payments`, both stores; the B6 source)
 - **Writers:** only the server handlers, after the store has verified the event.
 - **Google Play** (`playBillingRtdn`):
