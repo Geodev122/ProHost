@@ -942,13 +942,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The discount on your first payment is on the plans below."
+            "value": "The discount on your first payment shows next to the price of the plan it covers."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "خصم أول دفعة ظاهر على الخطط أدناه."
+            "value": "خصم أول دفعة ظاهر بجانب سعر الخطة التي يشملها."
           }
         }
       }

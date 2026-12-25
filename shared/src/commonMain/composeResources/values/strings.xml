@@ -1388,7 +1388,7 @@
     <string name="agent_code_paste">Paste</string>
     <string name="agent_code_active_x">%1$s's code is active</string>
     <string name="agent_code_active">Code %1$s is active</string>
-    <string name="agent_code_discount_below">The discount on your first payment is on the plans below.</string>
+    <string name="agent_code_discount_below">The discount on your first payment shows next to the price of the plan it covers.</string>
     <string name="agent_code_use_another">Use another code</string>
     <string name="agent_code_invalid">This code isn't valid. Check it and try again.</string>
     <string name="agent_code_not_new">Codes are for a first subscription only.</string>

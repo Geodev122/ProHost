@@ -1391,7 +1391,7 @@
     <string name="agent_code_paste">لصق</string>
     <string name="agent_code_active_x">كود %1$s مفعّل</string>
     <string name="agent_code_active">الكود %1$s مفعّل</string>
-    <string name="agent_code_discount_below">خصم أول دفعة ظاهر على الخطط أدناه.</string>
+    <string name="agent_code_discount_below">خصم أول دفعة ظاهر بجانب سعر الخطة التي يشملها.</string>
     <string name="agent_code_use_another">استخدام كود آخر</string>
     <string name="agent_code_invalid">هذا الكود غير صالح. تحقّق منه وحاول مجددًا.</string>
     <string name="agent_code_not_new">الكود مخصّص لأول اشتراك فقط.</string>
