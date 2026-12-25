@@ -77,6 +77,18 @@ class CallableFunctionsGatewayTest {
         )
     }
 
+    @Test fun agentCodeSendsTheCodeOrOnlyReads() = runBlocking {
+        val t = RecordingTransport(CallableReply(mapOf("outcome" to "linked", "code" to "MAYA27", "label" to "Maya", "eligible" to true, "locked" to true), null, null))
+        val reply = gw(t).claimAgentCode("MAYA27", "link").getOrThrow()
+        gw(t).claimAgentCode(null, "typed")
+        assertEquals("linked", reply.outcome)
+        assertEquals(com.example.data.sales.AgentCodeState("MAYA27", "Maya", eligible = true, locked = true), reply.state)
+        assertEquals(listOf<Triple<String, Map<String, Any?>?, Int>>(Triple("claimAgentCode", mapOf("code" to "MAYA27", "source" to "link"), 0), Triple("claimAgentCode", null, 0)), t.calls)
+        val apple = RecordingTransport(CallableReply(mapOf("eligible" to true, "jws" to "a.b.c"), null, null))
+        assertEquals(AppleOfferEligibility(true, "a.b.c"), gw(apple).appleOfferEligibility("prohost.single.monthly", "700").getOrThrow())
+        assertTrue(gw(RecordingTransport()).appleOfferEligibility("prohost.single.monthly", "700").isFailure)
+    }
+
     @Test fun exportMyDataReadsTheFileTextAndName() = runBlocking {
         val g = gw(RecordingTransport(CallableReply(mapOf("ok" to true, "fileName" to "prohost-data-2026-12-03.json", "json" to "{\n  \"schemaVersion\": 1\n}"), null, null)))
         val file = g.exportMyData().getOrThrow()

@@ -42,6 +42,7 @@ class MainActivity : ComponentActivity() {
         // Screenshots and screen recording are allowed on purpose (owner's choice): no FLAG_SECURE.
         enableEdgeToEdge()
         handleIncomingIntent(intent)
+        com.example.data.sales.InstallReferrerCode.readOnce(this)
 
         // Initialize Google Play In-App Updates safely
         try {
@@ -143,6 +144,8 @@ class MainActivity : ComponentActivity() {
         if (route.isRedeem) com.example.data.billing.PendingPromoCode.offer(route.promoCode)
         // A sales agent's WhatsApp join link (pro-host.tech/join/{token}): kept until the person is registered, then claimed.
         com.example.data.sales.PendingJoinLink.offer(route.joinToken, com.example.util.nowMillis())
+        // A sales agent's personal link (pro-host.tech/c/{CODE}): the same, and Premium opens.
+        com.example.data.sales.PendingAgentCode.offer(route.agentCode, com.example.util.nowMillis())
         route.tab?.let { targetTab = it }
     }
 

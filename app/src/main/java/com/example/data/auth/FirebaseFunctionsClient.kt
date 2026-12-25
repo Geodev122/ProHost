@@ -591,6 +591,20 @@ open class FirebaseFunctionsClient : com.example.data.gateway.FunctionsGateway {
         }
     }
 
+    /** A sales agent's personal code (functions/src/sales/agentCodes.ts); a null [code] only reads the account's state. */
+    override suspend fun claimAgentCode(code: String?, source: String): Result<com.example.data.sales.AgentCodeReply> {
+        return try {
+            val payload = if (code == null) null else mapOf("code" to code, "source" to source)
+            val reply = functions.getHttpsCallable("claimAgentCode").call(payload).await()
+            Result.success(com.example.data.sales.AgentCodeReply.from(reply.data as? Map<*, *>))
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(tag, "claimAgentCode failed: ${(e as? com.google.firebase.functions.FirebaseFunctionsException)?.code}")
+            Result.failure(e)
+        }
+    }
+
     companion object {
         /**
          * Reads the role custom claim from the given user's current ID token,

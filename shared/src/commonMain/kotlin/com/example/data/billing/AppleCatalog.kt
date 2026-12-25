@@ -46,7 +46,8 @@ object AppleCatalog {
     /**
      * The App Store products as the one [PlayProduct] the Premium page reads (product [PlayCatalog.PRODUCT_ID]): each
      * App Store product is a "base plan" (its id classifies monthly / yearly like a Play base plan id), its introductory
-     * offer an offer with the intro phase first and the regular price last, as Play orders phases.
+     * offer an offer with the intro phase first and the regular price last, as Play orders phases. The introductory offer needs an
+     * agent code ([AgentOffer]): it is the only one the App Store account sets up.
      */
     fun asPlayProducts(products: List<StoreProduct>): List<PlayProduct> = listOfNotNull(
         asPlayProduct(products.filter { PlayCatalog.tierOf(it.productId) == PlayCatalog.PlanTier.UNLIMITED }, PlayCatalog.PRODUCT_ID),
@@ -65,7 +66,7 @@ object AppleCatalog {
                 val intro = PlayOfferText.Phase(
                     p.introPriceMicros, p.currency, p.introFormattedPrice, p.introPeriod, p.introCycles.coerceAtLeast(1)
                 )
-                listOf(base, PlayOffer(p.productId, INTRO_OFFER_ID, emptyList(), p.productId, listOf(intro, regular)))
+                listOf(base, PlayOffer(p.productId, INTRO_OFFER_ID, AgentOffer.TAGS, p.productId, listOf(intro, regular)))
             }
         }
         return PlayProduct(playProductId, ours.first().description, offers)

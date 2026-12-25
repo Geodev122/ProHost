@@ -49,6 +49,9 @@ interface PlatformActions {
     /** Puts [text] on the clipboard under the user-visible [label]. */
     fun copyText(label: String, text: String)
 
+    /** The clipboard's text, only when the person pressed Paste (iPhone asks them first); null when there is none or it isn't supported. */
+    fun pasteText(): String? = null
+
     companion object {
         /** Registered once by `ProHostApplication`; tests set their own. */
         @Volatile

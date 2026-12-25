@@ -138,7 +138,13 @@ fun OwnerSubscriptionsScreen(
     }
     val billingError by viewModel.platformBilling.billingError.collectAsState()
     val billingSuccess by viewModel.platformBilling.billingSuccess.collectAsState()
-    val playBillingProducts by viewModel.platformBilling.playProducts.collectAsState()
+    val storeProducts by viewModel.platformBilling.playProducts.collectAsState()
+    // A sales agent's code: with one active, the store's new-customer offer for it shows on the plan cards (AgentOffer).
+    val agentCode by viewModel.agentCode.collectAsState()
+    val playBillingProducts = remember(storeProducts, agentCode.isActive) { com.example.data.billing.AgentOffer.reveal(storeProducts, agentCode.isActive) }
+    LaunchedEffect(currentUser?.id, currentUser?.ownerPackageId) {
+        if (currentUser != null && currentUser?.ownerPackageId == null) viewModel.refreshAgentCode()
+    }
     val billingConnected by viewModel.platformBilling.playBillingConnected.collectAsState()
     val playActivePurchases by viewModel.platformBilling.activePurchases.collectAsState()
     // The promo comes only from Play: the offer tagged `promo` that Play returned for this account (PlayPromo).
@@ -443,6 +449,21 @@ fun OwnerSubscriptionsScreen(
                 )
             }
         }
+        // "Have a code?" (owner, 25 Dec 2026): only for people who never had a plan; the server checks it.
+        if (currentUser != null && currentPlanId == null) {
+            item {
+                com.example.ui.components.AgentCodeCard(
+                    state = agentCode,
+                    discountShown = com.example.data.billing.AgentOffer.isOffered(premiumProduct),
+                    onApply = { code, done ->
+                        viewModel.claimAgentCode(code) { outcome ->
+                            done(com.example.data.sales.AgentCodeReply.errorText(outcome)?.let { sharedText(it) })
+                        }
+                    },
+                    onPaste = if (onAppStore) ({ com.example.ui.util.PlatformActions.current?.pasteText() }) else null
+                )
+            }
+        }
         // Billing connected but Play returned no product: Play Console / install problem, not loading.
         if (billingConnected && !pricesLoading && premiumProduct == null) {
             item {
@@ -551,7 +572,7 @@ fun OwnerSubscriptionsScreen(
                                 pendingBasePlanId = selectedPlan
                                 showKycDialog = true
                             } else if (purchaseHost != null) {
-                                viewModel.platformBilling.launchSubscription(purchaseHost, selectedPlan)
+                                viewModel.platformBilling.launchSubscription(purchaseHost, selectedPlan, com.example.data.billing.AgentOffer.choiceFor(premiumProduct, selectedPlan))
                             } else {
                                 UiMessages.show(sharedText("cannot_launch_google_play_on_this_device"))
                             }
@@ -624,7 +645,7 @@ fun OwnerSubscriptionsScreen(
                             if (pendingPromoCheckout && livePromo != null && livePromo.basePlanId == pid) {
                                 viewModel.platformBilling.launchPromoCheckout(purchaseHost, livePromo)
                             } else {
-                                viewModel.platformBilling.launchSubscription(purchaseHost, pid)
+                                viewModel.platformBilling.launchSubscription(purchaseHost, pid, com.example.data.billing.AgentOffer.choiceFor(premiumProduct, pid))
                             }
                         }
                     }
@@ -735,8 +756,17 @@ fun OwnerSubscriptionsScreen(
                         if (livePromo != null && canUsePromo && code.equals(livePromo.code, ignoreCase = true)) {
                             // The campaign code is a Play offer, not a Play promo code: checkout opens on the offer.
                             showPromoHowTo = true
-                        } else if (purchaseHost != null) {
-                            viewModel.platformBilling.openRedeemPromoCode(purchaseHost, code.ifBlank { null })
+                        } else {
+                            val openStore = { if (purchaseHost != null) viewModel.platformBilling.openRedeemPromoCode(purchaseHost, code.ifBlank { null }) }
+                            val agent = com.example.data.sales.AgentCodes.normalize(code)
+                            if (agent == null || currentPlanId != null) openStore()
+                            // An agent's code typed here works too; a code the server doesn't know goes to the store as before.
+                            else viewModel.claimAgentCode(agent) { outcome ->
+                                val error = com.example.data.sales.AgentCodeReply.errorText(outcome)
+                                if (error == null) UiMessages.show(sharedText("agent_code_active", agent))
+                                else if (outcome == com.example.data.sales.AgentCodeReply.INVALID) openStore()
+                                else UiMessages.show(sharedText(error), long = true)
+                            }
                         }
                     },
                     modifier = Modifier.fillMaxWidth()

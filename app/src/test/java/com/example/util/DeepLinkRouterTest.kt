@@ -38,6 +38,7 @@ class DeepLinkRouterTest {
             assertEquals("$name: isRedeem", expected.getValue("isRedeem").jsonPrimitive.boolean, route.isRedeem)
             assertEquals("$name: promoCode", expected.str("promoCode"), route.promoCode)
             assertEquals("$name: joinToken", expected.str("joinToken"), route.joinToken)
+            assertEquals("$name: agentCode", expected.str("agentCode"), route.agentCode)
         }
     }
 }

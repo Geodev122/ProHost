@@ -6,5 +6,6 @@ Disallow: /unsubscribe
 Disallow: /emaillink
 Disallow: /redeem
 Disallow: /join
+Disallow: /c/
 
 Sitemap: https://pro-host.tech/sitemap.xml

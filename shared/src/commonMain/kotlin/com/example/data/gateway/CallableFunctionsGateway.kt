@@ -116,4 +116,14 @@ class CallableFunctionsGateway(private val transport: CallableTransport) : Funct
     override suspend fun claimJoinLink(token: String): Result<String> = runCatching {
         call("claimJoinLink", mapOf("token" to token))["outcome"] as? String ?: "invalid"
     }
+
+    override suspend fun claimAgentCode(code: String?, source: String): Result<com.example.data.sales.AgentCodeReply> = runCatching {
+        com.example.data.sales.AgentCodeReply.from(call("claimAgentCode", if (code == null) null else mapOf("code" to code, "source" to source)))
+    }
+
+    override suspend fun appleOfferEligibility(productId: String, transactionId: String): Result<AppleOfferEligibility> = runCatching {
+        val data = call("appleOfferEligibility", mapOf("productId" to productId, "transactionId" to transactionId))
+        val jws = data["jws"] as? String ?: throw IllegalStateException("appleOfferEligibility returned no jws.")
+        AppleOfferEligibility(data["eligible"] == true, jws)
+    }
 }
