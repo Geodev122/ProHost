@@ -850,3 +850,7 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
 - 22 Dec 2026 — iOS 1.0.6 live (iPhone + iPad); Android 1.0.62 still in Google's review (public page 1.0.61).
 - 24 Dec 2026 — Android 1.0.62 live on Google Play (public page 1.0.62); `published.txt` 1.0.62. Both 21 Dec releases are live.
 - 24 Dec 2026 — Premium · 1 listing $8.99 / $89.99 for new subscribers: Play now, App Store from 25 Dec (owner's Allow); Maintenance `singleprice`, `asc_prepare` start dates.
+- 25 Dec 2026 — Agent codes (owner's go to build, voice), branch `claude/agent-codes`, not merged and nothing deployed: server
+  (`agentCodes.ts`, adapter ops, net amount per payment, `appleOfferEligibility`, Maintenance `agentoffers`), app ("Have a code?" on
+  the Premium page, `/c/` links, install referrer, iPhone Paste), site page `code.html`, App Store step `agentoffers`.
+  Strings EN + AR. Deploy order: console, functions + rules, site, app release, then the store offers (App Store last of all).

@@ -169,3 +169,6 @@ History below: how the agent worked while it lived in ProHost (paths no longer e
   minutes and only if still live), plus what an account already is when `salesLinkBackfill` links it. Same queue; the entry holds
   the event (`kind: "status"`, `statusPushBody` is the contract). Event ids hash ProHost ids with the agent and lead: never put a UID
   or listing document id in an event. Payment bodies carry `kind: "payment"`.
+- Agent codes (25 Dec 2026, built, not live; `sales/agentCodes.ts`): the server makes each agent's code (`ensureAgentCode`, admin
+  only); `claimAgentCode` links the account to the code's owner, before the first subscription only, first code stays. The decisions
+  are pure (`codeDecision`, `codeState`) and tested. Never let the app send an agent id, and never answer whose account it is.

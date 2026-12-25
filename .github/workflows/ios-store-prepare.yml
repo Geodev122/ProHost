@@ -24,6 +24,10 @@ on:
         description: "Yearly subscription price in USD, e.g. 79.99 (optional)"
         required: false
         default: ""
+      agent_offers:
+        description: "Section agentoffers only: '<monthly %> <yearly %>' off the first period, or 'off' (docs/SALES_API.md)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -42,6 +46,7 @@ jobs:
       ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
       ASC_COPYRIGHT: ${{ inputs.copyright }}
       SUBSCRIPTION_YEARLY_USD: ${{ inputs.yearly_usd }}
+      AGENT_OFFERS: ${{ inputs.agent_offers }}
       REVIEW_FIRST_NAME: ${{ secrets.APP_REVIEW_FIRST_NAME }}
       REVIEW_LAST_NAME: ${{ secrets.APP_REVIEW_LAST_NAME }}
       REVIEW_PHONE: ${{ secrets.APP_REVIEW_PHONE }}
