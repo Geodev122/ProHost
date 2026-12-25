@@ -1,0 +1,8 @@
+<en-US>
+Got a code from a ProHost sales agent? Open their link, or add the code in Profile › ProHost Premium. Your account keeps it.
+Improvements to the Premium page.
+</en-US>
+<ar>
+عندك كود من مندوب مبيعات ProHost؟ افتح رابطه، أو أضف الكود من الملف الشخصي › ProHost Premium، ويبقى محفوظًا في حسابك.
+تحسينات على صفحة Premium.
+</ar>

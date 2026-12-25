@@ -7,6 +7,7 @@ import com.example.FakeFunctionsClient
 import com.example.data.firestore.FirestoreService
 import com.example.data.model.UserRole
 import com.example.data.repository.ProHostRepository
+import com.example.data.repository.RepositoryDefaults
 import com.example.data.sales.AgentCodeReply
 import com.example.data.sales.AgentCodeState
 import com.example.data.sales.AgentCodes
@@ -44,12 +45,14 @@ class AgentCodePathTest {
     private val functions = FakeFunctionsClient()
     private lateinit var repository: ProHostRepository
     private lateinit var vm: ProHostViewModel
+    private val functionsBefore = RepositoryDefaults.functions
 
     @Before fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         KeyValueStores.open = { store }
         PendingAgentCode.clear()
         functions.agentCodeReply = AgentCodeReply("linked", AgentCodeState("MAYA27", "Maya", eligible = true, locked = true))
+        RepositoryDefaults.functions = { functions }
         repository = ProHostRepository(FirestoreService.localOnly(), functions)
         vm = ProHostViewModel(repository)
     }
@@ -57,6 +60,7 @@ class AgentCodePathTest {
     @After fun tearDown() {
         PendingAgentCode.clear()
         KeyValueStores.open = openBefore
+        RepositoryDefaults.functions = functionsBefore
         Dispatchers.resetMain()
     }
 

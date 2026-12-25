@@ -856,3 +856,4 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   Strings EN + AR. Deploy order: console, functions + rules, site, app release, then the store offers (App Store last of all).
 - 25 Dec 2026 — Agent codes: server and link page live (a7a0cee). On the branch, for the next release: `prohost://c/{CODE}` from the
   link page's button (social apps' browsers don't open App/Universal Links), Paste on Android, `AgentCodePathTest`.
+- 25 Dec 2026 — Release texts ready on the branch (Android 1.0.63 (63), iOS 1.0.7): agent codes only. No upload before the owner's go.
