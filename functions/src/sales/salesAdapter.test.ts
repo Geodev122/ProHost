@@ -68,6 +68,8 @@ function fakeDeps(over: Partial<SalesDeps> = {}) {
       drafts.push({ uid, ownerName, title: fields.title, photos: photos.length, agentId: agent.agentId });
       return `L-DRAFT${drafts.length}`;
     },
+    takePaperMailSlot: async () => true,
+    mailPaper: async () => true,
     ensureCode: async (agentId, name, now) => {
       const had = codes.get(agentId);
       if (had) return { row: had, created: false };

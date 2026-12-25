@@ -30,8 +30,9 @@ export function esc(value: unknown): string {
  * @param body     Inner HTML for the main content area
  * @param preheader Optional preview text shown in email-client inbox lists
  *                 before the email is opened (50–90 chars ideal).
+ * @param why       The footer's line on why this person gets it.
  */
-export function layout(title: string, body: string, preheader = ""): string {
+export function layout(title: string, body: string, preheader = "", why = "You're receiving this because you have a ProHost account."): string {
   // Pad preheader with zero-width non-breaking spaces so email clients
   // don't pull in the next visible text into the preview snippet.
   const preheaderHtml = preheader
@@ -127,7 +128,7 @@ export function layout(title: string, body: string, preheader = ""): string {
       <hr class="div"/>
       <div class="ft">
         <p>&copy; 2026 ProHost &nbsp;&middot;&nbsp; <a href="https://pro-host.tech">pro-host.tech</a> &nbsp;&middot;&nbsp; <a href="mailto:admin@pro-host.tech">Support</a></p>
-        <p>You're receiving this because you have a ProHost account.</p>
+        <p>${why}</p>
       </div>
 
     </div>

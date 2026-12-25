@@ -26,6 +26,7 @@ import {
 } from "./salesInvites";
 import { DISPLAY_CODES_COLLECTION } from "../lib/displayCode";
 import { CodeRow, codeView, ensureAgentCode, setCodeActive } from "./agentCodes";
+import { mailPaper, PaperMailRequest, paperMailOf, takePaperMailSlot } from "./paperMail";
 import { createDraft, DraftFields, draftFieldsOf, DRAFTS_PER_ACCOUNT_PER_DAY, PhotoKind, photosOf, recentDrafts, todayUtc } from "./salesDrafts";
 
 export const SALES_DOC = "sales_adapter";
@@ -115,15 +116,18 @@ export interface SalesDeps {
   /** Agent codes (agentCodes.ts): the agent's code, made now when they have none; and switching it on or off. */
   ensureCode: (agentId: string, name: string, now: number) => Promise<{ row: CodeRow; created: boolean }>;
   setCodeActive: (agentId: string, active: boolean, now: number) => Promise<CodeRow | null>;
+  /** Agent papers (paperMail.ts): counts one email (false: enough for now), and queues it (false: it wasn't). */
+  takePaperMailSlot: (to: string, now: number) => Promise<boolean>;
+  mailPaper: (r: PaperMailRequest) => Promise<boolean>;
   /** B5: links the account in one transaction (tagDecision) and returns the decision and the attribution that holds now. */
   tag: (req: TagRequest, reassign: boolean, now: number) => Promise<{ decision: TagDecision; holder: Attribution }>;
 }
 
 const obj = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
 
-export const OPS = ["version", "lookupUser", "getStatus", "tagAgent", "retagAgent", "inviteAccount", "resendInvite", "getInvites", "createDraftListing", "ensureAgentCode", "setAgentCode"] as const;
+export const OPS = ["version", "lookupUser", "getStatus", "tagAgent", "retagAgent", "inviteAccount", "resendInvite", "getInvites", "createDraftListing", "ensureAgentCode", "setAgentCode", "sendPaperMail"] as const;
 /** Ops about an agent rather than one lead: `lead_id` may be left out. */
-const LEAD_OPTIONAL = new Set<unknown>(["ensureAgentCode", "setAgentCode", "retagAgent"]);
+const LEAD_OPTIONAL = new Set<unknown>(["ensureAgentCode", "setAgentCode", "retagAgent", "sendPaperMail"]);
 
 /** Runs one operation (pure dispatch; unit-tested with fakes). Returns the result and the account codes it touched. */
 export async function runSalesOp(op: unknown, rawArgs: unknown, deps: SalesDeps, now: number): Promise<{ result: unknown; codes: string[]; ctx: CallContext | null }> {
@@ -259,6 +263,15 @@ export async function runSalesOp(op: unknown, rawArgs: unknown, deps: SalesDeps,
       if (!row) throw new SalesError(404, "not_found", "this agent has no code");
       return { result: codeView(row, false), codes: [], ctx };
     }
+    // The console's online signing: one of two fixed emails, to the person the admin names.
+    case "sendPaperMail": {
+      if (!ctx.asAdmin) throw new SalesError(403, "admin_only", "sendPaperMail needs as_admin");
+      let req: PaperMailRequest;
+      try { req = paperMailOf(args, now); } catch (e) { throw new SalesError(400, "bad_request", (e as Error).message); }
+      if (!(await deps.takePaperMailSlot(req.to, now))) throw new SalesError(429, "rate_limited", "too many of these emails for now");
+      if (!(await deps.mailPaper(req))) throw new SalesError(502, "mail_not_queued", "the email could not be queued");
+      return { result: { queued: true }, codes: [], ctx };
+    }
     default:
       throw new SalesError(400, "unknown_op");
   }
@@ -349,6 +362,8 @@ export const LIVE_SALES_DEPS: SalesDeps = {
   recentDrafts,
   createDraft,
   ensureCode: (agentId, name, now) => ensureAgentCode(agentId, name, now),
+  takePaperMailSlot,
+  mailPaper,
   setCodeActive: (agentId, active, now) => setCodeActive(agentId, active, now),
   tag: async (req, reassign, now) => {
     const db = getFirestore();
