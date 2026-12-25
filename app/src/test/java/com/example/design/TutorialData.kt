@@ -83,7 +83,7 @@ object TutorialData {
         // Video 1: sign-in to a published listing
         "auth_welcome", "auth_providers_create", "registration_2", "profile", "premium", "premium_tiles",
         "requirements_host", "pro_host_welcome", "owner_hub_empty", "listing_wizard_1", "listing_wizard_2",
-        "listing_wizard_3_empty", "listing_division_sheet", "listing_wizard_3", "publish_success",
+        "listing_wizard_3_empty", "listing_division_sheet", "listing_wizard_3", "listing_wizard_capacity", "publish_success",
         // Video 2: requests, availability, price, progress, revenue
         "notifications", "drawer_host", "renting_requests", "request_detail", "accept_booking", "reject_request",
         "owner_hub", "manage_listing", "manage_availability", "listing_edit", "change_price", "change_price_slots",
@@ -106,8 +106,10 @@ object TutorialData {
             ownerName = t("Sample host", "مضيف تجريبي"), ownerEmail = "host@example.com", residentPractitioners = emptyList()
         )
 
+        // Maximum capacity (owner, 21 Dec 2026): Publish waits for it, so the sample suite states it (a dentist and an assistant).
         val space1 = neutral(mockSpace1, t("Dental Care Suite", "جناح طب الأسنان"),
             t("A bright treatment suite with a dental chair and sterilisation.", "جناح علاج مضوّا مع كرسي أسنان وتعقيم."))
+            .copy(capacity = 2)
         val space2 = neutral(mockSpace2, t("Physio Clinic", "عيادة العلاج الفيزيائي"),
             t("A quiet clinic for physiotherapy sessions.", "عيادة هادية لجلسات العلاج الفيزيائي."))
         val space3 = neutral(mockSpace3, t("Consultation Office", "مكتب استشارات"),
@@ -130,10 +132,13 @@ object TutorialData {
         )
         val bookings: List<BookingRequest> = listOf(pending, pendingHourly, accepted)
 
-        /** The push a host gets for a new request (pushes are English only: functions/src/notifications). */
+        /** The push a host gets for a new request, in the app's language since 1.0.62 (functions/src/notifications/bookingNotifications.ts). */
         val alert = FCMAlert(
-            title = "New Booking Request",
-            body = "${pending.practitionerName} requested \"${pending.spaceTitle}\" — ${pending.selectedDateTimeRange}",
+            title = t("New Booking Request", "طلب حجز جديد"),
+            body = t(
+                "${pending.practitionerName} requested \"${pending.spaceTitle}\" — ${pending.selectedDateTimeRange}",
+                "طلب ${pending.practitionerName} حجز «${pending.spaceTitle}» — ${pending.selectedDateTimeRange}"
+            ),
             category = "BOOKING_REQUEST", targetTab = "owner_requests", bookingId = pending.id, spaceId = pending.spaceId
         )
 
@@ -142,6 +147,7 @@ object TutorialData {
             "listing_wizard_2" to listOf(DesignScreenshotTest.Tap.Res(R.string.more_details)),
             "listing_wizard_3" to listOf(DesignScreenshotTest.Tap.Res(R.string.next)),
             "listing_wizard_3_empty" to listOf(DesignScreenshotTest.Tap.Res(R.string.next)),
+            "listing_wizard_capacity" to listOf(DesignScreenshotTest.Tap.Res(R.string.next), DesignScreenshotTest.Tap.Scroll(R.string.max_capacity)),
             "request_detail" to listOf(DesignScreenshotTest.Tap.Literal(pending.practitionerName)),
             "reject_request" to listOf(DesignScreenshotTest.Tap.Literal(pending.practitionerName), DesignScreenshotTest.Tap.Res(R.string.reject)),
             "accept_booking" to listOf(DesignScreenshotTest.Tap.Literal(pending.practitionerName), DesignScreenshotTest.Tap.Exact(R.string.accept)),
@@ -197,7 +203,7 @@ object TutorialData {
                 }
                 "owner_hub_empty" -> Hub(sample, listOf())
                 "listing_wizard_1" -> CreateListingDialog(currentUser = user, onDismiss = {}, onListingCreated = {})
-                "listing_wizard_2", "listing_wizard_3" ->
+                "listing_wizard_2", "listing_wizard_3", "listing_wizard_capacity" ->
                     CreateListingDialog(currentUser = user, onDismiss = {}, onListingCreated = {}, existingDraft = sample.space1)
                 "listing_wizard_3_empty" -> CreateListingDialog(
                     currentUser = user, onDismiss = {}, onListingCreated = {},
