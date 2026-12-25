@@ -65,11 +65,18 @@ jobs:
             -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
       - name: Compose string resources equal the Android ones
         run: python3 scripts/i18n/to_compose_resources.py --check
+      # Without the cache every Robolectric test failed whenever Maven Central throttled the runner (MavenArtifactFetcher, 25 Dec 2026).
+      - name: Cache Robolectric's android-all jars
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-android-all-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: robolectric-android-all-
       - name: Compile (debug + release) and run the unit tests
         run: |
           set +e
           for i in 1 2 3; do
-            gradle :app:testDebugUnitTest :app:assembleDebug :app:compileReleaseKotlin --no-daemon --stacktrace 2>&1 | tee gradle-unit.log
+            gradle :app:testDebugUnitTest :app:assembleDebug :app:compileReleaseKotlin $([ "$i" -ge 2 ] && echo -ProbolectricMirror=1) --no-daemon --stacktrace 2>&1 | tee gradle-unit.log
             code=${PIPESTATUS[0]}
             [ "$code" = 0 ] && break
             echo "attempt $i failed (exit $code); retrying in 20 s in case of a transient dependency download error"
