@@ -58,7 +58,7 @@ export function paperMailTemplate(r: PaperMailRequest): { subject: string; html:
       ${ar(`
         <h2>مرحبًا ${name}</h2>
         <p>أرسل إليك جورج النجار، مالك ProHost، وثيقتين لتقرأهما وتوقّعهما أونلاين:</p>
-        <p>1. ${B("مذكرة التفاهم")} بينك وبين ProHost، كطرفين مستقلين.<br/>2. ${B("نظام العمولات والبونس")}، أي برنامج الحوافز.</p>
+        <p>1. ${B("مذكرة التفاهم")} بينك وبين ProHost، كطرفين مستقلين.<br/>2. ${B("برنامج الحوافز")}: كيف تُحسب حوافزك، ومتى تُدفع.</p>
         <p>جورج وقّع الوثيقتين، وبقي توقيعك. جهّز رقم هويتك وعنوانك.</p>
         ${button(r.url, "اقرأ ووقّع")}
         <p>بعد أن توقّع الاثنتين، يُفتح حسابك على ProHost Agents تلقائيًا على هذا البريد، وتصلك رسالة لتختار كلمة المرور.</p>
@@ -67,7 +67,7 @@ export function paperMailTemplate(r: PaperMailRequest): { subject: string; html:
       ${en(`
         <h2>Hello ${name}</h2>
         <p>Georges El Najjar, the owner of ProHost, sent you two papers to read and sign online:</p>
-        <p>1. ${B("The memorandum of understanding (MOU)")} between you and ProHost, as two independent parties.<br/>2. ${B("The commission and bonus terms")}, the incentive program.</p>
+        <p>1. ${B("The memorandum of understanding (MOU)")} between you and ProHost, as two independent parties.<br/>2. ${B("The incentive program")}: how your incentives are counted, and when they are paid.</p>
         <p>Georges has signed both, and your signature is what's left. Have your ID number and address ready.</p>
         ${button(r.url, "Read and sign")}
         <p>Once you've signed both, your ProHost Agents account opens by itself on this email, and you get a message to choose your password.</p>
