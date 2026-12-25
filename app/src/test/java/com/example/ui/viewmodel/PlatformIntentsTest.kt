@@ -92,6 +92,12 @@ class PlatformIntentsTest {
     }
 
     @Test
+    fun pasteTextGivesWhatIsOnTheClipboard() {
+        actCopyLink("https://pro-host.tech/c/MAYA27")
+        assertEquals("https://pro-host.tech/c/MAYA27", AndroidPlatformActions.pasteText())
+    }
+
+    @Test
     fun whatsAppToPractitionerViewsAWaMeLinkWithAnEncodedMessage() {
         actWhatsApp(mockBooking1.copy(practitionerPhone = "+961 70 123 456"))
         val intent = nextIntent()

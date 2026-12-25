@@ -19,7 +19,9 @@
       color: inherit; background: transparent; border: 2px dashed var(--border); border-radius: 12px; cursor: pointer; }
     .ar { direction: rtl; margin-top: 1.6rem; padding-top: 1.2rem; border-top: 1px solid var(--border); }
     .android #appstore, .ios #play { display: none; }
-    body:not(.ios) .iphone, .nocode .withcode, body:not(.nocode) .without { display: none; }
+    body:not(.ios) .iphone, body:not(.android) .androidonly, .nocode .withcode, body:not(.nocode) .without, .desktop .have, body:not(.social) .insocial { display: none; }
+    .btn + .btn, .have { margin-top: 0.7rem; }
+    .insocial { padding: 0.8rem 1rem; border: 1px solid var(--border); border-radius: 12px; }
   </style>
 </head>
 <body class="center-page">
@@ -37,6 +39,7 @@
       <button class="code" id="code" type="button" aria-label="Copy the code"></button>
       <p class="fine" id="copied" role="status">&nbsp;</p>
       <p class="iphone">On iPhone: install ProHost, open Premium and tap <strong>Have a code? › Paste</strong>.</p>
+      <p class="androidonly">If the code isn't there after installing, open Premium and tap <strong>Have a code? › Paste</strong>.</p>
     </div>
     <div class="without">
       <h1>This link has no code</h1>
@@ -44,13 +47,17 @@
     </div>
     <a class="btn btn-primary" id="play" href="https://play.google.com/store/apps/details?id=app.geonajjar.prohost">Get it on Google Play</a>
     <a class="btn btn-primary" id="appstore" href="https://apps.apple.com/app/id6831983164">Download on the App Store</a>
-    <p class="fine">Already have ProHost? Open Premium and enter the code there. See our <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</p>
+    <a class="btn btn-secondary have withcode" id="open" href="#">I have ProHost: open it with the code</a>
+    <p class="fine insocial">Nothing opens? Tap the menu (⋯ or ⋮) at the top and choose <strong>Open in browser</strong>, then try again.</p>
+    <p class="fine">Already have ProHost? You can also open Premium and enter the code there. See our <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</p>
 
     <div class="ar withcode" lang="ar">
       <h2>كودك على ProHost</h2>
       <p>شارك معك أحد وكلاء ProHost هذا الكود. استعمله عند أول اشتراك.</p>
       <p class="iphone">على iPhone: ثبّت ProHost، افتح Premium واضغط <strong>عندك كود؟ › لصق</strong>.</p>
-      <p class="fine">إذا كان التطبيق مثبّتًا عندك، افتح Premium وأدخل الكود.</p>
+      <p class="androidonly">إذا لم يظهر الكود بعد التثبيت، افتح Premium واضغط <strong>عندك كود؟ › لصق</strong>.</p>
+      <p class="fine">إذا كان التطبيق مثبّتًا عندك، اضغط زر فتح ProHost، أو افتح Premium وأدخل الكود.</p>
+      <p class="fine insocial">لم يفتح شيء؟ اضغط القائمة (⋯ أو ⋮) في الأعلى واختر <strong>فتح في المتصفح</strong>، ثم حاول مجددًا.</p>
     </div>
    </div>
   </main>
@@ -65,17 +72,30 @@
       var android = /android/i.test(ua);
       var ios = /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && "ontouchend" in document);
       document.body.classList.add(android ? "android" : ios ? "ios" : "desktop");
+      // A page opened inside a social app stays there: links to pro-host.tech don't open the app, so the button below does it by hand.
+      if (/instagram|fban|fbav|fb_iab|tiktok|musical_ly|bytedance|trill|snapchat|linkedinapp/i.test(ua)) document.body.classList.add("social");
       if (!code) { document.body.classList.add("nocode"); return; }
-      var box = document.getElementById("code"), said = document.getElementById("copied"), play = document.getElementById("play");
+      var box = document.getElementById("code"), said = document.getElementById("copied"), play = document.getElementById("play"), open = document.getElementById("open");
       box.textContent = code;
       play.href += "&referrer=" + encodeURIComponent("utm_source=agent&utm_medium=referral&utm_campaign=" + code);
-      function copy() {
-        if (!navigator.clipboard) return;
-        navigator.clipboard.writeText(code).then(function () { said.textContent = "Code copied · تم نسخ الكود"; }, function () {});
+      // Android opens the app when it is installed and Google Play (with the code) when it isn't; iPhone opens the app only.
+      open.href = android ? "intent://c/" + code + "#Intent;scheme=prohost;package=app.geonajjar.prohost;S.browser_fallback_url=" + encodeURIComponent(play.href) + ";end"
+        : "prohost://c/" + code;
+      function done() { said.textContent = "Code copied · تم نسخ الكود"; }
+      // Browsers inside social apps may have no clipboard access of their own: the older way still works on a tap.
+      function copyOldWay() {
+        var t = document.createElement("textarea");
+        t.value = code; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+        document.body.appendChild(t); t.select(); t.setSelectionRange(0, code.length);
+        try { if (document.execCommand("copy")) done(); } catch (e) { /* the code stays on the page to type */ }
+        document.body.removeChild(t);
       }
-      box.addEventListener("click", copy);
-      // The App Store can't carry the code into the app: it waits on the clipboard for the app's Paste button.
-      document.getElementById("appstore").addEventListener("click", copy);
+      function copy() {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, copyOldWay); else copyOldWay();
+      }
+      // The App Store can't carry the code into the app, and Google Play may lose it when the install starts inside a social app: it
+      // waits on the clipboard for the app's Paste button.
+      [box, play, document.getElementById("appstore")].forEach(function (b) { b.addEventListener("click", copy); });
     })();
   </script>
 </body>

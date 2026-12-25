@@ -550,6 +550,72 @@
     "joinToken": null,
     "agentCode": null
    }
+  },
+  {
+   "name": "agent code from the link page's button",
+   "link": {
+    "scheme": "prohost",
+    "host": "c",
+    "path": "/MAYA27",
+    "room": null,
+    "code": null
+   },
+   "expected": {
+    "source": "agent_code_link",
+    "analyticsTarget": "agent_code",
+    "tab": "owner_subscriptions",
+    "spaceId": null,
+    "roomId": null,
+    "emailVerified": false,
+    "isRedeem": false,
+    "promoCode": null,
+    "joinToken": null,
+    "agentCode": "MAYA27"
+   }
+  },
+  {
+   "name": "agent code button, lower case",
+   "link": {
+    "scheme": "prohost",
+    "host": "c",
+    "path": "/maya27/",
+    "room": null,
+    "code": null
+   },
+   "expected": {
+    "source": "agent_code_link",
+    "analyticsTarget": "agent_code",
+    "tab": "owner_subscriptions",
+    "spaceId": null,
+    "roomId": null,
+    "emailVerified": false,
+    "isRedeem": false,
+    "promoCode": null,
+    "joinToken": null,
+    "agentCode": "MAYA27"
+   }
+  },
+  {
+   "name": "agent code button without a code",
+   "link": {
+    "scheme": "prohost",
+    "host": "c",
+    "path": "/hello",
+    "room": null,
+    "code": null
+   },
+   "expected": {
+    "source": "agent_code_link",
+    "analyticsTarget": "agent_code",
+    "tab": null,
+    "spaceId": null,
+    "roomId": null,
+    "emailVerified": false,
+    "isRedeem": false,
+    "promoCode": null,
+    "joinToken": null,
+    "agentCode": null
+   }
   }
  ]
 }

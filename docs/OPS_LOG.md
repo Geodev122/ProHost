@@ -1696,3 +1696,8 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 25 Dec 2026 — Agent codes built on `claude/agent-codes` (owner, voice: start building). Nothing deployed, no store or live data
   touched. Checks: functions 299/299, rules 67/67, claim flow on the emulator 4/4. Each next step waits for the owner's go: merge and
   Backend deploy, the app release, then the Play offers and, once the new iOS version is live, the App Store ones.
+- 25 Dec 2026 — Agent codes, server and link page live (owner, voice: "نزل السيرفر هلا"; main a7a0cee, Backend deploy 51796638632 and
+  site 51796638636 green; way back: branch `claude/way-back-agent-codes`). No app release, store offer or pay rule with it.
+- 25 Dec 2026 — On the branch only: the link page opens an installed app from inside Instagram, Facebook and TikTok
+  (`prohost://c/{CODE}`), Paste on Android too, `AgentCodePathTest` (link, button, new install, paste → the account's code). Goes out
+  with the app release, on the owner's go.

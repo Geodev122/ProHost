@@ -9,6 +9,8 @@ package com.example.util
  *                                                               [com.example.data.sales.PendingJoinLink] until the person is registered
  *  - https://pro-host.tech/c/{CODE}                          → Premium with a sales agent's code
  *                                                               ([com.example.data.sales.PendingAgentCode])
+ *  - prohost://c/{CODE}                                     → the same, from the link page's "Open ProHost" button: a link opened inside
+ *                                                               Instagram, Facebook or TikTok shows the page and never opens the app itself
  *  - prohost://verify-email/success                         → "email verified" return
  *  - prohost://redeem?code=XXXX                             → Premium with the Redeem sheet pre-filled
  *  - prohost://{owner_subscriptions|profile|owner_hub|my_bookings|discovery} → that tab
@@ -30,7 +32,7 @@ object DeepLinkRouter {
         val promoCode: String? = null,
         /** A sales agent's join token (pro-host.tech/join/{token}); null when absent or malformed. Never logged. */
         val joinToken: String? = null,
-        /** A sales agent's personal code (pro-host.tech/c/{CODE}); null when absent or malformed. */
+        /** A sales agent's personal code (pro-host.tech/c/{CODE} or prohost://c/{CODE}); null when absent or malformed. */
         val agentCode: String? = null,
     )
 
@@ -38,8 +40,9 @@ object DeepLinkRouter {
         val isProhost = link.scheme == "prohost"
         val isShare = link.host == "pro-host.tech" && link.path?.startsWith("/listing/") == true
         val isJoin = link.scheme == "https" && link.host == "pro-host.tech" && link.path?.startsWith("/join/") == true
-        val isAgentCode = link.scheme == "https" && link.host == "pro-host.tech" && link.path?.startsWith("/c/") == true
-        val agentCode = if (isAgentCode) com.example.data.sales.AgentCodes.normalize(link.path) else null
+        val isAgentPage = link.scheme == "https" && link.host == "pro-host.tech" && link.path?.startsWith("/c/") == true
+        val isAgentCode = isAgentPage || (isProhost && link.host == "c")
+        val agentCode = if (isAgentCode) com.example.data.sales.AgentCodes.normalize(if (isAgentPage) link.path else link.path?.trim('/')) else null
         val source = when {
             isShare -> "share_link"
             isJoin -> "join_link"

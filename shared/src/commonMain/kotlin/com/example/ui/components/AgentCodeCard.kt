@@ -47,7 +47,8 @@ import com.example.ui.util.sharedText
 /**
  * "Have a code?" on the Premium page (owner, 25 Dec 2026). Closed it is one quiet line; open it is a field. A code that came from an
  * agent's link shows filled in and locked: "Maya's code is active". [onApply] gets the typed code and answers the text to show under
- * the field, or null when the code was taken. [onPaste] is set on iPhone only (an install from the App Store can't carry the code).
+ * the field, or null when the code was taken. [onPaste] reads the clipboard, where the link's page puts the code: an install from the App
+ * Store can't carry it, and one from Google Play started inside a social app may lose it.
  */
 @Composable
 fun AgentCodeCard(

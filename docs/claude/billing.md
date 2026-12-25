@@ -139,7 +139,7 @@ plan + recurring price + date;
   (`gp:<orderId>`, `gp:<orderId>:refund[:n]`, `as:<txId>`, `as:<txId>:refund`, cancellations keyed by token/original id + time);
   test purchases are flagged `test` (`PlaySubscription.isTest`). Never feed it a client-reported payment. "Play order not readable
   (403)" in `logerrors` means the runtime account lost the Play permission.
-- **Agent codes (25 Dec 2026, built, not live; `docs/SALES_API.md` "Agent codes"):** a store offer that needs an agent code
+- **Agent codes (25 Dec 2026, server live, app part in the next release; `docs/SALES_API.md` "Agent codes"):** a store offer that needs an agent code
   (`AgentOffer`, tag `agent-code`). Play: tagged `promo` too, so it stays hidden until `claimAgentCode` says the account has a code
   (`AgentOffer.reveal`); Maintenance `agentoffers`. App Store: the plan's introductory offer; every purchase of a plan that has one
   must carry the server's signed eligibility (`appleOfferEligibility`), else Apple gives it to every new customer. Create the App

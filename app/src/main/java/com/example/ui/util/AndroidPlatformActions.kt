@@ -119,4 +119,9 @@ object AndroidPlatformActions : PlatformActions {
         val clipboard = context().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
     }
+
+    override fun pasteText(): String? {
+        val clipboard = context().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        return clipboard.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context())?.toString()
+    }
 }

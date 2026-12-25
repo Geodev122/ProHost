@@ -98,12 +98,16 @@ Status, 14 Dec 2026:
   the approval: the server's publish check then stamps `approvedByHostAt` once (also server-only). `getStatus` counts the listing
   under `published` from then on.
 
-## Agent codes (`functions/src/sales/agentCodes.ts`; built 25 Dec 2026, **not live**)
+## Agent codes (`functions/src/sales/agentCodes.ts`; 25 Dec 2026: server and link page **live**, the app part waits for the next release)
 Every agent has one personal code and link. The server makes the code when the console creates the agent; nobody types or picks one.
 - **Code:** first name + digits (`MAYA27`), link `https://pro-host.tech/c/MAYA27`, stored in `sales_codes/{CODE}`.
 - **Link:** opens the app (App Links / Universal Links) with the code filled in and locked. Without the app, the page
   `public/code.html` shows the code and the store buttons: Android gets it back through the Play install referrer; the iPhone page
   copies it and the app has a Paste button (Apple passes nothing through an install, so this step can't be guaranteed there).
+  Inside Instagram, Facebook or TikTok such a link stays in their own browser and doesn't open the app, so the page's button "I have
+  ProHost" does it: `prohost://c/{CODE}` on iPhone, `intent://c/{CODE}#Intent;scheme=prohost;…` on Android (Google Play with the
+  code when the app isn't there). Every store button copies the code too, and Premium has Paste on both platforms, because an
+  install started inside a social app may lose the referrer.
 - **`claimAgentCode` (callable):** links the account to the code's agent (`sales_attributions/{uid}`, `via: "code"`, `code`,
   `source`). Rules: only before the first store subscription; one code per account, the first stays; the code's owner gets the
   account also when another agent had it (the old link goes to `previous`); at most 20 tries per account per hour. It answers

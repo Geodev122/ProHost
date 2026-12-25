@@ -460,7 +460,7 @@ fun OwnerSubscriptionsScreen(
                             done(com.example.data.sales.AgentCodeReply.errorText(outcome)?.let { sharedText(it) })
                         }
                     },
-                    onPaste = if (onAppStore) ({ com.example.ui.util.PlatformActions.current?.pasteText() }) else null
+                    onPaste = { com.example.ui.util.PlatformActions.current?.pasteText() }
                 )
             }
         }

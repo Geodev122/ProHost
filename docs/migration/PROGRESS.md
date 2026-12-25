@@ -854,3 +854,5 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   (`agentCodes.ts`, adapter ops, net amount per payment, `appleOfferEligibility`, Maintenance `agentoffers`), app ("Have a code?" on
   the Premium page, `/c/` links, install referrer, iPhone Paste), site page `code.html`, App Store step `agentoffers`.
   Strings EN + AR. Deploy order: console, functions + rules, site, app release, then the store offers (App Store last of all).
+- 25 Dec 2026 — Agent codes: server and link page live (a7a0cee). On the branch, for the next release: `prohost://c/{CODE}` from the
+  link page's button (social apps' browsers don't open App/Universal Links), Paste on Android, `AgentCodePathTest`.
