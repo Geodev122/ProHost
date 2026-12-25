@@ -60,6 +60,11 @@
         "type": 302
       },
       {
+        "source": "/academy",
+        "destination": "https://social-agent-999.web.app/academy",
+        "type": 302
+      },
+      {
         "source": "/li",
         "destination": "/get?utm_source=linkedin&utm_medium=social&utm_campaign=launch",
         "type": 302

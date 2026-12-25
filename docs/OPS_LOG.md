@@ -1704,3 +1704,5 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 25 Dec 2026 — On the branch only: the link page opens an installed app from inside Instagram, Facebook and TikTok
   (`prohost://c/{CODE}`), Paste on Android too, `AgentCodePathTest` (link, button, new install, paste → the account's code). Goes out
   with the app release, on the owner's go.
+- 25 Dec 2026 — Website: `/academy` (footer link "Agent Academy" on the home page) leads to the agents' e-learning course, which lives in the
+  sales console behind their sign-in (owner, 16:28 and 17:21). `public/_redirects` and `firebase.json` say the same. Nothing else changes.

@@ -857,3 +857,5 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
 - 25 Dec 2026 — Agent codes: server and link page live (a7a0cee). On the branch, for the next release: `prohost://c/{CODE}` from the
   link page's button (social apps' browsers don't open App/Universal Links), Paste on Android, `AgentCodePathTest`.
 - 25 Dec 2026 — Release texts ready on the branch (Android 1.0.63 (63), iOS 1.0.7): agent codes only. No upload before the owner's go.
+- 25 Dec 2026 — Website: `/academy` (footer link "Agent Academy" on the home page) leads to the agents' e-learning course, which lives in the
+  sales console behind their sign-in (owner, 16:28 and 17:21). `public/_redirects` and `firebase.json` say the same. Nothing else changes.
