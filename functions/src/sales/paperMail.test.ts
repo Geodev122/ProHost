@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { paperDay, paperMailOf, paperMailTemplate } from "./paperMail";
+import { paperDay, paperMailOf, paperMailTemplate, paperPayload } from "./paperMail";
 import { runSalesOp, SalesDeps, SalesError } from "./salesAdapter";
 
 const NOW = Date.UTC(2026, 11, 28, 9), T = "A".repeat(43);
@@ -11,6 +11,12 @@ test("the console names a person, an email and one of its own two pages; anythin
   const bad: Record<string, unknown>[] = [{ kind: "x" }, { to: "nobody" }, { name: "" }, { url: "https://evil.example/papers#" + T }, { url: SIGN.url.replace("papers", "welcome") },
     { url: SIGN.url + "&x=1" }, { url: SIGN.url.replace("https", "http") }, { expires_at: "2020-01-01" }, { expires_at: "2028-01-01" }];
   for (const b of bad) assert.throws(() => paperMailOf({ ...SIGN, ...b }, NOW), JSON.stringify(b));
+});
+
+test("a reply reaches Georges, not the noreply sender", () => {
+  const m = paperPayload(paperMailOf(SIGN, NOW));
+  assert.equal(m.replyTo, "admin@pro-host.tech");
+  assert.match(m.html, /reply to this email/);
 });
 
 test("the words: both languages, the link, the last day, names escaped, and neither a password nor a figure from the papers", () => {

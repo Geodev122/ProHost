@@ -13,6 +13,8 @@ import { esc, layout, rtl } from "../lib/emailTemplates";
 export type PaperMailKind = "sign" | "account";
 export interface PaperMailRequest { kind: PaperMailKind; to: string; name: string; url: string; expiresAt: number }
 
+/** The sender is noreply@; the signing email asks the agent to reply when something is wrong, so a reply must reach Georges. */
+export const PAPER_REPLY_TO = "admin@pro-host.tech";
 const CONSOLE = "https://social-agent-999.web.app";
 const URL_OF: Record<PaperMailKind, RegExp> = {
   sign: /^https:\/\/social-agent-999\.web\.app\/papers#[A-Za-z0-9_-]{43}$/,
@@ -111,4 +113,5 @@ export async function takePaperMailSlot(to: string, now: number): Promise<boolea
   });
 }
 
-export const mailPaper = (r: PaperMailRequest): Promise<boolean> => sendEmail({ to: r.to, ...paperMailTemplate(r), headers: { "X-ProHost-Form": "agent-papers" } });
+export const paperPayload = (r: PaperMailRequest) => ({ to: r.to, replyTo: PAPER_REPLY_TO, ...paperMailTemplate(r), headers: { "X-ProHost-Form": "agent-papers" } });
+export const mailPaper = (r: PaperMailRequest): Promise<boolean> => sendEmail(paperPayload(r));
