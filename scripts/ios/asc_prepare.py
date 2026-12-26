@@ -271,6 +271,22 @@ if version and want("review"):
             write("POST", "/v1/appStoreReviewDetails", {"data": {"type": "appStoreReviewDetails", "attributes": attrs,
                   "relationships": {"appStoreVersion": rel("appStoreVersions", version["id"])}}}, "review contact and demo account")
 
+# ---- reviewnote (only when named): add metadata.json's last review-note paragraph to the notes on file, keeping the demo logins
+# Maintenance reviewaccounts stored there (section "review" would replace them). The notes are never printed.
+if version and "reviewnote" in ONLY:
+    para = META.get("reviewNotes", "").split("\n\n")[-1].strip()
+    d_ = (get(f'/v1/appStoreVersions/{version["id"]}/appStoreReviewDetail') or {}).get("data")
+    cur_ = ((d_ or {}).get("attributes") or {}).get("notes") or ""
+    if not d_ or not para:
+        print("FAILED  reviewnote: no review details on this version"); failures.append("reviewnote")
+    elif para in cur_:
+        same("review note")
+    elif len(cur_) + len(para) + 2 > 4000:
+        print("FAILED  reviewnote: the notes would pass Apple's 4,000 characters"); failures.append("reviewnote")
+    else:
+        write("PATCH", f'/v1/appStoreReviewDetails/{d_["id"]}', {"data": {"type": "appStoreReviewDetails", "id": d_["id"],
+              "attributes": {"notes": (cur_ + "\n\n" + para).strip()}}}, f"review note added ({para.split(' (')[0]})")
+
 # ---- Associated Domains capability (Universal Links to pro-host.tech)
 if want("capability"):
     bid = get(f'/v1/bundleIds?filter[identifier]={META["bundleId"]}&include=bundleIdCapabilities&limit=5') or {}

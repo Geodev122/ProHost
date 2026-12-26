@@ -30,6 +30,7 @@ staged rollouts is history.**
   previous version's subtitle, keywords and description into a new version: without `info,version` the store text changed in
   `metadata.json` does not ship (1.0.4 went out with "studios" and was withdrawn and resubmitted, 10 Dec 2026). To fix a version
   waiting for review: `only=withdraw`, then the same apply run.
+  Section `reviewnote` adds the last paragraph of `reviewNotes` to the notes on file and keeps the demo logins stored there.
 
 ## Build & release engineering
 
