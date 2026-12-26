@@ -1706,3 +1706,8 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   with the app release, on the owner's go.
 - 25 Dec 2026 — Website: `/academy` (footer link "Agent Academy" on the home page) leads to the agents' e-learning course, which lives in the
   sales console behind their sign-in (owner, 16:28 and 17:21). `public/_redirects` and `firebase.json` say the same. Nothing else changes.
+- 26 Dec 2026 — Release sent to both stores for all users on the owner's go (call, 08:17): agent codes only, from `main` da0b3ba. Google Play
+  1.0.63 (63), production 100% (release-bundle 51908347340), with Google for review. App Store 1.0.7 (36) (ios-testflight 51908349037; texts,
+  new screenshots with today's price and the agent-code review note in 51914882246; build attached and submitted in 51915793678): WAITING_FOR_REVIEW,
+  goes out by itself after approval. Not live in either store yet; `docs/release/published.txt` stays at 1.0.62 until the public page
+  shows 1.0.63. Store offers and the new pay rules stay off, each on its own go.
