@@ -1,40 +1,40 @@
-Attributes: Application, 0x115526940, pid: 89357, label: 'ProHost'
+Attributes: Application, 0x106482940, pid: 72670, label: 'ProHost'
 Element subtree:
- →Application, 0x115526940, pid: 89357, label: 'ProHost'
-    Window (Main), 0x115524000, {{0.0, 0.0}, {440.0, 956.0}}
-      Other, 0x115526a80, {{0.0, 0.0}, {440.0, 956.0}}
-        Other, 0x115526bc0, {{0.0, 0.0}, {440.0, 956.0}}
-          Other, 0x115526d00, {{0.0, 0.0}, {440.0, 956.0}}
-            Other, 0x115526e40, {{0.0, 0.0}, {440.0, 956.0}}
-              Other, 0x115526f80, {{0.0, 0.0}, {440.0, 956.0}}
-                Other, 0x115527340, {{0.0, 0.0}, {440.0, 956.0}}
-                Other, 0x115527ac0, {{0.0, 0.0}, {440.0, 956.0}}
-                ScrollView, 0x115527e80, {{0.0, 0.0}, {440.0, 956.0}}
-                  Other, 0x115527d40, {{0.0, 0.0}, {440.0, 956.0}}
-                    Other, 0x115527700, {{0.0, 0.0}, {440.0, 956.0}}
-                      Other, 0x115524b40, {{0.0, 0.0}, {440.0, 956.0}}
-                      Other, 0x1155270c0, {{0.0, 0.0}, {440.0, 956.0}}
-                      Other, 0x115527200, {{16.0, 62.0}, {408.0, 860.0}}, identifier: 'login_auth_screen'
-                      Other, 0x115527840, {{16.0, 118.0}, {408.0, 602.0}}
-                        Image, 0x115527980, {{110.0, 150.0}, {220.0, 144.0}}, label: 'ProHost sign-in'
-                        Other, 0x115527c00, {{16.0, 322.0}, {401.3, 27.3}}, label: 'Clinics, offices and coworking by the hour'
-                        StaticText, 0x1155275c0, {{16.0, 353.3}, {401.7, 16.3}}, label: 'Clinics, offices, studios and meeting rooms, booked in minutes.'
-                      Button, 0x115527480, {{16.0, 732.0}, {408.0, 48.0}}, identifier: 'auth_create_button', label: 'Create an account'
-                        StaticText, 0x104e575c0, {{175.0, 748.0}, {116.0, 16.3}}, label: 'Create an account'
-                      Button, 0x104e57700, {{16.0, 788.0}, {408.0, 48.0}}, identifier: 'auth_signin_button', label: 'I already have an account'
-                        StaticText, 0x104e57840, {{139.0, 804.0}, {162.3, 16.3}}, label: 'I already have an account'
-                      StaticText, 0x104e57200, {{132.7, 844.0}, {175.0, 14.0}}, label: 'By continuing you agree to our'
-                      Button, 0x104e57340, {{117.7, 858.0}, {100.3, 48.0}}, label: 'Terms of Use'
-                        StaticText, 0x104e570c0, {{129.7, 875.0}, {76.3, 14.0}}, label: 'Terms of Use'
-                      Button, 0x104e57480, {{218.0, 858.0}, {104.7, 48.0}}, label: 'Privacy Policy'
-                        StaticText, 0x104e56f80, {{230.0, 875.0}, {80.7, 14.0}}, label: 'Privacy Policy'
-    Window, 0x104e57e80, {{0.0, 0.0}, {440.0, 956.0}}
-      Other, 0x104e57c00, {{0.0, 0.0}, {440.0, 956.0}}
-        Other, 0x104e57ac0, {{0.0, 0.0}, {440.0, 956.0}}
+ →Application, 0x106482940, pid: 72670, label: 'ProHost'
+    Window (Main), 0x106480000, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x106482a80, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x106482bc0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x106482d00, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x106482e40, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x106482f80, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x106483340, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x106483ac0, {{0.0, 0.0}, {440.0, 956.0}}
+                ScrollView, 0x106483e80, {{0.0, 0.0}, {440.0, 956.0}}
+                  Other, 0x106483d40, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x106483700, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x106480b40, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x1064830c0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x106483200, {{16.0, 62.0}, {408.0, 860.0}}, identifier: 'login_auth_screen'
+                      Other, 0x106483840, {{16.0, 118.0}, {408.0, 602.0}}
+                        Image, 0x106483980, {{110.0, 150.0}, {220.0, 144.0}}, label: 'ProHost sign-in'
+                        Other, 0x106483c00, {{16.0, 322.0}, {401.3, 27.3}}, label: 'Clinics, offices and coworking by the hour'
+                        StaticText, 0x1064835c0, {{16.0, 353.3}, {401.7, 16.3}}, label: 'Clinics, offices, studios and meeting rooms, booked in minutes.'
+                      Button, 0x106483480, {{16.0, 732.0}, {408.0, 48.0}}, identifier: 'auth_create_button', label: 'Create an account'
+                        StaticText, 0x102e035c0, {{175.0, 748.0}, {116.0, 16.3}}, label: 'Create an account'
+                      Button, 0x102e03700, {{16.0, 788.0}, {408.0, 48.0}}, identifier: 'auth_signin_button', label: 'I already have an account'
+                        StaticText, 0x102e03840, {{139.0, 804.0}, {162.3, 16.3}}, label: 'I already have an account'
+                      StaticText, 0x102e03200, {{132.7, 844.0}, {175.0, 14.0}}, label: 'By continuing you agree to our'
+                      Button, 0x102e03340, {{117.7, 858.0}, {100.3, 48.0}}, label: 'Terms of Use'
+                        StaticText, 0x102e030c0, {{129.7, 875.0}, {76.3, 14.0}}, label: 'Terms of Use'
+                      Button, 0x102e03480, {{218.0, 858.0}, {104.7, 48.0}}, label: 'Privacy Policy'
+                        StaticText, 0x102e02f80, {{230.0, 875.0}, {80.7, 14.0}}, label: 'Privacy Policy'
+    Window, 0x102e03e80, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x102e03c00, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x102e03ac0, {{0.0, 0.0}, {440.0, 956.0}}
 Path to element:
- →Application, 0x115526940, pid: 89357, label: 'ProHost'
+ →Application, 0x106482940, pid: 72670, label: 'ProHost'
 Query chain:
  →Find: Target Application 'app.geonajjar.prohost'
   Output: {
-    Application, 0x104e57d40, pid: 89357, label: 'ProHost'
+    Application, 0x102e03d40, pid: 72670, label: 'ProHost'
   }
