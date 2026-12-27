@@ -1,0 +1,44 @@
+objc[54220]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x108564310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runt
+Test Case '-[ProHostUITests.RehearsalPurchaseTests test1MonthWithoutCode]' started.
+/Users/runner/work/ProHost/ProHost/ios/ProHostUITests/RehearsalPurchaseTests.swift:70: error: -[ProHostUITests.RehearsalPurchaseTests test1MonthWithoutCode] : Failed to not hittable: StaticText, {{30.0, 561.7}, {129.0, 20.0}}, label: 'Monthly'
+Test Case '-[ProHostUITests.RehearsalPurchaseTests test1MonthWithoutCode]' failed (50.467 seconds).
+Test Case '-[ProHostUITests.RehearsalPurchaseTests test2MonthWithCode]' started.
+/Users/runner/work/ProHost/ProHost/ios/ProHostUITests/RehearsalPurchaseTests.swift:70: error: -[ProHostUITests.RehearsalPurchaseTests test2MonthWithCode] : Failed to not hittable: Button, {{144.3, 545.7}, {229.7, 48.0}}, label: 'Apply'
+Test Case '-[ProHostUITests.RehearsalPurchaseTests test2MonthWithCode]' failed (37.482 seconds).
+Test Case '-[ProHostUITests.RehearsalPurchaseTests test3YearWithoutCode]' started.
+/Users/runner/work/ProHost/ProHost/ios/ProHostUITests/RehearsalPurchaseTests.swift:70: error: -[ProHostUITests.RehearsalPurchaseTests test3YearWithoutCode] : Failed to not hittable: StaticText, {{221.0, 561.7}, {129.0, 20.0}}, label: 'Yearly'
+Test Case '-[ProHostUITests.RehearsalPurchaseTests test3YearWithoutCode]' failed (25.543 seconds).
+Test Case '-[ProHostUITests.RehearsalPurchaseTests test4YearWithCode]' started.
+/Users/runner/work/ProHost/ProHost/ios/ProHostUITests/RehearsalPurchaseTests.swift:34: error: -[ProHostUITests.RehearsalPurchaseTests test4YearWithCode] : failed - no code field
+/Users/runner/work/ProHost/ProHost/ios/ProHostUITests/RehearsalPurchaseTests.swift:70: error: -[ProHostUITests.RehearsalPurchaseTests test4YearWithCode] : failed - no Apply
+/Users/runner/work/ProHost/ProHost/ios/ProHostUITests/RehearsalPurchaseTests.swift:70: error: -[ProHostUITests.RehearsalPurchaseTests test4YearWithCode] : Failed to not hittable: StaticText, {{221.0, 432.3}, {129.0, 20.0}}, label: 'Yearly'
+Test Case '-[ProHostUITests.RehearsalPurchaseTests test4YearWithCode]' failed (42.889 seconds).
+Test Suite 'RehearsalPurchaseTests' failed at 2026-12-27 12:49:39.063.
+Test Suite 'ProHostUITests.xctest' failed at 2026-12-27 12:49:39.065.
+Test Suite 'Selected tests' failed at 2026-12-27 12:49:39.067.
+** TEST EXECUTE FAILED **
+Test Case '-[ProHostUITests.RehearsalPurchaseTests test4YearWithCode]' failed (42.889 seconds).
+Test Suite 'RehearsalPurchaseTests' failed at 2026-12-27 12:49:39.063.
+	 Executed 4 tests, with 6 failures (0 unexpected) in 156.381 (156.389) seconds
+Test Suite 'ProHostUITests.xctest' failed at 2026-12-27 12:49:39.065.
+	 Executed 4 tests, with 6 failures (0 unexpected) in 156.381 (156.391) seconds
+Test Suite 'Selected tests' failed at 2026-12-27 12:49:39.067.
+	 Executed 4 tests, with 6 failures (0 unexpected) in 156.381 (156.393) seconds
+2026-12-27 12:50:23.180 xcodebuild[51888:141904] [MT] IDETestOperationsObserverDebug: 224.995 elapsed -- Testing started completed.
+2026-12-27 12:50:23.181 xcodebuild[51888:141904] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-27 12:50:23.181 xcodebuild[51888:141904] [MT] IDETestOperationsObserverDebug: 224.995 sec, +224.995 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/ProHost/ProHost/ios/build/dd/Logs/Test/Test-ProHost-2026.12.27_12-46-35-+0000.xcresult
+
+Failing tests:
+	RehearsalPurchaseTests.test1MonthWithoutCode()
+	RehearsalPurchaseTests.test2MonthWithCode()
+	RehearsalPurchaseTests.test3YearWithoutCode()
+	RehearsalPurchaseTests.test4YearWithCode()
+	RehearsalPurchaseTests.test4YearWithCode()
+	RehearsalPurchaseTests.test4YearWithCode()
+
+** TEST EXECUTE FAILED **
+
+Testing started

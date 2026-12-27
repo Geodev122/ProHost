@@ -1,0 +1,30 @@
+Test Case '-[ProHostTests.RehearsalStoreTests testMonthWithCode]' started.
+Test Case '-[ProHostTests.RehearsalStoreTests testMonthWithCode]' exceeded execution time allowance of 1 minute. The test may have hung; check Xcode's test report for additional diagnostics. If the test requires additional time, use -[XCTestCase executionTimeAllowance] or one of xcodebuild's command-line overrides.
+Restarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches.
+Test Case '-[ProHostTests.RehearsalStoreTests testMonthWithoutCode]' started.
+Test Case '-[ProHostTests.RehearsalStoreTests testMonthWithoutCode]' exceeded execution time allowance of 1 minute. The test may have hung; check Xcode's test report for additional diagnostics. If the test requires additional time, use -[XCTestCase executionTimeAllowance] or one of xcodebuild's command-line overrides.
+2026-12-27 12:42:08.257820+0000 ProHost[42091:117034] [Default] Received error that does not have a corresponding StoreKit Error: Error Domain=SKInternalErrorDomain Code=12 "(null)" UserInfo={storefront-country-code=USA, client-environment-type=Sandbox}
+2026-12-27 12:42:09.354101+0000 ProHost[42091:117029] [StoreKit] Making a purchase without listening for transaction updates risks missing successful purchases. Create a Task to iterate Transaction.updates at launch.
+Test Case '-[ProHostTests.RehearsalStoreTests testMonthWithCode]' exceeded execution time allowance of 1 minute. The test may have hung; check Xcode's test report for additional diagnostics. If the test requires additional time, use -[XCTestCase executionTimeAllowance] or one of xcodebuild's command-line overrides.
+
+
+*** If you believe this error represents a bug, please attach the result bundle at /Users/runner/work/ProHost/ProHost/ios/build/dd/Logs/Test/Test-ProHost-2026.12.27_12-40-45-+0000.xcresult
+
+
+Restarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches.
+
+Test Suite 'Selected tests' started at 2026-12-27 12:44:31.233.
+Test Suite 'ProHostTests.xctest' started at 2026-12-27 12:44:31.234.
+Test Suite 'RehearsalStoreTests' started at 2026-12-27 12:44:31.234.
+Test Case '-[ProHostTests.RehearsalStoreTests testMonthWithoutCode]' started.
+2026-12-27 12:44:31.565776+0000 ProHost[48244:131213] [SKTestSession] Error saving configuration file: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+2026-12-27 12:44:31.566873+0000 ProHost[48244:131213] [SKTestSession] Error clearing overrides: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+2026-12-27 12:44:31.567602+0000 ProHost[48244:131213] [SKTestSession] Error deleting all transactions: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+2026-12-27 12:44:31.568454+0000 ProHost[48244:131213] [SKTestSession] Error setting value to 1 for identifier 2 for app.geonajjar.prohost: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+2026-12-27 12:44:31.634418+0000 ProHost[48244:131803] [Default] Failed to fetch AppTransaction: Error Domain=SKInternalErrorDomain Code=12 "(null)" UserInfo={storefront-country-code=USA, client-environment-type=Sandbox}
+2026-12-27 12:44:31.652792+0000 ProHost[48244:131803] [Default] Received error that does not have a corresponding StoreKit Error: Error Domain=SKInternalErrorDomain Code=12 "(null)" UserInfo={storefront-country-code=USA, client-environment-type=Sandbox}
+2026-12-27 12:44:31.853029+0000 ProHost[48244:131213] [Default] Could not find a UI anchor for prohost.single.monthly purchase. UI may behave incorrectly.
+2026-12-27 12:44:31.868504+0000 ProHost[48244:131834] [StoreKit] Making a purchase without listening for transaction updates risks missing successful purchases. Create a Task to iterate Transaction.updates at launch.
+2026-12-27 12:44:31.871295+0000 ProHost[48244:131834] [Default] Could not get confirmation scene ID for prohost.single.monthly purchase. UI may behave incorrectly.
+Test Case '-[ProHostTests.RehearsalStoreTests testMonthWithoutCode]' exceeded execution time allowance of 1 minute. The test may have hung; check Xcode's test report for additional diagnostics. If the test requires additional time, use -[XCTestCase executionTimeAllowance] or one of xcodebuild's command-line overrides.
+scripts/ios/rehearsal.sh: line 9: 38199 Alarm clock: 14         perl -e 'alarm shift; exec @ARGV' "$s" "$@"

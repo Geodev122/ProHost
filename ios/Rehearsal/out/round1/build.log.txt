@@ -1,0 +1,93 @@
+SwiftCompile normal arm64 Compiling\ Promise+Then.swift,\ Promise+Timeout.swift,\ Promise+Validate.swift,\ Promise+Wrap.swift,\ Promise.swift,\ PromiseError.swift /Users/runner/work/ProHost/ProHost/ios/build/dd/SourcePackages/checkouts/promises/Sources/Promises/Promise+Then.swift /Users/runner/work/ProHost/ProHost/ios/build/dd/SourcePackages/checkouts/promises/Sources/Promises/Promise+Timeout.swif
+SwiftCompile normal arm64 /Users/runner/work/ProHost/ProHost/ios/build/dd/SourcePackages/checkouts/promises/Sources/Promises/Promise+Timeout.swift (in target 'Promises' from project 'Promises')
+SwiftDriverJobDiscovery normal arm64 Compiling Promise+Then.swift, Promise+Timeout.swift, Promise+Validate.swift, Promise+Wrap.swift, Promise.swift, PromiseError.swift (in target 'Promises' from project 'Promises')
+ScanDependencies /Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Intermediates.noindex/Promises.build/Debug-iphonesimulator/FBLPromises.build/Objects-normal/arm64/FBLPromise+Timeout.o /Users/runner/work/ProHost/ProHost/ios/build/dd/SourcePackages/checkouts/promises/Sources/FBLPromises/FBLPromise+Timeout.m normal arm64 objective-c com.apple.compilers.llvm.clang.1_0.compiler (in target 'FBLPro
+    builtin-ScanDependencies -o /Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Intermediates.noindex/Promises.build/Debug-iphonesimulator/FBLPromises.build/Objects-normal/arm64/FBLPromise+Timeout.o.scan -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x objective-c -ivfsstatcache /Users/runner/work/ProHost/ProHost/ios/build/dd/SDKStatCach
+CompileC /Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Intermediates.noindex/Promises.build/Debug-iphonesimulator/FBLPromises.build/Objects-normal/arm64/FBLPromise+Timeout.o /Users/runner/work/ProHost/ProHost/ios/build/dd/SourcePackages/checkouts/promises/Sources/FBLPromises/FBLPromise+Timeout.m normal arm64 objective-c com.apple.compilers.llvm.clang.1_0.compiler (in target 'FBLPromises' f
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x objective-c -ivfsstatcache /Users/runner/work/ProHost/ProHost/ios/build/dd/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -target arm64-apple-ios12.0-simulator -fmessage-length\=0 -fdiagnostics-show-note-include-sta
+ScanDependencies /Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Intermediates.noindex/GoogleDataTransport.build/Debug-iphonesimulator/GoogleDataTransport.build/Objects-normal/arm64/GDTCORAssert.o /Users/runner/work/ProHost/ProHost/ios/build/dd/SourcePackages/checkouts/GoogleDataTransport/GoogleDataTransport/GDTCORLibrary/GDTCORAssert.m normal arm64 objective-c com.apple.compilers.llvm.clang
+    builtin-ScanDependencies -o /Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Intermediates.noindex/GoogleDataTransport.build/Debug-iphonesimulator/GoogleDataTransport.build/Objects-normal/arm64/GDTCORAssert.o.scan -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x objective-c -ivfsstatcache /Users/runner/work/ProHost/ProHost/ios/build/d
+CompileC /Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Intermediates.noindex/GoogleDataTransport.build/Debug-iphonesimulator/GoogleDataTransport.build/Objects-normal/arm64/GDTCORAssert.o /Users/runner/work/ProHost/ProHost/ios/build/dd/SourcePackages/checkouts/GoogleDataTransport/GoogleDataTransport/GDTCORLibrary/GDTCORAssert.m normal arm64 objective-c com.apple.compilers.llvm.clang.1_0.com
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x objective-c -ivfsstatcache /Users/runner/work/ProHost/ProHost/ios/build/dd/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -target arm64-apple-ios12.0-simulator -fmessage-length\=0 -fdiagnostics-show-note-include-sta
+ScanDependencies /Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Intermediates.noindex/Firebase.build/Debug-iphonesimulator/FirebaseCrashlytics.build/Objects-normal/arm64/crashlytics.nanopb.o /Users/runner/work/ProHost/ProHost/ios/build/dd/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/Protogen/nanopb/crashlytics.nanopb.c normal arm64 c com.apple.compilers.llvm.clang.1_0.compiler (in 
+    builtin-ScanDependencies -o /Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Intermediates.noindex/Firebase.build/Debug-iphonesimulator/FirebaseCrashlytics.build/Objects-normal/arm64/crashlytics.nanopb.o.scan -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x c -ivfsstatcache /Users/runner/work/ProHost/ProHost/ios/build/dd/SDKStatCaches
+CompileC /Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Intermediates.noindex/Firebase.build/Debug-iphonesimulator/FirebaseCrashlytics.build/Objects-normal/arm64/crashlytics.nanopb.o /Users/runner/work/ProHost/ProHost/ios/build/dd/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/Protogen/nanopb/crashlytics.nanopb.c normal arm64 c com.apple.compilers.llvm.clang.1_0.compiler (in target '
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x c -ivfsstatcache /Users/runner/work/ProHost/ProHost/ios/build/dd/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -target arm64-apple-ios15.0-simulator -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro
+SwiftCompile normal arm64 Compiling\ VerifyClientRequest.swift,\ VerifyClientResponse.swift,\ Base64URLEncodedStringExtension.swift,\ MultiFactor.swift,\ MultiFactorAssertion.swift,\ MultiFactorInfo.swift,\ MultiFactorResolver.swift,\ MultiFactorSession.swift,\ PhoneMultiFactorAssertion.swift,\ PhoneMultiFactorGenerator.swift,\ PhoneMultiFactorInfo.swift,\ TOTPMultFactorAssertion.swift,\ TOTPMulti
+SwiftCompile normal arm64 /Users/runner/work/ProHost/ProHost/ios/build/dd/SourcePackages/checkouts/firebase-ios-sdk/FirebaseAuth/Sources/Swift/MultiFactor/MultiFactorAssertion.swift (in target 'FirebaseAuth' from project 'Firebase')
+SwiftCompile normal arm64 /Users/runner/work/ProHost/ProHost/ios/build/dd/SourcePackages/checkouts/firebase-ios-sdk/FirebaseAuth/Sources/Swift/MultiFactor/Phone/PhoneMultiFactorAssertion.swift (in target 'FirebaseAuth' from project 'Firebase')
+SwiftCompile normal arm64 /Users/runner/work/ProHost/ProHost/ios/build/dd/SourcePackages/checkouts/firebase-ios-sdk/FirebaseAuth/Sources/Swift/MultiFactor/TOTP/TOTPMultFactorAssertion.swift (in target 'FirebaseAuth' from project 'Firebase')
+SwiftCompile normal arm64 Compiling\ AuthProtoStartMFATOTPEnrollmentResponseInfo.swift,\ ResetPasswordRequest.swift,\ ResetPasswordResponse.swift,\ RevokeTokenRequest.swift,\ RevokeTokenResponse.swift,\ SecureTokenRequest.swift,\ SecureTokenResponse.swift,\ SendVerificationTokenRequest.swift,\ SendVerificationTokenResponse.swift,\ SetAccountInfoRequest.swift,\ SetAccountInfoResponse.swift,\ SignIn
+SwiftCompile normal arm64 /Users/runner/work/ProHost/ProHost/ios/build/dd/SourcePackages/checkouts/firebase-ios-sdk/FirebaseAuth/Sources/Swift/Backend/RPC/VerifyAssertionRequest.swift (in target 'FirebaseAuth' from project 'Firebase')
+SwiftCompile normal arm64 /Users/runner/work/ProHost/ProHost/ios/build/dd/SourcePackages/checkouts/firebase-ios-sdk/FirebaseAuth/Sources/Swift/Backend/RPC/VerifyAssertionResponse.swift (in target 'FirebaseAuth' from project 'Firebase')
+SwiftDriverJobDiscovery normal arm64 Compiling VerifyClientRequest.swift, VerifyClientResponse.swift, Base64URLEncodedStringExtension.swift, MultiFactor.swift, MultiFactorAssertion.swift, MultiFactorInfo.swift, MultiFactorResolver.swift, MultiFactorSession.swift, PhoneMultiFactorAssertion.swift, PhoneMultiFactorGenerator.swift, PhoneMultiFactorInfo.swift, TOTPMultFactorAssertion.swift, TOTPMultiFa
+SwiftDriverJobDiscovery normal arm64 Compiling AuthProtoStartMFATOTPEnrollmentResponseInfo.swift, ResetPasswordRequest.swift, ResetPasswordResponse.swift, RevokeTokenRequest.swift, RevokeTokenResponse.swift, SecureTokenRequest.swift, SecureTokenResponse.swift, SendVerificationTokenRequest.swift, SendVerificationTokenResponse.swift, SetAccountInfoRequest.swift, SetAccountInfoResponse.swift, SignInW
+    export ALLOW_BUILD_REQUEST_OVERRIDES\=NO
+    export BUILD_ACTIVE_RESOURCES_ONLY\=YES
+    export BUILD_COMPONENTS\=headers\ build
+    export BUILD_DIR\=/Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products
+    export BUILD_LIBRARY_FOR_DISTRIBUTION\=NO
+    export BUILD_ONLY_KNOWN_LOCALIZATIONS\=NO
+    export BUILD_ROOT\=/Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products
+    export BUILD_STYLE\=
+    export BUILD_VARIANTS\=normal
+    export CLANG_MODULES_BUILD_SESSION_FILE\=/Users/runner/work/ProHost/ProHost/ios/build/dd/ModuleCache.noindex/Session.modulevalidation
+    export CONFIGURATION_BUILD_DIR\=/Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products/Debug-iphonesimulator
+    export FUSE_BUILD_PHASES\=YES
+    export FUSE_BUILD_SCRIPT_PHASES\=NO
+    export INFOPLIST_EXPAND_BUILD_SETTINGS\=YES
+    export IS_UNOPTIMIZED_BUILD\=YES
+    export MAC_OS_X_PRODUCT_BUILD_VERSION\=25G342
+    export PLATFORM_PRODUCT_BUILD_VERSION\=23F81a
+    export SDK_PRODUCT_BUILD_VERSION\=23F81a
+    export TARGET_BUILD_DIR\=/Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products/Debug-iphonesimulator
+    export VERSION_INFO_BUILDER\=runner
+    export XCODE_PRODUCT_BUILD_VERSION\=17F113
+BUILD SUCCESSFUL in 13m 28s
+    export ALLOW_BUILD_REQUEST_OVERRIDES\=NO
+    export BUILD_ACTIVE_RESOURCES_ONLY\=YES
+    export BUILD_COMPONENTS\=headers\ build
+    export BUILD_DIR\=/Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products
+    export BUILD_LIBRARY_FOR_DISTRIBUTION\=NO
+    export BUILD_ONLY_KNOWN_LOCALIZATIONS\=NO
+    export BUILD_ROOT\=/Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products
+    export BUILD_STYLE\=
+    export BUILD_VARIANTS\=normal
+    export CLANG_MODULES_BUILD_SESSION_FILE\=/Users/runner/work/ProHost/ProHost/ios/build/dd/ModuleCache.noindex/Session.modulevalidation
+    export CONFIGURATION_BUILD_DIR\=/Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products/Debug-iphonesimulator
+    export FUSE_BUILD_PHASES\=YES
+    export FUSE_BUILD_SCRIPT_PHASES\=NO
+    export INFOPLIST_EXPAND_BUILD_SETTINGS\=YES
+    export IS_UNOPTIMIZED_BUILD\=YES
+    export MAC_OS_X_PRODUCT_BUILD_VERSION\=25G342
+    export PLATFORM_PRODUCT_BUILD_VERSION\=23F81a
+    export SDK_PRODUCT_BUILD_VERSION\=23F81a
+    export TARGET_BUILD_DIR\=/Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products/Debug-iphonesimulator
+    export VERSION_INFO_BUILDER\=runner
+    export XCODE_PRODUCT_BUILD_VERSION\=17F113
+** TEST BUILD SUCCEEDED **
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products/Debug-iphonesimulator/ProHostUITests-Runner.app/PlugIns/ProHostUITests.xctest
+
+CodeSign /Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products/Debug-iphonesimulator/ProHostUITests-Runner.app (in target 'ProHostUITests' from project 'ProHost')
+    cd /Users/runner/work/ProHost/ProHost/ios
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products/Debug-iphonesimulator/ProHostUITests-Runner.app
+/Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products/Debug-iphonesimulator/ProHostUITests-Runner.app: replacing existing signature
+
+RegisterExecutionPolicyException /Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products/Debug-iphonesimulator/ProHostUITests-Runner.app/PlugIns/ProHostUITests.xctest (in target 'ProHostUITests' from project 'ProHost')
+    cd /Users/runner/work/ProHost/ProHost/ios
+    builtin-RegisterExecutionPolicyException /Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products/Debug-iphonesimulator/ProHostUITests-Runner.app/PlugIns/ProHostUITests.xctest
+
+Touch /Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products/Debug-iphonesimulator/ProHostUITests-Runner.app/PlugIns/ProHostUITests.xctest (in target 'ProHostUITests' from project 'ProHost')
+    cd /Users/runner/work/ProHost/ProHost/ios
+    /usr/bin/touch -c /Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products/Debug-iphonesimulator/ProHostUITests-Runner.app/PlugIns/ProHostUITests.xctest
+
+note: Run script build phase 'Build the shared Kotlin framework (ProHostShared)' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'ProHost' from project 'ProHost')
+note: Run script build phase 'Upload dSYMs to Crashlytics' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'ProHost' from project 'ProHost')
+** TEST BUILD SUCCEEDED **
+
