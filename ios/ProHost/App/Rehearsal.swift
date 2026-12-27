@@ -38,6 +38,30 @@ enum Rehearsal {
     }
 }
 
+extension Rehearsal {
+    struct Bought { let outcome: Int; let price: Int?; let text: String }
+
+    /// The app's own StoreKit code, called directly (RehearsalStoreTests).
+    static func prices() async -> [String] {
+        await withCheckedContinuation { c in
+            StoreKitBridgeImpl().loadStoreProducts(ids: AppleCatalog.shared.PRODUCT_IDS) { list, error in
+                c.resume(returning: list.map { "\($0.productId) \($0.formattedPrice) intro=\($0.introFormattedPrice) \($0.introPeriod) x\($0.introCycles)" } + ["error=\(error)"])
+            }
+        }
+    }
+
+    static func buy(_ id: String, allow: Bool) async -> Bought {
+        let tx: String = await withCheckedContinuation { c in StoreKitBridgeImpl().storeAppTransactionId { c.resume(returning: $0) } }
+        let jws = introJws(productId: id, allow: allow, transactionId: tx)
+        let r: StorePurchaseReply = await withCheckedContinuation { c in
+            StoreKitBridgeImpl().purchaseStoreProduct(productId: id, appAccountToken: AppleCatalog.shared.appAccountTokenFor(uid: "rehearsal-host"), introEligibilityJws: jws) { c.resume(returning: $0) }
+        }
+        let p = payload(r.transaction?.signedTransaction ?? "")
+        return Bought(outcome: Int(r.outcome), price: p["price"] as? Int,
+                      text: "\(id) allow=\(allow) appTx=\(tx) outcome=\(r.outcome) error=\(r.error) price=\(p["price"] ?? "-") offerType=\(p["offerType"] ?? "-") env=\(p["environment"] ?? "-")")
+    }
+}
+
 /// Answers the three calls the Premium page makes, by the server's own rules; any other call is refused and logged.
 final class RehearsalTransport: NSObject, CallableTransport {
     private var code: String?
