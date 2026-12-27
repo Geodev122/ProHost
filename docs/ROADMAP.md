@@ -142,7 +142,8 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
   (done: app ProHost, App ID 2128164094482376), ad account authorised, app Live) and saves a token in the environment settings
   (never in chat) or builds the campaigns by hand; Claude otherwise creates 2 campaigns PAUSED with
   `marketing/meta-ads/create.js` (Android installs EN + AR; iPhone traffic to the code page, since iPhone install ads need the Meta SDK).
-- ⏳ **L7** (scheduled 1 Jan 07:13 UTC) End the campaign after 31 Dec (Play offer, Apple code, /reddecember page, website texts, agent; the app card/banner stop by themselves).
+- ⏳ **L7** (scheduled 1 Jan 07:13 UTC) **Leave the agent codes' offers ON** (Play `agent-first-month` / `agent-first-year`, tag `agent-code`;
+  App Store introductory offers of `prohost.single.*`): they are not Red December. End the campaign after 31 Dec (Play offer `red-december` only, Apple code, /reddecember page, website texts, agent; the app card/banner stop by themselves).
 - ✅ **L8** Older videos and voiceovers in `marketing/` (folders 01-06, old voiceovers) marked RETIRED (README + RETIRED.txt); post from `kit-december/`.
 
 ### M. Your decisions (defaults apply when unanswered)

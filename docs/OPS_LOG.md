@@ -1711,3 +1711,11 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   member missed a mail. Fix (owner, voice: "نزل التصليح"): a reserved address answers `failed-precondition` with no ERROR; a real queueing
   failure throws `unavailable`, so the app no longer says "sent", and doesn't use up a resend. Server only.
   Lesson: a callable that answers 5xx is an ERROR line by itself; use a 4xx code for expected refusals.
+- 26 Dec 2026 — Release with agent codes sent to both stores (owner, 08:17): Google Play 1.0.63 (63), App Store 1.0.7 (36). Both public since 26-27 Dec
+  (App Store READY_FOR_SALE, no phased release).
+- 27 Dec 2026 — Agent codes' discounts LIVE on Google Play (owner's go on a call, 10:40 Beirut, after hearing about the overlap with the free year):
+  one-listing plan only, `agentoffers single 50 20 apply` (52084575647): first month USD 8.99 → 4.50, first year 89.99 → 71.99, 174 countries,
+  new customers, seen only with an agent code; read back ACTIVE, lint clean, red-december unchanged. The first try (52083219493) was refused:
+  the old region list prices Argentina in USD; `createOffer` now names Play's newest list (b1d5d34). Off: `agentoffers single off apply`.
+- 27 Dec 2026 — App Store: NOT switched on yet. Plan run 52083215846: 4.49 / 71.99, 175 countries. REDDECEMBER replaces an introductory offer (they
+  can't add up). Open point for the owner: iPhone versions before 1.0.7 would give the offer without a code.
