@@ -77,11 +77,12 @@ export async function listOffers(publisher: androidpublisher_v3.Androidpublisher
 }
 
 /** Creates [offer], trying each regions version and dropping regions Play no longer bills. Returns the dropped regions. */
-export async function createOffer(publisher: androidpublisher_v3.Androidpublisher, offer: Offer): Promise<string[]> {
+export async function createOffer(publisher: androidpublisher_v3.Androidpublisher, offer: Offer, newest?: string): Promise<string[]> {
   const dropped: string[] = [];
   let body = offer;
-  let lastError: unknown = null;
-  for (const version of REGIONS_VERSIONS) {
+  let firstError: unknown = null;
+  // An offer with prices must name the region list its base plan was priced on ([newest]); a free one passes on any of them.
+  for (const version of newest ? [newest, ...REGIONS_VERSIONS.filter((v) => v !== newest)] : REGIONS_VERSIONS) {
     for (let i = 0; i < 20; i++) {
       try {
         await publisher.monetization.subscriptions.basePlans.offers.create({
@@ -90,15 +91,22 @@ export async function createOffer(publisher: androidpublisher_v3.Androidpublishe
         });
         return dropped;
       } catch (e) {
-        lastError = e;
         const m = /Region code ([A-Z]{2}) is not billable/.exec(String((e as { message?: string })?.message ?? e));
-        if (!m) break;
+        if (!m) { firstError = firstError ?? e; break; }
         dropped.push(m[1]);
         body = withoutRegion(body, m[1]);
       }
     }
   }
-  throw lastError;
+  throw firstError ?? new Error("Play kept refusing countries");
+}
+
+/** Play's newest region list, as its own price conversion names it ("2026/01"); undefined when it doesn't say. */
+export async function newestRegionsVersion(publisher: androidpublisher_v3.Androidpublisher): Promise<string | undefined> {
+  const conv = (await publisher.monetization.convertRegionPrices({
+    packageName: PACKAGE_NAME, requestBody: { price: { currencyCode: "USD", units: "1", nanos: 0 } },
+  })).data;
+  return (conv as { regionVersion?: { version?: string | null } }).regionVersion?.version ?? undefined;
 }
 
 export async function playRedDecember(apply: boolean): Promise<{ apply: boolean; steps: RedDecemberStep[] }> {
