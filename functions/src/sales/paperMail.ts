@@ -134,8 +134,8 @@ export function paperMailTemplate(r: PaperMailRequest): { subject: string; html:
       <p>البريد: ${B(ltr(r.to))}<br/>كلمة المرور المؤقتة:</p>
       ${secret(r.password)}
       ${button(r.url, "افتح ProHost Agents")}
-      <p>1. ادخل بهذا البريد وبكلمة المرور المؤقتة.<br/>2. يطلب منك التطبيق فورًا كلمة مرور جديدة: اختر واحدة تخصّك وحدك.<br/>3. ضع التطبيق على هاتفك: على أندرويد، من قائمة Chrome اختر "Install app" أو "Add to Home screen". على آيفون، افتح الرابط في Safari، ثم زر المشاركة، ثم "Add to Home Screen".</p>
-      <p>تعمل كلمة المرور المؤقتة حتى ${B(day.ar)}. بعد ذلك، اضغط "Forgot your password?" في صفحة الدخول.</p>
+      <p>1. ادخل بهذا البريد وبكلمة المرور المؤقتة.<br/>2. يطلب منك التطبيق فورًا كلمة مرور جديدة: اختر واحدة تخصّك وحدك.<br/>3. ضع التطبيق على هاتفك: على أندرويد، من قائمة Chrome اختر "${ltr("Install app")}" أو "${ltr("Add to Home screen")}". على آيفون، افتح الرابط في Safari، ثم زر المشاركة، ثم "${ltr("Add to Home Screen")}".</p>
+      <p>تعمل كلمة المرور المؤقتة حتى ${B(day.ar)}. بعد ذلك، اضغط "${ltr("Forgot your password?")}" في صفحة الدخول.</p>
       <p class="fine">لا ترسل هذه الرسالة إلى أحد. ولن يطلب منك ProHost كلمة مرورك أبدًا.</p>`, `
       <h2>Congratulations, ${name}!</h2>
       <p>You finished ProHost's course for independent marketers and passed. Two files come with this email: ${B("your certificate")}, and ${B("the whole course")} to go back to whenever you need it.</p>
