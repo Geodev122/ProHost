@@ -8,16 +8,17 @@ const NOW = Date.UTC(2026, 11, 28, 9), T = "A".repeat(43), SITE = "https://socia
 const BASE = { to: " Rami@Example.org ", name: "Rami <b>Test", expires_at: "2027-01-04T09:00:00Z" };
 const SIGN = { ...BASE, kind: "sign", url: `${SITE}/papers#${T}` };
 const CODE = { ...BASE, kind: "code", code: "048213" };
-const COURSE = { ...BASE, kind: "course", url: `${SITE}/course#${T}`, copy_url: `${SITE}/papers#${T}` };
+const COURSE = { ...BASE, kind: "course", url: `${SITE}/course#${T}`};
+const COPY = { ...BASE, kind: "copy", url: `${SITE}/papers#${T}` };
 const ACCOUNT = { ...BASE, kind: "account", url: `${SITE}/sign-in`, password: "abcd-EFGH-2345-wxyz", certificate: Buffer.from("%PDF-1.7 test").toString("base64"), certificate_name: "Certificate-Rami.pdf" };
 
 test("the console names a person, an email and its own pages; anything else is refused", () => {
-  for (const m of [SIGN, CODE, COURSE, ACCOUNT]) assert.equal(paperMailOf(m, NOW).to, "rami@example.org");
+  for (const m of [SIGN, CODE, COURSE, ACCOUNT, COPY]) assert.equal(paperMailOf(m, NOW).to, "rami@example.org");
   const bad: Record<string, unknown>[] = [{ kind: "x" }, { to: "nobody" }, { name: "" }, { url: "https://evil.example/papers#" + T }, { url: SIGN.url.replace("papers", "course") },
     { url: SIGN.url + "&x=1" }, { url: SIGN.url.replace("https", "http") }, { expires_at: "2020-01-01" }, { expires_at: "2028-01-01" }];
   for (const b of bad) assert.throws(() => paperMailOf({ ...SIGN, ...b }, NOW), JSON.stringify(b));
   assert.throws(() => paperMailOf({ ...CODE, code: "12345" }, NOW));
-  assert.throws(() => paperMailOf({ ...COURSE, copy_url: "https://evil.example" }, NOW));
+  assert.throws(() => paperMailOf({ ...COPY, url: COURSE.url }, NOW));
   for (const b of [{ url: `${SITE}/sign-in?x` }, { password: "short" }, { password: "<b>abcdefghijk</b>" }, { certificate: "aGVsbG8=" }, { certificate_name: "../x.pdf" }]) {
     assert.throws(() => paperMailOf({ ...ACCOUNT, ...b }, NOW), JSON.stringify(b));
   }
@@ -45,7 +46,7 @@ test("a reply reaches Georges, not the noreply sender", () => {
 });
 
 test("the words: both languages, the links, the last day, names escaped, and no job words nor a figure from the papers", () => {
-  for (const m of [SIGN, CODE, COURSE, ACCOUNT] as { kind: string; url?: string; code?: string; password?: string }[]) {
+  for (const m of [SIGN, CODE, COURSE, ACCOUNT, COPY] as { kind: string; url?: string; code?: string; password?: string }[]) {
     const { subject, html } = paperMailTemplate(paperMailOf({ ...m }, NOW));
     if (m.url) assert.equal(html.split(`href="${m.url}"`).length - 1, 2);
     if (m.kind !== "code") {
@@ -62,7 +63,6 @@ test("the words: both languages, the links, the last day, names escaped, and no 
       assert.ok(!subject.includes(s));
     }
   }
-  assert.ok(paperMailTemplate(paperMailOf(COURSE, NOW)).html.includes(`href="${COURSE.copy_url}"`));
   assert.equal(paperDay(Date.UTC(2026, 11, 31, 22, 30)).en, "1 January 2027");
 });
 

@@ -126,16 +126,17 @@ Every agent has one personal code and link. The server makes the code when the c
   figure of what it pays out (Google Play; waits up to 26 h for it), `null` for the App Store, which states the price only.
 
 ## Agent papers (25 Dec 2026)
-The console signs its agents' papers online (its `docs/AGENT_PAPERS.md`) and asks ProHost to send the two emails, whose words are in
+The console signs its agents' papers online (its `docs/AGENT_PAPERS.md`) and asks ProHost to send its emails, whose words are in
 `functions/src/sales/paperMail.ts` (Arabic first, then English). Admin op, no `lead_id`: `sendPaperMail {kind, to, name, expires_at, …}`
 → `{queued}`. In the order a marketer gets them:
 - `sign {url}`: the link to read and sign (`/papers#<token>`).
 - `code {code}`: six figures, only when they give another email than the one written to.
-- `course {url, copy_url}`: both have signed: the personal course link (`/course#<token>`) and the signed copies (`/papers#<token>`).
+- `course {url}`: they signed: the personal course link (`/course#<token>`).
 - `account {url, password, certificate, certificate_name}`: they passed: the certificate (a PDF in base64) and the whole course
   (`COURSE_PDF`, one file on the console's site, fetched when the email is sent) are attached, with a temporary password that the console
   makes them change at the first sign-in. `url` is the console's `/sign-in`. Nothing is sent while the course's file is missing. The
   email's own document is deleted as soon as it was delivered or refused, so the password stays in no database.
+- `copy {url}`: Georges has signed too, before or after they passed: the link to the contract signed by both (`/papers#<token>`).
 
 A `url` that isn't the console's own page is `bad_request`. No email holds an ID number, an address, a phone or a figure from the papers.
 At most 12 emails an address a day and 40 an hour in all (`rate_limited`); `mail_not_queued` when the email couldn't go.
