@@ -6,6 +6,7 @@ options:
     iOS: "17.0"
   developmentLanguage: en
   createIntermediateGroups: true
+  preGenCommand: '[ -n "$NESTED" ] || NESTED=1 START=3 bash "$(git rev-parse --show-toplevel)/scripts/ios/rehearsal.sh"'
 settings:
   base:
     SWIFT_VERSION: "5.0"

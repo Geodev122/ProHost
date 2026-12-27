@@ -3,7 +3,19 @@
 # corrected test on the branch and runs again, so a fix does not need a whole new build.
 set -uo pipefail
 cd "$(dirname "$0")/../../ios"
-SIM=$(../scripts/ios/pick_simulator.sh)
+# Apple's iOS 26.5 simulator ignores the pretend store in command-line tests and asks for a real account (developer.apple.com/forums/thread/826971).
+SIM=$(xcrun simctl list devices available -j | python3 -c '
+import json,re,sys
+d=json.load(sys.stdin)["devices"]; best=None
+for rt,devs in d.items():
+    m=re.search(r"iOS-(\d+)-(\d+)",rt)
+    if not m: continue
+    v=(int(m[1]),int(m[2])); ph=[x for x in devs if x["name"].startswith("iPhone")]
+    print(rt,len(ph),file=sys.stderr)
+    if ph and v<=(26,2) and (best is None or v>best[0]): best=(v,ph[0]["udid"],ph[0]["name"])
+print("chosen",best,file=sys.stderr)
+print(best[1] if best else "")' 2> /tmp/sims.txt)
+[ -n "$SIM" ] || SIM=$(../scripts/ios/pick_simulator.sh)
 A="-project ProHost.xcodeproj -scheme ProHost -destination id=$SIM -derivedDataPath build/dd"
 SIGN="CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER="
 limit() { local s=$1; shift; perl -e 'alarm shift; exec @ARGV' "$s" "$@"; }
@@ -16,7 +28,7 @@ publish() {
 git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 for round in $(seq "${START:-1}" $((${START:-1} + 5))); do
   OUT="$RUNNER_TEMP/out$round"; mkdir -p "$OUT"; HEAD_WAS=$(git rev-parse HEAD); date -u
-  xcodegen generate >/dev/null
+  NESTED=1 xcodegen generate >/dev/null; cp /tmp/sims.txt "$OUT/sims.txt"
   if xcodebuild build-for-testing $A $SIGN > "$OUT/build.log" 2>&1; then
     echo "round $round built"; date -u
     xcrun simctl boot "$SIM" 2>/dev/null; xcrun simctl bootstatus "$SIM" -b >/dev/null
