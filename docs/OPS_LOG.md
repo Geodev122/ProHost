@@ -1706,3 +1706,8 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   with the app release, on the owner's go.
 - 25 Dec 2026 — Website: `/academy` (footer link "Agent Academy" on the home page) leads to the agents' e-learning course, which lives in the
   sales console behind their sign-in (owner, 16:28 and 17:21). `public/_redirects` and `firebase.json` say the same. Nothing else changes.
+- 27 Dec 2026 — "Function-errors" alerts for `sendVerificationEmailLink` (15, 21, 26 Dec) explained: each was a made-up `@example.com`
+  sign-up pressing Resend; `sendEmail` skips such addresses on purpose but the callable logged `verification_email_failed`. No real
+  member missed a mail. Fix (owner, voice: "نزل التصليح"): a reserved address answers `failed-precondition` with no ERROR; a real queueing
+  failure throws `unavailable`, so the app no longer says "sent", and doesn't use up a resend. Server only.
+  Lesson: a callable that answers 5xx is an ERROR line by itself; use a 4xx code for expected refusals.

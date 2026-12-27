@@ -3,7 +3,7 @@ import { onCall } from "../lib/callable";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
 import * as logger from "firebase-functions/logger";
-import { maskEmail, sendEmail } from "../lib/email";
+import { maskEmail, sendEmail, skipsDelivery } from "../lib/email";
 import { signInLinkTemplate, emailVerificationTemplate, UserContext } from "../lib/emailTemplates";
 import { takeEmailSendSlot, isPlausibleEmail } from "../lib/emailRateLimit";
 import "../lib/admin";
@@ -124,15 +124,21 @@ export const sendVerificationEmailLink = onCall(
     const tpl = emailVerificationTemplate(userCtx, link);
     const delivered = await sendEmail({ to: fbUser.email, ...tpl });
 
+    if (!delivered) {
+      // Throw (not return): the app treats any normal return as "sent". A failed send doesn't use up a resend.
+      if (skipsDelivery(fbUser.email)) {
+        // A reserved test address (example.com, .test …) is never mailed (sendEmail logged the skip): a 4xx, because Cloud Run
+        // logs a 5xx answer as ERROR and that alone fires the Function-errors alert.
+        throw new HttpsError("failed-precondition", "We can't send email to this address.");
+      }
+      logger.error("verification_email_failed", { uid });
+      throw new HttpsError("unavailable", "We couldn't send the email right now. Please try again in a minute.");
+    }
+
     await db.collection("user_profiles").doc(uid).set({
       emailVerificationResendCount: lastResendAt < oneDayAgo ? 1 : recentResends + 1,
       emailVerificationLastResendAt: Date.now(),
     }, { merge: true });
-
-    if (!delivered) {
-      logger.error("verification_email_failed", { uid });
-      return { ok: false, error: "Email delivery failed. Please try again." };
-    }
 
     logger.info("verification_email_sent", { uid });
     return { ok: true };
