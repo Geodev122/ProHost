@@ -263,7 +263,7 @@ export async function runSalesOp(op: unknown, rawArgs: unknown, deps: SalesDeps,
       if (!row) throw new SalesError(404, "not_found", "this agent has no code");
       return { result: codeView(row, false), codes: [], ctx };
     }
-    // The console's online signing: one of two fixed emails, to the person the admin names.
+    // The console's online signing: one of four fixed emails, to the person the admin named or an address that person gave.
     case "sendPaperMail": {
       if (!ctx.asAdmin) throw new SalesError(403, "admin_only", "sendPaperMail needs as_admin");
       let req: PaperMailRequest;

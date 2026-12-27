@@ -1,16 +1,41 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { paperDay, paperMailOf, paperMailTemplate, paperPayload } from "./paperMail";
+import { deliveryOf } from "../lib/email";
+import { COURSE_PDF, coursePdfReady, paperDay, paperMailOf, paperMailTemplate, paperPayload } from "./paperMail";
 import { runSalesOp, SalesDeps, SalesError } from "./salesAdapter";
 
-const NOW = Date.UTC(2026, 11, 28, 9), T = "A".repeat(43);
-const SIGN = { kind: "sign", to: " Rami@Example.org ", name: "Rami <b>Test", url: `https://social-agent-999.web.app/papers#${T}`, expires_at: "2027-01-04T09:00:00Z" };
+const NOW = Date.UTC(2026, 11, 28, 9), T = "A".repeat(43), SITE = "https://social-agent-999.web.app";
+const BASE = { to: " Rami@Example.org ", name: "Rami <b>Test", expires_at: "2027-01-04T09:00:00Z" };
+const SIGN = { ...BASE, kind: "sign", url: `${SITE}/papers#${T}` };
+const CODE = { ...BASE, kind: "code", code: "048213" };
+const COURSE = { ...BASE, kind: "course", url: `${SITE}/course#${T}`, copy_url: `${SITE}/papers#${T}` };
+const ACCOUNT = { ...BASE, kind: "account", url: `${SITE}/sign-in`, password: "abcd-EFGH-2345-wxyz", certificate: Buffer.from("%PDF-1.7 test").toString("base64"), certificate_name: "Certificate-Rami.pdf" };
 
-test("the console names a person, an email and one of its own two pages; anything else is refused", () => {
-  assert.equal(paperMailOf(SIGN, NOW).to, "rami@example.org");
-  const bad: Record<string, unknown>[] = [{ kind: "x" }, { to: "nobody" }, { name: "" }, { url: "https://evil.example/papers#" + T }, { url: SIGN.url.replace("papers", "welcome") },
+test("the console names a person, an email and its own pages; anything else is refused", () => {
+  for (const m of [SIGN, CODE, COURSE, ACCOUNT]) assert.equal(paperMailOf(m, NOW).to, "rami@example.org");
+  const bad: Record<string, unknown>[] = [{ kind: "x" }, { to: "nobody" }, { name: "" }, { url: "https://evil.example/papers#" + T }, { url: SIGN.url.replace("papers", "course") },
     { url: SIGN.url + "&x=1" }, { url: SIGN.url.replace("https", "http") }, { expires_at: "2020-01-01" }, { expires_at: "2028-01-01" }];
   for (const b of bad) assert.throws(() => paperMailOf({ ...SIGN, ...b }, NOW), JSON.stringify(b));
+  assert.throws(() => paperMailOf({ ...CODE, code: "12345" }, NOW));
+  assert.throws(() => paperMailOf({ ...COURSE, copy_url: "https://evil.example" }, NOW));
+  for (const b of [{ url: `${SITE}/sign-in?x` }, { password: "short" }, { password: "<b>abcdefghijk</b>" }, { certificate: "aGVsbG8=" }, { certificate_name: "../x.pdf" }]) {
+    assert.throws(() => paperMailOf({ ...ACCOUNT, ...b }, NOW), JSON.stringify(b));
+  }
+});
+
+test("the last email carries the certificate itself and the course's one file, and waits until that file is there", async () => {
+  const a = paperPayload(paperMailOf(ACCOUNT, NOW)).attachments!;
+  assert.deepEqual(a.map((x) => [x.filename, !!x.content, x.path]), [["Certificate-Rami.pdf", true, undefined], ["ProHost-Agent-Course.pdf", false, COURSE_PDF]]);
+  assert.equal(paperPayload(paperMailOf(SIGN, NOW)).attachments, undefined);
+  const site = (status: number, type: string) => (async () => new Response(null, { status, headers: { "content-type": type } })) as unknown as typeof fetch;
+  assert.equal(await coursePdfReady(site(200, "application/pdf")), true);
+  assert.equal(await coursePdfReady(site(200, "text/html")), false, "a missing file is answered with the console's page");
+  assert.equal(await coursePdfReady((async () => { throw new Error("down"); }) as unknown as typeof fetch), false);
+});
+
+test("an email with a secret is over when it was delivered or refused", () => {
+  assert.deepEqual([undefined, {}, { delivery: { state: "PROCESSING" } }, { delivery: { state: "SUCCESS" } }, { delivery: { state: "ERROR" } }].map(deliveryOf),
+    ["waiting", "waiting", "waiting", "sent", "failed"]);
 });
 
 test("a reply reaches Georges, not the noreply sender", () => {
@@ -19,18 +44,25 @@ test("a reply reaches Georges, not the noreply sender", () => {
   assert.match(m.html, /reply to this email/);
 });
 
-test("the words: both languages, the link, the last day, names escaped, and neither a password nor a figure from the papers", () => {
-  for (const kind of ["sign", "account"] as const) {
-    const url = `https://social-agent-999.web.app/${kind === "sign" ? "papers" : "welcome"}#${T}`;
-    const { subject, html } = paperMailTemplate(paperMailOf({ ...SIGN, kind, url }, NOW));
-    assert.equal(html.split(`href="${url}"`).length - 1, 2);
-    assert.ok(html.includes("4 January 2027") && html.includes("4 كانون الثاني 2027"));
-    assert.ok(html.includes("Rami &lt;b&gt;Test") && !html.includes("<b>Test"));
+test("the words: both languages, the links, the last day, names escaped, and no job words nor a figure from the papers", () => {
+  for (const m of [SIGN, CODE, COURSE, ACCOUNT] as { kind: string; url?: string; code?: string; password?: string }[]) {
+    const { subject, html } = paperMailTemplate(paperMailOf({ ...m }, NOW));
+    if (m.url) assert.equal(html.split(`href="${m.url}"`).length - 1, 2);
+    if (m.kind !== "code") {
+      assert.ok(html.includes("4 January 2027") && html.includes("4 كانون الثاني 2027"));
+      assert.ok(html.includes("Rami &lt;b&gt;Test") && !html.includes("<b>Test"));
+    }
     const text = html.replace(/<style[\s\S]*?<\/style>|<[^>]+>/g, " ") + subject;
     assert.doesNotMatch(text, /\d+ ?%|\$ ?\d|\d+ ?\$/);
-    assert.doesNotMatch(text, /employ|hired|\bjob\b|salary|عقد عمل|موظف|راتب|توظيف/i);
+    assert.doesNotMatch(text, /employ|hired|\bjob\b|salary|عقد عمل|موظف|راتب|توظيف|وكيل/i);
     assert.ok(!html.includes("you have a ProHost account"));
+    // The secret is in the body, twice (each language), never in the subject or the preview a locked phone shows.
+    for (const s of [m.code, m.password].filter((x): x is string => !!x)) {
+      assert.equal(html.split(s).length - 1, 2);
+      assert.ok(!subject.includes(s));
+    }
   }
+  assert.ok(paperMailTemplate(paperMailOf(COURSE, NOW)).html.includes(`href="${COURSE.copy_url}"`));
   assert.equal(paperDay(Date.UTC(2026, 11, 31, 22, 30)).en, "1 January 2027");
 });
 

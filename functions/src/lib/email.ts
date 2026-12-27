@@ -32,6 +32,8 @@ export interface EmailPayload {
   from?: string;
   /** Extra mail headers (the Trigger Email extension's top-level `headers`), e.g. X-ProHost-Tags for inbox filters. */
   headers?: Record<string, string>;
+  /** Files, as the extension's mailer takes them: the content itself (base64), or an address it fetches when it sends. */
+  attachments?: { filename: string; contentType: string; content?: string; encoding?: "base64"; path?: string }[];
 }
 
 /** "a***@example.com" — never log full addresses. */
@@ -62,9 +64,41 @@ export function skipsDelivery(to: string | null | undefined): boolean {
 }
 
 export async function sendEmail(payload: EmailPayload): Promise<boolean> {
+  return !!(await queueEmail(payload));
+}
+
+/** What an email's document says about its delivery: nothing yet, delivered, or refused (pure). */
+export function deliveryOf(doc: Record<string, unknown> | undefined): "waiting" | "sent" | "failed" {
+  const state = (doc?.delivery as { state?: unknown } | undefined)?.state;
+  return state === "SUCCESS" ? "sent" : state === "ERROR" ? "failed" : "waiting";
+}
+
+/**
+ * An email that holds a secret (a temporary password): its document is deleted as soon as it was delivered or refused, so the secret
+ * stays in no database. When delivery takes longer than [waitMs], the document goes with the next such email, or by the collection's TTL
+ * an hour later. True when delivered or still on its way.
+ */
+export async function sendSecretEmail(payload: EmailPayload, waitMs = 15_000): Promise<boolean> {
+  const col = getFirestore().collection(MAIL_COLLECTION);
+  const old = await col.where("secret", "==", true).limit(20).get().catch(() => null);
+  for (const d of old?.docs ?? []) if (deliveryOf(d.data()) !== "waiting") await d.ref.delete().catch(() => undefined);
+  const id = await queueEmail(payload, { secret: true, expireAt: Timestamp.fromMillis(Date.now() + 3_600_000) });
+  if (!id) return false;
+  for (const end = Date.now() + waitMs; Date.now() < end;) {
+    await new Promise((r) => setTimeout(r, 1000));
+    const now = deliveryOf((await col.doc(id).get()).data());
+    if (now === "waiting") continue;
+    await col.doc(id).delete();
+    if (now === "failed") logger.error("email_secret_failed", { to: maskEmail(payload.to), subject: payload.subject });
+    return now === "sent";
+  }
+  return true;
+}
+
+async function queueEmail(payload: EmailPayload, more: Record<string, unknown> = {}): Promise<string | null> {
   if (skipsDelivery(payload.to)) {
     logger.info("email_skipped_reserved_domain", { to: maskEmail(payload.to), subject: payload.subject });
-    return false;
+    return null;
   }
   try {
     const ref = await getFirestore().collection(MAIL_COLLECTION).add({
@@ -76,20 +110,22 @@ export async function sendEmail(payload: EmailPayload): Promise<boolean> {
         subject: payload.subject,
         html: payload.html,
         text: payload.text ?? stripHtml(payload.html),
+        ...(payload.attachments?.length ? { attachments: payload.attachments } : {}),
       },
       createdAt: FieldValue.serverTimestamp(),
       // Lets a Firestore TTL policy on `mail.expireAt` clear delivered mail (storage and recipient addresses are not kept for ever).
       expireAt: Timestamp.fromDate(mailExpireAt(Date.now())),
+      ...more,
     });
     logger.info("email_queued", { to: maskEmail(payload.to), subject: payload.subject, id: ref.id });
-    return true;
+    return ref.id;
   } catch (e) {
     logger.error("email_queue_failed", {
       to: maskEmail(payload.to),
       subject: payload.subject,
       error: e instanceof Error ? e.message : String(e),
     });
-    return false;
+    return null;
   }
 }
 

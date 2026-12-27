@@ -127,11 +127,18 @@ Every agent has one personal code and link. The server makes the code when the c
 
 ## Agent papers (25 Dec 2026)
 The console signs its agents' papers online (its `docs/AGENT_PAPERS.md`) and asks ProHost to send the two emails, whose words are in
-`functions/src/sales/paperMail.ts` (Arabic first, then English). Admin op, no `lead_id`: `sendPaperMail {kind, to, name, url,
-expires_at}` → `{queued}`.
-- `kind`: `sign` (the link to read and sign) or `account` (both are signed: the link to choose a password).
-- `url` must be the console's `/papers#<token>` or `/welcome#<token>`; anything else is `bad_request`. No password is ever emailed.
-- At most 8 emails an address a day and 40 an hour in all (`rate_limited`); `mail_not_queued` when the mail queue refused it.
+`functions/src/sales/paperMail.ts` (Arabic first, then English). Admin op, no `lead_id`: `sendPaperMail {kind, to, name, expires_at, …}`
+→ `{queued}`. In the order a marketer gets them:
+- `sign {url}`: the link to read and sign (`/papers#<token>`).
+- `code {code}`: six figures, only when they give another email than the one written to.
+- `course {url, copy_url}`: both have signed: the personal course link (`/course#<token>`) and the signed copies (`/papers#<token>`).
+- `account {url, password, certificate, certificate_name}`: they passed: the certificate (a PDF in base64) and the whole course
+  (`COURSE_PDF`, one file on the console's site, fetched when the email is sent) are attached, with a temporary password that the console
+  makes them change at the first sign-in. `url` is the console's `/sign-in`. Nothing is sent while the course's file is missing. The
+  email's own document is deleted as soon as it was delivered or refused, so the password stays in no database.
+
+A `url` that isn't the console's own page is `bad_request`. No email holds an ID number, an address, a phone or a figure from the papers.
+At most 12 emails an address a day and 40 an hour in all (`rate_limited`); `mail_not_queued` when the email couldn't go.
 
 ## Verified payments ledger (`sales_payments`, both stores; the B6 source)
 - **Writers:** only the server handlers, after the store has verified the event.
