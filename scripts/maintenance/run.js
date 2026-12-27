@@ -1024,6 +1024,9 @@ async function appcheck(arg) {
     const since = new Date(Date.now() - days * 24 * 3600 * 1000).toISOString();
     const filter = `timestamp>="${since}" AND jsonPayload.message=("app_check_verified" OR "app_check_unverified")`;
     const per = {};
+    const byDay = {};
+    const unverifiedBy = {};
+    let signedOut = 0;
     let token = "";
     let total = 0;
     for (let page = 0; page < 20; page++) {
@@ -1036,7 +1039,14 @@ async function appcheck(arg) {
       for (const e of j.entries || []) {
         const fnName = e.jsonPayload?.fn || "unknown";
         per[fnName] = per[fnName] || { ok: 0, no: 0 };
-        if (e.jsonPayload?.message === "app_check_verified") per[fnName].ok++; else per[fnName].no++;
+        const day = String(e.timestamp || "").slice(5, 10);
+        byDay[day] = byDay[day] || { ok: 0, no: 0 };
+        if (e.jsonPayload?.message === "app_check_verified") { per[fnName].ok++; byDay[day].ok++; } else {
+          per[fnName].no++; byDay[day].no++;
+          // Accounts are only counted, never printed (people see display codes, never UIDs).
+          const uid = e.jsonPayload?.uid;
+          if (uid) unverifiedBy[uid] = (unverifiedBy[uid] || 0) + 1; else signedOut++;
+        }
         total++;
       }
       token = j.nextPageToken || "";
@@ -1046,6 +1056,15 @@ async function appcheck(arg) {
     const worst = Object.entries(per).sort((a, b) => (a[1].ok / (a[1].ok + a[1].no)) - (b[1].ok / (b[1].ok + b[1].no))).slice(0, 8)
       .map(([k, v]) => `${k} ${Math.round(100 * v.ok / (v.ok + v.no))}% of ${v.ok + v.no}`).join(" · ");
     const share = total ? (100 * ok / total).toFixed(1) : "n/a";
+    // Why it is low: the share per day (a release that broke attestation shows as a drop from one day on) and how many
+    // accounts the unverified calls come from (a few test devices vs everyone). Counts only.
+    const days_ = Object.keys(byDay).sort().map((d) => `${d} ${Math.round(100 * byDay[d].ok / (byDay[d].ok + byDay[d].no))}% of ${byDay[d].ok + byDay[d].no}`);
+    notice(`appCheck${days}d by day (UTC): ${days_.join(" · ") || "-"}`);
+    const counts = Object.values(unverifiedBy).sort((x, y) => y - x);
+    const unverified = total - ok;
+    const top = (n) => (unverified ? Math.round(100 * counts.slice(0, n).reduce((a, x) => a + x, 0) / unverified) : 0);
+    notice(`appCheck${days}d unverified calls: ${unverified} from ${counts.length} signed-in account(s) + ${signedOut} signed out; ` +
+      `the busiest account makes ${top(1)}%, the top 3 ${top(3)}%, accounts with 1-2 calls: ${counts.filter((x) => x <= 2).length}`);
     return `calls=${total} verified=${share}% (enforce only at >= 99%) · lowest: ${worst || "-"}`;
   });
 }
