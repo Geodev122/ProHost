@@ -120,18 +120,29 @@ Every agent has one personal code and link. The server makes the code when the c
     `AGENT_OFFERS`). The app sends the server's signed answer with each purchase (`appleOfferEligibility`), so only accounts with a
     code get it. **App versions before agent codes don't, so create it only after the release with agent codes is live.**
 - **Admin ops** (`as_admin: true`, no `lead_id` needed): `ensureAgentCode {name}` → `{code, url, label, active, created,
-  created_at}` (again answers the same code); `setAgentCode {active}` switches it for new people; `retagAgent` may leave
+  created_at}` (again answers the same code). With `active: false` the code is made switched off: the console reserves it under a key
+  (`agent_id` `N-XXXXXXXX`) when a contract is prepared, because the contract and the certificate carry it (`MOU-MAYA27`, `CERT-MAYA27`);
+  with `reserved_by` (that key) it becomes the code of the account that opened. A reserved code that never gets an account stays off and
+  is given to nobody else; `setAgentCode {active}` switches it for new people; `retagAgent` may leave
   `to_lead_id` out.
 - **Pushed events:** a linked account's events carry `code` and `previous_agent_id`; payments carry `net_micros`, the store's own
   figure of what it pays out (Google Play; waits up to 26 h for it), `null` for the App Store, which states the price only.
 
 ## Agent papers (25 Dec 2026)
-The console signs its agents' papers online (its `docs/AGENT_PAPERS.md`) and asks ProHost to send the two emails, whose words are in
-`functions/src/sales/paperMail.ts` (Arabic first, then English). Admin op, no `lead_id`: `sendPaperMail {kind, to, name, url,
-expires_at}` → `{queued}`.
-- `kind`: `sign` (the link to read and sign) or `account` (both are signed: the link to choose a password).
-- `url` must be the console's `/papers#<token>` or `/welcome#<token>`; anything else is `bad_request`. No password is ever emailed.
-- At most 8 emails an address a day and 40 an hour in all (`rate_limited`); `mail_not_queued` when the mail queue refused it.
+The console signs its agents' papers online (its `docs/AGENT_PAPERS.md`) and asks ProHost to send its emails, whose words are in
+`functions/src/sales/paperMail.ts` (Arabic first, then English). Admin op, no `lead_id`: `sendPaperMail {kind, to, name, expires_at, …}`
+→ `{queued}`; `number` (`MOU-MAYA27`) is printed in the emails about the contract. In the order a marketer gets them:
+- `sign {url}`: the link to read and sign (`/papers#<token>`).
+- `code {code}`: six figures, only when they give another email than the one written to.
+- `course {url}`: they signed: the personal course link (`/course#<token>`).
+- `account {url, password, certificate, certificate_name}`: they passed: the certificate (a PDF in base64) and the whole course
+  (`COURSE_PDF`, one file on the console's site, fetched when the email is sent) are attached, with a temporary password that the console
+  makes them change at the first sign-in. `url` is the console's `/sign-in`. Nothing is sent while the course's file is missing. The
+  email's own document is deleted as soon as it was delivered or refused, so the password stays in no database.
+- `copy {url}`: Georges has signed too, before or after they passed: the link to the contract signed by both (`/papers#<token>`).
+
+A `url` that isn't the console's own page is `bad_request`. No email holds an ID number, an address, a phone or a figure from the papers.
+At most 12 emails an address a day and 40 an hour in all (`rate_limited`); `mail_not_queued` when the email couldn't go.
 
 ## Verified payments ledger (`sales_payments`, both stores; the B6 source)
 - **Writers:** only the server handlers, after the store has verified the event.
