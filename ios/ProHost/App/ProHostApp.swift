@@ -11,6 +11,8 @@ struct ProHostApp: App {
             Group {
                 if AppInfo.isRunningUnitTests {
                     Color.clear
+                } else if Rehearsal.on {
+                    RehearsalRoot().ignoresSafeArea(edges: .bottom)
                 } else {
                     RootView()
                         // Google Sign-In returns to the app through its reversed-client-id URL scheme.

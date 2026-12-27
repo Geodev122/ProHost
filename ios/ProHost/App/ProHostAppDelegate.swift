@@ -15,6 +15,7 @@ final class ProHostAppDelegate: NSObject, UIApplicationDelegate {
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
         guard !AppInfo.isRunningUnitTests else { return true }
+        if Rehearsal.on { return true } // no Firebase, no server
         #if DEBUG
         AppCheck.setAppCheckProviderFactory(AppCheckDebugProviderFactory())
         #else

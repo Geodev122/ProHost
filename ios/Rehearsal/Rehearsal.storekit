@@ -1,0 +1,136 @@
+{
+  "appPolicies": {
+    "eula": "",
+    "policies": [
+      {
+        "locale": "en_US",
+        "policyText": "",
+        "policyURL": ""
+      }
+    ]
+  },
+  "identifier": "8F2C71A4",
+  "nonRenewingSubscriptions": [],
+  "products": [],
+  "settings": {
+    "_applicationInternalID": "6831983164",
+    "_developerTeamID": "884APQLMP4",
+    "_failTransactionsEnabled": false,
+    "_locale": "en_US",
+    "_storefront": "USA",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [
+    {
+      "id": "21700001",
+      "localizations": [],
+      "name": "ProHost Premium",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "17.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "6700000001",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "ProHost Premium",
+              "displayName": "ProHost Premium",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "prohost.premium.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "ProHost Premium",
+          "subscriptionGroupID": "21700001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "159.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "6700000002",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "ProHost Premium yearly",
+              "displayName": "ProHost Premium yearly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "prohost.premium.yearly",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "ProHost Premium yearly",
+          "subscriptionGroupID": "21700001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "8.99",
+          "familyShareable": false,
+          "groupNumber": 2,
+          "internalID": "6700000003",
+          "introductoryOffer": {
+            "displayPrice": "4.49",
+            "internalID": "67000000039",
+            "numberOfPeriods": 1,
+            "paymentMode": "payUpFront",
+            "subscriptionPeriod": "P1M"
+          },
+          "localizations": [
+            {
+              "description": "ProHost Premium 1 listing",
+              "displayName": "ProHost Premium 1 listing",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "prohost.single.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "ProHost Premium 1 listing",
+          "subscriptionGroupID": "21700001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "89.99",
+          "familyShareable": false,
+          "groupNumber": 2,
+          "internalID": "6700000004",
+          "introductoryOffer": {
+            "displayPrice": "71.99",
+            "internalID": "67000000049",
+            "numberOfPeriods": 1,
+            "paymentMode": "payUpFront",
+            "subscriptionPeriod": "P1Y"
+          },
+          "localizations": [
+            {
+              "description": "ProHost Premium 1 listing yearly",
+              "displayName": "ProHost Premium 1 listing yearly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "prohost.single.yearly",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "ProHost Premium 1 listing yearly",
+          "subscriptionGroupID": "21700001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 4,
+    "minor": 0
+  }
+}

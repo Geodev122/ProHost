@@ -140,6 +140,8 @@ targets:
     platform: iOS
     sources:
       - path: ProHostTests
+      - path: Rehearsal/Rehearsal.storekit
+        buildPhase: resources
     dependencies:
       - target: ProHost
     settings:
@@ -151,6 +153,8 @@ targets:
     platform: iOS
     sources:
       - path: ProHostUITests
+      - path: Rehearsal/Rehearsal.storekit
+        buildPhase: resources
     dependencies:
       - target: ProHost
     settings:
@@ -165,6 +169,8 @@ schemes:
         ProHost: all
         ProHostTests: [test]
         ProHostUITests: [test]
+    run:
+      storeKitConfiguration: Rehearsal/Rehearsal.storekit
     test:
       targets:
         - ProHostTests

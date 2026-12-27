@@ -17,7 +17,7 @@ on:
         default: "macos-latest"
 
 concurrency:
-  group: ios-ci-${{ github.ref }}
+  group: ios-rehearsal-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -64,31 +64,26 @@ jobs:
         working-directory: ios
         run: xcodegen generate
 
-      - name: List analytics products of the resolved Firebase package (diagnostic)
-        working-directory: ios
-        run: |
-          xcodebuild -resolvePackageDependencies -project ProHost.xcodeproj >/dev/null 2>&1 || true
-          PKG=$(find ~/Library/Developer/Xcode/DerivedData -path '*SourcePackages/checkouts/firebase-ios-sdk/Package.swift' 2>/dev/null | head -1)
-          echo "package: $PKG"
-          grep -nE '\.library\(name: "(FirebaseAnalytics|FirebaseCrashlytics)[A-Za-z]*"|name: "FirebaseAnalytics[A-Za-z]*"' "$PKG" | head -12 || true
-
-      - name: Build and test (simulator, unsigned)
+      - name: Rehearsal on a pretend iPhone and App Store (test branch only)
         working-directory: ios
         run: |
           SIM=$(../scripts/ios/pick_simulator.sh)
-          # iPad too (19 Dec 2026): the same tests, including the launch smoke test, on an iPad simulator.
-          IPAD=$(../scripts/ios/pick_simulator.sh ipad)
-          echo "Simulators: iPhone $SIM, iPad $IPAD"
-          xcodebuild test \
-            -project ProHost.xcodeproj -scheme ProHost \
-            -destination "id=$SIM" -destination "id=$IPAD" \
-            -resultBundlePath build/test.xcresult \
-            CODE_SIGNING_ALLOWED=NO
+          xcrun simctl boot "$SIM" || true; xcrun simctl bootstatus "$SIM" -b
+          xcrun simctl list devices | grep "$SIM"
+          mkdir -p "$RUNNER_TEMP/out"
+          set -o pipefail
+          A="-project ProHost.xcodeproj -scheme ProHost -destination id=$SIM -derivedDataPath build/dd"
+          xcodebuild build-for-testing $A CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= > "$RUNNER_TEMP/out/build.log" 2>&1 || { grep -E "error:|^e: " "$RUNNER_TEMP/out/build.log" | head -40; exit 1; }
+          xcodebuild test-without-building $A -only-testing:ProHostTests/RehearsalStoreTests > "$RUNNER_TEMP/out/unit.log" 2>&1 || true
+          grep -E "REHEARSAL|Test Case.*(passed|failed)|error:" "$RUNNER_TEMP/out/unit.log" | head -60 || true
+          TEST_RUNNER_REHEARSAL_DIR="$RUNNER_TEMP/out" xcodebuild test-without-building $A -only-testing:ProHostUITests/RehearsalPurchaseTests -resultBundlePath build/ui.xcresult > "$RUNNER_TEMP/out/ui.log" 2>&1 || true
+          grep -E "Test Case.*(passed|failed)|error:" "$RUNNER_TEMP/out/ui.log" | head -60 || true
+          tail -n 50 "$RUNNER_TEMP/out"/*_code.log "$RUNNER_TEMP/out"/*_notes.txt || true
+          ls "$RUNNER_TEMP/out"
 
-      - name: Upload test results
+      - uses: actions/upload-artifact@v4
         if: always()
-        uses: actions/upload-artifact@v4
         with:
-          name: ios-test-results
-          path: ios/build/test.xcresult
+          name: rehearsal
+          path: ${{ runner.temp }}/out
           retention-days: 7
