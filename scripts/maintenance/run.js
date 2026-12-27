@@ -1848,6 +1848,33 @@ async function agentoffers(db, arg) {
   if (/\bapply$/.test(String(arg || "").trim())) await playcatalog(db);
 }
 
+// One real test of the console's email invite (B3), run once on 27 Dec 2026 on the owner's yes, from a branch that is never merged: the
+// server's own inviteByEmail, to the owner's own address + "+test" and nobody else, for a made-up agent and lead ("test-invite"), so no
+// real agent, code or lead is touched. Dry run without "apply"; an address that already has an account is left alone. Prints no link.
+async function invitetest(db, arg) {
+  const own = /`ProHost owner email` \(([^@\s()]+)@(gmail\.com)\)/.exec(fs.readFileSync(path.join(__dirname, "../../docs/OPS_LOG.md"), "utf8"));
+  if (!own) throw new Error("invitetest: owner address not found");
+  const email = `${own[1]}+test@${own[2]}`;
+  const exists = await admin.auth().getUserByEmail(email).then(() => true, (e) => { if (e.code === "auth/user-not-found") return false; throw e; });
+  notice(`invitetest: ${maskEmail(email)} has an account: ${exists}`);
+  if (String(arg || "").trim() !== "apply" || exists) { notice("invitetest: nothing sent"); return; }
+  const { inviteByEmail, inviteRequestOf } = require("../../functions/lib/sales/salesInvites");
+  const now = Date.now();
+  const r = await inviteByEmail(inviteRequestOf({ name: "Test Invite", email }), "test-invite", "test-invite", now);
+  notice(`invitetest: ${r.status}, account ${r.userCode || "-"}, mail queued ${r.mailQueued}, at ${new Date(now).toISOString()}`);
+  for (let i = 0; i < 20; i++) {
+    await new Promise((ok) => setTimeout(ok, 4000));
+    const mail = (await db.collection("mail").where("to", "==", email).get()).docs[0];
+    const d = mail && mail.get("delivery");
+    if (d && ["SUCCESS", "ERROR"].includes(d.state)) {
+      notice(`invitetest: mail ${d.state} ${d.endTime ? Math.round((d.endTime.toMillis() - now) / 1000) : "?"} s after the invite${d.error ? ` ${redact(d.error).slice(0, 160)}` : ""}`);
+      break;
+    }
+  }
+  const out = await db.collection("sales_outbox").where("lead_id", "==", "test-invite").get().catch(() => null);
+  if (out) notice(`invitetest: console events for it: ${out.docs.map((x) => `${x.get("status") || x.get("state")}`).join(", ") || "none"}`);
+}
+
 // Owner, 1 Dec 2026: Red December is the only promo. Creates + activates the Play offer red-december (1-listing yearly plan,
 // first year free, new customers) and deactivates every other ACTIVE offer on both products. Dry run unless code "apply".
 async function reddecember(db, arg) {
@@ -3117,6 +3144,7 @@ async function listingoptions(db) {
   else if (task === "singleprice") await singleprice(db, arg);
   else if (task === "reddecember") await reddecember(db, arg);
   else if (task === "agentoffers") await agentoffers(db, arg);
+  else if (task === "invitetest") await invitetest(db, arg);
   else if (task === "campaignpush") await campaignpush(db, arg);
   else if (task === "profilereminder") await profilereminder(db, auth, arg);
   else if (task === "clearsaves") await clearsaves(db, arg);
