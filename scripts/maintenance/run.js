@@ -1017,7 +1017,7 @@ async function authuser(db, auth, uid) {
 // is its own task: one notice per severity, the top groups in each.
 // App Check readiness (roadmap E2): verified vs unverified callable traffic per function over N days (code = days, default 7),
 // from the app_check_verified / app_check_unverified log lines written by lib/callable.ts. Enforce only at >= 99 % verified.
-async function appcheck(arg) {
+async function appcheck(db, arg) {
   const days = Math.max(1, Math.min(30, parseInt(arg, 10) || 7));
   await step(`appCheck${days}d`, async () => {
     const project = process.env.GCLOUD_PROJECT;
@@ -1065,6 +1065,14 @@ async function appcheck(arg) {
     const top = (n) => (unverified ? Math.round(100 * counts.slice(0, n).reduce((a, x) => a + x, 0) / unverified) : 0);
     notice(`appCheck${days}d unverified calls: ${unverified} from ${counts.length} signed-in account(s) + ${signedOut} signed out; ` +
       `the busiest account makes ${top(1)}%, the top 3 ${top(3)}%, accounts with 1-2 calls: ${counts.filter((x) => x <= 2).length}`);
+    // Who they are, as people see them: display code and role of the 5 busiest (never the UID).
+    const busiest = Object.entries(unverifiedBy).sort((x, y) => y[1] - x[1]).slice(0, 5);
+    const who = [];
+    for (const [uid, n] of busiest) {
+      const prof = db ? (await db.collection("user_profiles").doc(uid).get().catch(() => null))?.data() : null;
+      who.push(`${prof?.displayCode || "no profile"} (${prof?.role || "?"}) ${n}`);
+    }
+    if (who.length) notice(`appCheck${days}d unverified by account (display code, role, calls): ${who.join(" · ")}`);
     return `calls=${total} verified=${share}% (enforce only at >= 99%) · lowest: ${worst || "-"}`;
   });
 }
@@ -3146,7 +3154,7 @@ async function listingoptions(db) {
   else if (task === "uptime") await uptime(arg);
   else if (task === "contentfeed") await contentfeed(db, arg);
   else if (task === "applesync") await applesync(db);
-  else if (task === "appcheck") await appcheck(arg);
+  else if (task === "appcheck") await appcheck(db, arg);
   else if (task === "reviewaccounts") await reviewaccounts(db, auth, arg);
   else if (task === "appleusers") await appleusers(db, auth, arg);
   else if (task === "crashes") await crashes(arg);
