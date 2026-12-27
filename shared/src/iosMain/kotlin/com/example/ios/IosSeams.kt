@@ -112,7 +112,7 @@ internal object IosSeams {
             // bundled XML through a suspend API; the reads are local and cached, so they run synchronously here.
             SharedText.lookup = { name, args ->
                 val res = Res.allStringResources[name]
-                if (res == null) "" else com.example.data.billing.StoreBrand.text(runBlocking { if (args.isEmpty()) getString(res) else getString(res, *args.map { it ?: "" }.toTypedArray()) })
+                if (res == null) "" else com.example.data.billing.StoreBrand.text(com.example.ui.util.formatAndroidTemplate(runBlocking { getString(res) }, args.map { it ?: "" }.toTypedArray()))
             }
             SharedText.plural = { name, count, args ->
                 val res = Res.allPluralStringResources[name]

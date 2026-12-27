@@ -1727,3 +1727,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   `ios-screenshots.yml` run days (4, 10, 2 runs); the simulator cannot attest. Other days 80–100 %. Stays unenforced; re-measure
   17 Jan 2027 (docs/APP_CHECK.md). `appcheck` now prints the share per day and the accounts behind unverified calls (display
   codes and roles, never UIDs).
+- 27 Dec 2026 — Percent signs on iPhone (branch `claude/iphone-percent-sign`, not merged, not released): a run of the real Premium page in the simulator
+  showed "50%% OFF", "Get 20%% off" and "SAVE 17%% VS MONTHLY": Compose resources leave Android's `%%` doubled. iPhone and web now format
+  with `formatAndroidTemplate` as Android does. Android was never affected. Needs an iPhone release to reach users.
