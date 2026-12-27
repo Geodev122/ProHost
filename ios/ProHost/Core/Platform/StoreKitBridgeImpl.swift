@@ -67,6 +67,8 @@ final class StoreKitBridgeImpl: NSObject, StoreKitBridge {
     }
 
     func storeAppTransactionId(completion: @escaping (String) -> Void) {
+        // Rehearsal: a simulator has no App Store copy of the app, so Apple would ask for an account here.
+        if Rehearsal.on || AppInfo.isRunningUnitTests { DispatchQueue.main.async { completion("700000001") }; return }
         Task {
             var id = ""
             if case .verified(let transaction)? = try? await AppTransaction.shared { id = transaction.appTransactionID }
