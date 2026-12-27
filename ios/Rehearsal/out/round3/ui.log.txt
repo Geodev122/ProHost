@@ -1,0 +1,41 @@
+Test Case '-[ProHostUITests.RehearsalPurchaseTests test1MonthWithoutCode]' started.
+/Users/runner/work/ProHost/ProHost/ios/ProHostUITests/RehearsalPurchaseTests.swift:51: error: -[ProHostUITests.RehearsalPurchaseTests test1MonthWithoutCode] : XCTAssertTrue failed - closed the sheet
+<unknown>:0: error: -[ProHostUITests.RehearsalPurchaseTests test1MonthWithoutCode] : Failed to get matching snapshots: Error getting main window kAXErrorServerNotFound
+Test Case '-[ProHostUITests.RehearsalPurchaseTests test1MonthWithoutCode]' failed (204.007 seconds).
+Test Case '-[ProHostUITests.RehearsalPurchaseTests test2MonthWithCode]' started.
+/Users/runner/work/ProHost/ProHost/ios/ProHostUITests/RehearsalPurchaseTests.swift:62: error: -[ProHostUITests.RehearsalPurchaseTests test2MonthWithCode] : XCTAssertTrue failed - charged: other call refused: recordClientAuditLog
+Test Case '-[ProHostUITests.RehearsalPurchaseTests test2MonthWithCode]' failed (99.749 seconds).
+Test Case '-[ProHostUITests.RehearsalPurchaseTests test3YearWithoutCode]' started.
+Test Case '-[ProHostUITests.RehearsalPurchaseTests test3YearWithoutCode]' passed (79.932 seconds).
+Test Case '-[ProHostUITests.RehearsalPurchaseTests test4YearWithCode]' started.
+/Users/runner/work/ProHost/ProHost/ios/ProHostUITests/RehearsalPurchaseTests.swift:62: error: -[ProHostUITests.RehearsalPurchaseTests test4YearWithCode] : XCTAssertTrue failed - charged: other call refused: recordClientAuditLog
+Test Case '-[ProHostUITests.RehearsalPurchaseTests test4YearWithCode]' failed (90.593 seconds).
+Test Suite 'RehearsalPurchaseTests' failed at 2026-12-27 13:33:10.510.
+Test Suite 'ProHostUITests.xctest' failed at 2026-12-27 13:33:10.512.
+Test Suite 'Selected tests' failed at 2026-12-27 13:33:10.512.
+** TEST EXECUTE FAILED **
+
+    t =    89.71s Tear Down
+Test Case '-[ProHostUITests.RehearsalPurchaseTests test4YearWithCode]' failed (90.593 seconds).
+Test Suite 'RehearsalPurchaseTests' failed at 2026-12-27 13:33:10.510.
+	 Executed 4 tests, with 4 failures (0 unexpected) in 474.281 (474.292) seconds
+Test Suite 'ProHostUITests.xctest' failed at 2026-12-27 13:33:10.512.
+	 Executed 4 tests, with 4 failures (0 unexpected) in 474.281 (474.295) seconds
+Test Suite 'Selected tests' failed at 2026-12-27 13:33:10.512.
+	 Executed 4 tests, with 4 failures (0 unexpected) in 474.281 (474.301) seconds
+2026-12-27 13:33:44.077 xcodebuild[35173:346704] [MT] IDETestOperationsObserverDebug: 532.082 elapsed -- Testing started completed.
+2026-12-27 13:33:44.078 xcodebuild[35173:346704] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-27 13:33:44.079 xcodebuild[35173:346704] [MT] IDETestOperationsObserverDebug: 532.082 sec, +532.082 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/ProHost/ProHost/ios/build/dd/Logs/Test/Test-ProHost-2026.12.27_13-23-49-+0000.xcresult
+
+Failing tests:
+	RehearsalPurchaseTests.test1MonthWithoutCode()
+	RehearsalPurchaseTests.test1MonthWithoutCode()
+	RehearsalPurchaseTests.test2MonthWithCode()
+	RehearsalPurchaseTests.test4YearWithCode()
+
+** TEST EXECUTE FAILED **
+
+Testing started

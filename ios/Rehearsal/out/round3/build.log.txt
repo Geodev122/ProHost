@@ -1,0 +1,69 @@
+    export ALLOW_BUILD_REQUEST_OVERRIDES\=NO
+    export BUILD_ACTIVE_RESOURCES_ONLY\=YES
+    export BUILD_COMPONENTS\=headers\ build
+    export BUILD_DIR\=/Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products
+    export BUILD_LIBRARY_FOR_DISTRIBUTION\=NO
+    export BUILD_ONLY_KNOWN_LOCALIZATIONS\=NO
+    export BUILD_ROOT\=/Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products
+    export BUILD_STYLE\=
+    export BUILD_VARIANTS\=normal
+    export CLANG_MODULES_BUILD_SESSION_FILE\=/Users/runner/work/ProHost/ProHost/ios/build/dd/ModuleCache.noindex/Session.modulevalidation
+    export CONFIGURATION_BUILD_DIR\=/Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products/Debug-iphonesimulator
+    export FUSE_BUILD_PHASES\=YES
+    export FUSE_BUILD_SCRIPT_PHASES\=NO
+    export INFOPLIST_EXPAND_BUILD_SETTINGS\=YES
+    export IS_UNOPTIMIZED_BUILD\=YES
+    export MAC_OS_X_PRODUCT_BUILD_VERSION\=25G342
+    export PLATFORM_PRODUCT_BUILD_VERSION\=23F81a
+    export SDK_PRODUCT_BUILD_VERSION\=23F81a
+    export TARGET_BUILD_DIR\=/Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products/Debug-iphonesimulator
+    export VERSION_INFO_BUILDER\=runner
+    export XCODE_PRODUCT_BUILD_VERSION\=17F113
+BUILD SUCCESSFUL in 23s
+    export ALLOW_BUILD_REQUEST_OVERRIDES\=NO
+    export BUILD_ACTIVE_RESOURCES_ONLY\=YES
+    export BUILD_COMPONENTS\=headers\ build
+    export BUILD_DIR\=/Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products
+    export BUILD_LIBRARY_FOR_DISTRIBUTION\=NO
+    export BUILD_ONLY_KNOWN_LOCALIZATIONS\=NO
+    export BUILD_ROOT\=/Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products
+    export BUILD_STYLE\=
+    export BUILD_VARIANTS\=normal
+    export CLANG_MODULES_BUILD_SESSION_FILE\=/Users/runner/work/ProHost/ProHost/ios/build/dd/ModuleCache.noindex/Session.modulevalidation
+    export CONFIGURATION_BUILD_DIR\=/Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products/Debug-iphonesimulator
+    export FUSE_BUILD_PHASES\=YES
+    export FUSE_BUILD_SCRIPT_PHASES\=NO
+    export INFOPLIST_EXPAND_BUILD_SETTINGS\=YES
+    export IS_UNOPTIMIZED_BUILD\=YES
+    export MAC_OS_X_PRODUCT_BUILD_VERSION\=25G342
+    export PLATFORM_PRODUCT_BUILD_VERSION\=23F81a
+    export SDK_PRODUCT_BUILD_VERSION\=23F81a
+    export TARGET_BUILD_DIR\=/Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products/Debug-iphonesimulator
+    export VERSION_INFO_BUILDER\=runner
+    export XCODE_PRODUCT_BUILD_VERSION\=17F113
+** TEST BUILD SUCCEEDED **
+    cd /Users/runner/work/ProHost/ProHost/ios
+    builtin-infoPlistUtility /Users/runner/work/ProHost/ProHost/ios/ProHost/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products/Debug-iphonesimulator/ProHost.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Intermedi
+
+CopySwiftLibs /Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products/Debug-iphonesimulator/ProHost.app (in target 'ProHost' from project 'ProHost')
+    cd /Users/runner/work/ProHost/ProHost/ios
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products/Debug-iphonesimulator/ProHost.app/ProHost.debug.dylib --scan-folder /Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products/Debug-iphonesimulator/ProHost.app/Frameworks --scan-folder /Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products/Debug-iphone
+
+ProcessInfoPlistFile /Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products/Debug-iphonesimulator/ProHost.app/PlugIns/ProHostTests.xctest/Info.plist /Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Intermediates.noindex/ProHost.build/Debug-iphonesimulator/ProHostTests.build/empty-ProHostTests.plist (in target 'ProHostTests' from project 'ProHost')
+    cd /Users/runner/work/ProHost/ProHost/ios
+    builtin-infoPlistUtility /Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Intermediates.noindex/ProHost.build/Debug-iphonesimulator/ProHostTests.build/empty-ProHostTests.plist -producttype com.apple.product-type.bundle.unit-test -expandbuildsettings -format binary -platform iphonesimulator -scanforprivacyfile /Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products/Debug-iphonesimul
+
+CopySwiftLibs /Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products/Debug-iphonesimulator/ProHost.app/PlugIns/ProHostTests.xctest (in target 'ProHostTests' from project 'ProHost')
+    cd /Users/runner/work/ProHost/ProHost/ios
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products/Debug-iphonesimulator/ProHost.app/PlugIns/ProHostTests.xctest/ProHostTests --scan-folder /Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products/Debug-iphonesimulator/ProHost.app/PlugIns/ProHostTests.xctest/Frameworks --scan-folder /Users/runner/work/ProHost
+
+ProcessInfoPlistFile /Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products/Debug-iphonesimulator/ProHostUITests-Runner.app/PlugIns/ProHostUITests.xctest/Info.plist /Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Intermediates.noindex/ProHost.build/Debug-iphonesimulator/ProHostUITests.build/empty-ProHostUITests.plist (in target 'ProHostUITests' from project 'ProHost')
+    cd /Users/runner/work/ProHost/ProHost/ios
+    builtin-infoPlistUtility /Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Intermediates.noindex/ProHost.build/Debug-iphonesimulator/ProHostUITests.build/empty-ProHostUITests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Intermediates.noin
+
+CopySwiftLibs /Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products/Debug-iphonesimulator/ProHostUITests-Runner.app/PlugIns/ProHostUITests.xctest (in target 'ProHostUITests' from project 'ProHost')
+    cd /Users/runner/work/ProHost/ProHost/ios
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products/Debug-iphonesimulator/ProHostUITests-Runner.app/PlugIns/ProHostUITests.xctest/ProHostUITests --scan-folder /Users/runner/work/ProHost/ProHost/ios/build/dd/Build/Products/Debug-iphonesimulator/ProHostUITests-Runner.app/PlugIns/ProHostUITests.xctest/Frameworks --scan
+
+** TEST BUILD SUCCEEDED **
+

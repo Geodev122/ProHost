@@ -1,0 +1,74 @@
+Attributes: Application, 0x101f0ed80, pid: 39642, label: 'ProHost'
+Element subtree:
+ →Application, 0x101f0ed80, pid: 39642, label: 'ProHost'
+    Window (Main), 0x101f3a760, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x101f3be10, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x101f3a340, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x101d3ae20, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x101d42a40, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x101d42e60, {{0.0, 62.0}, {402.0, 812.0}}
+                Other, 0x101d3ce10, {{0.0, 62.0}, {402.0, 812.0}}
+                Other, 0x101d43280, {{0.0, 62.0}, {402.0, 812.0}}
+                ScrollView, 0x101d493b0, {{0.0, 62.0}, {402.0, 812.0}}
+                  Other, 0x101d42620, {{0.0, 62.0}, {402.0, 812.0}}
+                    Other, 0x101d3d230, {{0.0, 62.0}, {402.0, 812.0}}
+                      Other, 0x101d436a0, {{0.0, 62.0}, {402.0, 812.0}}
+                      Other, 0x101d46210, {{16.0, 78.0}, {370.0, 780.0}}
+                        Other, 0x101d3bc40, {{16.0, 78.0}, {370.0, 404.0}}
+                        Other, 0x101d3e080, {{32.0, 94.0}, {338.0, 372.0}}
+                        StaticText, 0x101d42200, {{58.0, 95.0}, {312.0, 16.3}}, label: 'RED DECEMBER 🎁 CHRISTMAS GIFT'
+                        StaticText, 0x101d48fb0, {{32.0, 124.0}, {338.0, 64.0}}, label: 'Your first year of Premium (1 listing) free'
+                        Other, 0x101d4da70, {{32.0, 200.0}, {338.0, 48.0}}
+                        StaticText, 0x101d4db90, {{72.0, 212.0}, {246.0, 24.0}}, label: 'REDDECEMBER'
+                        Button, 0x101d4dcb0, {{318.0, 200.0}, {48.0, 48.0}}, label: 'Copy code'
+                          Image, 0x101d4ddd0, {{333.0, 215.0}, {18.0, 18.0}}, label: 'Copy code'
+                        StaticText, 0x101d4def0, {{32.0, 260.0}, {75.3, 16.0}}, label: 'Offer ends in'
+                        Other, 0x101d4e010, {{32.0, 284.0}, {78.3, 60.0}}
+                        StaticText, 0x101d4e130, {{55.0, 292.0}, {32.7, 28.0}}, label: '04'
+                        Other, 0x101d4e250, {{118.3, 284.0}, {78.3, 60.0}}
+                        StaticText, 0x101d4e370, {{141.0, 292.0}, {33.0, 28.0}}, label: '08'
+                        Other, 0x101d4e490, {{204.7, 284.0}, {78.7, 60.0}}
+                        StaticText, 0x101d4e5b0, {{228.3, 292.0}, {31.3, 28.0}}, label: '33'
+                        Other, 0x101d4e6d0, {{291.3, 284.0}, {78.7, 60.0}}
+                        StaticText, 0x101d4e7f0, {{314.7, 292.0}, {32.0, 28.0}}, label: '43'
+                        StaticText, 0x101d4e910, {{54.7, 320.0}, {33.0, 16.0}}, label: 'DAYS'
+                        StaticText, 0x101d4ea30, {{144.7, 320.0}, {26.0, 16.0}}, label: 'HRS'
+                        StaticText, 0x101d4eb50, {{232.0, 320.0}, {24.3, 16.0}}, label: 'MIN'
+                        StaticText, 0x101d4ec70, {{318.3, 320.0}, {25.0, 16.0}}, label: 'SEC'
+                        Button, 0x101d4ed90, {{32.0, 356.0}, {338.0, 50.0}}, label: 'Redeem on the App Store'
+                          StaticText, 0x101f40320, {{123.7, 371.0}, {181.0, 20.0}}, label: 'Redeem on the App Store'
+                        StaticText, 0x101f389a0, {{32.0, 418.0}, {338.0, 48.0}}, label: 'The App Store shows the free year and the renewal date before you confirm. Cancel any time in Settings › Apple Account › Subscriptions.'
+                        Other, 0x101f38580, {{16.0, 498.0}, {370.0, 72.0}}
+                        Other, 0x101d4eeb0, {{34.0, 510.0}, {334.0, 48.0}}
+                        Other, 0x101d4efd0, {{34.0, 514.0}, {40.0, 40.0}}
+                        StaticText, 0x101d4f0f0, {{86.0, 514.0}, {144.3, 24.0}}, label: 'ProHost Premium'
+                        StaticText, 0x101d4f210, {{86.0, 538.0}, {155.0, 16.0}}, label: 'ProHost Premium 1 listing'
+                        Other, 0x101d4f480, {{16.0, 586.0}, {370.0, 48.0}}
+                          Button, 0x101d4f5a0, {{16.0, 586.0}, {97.0, 48.0}}, label: 'Manage'
+                            StaticText, 0x101d4f6c0, {{48.0, 602.0}, {49.0, 16.0}}, label: 'Manage'
+                          Button, 0x101d4f7e0, {{121.0, 586.0}, {132.7, 48.0}}, label: 'Redeem code'
+                            StaticText, 0x101d4f900, {{153.0, 602.0}, {84.7, 16.0}}, label: 'Redeem code'
+                          Button, 0x101d4fa20, {{261.7, 586.0}, {90.7, 48.0}}, label: 'Orders'
+                            StaticText, 0x101d4fb40, {{293.7, 602.0}, {42.7, 16.0}}, label: 'Orders'
+                          Button, 0x101d4fc60, {{360.3, 586.0}, {41.7, 48.0}}, label: 'Restore'
+                            StaticText, 0x101d4fd80, {{392.3, 602.0}, {16.0, 16.0}}, label: 'Restore'
+                        StaticText, 0x101d4fea0, {{20.0, 654.0}, {129.3, 16.0}}, label: 'CHOOSE YOUR PLAN'
+                        Other, 0x101d4ffc0, {{16.0, 686.0}, {370.0, 84.0}}
+                        Button, 0x101d500e0, {{20.0, 690.0}, {179.0, 76.0}}, label: 'RECOMMENDED, 1 listing, From $8.99 / month', Selected
+                          Other, 0x101d50200, {{55.0, 698.0}, {109.3, 20.0}}
+                            StaticText, 0x101d50320, {{61.0, 700.0}, {97.3, 16.0}}, label: 'RECOMMENDED'
+                          StaticText, 0x101d50440, {{80.7, 720.0}, {58.0, 20.0}}, label: '1 listing'
+                          StaticText, 0x101d50560, {{45.7, 742.0}, {128.0, 16.0}}, label: 'From $8.99 / month'
+                        Button, 0x101d50680, {{203.0, 690.0}, {179.0, 76.0}}, label: 'Unlimited listings, From $17.99 / month'
+                          StaticText, 0x101d507a0, {{231.7, 709.0}, {121.7, 20.0}}, label: 'Unlimited listings'
+                          StaticText, 0x101d508c0, {{228.7, 731.0}, {128.0, 16.0}}, label: 'From $17.99 / month'
+                        StaticText, 0x101d509e0, {{20.0, 774.0}, {366.0, 32.0}}, label: 'Publish one space at a time. Upgrade to Unlimited whenever you add more.'
+                        Button, 0x101d50b00, {{16.0, 822.0}, {142.3, 48.0}}, label: '  Have a code?'
+                          StaticText, 0x101d50c20, {{46.0, 836.0}, {100.3, 20.0}}, label: '  Have a code?'
+Path to element:
+ →Application, 0x101f0ed80, pid: 39642, label: 'ProHost'
+Query chain:
+ →Find: Target Application 'app.geonajjar.prohost'
+  Output: {
+    Application, 0x101d945f0, pid: 39642, label: 'ProHost'
+  }

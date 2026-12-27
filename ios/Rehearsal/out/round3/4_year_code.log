@@ -1,0 +1,7 @@
+other call refused: recordClientAuditLog
+claimAgentCode code=- outcome=<null>
+claimAgentCode code=MAYA27 outcome=linked
+appleOfferEligibility product=prohost.single.yearly appTransactionId=700000001 eligible=true
+appleOfferEligibility product=prohost.single.yearly appTransactionId=700000001 eligible=true
+verifyAppleTransaction product=prohost.single.yearly price=89990 currency=USD offerType=- env=Xcode reason=PURCHASE token=true
+verifyAppleTransaction product=prohost.single.yearly price=89990 currency=USD offerType=- env=Xcode reason=PURCHASE token=true

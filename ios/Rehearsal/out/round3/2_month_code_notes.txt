@@ -1,0 +1,4 @@
+button: Get 50%% off · Monthly
+pressed Close
+pressed Subscribe
+pressed OK

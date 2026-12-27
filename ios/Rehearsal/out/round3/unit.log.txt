@@ -1,0 +1,50 @@
+Test Case '-[ProHostTests.RehearsalStoreTests testMonthWithCode]' started.
+REHEARSAL direct prohost.single.monthly allow=true appTx=700000001 outcome=0 error= price=8990 offerType=- env=Xcode
+/Users/runner/work/ProHost/ProHost/ios/ProHostTests/RehearsalStoreTests.swift:17: error: -[ProHostTests.RehearsalStoreTests testMonthWithCode] : XCTAssertEqual failed: ("Optional(8990)") is not equal to ("Optional(4490)")
+Test Case '-[ProHostTests.RehearsalStoreTests testMonthWithCode]' failed (3.295 seconds).
+Test Case '-[ProHostTests.RehearsalStoreTests testMonthWithoutCode]' started.
+REHEARSAL direct prohost.single.monthly allow=false appTx=700000001 outcome=0 error= price=8990 offerType=- env=Xcode
+Test Case '-[ProHostTests.RehearsalStoreTests testMonthWithoutCode]' passed (1.060 seconds).
+Test Case '-[ProHostTests.RehearsalStoreTests testPrices]' started.
+REHEARSAL price prohost.premium.yearly $159.99 intro=  x0
+REHEARSAL price prohost.premium.monthly $17.99 intro=  x0
+REHEARSAL price prohost.single.monthly $8.99 intro=$4.49 P1M x1
+REHEARSAL price prohost.single.yearly $89.99 intro=$71.99 P1Y x1
+REHEARSAL price error=
+Test Case '-[ProHostTests.RehearsalStoreTests testPrices]' passed (0.135 seconds).
+Test Case '-[ProHostTests.RehearsalStoreTests testYearWithCode]' started.
+REHEARSAL direct prohost.single.yearly allow=true appTx=700000001 outcome=0 error= price=89990 offerType=- env=Xcode
+/Users/runner/work/ProHost/ProHost/ios/ProHostTests/RehearsalStoreTests.swift:17: error: -[ProHostTests.RehearsalStoreTests testYearWithCode] : XCTAssertEqual failed: ("Optional(89990)") is not equal to ("Optional(71990)")
+Test Case '-[ProHostTests.RehearsalStoreTests testYearWithCode]' failed (0.446 seconds).
+Test Case '-[ProHostTests.RehearsalStoreTests testYearWithoutCode]' started.
+REHEARSAL direct prohost.single.yearly allow=false appTx=700000001 outcome=0 error= price=89990 offerType=- env=Xcode
+Test Case '-[ProHostTests.RehearsalStoreTests testYearWithoutCode]' passed (0.212 seconds).
+Test Suite 'RehearsalStoreTests' failed at 2026-12-27 13:20:07.021.
+Test Suite 'ProHostTests.xctest' failed at 2026-12-27 13:20:07.021.
+Test Suite 'Selected tests' failed at 2026-12-27 13:20:07.021.
+** TEST EXECUTE FAILED **
+Test Case '-[ProHostTests.RehearsalStoreTests testYearWithCode]' failed (0.446 seconds).
+Test Case '-[ProHostTests.RehearsalStoreTests testYearWithoutCode]' started.
+2026-12-27 13:20:06.876537+0000 ProHost[32765:340329] [StoreKit] Making a purchase without listening for transaction updates risks missing successful purchases. Create a Task to iterate Transaction.updates at launch.
+REHEARSAL direct prohost.single.yearly allow=false appTx=700000001 outcome=0 error= price=89990 offerType=- env=Xcode
+Test Case '-[ProHostTests.RehearsalStoreTests testYearWithoutCode]' passed (0.212 seconds).
+Test Suite 'RehearsalStoreTests' failed at 2026-12-27 13:20:07.021.
+	 Executed 5 tests, with 2 failures (0 unexpected) in 5.148 (5.152) seconds
+Test Suite 'ProHostTests.xctest' failed at 2026-12-27 13:20:07.021.
+	 Executed 5 tests, with 2 failures (0 unexpected) in 5.148 (5.153) seconds
+Test Suite 'Selected tests' failed at 2026-12-27 13:20:07.021.
+	 Executed 5 tests, with 2 failures (0 unexpected) in 5.148 (5.156) seconds
+2026-12-27 13:20:57.750 xcodebuild[29192:328338] [MT] IDETestOperationsObserverDebug: 165.103 elapsed -- Testing started completed.
+2026-12-27 13:20:57.771 xcodebuild[29192:328338] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-27 13:20:57.771 xcodebuild[29192:328338] [MT] IDETestOperationsObserverDebug: 165.103 sec, +165.103 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/ProHost/ProHost/ios/build/dd/Logs/Test/Test-ProHost-2026.12.27_13-17-57-+0000.xcresult
+
+Failing tests:
+	RehearsalStoreTests.testMonthWithCode()
+	RehearsalStoreTests.testYearWithCode()
+
+** TEST EXECUTE FAILED **
+
+Testing started
