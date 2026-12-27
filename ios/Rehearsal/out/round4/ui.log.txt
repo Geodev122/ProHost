@@ -1,0 +1,38 @@
+Test Case '-[ProHostUITests.RehearsalPurchaseTests test1MonthWithoutCode]' started.
+Test Case '-[ProHostUITests.RehearsalPurchaseTests test1MonthWithoutCode]' passed (77.626 seconds).
+Test Case '-[ProHostUITests.RehearsalPurchaseTests test2MonthWithCode]' started.
+/Users/runner/work/ProHost/ProHost/ios/ProHostUITests/RehearsalPurchaseTests.swift:53: error: -[ProHostUITests.RehearsalPurchaseTests test2MonthWithCode] : XCTAssertTrue failed - closed the sheet
+Test Case '-[ProHostUITests.RehearsalPurchaseTests test2MonthWithCode]' failed (211.732 seconds).
+Test Case '-[ProHostUITests.RehearsalPurchaseTests test3YearWithoutCode]' started.
+Test Case '-[ProHostUITests.RehearsalPurchaseTests test3YearWithoutCode]' passed (56.474 seconds).
+Test Case '-[ProHostUITests.RehearsalPurchaseTests test4YearWithCode]' started.
+Test Case '-[ProHostUITests.RehearsalPurchaseTests test4YearWithCode]' passed (70.030 seconds).
+Test Suite 'RehearsalPurchaseTests' failed at 2026-12-27 13:55:50.011.
+Test Suite 'ProHostUITests.xctest' failed at 2026-12-27 13:55:50.013.
+Test Suite 'Selected tests' failed at 2026-12-27 13:55:50.014.
+** TEST EXECUTE FAILED **
+    t =    64.58s         Find the "OK" Button
+    t =    64.97s     Wait for com.apple.springboard to idle
+    t =    69.35s Requesting snapshot of accessibility hierarchy for app with pid 9916
+    t =    69.62s Requesting snapshot of accessibility hierarchy for app with pid 9916
+    t =    69.70s Tear Down
+Test Case '-[ProHostUITests.RehearsalPurchaseTests test4YearWithCode]' passed (70.030 seconds).
+Test Suite 'RehearsalPurchaseTests' failed at 2026-12-27 13:55:50.011.
+	 Executed 4 tests, with 1 failure (0 unexpected) in 415.862 (415.867) seconds
+Test Suite 'ProHostUITests.xctest' failed at 2026-12-27 13:55:50.013.
+	 Executed 4 tests, with 1 failure (0 unexpected) in 415.862 (415.869) seconds
+Test Suite 'Selected tests' failed at 2026-12-27 13:55:50.014.
+	 Executed 4 tests, with 1 failure (0 unexpected) in 415.862 (415.871) seconds
+2026-12-27 13:56:21.957 xcodebuild[92786:487767] [MT] IDETestOperationsObserverDebug: 456.789 elapsed -- Testing started completed.
+2026-12-27 13:56:21.961 xcodebuild[92786:487767] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-27 13:56:21.961 xcodebuild[92786:487767] [MT] IDETestOperationsObserverDebug: 456.790 sec, +456.790 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/ProHost/ProHost/ios/build/dd/Logs/Test/Test-ProHost-2026.12.27_13-48-40-+0000.xcresult
+
+Failing tests:
+	RehearsalPurchaseTests.test2MonthWithCode()
+
+** TEST EXECUTE FAILED **
+
+Testing started

@@ -1,0 +1,181 @@
+Attributes: Application, 0x103d632e0, pid: 9916, label: 'ProHost'
+Element subtree:
+ →Application, 0x103d632e0, pid: 9916, label: 'ProHost'
+    Window (Main), 0x103d4c1b0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x103db43c0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x103d4edc0, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x103d49a50, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x103d82c90, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x103d573d0, {{0.0, 62.0}, {402.0, 812.0}}
+                Other, 0x103d53d10, {{0.0, 62.0}, {402.0, 812.0}}
+                Other, 0x103d84480, {{0.0, 62.0}, {402.0, 812.0}}
+                ScrollView, 0x103d646f0, {{0.0, 62.0}, {402.0, 812.0}}
+                  Other, 0x103d7e460, {{0.0, 62.0}, {402.0, 812.0}}
+                    Other, 0x103d624f0, {{0.0, 62.0}, {402.0, 812.0}}
+                      Other, 0x103d4f4b0, {{0.0, 62.0}, {402.0, 812.0}}
+                      Other, 0x103d5f0d0, {{16.0, 78.0}, {370.0, 780.0}}
+                        StaticText, 0x103d16e60, {{58.0, -322.7}, {312.0, 16.3}}, label: 'RED DECEMBER 🎁 CHRISTMAS GIFT'
+                        StaticText, 0x103af0090, {{32.0, -293.7}, {338.0, 64.0}}, label: 'Your first year of Premium (1 listing) free'
+                        StaticText, 0x103a544e0, {{72.0, -205.7}, {246.0, 24.0}}, label: 'REDDECEMBER'
+                        Button, 0x103acea90, {{322.0, -213.7}, {40.0, 40.0}}
+                        StaticText, 0x103ae9bf0, {{32.0, -157.7}, {75.3, 16.0}}, label: 'Offer ends in'
+                        StaticText, 0x103a44920, {{55.0, -125.7}, {32.7, 28.0}}, label: '04'
+                        StaticText, 0x103aeeb20, {{141.0, -125.7}, {33.0, 28.0}}, label: '08'
+                        StaticText, 0x103a4ed50, {{227.7, -125.7}, {32.7, 28.0}}, label: '04'
+                        StaticText, 0x103a4ee70, {{314.7, -125.7}, {32.0, 28.0}}, label: '50'
+                        StaticText, 0x103a4ef90, {{54.7, -97.7}, {33.0, 16.0}}, label: 'DAYS'
+                        StaticText, 0x103a4f0b0, {{144.7, -97.7}, {26.0, 16.0}}, label: 'HRS'
+                        StaticText, 0x103a4f1d0, {{232.0, -97.7}, {24.3, 16.0}}, label: 'MIN'
+                        StaticText, 0x103a4f2f0, {{318.3, -97.7}, {25.0, 16.0}}, label: 'SEC'
+                        Button, 0x103a4f410, {{32.0, -61.7}, {338.0, 50.0}}
+                        StaticText, 0x103a4f530, {{32.0, 0.3}, {338.0, 48.0}}, label: 'The App Store shows the free year and the renewal date before you confirm. Cancel any time in Settings › Apple Account › Subscriptions.'
+                        StaticText, 0x103aff250, {{86.0, 96.3}, {144.3, 24.0}}, label: 'ProHost Premium'
+                        StaticText, 0x103aff370, {{86.0, 120.3}, {155.0, 16.0}}, label: 'ProHost Premium 1 listing'
+                        Other, 0x103aff490, {{16.0, 78.0}, {370.0, 12.3}}
+                        Other, 0x103aff5b0, {{34.0, 62.0}, {334.0, 16.3}}
+                        Other, 0x103aff6d0, {{16.0, 106.3}, {370.0, 48.0}}
+                          Button, 0x103aff7f0, {{16.0, 106.3}, {97.0, 48.0}}, label: 'Manage'
+                            StaticText, 0x103aff910, {{48.0, 122.3}, {49.0, 16.0}}, label: 'Manage'
+                          Button, 0x103affa30, {{121.0, 106.3}, {132.7, 48.0}}, label: 'Redeem code'
+                            StaticText, 0x103affb50, {{153.0, 122.3}, {84.7, 16.0}}, label: 'Redeem code'
+                          Button, 0x103affc70, {{261.7, 106.3}, {90.7, 48.0}}, label: 'Orders'
+                            StaticText, 0x103affd90, {{293.7, 122.3}, {42.7, 16.0}}, label: 'Orders'
+                          Button, 0x103affeb0, {{360.3, 106.3}, {41.7, 48.0}}, label: 'Restore'
+                            StaticText, 0x103a80830, {{392.3, 122.3}, {16.0, 16.0}}, label: 'Restore'
+                        StaticText, 0x103a80950, {{20.0, 174.3}, {129.3, 16.0}}, label: 'CHOOSE YOUR PLAN'
+                        Other, 0x103a80a70, {{16.0, 206.3}, {370.0, 84.0}}
+                        Button, 0x103a80b90, {{20.0, 210.3}, {179.0, 76.0}}, label: 'RECOMMENDED, 1 listing, From $8.99 / month', Selected
+                          Other, 0x103a80cb0, {{55.0, 218.3}, {109.3, 20.0}}
+                            StaticText, 0x103a80dd0, {{61.0, 220.3}, {97.3, 16.0}}, label: 'RECOMMENDED'
+                          StaticText, 0x103a51360, {{80.7, 240.3}, {58.0, 20.0}}, label: '1 listing'
+                          StaticText, 0x103a51480, {{45.7, 262.3}, {128.0, 16.0}}, label: 'From $8.99 / month'
+                        Button, 0x103a515a0, {{203.0, 210.3}, {179.0, 76.0}}, label: 'Unlimited listings, From $17.99 / month'
+                          StaticText, 0x103a516c0, {{231.7, 229.3}, {121.7, 20.0}}, label: 'Unlimited listings'
+                          StaticText, 0x103a517e0, {{228.7, 251.3}, {128.0, 16.0}}, label: 'From $17.99 / month'
+                        StaticText, 0x103a51900, {{20.0, 294.3}, {366.0, 32.0}}, label: 'Publish one space at a time. Upgrade to Unlimited whenever you add more.'
+                        Other, 0x103a51a20, {{16.0, 342.3}, {370.0, 144.0}}
+                        TextView, 0x103a51b40, {{28.0, 354.3}, {346.0, 64.0}}, label: 'Code', value: maya 27, Keyboard Focused
+                          Other, 0x103a51c60, {{28.0, 362.3}, {346.0, 56.0}}
+                          StaticText, 0x103a51d80, {{44.0, 352.3}, {36.0, 20.0}}, label: 'Code'
+                          Other, 0x103a51ea0, {{44.0, 378.7}, {314.0, 23.7}}
+                        Button, 0x103a85090, {{28.0, 426.3}, {108.3, 48.0}}, label: ' Paste'
+                          StaticText, 0x103a851b0, {{70.0, 440.3}, {42.3, 20.0}}, label: ' Paste'
+                        Button, 0x103a852d0, {{144.3, 426.3}, {229.7, 48.0}}, label: 'Apply'
+                          StaticText, 0x103a853f0, {{239.3, 440.3}, {39.7, 20.0}}, label: 'Apply'
+                        Button, 0x103a85510, {{16.0, 502.3}, {179.0, 198.0}}, label: 'FLEXIBLE, Monthly, $8.99, per month, Billed monthly'
+                          Other, 0x103a85630, {{16.0, 502.3}, {179.0, 198.0}}
+                            Other, 0x103a85750, {{16.0, 492.3}, {179.0, 48.0}}
+                              StaticText, 0x103a85870, {{84.7, 508.3}, {59.0, 16.0}}, label: 'FLEXIBLE'
+                            StaticText, 0x103a85990, {{30.0, 543.3}, {129.0, 20.0}}, label: 'Monthly'
+                            StaticText, 0x103a85ab0, {{30.0, 568.3}, {90.7, 36.0}}, label: '$8.99'
+                            StaticText, 0x103a85bd0, {{30.0, 608.3}, {64.3, 16.0}}, label: 'per month'
+                            StaticText, 0x103a85cf0, {{30.0, 628.3}, {84.3, 16.0}}, label: 'Billed monthly'
+                            Other, 0x103a85e10, {{30.0, 668.3}, {122.3, 20.0}}
+                              StaticText, 0x103a85f30, {{36.0, 670.3}, {110.3, 16.0}}, label: 'CANCEL ANYTIME'
+                        Button, 0x103a86050, {{207.0, 502.3}, {179.0, 198.0}}, label: 'BEST VALUE, Yearly, Selected, $89.99, per year', Selected
+                          Other, 0x103a86170, {{207.0, 502.3}, {179.0, 198.0}}
+                            Other, 0x103a86290, {{207.0, 492.3}, {179.0, 48.0}}
+                              StaticText, 0x103a863b0, {{266.7, 508.3}, {76.7, 16.0}}, label: 'BEST VALUE'
+                            StaticText, 0x103a864d0, {{221.0, 543.3}, {129.0, 20.0}}, label: 'Yearly'
+                            Image, 0x103a865f0, {{350.0, 542.3}, {22.0, 22.0}}, label: 'Selected'
+                            StaticText, 0x103a820f0, {{221.0, 568.3}, {110.3, 36.0}}, label: '$89.99'
+                            StaticText, 0x103a82210, {{221.0, 608.3}, {51.7, 16.0}}, label: 'per year'
+                            StaticText, 0x103a82330, {{221.0, 628.3}, {113.0, 16.0}}, label: '≈ USD 7.50 / month'
+                            Other, 0x103a82450, {{221.0, 652.3}, {151.0, 36.0}}
+                              StaticText, 0x103a82570, {{227.0, 654.3}, {139.0, 32.0}}, label: 'SAVE 17% VS MONTHLY'
+                        Other, 0x103a82690, {{16.0, 712.3}, {370.0, 112.0}}
+                        StaticText, 0x103a827b0, {{54.0, 724.3}, {219.0, 16.0}}, label: 'Publish unlimited workspace listings'
+                        StaticText, 0x103a828d0, {{54.0, 748.3}, {232.3, 16.0}}, label: 'Receive and manage booking requests'
+                        StaticText, 0x103a829f0, {{54.0, 772.3}, {252.3, 16.0}}, label: 'Host dashboard, occupancy and analytics'
+                        StaticText, 0x103a82b10, {{54.0, 796.3}, {195.3, 16.0}}, label: 'Shown on Explore's list and map'
+                        Button, 0x103a82c30, {{16.0, 836.3}, {370.0, 37.7}}, label: 'Subscribe · Yearly'
+                          StaticText, 0x103a82d50, {{149.7, 852.3}, {129.0, 5.7}}, label: 'Subscribe · Yearly'
+                        StaticText, 0x103a82e70, {{30.0, 976.3}, {98.3, 16.0}}, label: 'HOW IT WORKS'
+                        StaticText, 0x103a82f90, {{70.0, 1004.3}, {42.7, 20.0}}, label: 'Today'
+                        StaticText, 0x103a830b0, {{70.0, 1024.3}, {302.0, 32.0}}, label: '$89.99 for your first year, paid through the App Store.'
+                        StaticText, 0x103a4ffd0, {{70.0, 1068.3}, {132.7, 20.0}}, label: 'From Dec 27, 2027'
+                        StaticText, 0x103a500f0, {{70.0, 1088.3}, {230.0, 16.0}}, label: '$89.99 / year, renewing automatically.'
+                        StaticText, 0x103a50210, {{70.0, 1116.3}, {109.7, 20.0}}, label: 'Cancel anytime'
+                        StaticText, 0x103a84f40, {{70.0, 1136.3}, {302.0, 32.0}}, label: 'Cancel in the App Store before Dec 27, 2027 to avoid the renewal; Premium stays until then.'
+                        StaticText, 0x103a50330, {{16.0, 1194.3}, {370.0, 32.0}}, label: '$89.99 / year · renews automatically until you cancel · via the App Store'
+                        StaticText, 0x103a921e0, {{20.0, 1238.3}, {362.0, 32.0}}, label: 'Browsing and booking workspaces is free. ProHost Premium is needed only to publish listings.'
+                        StaticText, 0x103a92300, {{20.0, 1278.3}, {362.0, 80.0}}, label: 'Payment is charged to your Apple Account. Subscriptions renew automatically at the price and period shown until you cancel. Cancel anytime in Settings › Apple Account › Subscriptions; you keep access until the end of the paid period.'
+                        Button, 0x103a92610, {{20.0, 1370.3}, {117.0, 40.0}}
+    Window, 0x103a92930, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x103a92a50, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x103a92b70, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x103a92c90, {{0.0, 539.0}, {402.0, 335.0}}
+          Other, 0x103a92db0, {{0.0, 539.0}, {402.0, 335.0}}, identifier: 'inputView'
+    Window, 0x103ab2e00, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x103ab2f20, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x103ab3040, {{0.0, 539.0}, {402.0, 335.0}}
+          Other, 0x103ab3160, {{0.0, 539.0}, {402.0, 44.0}}, identifier: 'SystemInputAssistantView'
+            Other, 0x103ab3280, {{0.0, 539.0}, {402.0, 44.0}}
+              Other, 0x103ab33a0, {{0.0, 539.0}, {402.0, 44.0}}, identifier: 'CenterPageView'
+                Other, 0x103ab34c0, {{0.0, -61.0}, {402.0, 1244.0}}
+                  ScrollView, 0x103ab35e0, {{0.0, 539.0}, {402.0, 44.0}}
+                Other, 0x103ab3700, {{0.0, 539.0}, {402.0, 44.0}}
+                  Other, 0x103ab3820, {{0.0, 539.0}, {402.0, 44.0}}, label: 'Typing Predictions'
+                    Other, 0x103ab3940, {{0.0, 539.0}, {402.0, 44.0}}
+                      Other, 0x103ab3a60, {{0.0, 539.0}, {402.0, 44.0}}
+                        Other, 0x103ab3b80, {{0.0, 539.0}, {134.0, 44.0}}
+                        Other, 0x103ab3ca0, {{134.0, 539.0}, {134.0, 44.0}}
+                        Other, 0x103ab3dc0, {{268.0, 539.0}, {134.0, 44.0}}
+          Other, 0x103ab3ee0, {{0.0, 539.0}, {402.0, 335.0}}
+            Other, 0x103ab4000, {{0.0, 539.0}, {402.0, 335.0}}
+              Other, 0x103ab4120, {{0.0, 539.0}, {402.0, 335.0}}
+          Other, 0x103ab4240, {{0.0, 583.0}, {402.0, 233.0}}
+            Keyboard, 0x103ad7e70, {{0.0, 583.0}, {402.0, 233.0}}
+              Other, 0x103ad7f90, {{0.0, 583.0}, {402.0, 233.0}}
+                Other, 0x103ad80b0, {{0.0, 583.0}, {402.0, 233.0}}, identifier: 'UIKeyboardLayoutStar Preview'
+                  Key, 0x103ad81d0, {{0.0, 583.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x103ad82f0, {{4.7, 590.0}, {39.3, 54.0}}, label: 'Q'
+                  Key, 0x103abcd40, {{44.0, 590.0}, {39.7, 54.0}}, label: 'W'
+                  Key, 0x103abce60, {{83.7, 590.0}, {39.3, 54.0}}, label: 'E'
+                  Key, 0x103abcf80, {{123.0, 590.0}, {39.7, 54.0}}, label: 'R'
+                  Key, 0x103abd0a0, {{162.7, 590.0}, {39.3, 54.0}}, label: 'T'
+                  Key, 0x103abd1c0, {{202.0, 590.0}, {39.7, 54.0}}, label: 'Y'
+                  Key, 0x103a46830, {{241.7, 590.0}, {39.3, 54.0}}, label: 'U'
+                  Key, 0x103a46950, {{281.0, 590.0}, {39.7, 54.0}}, label: 'I'
+                  Key, 0x103a46a70, {{320.7, 590.0}, {39.3, 54.0}}, label: 'O'
+                  Key, 0x103a46b90, {{360.0, 590.0}, {39.7, 54.0}}, label: 'P'
+                  Key, 0x103a46cb0, {{0.0, 583.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x103a46dd0, {{0.0, 583.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x103a46ef0, {{24.3, 644.0}, {39.3, 54.0}}, label: 'A'
+                  Key, 0x103a47010, {{63.7, 644.0}, {39.7, 54.0}}, label: 'S'
+                  Key, 0x103a47130, {{103.3, 644.0}, {39.3, 54.0}}, label: 'D'
+                  Key, 0x103a47250, {{142.7, 644.0}, {39.7, 54.0}}, label: 'F'
+                  Key, 0x103a47370, {{182.3, 644.0}, {39.3, 54.0}}, label: 'G'
+                  Key, 0x103a47490, {{221.7, 644.0}, {39.7, 54.0}}, label: 'H'
+                  Key, 0x103a475b0, {{261.3, 644.0}, {39.3, 54.0}}, label: 'J'
+                  Key, 0x103a476d0, {{300.7, 644.0}, {39.7, 54.0}}, label: 'K'
+                  Key, 0x103a477f0, {{340.3, 644.0}, {39.3, 54.0}}, label: 'L'
+                  Key, 0x103a47910, {{0.0, 583.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Button, 0x103a47a30, {{4.7, 698.0}, {51.3, 54.0}}, identifier: 'shift', label: 'shift', Selected
+                  Key, 0x103a47b50, {{0.0, 583.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x103a47c70, {{63.7, 698.0}, {39.7, 54.0}}, label: 'Z'
+                  Key, 0x103a47d90, {{103.3, 698.0}, {39.3, 54.0}}, label: 'X'
+                  Key, 0x103a48000, {{142.7, 698.0}, {39.7, 54.0}}, label: 'C'
+                  Key, 0x103a48120, {{182.3, 698.0}, {39.3, 54.0}}, label: 'V'
+                  Key, 0x103a48240, {{221.7, 698.0}, {39.7, 54.0}}, label: 'B'
+                  Key, 0x103a48360, {{261.3, 698.0}, {39.3, 54.0}}, label: 'N'
+                  Key, 0x103a48480, {{300.7, 698.0}, {39.7, 54.0}}, label: 'M'
+                  Key, 0x103abb280, {{0.0, 583.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x103abb3a0, {{348.0, 698.0}, {51.7, 54.0}}, identifier: 'delete', label: 'delete'
+                  Key, 0x103abb4c0, {{4.7, 752.0}, {98.7, 54.0}}, identifier: 'more', label: 'numbers'
+                  Key, 0x103abb5e0, {{103.3, 752.0}, {197.3, 54.0}}, identifier: 'space', label: ' '
+                  Button, 0x103abb700, {{300.7, 752.0}, {99.0, 54.0}}, identifier: 'Done', label: 'done'
+          Other, 0x103abba20, {{0.0, 583.0}, {402.0, 291.0}}
+            Button, 0x103abbb40, {{8.5, 805.7}, {68.1, 68.7}}, label: 'Emoji'
+              StaticText, 0x103abbc60, {{8.5, 805.7}, {0.0, 0.0}}
+            Button, 0x103abbd80, {{325.4, 805.4}, {68.1, 68.7}}, identifier: 'dictation', label: 'Dictate'
+              StaticText, 0x103abbea0, {{325.4, 805.4}, {0.0, 0.0}}
+            Button, 0x103abbfc0, {{325.4, 805.4}, {68.1, 68.7}}, identifier: 'dictation', label: 'Dictate'
+              StaticText, 0x103abc0e0, {{325.4, 805.4}, {0.0, 0.0}}
+Path to element:
+ →Application, 0x103d632e0, pid: 9916, label: 'ProHost'
+Query chain:
+ →Find: Target Application 'app.geonajjar.prohost'
+  Output: {
+    Application, 0x108bb0a30, pid: 9916, label: 'ProHost'
+  }

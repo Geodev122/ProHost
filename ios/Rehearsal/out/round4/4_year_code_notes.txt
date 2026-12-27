@@ -1,0 +1,4 @@
+button: Get 20% off · Yearly
+pressed Close
+pressed Subscribe
+pressed OK

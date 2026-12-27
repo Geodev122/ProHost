@@ -1,0 +1,4 @@
+button: Subscribe · Yearly
+pressed Close
+pressed Subscribe
+pressed OK

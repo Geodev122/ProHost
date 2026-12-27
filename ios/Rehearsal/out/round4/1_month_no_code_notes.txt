@@ -1,0 +1,4 @@
+button: Subscribe · Monthly
+pressed Close
+pressed Subscribe
+pressed OK

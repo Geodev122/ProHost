@@ -1,0 +1,5 @@
+button: Get 50% off · Monthly
+no sheet after a long wait
+not found: ["Cancel", "Close", "close", "xmark"]
+pressed Subscribe
+pressed OK
