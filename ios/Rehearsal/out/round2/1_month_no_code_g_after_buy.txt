@@ -1,0 +1,357 @@
+Attributes: Application, 0x10aa6e440, pid: 944, label: 'ProHost'
+Element subtree:
+ →Application, 0x10aa6e440, pid: 944, label: 'ProHost'
+    Window (Main), 0x10aa6e580, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x10aa6e6c0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10aa6e800, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x10aa6e940, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x10aa6ea80, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x10aa6ebc0, {{0.0, 62.0}, {402.0, 812.0}}
+                Other, 0x10aa6ed00, {{0.0, 62.0}, {402.0, 812.0}}
+                Other, 0x10aa6ee40, {{0.0, 62.0}, {402.0, 812.0}}
+                ScrollView, 0x10aa6ef80, {{0.0, 62.0}, {402.0, 812.0}}
+                  Other, 0x10aa6f0c0, {{0.0, 62.0}, {402.0, 812.0}}
+                    Other, 0x10aa6f200, {{0.0, 62.0}, {402.0, 812.0}}
+                      Other, 0x10aa6f340, {{0.0, 62.0}, {402.0, 812.0}}
+                      Other, 0x10aa6f480, {{16.0, 78.0}, {370.0, 780.0}}
+                        StaticText, 0x10aa6f5c0, {{20.0, -126.7}, {129.3, 16.0}}, label: 'CHOOSE YOUR PLAN'
+                        Button, 0x10aa6f700, {{20.0, -90.7}, {179.0, 76.0}}, Selected
+                        Button, 0x10aa6f840, {{203.0, -90.7}, {179.0, 76.0}}
+                        StaticText, 0x10aa6f980, {{20.0, -6.7}, {366.0, 32.0}}, label: 'Publish one space at a time. Upgrade to Unlimited whenever you add more.'
+                        Button, 0x10aa6fac0, {{16.0, 45.3}, {142.3, 40.0}}
+                        Button, 0x10aa6fc00, {{16.0, 62.0}, {179.0, 179.3}}, label: 'FLEXIBLE, Monthly, Selected, $8.99, per month', Selected
+                          Other, 0x10aa6fd40, {{16.0, 54.0}, {179.0, 187.3}}
+                            Other, 0x10aa6fe80, {{16.0, 54.0}, {179.0, 27.3}}
+                              StaticText, 0x1187f4000, {{84.7, 54.0}, {59.0, 11.3}}, label: 'FLEXIBLE'
+                            StaticText, 0x1187f4140, {{30.0, 84.3}, {129.0, 20.0}}, label: 'Monthly'
+                            Image, 0x1187f4280, {{159.0, 83.3}, {22.0, 22.0}}, label: 'Selected'
+                            StaticText, 0x1187f43c0, {{30.0, 109.3}, {90.7, 36.0}}, label: '$8.99'
+                            StaticText, 0x1187f4500, {{30.0, 149.3}, {64.3, 16.0}}, label: 'per month'
+                            StaticText, 0x1187f4640, {{30.0, 169.3}, {84.3, 16.0}}, label: 'Billed monthly'
+                            Other, 0x1187f4780, {{30.0, 209.3}, {122.3, 20.0}}
+                              StaticText, 0x1187f48c0, {{36.0, 211.3}, {110.3, 16.0}}, label: 'CANCEL ANYTIME'
+                        Button, 0x1187f4a00, {{207.0, 62.0}, {179.0, 179.3}}, label: 'BEST VALUE, Yearly, $89.99, per year, ≈ USD 7.50 / month'
+                          Other, 0x1187f4b40, {{207.0, 54.0}, {179.0, 187.3}}
+                            Other, 0x1187f4c80, {{207.0, 54.0}, {179.0, 27.3}}
+                              StaticText, 0x1187f4dc0, {{266.7, 54.0}, {76.7, 11.3}}, label: 'BEST VALUE'
+                            StaticText, 0x1187f4f00, {{221.0, 84.3}, {129.0, 20.0}}, label: 'Yearly'
+                            StaticText, 0x1187f5040, {{221.0, 109.3}, {110.3, 36.0}}, label: '$89.99'
+                            StaticText, 0x1187f5180, {{221.0, 149.3}, {51.7, 16.0}}, label: 'per year'
+                            StaticText, 0x1187f52c0, {{221.0, 169.3}, {113.0, 16.0}}, label: '≈ USD 7.50 / month'
+                            Other, 0x1187f5400, {{221.0, 193.3}, {151.0, 36.0}}
+                              StaticText, 0x1187f5540, {{227.0, 195.3}, {139.0, 32.0}}, label: 'SAVE 17%% VS MONTHLY'
+                        Other, 0x1187f5680, {{16.0, 253.3}, {370.0, 112.0}}
+                        StaticText, 0x1187f57c0, {{54.0, 265.3}, {219.0, 16.0}}, label: 'Publish unlimited workspace listings'
+                        StaticText, 0x1187f5900, {{54.0, 289.3}, {232.3, 16.0}}, label: 'Receive and manage booking requests'
+                        StaticText, 0x1187f5a40, {{54.0, 313.3}, {252.3, 16.0}}, label: 'Host dashboard, occupancy and analytics'
+                        StaticText, 0x1187f5b80, {{54.0, 337.3}, {195.3, 16.0}}, label: 'Shown on Explore's list and map'
+                        Button, 0x1187f5cc0, {{16.0, 377.3}, {370.0, 52.0}}, label: 'Subscribe · Monthly'
+                          StaticText, 0x1187f5e00, {{142.7, 393.3}, {142.7, 20.0}}, label: 'Subscribe · Monthly'
+                        Other, 0x1187f5f40, {{16.0, 441.3}, {370.0, 220.0}}
+                        StaticText, 0x1187f6080, {{30.0, 455.3}, {98.3, 16.0}}, label: 'HOW IT WORKS'
+                        Other, 0x1187f61c0, {{30.0, 483.3}, {28.0, 28.0}}
+                        StaticText, 0x1187f6300, {{70.0, 483.3}, {42.7, 20.0}}, label: 'Today'
+                        StaticText, 0x1187f6440, {{70.0, 503.3}, {302.0, 32.0}}, label: '$8.99 for your first month, paid through the App Store.'
+                        Other, 0x1187f6580, {{30.0, 547.3}, {28.0, 28.0}}
+                        StaticText, 0x1187f66c0, {{70.0, 547.3}, {131.0, 20.0}}, label: 'From Jan 27, 2027'
+                        StaticText, 0x1187f6800, {{70.0, 567.3}, {235.0, 16.0}}, label: '$8.99 / month, renewing automatically.'
+                        Other, 0x1187f6940, {{30.0, 595.3}, {28.0, 28.0}}
+                        StaticText, 0x1187f6a80, {{70.0, 595.3}, {109.7, 20.0}}, label: 'Cancel anytime'
+                        StaticText, 0x1187f6bc0, {{70.0, 615.3}, {302.0, 32.0}}, label: 'Cancel in the App Store before Jan 27, 2027 to avoid the renewal; Premium stays until then.'
+                        StaticText, 0x1187f6d00, {{16.0, 673.3}, {370.0, 32.0}}, label: '$8.99 / month · renews automatically until you cancel · via the App Store'
+                        StaticText, 0x1187f6e40, {{20.0, 717.3}, {362.0, 32.0}}, label: 'Browsing and booking workspaces is free. ProHost Premium is needed only to publish listings.'
+                        StaticText, 0x1187f6f80, {{20.0, 757.3}, {362.0, 80.0}}, label: 'Payment is charged to your Apple Account. Subscriptions renew automatically at the price and period shown until you cancel. Cancel anytime in Settings › Apple Account › Subscriptions; you keep access until the end of the paid period.'
+                        Button, 0x1187f70c0, {{20.0, 845.3}, {117.0, 28.7}}, label: 'Terms & Privacy'
+                          StaticText, 0x1187f7200, {{28.0, 861.3}, {101.0, 16.0}}, label: 'Terms & Privacy'
+    Window, 0x1187f7340, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x1187f7480, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x1187f75c0, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x10aa6e440, pid: 944, label: 'ProHost'
+Query chain:
+ →Find: Target Application 'app.geonajjar.prohost'
+  Output: {
+    Application, 0x1187f7700, pid: 944, label: 'ProHost'
+  }
+
+==== Application 'com.apple.springboard'
+Attributes: Application, 0x10aa72440, pid: 37220, label: ' '
+Element subtree:
+ →Application, 0x10aa72440, pid: 37220, label: ' '
+    Window, 0x10aa72300, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x10aa71cc0, {{0.0, 0.0}, {402.0, 874.0}}
+    Window, 0x10aa721c0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x10aa70000, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10aa70140, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x10aa71900, {{138.3, 14.0}, {125.3, 36.7}}
+            Other, 0x10aa71b80, {{138.3, 14.0}, {125.3, 36.7}}
+    Window, 0x10aa717c0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x10aa71680, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10aa71400, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x10aa70500, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x10aa70640, {{138.3, 14.0}, {125.3, 36.7}}
+              Other, 0x10aa70280, {{138.3, 14.0}, {125.3, 36.7}}
+              Other, 0x10aa703c0, {{138.3, 14.0}, {125.3, 36.7}}
+                Other, 0x10aa72800, {{138.3, 14.0}, {125.3, 36.7}}
+              Other, 0x10aa72a80, {{139.3, 15.0}, {123.3, 34.7}}
+          Other, 0x10aa72bc0, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x10aa72d00, {{138.3, 14.0}, {125.3, 36.7}}
+              Other, 0x10aa73340, {{138.3, 14.0}, {125.3, 36.7}}
+            Other, 0x10aa71f40, {{138.3, 14.0}, {125.3, 36.7}}
+              Other, 0x10aa70dc0, {{139.0, 14.7}, {124.0, 35.3}}
+          Other, 0x10aa70c80, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x10aa70780, {{138.3, 14.0}, {125.3, 36.7}}
+              Other, 0x117bb52c0, {{128.3, 10.0}, {145.3, 52.0}}
+              Other, 0x117bb6e40, {{138.3, 14.0}, {125.3, 36.7}}
+                Other, 0x117bb7200, {{138.3, 14.0}, {125.3, 36.7}}
+                  Other, 0x117bb6a80, {{138.3, 14.0}, {125.3, 36.7}}
+          Other, 0x117bb57c0, {{218.0, 28.0}, {9.0, 9.0}}
+    Window, 0x117bb4c80, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x117bb6580, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x117bb7480, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x117bb6300, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x117bb61c0, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x117bb5cc0, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x117bb5e00, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x117bb5900, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x117bb7c00, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x117bb5540, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x117bb5680, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x117bb5a40, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x117bb5b80, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x117bb5f40, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x117bb7340, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x117bb66c0, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x117bb5400, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x117bb6bc0, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x117bb6f80, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x117bb6940, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x117bb4640, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x117bb5040, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x117bb6440, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x117bb6800, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x117bb70c0, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x117bb6080, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x117bb6d00, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x117bb4dc0, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x117bb7ac0, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x117bb4000, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x117bb4f00, {{0.0, 0.0}, {402.0, 874.0}}
+    Window, 0x117bb4280, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x117bb4140, {{0.0, 0.0}, {402.0, 874.0}}
+    Window, 0x117bb48c0, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'SBSwitcherWindow:Main'
+      Other, 0x117bb7d40, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x117bb7980, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x117bb7e80, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x117bb43c0, {{0.0, 0.0}, {402.0, 874.0}}
+              ScrollView, 0x117bb4500, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x117bb4a00, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'AppSwitcherContentView'
+                Other, 0x117bb4780, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x117bb4b40, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x117bb5180, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x117bb7840, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'card:app.geonajjar.prohost:sceneID:app.geonajjar.prohost-default', label: 'ProHost'
+                  Other, 0x1187f8000, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x1187f8140, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x1187f8280, {{0.0, 0.0}, {402.0, 874.0}}
+                        Other, 0x1187f83c0, {{0.0, 0.0}, {402.0, 874.0}}
+                          Other, 0x1187f8500, {{0.0, 0.0}, {402.0, 874.0}}
+                            ScrollView, 0x1187f8640, {{0.0, -437.0}, {402.0, 1311.0}}
+                              Other, 0x1187f8780, {{0.0, 0.0}, {402.0, 874.0}}
+                                Other, 0x1187f88c0, {{0.0, 0.0}, {402.0, 874.0}}
+                                  Other, 0x1187f8a00, {{0.0, 0.0}, {402.0, 874.0}}
+                                    Other, 0x1187f8b40, {{0.0, 0.0}, {402.0, 874.0}}
+                                      Other, 0x1187f8c80, {{0.0, 0.0}, {402.0, 874.0}}
+                                        Other, 0x1187f8dc0, {{0.0, 0.0}, {402.0, 874.0}}
+                                          Other, 0x1187f8f00, {{0.0, 0.0}, {402.0, 874.0}}
+                                            Other, 0x1187f9040, {{0.0, 0.0}, {402.0, 874.0}}
+                                              Other, 0x1187f9180, {{0.0, 0.0}, {402.0, 874.0}}
+                                                StatusBar, 0x1187f92c0, {{0.0, 0.0}, {402.0, 54.0}}
+                                                  Other, 0x1187f9400, {{0.0, 0.0}, {402.0, 54.0}}
+                                                    Other, 0x1187f9540, {{0.0, 0.0}, {402.0, 54.0}}
+                                                      Other, 0x1187f9680, {{55.7, 14.7}, {36.7, 36.7}}
+                                                      StaticText, 0x1187f97c0, {{56.7, 22.3}, {34.7, 20.3}}, label: '1:05 PM'
+                                                      Other, 0x1187f9900, {{309.0, 14.7}, {36.7, 36.7}}
+                                                      Other, 0x1187f9a40, {{288.3, 26.3}, {19.3, 12.3}}, label: 'Cellular', value: No signal
+                                                      Other, 0x1187f9b80, {{315.0, 26.3}, {17.0, 12.3}}, identifier: '3 of 3 Wi-Fi bars', value: SSID, 3 of 3 Wi-Fi...
+                                                      Other, 0x1187f9cc0, {{339.3, 26.0}, {27.3, 13.0}}, label: '100% battery power', value: Not charging
+                                          Other, 0x1187f9e00, {{0.0, 0.0}, {402.0, 874.0}}
+                                            Other, 0x1187f9f40, {{0.0, 0.0}, {402.0, 874.0}}
+                                              Other, 0x1187fa080, {{0.0, 0.0}, {402.0, 874.0}}
+                                  Other, 0x1187fa1c0, {{0.0, 0.0}, {402.0, 874.0}}
+                                  Other, 0x1187fa300, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x1187fa440, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x1187fa580, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x1187fa6c0, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x1187fa800, {{0.0, 0.0}, {402.0, 874.0}}
+    Window, 0x1187fa940, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x1187faa80, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x1187fabc0, {{0.0, 0.0}, {402.0, 874.0}}
+    Window, 0x1187fad00, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x1187fae40, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x1187faf80, {{0.0, 0.0}, {402.0, 874.0}}
+    Window, 0x1187fb0c0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x1187fb200, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x1187fb340, {{0.0, 0.0}, {402.0, 874.0}}
+    Window, 0x1187fb480, {{0.0, 0.0}, {134.0, 291.3}}
+      Other, 0x1187fb5c0, {{0.0, 0.0}, {134.0, 291.3}}
+        Other, 0x1187fb700, {{0.0, 0.0}, {134.0, 291.3}}
+    Window, 0x1187fb840, {{0.0, 0.0}, {402.0, 874.0}}
+      StatusBar, 0x1187fb980, {{0.0, 0.0}, {402.0, 54.0}}
+    Window, 0x1187fbac0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x1187fbc00, {{0.0, 0.0}, {402.0, 874.0}}
+    Window, 0x1187fbd40, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x1187fbe80, {{0.0, 0.0}, {402.0, 874.0}}
+    Window, 0x1187fc000, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x1187fc140, {{0.0, 0.0}, {402.0, 874.0}}
+    Window (Main), 0x1187fc280, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x1187fc3c0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x1187fc500, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x1187fc640, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x1187fc780, {{0.0, 0.0}, {402.0, 539.0}}
+        Other, 0x1187fc8c0, {{0.0, 0.0}, {402.0, 874.0}}
+        Alert, 0x1187fca00, {{41.0, 181.3}, {320.0, 238.3}}, label: 'Sign in to Apple Account'
+          Other, 0x1187fcb40, {{41.0, 181.3}, {320.0, 238.0}}
+            Other, 0x1187fcc80, {{41.0, 181.3}, {320.0, 238.0}}
+              Other, 0x1187fcdc0, {{41.0, 181.3}, {320.0, 238.0}}
+              Other, 0x1187fcf00, {{41.0, 181.3}, {320.0, 238.0}}
+                ScrollView, 0x1187fd040, {{41.0, 181.3}, {320.0, 158.0}}
+                  Other, 0x1187fd180, {{41.0, 181.3}, {320.0, 158.3}}
+                    StaticText, 0x1187fd2c0, {{71.0, 203.3}, {260.0, 20.3}}, label: 'Sign in to Apple Account'
+                    Other, 0x1187fd400, {{41.0, 239.7}, {320.0, 100.0}}
+                      Other, 0x1187fd540, {{41.0, 239.7}, {320.0, 100.0}}
+                        CollectionView, 0x1187fd680, {{41.0, 239.7}, {320.0, 100.0}}
+                          Cell, 0x1187fd7c0, {{41.0, 239.7}, {320.0, 48.0}}
+                            Other, 0x1187fd900, {{41.0, 239.7}, {320.0, 48.0}}
+                              Other, 0x1187fda40, {{56.0, 239.7}, {290.0, 48.0}}
+                                Other, 0x1187fdb80, {{56.0, 239.7}, {290.0, 48.0}}
+                                  Other, 0x1187fdcc0, {{56.0, 239.7}, {290.0, 48.0}}
+                                    Other, 0x1187fde00, {{56.0, 239.7}, {290.0, 48.0}}
+                                    TextField, 0x1187fdf40, {{71.0, 246.7}, {260.0, 35.0}}, placeholderValue: 'Apple Account', Keyboard Focused, Focused
+                                  Other, 0x1187fe080, {{71.0, 286.7}, {260.0, 1.0}}
+                                    Other, 0x1187fe1c0, {{71.0, 286.7}, {260.0, 1.0}}
+                          Cell, 0x1187fe300, {{41.0, 287.7}, {320.0, 48.0}}
+                            Other, 0x1187fe440, {{41.0, 287.7}, {320.0, 48.0}}
+                              Other, 0x1187fe580, {{56.0, 287.7}, {290.0, 48.0}}
+                                Other, 0x1187fe6c0, {{56.0, 287.7}, {290.0, 48.0}}
+                                  Other, 0x1187fe800, {{56.0, 287.7}, {290.0, 48.0}}
+                                    Other, 0x1187fe940, {{56.0, 287.7}, {290.0, 48.0}}
+                                    SecureTextField, 0x1187fea80, {{71.0, 294.7}, {260.0, 35.0}}, placeholderValue: 'Password'
+                          Other, 0x1187febc0, {{328.0, 239.7}, {30.0, 100.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                            Other, 0x1187fed00, {{355.0, 200.7}, {3.0, 36.0}}
+                          Other, 0x1187fee40, {{41.0, 306.7}, {320.0, 30.0}}, label: 'Horizontal scroll bar, 2 pages', value: 50%
+                            Other, 0x1187fef80, {{2.0, 333.7}, {36.0, 3.0}}
+                          Other, 0x1187ff0c0, {{328.0, 239.7}, {30.0, 100.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                            Other, 0x1187ff200, {{355.0, 200.7}, {3.0, 36.0}}
+                          Other, 0x1187ff340, {{41.0, 306.7}, {320.0, 30.0}}, label: 'Horizontal scroll bar, 2 pages', value: 50%
+                            Other, 0x1187ff480, {{2.0, 333.7}, {36.0, 3.0}}
+                  Other, 0x1187ff5c0, {{41.0, 337.3}, {320.0, 2.0}}
+                  Other, 0x1187ff700, {{328.0, 181.3}, {30.0, 158.0}}, label: 'Vertical scroll bar, 2 pages', value: 0%
+                    Other, 0x1187ff840, {{355.0, 142.3}, {3.0, 36.0}}
+                  Other, 0x1187ff980, {{41.0, 306.3}, {320.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x1187ffac0, {{2.0, 333.3}, {36.0, 3.0}}
+                  Other, 0x1187ffc00, {{328.0, 181.3}, {30.0, 158.0}}, label: 'Vertical scroll bar, 2 pages', value: 0%
+                    Other, 0x1187ffd40, {{355.0, 142.3}, {3.0, 36.0}}
+                  Other, 0x1187ffe80, {{41.0, 306.3}, {320.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x118814000, {{2.0, 333.3}, {36.0, 3.0}}
+                ScrollView, 0x118814140, {{41.0, 339.3}, {320.0, 80.0}}
+                  Other, 0x118814280, {{41.0, 339.3}, {320.0, 80.0}}
+                    Other, 0x1188143c0, {{57.0, 355.3}, {288.0, 48.0}}
+                      Button, 0x118814500, {{57.0, 355.3}, {140.0, 48.0}}, label: 'Cancel'
+                      Button, 0x118814640, {{205.0, 355.3}, {140.0, 48.0}}, label: 'OK'
+                  Other, 0x118814780, {{328.0, 339.3}, {30.0, 80.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x1188148c0, {{355.0, 429.3}, {3.0, 7.0}}
+                  Other, 0x118814a00, {{41.0, 386.3}, {320.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x118814b40, {{131.0, 413.3}, {7.0, 3.0}}
+                  Other, 0x118814c80, {{328.0, 339.3}, {30.0, 80.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x118814dc0, {{355.0, 429.3}, {3.0, 7.0}}
+                  Other, 0x118814f00, {{41.0, 386.3}, {320.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x118815040, {{131.0, 413.3}, {7.0, 3.0}}
+          Other, 0x118815180, {{41.0, 181.3}, {320.0, 238.3}}
+            Other, 0x1188152c0, {{41.0, 181.3}, {320.0, 238.3}}
+              Other, 0x118815400, {{41.0, 181.3}, {320.0, 238.3}}
+                Other, 0x118815540, {{41.0, 181.3}, {320.0, 238.3}}
+                  Other, 0x118815680, {{41.0, 181.3}, {320.0, 238.3}}
+                    Other, 0x1188157c0, {{41.0, 181.3}, {402.0, 874.0}}
+                Other, 0x118815900, {{41.0, 181.3}, {320.0, 238.3}}
+                  Other, 0x118815a40, {{41.0, 181.3}, {402.0, 874.0}}
+        Other, 0x118815b80, {{0.0, 539.0}, {402.0, 335.0}}
+    Window, 0x118815cc0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x118815e00, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x118815f40, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x118816080, {{0.0, 539.0}, {402.0, 335.0}}
+          Other, 0x1188161c0, {{0.0, 539.0}, {402.0, 335.0}}, identifier: 'inputView'
+    Window, 0x118816300, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x118816440, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x118816580, {{0.0, 539.0}, {402.0, 335.0}}
+          Other, 0x1188166c0, {{0.0, 539.0}, {402.0, 44.0}}, identifier: 'SystemInputAssistantView'
+            Other, 0x118816800, {{0.0, 539.0}, {402.0, 44.0}}
+              Other, 0x118816940, {{0.0, 539.0}, {402.0, 44.0}}, identifier: 'CenterPageView'
+                Other, 0x118816a80, {{0.0, -61.0}, {402.0, 1244.0}}
+                  ScrollView, 0x118816bc0, {{0.0, 539.0}, {402.0, 44.0}}
+                Other, 0x118816d00, {{0.0, 539.0}, {402.0, 44.0}}
+                  Other, 0x118816e40, {{0.0, 539.0}, {402.0, 44.0}}, label: 'Typing Predictions'
+                    Other, 0x118816f80, {{0.0, 539.0}, {402.0, 44.0}}
+                      Other, 0x1188170c0, {{0.0, 539.0}, {402.0, 44.0}}
+                        Other, 0x118817200, {{0.0, 539.0}, {134.0, 44.0}}, label: 'I'
+                        Other, 0x118817340, {{134.0, 539.0}, {134.0, 44.0}}, label: 'The'
+                        Other, 0x118817480, {{268.0, 539.0}, {134.0, 44.0}}, label: 'I'm'
+          Other, 0x1188175c0, {{0.0, 539.0}, {402.0, 335.0}}
+            Other, 0x118817700, {{0.0, 539.0}, {402.0, 335.0}}
+              Other, 0x118817840, {{0.0, 539.0}, {402.0, 335.0}}
+          Other, 0x118817980, {{0.0, 583.0}, {402.0, 233.0}}
+            Keyboard, 0x118817ac0, {{0.0, 583.0}, {402.0, 233.0}}
+              Other, 0x118817c00, {{0.0, 583.0}, {402.0, 233.0}}
+                Other, 0x118817d40, {{0.0, 583.0}, {402.0, 233.0}}, identifier: 'UIKeyboardLayoutStar Preview'
+                  Key, 0x118817e80, {{0.0, 583.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x118818000, {{0.0, 583.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x118818140, {{0.0, 583.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x118818280, {{0.0, 583.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x1188183c0, {{0.0, 583.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x118818500, {{0.0, 583.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x118818640, {{4.7, 590.0}, {39.3, 54.0}}, label: 'Q'
+                  Key, 0x118818780, {{44.0, 590.0}, {39.7, 54.0}}, label: 'W'
+                  Key, 0x1188188c0, {{83.7, 590.0}, {39.3, 54.0}}, label: 'E'
+                  Key, 0x118818a00, {{123.0, 590.0}, {39.7, 54.0}}, label: 'R'
+                  Key, 0x118818b40, {{162.7, 590.0}, {39.3, 54.0}}, label: 'T'
+                  Key, 0x118818c80, {{202.0, 590.0}, {39.7, 54.0}}, label: 'Y'
+                  Key, 0x118818dc0, {{241.7, 590.0}, {39.3, 54.0}}, label: 'U'
+                  Key, 0x118818f00, {{281.0, 590.0}, {39.7, 54.0}}, label: 'I'
+                  Key, 0x118819040, {{320.7, 590.0}, {39.3, 54.0}}, label: 'O'
+                  Key, 0x118819180, {{360.0, 590.0}, {39.7, 54.0}}, label: 'P'
+                  Key, 0x1188192c0, {{24.3, 644.0}, {39.3, 54.0}}, label: 'A'
+                  Key, 0x118819400, {{63.7, 644.0}, {39.7, 54.0}}, label: 'S'
+                  Key, 0x118819540, {{103.3, 644.0}, {39.3, 54.0}}, label: 'D'
+                  Key, 0x118819680, {{142.7, 644.0}, {39.7, 54.0}}, label: 'F'
+                  Key, 0x1188197c0, {{182.3, 644.0}, {39.3, 54.0}}, label: 'G'
+                  Key, 0x118819900, {{221.7, 644.0}, {39.7, 54.0}}, label: 'H'
+                  Key, 0x118819a40, {{261.3, 644.0}, {39.3, 54.0}}, label: 'J'
+                  Key, 0x118819b80, {{300.7, 644.0}, {39.7, 54.0}}, label: 'K'
+                  Key, 0x118819cc0, {{340.3, 644.0}, {39.3, 54.0}}, label: 'L'
+                  Button, 0x118819e00, {{4.7, 698.0}, {51.3, 54.0}}, identifier: 'shift', label: 'shift', Selected
+                  Key, 0x118819f40, {{63.7, 698.0}, {39.7, 54.0}}, label: 'Z'
+                  Key, 0x11881a080, {{103.3, 698.0}, {39.3, 54.0}}, label: 'X'
+                  Key, 0x11881a1c0, {{142.7, 698.0}, {39.7, 54.0}}, label: 'C'
+                  Key, 0x11881a300, {{182.3, 698.0}, {39.3, 54.0}}, label: 'V'
+                  Key, 0x11881a440, {{221.7, 698.0}, {39.7, 54.0}}, label: 'B'
+                  Key, 0x11881a580, {{261.3, 698.0}, {39.3, 54.0}}, label: 'N'
+                  Key, 0x11881a6c0, {{300.7, 698.0}, {39.7, 54.0}}, label: 'M'
+                  Key, 0x11881a800, {{348.0, 698.0}, {51.7, 54.0}}, identifier: 'delete', label: 'delete'
+                  Key, 0x11881a940, {{4.7, 752.0}, {98.7, 54.0}}, identifier: 'more', label: 'numbers'
+                  Key, 0x11881aa80, {{103.3, 752.0}, {98.7, 54.0}}, identifier: 'space', label: ' '
+                  Key, 0x11881abc0, {{202.0, 752.0}, {49.3, 54.0}}, label: '@'
+                  Key, 0x11881ad00, {{251.3, 752.0}, {49.3, 54.0}}, label: '.'
+                  Button, 0x11881ae40, {{300.7, 752.0}, {99.0, 54.0}}, identifier: 'Return', label: 'return'
+          Other, 0x11881af80, {{0.0, 583.0}, {402.0, 291.0}}
+            Button, 0x11881b0c0, {{8.5, 805.7}, {68.1, 68.7}}, label: 'Emoji'
+              StaticText, 0x11881b200, {{8.5, 805.7}, {0.0, 0.0}}
+            Button, 0x11881b340, {{325.4, 805.4}, {68.1, 68.7}}, identifier: 'dictation', label: 'Dictate'
+              StaticText, 0x11881b480, {{325.4, 805.4}, {0.0, 0.0}}
+            Button, 0x11881b5c0, {{325.4, 805.4}, {68.1, 68.7}}, identifier: 'dictation', label: 'Dictate'
+              StaticText, 0x11881b700, {{325.4, 805.4}, {0.0, 0.0}}
+Path to element:
+ →Application, 0x10aa72440, pid: 37220, label: ' '
+Query chain:
+ →Find: Application 'com.apple.springboard'
+  Output: {
+    Application, 0x11881b840, pid: 37220, label: ' '
+  }

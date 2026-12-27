@@ -1,0 +1,6 @@
+system alert at start
+pressed Cancel
+button: Subscribe · Monthly
+not found: ["Cancel", "Close", "close", "xmark"]
+not found: ["Subscribe", "Confirm", "Buy", "Purchase"]
+pressed OK

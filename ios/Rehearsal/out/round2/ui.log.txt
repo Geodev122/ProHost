@@ -1,0 +1,47 @@
+Test Case '-[ProHostUITests.RehearsalPurchaseTests test1MonthWithoutCode]' started.
+objc[392]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x10af98310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtim
+/Users/runner/work/ProHost/ProHost/ios/ProHostUITests/RehearsalPurchaseTests.swift:51: error: -[ProHostUITests.RehearsalPurchaseTests test1MonthWithoutCode] : XCTAssertTrue failed - closed the sheet
+/Users/runner/work/ProHost/ProHost/ios/ProHostUITests/RehearsalPurchaseTests.swift:58: error: -[ProHostUITests.RehearsalPurchaseTests test1MonthWithoutCode] : XCTAssertTrue failed - pressed Apple's button
+/Users/runner/work/ProHost/ProHost/ios/ProHostUITests/RehearsalPurchaseTests.swift:62: error: -[ProHostUITests.RehearsalPurchaseTests test1MonthWithoutCode] : XCTAssertTrue failed - charged: other call refused: recordClientAuditLog
+Test Case '-[ProHostUITests.RehearsalPurchaseTests test1MonthWithoutCode]' failed (88.568 seconds).
+Test Case '-[ProHostUITests.RehearsalPurchaseTests test2MonthWithCode]' started.
+/Users/runner/work/ProHost/ProHost/ios/ProHostUITests/RehearsalPurchaseTests.swift:58: error: -[ProHostUITests.RehearsalPurchaseTests test2MonthWithCode] : XCTAssertTrue failed - pressed Apple's button
+/Users/runner/work/ProHost/ProHost/ios/ProHostUITests/RehearsalPurchaseTests.swift:62: error: -[ProHostUITests.RehearsalPurchaseTests test2MonthWithCode] : XCTAssertTrue failed - charged: other call refused: recordClientAuditLog
+Test Case '-[ProHostUITests.RehearsalPurchaseTests test2MonthWithCode]' failed (88.331 seconds).
+Test Case '-[ProHostUITests.RehearsalPurchaseTests test3YearWithoutCode]' started.
+/Users/runner/work/ProHost/ProHost/ios/ProHostUITests/RehearsalPurchaseTests.swift:58: error: -[ProHostUITests.RehearsalPurchaseTests test3YearWithoutCode] : XCTAssertTrue failed - pressed Apple's button
+/Users/runner/work/ProHost/ProHost/ios/ProHostUITests/RehearsalPurchaseTests.swift:62: error: -[ProHostUITests.RehearsalPurchaseTests test3YearWithoutCode] : XCTAssertTrue failed - charged: other call refused: recordClientAuditLog
+Test Case '-[ProHostUITests.RehearsalPurchaseTests test3YearWithoutCode]' failed (68.170 seconds).
+Test Case '-[ProHostUITests.RehearsalPurchaseTests test4YearWithCode]' started.
+/Users/runner/work/ProHost/ProHost/ios/ProHostUITests/RehearsalPurchaseTests.swift:58: error: -[ProHostUITests.RehearsalPurchaseTests test4YearWithCode] : XCTAssertTrue failed - pressed Apple's button
+/Users/runner/work/ProHost/ProHost/ios/ProHostUITests/RehearsalPurchaseTests.swift:62: error: -[ProHostUITests.RehearsalPurchaseTests test4YearWithCode] : XCTAssertTrue failed - charged: other call refused: recordClientAuditLog
+Test Case '-[ProHostUITests.RehearsalPurchaseTests test4YearWithCode]' failed (81.394 seconds).
+Test Suite 'RehearsalPurchaseTests' failed at 2026-12-27 13:09:56.491.
+Test Suite 'ProHostUITests.xctest' failed at 2026-12-27 13:09:56.492.
+Test Suite 'Selected tests' failed at 2026-12-27 13:09:56.493.
+** TEST EXECUTE FAILED **
+Test Suite 'ProHostUITests.xctest' failed at 2026-12-27 13:09:56.492.
+	 Executed 4 tests, with 9 failures (0 unexpected) in 326.463 (326.471) seconds
+Test Suite 'Selected tests' failed at 2026-12-27 13:09:56.493.
+	 Executed 4 tests, with 9 failures (0 unexpected) in 326.463 (326.473) seconds
+2026-12-27 13:10:27.281 xcodebuild[98393:253104] [MT] IDETestOperationsObserverDebug: 367.627 elapsed -- Testing started completed.
+2026-12-27 13:10:27.282 xcodebuild[98393:253104] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-27 13:10:27.282 xcodebuild[98393:253104] [MT] IDETestOperationsObserverDebug: 367.627 sec, +367.627 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/ProHost/ProHost/ios/build/dd/Logs/Test/Test-ProHost-2026.12.27_13-04-15-+0000.xcresult
+
+Failing tests:
+	RehearsalPurchaseTests.test1MonthWithoutCode()
+	RehearsalPurchaseTests.test1MonthWithoutCode()
+	RehearsalPurchaseTests.test1MonthWithoutCode()
+	RehearsalPurchaseTests.test2MonthWithCode()
+	RehearsalPurchaseTests.test2MonthWithCode()
+	RehearsalPurchaseTests.test3YearWithoutCode()
+	RehearsalPurchaseTests.test3YearWithoutCode()
+	RehearsalPurchaseTests.test4YearWithCode()
+	RehearsalPurchaseTests.test4YearWithCode()
+
+** TEST EXECUTE FAILED **
+
+Testing started

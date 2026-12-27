@@ -1,0 +1,6 @@
+system alert at start
+pressed Cancel
+button: Get 20%% off · Yearly
+pressed Cancel
+not found: ["Subscribe", "Confirm", "Buy", "Purchase"]
+pressed OK

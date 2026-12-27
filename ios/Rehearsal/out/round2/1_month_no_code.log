@@ -1,0 +1,3 @@
+other call refused: recordClientAuditLog
+claimAgentCode code=- outcome=<null>
+appleOfferEligibility product=prohost.single.monthly appTransactionId=700000001 eligible=false

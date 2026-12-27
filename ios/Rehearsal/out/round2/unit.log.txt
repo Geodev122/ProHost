@@ -1,0 +1,45 @@
+Test Case '-[ProHostTests.RehearsalStoreTests testMonthWithCode]' started.
+Test Case '-[ProHostTests.RehearsalStoreTests testMonthWithCode]' exceeded execution time allowance of 1 minute. The test may have hung; check Xcode's test report for additional diagnostics. If the test requires additional time, use -[XCTestCase executionTimeAllowance] or one of xcodebuild's command-line overrides.
+Restarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches.
+Test Case '-[ProHostTests.RehearsalStoreTests testMonthWithoutCode]' started.
+Test Case '-[ProHostTests.RehearsalStoreTests testMonthWithoutCode]' exceeded execution time allowance of 1 minute. The test may have hung; check Xcode's test report for additional diagnostics. If the test requires additional time, use -[XCTestCase executionTimeAllowance] or one of xcodebuild's command-line overrides.
+Restarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches.
+Test Case '-[ProHostTests.RehearsalStoreTests testPrices]' started.
+REHEARSAL price prohost.premium.monthly $17.99 intro=  x0
+REHEARSAL price prohost.single.monthly $8.99 intro=$4.49 P1M x1
+REHEARSAL price prohost.single.yearly $89.99 intro=$71.99 P1Y x1
+REHEARSAL price prohost.premium.yearly $159.99 intro=  x0
+REHEARSAL price error=
+Test Case '-[ProHostTests.RehearsalStoreTests testPrices]' passed (0.253 seconds).
+Test Case '-[ProHostTests.RehearsalStoreTests testYearWithCode]' started.
+Test Case '-[ProHostTests.RehearsalStoreTests testYearWithCode]' exceeded execution time allowance of 1 minute. The test may have hung; check Xcode's test report for additional diagnostics. If the test requires additional time, use -[XCTestCase executionTimeAllowance] or one of xcodebuild's command-line overrides.
+Restarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches.
+Test Case '-[ProHostTests.RehearsalStoreTests testYearWithoutCode]' started.
+Test Case '-[ProHostTests.RehearsalStoreTests testYearWithoutCode]' exceeded execution time allowance of 1 minute. The test may have hung; check Xcode's test report for additional diagnostics. If the test requires additional time, use -[XCTestCase executionTimeAllowance] or one of xcodebuild's command-line overrides.
+Restarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches.
+** TEST EXECUTE FAILED **
+Test Suite 'Selected tests' started at 2026-12-27 13:03:26.054.
+Test Suite 'ProHostTests.xctest' started at 2026-12-27 13:03:26.054.
+Test Suite 'RehearsalStoreTests' started at 2026-12-27 13:03:26.055.
+Test Suite 'RehearsalStoreTests' passed at 2026-12-27 13:03:26.055.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'ProHostTests.xctest' passed at 2026-12-27 13:03:26.055.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'Selected tests' passed at 2026-12-27 13:03:26.055.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.002) seconds
+2026-12-27 13:03:56.869 xcodebuild[80957:211033] [MT] IDETestOperationsObserverDebug: 385.279 elapsed -- Testing started completed.
+2026-12-27 13:03:56.870 xcodebuild[80957:211033] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-27 13:03:56.870 xcodebuild[80957:211033] [MT] IDETestOperationsObserverDebug: 385.279 sec, +385.279 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/ProHost/ProHost/ios/build/dd/Logs/Test/Test-ProHost-2026.12.27_12-57-22-+0000.xcresult
+
+Failing tests:
+	RehearsalStoreTests.testMonthWithCode()
+	RehearsalStoreTests.testMonthWithoutCode()
+	RehearsalStoreTests.testYearWithCode()
+	RehearsalStoreTests.testYearWithoutCode()
+
+** TEST EXECUTE FAILED **
+
+Testing started
