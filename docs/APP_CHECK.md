@@ -61,3 +61,20 @@ Separate from App Check: `assignInitialRole` sends the app's Play Integrity toke
   (older app versions, debug / TestFlight builds). `exportMyData` 100 % of 1.
 - Enforcing now would refuse about 4 in 10 calls. Re-measure 27 Dec (scheduled), two weeks after 1.0.60 / 1.0.4. Enforcement would still
   need an exception, or a web App Check provider, for the console, the website lead form and the web reset fallback.
+
+## Measurement 27 Dec 2026 (Maintenance `appcheck 7`, run 52092603084; breakdown `appcheck 14`, runs 52092811999 / 52093036517) — decision: stay unenforced
+- 184 callable calls in 7 days, **20.7 % verified** (13 Dec 60.7 %; target ≥ 99 %). 14 days: 269 calls, 21.6 %.
+- **Why it fell: test runs, not people.** The unverified calls (211 in 14 days) come from 4 signed-in accounts and 18 signed-out
+  calls; one account, U-248RQD, made 176 (83 %). The red days are exactly the days the iOS store-screenshot workflow
+  (`ios-screenshots.yml`) ran: 19 Dec 11 % of 54 (4 runs), 21 Dec 0 % of 106 (10 runs), 26 Dec 0 % of 37 (2 runs). It signs its demo
+  account in on the iOS simulator, which cannot attest (no App Attest / DeviceCheck), so every call is unverified. On the other
+  days the share is 80–100 % (16, 18, 20, 22, 25, 27 Dec: 100 %; 24 Dec 80 % of 15; 14 Dec 38 % of 21).
+- Without that account: 93 calls, about 62 % verified. The rest: `changeSlotPrice` 0 % of 12 (web Change-price page and the console
+  send no token), `claimAgentCode` 0 % of 6 (new; 26 Dec, same day as the simulator runs), `sendVerificationEmailLink` 0 % of 3 and
+  `exportMyData` 0 % of 2 (web / fallback paths), 3 other accounts with 4–7 calls each, 18 signed-out calls (web fallbacks).
+- Enforcing now would refuse the screenshot workflow, the web console, the web Change-price page and the web fallbacks. Before
+  enforcement: (1) an App Check debug token for the CI simulator (registered in the console, kept as a GitHub secret), (2) a web
+  provider (reCAPTCHA Enterprise) or an exception for the web paths, (3) a platform field on the log line (the Firebase app id
+  header tells Android / iOS / web apart) so the share of real devices can be read directly. Re-measure 17 Jan 2027.
+- `appcheck` now also prints the share per day, how many accounts the unverified calls come from, and the display code and role
+  of the 5 busiest (never UIDs).

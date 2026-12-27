@@ -70,7 +70,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 
 ### E. Backend and operations
 - ✅ **E1** TTL policies ACTIVE; old pruner retired. ✅ **E3** Error alerts by email (3 alerts).
-- ⛔ **E2** App Check (29 Nov: 48.5 % of 165 calls; 30 Nov: 54.1 % of 148; 13 Dec: 60.7 % of 61 verified in 7 days → stay unenforced); re-measure 27 Dec, two weeks after 1.0.60 + iOS 1.0.4; enforce only at ≥ 99 %.
+- ⛔ **E2** App Check (29 Nov: 48.5 % of 165 calls; 30 Nov: 54.1 % of 148; 13 Dec: 60.7 % of 61; 27 Dec: 20.7 % of 184 verified in 7 days, the iOS store-screenshot simulator's demo account made 83 % of the unverified calls → stay unenforced); re-measure 17 Jan 2027; before enforcing: a CI simulator debug token, a web provider or exception, a platform field on the log; enforce only at ≥ 99 %.
 - ✅ **E4** Own service account per server area: all functions on group accounts; the last four Play-bound ones on `run-admin` (29 Nov,
   after E6; Play catalog, purchases and Integrity proven under it; no errors after the deploy).
 - ✅ **E6** 👤 `run-admin` invited in Play Console (29 Nov).
@@ -168,7 +168,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
   calendar schedule to shared code; `docs/IOS_PLAN.md` rewritten as state + runbook; KMP checks in NIGHTHAWK.
 
 ## Critical path
-1. **Dated:** E2 App Check 27 Dec · J6 Instagram token ~29 Dec · L7 end Red December 1 Jan · C10 Android 17 button before 27 Jan 2027 · B14 iOS 27 SDK before April 2027.
+1. **Dated:** E2 App Check 17 Jan · J6 Instagram token ~29 Dec · L7 end Red December 1 Jan · C10 Android 17 button before 27 Jan 2027 · B14 iOS 27 SDK before April 2027.
 2. **Now (owner):** 👤 Instagram bio link for the Red December grid row · 👤 B2 iPhone test purchase · 👤 D7 console walk-through · 👤 C8 · 👤 E8 security clean-up · 👤 M1–M5.
 3. **Now (Claude):** D10, E12, E13, H3 as capacity allows (nothing user-visible without your OK).
 4. **After D7:** D8 → D9 (next Android release without admin).

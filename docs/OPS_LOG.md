@@ -1721,3 +1721,9 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   the offer without a code until they update): introductory offers on prohost.single.monthly (8.99 → 4.49) and prohost.single.yearly (89.99 → 71.99),
   175 of 175 countries (52085702242), read back (52086357235). REDDECEMBER replaces an introductory offer, so they can't add up. Off:
   `ios-store-prepare.yml` mode apply, only agentoffers, agent_offers `off`. No real purchase with a code tried yet on either store.
+- 27 Dec 2026 — E2 App Check re-measure (scheduled): `appcheck 7` run 52092603084: 184 calls, 20.7 % verified (13 Dec 60.7 %).
+  Breakdown (`appcheck 14`, runs 52092811999 / 52093036517, from the branch): 211 unverified calls from 4 accounts + 18 signed out;
+  one account (U-248RQD) made 176, very likely the iOS store-screenshot demo login (not confirmed by name). The red days (19, 21, 26 Dec) are exactly the
+  `ios-screenshots.yml` run days (4, 10, 2 runs); the simulator cannot attest. Other days 80–100 %. Stays unenforced; re-measure
+  17 Jan 2027 (docs/APP_CHECK.md). `appcheck` now prints the share per day and the accounts behind unverified calls (display
+  codes and roles, never UIDs).

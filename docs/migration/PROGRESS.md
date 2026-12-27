@@ -859,3 +859,4 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
 - 25 Dec 2026 — Release texts ready on the branch (Android 1.0.63 (63), iOS 1.0.7): agent codes only. No upload before the owner's go.
 - 25 Dec 2026 — Website: `/academy` (footer link "Agent Academy" on the home page) leads to the agents' e-learning course, which lives in the
   sales console behind their sign-in (owner, 16:28 and 17:21). `public/_redirects` and `firebase.json` say the same. Nothing else changes.
+- 27 Dec 2026 — E2 App Check: 20.7 % verified (mostly the iOS screenshot simulator's demo account); stays unenforced, next 17 Jan.
