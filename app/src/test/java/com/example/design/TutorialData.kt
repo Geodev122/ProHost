@@ -87,16 +87,26 @@ object TutorialData {
         // Video 2: requests, availability, price, progress, revenue
         "notifications", "drawer_host", "renting_requests", "request_detail", "accept_booking", "reject_request",
         "owner_hub", "manage_listing", "manage_availability", "listing_edit", "change_price", "change_price_slots",
-        "change_price_new", "change_price_impact", "renting_progress", "owner_analytics", "owner_analytics_yield"
+        "change_price_new", "change_price_impact", "renting_progress", "owner_analytics", "owner_analytics_yield",
+        // The agents' course: "Have a code?" on the Premium page
+        "code_closed", "code_open", "code_typed", "code_wrong", "code_not_new", "code_locked", "code_retry", "code_paste_empty",
+        "code_active", "code_linked"
     )
 
     /** Rendered as a Specialist (before the upgrade); every other screen as the Pro Host. */
     private val SPECIALIST_SCREENS = setOf(
-        "auth_welcome", "auth_providers_create", "registration_2", "profile", "premium", "premium_tiles", "requirements_host"
+        "auth_welcome", "auth_providers_create", "registration_2", "profile", "premium", "premium_tiles", "requirements_host",
+        "code_closed", "code_open", "code_typed", "code_wrong", "code_not_new", "code_locked", "code_retry", "code_paste_empty",
+        "code_active", "code_linked"
     )
 
     /** A text field in a dialog, or a Snackbar that a frame clock would dismiss: rendered on the manual clock. */
     val MANUAL_CLOCK = setOf("reject_request", "accept_booking", "publish_success")
+
+    private fun applied(code: String) = listOf(
+        DesignScreenshotTest.Tap.Res(R.string.agent_code_question), DesignScreenshotTest.Tap.Type(code),
+        DesignScreenshotTest.Tap.Exact(R.string.agent_code_apply)
+    )
 
     /** The sample listings and requests, in the variant's language (hosts type their own titles). */
     class Sample(private val ar: Boolean) {
@@ -147,6 +157,13 @@ object TutorialData {
             "accept_booking" to listOf(DesignScreenshotTest.Tap.Literal(pending.practitionerName), DesignScreenshotTest.Tap.Exact(R.string.accept)),
             "manage_availability" to listOf(DesignScreenshotTest.Tap.Scroll(R.string.availability)),
             "owner_analytics_yield" to listOf(DesignScreenshotTest.Tap.Scroll(R.string.listings_yield)),
+            "code_open" to listOf(DesignScreenshotTest.Tap.Res(R.string.agent_code_question)),
+            "code_typed" to listOf(DesignScreenshotTest.Tap.Res(R.string.agent_code_question), DesignScreenshotTest.Tap.Type("RANA27")),
+            "code_wrong" to applied("RANA2"),
+            "code_not_new" to applied("RANA27"),
+            "code_locked" to applied("RANA27"),
+            "code_retry" to applied("RANA27"),
+            "code_paste_empty" to listOf(DesignScreenshotTest.Tap.Res(R.string.agent_code_question), DesignScreenshotTest.Tap.Res(R.string.agent_code_paste)),
             "change_price_slots" to listOf(DesignScreenshotTest.Tap.LastLiteral(space1.title)),
             "change_price_new" to listOf(
                 DesignScreenshotTest.Tap.LastLiteral(space1.title), DesignScreenshotTest.Tap.Exact(R.string.change), DesignScreenshotTest.Tap.Type("400")
@@ -190,6 +207,8 @@ object TutorialData {
                 "profile" -> SpecialistProfileScreen(viewModel = vm)
                 "premium" -> OwnerSubscriptionsScreen(viewModel = vm)
                 "premium_tiles" -> PlanTiles()
+                "code_closed", "code_open", "code_typed", "code_wrong", "code_not_new", "code_locked", "code_retry", "code_paste_empty",
+                "code_active", "code_linked" -> CodeOnPremium(screen)
                 "requirements_host" -> user?.let { RequirementsSheet(user = it, viewModel = vm, onDismiss = {}, onReady = {}, requireAddress = true) }
                 "pro_host_welcome" -> {
                     Hub(sample, listOf())
@@ -283,6 +302,46 @@ object TutorialData {
                 Button(onClick = {}, colors = proPrimaryButtonColors()) { Text(stringResource(R.string.let_s_go)) }
             }
         )
+    }
+
+    /** The Premium page's own parts, one under the other: the two plans, "Have a code?" and the tiles, with today's store prices. */
+    @Composable
+    private fun CodeOnPremium(screen: String) {
+        val active = screen == "code_active" || screen == "code_linked"
+        val answer = when (screen) {
+            "code_not_new" -> stringResource(R.string.agent_code_not_new)
+            "code_locked" -> stringResource(R.string.agent_code_locked)
+            "code_retry" -> stringResource(R.string.agent_code_try_again)
+            else -> null
+        }
+        fun plan(regular: String, first: String, percent: Int, period: String, unit: String) = PlayOfferText.OfferSummary(
+            offerId = if (active) "agent-code" else null, headline = if (active) first else regular, headlinePeriod = period,
+            original = if (active) regular else null, discountPercent = if (active) percent else null,
+            introSpan = if (active) "first $period" else null, trialSpan = null, recurring = regular, recurringPeriod = period,
+            introPeriods = if (active) listOf(unit to 1) else emptyList()
+        )
+        Column(
+            Modifier.fillMaxSize().proHostScreenBackground().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            com.example.ui.screens.PlanTierSwitch(
+                selected = PlayCatalog.PlanTier.SINGLE,
+                monthlyPrice = { if (it == PlayCatalog.PlanTier.SINGLE) "$8.99" else "$17.99" }, currentTier = null, onSelect = {}
+            )
+            com.example.ui.components.AgentCodeCard(
+                state = com.example.data.sales.AgentCodeState(
+                    code = if (active) "RANA27" else null, label = if (active) "Rana" else "", eligible = active, locked = screen == "code_linked"
+                ),
+                discountShown = active, onApply = { _, done -> if (screen != "code_typed") done(answer) }, onPaste = { null }
+            )
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                PlanTile(PlayCatalog.PlanKind.MONTHLY, plan("$8.99", "$4.50", 50, "month", "P1M"), selected = true, isCurrent = false,
+                    savingsPercent = null, modifier = Modifier.weight(1f), onClick = {})
+                PlanTile(PlayCatalog.PlanKind.YEARLY, plan("$89.99", "$71.99", 20, "year", "P1Y"), selected = false, isCurrent = false,
+                    savingsPercent = null, modifier = Modifier.weight(1f), onClick = {})
+            }
+            if (active) com.example.ui.screens.PlanExplainer(plan("$8.99", "$4.50", 50, "month", "P1M"), hasOffer = true)
+        }
     }
 
     /** Monthly and Yearly tiles with no price (the video says Google Play shows it) and no offer. */
