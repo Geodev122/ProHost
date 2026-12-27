@@ -537,6 +537,9 @@ if "offers" in ONLY:
     group = next((g for g in get_all(f"/v1/apps/{APP}/subscriptionGroups?limit=20") if g["attributes"].get("referenceName") == META["subscriptions"]["groupReferenceName"]), None)
     subs = {x["attributes"]["productId"]: x for x in (get_all(f'/v1/subscriptionGroups/{group["id"]}/subscriptions?limit=50') if group else [])}
     for product, s in sorted(subs.items()):
+        if product in {p for p, _ in agent_offers.AGENT_OFFER_PLANS}:
+            same(f"{product}: its introductory offer belongs to the agent codes (switched off only by section agentoffers)")
+            continue
         existing_offers = get_all(f'/v1/subscriptions/{s["id"]}/introductoryOffers?limit=200')
         if not existing_offers:
             same(f"{product}: no introductory offer")

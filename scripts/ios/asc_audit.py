@@ -60,6 +60,9 @@ row("INFO", "custom EULA", "set" if eula and eula.get("data") else "none (Apple'
 # ---- Version, localizations, media
 print("== Version 1.0")
 vers = get(f"/v1/apps/{APP}/appStoreVersions?limit=5&filter[platform]=IOS") or {}
+for v in vers.get("data", []):
+    ph = get(f"/v1/appStoreVersions/{v['id']}/appStoreVersionPhasedRelease")
+    row("INFO", f"version {A(v, 'versionString')}", f"state={A(v, 'appStoreState')} phased release={A((ph or {}).get('data'), 'phasedReleaseState') or 'off (everyone at once)'}")
 version = next((v for v in vers.get("data", []) if A(v, "appStoreState") in ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED")), None)
 if version:
     vid = version["id"]
@@ -136,6 +139,9 @@ for g in groups:
                 + (f"; USA price {usa_pp}" if usa_pp else ""))
         else:
             row("INFO", "   introductory offers", "none")
+        codes, _ = get_all(f"/v1/subscriptions/{sid}/offerCodes?limit=50")
+        for c in codes:
+            row("INFO", f"   offer code {A(c, 'name')}", f"active={A(c, 'active')} {A(c, 'offerMode')} {A(c, 'duration')} x{A(c, 'numberOfPeriods')} for {A(c, 'customerEligibilities')} with an introductory offer: {A(c, 'offerEligibility')}")
         promos, _ = get_all(f"/v1/subscriptions/{sid}/promotionalOffers?limit=50")
         row("INFO", "   promotional offers", len(promos))
         shot = get(f"/v1/subscriptions/{sid}/appStoreReviewScreenshot")
