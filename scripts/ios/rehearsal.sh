@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Test branch only (never merged): builds once, runs the rehearsal, commits its text and pictures to this branch, then waits a little for a
+# corrected test on the branch and runs again, so a fix does not need a whole new build.
+set -uo pipefail
+cd "$(dirname "$0")/../../ios"
+SIM=$(../scripts/ios/pick_simulator.sh)
+A="-project ProHost.xcodeproj -scheme ProHost -destination id=$SIM -derivedDataPath build/dd"
+SIGN="CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER="
+limit() { local s=$1; shift; perl -e 'alarm shift; exec @ARGV' "$s" "$@"; }
+publish() {
+  local d="Rehearsal/out/round$1"; rm -rf "$d"; mkdir -p "$d"; cp -R "$OUT"/. "$d"/
+  for f in "$d"/build.log "$d"/unit.log "$d"/ui.log; do [ -f "$f" ] && { grep -E "REHEARSAL|Test Case|Test case|error:|^e: |BUILD|TEST |Assert|failed|crash|Timeout|timed out" "$f" | cut -c1-400 | tail -150 > "$f.txt"; tail -n 25 "$f" | cut -c1-400 >> "$f.txt"; rm "$f"; }; done
+  for p in "$d"/*.png; do [ -f "$p" ] && sips -Z 1300 -s format jpeg -s formatOptions 70 "$p" --out "${p%.png}.jpg" >/dev/null && rm "$p"; done
+  git add -f "$d"; git commit -qm "Rehearsal output, round $1 [skip ci]"; git pull -q --rebase origin "$GITHUB_REF_NAME"; git push -q origin "HEAD:$GITHUB_REF_NAME"
+}
+git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+for round in $(seq "${START:-1}" $((${START:-1} + 5))); do
+  OUT="$RUNNER_TEMP/out$round"; mkdir -p "$OUT"; HEAD_WAS=$(git rev-parse HEAD); date -u
+  xcodegen generate >/dev/null
+  if xcodebuild build-for-testing $A $SIGN > "$OUT/build.log" 2>&1; then
+    echo "round $round built"; date -u
+    xcrun simctl boot "$SIM" 2>/dev/null; xcrun simctl bootstatus "$SIM" -b >/dev/null
+    [ -f Rehearsal/skip-unit ] || limit 420 xcodebuild test-without-building $A -test-timeouts-enabled YES -maximum-test-execution-time-allowance 60 -only-testing:ProHostTests/RehearsalStoreTests > "$OUT/unit.log" 2>&1
+    TEST_RUNNER_REHEARSAL_DIR="$OUT" limit 1100 xcodebuild test-without-building $A -test-timeouts-enabled YES -maximum-test-execution-time-allowance 300 -only-testing:ProHostUITests/RehearsalPurchaseTests > "$OUT/ui.log" 2>&1
+  else echo "round $round did not build"; fi
+  xcrun simctl listapps "$SIM" >/dev/null 2>&1
+  date -u; publish "$round"
+  LAST=$(git rev-parse HEAD); go=0
+  for _ in $(seq 1 40); do
+    sleep 20; git fetch -q origin "$GITHUB_REF_NAME"
+    [ "$(git rev-parse FETCH_HEAD)" != "$LAST" ] && { git merge -q --ff-only FETCH_HEAD && go=1; break; }
+  done
+  [ $go = 1 ] && [ ! -f Rehearsal/stop ] || { echo "no new test: done"; break; }
+done

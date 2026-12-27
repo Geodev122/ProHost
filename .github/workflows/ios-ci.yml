@@ -21,14 +21,16 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-test:
     runs-on: ${{ github.event.inputs.runner || 'macos-latest' }}
-    timeout-minutes: 60
+    timeout-minutes: 170
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 20
 
       - uses: actions/setup-java@v4
         with:
@@ -65,25 +67,4 @@ jobs:
         run: xcodegen generate
 
       - name: Rehearsal on a pretend iPhone and App Store (test branch only)
-        working-directory: ios
-        run: |
-          SIM=$(../scripts/ios/pick_simulator.sh)
-          xcrun simctl boot "$SIM" || true; xcrun simctl bootstatus "$SIM" -b
-          xcrun simctl list devices | grep "$SIM"
-          mkdir -p "$RUNNER_TEMP/out"
-          set -o pipefail
-          A="-project ProHost.xcodeproj -scheme ProHost -destination id=$SIM -derivedDataPath build/dd"
-          xcodebuild build-for-testing $A CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= > "$RUNNER_TEMP/out/build.log" 2>&1 || { grep -E "error:|^e: " "$RUNNER_TEMP/out/build.log" | head -40; exit 1; }
-          xcodebuild test-without-building $A -only-testing:ProHostTests/RehearsalStoreTests > "$RUNNER_TEMP/out/unit.log" 2>&1 || true
-          grep -E "REHEARSAL|Test Case.*(passed|failed)|error:" "$RUNNER_TEMP/out/unit.log" | head -60 || true
-          TEST_RUNNER_REHEARSAL_DIR="$RUNNER_TEMP/out" xcodebuild test-without-building $A -only-testing:ProHostUITests/RehearsalPurchaseTests -resultBundlePath build/ui.xcresult > "$RUNNER_TEMP/out/ui.log" 2>&1 || true
-          grep -E "Test Case.*(passed|failed)|error:" "$RUNNER_TEMP/out/ui.log" | head -60 || true
-          tail -n 50 "$RUNNER_TEMP/out"/*_code.log "$RUNNER_TEMP/out"/*_notes.txt || true
-          ls "$RUNNER_TEMP/out"
-
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: rehearsal
-          path: ${{ runner.temp }}/out
-          retention-days: 7
+        run: bash scripts/ios/rehearsal.sh
