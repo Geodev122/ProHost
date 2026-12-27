@@ -1717,5 +1717,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   one-listing plan only, `agentoffers single 50 20 apply` (52084575647): first month USD 8.99 → 4.50, first year 89.99 → 71.99, 174 countries,
   new customers, seen only with an agent code; read back ACTIVE, lint clean, red-december unchanged. The first try (52083219493) was refused:
   the old region list prices Argentina in USD; `createOffer` now names Play's newest list (b1d5d34). Off: `agentoffers single off apply`.
-- 27 Dec 2026 — App Store: NOT switched on yet. Plan run 52083215846: 4.49 / 71.99, 175 countries. REDDECEMBER replaces an introductory offer (they
-  can't add up). Open point for the owner: iPhone versions before 1.0.7 would give the offer without a code.
+- 27 Dec 2026 — Agent codes' discounts LIVE on the App Store too (owner's go on a call, 11:06 Beirut, knowing that iPhone versions before 1.0.7 give
+  the offer without a code until they update): introductory offers on prohost.single.monthly (8.99 → 4.49) and prohost.single.yearly (89.99 → 71.99),
+  175 of 175 countries (52085702242), read back (52086357235). REDDECEMBER replaces an introductory offer, so they can't add up. Off:
+  `ios-store-prepare.yml` mode apply, only agentoffers, agent_offers `off`. No real purchase with a code tried yet on either store.
