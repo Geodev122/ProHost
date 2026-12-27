@@ -11,7 +11,7 @@ final class RehearsalStoreTests: XCTestCase {
         session.resetToDefaultState(); session.clearTransactions(); session.disableDialogs = true
     }
 
-    private func buy(_ id: String, _ allow: Bool, _ price: Int) async {
+    private func buy(_ id: String, _ allow: Bool?, _ price: Int) async {
         let r = await Rehearsal.buy(id, allow: allow)
         print("REHEARSAL direct \(r.text)")
         XCTAssertEqual(r.outcome, 0); XCTAssertEqual(r.price, price)
@@ -21,5 +21,6 @@ final class RehearsalStoreTests: XCTestCase {
     func testMonthWithCode() async { await buy("prohost.single.monthly", true, 4490) }
     func testYearWithCode() async { await buy("prohost.single.yearly", true, 71990) }
     func testMonthWithoutCode() async { await buy("prohost.single.monthly", false, 8990) }
+    func testMonthNoAnswer() async { await buy("prohost.single.monthly", nil, 4490) } // what app versions before 1.0.7 do
     func testYearWithoutCode() async { await buy("prohost.single.yearly", false, 89990) }
 }

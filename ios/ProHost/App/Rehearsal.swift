@@ -20,8 +20,10 @@ enum Rehearsal {
 
     /// The server's signed answer (functions/src/billing/appleOfferEligibility.ts), same claims, with a throwaway key.
     static func introJws(productId: String, allow: Bool, transactionId: String) -> String {
-        let key = P256.Signing.PrivateKey()
-        let header = try! JSONSerialization.data(withJSONObject: ["alg": "ES256", "kid": "REHEARSAL1", "typ": "JWT"])
+        // The pretend store's own key when the run gives one; otherwise a stranger's key, which the store must not accept.
+        let given = env["REHEARSAL_KEY"].flatMap { Data(base64Encoded: $0) }.flatMap { try? P256.Signing.PrivateKey(derRepresentation: $0) }
+        let key = given ?? P256.Signing.PrivateKey()
+        let header = try! JSONSerialization.data(withJSONObject: ["alg": "ES256", "kid": env["REHEARSAL_KID"] ?? "REHEARSAL1", "typ": "JWT"])
         let claims: [String: Any] = ["productId": productId, "allowIntroductoryOffer": allow, "transactionId": transactionId, "bid": "app.geonajjar.prohost",
                                      "nonce": UUID().uuidString.lowercased(), "iat": Int(Date().timeIntervalSince1970), "aud": "introductory-offer-eligibility",
                                      "iss": "00000000-0000-0000-0000-000000000000"]
@@ -50,15 +52,15 @@ extension Rehearsal {
         }
     }
 
-    static func buy(_ id: String, allow: Bool) async -> Bought {
+    static func buy(_ id: String, allow: Bool?) async -> Bought {
         let tx: String = await withCheckedContinuation { c in StoreKitBridgeImpl().storeAppTransactionId { c.resume(returning: $0) } }
-        let jws = introJws(productId: id, allow: allow, transactionId: tx)
+        let jws = allow.map { introJws(productId: id, allow: $0, transactionId: tx) } ?? ""
         let r: StorePurchaseReply = await withCheckedContinuation { c in
             StoreKitBridgeImpl().purchaseStoreProduct(productId: id, appAccountToken: AppleCatalog.shared.appAccountTokenFor(uid: "rehearsal-host"), introEligibilityJws: jws) { c.resume(returning: $0) }
         }
         let p = payload(r.transaction?.signedTransaction ?? "")
         return Bought(outcome: Int(r.outcome), price: p["price"] as? Int,
-                      text: "\(id) allow=\(allow) appTx=\(tx) outcome=\(r.outcome) error=\(r.error) price=\(p["price"] ?? "-") offerType=\(p["offerType"] ?? "-") env=\(p["environment"] ?? "-")")
+                      text: "\(id) allow=\(allow.map(String.init) ?? "unsigned") key=\(env["REHEARSAL_KEY"] != nil) appTx=\(tx) outcome=\(r.outcome) error=\(r.error) price=\(p["price"] ?? "-") offerType=\(p["offerType"] ?? "-") env=\(p["environment"] ?? "-")")
     }
 }
 

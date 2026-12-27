@@ -19,7 +19,18 @@ print(best[1] if best else "")' 2> /tmp/sims.txt)
 A="-project ProHost.xcodeproj -scheme ProHost -destination id=$SIM -derivedDataPath build/dd"
 SIGN="CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER="
 limit() { local s=$1; shift; perl -e 'alarm shift; exec @ARGV' "$s" "$@"; }
+# The pretend store's own signing key, made here for this run and never committed: the stand-in server signs its yes or no with it.
+export TEST_RUNNER_REHEARSAL_KID=5A7E1C22
+export TEST_RUNNER_REHEARSAL_KEY=$(openssl ecparam -name prime256v1 -genkey -noout 2>/dev/null | openssl pkcs8 -topk8 -nocrypt -outform DER | base64 | tr -d '\n')
+withkey() { python3 - <<'PY'
+import json,os
+p="Rehearsal/Rehearsal.storekit"; d=json.load(open(p))
+d["subscriptionOffersKeyPair"]={"id":os.environ["TEST_RUNNER_REHEARSAL_KID"],"privateKey":os.environ["TEST_RUNNER_REHEARSAL_KEY"]}
+json.dump(d,open(p,"w"),indent=2)
+PY
+}
 publish() {
+  git checkout -q -- Rehearsal/Rehearsal.storekit
   local d="Rehearsal/out/round$1"; rm -rf "$d"; mkdir -p "$d"; cp -R "$OUT"/. "$d"/
   for f in "$d"/build.log "$d"/unit.log "$d"/ui.log; do [ -f "$f" ] && { grep -E "REHEARSAL|Test Case|Test case|error:|^e: |BUILD|TEST |Assert|failed|crash|Timeout|timed out" "$f" | cut -c1-400 | tail -150 > "$f.txt"; tail -n 25 "$f" | cut -c1-400 >> "$f.txt"; rm "$f"; }; done
   for p in "$d"/*.png; do [ -f "$p" ] && sips -Z 1300 -s format jpeg -s formatOptions 70 "$p" --out "${p%.png}.jpg" >/dev/null && rm "$p"; done
@@ -28,7 +39,7 @@ publish() {
 git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 for round in $(seq "${START:-1}" $((${START:-1} + 5))); do
   OUT="$RUNNER_TEMP/out$round"; mkdir -p "$OUT"; HEAD_WAS=$(git rev-parse HEAD); date -u
-  NESTED=1 xcodegen generate >/dev/null; cp /tmp/sims.txt "$OUT/sims.txt"
+  withkey; NESTED=2 xcodegen generate >/dev/null; cp /tmp/sims.txt "$OUT/sims.txt"
   if xcodebuild build-for-testing $A $SIGN > "$OUT/build.log" 2>&1; then
     echo "round $round built"; date -u
     xcrun simctl boot "$SIM" 2>/dev/null; xcrun simctl bootstatus "$SIM" -b >/dev/null

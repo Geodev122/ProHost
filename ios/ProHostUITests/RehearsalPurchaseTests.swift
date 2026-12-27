@@ -24,6 +24,7 @@ final class RehearsalPurchaseTests: XCTestCase {
         name_ = name
         let app = XCUIApplication()
         app.launchEnvironment["REHEARSAL"] = "1"; app.launchEnvironment["REHEARSAL_LOG"] = log
+        for k in ["REHEARSAL_KEY", "REHEARSAL_KID"] { app.launchEnvironment[k] = ProcessInfo.processInfo.environment[k] }
         app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch(); sleep(8)
         if XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch.exists { note("system alert at start"); _ = press(["Cancel"], app); sleep(2) }
@@ -44,17 +45,18 @@ final class RehearsalPurchaseTests: XCTestCase {
         let regular = monthly ? "8.99" : "89.99", low = monthly ? "4.49" : "71.99"
         XCTAssertTrue(page.contains(code == nil ? regular : low), "price on the page")
         if code == nil { XCTAssertFalse(page.contains("4.49") || page.contains("71.99"), "no discount without a code") }
+        XCTAssertFalse(page.contains("%%"), "one percent sign")
         let button = subscribe(app)
         note("button: \(button?.label ?? "none")")
         // Close Apple's sheet.
-        button.map(center); sleep(7); shot(app, "d_sheet")
+        button.map(center); sheet(); shot(app, "d_sheet")
         XCTAssertTrue(press(["Cancel", "Close", "close", "xmark"], app), "closed the sheet"); sleep(3)
         shot(app, "e_closed")
         let after = app.debugDescription
         XCTAssertFalse(after.contains("went wrong") || after.contains("failed") || after.contains("couldn"), "no error after closing")
         XCTAssertFalse(read().contains("verifyAppleTransaction"), "nothing bought when closed")
         // Buy.
-        subscribe(app).map(center); sleep(7); shot(app, "f_sheet2")
+        subscribe(app).map(center); sheet(); shot(app, "f_sheet2")
         XCTAssertTrue(press(["Subscribe", "Confirm", "Buy", "Purchase"], app), "pressed Apple's button"); sleep(5)
         shot(app, "g_after_buy")
         _ = press(["OK"], app); sleep(4)
@@ -62,6 +64,11 @@ final class RehearsalPurchaseTests: XCTestCase {
         XCTAssertTrue(read().contains("price=\(code == nil ? (monthly ? "8990" : "89990") : (monthly ? "4490" : "71990"))"), "charged: \(read())")
     }
 
+    /// Waits for Apple's payment sheet (slow the first time on a fresh simulator).
+    private func sheet() {
+        for _ in 0..<25 { for h in hosts where h.state != .notRunning && h.state != .unknown { if h.buttons["Subscribe"].exists { sleep(2); return } }; sleep(2) }
+        note("no sheet after a long wait")
+    }
     private func center(_ e: XCUIElement) { e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
     private func read() -> String { (try? String(contentsOfFile: log, encoding: .utf8)) ?? "" }
     private func note(_ s: String) { let u = dir.appendingPathComponent("\(name_)_notes.txt"); let old = (try? String(contentsOf: u, encoding: .utf8)) ?? ""; try? (old + s + "\n").write(to: u, atomically: true, encoding: .utf8) }
