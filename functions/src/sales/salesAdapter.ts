@@ -25,7 +25,7 @@ import {
   inviteByPhone, listInvites, PhoneInviteOutcome, resendEmailInvite, resendPhoneInvite, SENDS_PER_DAY, sendsToday,
 } from "./salesInvites";
 import { DISPLAY_CODES_COLLECTION } from "../lib/displayCode";
-import { CodeRow, codeView, ensureAgentCode, setCodeActive } from "./agentCodes";
+import { CodeAsk, CodeRow, codeView, ensureAgentCode, setCodeActive } from "./agentCodes";
 import { mailPaper, PaperMailRequest, paperMailOf, takePaperMailSlot } from "./paperMail";
 import { createDraft, DraftFields, draftFieldsOf, DRAFTS_PER_ACCOUNT_PER_DAY, PhotoKind, photosOf, recentDrafts, todayUtc } from "./salesDrafts";
 
@@ -63,6 +63,8 @@ export class SalesError extends Error {
 
 /** The console's agent and lead ids: opaque, short, safe as document-id parts. */
 const ID = /^[A-Za-z0-9._:-]{1,80}$/;
+/** What a code is reserved under before its agent has an account: only such a code can be handed on. */
+const RESERVED = /^N-[A-Z0-9]{8}$/;
 
 export interface CallContext { agentId: string; leadId: string; asAdmin: boolean }
 
@@ -114,7 +116,7 @@ export interface SalesDeps {
   createDraft: (uid: string, ownerName: string, fields: DraftFields, photos: Array<{ bytes: Buffer; kind: PhotoKind }>, agent: Attribution, now: number) => Promise<string>;
   log: (entry: { op: string; ctx: CallContext | null; codes: string[]; outcome: string; now: number }) => Promise<void>;
   /** Agent codes (agentCodes.ts): the agent's code, made now when they have none; and switching it on or off. */
-  ensureCode: (agentId: string, name: string, now: number) => Promise<{ row: CodeRow; created: boolean }>;
+  ensureCode: (agentId: string, name: string, now: number, ask?: CodeAsk) => Promise<{ row: CodeRow; created: boolean }>;
   setCodeActive: (agentId: string, active: boolean, now: number) => Promise<CodeRow | null>;
   /** Agent papers (paperMail.ts): counts one email (false: enough for now), and queues it (false: it wasn't). */
   takePaperMailSlot: (to: string, now: number) => Promise<boolean>;
@@ -247,12 +249,15 @@ export async function runSalesOp(op: unknown, rawArgs: unknown, deps: SalesDeps,
       const listingCode = await deps.createDraft(user.uid, ownerName, fields, photos, attr, now);
       return { result: { user_id: code, listing_id: listingCode, status: "DRAFT", photos: photos.length }, codes: [code], ctx };
     }
-    // The agent's personal code and link. The console calls it when it creates an agent; again answers the same code.
+    // The agent's personal code and link. The console calls it when it creates an agent; again answers the same code. `active: false`
+    // reserves one, switched off, for papers whose marketer has no account yet; `reserved_by` hands it to the account that opened.
     case "ensureAgentCode": {
       if (!ctx.asAdmin) throw new SalesError(403, "admin_only", "ensureAgentCode needs as_admin");
       const name = str(args.name).replace(/\s+/g, " ").slice(0, 100);
       if (name.length < 2) throw new SalesError(400, "bad_request", "name: 2-100 characters");
-      const { row, created } = await deps.ensureCode(ctx.agentId, name, now);
+      const reservedBy = str(args.reserved_by);
+      if (reservedBy && !RESERVED.test(reservedBy)) throw new SalesError(400, "bad_request", "reserved_by: a key like N-7K3Q9PWX");
+      const { row, created } = await deps.ensureCode(ctx.agentId, name, now, { active: args.active !== false, reservedBy: reservedBy || null });
       return { result: codeView(row, created), codes: [], ctx };
     }
     // Off: the code takes nobody new (an agent whose work ended). Accounts already linked stay.
@@ -361,7 +366,7 @@ export const LIVE_SALES_DEPS: SalesDeps = {
   resendPhoneInvite,
   recentDrafts,
   createDraft,
-  ensureCode: (agentId, name, now) => ensureAgentCode(agentId, name, now),
+  ensureCode: (agentId, name, now, ask) => ensureAgentCode(agentId, name, now, getFirestore(), ask),
   takePaperMailSlot,
   mailPaper,
   setCodeActive: (agentId, active, now) => setCodeActive(agentId, active, now),

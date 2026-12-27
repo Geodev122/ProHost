@@ -120,7 +120,10 @@ Every agent has one personal code and link. The server makes the code when the c
     `AGENT_OFFERS`). The app sends the server's signed answer with each purchase (`appleOfferEligibility`), so only accounts with a
     code get it. **App versions before agent codes don't, so create it only after the release with agent codes is live.**
 - **Admin ops** (`as_admin: true`, no `lead_id` needed): `ensureAgentCode {name}` → `{code, url, label, active, created,
-  created_at}` (again answers the same code); `setAgentCode {active}` switches it for new people; `retagAgent` may leave
+  created_at}` (again answers the same code). With `active: false` the code is made switched off: the console reserves it under a key
+  (`agent_id` `N-XXXXXXXX`) when a contract is prepared, because the contract and the certificate carry it (`MOU-MAYA27`, `CERT-MAYA27`);
+  with `reserved_by` (that key) it becomes the code of the account that opened. A reserved code that never gets an account stays off and
+  is given to nobody else; `setAgentCode {active}` switches it for new people; `retagAgent` may leave
   `to_lead_id` out.
 - **Pushed events:** a linked account's events carry `code` and `previous_agent_id`; payments carry `net_micros`, the store's own
   figure of what it pays out (Google Play; waits up to 26 h for it), `null` for the App Store, which states the price only.
@@ -128,7 +131,7 @@ Every agent has one personal code and link. The server makes the code when the c
 ## Agent papers (25 Dec 2026)
 The console signs its agents' papers online (its `docs/AGENT_PAPERS.md`) and asks ProHost to send its emails, whose words are in
 `functions/src/sales/paperMail.ts` (Arabic first, then English). Admin op, no `lead_id`: `sendPaperMail {kind, to, name, expires_at, …}`
-→ `{queued}`. In the order a marketer gets them:
+→ `{queued}`; `number` (`MOU-MAYA27`) is printed in the emails about the contract. In the order a marketer gets them:
 - `sign {url}`: the link to read and sign (`/papers#<token>`).
 - `code {code}`: six figures, only when they give another email than the one written to.
 - `course {url}`: they signed: the personal course link (`/course#<token>`).

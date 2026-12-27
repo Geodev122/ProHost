@@ -81,3 +81,9 @@ test("sendPaperMail: the admin's call only, counted, and a mail that wasn't queu
   state.slot = true; state.queued = false;
   await assert.rejects(runSalesOp("sendPaperMail", args, deps, NOW), code("mail_not_queued"));
 });
+
+test("the contract's number is in the emails about it, in both languages, and only a real one is taken", () => {
+  for (const m of [SIGN, COURSE, COPY]) assert.equal(paperMailTemplate(paperMailOf({ ...m, number: "MOU-RANA21-2" }, NOW)).html.split("MOU-RANA21-2").length - 1, 2, m.kind);
+  assert.ok(!paperMailTemplate(paperMailOf(SIGN, NOW)).html.includes("Document number"));
+  assert.throws(() => paperMailOf({ ...SIGN, number: "<b>MOU</b>" }, NOW));
+});

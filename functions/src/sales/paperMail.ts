@@ -13,7 +13,8 @@ import { EmailPayload, sendEmail, sendSecretEmail } from "../lib/email";
 import { isPlausibleEmail } from "../lib/emailRateLimit";
 import { esc, layout, rtl } from "../lib/emailTemplates";
 
-interface Common { to: string; name: string; expiresAt: number }
+/** `number` is the contract's own ("MOU-RANA21"), in the emails about it. */
+interface Common { to: string; name: string; expiresAt: number; number?: string }
 export type PaperMailRequest = Common & (
   | { kind: "sign"; url: string }
   | { kind: "code"; code: string }
@@ -40,7 +41,9 @@ export function paperMailOf(args: Record<string, unknown>, now: number): PaperMa
   if (!isPlausibleEmail(to)) throw new Error("to is not a valid email");
   if (name.length < 2 || name.length > 100) throw new Error("name: 2-100 characters");
   if (!Number.isFinite(expiresAt) || expiresAt <= now || expiresAt > now + 92 * 86_400_000) throw new Error("expires_at: a time in the next 92 days");
-  const common = { to, name, expiresAt }, own = (u: string, re: RegExp) => { if (!re.test(u)) throw new Error("url is not one of the console's own pages"); return u; };
+  const number = s(args.number);
+  if (number && !/^MOU-[A-Z]{2,10}[0-9]{2,5}(-[0-9]{1,3})?$/.test(number)) throw new Error("number: a contract number like MOU-MAYA27");
+  const common = { to, name, expiresAt, ...(number ? { number } : {}) }, own = (u: string, re: RegExp) => { if (!re.test(u)) throw new Error("url is not one of the console's own pages"); return u; };
   switch (args.kind) {
     case "sign": return { ...common, kind: "sign", url: own(url, PAPERS) };
     case "code": {
@@ -81,6 +84,7 @@ const WHY = "You're receiving this because ProHost sent you an agreement to sign
 
 export function paperMailTemplate(r: PaperMailRequest): { subject: string; html: string } {
   const day = paperDay(r.expiresAt), name = esc(r.name);
+  const numberAr = r.number ? `<p>رقم الوثيقة: ${B(ltr(r.number))}</p>` : "", numberEn = r.number ? `<p>Document number: ${B(ltr(r.number))}</p>` : "";
   const mail = (subject: string, arabic: string, english: string, preview: string) => ({ subject, html: layout(subject, ar(arabic) + en(english), preview, WHY) });
   switch (r.kind) {
     case "sign": return mail("مذكرة التفاهم مع ProHost جاهزة لتوقيعك · Your ProHost MOU is ready to sign", `
@@ -88,6 +92,7 @@ export function paperMailTemplate(r: PaperMailRequest): { subject: string; html:
       <p>أرسل إليك جورج النجار، مالك ProHost، وثيقتين لتقرأهما وتوقّعهما أونلاين:</p>
       <p>1. ${B("مذكرة التفاهم")} بينك وبين ProHost، كطرفين مستقلين.<br/>2. ${B("برنامج الحوافز")}: كيف تُحسب حوافزك، ومتى تُدفع.</p>
       <p>تكتب أولًا معلوماتك كما هي على هويتك: اسمك القانوني الكامل، ورقم الهوية، والعنوان، وبريدك الإلكتروني، ورقم واتساب. ثم تقرأ الوثيقتين وتوقّعهما.</p>
+      ${numberAr}
       ${button(r.url, "اقرأ ووقّع")}
       <p>فور توقيعك، يصلك رابط دورة ProHost للمسوّقين المستقلين. وحين تنجح في الدورة، يُفتح حسابك على ProHost Agents.</p>
       <p>أنت توقّع أولًا، ثم يوقّع جورج، وتصلك عندها النسخة الموقّعة من الطرفين. لا يصبح الاتفاق ملزمًا لأحد قبل توقيعه.</p>
@@ -97,6 +102,7 @@ export function paperMailTemplate(r: PaperMailRequest): { subject: string; html:
       <p>Georges El Najjar, the owner of ProHost, sent you two papers to read and sign online:</p>
       <p>1. ${B("The memorandum of understanding (MOU)")} between you and ProHost, as two independent parties.<br/>2. ${B("The incentive program")}: how your incentives are counted, and when they are paid.</p>
       <p>First you write your details as they are on your ID: your full legal name, ID number, address, email and WhatsApp number. Then you read both papers and sign them.</p>
+      ${numberEn}
       ${button(r.url, "Read and sign")}
       <p>As soon as you sign, you get a link to ProHost's course for independent marketers. When you pass it, your ProHost Agents account opens.</p>
       <p>You sign first, then Georges signs, and you get the copy signed by both. Nothing binds anyone before he has signed.</p>
@@ -116,6 +122,7 @@ export function paperMailTemplate(r: PaperMailRequest): { subject: string; html:
     case "course": return mail("وصل توقيعك: ابدأ الدورة · You signed: start your course", `
       <h2>أهلًا بك ${name}</h2>
       <p>وصل توقيعك على مذكرة التفاهم وبرنامج الحوافز. الخطوة التالية دورة ProHost للمسوّقين المستقلين. تفتح في المتصفّح، بلا تطبيق وبلا حساب. الدروس بالإنكليزية مع ترجمة عربية.</p>
+      ${numberAr}
       ${button(r.url, "ابدأ الدورة")}
       <p>في أول شاشة تأكّد من اسمك وبريدك: الاسم يُكتب على شهادتك كما هو. يمكنك أن تتوقف وتكمل متى شئت من الرابط نفسه.</p>
       <p>حين تنجح في الاختبار الأخير، تصلك رسالة فيها شهادتك، والدورة كاملة بصيغة PDF، وكلمة مرور مؤقتة لحسابك.</p>
@@ -123,6 +130,7 @@ export function paperMailTemplate(r: PaperMailRequest): { subject: string; html:
       <p>يعمل رابط الدورة حتى ${B(day.ar)}، وهو لك وحدك، فلا ترسله إلى أحد.</p>`, `
       <h2>Welcome, ${name}</h2>
       <p>Your signature on the memorandum of understanding and the incentive program is in. The next step is ProHost's course for independent marketers. It opens in your browser, with no app and no account. The lessons are in English with Arabic subtitles.</p>
+      ${numberEn}
       ${button(r.url, "Start the course")}
       <p>On the first screen, check your name and email: your certificate will say the name exactly as it is there. You can stop and go on whenever you like, from the same link.</p>
       <p>When you pass the final check, you get an email with your certificate, the whole course as a PDF and a temporary password for your account.</p>
@@ -131,10 +139,12 @@ export function paperMailTemplate(r: PaperMailRequest): { subject: string; html:
     case "copy": return mail("العقد الموقّع من الطرفين · Your contract, signed by both", `
       <h2>اكتمل التوقيع</h2>
       <p>مرحبًا ${name}. وقّع جورج النجار أيضًا، فاكتملت مذكرة التفاهم وبرنامج الحوافز. تبدأ مدة السنة من تاريخ توقيعه، وهو مكتوب في نسختك.</p>
+      ${numberAr}
       ${button(r.url, "نزّل نسختك الموقّعة")}
       <p>احفظ الملف عندك. يعمل هذا الرابط حتى ${B(day.ar)}، وهو لك وحدك. وتجد النسخة نفسها في ملفّاتك على ProHost Agents متى فُتح حسابك.</p>`, `
       <h2>Both have signed</h2>
       <p>Hello ${name}. Georges El Najjar has signed too, so your memorandum of understanding and the incentive program are complete. The year starts on the date of his signature, which is written in your copy.</p>
+      ${numberEn}
       ${button(r.url, "Download your signed copy")}
       <p>Keep the file. This link works until ${B(day.en)} and it's only for you. The same copy is in your files on ProHost Agents once your account is open.</p>`, "نسختك الموقّعة · Your signed copy");
     case "account": return mail("مبروك، نجحت: شهادتك وحسابك على ProHost Agents · You passed: your certificate and your account", `
