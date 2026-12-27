@@ -1706,6 +1706,19 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   with the app release, on the owner's go.
 - 25 Dec 2026 — Website: `/academy` (footer link "Agent Academy" on the home page) leads to the agents' e-learning course, which lives in the
   sales console behind their sign-in (owner, 16:28 and 17:21). `public/_redirects` and `firebase.json` say the same. Nothing else changes.
+- 27 Dec 2026 — "Function-errors" alerts for `sendVerificationEmailLink` (15, 21, 26 Dec) explained: each was a made-up `@example.com`
+  sign-up pressing Resend; `sendEmail` skips such addresses on purpose but the callable logged `verification_email_failed`. No real
+  member missed a mail. Fix (owner, voice: "نزل التصليح"): a reserved address answers `failed-precondition` with no ERROR; a real queueing
+  failure throws `unavailable`, so the app no longer says "sent", and doesn't use up a resend. Server only.
+  Lesson: a callable that answers 5xx is an ERROR line by itself; use a 4xx code for expected refusals.
+- 26 Dec 2026 — Release with agent codes sent to both stores (owner, 08:17): Google Play 1.0.63 (63), App Store 1.0.7 (36). Both public since 26-27 Dec
+  (App Store READY_FOR_SALE, no phased release).
+- 27 Dec 2026 — Agent codes' discounts LIVE on Google Play (owner's go on a call, 10:40 Beirut, after hearing about the overlap with the free year):
+  one-listing plan only, `agentoffers single 50 20 apply` (52084575647): first month USD 8.99 → 4.50, first year 89.99 → 71.99, 174 countries,
+  new customers, seen only with an agent code; read back ACTIVE, lint clean, red-december unchanged. The first try (52083219493) was refused:
+  the old region list prices Argentina in USD; `createOffer` now names Play's newest list (b1d5d34). Off: `agentoffers single off apply`.
+- 27 Dec 2026 — App Store: NOT switched on yet. Plan run 52083215846: 4.49 / 71.99, 175 countries. REDDECEMBER replaces an introductory offer (they
+  can't add up). Open point for the owner: iPhone versions before 1.0.7 would give the offer without a code.
 - 26 Dec 2026 — Release sent to both stores for all users on the owner's go (call, 08:17): agent codes only, from `main` da0b3ba. Google Play
   1.0.63 (63), production 100% (release-bundle 51908347340), with Google for review. App Store 1.0.7 (36) (ios-testflight 51908349037; texts,
   new screenshots with today's price and the agent-code review note in 51914882246; build attached and submitted in 51915793678): WAITING_FOR_REVIEW,

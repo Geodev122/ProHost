@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { agentOffer, discounted, isAgentOffer, parseAgentOffersArg } from "./playAgentOffers";
+import { createOffer, newestRegionsVersion } from "./playRedDecember";
 import { offersToDeactivate } from "./playRedDecember";
 import { lintOffers, summarizeBasePlan, summarizeOffer } from "./playCatalogLive";
 
@@ -50,4 +51,25 @@ test("the campaign's clean-up and the catalog check leave the agent offers alone
   assert.deepEqual(about(o), []);
   const untagged = { ...o, offerTags: [{ tag: "agent-code" }] };
   assert.equal(about(untagged).length, 1);
+});
+
+test("a priced offer is created on the region list its base plan was priced on, and the first refusal is the one reported", async () => {
+  const asked: string[] = [];
+  const publisher = (refuse: (v: string) => string | null) => ({
+    monetization: {
+      convertRegionPrices: async () => ({ data: { regionVersion: { version: "2026/01" } } }),
+      subscriptions: { basePlans: { offers: { create: async (r: Record<string, string>) => {
+        const v = r["regionsVersion.version"];
+        asked.push(v);
+        const why = refuse(v);
+        if (why) throw new Error(why);
+      } } } },
+    },
+  }) as unknown as Parameters<typeof createOffer>[0];
+  const offer = { productId: "p", basePlanId: "b", offerId: "o" };
+  const ok = publisher((v) => (v === "2026/01" ? null : "Invalid currency for region code AR"));
+  assert.equal(await newestRegionsVersion(ok), "2026/01");
+  assert.deepEqual(await createOffer(ok, offer, "2026/01"), []);
+  assert.deepEqual(asked, ["2026/01"]);
+  await assert.rejects(createOffer(publisher((v) => `refused on ${v}`), offer, "2026/01"), /refused on 2026\/01/);
 });

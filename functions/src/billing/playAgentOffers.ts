@@ -14,7 +14,7 @@ import type { androidpublisher_v3 } from "googleapis";
 import { PACKAGE_NAME, getPlayPublisher } from "./billingHelpers";
 import { PLAY_PRODUCT_ID, PLAY_SINGLE_PRODUCT_ID } from "./playCatalog";
 import { liveMonthlyPlan } from "./playOfferFix";
-import { createOffer, listOffers, playReason } from "./playRedDecember";
+import { createOffer, listOffers, newestRegionsVersion, playReason } from "./playRedDecember";
 
 type Offer = androidpublisher_v3.Schema$SubscriptionOffer;
 type BasePlan = androidpublisher_v3.Schema$BasePlan;
@@ -123,7 +123,7 @@ export async function playAgentOffers(arg: string): Promise<{ apply: boolean; st
     const action = `${old ? "activate" : "create and activate"} ${where}: ${percent}% off the first ${kind === "monthly" ? "month" : "year"} (${shown(offer)}), new customers, ${offer.regionalConfigs?.length ?? 0} countries`;
     if (!p.apply) { steps.push({ step: kind, action, result: "dry run" }); continue; }
     try {
-      const dropped = old ? [] : await createOffer(publisher, offer);
+      const dropped = old ? [] : await createOffer(publisher, offer, await newestRegionsVersion(publisher));
       await offersApi.activate({ ...ids, requestBody: ids });
       steps.push({ step: kind, action, result: `ACTIVE${dropped.length ? ` (countries Play no longer bills: ${dropped.join(", ")})` : ""}` });
     } catch (e) { steps.push({ step: kind, action, result: `failed: ${playReason(e)}` }); }
