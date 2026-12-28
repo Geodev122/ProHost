@@ -1,0 +1,111 @@
+Attributes: Application, 0x10a811040, pid: 93944, label: 'ProHost'
+Element subtree:
+ →Application, 0x10a811040, pid: 93944, label: 'ProHost'
+    Window (Main), 0x10a813e80, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a8135c0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a812e40, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a813c00, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x10a813340, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a810a00, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10a812800, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10a8bdf40, {{0.0, 0.0}, {440.0, 956.0}}
+                ScrollView, 0x10a8bee40, {{0.0, 0.0}, {440.0, 956.0}}
+                  Other, 0x10a8bcc80, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10a8bf200, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10a8bebc0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10a8bc8c0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10a8bc780, {{16.0, 62.0}, {408.0, 549.0}}, identifier: 'login_auth_screen'
+                      Button, 0x10a8bfd40, {{16.0, 66.0}, {48.0, 48.0}}, identifier: 'auth_back', label: 'Back'
+                        Image, 0x10a8bf480, {{28.0, 78.0}, {24.0, 24.0}}, label: 'Back'
+                      Other, 0x10a8bf980, {{404.0, 80.0}, {20.0, 20.0}}
+                      Other, 0x10a8bea80, {{16.0, 118.0}, {408.0, 417.0}}
+                        Image, 0x10a8bca00, {{16.0, 118.0}, {119.0, 56.0}}, label: 'ProHost sign-in'
+                        Other, 0x10a8bc640, {{16.0, 186.0}, {139.7, 27.3}}, label: 'Welcome back'
+                        StaticText, 0x10a8bc140, {{42.0, 241.3}, {226.0, 16.3}}, label: 'appreview.specialist@pro-host.tech'
+                        Button, 0x10a8bd540, {{268.0, 225.3}, {72.7, 48.0}}, label: 'Change'
+                          StaticText, 0x10a8bd180, {{280.0, 239.3}, {48.7, 20.0}}, label: 'Change'
+                        Other, 0x10a8bd400, {{16.0, 285.3}, {408.0, 64.0}}, identifier: 'auth_password_input'
+                        TextView, 0x10a8be940, {{16.0, 284.3}, {408.0, 65.0}}, label: 'Password', value: ••••••••••••••••••..., Keyboard Focused
+                          Other, 0x10a8be580, {{16.0, 293.3}, {408.0, 56.0}}
+                          StaticText, 0x10a8bc280, {{32.0, 285.3}, {63.3, 16.3}}, label: 'Password'
+                          Other, 0x10a8bc3c0, {{68.0, 312.0}, {304.0, 18.7}}
+                        Button, 0x10a8bdb80, {{376.0, 297.3}, {48.0, 48.0}}, label: 'Show password'
+                          Image, 0x10a8bf5c0, {{388.0, 309.3}, {24.0, 24.0}}, label: 'Show password'
+                        Button, 0x10a8bc500, {{286.0, 361.3}, {138.0, 48.0}}, identifier: 'forgot_password_button', label: 'Forgot password?'
+                          StaticText, 0x10a8bfc00, {{298.0, 375.3}, {114.0, 20.0}}, label: 'Forgot password?'
+                      Button, 0x10a8bdcc0, {{16.0, 547.0}, {408.0, 48.0}}, identifier: 'submit_email_button', label: 'Signing in…', Disabled
+                        StaticText, 0x10a8bd2c0, {{196.0, 563.0}, {74.3, 16.3}}, label: 'Signing in…'
+                      Other, 0x10a8bf0c0, {{170.0, 562.0}, {18.0, 18.0}}
+    Window, 0x10a8bef80, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a8be300, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a8bde00, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a8bf340, {{0.0, 611.0}, {440.0, 345.0}}
+          Other, 0x10a8bc000, {{0.0, 611.0}, {440.0, 345.0}}, identifier: 'inputView'
+    Window, 0x10a8bf700, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a8bfac0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a8be440, {{0.0, 611.0}, {440.0, 345.0}}
+          Other, 0x10a8bd680, {{0.0, 611.0}, {440.0, 44.0}}, identifier: 'SystemInputAssistantView'
+            Other, 0x10a8be800, {{0.0, 611.0}, {440.0, 44.0}}
+              Other, 0x10a8be6c0, {{0.0, 611.0}, {440.0, 44.0}}, identifier: 'CenterPageView'
+                Other, 0x10a8be1c0, {{0.0, 11.0}, {440.0, 1244.0}}
+                  ScrollView, 0x1071fb480, {{0.0, 611.0}, {440.0, 44.0}}
+                Other, 0x1071fb200, {{0.0, 611.0}, {440.0, 44.0}}
+                  Other, 0x1071fb840, {{0.0, 611.0}, {440.0, 44.0}}, label: 'Typing Predictions'
+                    Other, 0x1071fb5c0, {{0.0, 611.0}, {440.0, 44.0}}
+                      Other, 0x1071fbd40, {{30.0, 611.0}, {380.0, 44.0}}
+                        Button, 0x1071fb700, {{30.0, 611.0}, {380.0, 44.0}}, label: 'Passwords'
+                          Image, 0x1071fbe80, {{169.5, 625.0}, {13.0, 23.0}}, identifier: 'kb-autofill-key'
+          Other, 0x1071fb0c0, {{0.0, 611.0}, {440.0, 345.0}}
+            Other, 0x1071fb980, {{0.0, 611.0}, {440.0, 345.0}}
+              Other, 0x1071fbc00, {{0.0, 611.0}, {440.0, 345.0}}
+          Other, 0x1071fbac0, {{0.0, 655.0}, {440.0, 243.0}}
+            Keyboard, 0x1071faf80, {{0.0, 655.0}, {440.0, 243.0}}
+              Other, 0x1071fb340, {{0.0, 655.0}, {440.0, 243.0}}
+                Other, 0x1179f7700, {{0.0, 655.0}, {440.0, 243.0}}, identifier: 'UIKeyboardLayoutStar Preview'
+                  Key, 0x1179f7840, {{0.0, 655.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x1179f7980, {{0.0, 655.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x1179f7ac0, {{0.0, 655.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x1179f7c00, {{0.0, 655.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x1179f7d40, {{0.0, 655.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x1179f7e80, {{0.0, 655.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x1179f2580, {{4.7, 662.0}, {43.0, 56.0}}, label: 'q'
+                  Key, 0x1179f2940, {{47.7, 662.0}, {43.3, 56.0}}, label: 'w'
+                  Key, 0x1179f3e80, {{91.0, 662.0}, {43.3, 56.0}}, label: 'e'
+                  Key, 0x1179f2800, {{134.3, 662.0}, {43.3, 56.0}}, label: 'r'
+                  Key, 0x1179f3ac0, {{177.7, 662.0}, {43.3, 56.0}}, label: 't'
+                  Key, 0x1179f3980, {{221.0, 662.0}, {43.3, 56.0}}, label: 'y'
+                  Key, 0x1179f3d40, {{264.3, 662.0}, {43.3, 56.0}}, label: 'u'
+                  Key, 0x1179f3840, {{307.7, 662.0}, {43.3, 56.0}}, label: 'i'
+                  Key, 0x1179f3c00, {{351.0, 662.0}, {43.3, 56.0}}, label: 'o'
+                  Key, 0x1179f1f40, {{394.3, 662.0}, {43.3, 56.0}}, label: 'p'
+                  Key, 0x1179f21c0, {{26.0, 718.0}, {43.3, 56.0}}, label: 'a'
+                  Key, 0x1179f2440, {{69.3, 718.0}, {43.3, 56.0}}, label: 's'
+                  Key, 0x1179f26c0, {{112.7, 718.0}, {43.3, 56.0}}, label: 'd'
+                  Key, 0x1179f2080, {{156.0, 718.0}, {43.3, 56.0}}, label: 'f'
+                  Key, 0x1179f0640, {{199.3, 718.0}, {43.3, 56.0}}, label: 'g'
+                  Key, 0x1179f0780, {{242.7, 718.0}, {43.3, 56.0}}, label: 'h'
+                  Key, 0x1179f03c0, {{286.0, 718.0}, {43.3, 56.0}}, label: 'j'
+                  Key, 0x1179f1cc0, {{329.3, 718.0}, {43.3, 56.0}}, label: 'k'
+                  Key, 0x1179f1a40, {{372.7, 718.0}, {43.3, 56.0}}, label: 'l'
+                  Button, 0x1179f1e00, {{4.7, 774.0}, {56.0, 56.0}}, identifier: 'shift', label: 'shift'
+                  Key, 0x1179f0b40, {{69.3, 774.0}, {43.3, 56.0}}, label: 'z'
+                  Key, 0x1179f2bc0, {{112.7, 774.0}, {43.3, 56.0}}, label: 'x'
+                  Key, 0x1179f2300, {{156.0, 774.0}, {43.3, 56.0}}, label: 'c'
+                  Key, 0x1179f1900, {{199.3, 774.0}, {43.3, 56.0}}, label: 'v'
+                  Key, 0x1179f1b80, {{242.7, 774.0}, {43.3, 56.0}}, label: 'b'
+                  Key, 0x1179f1680, {{286.0, 774.0}, {43.3, 56.0}}, label: 'n'
+                  Key, 0x1179f17c0, {{329.3, 774.0}, {43.3, 56.0}}, label: 'm'
+                  Key, 0x1179f2a80, {{381.3, 774.0}, {56.3, 56.0}}, identifier: 'delete', label: 'delete'
+                  Key, 0x1179f0000, {{4.7, 830.0}, {108.0, 56.0}}, identifier: 'more', label: 'numbers'
+                  Key, 0x1179f3480, {{112.7, 830.0}, {216.7, 56.0}}, identifier: 'space', label: ' '
+                  Button, 0x1179f1400, {{329.3, 830.0}, {108.3, 56.0}}, identifier: 'Done', label: 'done'
+          Other, 0x1179f1040, {{0.0, 655.0}, {440.0, 301.0}}
+            Button, 0x1179f1180, {{357.4, 887.4}, {80.1, 68.7}}, identifier: 'dictation', label: 'Dictate', Disabled
+              StaticText, 0x1179f12c0, {{357.4, 887.4}, {0.0, 0.0}}
+Path to element:
+ →Application, 0x10a811040, pid: 93944, label: 'ProHost'
+Query chain:
+ →Find: Target Application 'app.geonajjar.prohost'
+  Output: {
+    Application, 0x1179f3200, pid: 93944, label: 'ProHost'
+  }

@@ -1,74 +1,67 @@
-Attributes: Application, 0x10ac49180, pid: 3327, label: 'ProHost'
+Attributes: Application, 0x10abaea80, pid: 11041, label: 'ProHost'
 Element subtree:
- →Application, 0x10ac49180, pid: 3327, label: 'ProHost'
-    Window (Main), 0x10ac4b980, {{0.0, 0.0}, {440.0, 956.0}}
-      Other, 0x10ac492c0, {{0.0, 0.0}, {440.0, 956.0}}
-        Other, 0x10ac48dc0, {{0.0, 0.0}, {440.0, 956.0}}
-          Other, 0x10ac48140, {{0.0, 0.0}, {440.0, 956.0}}
-            Other, 0x10ac4aa80, {{0.0, 0.0}, {440.0, 956.0}}
-              Other, 0x10ac4bac0, {{0.0, 0.0}, {440.0, 956.0}}
-                Other, 0x10ac48f00, {{0.0, 0.0}, {440.0, 956.0}}
-                Other, 0x10ac48780, {{0.0, 0.0}, {440.0, 956.0}}
-                ScrollView, 0x10ac48640, {{0.0, 0.0}, {440.0, 956.0}}
-                  Other, 0x10ac48a00, {{0.0, 0.0}, {440.0, 956.0}}
-                    Other, 0x10ac48000, {{0.0, 0.0}, {440.0, 956.0}}
-                      Other, 0x10ac48500, {{0.0, 0.0}, {440.0, 956.0}}
-                      Other, 0x10ac48b40, {{16.0, 66.0}, {408.0, 56.7}}
-                      Button, 0x10ac483c0, {{16.0, 66.0}, {408.0, 56.7}}, label: 'ديسمبر الأحمر 🎁 سنتك الأولى من Premium مجانًا'
-                        StaticText, 0x10ac4ae40, {{163.0, 74.0}, {221.0, 40.7}}, label: 'ديسمبر الأحمر 🎁 سنتك الأولى من Premium مجانًا'
-                      Button, 0x10ac48280, {{76.0, 70.3}, {79.0, 48.0}}, label: 'اعرف أكثر'
-                        StaticText, 0x10ac4b840, {{88.0, 84.0}, {55.0, 21.0}}, label: 'اعرف أكثر'
-                      Button, 0x10ac49cc0, {{20.0, 70.3}, {48.0, 48.0}}, label: 'إغلاق'
-                        Image, 0x10ac49b80, {{35.0, 85.3}, {18.0, 18.0}}, label: 'إغلاق'
-                      Other, 0x10ac4abc0, {{384.0, 134.7}, {44.0, 44.0}}
-                      Button, 0x10ac4b5c0, {{382.0, 132.7}, {48.0, 48.0}}, label: 'ابحث في المساحات'
-                        Image, 0x10ac49e00, {{394.0, 144.7}, {24.0, 24.0}}, label: 'ابحث في المساحات'
-                      Other, 0x10ac4a6c0, {{153.0, 134.7}, {134.0, 44.0}}
-                      Image, 0x10ac4ad00, {{253.0, 143.7}, {26.0, 26.0}}, label: 'شعار ProHost'
-                      Button, 0x10ac4a800, {{201.0, 132.7}, {44.0, 48.0}}, label: 'خريطة مشاهدة', Selected
-                        Image, 0x10ac4a440, {{211.0, 146.7}, {20.0, 20.0}}, label: 'خريطة مشاهدة'
-                      Button, 0x10ac4bc00, {{153.0, 132.7}, {48.0, 48.0}}, label: 'قائمة مشاهدة'
-                        Image, 0x10ac49f40, {{167.0, 146.7}, {20.0, 20.0}}, label: 'قائمة مشاهدة'
-                      Other, 0x10ac49400, {{12.0, 134.7}, {44.0, 44.0}}
-                      Other, 0x10ac4a1c0, {{0.0, 126.7}, {440.0, 795.3}}
-                      Other, 0x10ac49040, {{0.0, 126.7}, {440.0, 795.3}}
-                      Button, 0x10ac49900, {{10.0, 132.7}, {48.0, 48.0}}, label: 'الفلاتر'
-                        Image, 0x10ac4a300, {{22.0, 144.7}, {24.0, 24.0}}, label: 'الفلاتر'
-                      Other, 0x10ac4b480, {{0.0, 721.7}, {440.0, 148.3}}
-                      Button, 0x10ac4b340, {{154.0, 721.7}, {132.3, 48.0}}, label: 'طيّ قائمة الخريطة'
-                        StaticText, 0x10ac49a40, {{166.0, 738.3}, {88.3, 15.0}}, label: 'طيّ قائمة الخريطة'
-                      Button, 0x10ac48c80, {{16.0, 687.0}, {56.0, 56.0}}, label: 'تحديد الموقع بدقة عالية'
-                        Image, 0x10ac4be80, {{32.0, 703.0}, {24.0, 24.0}}, label: 'تحديد الموقع بدقة عالية'
-                      Other, 0x10ac4a080, {{0.0, 775.7}, {440.0, 94.3}}
-                      Other, 0x10ac49540, {{0.0, 775.7}, {440.0, 86.3}}
-                        Button, 0x10ac488c0, {{168.0, 775.7}, {260.0, 86.3}}, label: 'Consultation Room, Office, $40, /مناوبة, Consultation Room'
-                          Other, 0x10af69400, {{370.0, 795.0}, {48.0, 48.0}}
-                            Image, 0x10af68dc0, {{370.0, 795.0}, {48.0, 48.0}}, label: 'Consultation Room'
-                          Other, 0x10af69680, {{314.0, 785.7}, {44.0, 18.0}}
-                            StaticText, 0x10af69e00, {{318.0, 787.7}, {36.0, 14.0}}, label: 'Office'
-                          StaticText, 0x10af68c80, {{214.3, 786.7}, {24.7, 16.3}}, label: '$40'
-                          StaticText, 0x10af68b40, {{178.0, 788.0}, {36.3, 15.0}}, label: '/مناوبة'
-                          StaticText, 0x10af688c0, {{242.7, 807.7}, {115.3, 15.3}}, label: 'Consultation Room'
-                          StaticText, 0x10af68500, {{299.3, 823.0}, {58.7, 14.0}}, label: 'Life Clinic'
-                          StaticText, 0x10af68640, {{232.0, 837.0}, {112.0, 15.0}}, label: 'اختر الخيارات، ثم اطلب'
-                        Button, 0x10af683c0, {{0.0, 775.7}, {156.0, 86.3}}, label: 'Therapy Room, Room, Therapy Room, Life Clinic, اختر الخيارات، ثم اطلب'
-                          Other, 0x10af68000, {{98.0, 795.0}, {48.0, 48.0}}
-                            Image, 0x10af68280, {{98.0, 795.0}, {48.0, 48.0}}, label: 'Therapy Room'
-                          Other, 0x10af65680, {{44.3, 785.7}, {41.7, 18.0}}
-                            StaticText, 0x10af65900, {{48.3, 787.7}, {33.7, 14.0}}, label: 'Room'
-                          StaticText, 0x10af65a40, {{0.0, 807.7}, {86.0, 15.3}}, label: 'Therapy Room'
-                          StaticText, 0x10af65b80, {{27.3, 823.0}, {58.7, 14.0}}, label: 'Life Clinic'
-                          StaticText, 0x10af65cc0, {{0.0, 837.0}, {72.0, 15.0}}, label: 'اختر الخيارات، ثم اطلب'
-                      Other, 0x10af65e00, {{188.0, 870.0}, {64.0, 48.0}}
-                      Button, 0x10af65f40, {{188.0, 870.0}, {64.0, 48.0}}, identifier: 'bottom_navigation_handle', label: 'إظهار شريط التنقّل'
-                        Image, 0x10af66300, {{208.0, 882.0}, {24.0, 24.0}}, label: 'إظهار شريط التنقّل'
-    Window, 0x10af66440, {{0.0, 0.0}, {440.0, 956.0}}
-      Other, 0x10af66580, {{0.0, 0.0}, {440.0, 956.0}}
-        Other, 0x10af67e80, {{0.0, 0.0}, {440.0, 956.0}}
+ →Application, 0x10abaea80, pid: 11041, label: 'ProHost'
+    Window (Main), 0x10abaebc0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10abaee40, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10abaed00, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10abaf0c0, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x10abaf480, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10abae940, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10abaef80, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10abafd40, {{0.0, 0.0}, {440.0, 956.0}}
+                ScrollView, 0x10abad7c0, {{0.0, 0.0}, {440.0, 956.0}}
+                  Other, 0x10abade00, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10abaf5c0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10abaf700, {{384.0, 70.0}, {44.0, 44.0}}
+                      Button, 0x10abafac0, {{382.0, 68.0}, {48.0, 48.0}}, label: 'ابحث في المساحات'
+                        Image, 0x10abaf840, {{394.0, 80.0}, {24.0, 24.0}}, label: 'ابحث في المساحات'
+                      Other, 0x10abaf340, {{153.0, 70.0}, {134.0, 44.0}}
+                      Image, 0x10abaf980, {{253.0, 79.0}, {26.0, 26.0}}, label: 'شعار ProHost'
+                      Button, 0x10abada40, {{201.0, 68.0}, {44.0, 48.0}}, label: 'خريطة مشاهدة', Selected
+                        Image, 0x10abaf200, {{211.0, 82.0}, {20.0, 20.0}}, label: 'خريطة مشاهدة'
+                      Button, 0x10abadb80, {{153.0, 68.0}, {48.0, 48.0}}, label: 'قائمة مشاهدة'
+                        Image, 0x10abad680, {{167.0, 82.0}, {20.0, 20.0}}, label: 'قائمة مشاهدة'
+                      Other, 0x10abad900, {{12.0, 70.0}, {44.0, 44.0}}
+                      Other, 0x10abad2c0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10abad540, {{0.0, 62.0}, {440.0, 860.0}}
+                      Other, 0x10abac000, {{0.0, 62.0}, {440.0, 860.0}}
+                      Button, 0x10abad040, {{10.0, 68.0}, {48.0, 48.0}}, label: 'الفلاتر'
+                        Image, 0x10abad400, {{22.0, 80.0}, {24.0, 24.0}}, label: 'الفلاتر'
+                      Other, 0x10abacdc0, {{0.0, 721.7}, {440.0, 148.3}}
+                      Button, 0x10abad180, {{154.0, 721.7}, {132.3, 48.0}}, label: 'طيّ قائمة الخريطة'
+                        StaticText, 0x10abacb40, {{166.0, 738.3}, {88.3, 15.0}}, label: 'طيّ قائمة الخريطة'
+                      Button, 0x10abacf00, {{16.0, 687.0}, {56.0, 56.0}}, label: 'تحديد الموقع بدقة عالية'
+                        Image, 0x10abac640, {{32.0, 703.0}, {24.0, 24.0}}, label: 'تحديد الموقع بدقة عالية'
+                      Other, 0x10abacc80, {{0.0, 775.7}, {440.0, 94.3}}
+                      Other, 0x10abac3c0, {{0.0, 775.7}, {440.0, 86.3}}
+                        Button, 0x10abac780, {{168.0, 775.7}, {260.0, 86.3}}, label: 'Consultation Room, Office, $40, /مناوبة, Consultation Room'
+                          Other, 0x10abac140, {{370.0, 795.0}, {48.0, 48.0}}
+                            Image, 0x10abac500, {{370.0, 795.0}, {48.0, 48.0}}, label: 'Consultation Room'
+                          Other, 0x10abac8c0, {{314.0, 785.7}, {44.0, 18.0}}
+                            StaticText, 0x10abac280, {{318.0, 787.7}, {36.0, 14.0}}, label: 'Office'
+                          StaticText, 0x10abaca00, {{214.3, 786.7}, {24.7, 16.3}}, label: '$40'
+                          StaticText, 0x10abadcc0, {{178.0, 788.0}, {36.3, 15.0}}, label: '/مناوبة'
+                          StaticText, 0x10abae080, {{242.7, 807.7}, {115.3, 15.3}}, label: 'Consultation Room'
+                          StaticText, 0x10a820780, {{299.3, 823.0}, {58.7, 14.0}}, label: 'Life Clinic'
+                          StaticText, 0x10a8226c0, {{232.0, 837.0}, {112.0, 15.0}}, label: 'اختر الخيارات، ثم اطلب'
+                        Button, 0x10a823200, {{0.0, 775.7}, {156.0, 86.3}}, label: 'Therapy Room, Room, Therapy Room, Life Clinic, اختر الخيارات، ثم اطلب'
+                          Other, 0x10a820000, {{98.0, 795.0}, {48.0, 48.0}}
+                            Image, 0x10a823840, {{98.0, 795.0}, {48.0, 48.0}}, label: 'Therapy Room'
+                          Other, 0x10a821b80, {{44.3, 785.7}, {41.7, 18.0}}
+                            StaticText, 0x10a821f40, {{48.3, 787.7}, {33.7, 14.0}}, label: 'Room'
+                          StaticText, 0x10a823480, {{0.0, 807.7}, {86.0, 15.3}}, label: 'Therapy Room'
+                          StaticText, 0x10a822080, {{27.3, 823.0}, {58.7, 14.0}}, label: 'Life Clinic'
+                          StaticText, 0x10a822bc0, {{0.0, 837.0}, {72.0, 15.0}}, label: 'اختر الخيارات، ثم اطلب'
+                      Other, 0x10a8221c0, {{188.0, 870.0}, {64.0, 48.0}}
+                      Button, 0x10a821900, {{188.0, 870.0}, {64.0, 48.0}}, identifier: 'bottom_navigation_handle', label: 'إظهار شريط التنقّل'
+                        Image, 0x10a822a80, {{208.0, 882.0}, {24.0, 24.0}}, label: 'إظهار شريط التنقّل'
+    Window, 0x10a822300, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a822d00, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a822e40, {{0.0, 0.0}, {440.0, 956.0}}
 Path to element:
- →Application, 0x10ac49180, pid: 3327, label: 'ProHost'
+ →Application, 0x10abaea80, pid: 11041, label: 'ProHost'
 Query chain:
  →Find: Target Application 'app.geonajjar.prohost'
   Output: {
-    Application, 0x10af652c0, pid: 3327, label: 'ProHost'
+    Application, 0x10a822940, pid: 11041, label: 'ProHost'
   }
