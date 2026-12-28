@@ -74,5 +74,18 @@
   "file": "xmas_red_december_1.jpg",
   "caption": "Merry Christmas from ProHost 🎄 This is Red December: list your office or clinic and get your first year of Premium free with code REDDECEMBER.\nNew hosts · 1 listing, yearly plan · renews yearly unless cancelled · use the code by 31 December. Link in bio.\n\nميلاد مجيد من ProHost 🎄 هيدا ديسمبر الأحمر: حطّ مكتبك أو عيادتك وخود أوّل سنة Premium ببلاش مع الكود REDDECEMBER.\nلأصحاب المساحات الجداد · مساحة وحدة، اشتراك سنوي · بيتجدّد كل سنة إلا إذا لغيتو · استعمل الكود قبل 31 ديسمبر. الرابط بالبايو.\n\n#ProHost #RedDecember #MerryChristmas #OfficeSpace #ClinicSpace",
   "alt": "Left part of a three-post Christmas picture: red wrapping paper with gold stars torn open onto a navy night, with the ProHost logo and the words Red December, Merry Christmas."
+ },
+ "new_year_2027": {
+  "reel": true,
+  "file": "new_year_2027.mp4",
+  "cover": "new_year_2027_cover.jpg",
+  "shareToFeed": true,
+  "base": "https://raw.githubusercontent.com/Geodev122/ProHost/marketing/new-year-2027/public/social/",
+  "caption": "2026? Done. ✓\n\nLook closely: our tick just became the 7 in 2027.\n\nTo every doctor, lawyer, teacher, designer, therapist and trainer who kept showing up this year: thank you. May 2027 bring you a full calendar and quiet evenings.\n\nHappy New Year from ProHost.\npro-host.tech\n\n2026؟ خلصت. ✓\n\nركّزوا منيح: التيك تبعنا صار هو الـ7 بـ2027.\n\nلكل حكيم ومحامي وأستاذ ومصمّم ومعالج ومدرّب ضلّ واقف عإجريه كل السنة: شكراً. نشالله 2027 تجيبلكن مواعيد مليانة وسهرات رايقة.\n\nكل سنة وإنتو بخير، من ProHost.\npro-host.tech"
+ },
+ "new_year_2027_story": {
+  "story": true,
+  "file": "new_year_2027.mp4",
+  "base": "https://raw.githubusercontent.com/Geodev122/ProHost/marketing/new-year-2027/public/social/"
  }
 }

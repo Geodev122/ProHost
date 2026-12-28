@@ -2736,7 +2736,10 @@ async function iginsights(db, nArg) {
   notice("saved marketing/live/insights.json and insights.md");
 }
 
-async function igpublish(db, id) {
+async function igpublish(db, arg) {
+  // "check ID" gets the item ready on Instagram (container created and processed) WITHOUT publishing it.
+  const check = /^check\s+/.test(arg);
+  const id = arg.replace(/^check\s+/, "");
   const cfg = (await db.collection("app_config").doc("instagram").get()).data() || {};
   studioTokenNotice(cfg);
   const items = JSON.parse(require("fs").readFileSync(path.join(__dirname, "../../marketing/social/captions.json"), "utf8"));
@@ -2772,16 +2775,22 @@ async function igpublish(db, id) {
   const ref = db.collection("ig_stats").doc("published");
   const done = (await ref.get()).data() || {};
   const wanted = id ? [id] : Object.keys(items);
+  if (check) {
+    const recent = await api("GET", `${G}/${cfg.igUserId}/media?fields=media_product_type,caption,timestamp,permalink&limit=8`);
+    for (const m of recent.data || []) notice(`on the account: ${m.timestamp} ${m.media_product_type || "-"} ${m.permalink} ${JSON.stringify(String(m.caption || "").slice(0, 60))}`);
+    const stories = await api("GET", `${G}/${cfg.igUserId}/stories?fields=timestamp,media_type`).catch((e) => ({ err: e.message }));
+    notice(stories.err ? `stories not readable: ${String(stories.err).slice(0, 120)}` : `live stories now: ${(stories.data || []).length}`);
+  }
   for (const key of wanted) {
     const it = items[key];
     if (!it) throw new Error(`unknown item ${key}`);
     if (!id) { notice(plan.describe(key, it) + (done[key] ? ` (already published: ${done[key].permalink})` : "")); continue; }
     if (done[key]) { notice(`${key}: already published ${done[key].permalink}, nothing to do`); continue; }
-    const p = plan.planOf(it);
+    const p = plan.planOf(it, it.base || plan.BASE);
     if (p.errors.length) throw new Error(`${key}: ${p.errors.join("; ")}`);
     // Every file must be online (public/social/ is deployed with the site) before Instagram fetches it.
     for (const f of plan.filesOf(it)) {
-      const url = plan.BASE + f;
+      const url = (it.base || plan.BASE) + f;
       let ok = false;
       for (let i = 0; i < 40 && !ok; i++) { const h = await fetch(url, { method: "HEAD" }); ok = h.status === 200; if (!ok) await sleep(15000); }
       if (!ok) throw new Error(`${url} is not reachable yet (deploy pending?)`);
@@ -2797,6 +2806,7 @@ async function igpublish(db, id) {
     const parentBody = p.kind === "CAROUSEL" ? { ...p.parent, children: kids.join(",") } : p.parent;
     const created = await create(parentBody);
     await ready(created.id, p.kind);
+    if (check) { notice(`${key}: READY on Instagram (${p.kind}), nothing was posted`); continue; }
     const pub = await api("POST", `${G}/${cfg.igUserId}/media_publish`, { creation_id: created.id });
     const info = await api("GET", `${G}/${pub.id}?fields=permalink,media_type,media_product_type,timestamp`);
     await ref.set({ [key]: { mediaId: pub.id, kind: p.kind, permalink: info.permalink || "", at: Date.now() } }, { merge: true });
