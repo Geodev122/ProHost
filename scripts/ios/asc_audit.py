@@ -142,6 +142,8 @@ for g in groups:
         codes, _ = get_all(f"/v1/subscriptions/{sid}/offerCodes?limit=50")
         for c in codes:
             row("INFO", f"   offer code {A(c, 'name')}", f"active={A(c, 'active')} {A(c, 'offerMode')} {A(c, 'duration')} x{A(c, 'numberOfPeriods')} for {A(c, 'customerEligibilities')} with an introductory offer: {A(c, 'offerEligibility')}")
+            for cc in get_all(f"/v1/subscriptionOfferCodes/{c['id']}/customCodes?limit=20")[0]:
+                row("INFO", f"      custom code {A(cc, 'customCode')}", f"active={A(cc, 'active')} expires {A(cc, 'expirationDate')} of {A(cc, 'numberOfCodes')} redemptions")
         promos, _ = get_all(f"/v1/subscriptions/{sid}/promotionalOffers?limit=50")
         row("INFO", "   promotional offers", len(promos))
         shot = get(f"/v1/subscriptions/{sid}/appStoreReviewScreenshot")
