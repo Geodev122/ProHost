@@ -1,0 +1,8 @@
+<en-US>
+The Premium page is simpler and easier to read: the plan, its price and its renewal date in one place.
+In Arabic, the plan terms are now fully in Arabic.
+</en-US>
+<ar>
+صفحة Premium أبسط وأوضح: الخطة وسعرها وتاريخ تجديدها في مكان واحد.
+وأصبحت شروط الخطط بالعربية كاملة.
+</ar>

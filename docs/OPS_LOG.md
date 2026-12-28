@@ -1737,3 +1737,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   pictures are needed with the release (the current ones show the gift card).
   Also: the plan terms on the Premium page were English inside the Arabic page ("first year", "Today", "Cancel anytime"); they come from
   the string files now (`PlanTerms`), and a member on 1 listing no longer reads "Unlimited" in the header.
+- 28 Dec 2026 — Release of the app without Red December: owner's yes on a call (20:30), for after the month ends: Android 1.0.64 (64), iOS 1.0.8,
+  not before 1 Jan 2027 Beirut time. Texts and numbers are on `claude/premium-without-red-december`. Before it: look at the new App Store
+  pictures (iPhone and iPad), merge main, all checks green again.
