@@ -65,7 +65,6 @@ object Event {
     const val PREMIUM_PURCHASE_PENDING = "premium_purchase_pending"
     const val PREMIUM_PLANS_LOAD_FAILED = "premium_plans_load_failed"
     const val PREMIUM_RESTORE_RESULT = "premium_restore_result"
-    const val REDEEM_CODE_OPEN = "redeem_code_open"
     const val MANAGE_SUBSCRIPTION_OPEN = "manage_subscription_open"
     const val ORDER_HISTORY_OPEN = "order_history_open"
 
@@ -81,7 +80,6 @@ object Event {
     const val CHANGE_PRICE_OPEN = "change_price_open"
     const val NOTIFICATION_MARK_READ = "notification_mark_read"
     const val PREMIUM_PLAN_SELECT = "premium_plan_select"
-    const val PREMIUM_PROMO_CHECKOUT = "premium_promo_checkout"
     const val LOCATION_PERMISSION = "location_permission"
     const val LAUNCH_PERMISSION_PROMPT = "launch_permission_prompt"
     const val ANALYTICS_CONSENT = "analytics_consent"

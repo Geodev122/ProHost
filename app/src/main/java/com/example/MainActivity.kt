@@ -133,15 +133,14 @@ class MainActivity : ComponentActivity() {
 
         // Link routing is pure and shared with iOS (com.example.util.DeepLinkRouter, cases in tests/vectors/deep-links.json):
         // listing share links (pro-host.tech/listing/{spaceId}?room=, reached only through a verified App Link),
-        // prohost://verify-email/success, prohost://redeem?code= (the code is only ever handed to Google Play's redeem
-        // page) and prohost://<tab> links from notification action buttons.
+        // prohost://verify-email/success, prohost://redeem?code= (old promo links: opens Premium, the code is ignored)
+        // and prohost://<tab> links from notification action buttons.
         val route = intent.data?.let(::routeOf) ?: return
         route.listing?.let {
             targetSpaceId = it.spaceId
             targetRoomId = it.roomId
         }
         if (route.emailVerified) emailVerifiedDeepLink = true
-        if (route.isRedeem) com.example.data.billing.PendingPromoCode.offer(route.promoCode)
         // A sales agent's WhatsApp join link (pro-host.tech/join/{token}): kept until the person is registered, then claimed.
         com.example.data.sales.PendingJoinLink.offer(route.joinToken, com.example.util.nowMillis())
         // A sales agent's personal link (pro-host.tech/c/{CODE}): the same, and Premium opens.

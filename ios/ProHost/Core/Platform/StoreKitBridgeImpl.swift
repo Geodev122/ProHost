@@ -109,13 +109,6 @@ final class StoreKitBridgeImpl: NSObject, StoreKitBridge {
         }
     }
 
-    func presentOfferCodeRedemption() {
-        Task { @MainActor in
-            guard let scene = Self.activeScene() else { return }
-            try? await AppStore.presentOfferCodeRedeemSheet(in: scene)
-        }
-    }
-
     func observeStoreTransactions(listener: @escaping (StoreTransactionReply) -> Void) {
         updatesTask?.cancel()
         updatesTask = Task.detached {

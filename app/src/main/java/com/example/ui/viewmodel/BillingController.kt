@@ -361,14 +361,6 @@ class BillingController(
         }
     }
 
-    fun openRedeemPromoCode(activity: android.app.Activity, code: String? = null) {
-        com.example.analytics.AnalyticsTracker.redeemCodeOpen()
-        playBillingManager?.openRedeemPromoCode(activity, code) ?: run {
-            val suffix = if (!code.isNullOrBlank()) "?code=${Uri.encode(code.trim())}" else ""
-            openUriOrToast(activity, "${com.example.data.billing.PlayBillingManager.REDEEM_CODE_URL}$suffix")
-        }
-    }
-
     fun showBillingInAppMessages(activity: android.app.Activity) {
         val manager = playBillingManager ?: run { initPlayBilling(activity); playBillingManager } ?: return
         manager.showInAppMessages(activity) {
@@ -474,18 +466,6 @@ class BillingController(
         manager.querySubscriptionProducts()
     }
 
-    /**
-     * "Use promo code": opens Google Play's checkout on the Play-configured promo offer (PlayPromo) — Play shows
-     * its benefit (e.g. the free month) and the regular price after it — and copies the code for reference.
-     */
-    fun launchPromoCheckout(activity: android.app.Activity, promo: com.example.data.billing.PlayPromo.PromoOffer) {
-        runCatching {
-            com.example.ui.util.PlatformActions.require().copyText("ProHost promo code", promo.code)
-        }
-        com.example.analytics.AnalyticsTracker.premiumPromoCheckout(promo.code)
-        launchGooglePaySubscription(activity, promo.basePlanId, com.example.data.billing.OfferChoice.Specific(promo.offerId))
-    }
-
 
     /**
      * Re-reads the signed-in user's role from a force-refreshed Firebase Auth ID
@@ -540,14 +520,10 @@ class BillingController(
     override fun launchSubscription(host: PurchaseHost, basePlanId: String, offerChoice: com.example.data.billing.OfferChoice) {
         host.activity()?.let { launchGooglePaySubscription(it, basePlanId, offerChoice) }
     }
-    override fun launchPromoCheckout(host: PurchaseHost, promo: com.example.data.billing.PlayPromo.PromoOffer) {
-        host.activity()?.let { launchPromoCheckout(it, promo) }
-    }
     override fun openManageSubscriptions(host: PurchaseHost, productId: String?) {
         host.activity()?.let { openManageSubscriptions(it, productId) }
     }
     override fun openPlayOrderHistory(host: PurchaseHost) { host.activity()?.let { openPlayOrderHistory(it) } }
-    override fun openRedeemPromoCode(host: PurchaseHost, code: String?) { host.activity()?.let { openRedeemPromoCode(it, code) } }
     override fun showBillingInAppMessages(host: PurchaseHost) { host.activity()?.let { showBillingInAppMessages(it) } }
     override fun refreshPurchases(host: PurchaseHost?, userInitiated: Boolean, forceServerSync: Boolean) {
         val ctx = (host?.platform as? Context) ?: lastContext ?: return

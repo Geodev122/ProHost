@@ -5,7 +5,6 @@ import com.example.data.billing.OfferChoice
 import com.example.data.billing.PlayOffer
 import com.example.data.billing.PlayOfferText
 import com.example.data.billing.PlayProduct
-import com.example.data.billing.PlayPromo
 import com.example.data.sales.AgentCodeReply
 import com.example.data.sales.AgentCodeState
 import com.example.data.sales.AgentCodes
@@ -70,7 +69,6 @@ class AgentCodesTest {
         assertEquals("$9.99", PlayOfferText.summary(shown, "single-monthly")!!.headline)
         assertEquals(OfferChoice.Preferred, AgentOffer.choiceFor(shown, "single-monthly"))
         assertFalse(AgentOffer.isOffered(shown))
-        assertNull("never the promo card", PlayPromo.find(shown))
     }
 
     @Test
@@ -83,7 +81,6 @@ class AgentCodesTest {
         assertEquals("first month", s.introSpan)
         assertEquals(OfferChoice.Specific("agent-first-month"), AgentOffer.choiceFor(shown, "single-monthly"))
         assertTrue(AgentOffer.isOffered(shown))
-        assertNull(PlayPromo.find(shown))
         assertEquals("$9.99", PlayOfferText.regularPrice(shown, "single-monthly"))
     }
 

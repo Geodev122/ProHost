@@ -119,7 +119,6 @@
     <string name="closed_xh">Closed: %1$sh</string>
     <string name="cloud_system_debugger">Cloud &amp; System Debugger</string>
     <string name="co_working_synergy">Co-Working Synergy</string>
-    <string name="code_x_copied">Code %1$s copied</string>
     <string name="collapse_drawer">Collapse Drawer</string>
     <string name="collapse_side_drawer">Collapse Side Drawer</string>
     <string name="commercial_units_live">Commercial units live</string>
@@ -137,10 +136,8 @@
     <string name="action_continue">Continue</string>
     <string name="continue_draft_listing">Continue draft</string>
     <string name="continue_editing">Continue Editing</string>
-    <string name="continue_to_google_play">Continue to Google Play</string>
     <string name="continue_with_google">Continue with Google</string>
     <string name="contract_timeline_elapsed_days_and_practit">Contract timeline, elapsed days, and practitioner contact</string>
-    <string name="copy_code">Copy code</string>
     <string name="copy_link">Copy Link</string>
     <string name="could_not_cancel_the_request_check_your_co">Could not cancel the request — check your connection and try again.</string>
     <string name="could_not_cancel_this_booking_please_try_a">Could not cancel this booking — please try again.</string>
@@ -213,7 +210,6 @@
     <string name="edit_request_sent_your_current_booking_sta">Edit request sent! Your current booking stays active until the host approves this change.</string>
     <string name="email_address">Email address</string>
     <string name="email_verified_your_account_is_now_level_2">Email verified! Your account is now Level 2.</string>
-    <string name="enter_a_promo_or_gift_code_and_we_ll_open">Enter a promo or gift code and we\'ll open Google Play with it pre-filled.\u0020</string>
     <string name="enter_attendee_count_then_tap_days_to_sele">Enter attendee count, then tap days to select slots.</string>
     <string name="est_mrr">Est. MRR</string>
     <string name="estimated_total">Estimated Total</string>
@@ -244,7 +240,6 @@
     <string name="floor">Floor</string>
     <string name="floor_x">Floor %1$s</string>
     <string name="food_allowed">Food allowed</string>
-    <string name="for_new_subscribers">For new subscribers</string>
     <string name="for_space_owners">FOR SPACE OWNERS</string>
     <string name="formula_timing">FORMULA &amp; TIMING</string>
     <string name="formula_x_x_xx">Formula: %1$s • %2$s @ %3$s%4$s</string>
@@ -257,14 +252,12 @@
     <string name="google_analytics_shows_us_which_screens_se">Google Analytics shows us which screens, searches and listings people use, so we can make\u0020</string>
     <string name="google_analytics_usage_data_tied_to_your_p">Google Analytics usage data, tied to your ProHost code — never your name, email or phone. No ads.</string>
     <string name="google_play_doesn_t_offer_this_plan_in_you">Google Play doesn\'t offer this plan in your country or store yet.</string>
-    <string name="google_play_s_checkout_shows_the_offer_bef">Google Play\'s checkout shows the offer before you pay. A payment method is needed; then it renews at\u0020</string>
     <string name="google_sign_in_isn_t_available_on_this_dev">Google sign-in isn\'t available on this device. Please sign in with email.</string>
     <string name="google_sign_in_isn_t_available_right_now_p">Google sign-in isn\'t available right now. Please sign in with email.</string>
     <string name="governorate_area">Governorate / area</string>
     <string name="gps_signal_unavailable">GPS signal unavailable</string>
     <string name="ground_floor">Ground floor</string>
     <string name="hashtags">Hashtags</string>
-    <string name="have_another_code">Have another code?</string>
     <string name="help_legal_and_your_session">Help, legal and your session</string>
     <string name="hidden">HIDDEN</string>
     <string name="hide_navigation">Hide navigation</string>
@@ -372,14 +365,12 @@
     <string name="occupancy">Occupancy</string>
     <string name="off_follows_the_space_s_hours">Off — follows the space\'s hours.</string>
     <string name="off_hours_access">Off-hours access</string>
-    <string name="offer_ends_in">Offer ends in</string>
     <string name="once_accepted_by_the_owner_your_chosen_sch">• Once accepted by the owner, your chosen schedule (%1$s) is locked exclusively for your use.\n</string>
     <string name="one_or_two_lines_a_specialist_sees_before">One or two lines a specialist sees before opening the listing</string>
     <string name="one_price_for_the_whole_booking_not_multip">One price for the whole booking — not multiplied by hours, shifts or days.</string>
     <string name="one_time">One-time</string>
     <string name="open">Open</string>
     <string name="open_availability">Open availability</string>
-    <string name="open_google_play_redeem">Open Google Play redeem</string>
     <string name="open_menu">Open menu</string>
     <string name="open_side_navigation_drawer">Open Side Navigation Drawer</string>
     <string name="open_xh">Open: %1$sh</string>
@@ -444,7 +435,6 @@
     <string name="prohost_premium_plans_will_appear_here_onc">ProHost Premium plans will appear here once Google Play responds.</string>
     <string name="prohost_update_ready">ProHost Update Ready</string>
     <string name="prohost_vx_is_up_to_date">ProHost v%1$s is up to date</string>
-    <string name="promo_code">Promo code</string>
     <string name="proof_of_ownership">Proof of Ownership</string>
     <string name="provide_a_note_or_scheduling_reason_for_th">Provide a note or scheduling reason for the professional:</string>
     <string name="publish_a_workspace_listing_to_start_seein">Publish a workspace listing to start seeing real analytics here.</string>
@@ -464,9 +454,6 @@
     <string name="reason_optional">Reason (Optional)</string>
     <string name="reason_optional_2">Reason (optional)</string>
     <string name="recurring_every_week">Recurring, every week</string>
-    <string name="redeem_a_code">Redeem a code</string>
-    <string name="redeem_it_with_the_same_google_account_as">Redeem it with the same Google account as this phone — when you come back,\u0020</string>
-    <string name="redeem_on_google_play">Redeem on Google Play</string>
     <string name="regions">Regions</string>
     <string name="reject">Reject</string>
     <string name="remaining">Remaining</string>
@@ -638,7 +625,6 @@
     <string name="usd_hr">USD/hr</string>
     <string name="usdx">\u0020USD%1$s</string>
     <string name="use_facility_operating_hours_x_x">Use facility operating hours (%1$s–%2$s)</string>
-    <string name="use_promo_code">Use promo code</string>
     <string name="use_templates">Use templates</string>
     <string name="phone_hint_unavailable">This phone has no number to share. Type your WhatsApp number instead.</string>
     <string name="reg_use_my_location">Use my current location</string>
@@ -654,7 +640,6 @@
     <string name="desc_more">Read more</string>
     <string name="desc_less">Show less</string>
     <string name="use_this_phone_s_number">Use this phone\'s number</string>
-    <string name="use_x">Use %1$s</string>
     <string name="used_only_to_centre_the_map_on_where_you_a">Used only to centre the map on where you are. ProHost never tracks your location.</string>
     <string name="verified">Verified</string>
     <string name="verified_member">Verified Member</string>
@@ -708,7 +693,6 @@
     <string name="x_views">%1$s Views</string>
     <string name="x_workspaces_here">%1$s workspaces here</string>
     <string name="x_x_people">%1$s–%2$s people</string>
-    <string name="x_x_unless_you_cancel_in_google_play_befor">%1$s / %2$s unless you cancel in Google Play before then.</string>
     <string name="x_x_x_is_no_longer_offered">%1$s %2$s - %3$s is no longer offered</string>
     <string name="yield_this_month">Yield This Month</string>
     <string name="you_can_skip_this_the_specialist_will_be_i">You can skip this — the specialist will be informed if nothing is provided.</string>
@@ -727,7 +711,6 @@
     <string name="your_listings_availability">Your listings &amp; availability</string>
     <string name="your_package_is_active_publish_a_workspace">Your package is active. Publish a workspace listing, respond to booking\u0020</string>
     <string name="your_plan">YOUR PLAN</string>
-    <string name="your_pro_host_plan_activates_on_this_proho">your Pro Host plan activates on this ProHost account automatically.</string>
     <string name="your_profile_and_listings_are_deleted_perm">Your profile and listings are deleted permanently.</string>
     <string name="your_profile_is_deleted_permanently">Your profile is deleted permanently.</string>
     <string name="your_rental_request_for_x_will_be_withdraw">Your rental request for \"%1$s\" will be withdrawn. The host will no longer be able to accept it.</string>
@@ -924,7 +907,6 @@
     <string name="purchase_restored_your_pro_host_plan_is_ac">Purchase restored — your Pro Host plan is active.</string>
     <string name="re_book_this_space">Re-book This Space</string>
     <string name="real_time_availability">Real-Time Availability</string>
-    <string name="redeem_code">Redeem code</string>
     <string name="registration_failed_please_try_again">Registration failed. Please try again.</string>
     <string name="renew">Renew</string>
     <string name="renew_x">Renew · %1$s</string>
@@ -1105,6 +1087,7 @@
     <string name="no_email_app_reach_us_x">No email app found — you can also reach us at %1$s</string>
     <string name="account_created_photo_missing_x">Account created for %1$s! Your profile photo didn\'t upload — add it from your profile.</string>
     <string name="benefit_publish_listings">Publish unlimited workspace listings</string>
+    <string name="benefit_publish_one_listing">Publish one workspace listing</string>
     <string name="benefit_manage_requests">Receive and manage booking requests</string>
     <string name="benefit_dashboard">Host dashboard, occupancy and analytics</string>
     <string name="benefit_explore">Shown on Explore\'s list and map</string>
@@ -1343,13 +1326,6 @@
     <string name="notifications_blocked_message">Notifications are turned off for ProHost. Open Settings and allow notifications so you don\'t miss booking requests.</string>
     <string name="launch_location_prompt_message">Used to show spaces near you and to centre the map on where you are. ProHost never tracks your location.</string>
     <string name="device_location_off_message">Location is turned off on this device. Turn it on in Settings › Privacy &amp; Security › Location Services to see spaces near you.</string>
-    <!-- Red December (owner, 1 Dec 2026): the only promotion -->
-    <string name="red_december_title">Red December 🎁 Christmas gift</string>
-    <string name="red_december_benefit">Your first year of Premium (1 listing) free</string>
-    <string name="red_december_app_store_terms">The App Store shows the free year and the renewal date before you confirm. Cancel any time in Settings › Apple Account › Subscriptions.</string>
-    <string name="red_december_redeem_app_store">Redeem on the App Store</string>
-    <string name="red_december_banner">Red December 🎁 Your first year of Premium free</string>
-    <string name="red_december_banner_action">See</string>
     <string name="agent_draft_banner_title">Your ProHost agent prepared a listing for you</string>
     <string name="agent_draft_banner_body">Check it, change anything, then publish it.</string>
     <string name="agent_draft_banner_action">Review</string>

@@ -1730,3 +1730,8 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 27 Dec 2026 — Percent signs on iPhone (branch `claude/iphone-percent-sign`, not merged, not released): a run of the real Premium page in the simulator
   showed "50%% OFF", "Get 20%% off" and "SAVE 17%% VS MONTHLY": Compose resources leave Android's `%%` doubled. iPhone and web now format
   with `formatAndroidTemplate` as Android does. Android was never affected. Needs an iPhone release to reach users.
+- 28 Dec 2026 — Red December runs out by itself on 31 Dec (owner, 19:18; nothing is switched off early). The app without it is prepared on
+  branch `claude/premium-without-red-december` (not merged, not released): no banner, gift card, Redeem code button or sheet; the 1-listing
+  plan says "Publish one workspace listing"; includes the iPhone percent-sign fix. The parity gate gains a `removed` list
+  (approved-changes.json): only the Redeem sheet's golden renders may be missing. Agent codes and their discounts unchanged. New App Store
+  pictures are needed with the release (the current ones show the gift card).

@@ -74,7 +74,7 @@
   second, platform-specific marker drawing.
 - Shell banners (14 Dec 2026): at most one line under the top bar on the main pages. A sales agent's draft waiting for its owner
   (`SpaceListing.awaitsHostApproval`, read from the server-only `preparedByAgent` / `approvedByHostAt`) shows `AgentDraftBanner` (the
-  shared `ProHostAlertBanner`; Review → the draft's Manage page with a live plan, else Premium) and takes the place of Red December.
+  shared `ProHostAlertBanner`; Review → the draft's Manage page with a live plan, else Premium).
   `pro-host.tech/join/*` is an App Link / Universal Link next to `/listing/*` (manifest, `public/.well-known/apple-app-site-association`).
 - Tablet layout (owner, 19 Dec 2026: "the app should look different on tablets"; every screen, reviewed; **on since Android
   1.0.62 / iOS 1.0.6**, owner's go 21 Dec 2026). The window gives `LocalLayoutClass` (`ui/util/AdaptiveLayout.kt`: PHONE when

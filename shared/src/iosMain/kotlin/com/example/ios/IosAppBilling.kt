@@ -10,7 +10,6 @@ import com.example.data.billing.AppleCatalog
 import com.example.data.billing.OfferChoice
 import com.example.data.billing.PlayCatalog
 import com.example.data.billing.PlayProduct
-import com.example.data.billing.PlayPromo
 import com.example.data.model.AppUser
 import com.example.data.model.UserRole
 import com.example.data.repository.ProHostRepository
@@ -156,9 +155,6 @@ class IosAppBilling(
         }
     }
 
-    /** No promo-code offers on iOS (Play config only); App Store offer codes go through [openRedeemPromoCode]. */
-    override fun launchPromoCheckout(host: PurchaseHost, promo: PlayPromo.PromoOffer) {}
-
     /** The store that bills the plan decides (24 Nov 2026): App Store plans open Apple's sheet, Google Play plans Play's web page. */
     override fun openManageSubscriptions(host: PurchaseHost, productId: String?) {
         AnalyticsTracker.manageSubscriptionOpen()
@@ -173,19 +169,6 @@ class IosAppBilling(
     override fun openPlayOrderHistory(host: PurchaseHost) {
         val playPlan = StoreBrand.manageRoute(currentUser.value?.entitlementSource, AppStoreKind.APP_STORE) == ManageRoute.PLAY_WEB
         PlatformActions.current?.openUrl(if (playPlan) StoreBrand.PLAY_ORDER_HISTORY_URL else ORDER_HISTORY_URL)
-    }
-
-    /**
-     * A known code (Red December) opens the App Store's redemption page with the code filled in (StoreKit's own sheet
-     * can't be pre-filled); anything else opens StoreKit's offer-code sheet, where the person types it.
-     */
-    override fun openRedeemPromoCode(host: PurchaseHost, code: String?) {
-        AnalyticsTracker.redeemCodeOpen()
-        if (com.example.data.billing.RedDecember.isCampaignCode(code)) {
-            PlatformActions.current?.openUrl(com.example.data.billing.RedDecember.APPLE_REDEEM_URL)
-        } else {
-            store.presentOfferCodeRedemption()
-        }
     }
 
     override fun refreshPurchases(host: PurchaseHost?, userInitiated: Boolean, forceServerSync: Boolean) {

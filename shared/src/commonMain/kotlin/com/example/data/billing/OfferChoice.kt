@@ -6,6 +6,6 @@ sealed interface OfferChoice {
     data object Preferred : OfferChoice
     /** The plain base plan: plan switches, which show and charge regular prices. */
     data object BasePlanOnly : OfferChoice
-    /** One offer by id: the Play-configured promo (PlayPromo). */
+    /** One offer by id: the one behind a sales agent's code (AgentOffer). */
     data class Specific(val offerId: String) : OfferChoice
 }

@@ -23,14 +23,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import com.example.ui.components.Button
 import com.example.ui.components.AssistChip
 import com.example.ui.components.ProHostButtonDefaults
-import com.example.ui.components.OutlinedButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,14 +41,9 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.data.model.*
 import com.example.data.billing.PlayCatalog
 import com.example.data.billing.PlayOfferText
-import com.example.ui.components.CustomButton
-import com.example.ui.components.InputField
-import com.example.ui.components.CustomButtonVariant
-import com.example.ui.components.ProHostDialog
 import com.example.ui.components.ProHostAlertBanner
 import com.example.ui.components.ShimmerLoadingCard
 import com.example.ui.components.ProHostAlertSeverity
-import com.example.ui.components.PromoCountdownCard
 import com.example.ui.theme.*
 import com.example.ui.viewmodel.ProHostViewModel
 import com.example.shared.resources.Res
@@ -61,41 +54,28 @@ import com.example.shared.resources.benefit_dashboard
 import com.example.shared.resources.benefit_explore
 import com.example.shared.resources.benefit_manage_requests
 import com.example.shared.resources.benefit_publish_listings
+import com.example.shared.resources.benefit_publish_one_listing
 import com.example.shared.resources.billed_monthly
 import com.example.shared.resources.browsing_and_booking_workspaces_is_free_pr
 import com.example.shared.resources.cancel
 import com.example.shared.resources.choose_your_plan
-import com.example.shared.resources.continue_to_google_play
 import com.example.shared.resources.dismiss
-import com.example.shared.resources.enter_a_promo_or_gift_code_and_we_ll_open
 import com.example.shared.resources.google_play_doesn_t_offer_this_plan_in_you
-import com.example.shared.resources.have_another_code
 import com.example.shared.resources.make_sure_you_re_using_the_play_store_vers
 import com.example.shared.resources.not_available_yet
-import com.example.shared.resources.open_google_play_redeem
 import com.example.shared.resources.payment_is_charged_to_your_google_play_acc
 import com.example.shared.resources.per_x
 import com.example.shared.resources.period_shown_until_you_cancel_cancel_anyti
 import com.example.shared.resources.plans_couldn_t_be_loaded_from_google_play
 import com.example.shared.resources.prohost_premium
 import com.example.shared.resources.prohost_premium_plans_will_appear_here_onc
-import com.example.shared.resources.promo_code
-import com.example.shared.resources.redeem_a_code
-import com.example.shared.resources.red_december_app_store_terms
-import com.example.shared.resources.red_december_benefit
-import com.example.shared.resources.red_december_redeem_app_store
-import com.example.shared.resources.red_december_title
-import com.example.shared.resources.redeem_it_with_the_same_google_account_as
-import com.example.shared.resources.redeem_on_google_play
 import com.example.shared.resources.retry
 import com.example.shared.resources.selected
 import com.example.shared.resources.terms_privacy
 import com.example.shared.resources.then_x_x
 import com.example.shared.resources.this_usually_takes_a_few_seconds_taking_to
-import com.example.shared.resources.use_x
 import com.example.shared.resources.you_have_a_saved_draft_waiting_on_a_subscr
 import com.example.shared.resources.your_plan
-import com.example.shared.resources.your_pro_host_plan_activates_on_this_proho
 import com.example.ui.util.appString
 import com.example.ui.util.sharedText
 
@@ -108,25 +88,12 @@ fun OwnerSubscriptionsScreen(
     val haptic = LocalHapticFeedback.current
     var showKycDialog by remember { mutableStateOf(false) }
     var pendingBasePlanId by remember { mutableStateOf<String?>(null) }
-    var showRedeemDialog by remember { mutableStateOf(false) }
     var showLegalDocuments by remember { mutableStateOf(false) }
-    var redeemCodeInput by remember { mutableStateOf("") }
-    // Play promo offer (card in the Redeem sheet): the confirm step before checkout, and a checkout waiting on verification.
-    var showPromoHowTo by remember { mutableStateOf(false) }
-    var pendingPromoCheckout by remember { mutableStateOf(false) }
-    // A code that arrived by promo link opens the Redeem sheet pre-filled.
-    val linkedPromoCode by com.example.data.billing.PendingPromoCode.code.collectAsState()
-    LaunchedEffect(linkedPromoCode) {
-        com.example.data.billing.PendingPromoCode.consume()?.let { code ->
-            redeemCodeInput = code
-            showRedeemDialog = true
-        }
-    }
     val currentUser by viewModel.currentUser.collectAsState()
     val ownerSpaces by viewModel.ownerSpaces.collectAsState()
     val pendingAutoPublishDraftId by viewModel.pendingAutoPublishDraftId.collectAsState()
     val billingActivationPending by viewModel.platformBilling.billingActivationPending.collectAsState()
-    // A plan that activated without the pre-purchase KYC step (promo redemption, restore)
+    // A plan that activated without the pre-purchase KYC step (restore, a purchase made in the store)
     // asks for the missing details right away; nothing is purchased after it.
     val kycPromptAfterActivation by viewModel.platformBilling.kycPromptAfterActivation.collectAsState()
     LaunchedEffect(kycPromptAfterActivation) {
@@ -147,24 +114,6 @@ fun OwnerSubscriptionsScreen(
     }
     val billingConnected by viewModel.platformBilling.playBillingConnected.collectAsState()
     val playActivePurchases by viewModel.platformBilling.activePurchases.collectAsState()
-    // The promo comes only from Play: the offer tagged `promo` that Play returned for this account (PlayPromo).
-    // Red December (1 Dec 2026) sits on the 1-listing product: every product Play returned is searched.
-    val promoOffer = remember(playBillingProducts) {
-        playBillingProducts.filter { PlayCatalog.isSupportedProduct(it.productId) }
-            .firstNotNullOfOrNull { com.example.data.billing.PlayPromo.find(it) }
-    }
-    // iPhone: App Store offer codes are invisible to StoreKit, so the campaign's own dates say when its card shows.
-    val onAppStore = com.example.data.billing.StoreBrand.current == com.example.data.billing.AppStoreKind.APP_STORE
-    val countdownEnd = promoOffer?.endsAtMillis ?: if (onAppStore) com.example.data.billing.RedDecember.endsAtMillis else null
-    // Ticks once a second only while a promo has a live countdown.
-    var promoNow by remember { mutableLongStateOf(com.example.util.nowMillis()) }
-    LaunchedEffect(countdownEnd) {
-        while (countdownEnd != null && com.example.util.nowMillis() < countdownEnd) {
-            promoNow = com.example.util.nowMillis()
-            kotlinx.coroutines.delay(1_000L)
-        }
-        promoNow = com.example.util.nowMillis()
-    }
 
     // Refresh purchases every time the screen resumes (e.g. returning from Play Store).
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -261,14 +210,6 @@ fun OwnerSubscriptionsScreen(
         playActivePurchases.firstOrNull { p -> p.products.any(PlayCatalog::isSupportedProduct) }
     }
     val isAutoRenewing = currentPlayPurchase?.isAutoRenewing ?: true
-    // Promo codes are for new subscribers: members with a live Play subscription see the card disabled.
-    val isPlayMember = currentUser?.entitlementSource == "google_play" && !isForcedUpgrade && !isSubscriptionExpired
-    val livePromo = promoOffer?.takeIf { it.isLive(promoNow) }
-    val canUsePromo = livePromo != null && !isPlayMember && !isForcedUpgrade
-    // The Red December gift card at the top, for people without a plan (owner, 1 Dec 2026).
-    val giftEligible = !isForcedUpgrade && com.example.data.billing.RedDecember.isEligible(currentPlanId, isSubscriptionExpired)
-    val showPlayGift = giftEligible && canUsePromo && com.example.data.billing.RedDecember.isCampaignCode(livePromo?.code)
-    val showAppStoreGift = giftEligible && onAppStore && com.example.data.billing.RedDecember.isLive(promoNow)
 
     // Tablets (owner, 19 Dec 2026): the list stays full width (it scrolls from anywhere); its items sit in a centred column.
     WithReadingGutter { gutter ->
@@ -279,41 +220,6 @@ fun OwnerSubscriptionsScreen(
         contentPadding = PaddingValues(horizontal = gutter),
         verticalArrangement = Arrangement.spacedBy(Spacing.lg)
     ) {
-        if (showPlayGift && livePromo != null) {
-            item {
-                PromoCountdownCard(
-                    promo = livePromo,
-                    nowMillis = promoNow,
-                    enabled = true,
-                    onCopy = {
-                        com.example.ui.util.PlatformActions.require().copyText("ProHost promo code", livePromo.code)
-                        UiMessages.show(sharedText("code_x_copied", livePromo.code))
-                    },
-                    onUse = { showPromoHowTo = true }
-                )
-            }
-        } else if (showAppStoreGift) {
-            item {
-                com.example.ui.components.PromoCardContent(
-                    title = appString(Res.string.red_december_title),
-                    benefit = appString(Res.string.red_december_benefit),
-                    code = com.example.data.billing.RedDecember.CODE,
-                    endsAtMillis = com.example.data.billing.RedDecember.endsAtMillis,
-                    nowMillis = promoNow,
-                    enabled = true,
-                    useLabel = appString(Res.string.red_december_redeem_app_store),
-                    terms = appString(Res.string.red_december_app_store_terms),
-                    onCopy = {
-                        com.example.ui.util.PlatformActions.require().copyText("ProHost promo code", com.example.data.billing.RedDecember.CODE)
-                        UiMessages.show(sharedText("code_x_copied", com.example.data.billing.RedDecember.CODE))
-                    },
-                    onUse = {
-                        com.example.analytics.AnalyticsTracker.premiumPromoCheckout(com.example.data.billing.RedDecember.CODE)
-                        if (purchaseHost != null) viewModel.platformBilling.openRedeemPromoCode(purchaseHost, com.example.data.billing.RedDecember.CODE)
-                    }
-                )
-            }
-        }
         if (pendingAutoPublishDraftId != null) {
             item {
                 ProHostAlertBanner(
@@ -406,7 +312,6 @@ fun OwnerSubscriptionsScreen(
                     PremiumActionChip(Icons.Default.Settings, sharedText("manage")) {
                         viewModel.platformBilling.openManageSubscriptions(act, PlayCatalog.productOf(PlayCatalog.tierOf(currentUser?.ownerPackageId)))
                     }
-                    PremiumActionChip(Icons.Default.CardGiftcard, sharedText("redeem_code"), dot = livePromo != null) { showRedeemDialog = true }
                     PremiumActionChip(Icons.Default.Receipt, sharedText("orders")) { viewModel.platformBilling.openPlayOrderHistory(act) }
                 }
                 PremiumActionChip(Icons.Default.Sync, sharedText("restore")) {
@@ -546,7 +451,7 @@ fun OwnerSubscriptionsScreen(
                         }
                     }
 
-                    PremiumBenefits()
+                    PremiumBenefits(selectedTier)
 
                     val isCurrent = isCurrentPlan(selectedPlan)
                     val selectedSummary = selectedKind?.let { offerSummaries[it] }
@@ -637,19 +542,14 @@ fun OwnerSubscriptionsScreen(
                 user = user,
                 viewModel = viewModel,
                 requireAddress = true,
-                onDismiss = { showKycDialog = false; pendingPromoCheckout = false },
+                onDismiss = { showKycDialog = false },
                 onReady = {
                     showKycDialog = false
                     pendingBasePlanId?.let { pid ->
                         if (purchaseHost != null) {
-                            if (pendingPromoCheckout && livePromo != null && livePromo.basePlanId == pid) {
-                                viewModel.platformBilling.launchPromoCheckout(purchaseHost, livePromo)
-                            } else {
-                                viewModel.platformBilling.launchSubscription(purchaseHost, pid, com.example.data.billing.AgentOffer.choiceFor(premiumProduct, pid))
-                            }
+                            viewModel.platformBilling.launchSubscription(purchaseHost, pid, com.example.data.billing.AgentOffer.choiceFor(premiumProduct, pid))
                         }
                     }
-                    pendingPromoCheckout = false
                 }
             )
         }
@@ -657,122 +557,6 @@ fun OwnerSubscriptionsScreen(
 
     if (showLegalDocuments) {
         com.example.ui.components.LegalDocumentsMenu(onDismiss = { showLegalDocuments = false })
-    }
-
-    if (showPromoHowTo && livePromo != null) {
-        // The offer is applied by Play itself: checkout opens on the promo offer, nothing to type.
-        // Play subscriptions policy: the date the paid price starts and how to avoid it, before purchase.
-        val promoPaidFrom = remember(livePromo) {
-            com.example.ui.util.formatMillisDate(PlayOfferText.regularPriceStartsAt(com.example.util.nowMillis(), livePromo.summary.introPeriods), "MMM d, yyyy")
-        }
-        ProHostDialog(
-            onDismissRequest = { showPromoHowTo = false },
-            icon = { Icon(Icons.Default.Redeem, contentDescription = null) },
-            title = { Text(appString(Res.string.use_x, livePromo.code)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                    listOf(
-                        "Google Play's checkout opens with the ${livePromo.code} offer: ${livePromo.benefit.replaceFirstChar { it.lowercase() }}.",
-                        "A payment method is required. Google Play shows today's price and the date the regular price starts before you confirm.",
-                        "From $promoPaidFrom it renews automatically at ${livePromo.summary.recurring} / ${livePromo.summary.recurringPeriod}. " +
-                            "Cancel in Google Play › Payments & subscriptions before $promoPaidFrom and you won't be charged."
-                    ).forEachIndexed { i, line ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                            Text("${i + 1}.", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
-                            Text(com.example.data.billing.StoreBrand.text(line), style = MaterialTheme.typography.bodySmall)
-                        }
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    showPromoHowTo = false
-                    if (currentUser?.canHost() == false) {
-                        pendingBasePlanId = livePromo.basePlanId
-                        pendingPromoCheckout = true
-                        showKycDialog = true
-                    } else if (purchaseHost != null) {
-                        viewModel.platformBilling.launchPromoCheckout(purchaseHost, livePromo)
-                    }
-                }) { Text(appString(Res.string.continue_to_google_play), fontWeight = FontWeight.Bold) }
-            },
-            dismissButton = { TextButton(onClick = { showPromoHowTo = false }) { Text(appString(Res.string.cancel)) } }
-        )
-    }
-
-    if (showRedeemDialog) {
-        com.example.ui.components.TrackScreen("premium_redeem")
-        // "Redeem code": the Play promo card (when Play returned one) and the one-time-code field.
-        com.example.ui.components.ProHostBottomSheet(
-            onDismissRequest = { showRedeemDialog = false; redeemCodeInput = "" },
-            sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = Spacing.lg)
-                    .padding(bottom = Spacing.lg),
-                verticalArrangement = Arrangement.spacedBy(Spacing.md)
-            ) {
-                if (livePromo != null) {
-                    PromoCountdownCard(
-                        promo = livePromo,
-                        nowMillis = promoNow,
-                        enabled = canUsePromo,
-                        onCopy = {
-                            com.example.ui.util.PlatformActions.require().copyText("ProHost promo code", livePromo.code)
-                            UiMessages.show(sharedText("code_x_copied", livePromo.code))
-                        },
-                        onUse = { showRedeemDialog = false; redeemCodeInput = ""; showPromoHowTo = true }
-                    )
-                }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                    Icon(Icons.Default.CardGiftcard, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Text(
-                        if (livePromo != null) appString(Res.string.have_another_code) else appString(Res.string.redeem_a_code),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-                Text(
-                    appString(Res.string.enter_a_promo_or_gift_code_and_we_ll_open) +
-                        appString(Res.string.redeem_it_with_the_same_google_account_as) +
-                        appString(Res.string.your_pro_host_plan_activates_on_this_proho),
-                    style = MaterialTheme.typography.bodySmall
-                )
-                InputField(
-                    value = redeemCodeInput,
-                    onValueChange = { redeemCodeInput = com.example.data.billing.PendingPromoCode.sanitize(it).orEmpty() },
-                    label = appString(Res.string.promo_code),
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedButton(
-                    onClick = {
-                        val code = redeemCodeInput.trim()
-                        showRedeemDialog = false
-                        redeemCodeInput = ""
-                        if (livePromo != null && canUsePromo && code.equals(livePromo.code, ignoreCase = true)) {
-                            // The campaign code is a Play offer, not a Play promo code: checkout opens on the offer.
-                            showPromoHowTo = true
-                        } else {
-                            val openStore = { if (purchaseHost != null) viewModel.platformBilling.openRedeemPromoCode(purchaseHost, code.ifBlank { null }) }
-                            val agent = com.example.data.sales.AgentCodes.normalize(code)
-                            if (agent == null || currentPlanId != null) openStore()
-                            // An agent's code typed here works too; a code the server doesn't know goes to the store as before.
-                            else viewModel.claimAgentCode(agent) { outcome ->
-                                val error = com.example.data.sales.AgentCodeReply.errorText(outcome)
-                                if (error == null) UiMessages.show(sharedText("agent_code_active", agent))
-                                else if (outcome == com.example.data.sales.AgentCodeReply.INVALID) openStore()
-                                else UiMessages.show(sharedText(error), long = true)
-                            }
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text(if (redeemCodeInput.isBlank()) appString(Res.string.open_google_play_redeem) else appString(Res.string.redeem_on_google_play)) }
-            }
-        }
     }
 }
 
@@ -876,21 +660,16 @@ private fun HeroStat(label: String, value: String, valueColor: Color, modifier: 
 private fun PremiumActionChip(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     label: String,
-    dot: Boolean = false,
     onClick: () -> Unit
 ) {
-    Box {
-        AssistChip(
-            onClick = onClick,
-            label = { Text(label, style = MaterialTheme.typography.labelMedium) },
-            leadingIcon = { Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp)) },
-            shape = RoundedCornerShape(50),
-            colors = AssistChipDefaults.assistChipColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-        )
-        // A live promo campaign: red dot on "Redeem code".
-        if (dot) com.example.ui.components.ProHostDotBadge(Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 2.dp))
-    }
+    AssistChip(
+        onClick = onClick,
+        label = { Text(label, style = MaterialTheme.typography.labelMedium) },
+        leadingIcon = { Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp)) },
+        shape = RoundedCornerShape(50),
+        colors = AssistChipDefaults.assistChipColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    )
 }
 
 /**
@@ -1197,9 +976,9 @@ private fun PlanChip(text: String, container: Color, content: Color) {
 
 /** What Premium unlocks — compact checklist. Play's own product description, when set, is the hero's subtitle. */
 @Composable
-private fun PremiumBenefits() {
+private fun PremiumBenefits(tier: PlayCatalog.PlanTier) {
     val items = listOf(
-        appString(Res.string.benefit_publish_listings),
+        if (tier == PlayCatalog.PlanTier.SINGLE) appString(Res.string.benefit_publish_one_listing) else appString(Res.string.benefit_publish_listings),
         appString(Res.string.benefit_manage_requests),
         appString(Res.string.benefit_dashboard),
         appString(Res.string.benefit_explore)

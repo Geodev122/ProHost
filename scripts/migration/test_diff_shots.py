@@ -55,6 +55,18 @@ class DiffShotsTest(unittest.TestCase):
         summary = diff_shots.run(self.g, self.c, [], 0, 0.0)
         self.assertEqual({"a.png": "resized", "b.png": "missing"}, {r["name"]: r["status"] for r in summary["results"]})
 
+    def test_only_screens_listed_as_removed_may_be_missing(self):
+        png(self.g / "redeem_code_light.png")
+        png(self.g / "redeem_codes_light.png")
+        png(self.g / "home_light.png")
+        png(self.c / "home_light.png")
+        summary = diff_shots.run(self.g, self.c, [], 0, 0.0)
+        diff_shots.apply_approved(summary, {"prefixes": ["redeem_code"]})
+        self.assertEqual(2, summary["failed"])
+        diff_shots.apply_approved(summary, {"removed": ["redeem_code"]})
+        self.assertEqual(["redeem_codes_light.png"], [r["name"] for r in summary["results"] if r["status"] == "missing"])
+        self.assertEqual(1, summary["failed"])
+
     def test_only_limits_the_comparison_and_empty_selection_fails(self):
         png(self.g / "light/Explore.png")
         png(self.g / "light/Profile.png")

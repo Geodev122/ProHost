@@ -12,7 +12,7 @@ package com.example.util
  *  - prohost://c/{CODE}                                     → the same, from the link page's "Open ProHost" button: a link opened inside
  *                                                               Instagram, Facebook or TikTok shows the page and never opens the app itself
  *  - prohost://verify-email/success                         → "email verified" return
- *  - prohost://redeem?code=XXXX                             → Premium with the Redeem sheet pre-filled
+ *  - prohost://redeem?code=XXXX                             → Premium (old promo links; the app has no code sheet)
  *  - prohost://{owner_subscriptions|profile|owner_hub|my_bookings|discovery} → that tab
  */
 object DeepLinkRouter {
@@ -27,7 +27,7 @@ object DeepLinkRouter {
         val tab: String? = null,
         val listing: ListingDeepLink.Target? = null,
         val emailVerified: Boolean = false,
-        /** True for a redeem link: the platform hands [promoCode] (may be null) to the pending-promo holder. */
+        /** True for an old promo link; nothing reads [promoCode] since the redeem sheet went with Red December. */
         val isRedeem: Boolean = false,
         val promoCode: String? = null,
         /** A sales agent's join token (pro-host.tech/join/{token}); null when absent or malformed. Never logged. */

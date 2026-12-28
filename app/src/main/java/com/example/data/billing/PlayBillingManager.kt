@@ -42,11 +42,6 @@ class PlayBillingManager(
     companion object {
         private const val TAG = "PlayBillingManager"
 
-        // The correct Play Store redeem-code URL. There is no "/store/" segment —
-        // https://play.google.com/store/redeem is malformed and produces Google's
-        // generic 400 "the server cannot process the request" page. Single source
-        // of truth so this can't drift out of sync between call sites again.
-        const val REDEEM_CODE_URL = "https://play.google.com/redeem"
         const val ORDER_HISTORY_URL = "https://play.google.com/store/account/orderhistory"
     }
 
@@ -184,7 +179,7 @@ class PlayBillingManager(
         val plan = PlayCatalog.planInterval(basePlanId) ?: basePlanId
         // Only offers Play returned for this account, for the chosen base plan (monthly or yearly):
         // the plan cards' preferred offer, the plain base plan (plan switches show regular prices, so
-        // they are charged regular prices), or one specific offer (the Play-configured promo).
+        // they are charged regular prices), or one specific offer (a sales agent's code).
         val planOffers = productDetails.subscriptionOfferDetails.orEmpty().filter { it.basePlanId == basePlanId }
         val chosen = when (offerChoice) {
             OfferChoice.Preferred -> PlayOfferText.preferredOffer(productDetails.toPlayProduct(), basePlanId)
@@ -423,21 +418,6 @@ class PlayBillingManager(
 
     fun openOrderHistory(activity: Activity) {
         launchViewSafely(activity, ORDER_HISTORY_URL)
-    }
-
-    /**
-     * Opens the Play Store redeem-code page. When [code] is provided, the code is appended as a
-     * query parameter so the Play Store pre-fills it for the user. Falls back to the browser URL
-     * if the Play Store app is not installed.
-     */
-    fun openRedeemPromoCode(activity: Activity, code: String? = null) {
-        val suffix = if (!code.isNullOrBlank()) "?code=${Uri.encode(code.trim())}" else ""
-        val marketIntent = Intent(Intent.ACTION_VIEW, Uri.parse("market://redeem$suffix"))
-        try {
-            activity.startActivity(marketIntent)
-        } catch (e: android.content.ActivityNotFoundException) {
-            launchViewSafely(activity, "$REDEEM_CODE_URL$suffix")
-        }
     }
 
     /**

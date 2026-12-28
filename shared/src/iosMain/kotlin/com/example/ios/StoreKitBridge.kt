@@ -53,9 +53,6 @@ interface StoreKitBridge {
     /** Apple's manage-subscriptions sheet. */
     fun presentManageSubscriptions()
 
-    /** Apple's offer-code redemption sheet. */
-    fun presentOfferCodeRedemption()
-
     /** Called for every transaction StoreKit delivers outside a purchase call (renewals, Ask to Buy approvals, other devices). */
     fun observeStoreTransactions(listener: (StoreTransactionReply) -> Unit)
 }

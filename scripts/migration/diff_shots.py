@@ -80,13 +80,17 @@ def write_report(summary: dict, golden: Path, candidate: Path, channel_tol: int,
 
 
 def apply_approved(summary: dict, approved: dict) -> None:
-    """Marks changed (never missing or resized) renders that are on the approved list; the gate then fails only on the rest."""
+    """Marks changed (never missing or resized) renders that are on the approved list; the gate then fails only on the rest.
+    "removed": screens taken out of the app on the owner's word; only these may be missing."""
+    removed = tuple(p + "_" for p in approved.get("removed", []))
     prefixes = tuple(approved.get("prefixes", []))
     files = set(approved.get("files", []))
     # "suffixes": a whole variant changed on purpose (e.g. "_dark.png" after a dark-theme contrast change).
     suffixes = tuple(approved.get("suffixes", []))
     for r in summary["results"]:
         if r["status"] == "changed" and (r["name"] in files or (prefixes and r["name"].startswith(prefixes)) or (suffixes and r["name"].endswith(suffixes))):
+            r["status"] = "approved"
+        elif r["status"] == "missing" and removed and r["name"].startswith(removed):
             r["status"] = "approved"
     summary["approved"] = sum(1 for r in summary["results"] if r["status"] == "approved")
     summary["failed"] = sum(1 for r in summary["results"] if r["status"] not in ("same", "approved"))

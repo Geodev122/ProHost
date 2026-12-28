@@ -484,7 +484,6 @@ object AnalyticsTracker {
     /** A plan tile tapped (selection), unlike [premiumPlanViewed] which is an impression. */
     fun premiumPlanSelect(plan: String, hasOffer: Boolean) =
         log(Event.PREMIUM_PLAN_SELECT, mapOf(Param.PLAN to plan, Param.RESULT to if (hasOffer) "offer" else "regular"))
-    fun premiumPromoCheckout(code: String) = log(Event.PREMIUM_PROMO_CHECKOUT, mapOf(Param.CODE to code))
     fun premiumPlansLoadFailed(reason: String) = log(Event.PREMIUM_PLANS_LOAD_FAILED, mapOf(Param.REASON to reason))
 
     fun premiumCheckoutStarted(plan: String?, priceMicros: Long?, currency: String?) =
@@ -509,7 +508,6 @@ object AnalyticsTracker {
             .joinToString("") { com.example.util.Hex.of(it) }
             .take(24)
 
-    fun redeemCodeOpen() = log(Event.REDEEM_CODE_OPEN)
     fun manageSubscriptionOpen() = log(Event.MANAGE_SUBSCRIPTION_OPEN)
     fun orderHistoryOpen() = log(Event.ORDER_HISTORY_OPEN)
 

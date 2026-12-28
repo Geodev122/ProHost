@@ -10,8 +10,5 @@ enum class PeriodUnit { DAY, WEEK, MONTH, YEAR }
  */
 expect fun addLocalPeriods(startMillis: Long, steps: List<Pair<PeriodUnit, Int>>): Long
 
-/** 23:59:59 on [year]-[month]-[day] in [zoneId]; null for an impossible date. Android: a non-lenient `Calendar`. */
-expect fun endOfDayMillis(zoneId: String, year: Int, month: Int, day: Int): Long?
-
 /** [amount] in [currencyCode] formatted in the device locale (Android `NumberFormat.getCurrencyInstance()`); null if unknown. */
 expect fun formatCurrencyDeviceLocale(amount: Double, currencyCode: String): String?

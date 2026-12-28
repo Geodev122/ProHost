@@ -14,13 +14,6 @@ actual fun addLocalPeriods(startMillis: Long, steps: List<Pair<PeriodUnit, Int>>
     return cal.timeInMillis
 }
 
-actual fun endOfDayMillis(zoneId: String, year: Int, month: Int, day: Int): Long? =
-    java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone(zoneId)).apply {
-        isLenient = false
-        clear()
-        set(year, month - 1, day, 23, 59, 59)
-    }.let { runCatching { it.timeInMillis }.getOrNull() }
-
 actual fun formatCurrencyDeviceLocale(amount: Double, currencyCode: String): String? = runCatching {
     val fmt = java.text.NumberFormat.getCurrencyInstance()
     fmt.currency = java.util.Currency.getInstance(currencyCode)

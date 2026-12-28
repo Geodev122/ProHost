@@ -119,7 +119,6 @@
     <string name="closed_xh">مغلق: %1$s س</string>
     <string name="cloud_system_debugger">أداة تصحيح السحابة والنظام</string>
     <string name="co_working_synergy">تكامل المساحات المشتركة</string>
-    <string name="code_x_copied">تم نسخ الرمز %1$s</string>
     <string name="collapse_drawer">طيّ القائمة</string>
     <string name="collapse_side_drawer">طيّ القائمة الجانبية</string>
     <string name="commercial_units_live">وحدات تجارية منشورة</string>
@@ -137,10 +136,8 @@
     <string name="action_continue">متابعة</string>
     <string name="continue_draft_listing">متابعة المسودة</string>
     <string name="continue_editing">متابعة التعديل</string>
-    <string name="continue_to_google_play">المتابعة إلى Google Play</string>
     <string name="continue_with_google">المتابعة باستخدام Google</string>
     <string name="contract_timeline_elapsed_days_and_practit">مدة العقد والأيام المنقضية وتواصل الأخصائي</string>
-    <string name="copy_code">نسخ الرمز</string>
     <string name="copy_link">نسخ الرابط</string>
     <string name="could_not_cancel_the_request_check_your_co">تعذّر إلغاء الطلب — تحقّق من اتصالك وحاول مرة أخرى.</string>
     <string name="could_not_cancel_this_booking_please_try_a">تعذّر إلغاء هذا الحجز — يرجى المحاولة مرة أخرى.</string>
@@ -213,7 +210,6 @@
     <string name="edit_request_sent_your_current_booking_sta">أُرسل طلب التعديل! يبقى حجزك الحالي ساريًا حتى يوافق المضيف على التغيير.</string>
     <string name="email_address">البريد الإلكتروني</string>
     <string name="email_verified_your_account_is_now_level_2">تم توثيق البريد الإلكتروني! أصبح حسابك في المستوى 2.</string>
-    <string name="enter_a_promo_or_gift_code_and_we_ll_open">أدخل رمزًا ترويجيًا أو رمز هدية وسنفتح Google Play وهو مُعبّأ مسبقًا.\u0020</string>
     <string name="enter_attendee_count_then_tap_days_to_sele">أدخل عدد الحضور، ثم اضغط على الأيام لاختيار الفترات.</string>
     <string name="est_mrr">الدخل الشهري المتوقع</string>
     <string name="estimated_total">المجموع التقديري</string>
@@ -244,7 +240,6 @@
     <string name="floor">الطابق</string>
     <string name="floor_x">الطابق %1$s</string>
     <string name="food_allowed">يُسمح بالطعام</string>
-    <string name="for_new_subscribers">للمشتركين الجدد</string>
     <string name="for_space_owners">لأصحاب المساحات</string>
     <string name="formula_timing">الصيغة والتوقيت</string>
     <string name="formula_x_x_xx">الصيغة: %1$s • %2$s @ %3$s%4$s</string>
@@ -257,14 +252,12 @@
     <string name="google_analytics_shows_us_which_screens_se">تُظهر لنا Google Analytics الشاشات وعمليات البحث والإعلانات التي يستخدمها الناس، لنتمكّن من تحسين\u0020</string>
     <string name="google_analytics_usage_data_tied_to_your_p">بيانات استخدام Google Analytics مرتبطة برمزك في ProHost — وليس باسمك أو بريدك أو هاتفك أبدًا. لا إعلانات.</string>
     <string name="google_play_doesn_t_offer_this_plan_in_you">لا يوفّر Google Play هذه الخطة في بلدك أو متجرك بعد.</string>
-    <string name="google_play_s_checkout_shows_the_offer_bef">تعرض صفحة الدفع في Google Play العرض قبل أن تدفع. يلزم وجود وسيلة دفع، ثم يتجدّد بسعر\u0020</string>
     <string name="google_sign_in_isn_t_available_on_this_dev">تسجيل الدخول بـ Google غير متاح على هذا الجهاز. يرجى تسجيل الدخول بالبريد الإلكتروني.</string>
     <string name="google_sign_in_isn_t_available_right_now_p">تسجيل الدخول بـ Google غير متاح حاليًا. يرجى تسجيل الدخول بالبريد الإلكتروني.</string>
     <string name="governorate_area">المحافظة / المنطقة</string>
     <string name="gps_signal_unavailable">إشارة GPS غير متاحة</string>
     <string name="ground_floor">الطابق الأرضي</string>
     <string name="hashtags">الوسوم</string>
-    <string name="have_another_code">لديك رمز آخر؟</string>
     <string name="help_legal_and_your_session">المساعدة والشؤون القانونية وجلستك</string>
     <string name="hidden">مخفي</string>
     <string name="hide_navigation">إخفاء شريط التنقّل</string>
@@ -372,14 +365,12 @@
     <string name="occupancy">الإشغال</string>
     <string name="off_follows_the_space_s_hours">متوقف — يتبع ساعات المساحة.</string>
     <string name="off_hours_access">الوصول خارج أوقات العمل</string>
-    <string name="offer_ends_in">ينتهي العرض خلال</string>
     <string name="once_accepted_by_the_owner_your_chosen_sch">• بعد قبول المالك، يُحجز جدولك المختار (%1$s) لاستخدامك حصريًا.\n</string>
     <string name="one_or_two_lines_a_specialist_sees_before">سطر أو سطران يراهما الأخصائي قبل فتح الإعلان</string>
     <string name="one_price_for_the_whole_booking_not_multip">سعر واحد للحجز كاملًا — لا يُضرب بعدد الساعات أو المناوبات أو الأيام.</string>
     <string name="one_time">مرة واحدة</string>
     <string name="open">فتح</string>
     <string name="open_availability">عرض التوفّر</string>
-    <string name="open_google_play_redeem">فتح استرداد الرمز في Google Play</string>
     <string name="open_menu">فتح القائمة</string>
     <string name="open_side_navigation_drawer">فتح القائمة الجانبية</string>
     <string name="open_xh">مفتوح: %1$s س</string>
@@ -444,7 +435,6 @@
     <string name="prohost_premium_plans_will_appear_here_onc">ستظهر خطط ProHost Premium هنا عندما يستجيب Google Play.</string>
     <string name="prohost_update_ready">تحديث ProHost جاهز</string>
     <string name="prohost_vx_is_up_to_date">ProHost الإصدار %1$s محدَّث</string>
-    <string name="promo_code">رمز ترويجي</string>
     <string name="proof_of_ownership">إثبات الملكية</string>
     <string name="provide_a_note_or_scheduling_reason_for_th">اكتب ملاحظة أو سببًا للمواعيد للأخصائي:</string>
     <string name="publish_a_workspace_listing_to_start_seein">انشر إعلانًا لمساحتك لتبدأ برؤية تحليلات حقيقية هنا.</string>
@@ -464,9 +454,6 @@
     <string name="reason_optional">السبب (اختياري)</string>
     <string name="reason_optional_2">السبب (اختياري)</string>
     <string name="recurring_every_week">متكرر، كل أسبوع</string>
-    <string name="redeem_a_code">استرداد رمز</string>
-    <string name="redeem_it_with_the_same_google_account_as">استرده بحساب Google نفسه الموجود على هذا الهاتف — عند عودتك،\u0020</string>
-    <string name="redeem_on_google_play">استرداد في Google Play</string>
     <string name="regions">المناطق</string>
     <string name="reject">رفض</string>
     <string name="remaining">المتبقي</string>
@@ -638,7 +625,6 @@
     <string name="usd_hr">دولار/ساعة</string>
     <string name="usdx">\u0020دولار%1$s</string>
     <string name="use_facility_operating_hours_x_x">استخدم ساعات عمل المنشأة (%1$s–%2$s)</string>
-    <string name="use_promo_code">استخدم رمزًا ترويجيًا</string>
     <string name="use_templates">استخدم القوالب</string>
     <string name="phone_hint_unavailable">لا يوجد رقم على هذا الهاتف لمشاركته. اكتب رقم واتساب يدويًا.</string>
     <string name="reg_use_my_location">استخدم موقعي الحالي</string>
@@ -654,7 +640,6 @@
     <string name="desc_more">اقرأ المزيد</string>
     <string name="desc_less">عرض أقل</string>
     <string name="use_this_phone_s_number">استخدم رقم هذا الهاتف</string>
-    <string name="use_x">استخدم %1$s</string>
     <string name="used_only_to_centre_the_map_on_where_you_a">يُستخدم فقط لتوسيط الخريطة على موقعك. لا يتتبّع ProHost موقعك أبدًا.</string>
     <string name="verified">موثّق</string>
     <string name="verified_member">عضو موثّق</string>
@@ -708,7 +693,6 @@
     <string name="x_views">%1$s مشاهدات</string>
     <string name="x_workspaces_here">%1$s مساحات هنا</string>
     <string name="x_x_people">%1$s–%2$s أشخاص</string>
-    <string name="x_x_unless_you_cancel_in_google_play_befor">%1$s / %2$s ما لم تُلغِ في Google Play قبل ذلك.</string>
     <string name="x_x_x_is_no_longer_offered">%1$s \u2066%2$s - %3$s\u2069 لم تعد معروضة</string>
     <string name="yield_this_month">العائد هذا الشهر</string>
     <string name="you_can_skip_this_the_specialist_will_be_i">يمكنك تخطي هذا — سيُبلَّغ الأخصائي إذا لم يُقدَّم شيء.</string>
@@ -727,7 +711,6 @@
     <string name="your_listings_availability">إعلاناتك وتوفّرها</string>
     <string name="your_package_is_active_publish_a_workspace">باقتك فعّالة. انشر إعلانًا لمساحتك، ورُدّ على طلبات\u0020</string>
     <string name="your_plan">خطتك</string>
-    <string name="your_pro_host_plan_activates_on_this_proho">تُفعَّل خطة المضيف المحترف على حساب ProHost هذا تلقائيًا.</string>
     <string name="your_profile_and_listings_are_deleted_perm">يُحذف ملفك الشخصي وإعلاناتك نهائيًا.</string>
     <string name="your_profile_is_deleted_permanently">يُحذف ملفك الشخصي نهائيًا.</string>
     <string name="your_rental_request_for_x_will_be_withdraw">سيُسحب طلب إيجارك لـ "%1$s". لن يتمكّن المضيف من قبوله بعد ذلك.</string>
@@ -924,7 +907,6 @@
     <string name="purchase_restored_your_pro_host_plan_is_ac">تمت استعادة الشراء — خطة المضيف المحترف فعّالة.</string>
     <string name="re_book_this_space">إعادة حجز هذه المساحة</string>
     <string name="real_time_availability">التوفّر المباشر</string>
-    <string name="redeem_code">استرداد رمز</string>
     <string name="registration_failed_please_try_again">فشل التسجيل. يرجى المحاولة مرة أخرى.</string>
     <string name="renew">تجديد</string>
     <string name="renew_x">تجديد · %1$s</string>
@@ -1105,6 +1087,7 @@
     <string name="no_email_app_reach_us_x">لا يوجد تطبيق بريد — يمكنك أيضًا مراسلتنا على %1$s</string>
     <string name="account_created_photo_missing_x">تم إنشاء حساب %1$s! لم تُرفع صورتك الشخصية — أضفها من ملفك الشخصي.</string>
     <string name="benefit_publish_listings">انشر عددًا غير محدود من إعلانات المساحات</string>
+    <string name="benefit_publish_one_listing">انشر إعلانًا واحدًا لمساحتك</string>
     <string name="benefit_manage_requests">استقبل طلبات الحجز وأدِرها</string>
     <string name="benefit_dashboard">لوحة المضيف والإشغال والتحليلات</string>
     <string name="benefit_explore">الظهور في قائمة الاستكشاف وخريطته</string>
@@ -1343,12 +1326,6 @@
     <string name="notifications_blocked_message">الإشعارات متوقفة لتطبيق ProHost. افتح الإعدادات واسمح بالإشعارات كي لا تفوتك طلبات الحجز.</string>
     <string name="launch_location_prompt_message">يُستخدم لعرض المساحات القريبة منك وتوسيط الخريطة على مكانك. لا يتتبّع ProHost موقعك أبداً.</string>
     <string name="device_location_off_message">الموقع متوقف على هذا الجهاز. فعّله من الإعدادات › الخصوصية والأمن › خدمات الموقع لترى المساحات القريبة منك.</string>
-    <string name="red_december_title">ديسمبر الأحمر 🎁 هدية الميلاد</string>
-    <string name="red_december_benefit">سنتك الأولى من Premium (مساحة واحدة) مجانًا</string>
-    <string name="red_december_app_store_terms">يعرض App Store السنة المجانية وتاريخ التجديد قبل التأكيد. يمكنك الإلغاء في أي وقت من الإعدادات › حساب Apple › الاشتراكات.</string>
-    <string name="red_december_redeem_app_store">استرداد في App Store</string>
-    <string name="red_december_banner">ديسمبر الأحمر 🎁 سنتك الأولى من Premium مجانًا</string>
-    <string name="red_december_banner_action">اعرف أكثر</string>
     <string name="agent_draft_banner_title">جهّز لك وكيل ProHost إعلانًا</string>
     <string name="agent_draft_banner_body">راجعه وعدّل ما تريد، ثم انشره.</string>
     <string name="agent_draft_banner_action">راجِعه</string>

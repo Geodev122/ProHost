@@ -2313,6 +2313,23 @@
         }
       }
     },
+    "benefit_publish_one_listing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Publish one workspace listing"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انشر إعلانًا واحدًا لمساحتك"
+          }
+        }
+      }
+    },
     "billed_at_x_usd_per_month": {
       "extractionState": "manual",
       "localizations": {
@@ -4146,23 +4163,6 @@
         }
       }
     },
-    "code_x_copied": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Code %1$@ copied"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تم نسخ الرمز %1$@"
-          }
-        }
-      }
-    },
     "collapse_drawer": {
       "extractionState": "manual",
       "localizations": {
@@ -4503,23 +4503,6 @@
         }
       }
     },
-    "continue_to_google_play": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Continue to Google Play"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "المتابعة إلى Google Play"
-          }
-        }
-      }
-    },
     "continue_with_apple": {
       "extractionState": "manual",
       "localizations": {
@@ -4584,23 +4567,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "مدة العقد والأيام المنقضية وتواصل الأخصائي"
-          }
-        }
-      }
-    },
-    "copy_code": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copy code"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "نسخ الرمز"
           }
         }
       }
@@ -7030,23 +6996,6 @@
         }
       }
     },
-    "enter_a_promo_or_gift_code_and_we_ll_open": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enter a promo or gift code and we'll open Google Play with it pre-filled. "
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أدخل رمزًا ترويجيًا أو رمز هدية وسنفتح Google Play وهو مُعبّأ مسبقًا. "
-          }
-        }
-      }
-    },
     "enter_attendee_count_then_tap_days_to_sele": {
       "extractionState": "manual",
       "localizations": {
@@ -7829,23 +7778,6 @@
         }
       }
     },
-    "for_new_subscribers": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "For new subscribers"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "للمشتركين الجدد"
-          }
-        }
-      }
-    },
     "for_space_owners": {
       "extractionState": "manual",
       "localizations": {
@@ -8458,23 +8390,6 @@
         }
       }
     },
-    "google_play_s_checkout_shows_the_offer_bef": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Google Play's checkout shows the offer before you pay. A payment method is needed; then it renews at "
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تعرض صفحة الدفع في Google Play العرض قبل أن تدفع. يلزم وجود وسيلة دفع، ثم يتجدّد بسعر "
-          }
-        }
-      }
-    },
     "google_sign_in_isn_t_available_on_this_dev": {
       "extractionState": "manual",
       "localizations": {
@@ -8590,23 +8505,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "لديك حساب بالفعل؟"
-          }
-        }
-      }
-    },
-    "have_another_code": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Have another code?"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لديك رمز آخر؟"
           }
         }
       }
@@ -12486,23 +12384,6 @@
         }
       }
     },
-    "offer_ends_in": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Offer ends in"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ينتهي العرض خلال"
-          }
-        }
-      }
-    },
     "once_accepted_by_the_owner_your_chosen_sch": {
       "extractionState": "manual",
       "localizations": {
@@ -12618,23 +12499,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "عرض التوفّر"
-          }
-        }
-      }
-    },
-    "open_google_play_redeem": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open Google Play redeem"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "فتح استرداد الرمز في Google Play"
           }
         }
       }
@@ -14883,23 +14747,6 @@
         }
       }
     },
-    "promo_code": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Promo code"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "رمز ترويجي"
-          }
-        }
-      }
-    },
     "proof_of_ownership": {
       "extractionState": "manual",
       "localizations": {
@@ -15525,176 +15372,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "متكرر، كل أسبوع"
-          }
-        }
-      }
-    },
-    "red_december_app_store_terms": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The App Store shows the free year and the renewal date before you confirm. Cancel any time in Settings › Apple Account › Subscriptions."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يعرض App Store السنة المجانية وتاريخ التجديد قبل التأكيد. يمكنك الإلغاء في أي وقت من الإعدادات › حساب Apple › الاشتراكات."
-          }
-        }
-      }
-    },
-    "red_december_banner": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Red December 🎁 Your first year of Premium free"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ديسمبر الأحمر 🎁 سنتك الأولى من Premium مجانًا"
-          }
-        }
-      }
-    },
-    "red_december_banner_action": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "See"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اعرف أكثر"
-          }
-        }
-      }
-    },
-    "red_december_benefit": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your first year of Premium (1 listing) free"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "سنتك الأولى من Premium (مساحة واحدة) مجانًا"
-          }
-        }
-      }
-    },
-    "red_december_redeem_app_store": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Redeem on the App Store"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "استرداد في App Store"
-          }
-        }
-      }
-    },
-    "red_december_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Red December 🎁 Christmas gift"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ديسمبر الأحمر 🎁 هدية الميلاد"
-          }
-        }
-      }
-    },
-    "redeem_a_code": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Redeem a code"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "استرداد رمز"
-          }
-        }
-      }
-    },
-    "redeem_code": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Redeem code"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "استرداد رمز"
-          }
-        }
-      }
-    },
-    "redeem_it_with_the_same_google_account_as": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Redeem it with the same Google account as this phone — when you come back, "
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "استرده بحساب Google نفسه الموجود على هذا الهاتف — عند عودتك، "
-          }
-        }
-      }
-    },
-    "redeem_on_google_play": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Redeem on Google Play"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "استرداد في Google Play"
           }
         }
       }
@@ -22229,23 +21906,6 @@
         }
       }
     },
-    "use_promo_code": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Use promo code"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "استخدم رمزًا ترويجيًا"
-          }
-        }
-      }
-    },
     "use_templates": {
       "extractionState": "manual",
       "localizations": {
@@ -22276,23 +21936,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "استخدم رقم هذا الهاتف"
-          }
-        }
-      }
-    },
-    "use_x": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Use %1$@"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "استخدم %1$@"
           }
         }
       }
@@ -24059,23 +23702,6 @@
         }
       }
     },
-    "x_x_unless_you_cancel_in_google_play_befor": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ / %2$@ unless you cancel in Google Play before then."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ / %2$@ ما لم تُلغِ في Google Play قبل ذلك."
-          }
-        }
-      }
-    },
     "x_x_x_is_no_longer_offered": {
       "extractionState": "manual",
       "localizations": {
@@ -24599,23 +24225,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "خطتك فعّالة بالفعل على هذا الحساب."
-          }
-        }
-      }
-    },
-    "your_pro_host_plan_activates_on_this_proho": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "your Pro Host plan activates on this ProHost account automatically."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تُفعَّل خطة المضيف المحترف على حساب ProHost هذا تلقائيًا."
           }
         }
       }

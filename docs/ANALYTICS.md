@@ -89,11 +89,10 @@ How analytics is wired, what is tracked, and the console steps that only the pro
 | ProHost Premium | `premium_page_viewed` | `source` (the screen the person came from), `plans_loaded` |
 | | `premium_plan_viewed` | `plan` (monthly / yearly) — impression |
 | | `premium_plan_select` | `plan`, `result` (offer/regular) — tile tapped |
-| | `premium_promo_checkout` | `code` |
 | | `premium_plans_load_failed` | `reason` |
 | | `premium_checkout_started` | `plan`, `product_id`, `value`, `currency` |
 | | `premium_purchase_failed` | `plan`, `reason` (user_cancelled, billing_error, launch_failed, feature_not_supported, server_activation), `response_code` |
-| | `premium_purchase_pending`, `premium_restore_result` (`result`, `trigger` user/auto), `redeem_code_open`, `manage_subscription_open`, `order_history_open` | |
+| | `premium_purchase_pending`, `premium_restore_result` (`result`, `trigger` user/auto), `manage_subscription_open`, `order_history_open` | |
 | Server only | ⚑`premium_purchase_success` (once per subscription: `plan`, `product_id`, `base_plan_id`, `value`, `currency`, `transaction_id`), `subscription_renewed` (`value`, `currency`), `subscription_restored`, `subscription_expired` (`trigger` rtdn/expiry_sweep), `subscription_recovered/restarted/revoked/on_hold/paused/cancelled/grace_period`, `booking_auto_rejected` | `plan`, `product_id`, `source`=server |
 | Admin | `admin_action` | `action`, `result` |
 | Errors | `app_error` | `area` (stable key: first five words of the fallback, snake_case), `code` (every `reportFailure`) |

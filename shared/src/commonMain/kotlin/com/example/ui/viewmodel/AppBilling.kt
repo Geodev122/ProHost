@@ -2,7 +2,6 @@ package com.example.ui.viewmodel
 
 import com.example.data.billing.OfferChoice
 import com.example.data.billing.PlayProduct
-import com.example.data.billing.PlayPromo
 import com.example.data.model.AppUser
 import com.example.data.repository.ProHostRepository
 import kotlinx.coroutines.CoroutineScope
@@ -37,10 +36,8 @@ interface AppBilling {
     fun consumeKycPromptAfterActivation() {}
 
     fun launchSubscription(host: PurchaseHost, basePlanId: String, offerChoice: OfferChoice = OfferChoice.Preferred) {}
-    fun launchPromoCheckout(host: PurchaseHost, promo: PlayPromo.PromoOffer) {}
     fun openManageSubscriptions(host: PurchaseHost, productId: String? = null) {}
     fun openPlayOrderHistory(host: PurchaseHost) {}
-    fun openRedeemPromoCode(host: PurchaseHost, code: String? = null) {}
     fun showBillingInAppMessages(host: PurchaseHost) {}
     /** Re-reads the store's purchases ([host] may be null when no screen is attached). */
     fun refreshPurchases(host: PurchaseHost?, userInitiated: Boolean = false, forceServerSync: Boolean = false) {}

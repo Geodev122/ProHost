@@ -430,7 +430,6 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
             "notifications" -> DrawerDialogsHandler(dialogId = "fcm_alerts", viewModel = vm, onDismiss = {})
             "analytics_consent" -> AnalyticsConsentDialog()
             "delete_account" -> SpecialistProfileScreen(viewModel = vm)
-            "redeem_code" -> OwnerSubscriptionsScreen(viewModel = vm)
             "reject_request" -> OwnerRentalRequestsScreenContent(
                 incomingRequests = listOf(mockBooking2, mockBooking1), spaces = listOf(mockSpace1, mockSpace2), viewModel = vm
             )
@@ -564,7 +563,7 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
             "auth_password_create", "auth_forgot", "auth_reset_sent", "registration", "registration_2", "registration_3",
             "profile_verify_email", "profile_details", "filters", "filters_2", "availability_sheet", "request_sent", "requirements",
             "requirements_host", "rebook", "edit_booking", "cancel_booking", "country_picker", "legal_documents", "notifications",
-            "analytics_consent", "delete_account", "redeem_code", "reject_request", "request_detail", "change_price",
+            "analytics_consent", "delete_account", "reject_request", "request_detail", "change_price",
             "listing_wizard_1", "listing_wizard_2", "listing_wizard_3", "listing_wizard_3_empty", "listing_division_sheet",
             "listing_division_sheet_2", "listing_edit", "listing_edit_2", "listing_verification", "location_prompt",
             "delete_listing", "share_menu", "change_price_slots", "change_price_new"
@@ -574,7 +573,6 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
         /** Overlays opened by tapping a control on their screen (string resources of the controls, in order). */
         val TAPS: Map<String, List<Tap>> = mapOf(
             "delete_account" to listOf(Tap.Res(R.string.delete_account)),
-            "redeem_code" to listOf(Tap.Res(R.string.redeem_code)),
             // The list opens the request's sheet; Reject there asks for an optional reason.
             "reject_request" to listOf(Tap.Literal(mockBooking2.spaceTitle), Tap.Res(R.string.reject)),
             // Since 1.0.60 the wizard has two steps: Your place (its folded "More details" opened for _2), then Divisions.
@@ -590,7 +588,7 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
             "change_price_new" to listOf(Tap.Literal(mockSpace1.title), Tap.Label("Morning"))
         )
         val HOST_SCREENS = setOf(
-            "renting_requests", "owner_analytics", "manage_listing", "requirements_host", "redeem_code", "reject_request",
+            "renting_requests", "owner_analytics", "manage_listing", "requirements_host", "reject_request",
             "request_detail", "change_price", "listing_wizard_1", "listing_wizard_2", "listing_wizard_3", "listing_wizard_3_empty",
             "listing_division_sheet", "listing_division_sheet_2", "listing_edit", "listing_edit_2", "listing_verification",
             "delete_listing", "change_price_slots", "change_price_new"
