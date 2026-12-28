@@ -126,18 +126,31 @@ export async function codeOfAgent(agentId: string, db: Db = getFirestore()): Pro
   return rowOf(s.docs[0]?.data());
 }
 
+/**
+ * How a code is asked for. `active: false` makes it switched off: the console reserves it for a marketer's papers before they have an account
+ * (their contract and certificate carry it), under the papers' own key, and nobody else ever gets it. `reservedBy` is that key, once the
+ * account opens: the reserved code becomes the agent's, still off until the console switches it on.
+ */
+export interface CodeAsk { active?: boolean; reservedBy?: string | null }
+
 /** The agent's code, made now if they have none. Safe to call again and at the same time (read and create in one transaction). */
-export async function ensureAgentCode(agentId: string, name: string, now: number, db: Db = getFirestore()): Promise<{ row: CodeRow; created: boolean }> {
+export async function ensureAgentCode(agentId: string, name: string, now: number, db: Db = getFirestore(), ask: CodeAsk = {}): Promise<{ row: CodeRow; created: boolean }> {
   const base = codeBase(name);
-  const byAgent = db.collection(SALES_CODES).where("agentId", "==", agentId).limit(1);
+  const of = (id: string) => db.collection(SALES_CODES).where("agentId", "==", id).limit(1);
   for (let attempt = 0; attempt < 18; attempt++) {
     const code = candidateCode(base, attempt);
     const ref = db.collection(SALES_CODES).doc(code);
     const got = await db.runTransaction(async (tx) => {
-      const existing = rowOf((await tx.get(byAgent)).docs[0]?.data());
+      const existing = rowOf((await tx.get(of(agentId))).docs[0]?.data());
       if (existing) return { row: existing, created: false };
+      const kept = ask.reservedBy ? rowOf((await tx.get(of(ask.reservedBy))).docs[0]?.data()) : null;
+      if (kept) {
+        const row: CodeRow = { ...kept, agentId, label: codeLabel(name), updatedAt: now };
+        tx.set(db.collection(SALES_CODES).doc(kept.code), row);
+        return { row, created: false };
+      }
       if ((await tx.get(ref)).exists) return null;
-      const row: CodeRow = { code, agentId, label: codeLabel(name), active: true, createdAt: now, updatedAt: now };
+      const row: CodeRow = { code, agentId, label: codeLabel(name), active: ask.active !== false, createdAt: now, updatedAt: now };
       tx.create(ref, row);
       return { row, created: true };
     });
