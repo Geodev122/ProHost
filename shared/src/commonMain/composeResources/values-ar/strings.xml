@@ -779,7 +779,7 @@
     <string name="export_prohost_data">تصدير بيانات ProHost</string>
     <string name="failed_to_send_request_please_check_your_c">تعذّر إرسال الطلب — يرجى التحقّق من اتصالك والمحاولة مرة أخرى.</string>
     <string name="fix_payment">إصلاح الدفع</string>
-    <string name="for_your_x">لـ %1$s</string>
+    <string name="for_your_x">عن %1$s</string>
     <string name="free_for_x_nothing_to_pay_today">مجانًا لمدة %1$s. لا شيء تدفعه اليوم.</string>
     <string name="free_for_x_then">مجانًا لمدة %1$s، ثم\u0020</string>
     <string name="from_any">من: أي وقت</string>
@@ -871,7 +871,7 @@
     <string name="orders">الطلبات</string>
     <string name="paused">موقوف مؤقتًا</string>
     <string name="paused_hidden_from_discovery">موقوف مؤقتًا — مخفي من الاستكشاف</string>
-    <string name="pay_x_for_your_x">ادفع %1$s مقابل %2$s</string>
+    <string name="pay_x_for_your_x">ادفع %1$s عن %2$s</string>
     <string name="payment_problem">مشكلة في الدفع</string>
     <string name="payment_processing">جارٍ معالجة الدفع</string>
     <string name="pending_admin_review">بانتظار مراجعة الإدارة</string>
@@ -1001,7 +1001,7 @@
     <string name="x_action_needed">%1$s يتطلب إجراءً</string>
     <string name="x_active">%1$s نشطة</string>
     <string name="x_days_left">%1$s أيام متبقية</string>
-    <string name="x_for_your_x">%1$s مقابل %2$s</string>
+    <string name="x_for_your_x">%1$s عن %2$s</string>
     <string name="x_h_ago">منذ %1$s س</string>
     <string name="x_is_active_renews_in_x">'%1$s' فعّالة. تتجدّد خلال %2$s.</string>
     <string name="x_min_ago">منذ %1$s د</string>
@@ -1372,6 +1372,33 @@
     <string name="agent_code_try_again">تعذّر التحقّق من الكود. حاول مجددًا.</string>
     <string name="agent_code_paste_empty">لا يوجد كود للصقه.</string>
     <string name="agent_code_offer_unavailable">تعذّر تطبيق الكود في App Store. حاول مجددًا.</string>
+    <string name="plan_unit_day">يوم</string>
+    <string name="plan_unit_week">أسبوع</string>
+    <string name="plan_unit_month">شهر</string>
+    <string name="plan_unit_year">سنة</string>
+    <string name="plan_first_x">أول %1$s</string>
+    <string name="plan_free">مجانًا</string>
+    <string name="plan_about_x_month">≈ %1$s / شهر</string>
+    <string name="plan_x_per_x">%1$s / %2$s</string>
+    <string name="plan_x_for_x">%1$s لمدة %2$s</string>
+    <string name="plan_free_for_x">مجانًا لمدة %1$s</string>
+    <string name="plan_x_then_x">%1$s، ثم %2$s</string>
+    <string name="plan_list_separator">،\u0020</string>
+    <string name="plan_for_x">لمدة %1$s</string>
+    <string name="ribbon_x_free">%1$s مجانًا</string>
+    <string name="plan_dash_x_off">\u0020— خصم %1$d%%</string>
+    <string name="plan_from_x">من %1$s</string>
+    <string name="plan_x_per_x_renewing">%1$s / %2$s، ويتجدّد تلقائيًا.</string>
+    <string name="plan_cancel_anytime">ألغِ في أي وقت</string>
+    <string name="plan_cancel_before_x">ألغِ من Google Play قبل %1$s لتجنّب التجديد؛ ويبقى Premium حتى ذلك التاريخ.</string>
+    <string name="plan_cancel_before_x_no_charge">ألغِ من Google Play قبل %1$s ولن تدفع شيئًا.</string>
+    <string name="plan_x_for_your_first_x">%1$s عن أول %2$s، تُدفع عبر Google Play.</string>
+    <string name="plan_switch_starts_on_x">تبدأ في تاريخ التجديد (%1$s)؛ وتستمر خطتك الحالية حتى ذلك الحين.</string>
+    <string name="plan_switch_starts_at_renewal">تبدأ في تاريخ التجديد؛ وتستمر خطتك الحالية حتى ذلك الحين.</string>
+    <string name="plan_canceled_until_x">لن يتجدّد. يبقى وصولك كـ Pro Host حتى %1$s. غيّرت رأيك؟ اشترك من جديد في Google Play.</string>
+    <string name="plan_canceled_until_end">لن يتجدّد. يبقى وصولك كـ Pro Host حتى نهاية المدة المدفوعة. غيّرت رأيك؟ اشترك من جديد في Google Play.</string>
+    <string name="plan_one_listing_summary">إعلان واحد وطلبات حجزه</string>
+    <string name="plan_x_of_one">%1$s من 1</string>
     <plurals name="x_dates">
         <item quantity="zero">%1$s • لا تواريخ</item>
         <item quantity="one">%1$s • تاريخ واحد</item>
@@ -1499,5 +1526,37 @@
         <item quantity="few">%d أيام</item>
         <item quantity="many">%d يوماً</item>
         <item quantity="other">%d يوم</item>
+    </plurals>
+    <plurals name="plan_n_days">
+        <item quantity="zero">%1$d يوم</item>
+        <item quantity="one">يوم واحد</item>
+        <item quantity="two">يومين</item>
+        <item quantity="few">%1$d أيام</item>
+        <item quantity="many">%1$d يومًا</item>
+        <item quantity="other">%1$d يوم</item>
+    </plurals>
+    <plurals name="plan_n_weeks">
+        <item quantity="zero">%1$d أسبوع</item>
+        <item quantity="one">أسبوع واحد</item>
+        <item quantity="two">أسبوعين</item>
+        <item quantity="few">%1$d أسابيع</item>
+        <item quantity="many">%1$d أسبوعًا</item>
+        <item quantity="other">%1$d أسبوع</item>
+    </plurals>
+    <plurals name="plan_n_months">
+        <item quantity="zero">%1$d شهر</item>
+        <item quantity="one">شهر واحد</item>
+        <item quantity="two">شهرين</item>
+        <item quantity="few">%1$d أشهر</item>
+        <item quantity="many">%1$d شهرًا</item>
+        <item quantity="other">%1$d شهر</item>
+    </plurals>
+    <plurals name="plan_n_years">
+        <item quantity="zero">%1$d سنة</item>
+        <item quantity="one">سنة واحدة</item>
+        <item quantity="two">سنتين</item>
+        <item quantity="few">%1$d سنوات</item>
+        <item quantity="many">%1$d سنة</item>
+        <item quantity="other">%1$d سنة</item>
     </plurals>
 </resources>

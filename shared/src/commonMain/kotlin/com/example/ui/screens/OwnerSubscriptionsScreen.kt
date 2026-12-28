@@ -77,6 +77,8 @@ import com.example.shared.resources.this_usually_takes_a_few_seconds_taking_to
 import com.example.shared.resources.you_have_a_saved_draft_waiting_on_a_subscr
 import com.example.shared.resources.your_plan
 import com.example.ui.util.appString
+import com.example.ui.util.PlanTerms
+import com.example.ui.util.sharedPlural
 import com.example.ui.util.sharedText
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -276,7 +278,7 @@ fun OwnerSubscriptionsScreen(
                 currentPlanId = currentPlanId,
                 playDescription = premiumProduct?.description?.trim()?.takeIf { it.isNotEmpty() },
                 currentPrice = currentPlanId?.takeIf { it in enabledPlans }
-                    ?.let { PlayOfferText.describe(premiumProduct, it) },
+                    ?.let { PlanTerms.describe(PlayOfferText.phases(premiumProduct, it).orEmpty()) },
                 renewLabel = when {
                     isLifetimeGrant -> sharedText("expires")
                     !isAutoRenewing && remainingDays != null -> sharedText("ends")
@@ -287,7 +289,7 @@ fun OwnerSubscriptionsScreen(
                     remainingDays == null -> sharedText("expired")
                     remainingDays == 0 -> sharedText("t_1_day")
                     expiryDateString != null -> expiryDateString
-                    else -> "$remainingDays days"
+                    else -> sharedPlural("plan_n_days", remainingDays, remainingDays)
                 },
                 renewOk = remainingDays != null || isLifetimeGrant,
                 listingCount = ownerSpaces.size,
@@ -414,7 +416,7 @@ fun OwnerSubscriptionsScreen(
                     )
                 }
                 val selectedKind = PlayOfferText.kindOf(premiumProduct, selectedPlan)
-                val selectedBadge = selectedKind?.let(PlayCatalog::badge) ?: sharedText("premium")
+                val selectedBadge = selectedKind?.let { localizedLabel(PlayCatalog.badge(it)) } ?: sharedText("premium")
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
                     // Offers show on the plan cards (new subscriptions only); members switching plans see regular prices.
                     // Always exactly two tiles: Monthly and Yearly. A kind Play didn't return is a placeholder.
@@ -501,13 +503,13 @@ fun OwnerSubscriptionsScreen(
                     }
                     // Terms right under the purchase button (Play policy), switch timing, trial terms.
                     // A plan switch is charged the plain base plan (OfferChoice.BasePlanOnly), so its terms are too.
-                    val terms = PlayOfferText.describe(premiumProduct, selectedPlan, basePlanOnly = hasLivePlaySubscription)
+                    val terms = PlanTerms.describe(PlayOfferText.phases(premiumProduct, selectedPlan, basePlanOnly = hasLivePlaySubscription).orEmpty())
                     val notes = buildList {
                         if (enabled && terms != null) add(sharedText("x_renews_automatically_until_you_cancel_vi", terms))
                         if (enabled && hasLivePlaySubscription) add(
                             if (isUpgrade) sharedText("you_pay_the_yearly_price_now_and_your_year") +
                                 sharedText("your_current_month_are_added_to_it_by_goog")
-                            else "Starts on your renewal date${expiryDateString?.let { " ($it)" }.orEmpty()}; your current plan runs until then."
+                            else expiryDateString?.let { sharedText("plan_switch_starts_on_x", it) } ?: sharedText("plan_switch_starts_at_renewal")
                         )
                         if (enabled && !hasLivePlaySubscription && PlayOfferText.trialLabel(premiumProduct, selectedPlan) != null) add(
                             sharedText("no_charge_during_the_free_trial_cancel_in") +
@@ -577,6 +579,7 @@ private fun PremiumHero(
     statusLine: HeroStatus?
 ) {
     val on = MaterialTheme.proColors.onBrandHeader
+    val oneListing = PlayCatalog.tierOf(currentPlanId) == PlayCatalog.PlanTier.SINGLE
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = Radius.Md,
@@ -611,7 +614,7 @@ private fun PremiumHero(
                     Text(
                         when {
                             currentPrice != null -> currentPrice
-                            currentPlanId != null -> sharedText("unlimited_listings_and_booking_requests")
+                            currentPlanId != null -> sharedText(if (oneListing) "plan_one_listing_summary" else "unlimited_listings_and_booking_requests")
                             else -> playDescription ?: sharedText("publish_your_workspaces_and_take_bookings")
                         },
                         style = MaterialTheme.typography.bodySmall,
@@ -627,7 +630,7 @@ private fun PremiumHero(
             if (currentPlanId != null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     HeroStat(renewLabel, renewValue, if (renewOk) on else MaterialTheme.proColors.headerError, Modifier.weight(1f))
-                    HeroStat(sharedText("listings"), sharedText("x_unlimited", listingCount), on, Modifier.weight(1f))
+                    HeroStat(sharedText("listings"), if (oneListing) sharedText("plan_x_of_one", listingCount) else sharedText("x_unlimited", listingCount), on, Modifier.weight(1f))
                 }
             }
             statusLine?.let { st ->
@@ -711,7 +714,7 @@ fun PlanTile(
             val ribbon: Pair<String, Boolean>? = when {
                 isCurrent -> sharedText("ribbon_your_plan") to false
                 hasOffer && summary?.discountPercent != null -> sharedText("ribbon_x_off", summary.discountPercent) to true
-                hasOffer && summary?.trialSpan != null -> "${summary.trialSpan.orEmpty().uppercase()} FREE" to true
+                hasOffer && summary?.trialSpan != null -> sharedText("ribbon_x_free", PlanTerms.span(summary.trialSpan)).uppercase() to true
                 kind == PlayCatalog.PlanKind.YEARLY && savingsPercent != null -> sharedText("ribbon_best_value") to true
                 // Both cards always carry a ribbon so they line up and read as a pair.
                 kind == PlayCatalog.PlanKind.MONTHLY -> sharedText("ribbon_flexible") to false
@@ -781,7 +784,7 @@ fun PlanTile(
                     // Offer: price paid now, the regular price struck through, how long, then what it renews at.
                     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                         Text(
-                            summary.headline,
+                            PlanTerms.headline(summary.headline),
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Black,
                             color = if (selected) accent else scheme.onSurface,
@@ -790,7 +793,7 @@ fun PlanTile(
                         // A free trial strikes through the regular price it replaces.
                         (summary.original ?: summary.recurring.takeIf { summary.trialSpan != null && summary.introSpan == null })?.let { was ->
                             Text(
-                                was,
+                                PlanTerms.price(was),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = scheme.onSurfaceVariant,
                                 textDecoration = androidx.compose.ui.text.style.TextDecoration.LineThrough,
@@ -801,33 +804,33 @@ fun PlanTile(
                     }
                     Text(
                         when {
-                            summary.introSpan != null -> sharedText("for_your_x", summary.introSpan)
-                            summary.trialSpan != null -> "for ${summary.trialSpan}"
-                            else -> "per ${summary.recurringPeriod}"
+                            summary.introSpan != null -> sharedText("for_your_x", PlanTerms.span(summary.introSpan))
+                            summary.trialSpan != null -> sharedText("plan_for_x", PlanTerms.span(summary.trialSpan))
+                            else -> sharedText("per_x", PlanTerms.period(summary.recurringPeriod))
                         },
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = scheme.onSurface
                     )
                     summary.headlinePerMonth?.let {
-                        Text(it, style = MaterialTheme.typography.labelSmall, color = if (selected) accent else scheme.primary, fontWeight = FontWeight.SemiBold)
+                        Text(PlanTerms.perMonth(it), style = MaterialTheme.typography.labelSmall, color = if (selected) accent else scheme.primary, fontWeight = FontWeight.SemiBold)
                     }
                     Text(
-                        appString(Res.string.then_x_x, summary.recurring, summary.recurringPeriod),
+                        appString(Res.string.then_x_x, PlanTerms.price(summary.recurring), PlanTerms.period(summary.recurringPeriod)),
                         style = MaterialTheme.typography.labelSmall,
                         color = scheme.onSurfaceVariant
                     )
                 } else {
                     Text(
-                        summary.recurring,
+                        PlanTerms.price(summary.recurring),
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Black,
                         color = scheme.onSurface,
                         maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
-                    Text(appString(Res.string.per_x, summary.recurringPeriod), style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
+                    Text(appString(Res.string.per_x, PlanTerms.period(summary.recurringPeriod)), style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
                     summary.headlinePerMonth?.let {
-                        Text(it, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = if (selected) accent else scheme.primary)
+                        Text(PlanTerms.perMonth(it), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = if (selected) accent else scheme.primary)
                     }
                     if (kind == PlayCatalog.PlanKind.MONTHLY) {
                         Text(appString(Res.string.billed_monthly), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = if (selected) accent else scheme.primary)
@@ -869,26 +872,27 @@ fun PlanExplainer(summary: PlayOfferText.OfferSummary, hasOffer: Boolean) {
     val startsAt = remember(summary) {
         com.example.ui.util.formatMillisDate(PlayOfferText.regularPriceStartsAt(com.example.util.nowMillis(), summary.introPeriods), "MMM d, yyyy")
     }
+    val recurring = PlanTerms.price(summary.recurring)
+    val intro = summary.introSpan?.let(PlanTerms::span)
+    val trial = summary.trialSpan?.let(PlanTerms::span)
     val today = when {
-        summary.introSpan != null -> buildString {
-            summary.trialSpan?.let { append(sharedText("free_for_x_then", it)) }
-            append(if (summary.trialSpan != null) sharedText("x_for_your_x", summary.headline, summary.introSpan) else sharedText("pay_x_for_your_x", summary.headline, summary.introSpan))
+        intro != null -> buildString {
+            trial?.let { append(sharedText("free_for_x_then", it)) }
+            append(sharedText(if (trial != null) "x_for_your_x" else "pay_x_for_your_x", PlanTerms.headline(summary.headline), intro))
             if (summary.discountPercent != null) {
-                append(" — ${summary.discountPercent}% off")
-                summary.original?.let { append(sharedText("the_regular_x", it)) }
+                append(sharedText("plan_dash_x_off", summary.discountPercent))
+                summary.original?.let { append(sharedText("the_regular_x", PlanTerms.price(it))) }
             }
             append(".")
         }
-        else -> sharedText("free_for_x_nothing_to_pay_today", summary.trialSpan)
+        else -> sharedText("free_for_x_nothing_to_pay_today", trial)
     }
     ExplainerSteps(sharedText("how_your_offer_works"), listOf(
-        Triple(Icons.Default.LocalOffer, "Today", today),
-        Triple(Icons.Default.Autorenew, "From $startsAt", "${summary.recurring} / ${summary.recurringPeriod}, renewing automatically."),
+        Triple(Icons.Default.LocalOffer, sharedText("today"), today),
+        Triple(Icons.Default.Autorenew, sharedText("plan_from_x", startsAt), sharedText("plan_x_per_x_renewing", recurring, PlanTerms.period(summary.recurringPeriod))),
         Triple(
-            Icons.Default.EventBusy, "Cancel anytime",
-            if (summary.trialSpan != null && summary.introSpan == null)
-                "Cancel in Google Play before $startsAt and you won't be charged."
-            else "Cancel in Google Play before $startsAt to avoid the renewal; Premium stays until then."
+            Icons.Default.EventBusy, sharedText("plan_cancel_anytime"),
+            sharedText(if (trial != null && intro == null) "plan_cancel_before_x_no_charge" else "plan_cancel_before_x", startsAt)
         )
     ))
 }
@@ -901,10 +905,12 @@ private fun RenewalExplainer(summary: PlayOfferText.OfferSummary) {
         val period = when (summary.recurringPeriod) { "year" -> "P1Y"; "week" -> "P1W"; "day" -> "P1D"; else -> "P1M" }
         com.example.ui.util.formatMillisDate(PlayOfferText.regularPriceStartsAt(com.example.util.nowMillis(), listOf(period to 1)), "MMM d, yyyy")
     }
+    val price = PlanTerms.price(summary.recurring)
+    val period = PlanTerms.period(summary.recurringPeriod)
     ExplainerSteps(sharedText("how_it_works"), listOf(
-        Triple(Icons.Default.Payments, "Today", "${summary.recurring} for your first ${summary.recurringPeriod}, paid through Google Play."),
-        Triple(Icons.Default.Autorenew, "From $renewsAt", "${summary.recurring} / ${summary.recurringPeriod}, renewing automatically."),
-        Triple(Icons.Default.EventBusy, "Cancel anytime", "Cancel in Google Play before $renewsAt to avoid the renewal; Premium stays until then.")
+        Triple(Icons.Default.Payments, sharedText("today"), sharedText("plan_x_for_your_first_x", price, period)),
+        Triple(Icons.Default.Autorenew, sharedText("plan_from_x", renewsAt), sharedText("plan_x_per_x_renewing", price, period)),
+        Triple(Icons.Default.EventBusy, sharedText("plan_cancel_anytime"), sharedText("plan_cancel_before_x", renewsAt))
     ))
 }
 
@@ -1038,7 +1044,7 @@ private fun SubscriptionStatusBanner(
         "CANCELED" -> StatusCopy(
             com.example.ui.components.ProHostAlertSeverity.WARNING,
             sharedText("subscription_canceled"),
-            com.example.data.billing.StoreBrand.text("It won't renew. You keep Pro Host access${expiryDate?.let { " until $it" } ?: " until the end of the paid period"}. Changed your mind? Resubscribe in Google Play."),
+            com.example.data.billing.StoreBrand.text(expiryDate?.let { sharedText("plan_canceled_until_x", it) } ?: sharedText("plan_canceled_until_end")),
             sharedText("resubscribe")
         )
         "PENDING" -> StatusCopy(

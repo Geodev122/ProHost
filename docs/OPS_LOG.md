@@ -1735,3 +1735,5 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   plan says "Publish one workspace listing"; includes the iPhone percent-sign fix. The parity gate gains a `removed` list
   (approved-changes.json): only the Redeem sheet's golden renders may be missing. Agent codes and their discounts unchanged. New App Store
   pictures are needed with the release (the current ones show the gift card).
+  Also: the plan terms on the Premium page were English inside the Arabic page ("first year", "Today", "Cancel anytime"); they come from
+  the string files now (`PlanTerms`), and a member on 1 listing no longer reads "Unlimited" in the header.

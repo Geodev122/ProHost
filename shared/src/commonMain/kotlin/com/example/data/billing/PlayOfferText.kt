@@ -185,7 +185,7 @@ object PlayOfferText {
     }
 
     /** The phases checkout will charge: the preferred offer, or the plain base plan for a plan switch. */
-    private fun phases(details: PlayProduct?, basePlanId: String?, basePlanOnly: Boolean = false) =
+    fun phases(details: PlayProduct?, basePlanId: String?, basePlanOnly: Boolean = false) =
         (if (basePlanOnly) {
             details?.offers.orEmpty().firstOrNull { it.basePlanId == basePlanId && it.offerId == null }
         } else preferredOffer(details, basePlanId))?.phases
@@ -193,20 +193,6 @@ object PlayOfferText {
     /** The base plan's regular recurring price as Play formats it (e.g. "$4.49"), ignoring any offer. */
     fun regularPrice(details: PlayProduct?, basePlanId: String): String? =
         phases(details, basePlanId, basePlanOnly = true)?.lastOrNull()?.formatted
-
-    /** Terms for the buy button, e.g. "$4.99 / month for 1 month, then $9.99 / month"; [basePlanOnly] for switches. */
-    fun describe(details: PlayProduct?, basePlanId: String? = null, basePlanOnly: Boolean = false): String? {
-        val phases = phases(details, basePlanId, basePlanOnly)
-        if (phases.isNullOrEmpty()) return null
-        val recurring = phases.last()
-        val base = "${recurring.formatted} / ${per(recurring.period)}"
-        val intro = phases.dropLast(1).joinToString(", ") { phase ->
-            val span = duration(phase.period, phase.cycles)
-            if (phase.micros == 0L) "Free for $span"
-            else "${phase.formatted} / ${per(phase.period)} for $span"
-        }
-        return if (intro.isEmpty()) base else "$intro, then $base"
-    }
 
     /** Short free-trial label, e.g. "Free for 7 days". Null when no trial phase. */
     fun trialLabel(details: PlayProduct?, basePlanId: String? = null): String? {
@@ -261,13 +247,13 @@ object PlayOfferText {
     }
 
     /** "month" for P1M, "3 months" for P3M. */
-    private fun per(iso: String): String {
+    fun per(iso: String): String {
         val (n, unit) = parse(iso) ?: return iso
         return if (n == 1) unit else "$n ${unit}s"
     }
 
     /** Total length of [cycles] periods, e.g. P1W × 1 -> "1 week", P1M × 3 -> "3 months". */
-    private fun duration(iso: String, cycles: Int): String {
+    fun duration(iso: String, cycles: Int): String {
         val (n, unit) = parse(iso) ?: return iso
         val total = n * cycles
         return if (total == 1) "1 $unit" else "$total ${unit}s"

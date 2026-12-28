@@ -1373,6 +1373,33 @@
     <string name="agent_code_try_again">Couldn't check the code. Please try again.</string>
     <string name="agent_code_paste_empty">There's no code to paste.</string>
     <string name="agent_code_offer_unavailable">The App Store couldn't apply your code. Please try again.</string>
+    <string name="plan_unit_day">day</string>
+    <string name="plan_unit_week">week</string>
+    <string name="plan_unit_month">month</string>
+    <string name="plan_unit_year">year</string>
+    <string name="plan_first_x">first %1$s</string>
+    <string name="plan_free">Free</string>
+    <string name="plan_about_x_month">≈ %1$s / month</string>
+    <string name="plan_x_per_x">%1$s / %2$s</string>
+    <string name="plan_x_for_x">%1$s for %2$s</string>
+    <string name="plan_free_for_x">Free for %1$s</string>
+    <string name="plan_x_then_x">%1$s, then %2$s</string>
+    <string name="plan_list_separator">,\u0020</string>
+    <string name="plan_for_x">for %1$s</string>
+    <string name="ribbon_x_free">%1$s free</string>
+    <string name="plan_dash_x_off">\u0020— %1$d%% off</string>
+    <string name="plan_from_x">From %1$s</string>
+    <string name="plan_x_per_x_renewing">%1$s / %2$s, renewing automatically.</string>
+    <string name="plan_cancel_anytime">Cancel anytime</string>
+    <string name="plan_cancel_before_x">Cancel in Google Play before %1$s to avoid the renewal; Premium stays until then.</string>
+    <string name="plan_cancel_before_x_no_charge">Cancel in Google Play before %1$s and you won't be charged.</string>
+    <string name="plan_x_for_your_first_x">%1$s for your first %2$s, paid through Google Play.</string>
+    <string name="plan_switch_starts_on_x">Starts on your renewal date (%1$s); your current plan runs until then.</string>
+    <string name="plan_switch_starts_at_renewal">Starts on your renewal date; your current plan runs until then.</string>
+    <string name="plan_canceled_until_x">It won't renew. You keep Pro Host access until %1$s. Changed your mind? Resubscribe in Google Play.</string>
+    <string name="plan_canceled_until_end">It won't renew. You keep Pro Host access until the end of the paid period. Changed your mind? Resubscribe in Google Play.</string>
+    <string name="plan_one_listing_summary">One listing and its booking requests</string>
+    <string name="plan_x_of_one">%1$s of 1</string>
     <plurals name="x_dates">
         <item quantity="one">%1$s • 1 date</item>
         <item quantity="other">%1$s • %2$d dates</item>
@@ -1436,5 +1463,21 @@
     <plurals name="n_days">
         <item quantity="one">%d day</item>
         <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="plan_n_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="plan_n_weeks">
+        <item quantity="one">%1$d week</item>
+        <item quantity="other">%1$d weeks</item>
+    </plurals>
+    <plurals name="plan_n_months">
+        <item quantity="one">%1$d month</item>
+        <item quantity="other">%1$d months</item>
+    </plurals>
+    <plurals name="plan_n_years">
+        <item quantity="one">%1$d year</item>
+        <item quantity="other">%1$d years</item>
     </plurals>
 </resources>
