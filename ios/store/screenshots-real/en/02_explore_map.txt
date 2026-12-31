@@ -1,0 +1,67 @@
+Attributes: Application, 0x109c5ebc0, pid: 74814, label: 'ProHost'
+Element subtree:
+ →Application, 0x109c5ebc0, pid: 74814, label: 'ProHost'
+    Window (Main), 0x109c5dcc0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x109c5c140, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x109c5f980, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x109c5f480, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x109c5ea80, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x109c5e440, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x109c5c500, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x109c5cb40, {{0.0, 0.0}, {440.0, 956.0}}
+                ScrollView, 0x109c5d180, {{0.0, 0.0}, {440.0, 956.0}}
+                  Other, 0x109c5cf00, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x109c5d680, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x109c5cdc0, {{12.0, 70.0}, {44.0, 44.0}}
+                      Button, 0x109c5f340, {{10.0, 68.0}, {48.0, 48.0}}, label: 'Search workspaces'
+                        Image, 0x109c5cc80, {{22.0, 80.0}, {24.0, 24.0}}, label: 'Search workspaces'
+                      Other, 0x109c5fd40, {{153.0, 70.0}, {134.0, 44.0}}
+                      Image, 0x109c5c8c0, {{161.0, 79.0}, {26.0, 26.0}}, label: 'ProHost Logo'
+                      Button, 0x109c5f5c0, {{195.0, 68.0}, {44.0, 48.0}}, label: 'Map view', Selected
+                        Image, 0x109c5d900, {{209.0, 82.0}, {20.0, 20.0}}, label: 'Map view'
+                      Button, 0x109c5c280, {{239.0, 68.0}, {48.0, 48.0}}, label: 'List view'
+                        Image, 0x109c5de00, {{253.0, 82.0}, {20.0, 20.0}}, label: 'List view'
+                      Other, 0x109c5d7c0, {{384.0, 70.0}, {44.0, 44.0}}
+                      Other, 0x109c5c3c0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x109c5e800, {{0.0, 62.0}, {440.0, 860.0}}
+                      Other, 0x109c5d400, {{0.0, 62.0}, {440.0, 860.0}}
+                      Button, 0x109c5f200, {{382.0, 68.0}, {48.0, 48.0}}, label: 'Filters'
+                        Image, 0x109c5f0c0, {{394.0, 80.0}, {24.0, 24.0}}, label: 'Filters'
+                      Other, 0x109c5ca00, {{0.0, 722.7}, {440.0, 147.3}}
+                      Button, 0x109c5f700, {{145.7, 722.7}, {149.0, 48.0}}, label: 'Collapse Map List'
+                        StaticText, 0x109c5df40, {{177.7, 739.7}, {105.0, 14.0}}, label: 'Collapse Map List'
+                      Button, 0x109c5e940, {{368.0, 687.0}, {56.0, 56.0}}, label: 'High-Accuracy GPS Locate'
+                        Image, 0x109c5ed00, {{384.0, 703.0}, {24.0, 24.0}}, label: 'High-Accuracy GPS Locate'
+                      Other, 0x109c5e080, {{0.0, 776.7}, {440.0, 93.3}}
+                      Other, 0x109c5e6c0, {{0.0, 776.7}, {440.0, 85.3}}
+                        Button, 0x109c5e1c0, {{12.0, 776.7}, {260.0, 85.3}}, label: 'Consultation Room, Office, $40, /shift, Consultation Room'
+                          Other, 0x109c5e580, {{22.0, 795.3}, {48.0, 48.0}}
+                            Image, 0x109c5fac0, {{22.0, 795.3}, {48.0, 48.0}}, label: 'Consultation Room'
+                          Other, 0x109c5fe80, {{82.0, 786.7}, {44.0, 18.0}}
+                            StaticText, 0x109c5fc00, {{86.0, 788.7}, {36.0, 14.0}}, label: 'Office'
+                          StaticText, 0x109c5f840, {{205.3, 787.7}, {24.7, 16.3}}, label: '$40'
+                          StaticText, 0x109c5d540, {{230.0, 790.0}, {32.0, 14.0}}, label: '/shift'
+                          StaticText, 0x109c5d2c0, {{82.0, 808.7}, {115.3, 15.3}}, label: 'Consultation Room'
+                          StaticText, 0x109c5c000, {{82.0, 824.0}, {58.7, 14.0}}, label: 'Life Clinic'
+                          StaticText, 0x109c5da40, {{96.0, 838.0}, {164.3, 14.0}}, label: 'Select choices, and Request'
+                        Button, 0x109c5e300, {{284.0, 776.7}, {156.0, 85.3}}, label: 'Therapy Room, Room, Therapy Room, Life Clinic, Select choices, and Request'
+                          Other, 0x106677480, {{294.0, 795.3}, {48.0, 48.0}}
+                            Image, 0x106677700, {{294.0, 795.3}, {48.0, 48.0}}, label: 'Therapy Room'
+                          Other, 0x106677ac0, {{354.0, 786.7}, {41.7, 18.0}}
+                            StaticText, 0x106677340, {{358.0, 788.7}, {33.7, 14.0}}, label: 'Room'
+                          StaticText, 0x1066775c0, {{354.0, 808.7}, {86.0, 15.3}}, label: 'Therapy Room'
+                          StaticText, 0x106677d40, {{354.0, 824.0}, {58.7, 14.0}}, label: 'Life Clinic'
+                          StaticText, 0x106677200, {{368.0, 838.0}, {72.0, 14.0}}, label: 'Select choices, and Request'
+                      Other, 0x106676f80, {{188.0, 870.0}, {64.0, 48.0}}
+                      Button, 0x109d203c0, {{188.0, 870.0}, {64.0, 48.0}}, identifier: 'bottom_navigation_handle', label: 'Show navigation'
+                        Image, 0x109d21f40, {{208.0, 882.0}, {24.0, 24.0}}, label: 'Show navigation'
+    Window, 0x109d20780, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x109d21e00, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x109d21040, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x109c5ebc0, pid: 74814, label: 'ProHost'
+Query chain:
+ →Find: Target Application 'app.geonajjar.prohost'
+  Output: {
+    Application, 0x109d22080, pid: 74814, label: 'ProHost'
+  }

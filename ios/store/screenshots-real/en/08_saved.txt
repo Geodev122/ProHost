@@ -1,0 +1,51 @@
+Attributes: Application, 0x116f8fe80, pid: 74814, label: 'ProHost'
+Element subtree:
+ →Application, 0x116f8fe80, pid: 74814, label: 'ProHost'
+    Window (Main), 0x116f8e940, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x116f8e800, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x116f8e1c0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x116f8e6c0, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x116f8e440, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x116f8e300, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x116f8fd40, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x116f8d400, {{0.0, 0.0}, {440.0, 956.0}}
+                ScrollView, 0x116f8d2c0, {{0.0, 0.0}, {440.0, 956.0}}
+                  Other, 0x116f8d040, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x116f8cf00, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x116f8cdc0, {{0.0, 0.0}, {440.0, 126.0}}
+                      Image, 0x116f8cc80, {{20.0, 77.0}, {34.0, 34.0}}, label: 'ProHost Logo'
+                      StaticText, 0x116f8cb40, {{62.0, 77.7}, {59.7, 18.7}}, label: 'ProHost'
+                      Button, 0x116f8ca00, {{384.0, 70.0}, {48.0, 48.0}}, identifier: 'top_bar_notifications_button', label: 'Notifications'
+                        Image, 0x116f8c780, {{396.0, 82.0}, {24.0, 24.0}}, label: 'Notifications'
+                      Other, 0x116f8c8c0, {{0.0, 0.0}, {440.0, 956.0}}
+                      StaticText, 0x116f8c640, {{62.0, 96.3}, {35.7, 14.0}}, label: 'Saved'
+                      Other, 0x116f8c500, {{0.0, 126.0}, {440.0, 708.0}}
+                      Other, 0x116f8c140, {{0.0, 126.0}, {440.0, 796.0}}
+                      Other, 0x116f8d540, {{0.0, 126.0}, {440.0, 708.0}}
+                      Other, 0x116f8d680, {{188.0, 158.0}, {64.0, 64.0}}
+                      StaticText, 0x109d208c0, {{154.3, 238.0}, {131.3, 18.7}}, label: 'Nothing saved yet'
+                      StaticText, 0x109d21400, {{69.0, 264.7}, {302.3, 15.3}}, label: 'Tap the heart on any space to keep it here for later.'
+                      Button, 0x109d20640, {{152.7, 296.0}, {135.0, 48.0}}, label: 'Explore spaces'
+                        StaticText, 0x109d22a80, {{176.7, 313.0}, {87.0, 14.0}}, label: 'Explore spaces'
+                      Other, 0x109d20a00, {{16.0, 846.0}, {408.0, 64.0}}
+                      Other, 0x109d20280, {{16.0, 846.0}, {408.0, 64.0}}, identifier: 'bottom_navigation_bar'
+                      Button, 0x109d221c0, {{41.3, 854.0}, {48.0, 48.0}}, identifier: 'nav_item_search_map', label: 'Explore'
+                        Image, 0x109d20b40, {{54.3, 867.0}, {22.0, 22.0}}, label: 'Explore'
+                      Button, 0x109d22e40, {{106.3, 854.0}, {105.0, 48.0}}, identifier: 'nav_item_my_favorites', label: 'Saved', Selected
+                        StaticText, 0x109d22f80, {{152.3, 868.7}, {43.0, 19.0}}, label: 'Saved'
+                      Button, 0x109d21680, {{228.7, 854.0}, {48.0, 48.0}}, identifier: 'nav_item_pro_rentals', label: 'My Rentals'
+                        Image, 0x109d20000, {{241.7, 867.0}, {22.0, 22.0}}, label: 'My Rentals'
+                      Button, 0x109d22580, {{292.7, 854.0}, {48.0, 48.0}}, identifier: 'nav_item_pro_profile', label: 'Profile'
+                        Image, 0x109d23c00, {{305.7, 867.0}, {22.0, 22.0}}, label: 'Profile'
+                      Button, 0x109d22bc0, {{354.0, 854.0}, {48.0, 48.0}}, label: 'Hide navigation'
+                        Image, 0x109d22d00, {{366.0, 866.0}, {24.0, 24.0}}, label: 'Hide navigation'
+    Window, 0x109d217c0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x109d21a40, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x109d22800, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x116f8fe80, pid: 74814, label: 'ProHost'
+Query chain:
+ →Find: Target Application 'app.geonajjar.prohost'
+  Output: {
+    Application, 0x109d21040, pid: 74814, label: 'ProHost'
+  }
