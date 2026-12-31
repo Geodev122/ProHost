@@ -79,6 +79,10 @@ final class StoreScreenshotTests: XCTestCase {
             field.tap(); sleep(1); app.typeText(password)
         } else { XCTFail("no password field"); dump(app, "fail_password") }
         if let b = byId(app, "submit_email_button", timeout: 3) { b.tap() } else { dump(app, "fail_signin_button") }
+        // The first sign-in on a cold simulator can take most of a minute (28 Dec 2026: the store picture showed "Signing in…").
+        let form = app.descendants(matching: .any).matching(identifier: "login_auth_screen").firstMatch
+        for _ in 0..<45 where form.exists { sleep(2) }
+        if form.exists { XCTFail("still on the sign-in page"); dump(app, "fail_signin_timeout") }
         settle(app, 10)
     }
 
