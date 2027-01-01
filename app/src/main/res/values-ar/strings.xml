@@ -1535,4 +1535,6 @@
     <string name="slot_host_closed">المضيف مغلق في %1$s.</string>
     <string name="slot_time_gone">لم يعد هذا الوقت متاحًا في %1$s.</string>
     <string name="slot_time_taken">حجز شخص آخر هذا الوقت في %1$s قبل قليل.</string>
+    <string name="cancelled_by_host_x">ألغاه المضيف: %1$s</string>
+    <string name="cancelled_by_prohost_x">ألغاه فريق ProHost: %1$s</string>
 </resources>

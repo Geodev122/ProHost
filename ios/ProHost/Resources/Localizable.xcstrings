@@ -3494,6 +3494,40 @@
         }
       }
     },
+    "cancelled_by_host_x": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelled by the host: %1$@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ألغاه المضيف: %1$@"
+          }
+        }
+      }
+    },
+    "cancelled_by_prohost_x": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelled by ProHost: %1$@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ألغاه فريق ProHost: %1$@"
+          }
+        }
+      }
+    },
     "cancelled_unavailable": {
       "extractionState": "manual",
       "localizations": {
@@ -5966,6 +6000,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "حذف الحساب"
+          }
+        }
+      }
+    },
+    "delete_cancels_n_bookings": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "This also cancels %1$lld open booking, and its specialist is told."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "This also cancels %1$lld open bookings, and their specialists are told."
+                }
+              }
+            }
+          }
+        },
+        "ar": {
+          "variations": {
+            "plural": {
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "سيُلغى أيضًا %1$lld حجز مفتوح ويُبلَّغ أصحابه."
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "سيُلغى أيضًا حجز واحد مفتوح ويُبلَّغ صاحبه."
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "سيُلغى أيضًا حجزان مفتوحان ويُبلَّغ صاحباهما."
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "ستُلغى أيضًا %1$lld حجوزات مفتوحة ويُبلَّغ أصحابها."
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "سيُلغى أيضًا %1$lld حجزًا مفتوحًا ويُبلَّغ أصحابها."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "سيُلغى أيضًا %1$lld حجز مفتوح ويُبلَّغ أصحابها."
+                }
+              }
+            }
           }
         }
       }

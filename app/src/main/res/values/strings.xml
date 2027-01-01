@@ -1534,4 +1534,6 @@
     <string name="slot_host_closed">The host is closed on %1$s.</string>
     <string name="slot_time_gone">That time is no longer offered on %1$s.</string>
     <string name="slot_time_taken">That time on %1$s was just booked by someone else.</string>
+    <string name="cancelled_by_host_x">Cancelled by the host: %1$s</string>
+    <string name="cancelled_by_prohost_x">Cancelled by ProHost: %1$s</string>
 </resources>

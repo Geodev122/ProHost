@@ -233,6 +233,7 @@ fun OwnerHubScreen(
     deletingSpace?.let { space ->
         OwnerDeleteListingDialog(
             listing = space,
+            openBookings = com.example.ui.components.activeBookingsFor(space.id, allBookingRequests).size,
             onDismiss = { deletingSpace = null },
             onConfirm = {
                 deletingSpace = null // closed at once: a second tap must not delete twice, and without internet no answer comes
@@ -261,6 +262,7 @@ private fun rememberListing(id: String?, spaces: List<SpaceListing>): SpaceListi
 @Composable
 private fun OwnerDeleteListingDialog(
     listing: SpaceListing,
+    openBookings: Int,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit
 ) {
@@ -269,7 +271,9 @@ private fun OwnerDeleteListingDialog(
         icon = { Icon(Icons.Default.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
         title = { Text(appString(Res.string.delete_listing)) },
         text = {
-            Text(appString(Res.string.are_you_sure_you_want_to_permanently_remov, listing.title))
+            val sure = appString(Res.string.are_you_sure_you_want_to_permanently_remov, listing.title)
+            // Deleting cancels them (listingDeleteCleanup.ts): said before, not found out after.
+            Text(if (openBookings == 0) sure else sure + "\n\n" + sharedPlural("delete_cancels_n_bookings", openBookings, openBookings))
         },
         confirmButton = {
             CustomButton(
