@@ -622,3 +622,67 @@ test("pushes follow the app language: a host whose app runs in Arabic gets the r
     await db.collection("user_profiles").doc(HOST).update({ appLanguage: "en" });
   }
 });
+
+test("marked as paid by the professional, and the host's payment reminder, reach the other side", async () => {
+  const id = "E2E-PAID";
+  await db.collection("booking_requests").doc(id).set(booking(id, SPEC2, { status: "ACCEPTED", selectedCalendarDates: WEEK2, startDate: WEEK2[0] }));
+  const host = await idTokenFor(HOST, "PRO_HOST");
+  const stranger = await idTokenFor("e2e-stranger", "SPECIALIST");
+  assert.equal((await callable("sendPaymentReminder", stranger, { bookingId: id })).error?.status, "PERMISSION_DENIED", "only the host reminds");
+  assert.ok((await callable("sendPaymentReminder", host, { bookingId: id })).result, "the host reminds");
+  const reminder = await waitFor("the reminder", hasNotification(SPEC2, "Payment Reminder", "PAYMENT_REMINDER"));
+  assert.equal(reminder.targetTab, "pro_rentals");
+  assert.equal(reminder.bookingId, id);
+  const before = (await notifications(HOST)).length;
+  await db.collection("booking_requests").doc(id).update({ paymentAcknowledgedBySpecialist: true });
+  const told = await waitFor("the host is told of the payment", async () =>
+    (await notifications(HOST)).find((n) => n.bookingId === id && /paid/i.test(`${n.title} ${n.body}`)));
+  assert.ok(told.targetTab);
+  assert.ok((await notifications(HOST)).length > before);
+  // A request that isn't accepted has nothing to remind of.
+  await db.collection("booking_requests").doc("E2E-PAID-2").set(booking("E2E-PAID-2", SPEC2));
+  assert.equal((await callable("sendPaymentReminder", host, { bookingId: "E2E-PAID-2" })).error?.status, "FAILED_PRECONDITION");
+});
+
+test("a plan about to end is told once; an auto-renewing one never; an ended one hides the places", async () => {
+  // The hourly sweep itself (it is started by the clock in the cloud), on the same database.
+  process.env.GCLOUD_PROJECT ||= PROJECT;
+  const { expirePackages } = require("../../functions/lib/packages/expirePackages.js");
+  const day = 24 * 60 * 60 * 1000;
+  const people = {
+    "e2e-ends-granted": { ownerPackageExpiryMillis: Date.now() + 2 * day },
+    "e2e-ends-canceled": { ownerPackageExpiryMillis: Date.now() + 2 * day, entitlementSource: "app_store", billingStatus: "CANCELED", appLanguage: "ar" },
+    "e2e-ends-renews": { ownerPackageExpiryMillis: Date.now() + 2 * day, entitlementSource: "app_store", billingStatus: "ACTIVE" },
+    "e2e-ends-later": { ownerPackageExpiryMillis: Date.now() + 20 * day },
+    "e2e-ended": { ownerPackageExpiryMillis: Date.now() - 1000 },
+  };
+  for (const [uid, more] of Object.entries(people)) {
+    await idTokenFor(uid, "PRO_HOST");
+    await db.collection("user_profiles").doc(uid).set({ role: "PRO_HOST", fullName: uid, email: `${uid}@e2e.test`, phone: "", ownerPackageId: "pro-montly", ...more });
+  }
+  await db.collection("workspace_listings").doc("E2E-ENDED").set({ ownerId: "e2e-ended", title: "Ended", status: "ACTIVE", isOwnerPackageLapsed: false });
+  await expirePackages.run({});
+  await expirePackages.run({});
+  const ends = async (uid) => (await notifications(uid)).filter((n) => /ends soon|ينتهي/.test(n.title));
+  assert.equal((await ends("e2e-ends-granted")).length, 1, "told once, not at every sweep");
+  assert.match((await ends("e2e-ends-granted"))[0].body, /2 day/);
+  assert.match((await ends("e2e-ends-canceled"))[0].body, /يومين/);
+  assert.equal((await ends("e2e-ends-renews")).length, 0);
+  assert.equal((await ends("e2e-ends-later")).length, 0);
+  assert.equal((await auth.getUser("e2e-ended")).customClaims.role, "SPECIALIST");
+  assert.equal((await db.collection("workspace_listings").doc("E2E-ENDED").get()).data().isOwnerPackageLapsed, true);
+  assert.ok((await notifications("e2e-ended")).some((n) => /expired/.test(n.title)));
+});
+
+test("the activity log: an app action is kept with who did it; a made-up or an admin's action is refused", async () => {
+  const token = await idTokenFor("e2e-logger", "SPECIALIST");
+  const mark = `log-${Date.now()}`;
+  assert.ok((await callable("recordClientAuditLog", token, { actionType: "RENTAL_REQUEST_SUBMITTED", details: mark, severity: "INFO" })).result);
+  const kept = (await db.collection("audit_security_logs").where("details", "==", mark).get()).docs.map((d) => d.data());
+  assert.equal(kept.length, 1);
+  assert.equal(kept[0].actionType, "RENTAL_REQUEST_SUBMITTED");
+  assert.equal(kept[0].actorEmail, "e2e-logger@e2e.test");
+  assert.ok((await callable("recordClientAuditLog", token, { actionType: "ADMIN_ROLE_GRANTED", details: mark })).error, "a server action can't be forged");
+  assert.ok((await callable("recordClientAuditLog", token, { actionType: "LEGAL_DOCUMENT_PUBLISHED", details: mark })).error, "nor an admin's");
+  assert.equal((await db.collection("audit_security_logs").where("details", "==", mark).get()).size, 1);
+});

@@ -10,6 +10,8 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onLast
@@ -228,5 +230,75 @@ class PublishFlowTest {
         assertNotNull("Publish answered", published)
         assertEquals(kept.id, published!!.id)
         keep("en-REOPENED", published!!)
+    }
+
+    private fun tapIcon(label: String) {
+        compose.onAllNodes(hasContentDescription(label) and hasClickAction()).onLast().performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitForIdle()
+    }
+
+    @Test fun `the folded details are saved, number, rules, floor, description and disciplines`() {
+        language("en")
+        wizard(draft(listOf(ListingDivisions.wholePlace("Flow office", Level2Type.OFFICE).copy(imageUrls = listOf(photo)))))
+        press(sharedText("more_details"))
+        press(sharedText("change"))
+        type(sharedText("whatsapp_number_for_booking_requests"), "71555444")
+        compose.onAllNodes(hasText(sharedText("smoking_allowed"))).onLast() // the label stands beside its switch
+        compose.onAllNodes(isToggleable()).fetchSemanticsNodes().also { assertTrue("the rules' switches: ${it.size}", it.size >= 4) }
+        val switches = compose.onAllNodes(isToggleable())
+        val n = switches.fetchSemanticsNodes().size
+        switches[n - 4].performSemanticsAction(SemanticsActions.OnClick) // smoking
+        switches[n - 2].performSemanticsAction(SemanticsActions.OnClick) // pets
+        tapIcon(sharedText("increase_floor"))
+        type(sharedText("description_x_100", 0), "Quiet rooms by the park")
+        type(sharedText("target_disciplines"), "#Speech")
+        tapIcon(sharedText("add"))
+        press(sharedText("save_draft_short"))
+        val kept = savedDraft
+        assertNotNull("saved", kept)
+        assertEquals("+961 71555444", kept!!.ownerPhone)
+        assertEquals(listOf(true, true, true, true), kept.rules.let { listOf(it.smokingAllowed, it.foodAllowed, it.petsAllowed, it.offHoursAccess) })
+        assertEquals("Quiet rooms by the park", kept.description)
+        assertTrue(kept.complementarySpecialties.toString(), "Speech" in kept.complementarySpecialties)
+    }
+
+    @Test fun `what is typed is kept by itself, and the caption says so only when it was`() {
+        language("en")
+        val kept = mutableListOf<SpaceListing>()
+        var reached = false
+        compose.setContent {
+            ProHostTheme {
+                CreateListingDialog(
+                    currentUser = host, existingDraft = null, onDismiss = {}, onListingCreated = {}, onSaveDraft = {},
+                    onAutoSaveDraft = { kept += it; reached }
+                )
+            }
+        }
+        fun after(name: String) { type(sharedText("space_name"), name); compose.mainClock.advanceTimeBy(4_000); repeat(5) { Thread.sleep(30); compose.waitForIdle() } }
+        after("My clinic")
+        assertEquals("My clinic", kept.last().title)
+        assertTrue("not saved: nothing is claimed", !shown(sharedText("draft_auto_saved")))
+        reached = true
+        after("My clinic 2")
+        assertEquals("My clinic 2", kept.last().title)
+        assertTrue("saved: the caption says it", shown(sharedText("draft_auto_saved")))
+    }
+
+    @Test fun `a room's hashtags are added, written once, and taken off`() {
+        language("en")
+        wizard(draft(listOf(Subdivision(id = "SUB-1", name = "Room 1", type = Level2Type.ROOMS, capacity = 2, imageUrls = listOf(photo), pricing = priced(RentalStrategyType.HOURLY))), RentMode.DIVIDED))
+        press(sharedText("next"))
+        press("Room 1")
+        press(sharedText("more_options"))
+        fun tag(word: String) {
+            compose.onAllNodes(hasText(sharedText("e_g_dentalclinic"), substring = true) and hasSetTextAction()).onLast().performTextReplacement(word)
+            compose.waitForIdle()
+            tapIcon(sharedText("add_hashtag"))
+        }
+        tag("#Dental"); tag("Dental"); tag("Quiet")
+        press("#Quiet")
+        press(sharedText("save_division"))
+        press(sharedText("save_draft_short"))
+        assertEquals(listOf("Dental"), savedDraft!!.subdivisions.single().hashtags)
     }
 }
