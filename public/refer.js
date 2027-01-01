@@ -204,7 +204,8 @@
   }
 
   // ---- 4. The request itself: read, initials on each page of the conditions, signature ----------------------------------------------
-  function segments(list) { return list.map(function (s) { return s[1] ? h("b", { text: s[0] }) : s[0]; }); }
+  // A price stays on one line with its dollar sign.
+  function segments(list) { return list.map(function (s) { var t = s[0].replace(/(\d) \$/g, "$1\u00a0$$"); return s[1] ? h("b", { text: t }) : t; }); }
   function block(b, d) {
     if (b.t === "table") return h("div", { class: "wide" }, table(b.rows, d));
     if (b.t === "h1" || b.t === "h2") return h(b.t, {}, segments(b.s).map(function (x) { return x.textContent || x; }));
