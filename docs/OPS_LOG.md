@@ -1752,3 +1752,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 1 Jan 2027 (owner): the app update also gets a card to apply for the incentive program (Profile, professionals and hosts). Built on
   `claude/premium-without-red-december`; nothing deployed, nothing sent to a store. Order when the owner says go: functions, rules and
   the web admin first (push to `main`), then both stores.
+- 1 Jan 2027 (owner): checked the whole app for Christmas and Red December: texts EN+AR, pictures, icons, colours, animations, notifications
+  and every rendered screen: nothing left on the release branch. Maintenance `campaignpush` (the one-off Red December push) is removed.
+  Live store read the same morning: Play (run 53115101104) and App Store (run 53115382875): prices 8.99 / 89.99 and 17.99 / 159.99, only
+  the agent-code offers active, `red-december`, REDDECEMBER and PROHOST2026 off.

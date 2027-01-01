@@ -1829,39 +1829,6 @@ async function legalnotice(db, arg) {
   await marker.set({ startedAt: now, sentAt: Date.now(), effective: iso, count: targets.length, emails, pushes });
   notice(`legalnotice: emails queued ${emails} of ${counts.withEmail}; push sent to ${pushes} of ${targets.length} accounts; a copy went to admin@`);
 }
-async function campaignpush(db, arg) {
-  const apply = String(arg || "").trim() === "apply";
-  const marker = db.collection("app_config").doc("campaign_red_december_push");
-  const sent = (await marker.get()).data();
-  if (sent && sent.sentAt) { notice(`campaignpush: already sent ${new Date(sent.sentAt).toISOString()} to ${sent.count} accounts; nothing to do`); return; }
-  const now = Date.now();
-  const snap = await db.collection("user_profiles").select("role", "ownerPackageId", "ownerPackageExpiryMillis", "entitlementSource", "fcmTokens", "fcmToken", "deviceTokens").get();
-  const counts = { profiles: snap.size, admins: 0, livePlan: 0, eligible: 0, withDevice: 0 };
-  const targets = [];
-  for (const d of snap.docs) {
-    const p = d.data();
-    if (p.role === "ADMIN") { counts.admins++; continue; }
-    const live = p.ownerPackageId && (!p.ownerPackageExpiryMillis || Number(p.ownerPackageExpiryMillis) > now);
-    if (live) { counts.livePlan++; continue; }
-    counts.eligible++;
-    const tokens = [...(Array.isArray(p.fcmTokens) ? p.fcmTokens : []), ...(p.fcmToken ? [p.fcmToken] : []), ...(Array.isArray(p.deviceTokens) ? p.deviceTokens : [])];
-    if (tokens.length) counts.withDevice++;
-    targets.push(d.id);
-  }
-  notice(`campaignpush: ${JSON.stringify(counts)} (eligible = no live plan; withDevice = at least one push token field)`);
-  if (!apply) { notice("campaignpush: dry run (code: apply sends once)"); return; }
-  const { sendPushToUser } = require(`${LIB}/lib/push`);
-  const title = "Red December 🎁 · ديسمبر الأحمر";
-  const body = "Your first year of ProHost Premium (1 listing) is free with code REDDECEMBER until 31 December. " +
-    "سنتك الأولى من ProHost Premium (مساحة واحدة) مجانًا مع الرمز REDDECEMBER حتى 31 ديسمبر.";
-  await marker.set({ startedAt: now, count: targets.length });
-  let ok = 0;
-  for (const uid of targets) {
-    try { await sendPushToUser(uid, title, body, { category: "GENERAL", targetTab: "owner_subscriptions" }); ok++; } catch (_) { /* counted below */ }
-  }
-  await marker.set({ startedAt: now, sentAt: Date.now(), count: ok, failed: targets.length - ok });
-  notice(`campaignpush: sent to ${ok} of ${targets.length} accounts (in-app + every device that allows notifications)`);
-}
 
 // The Google Play offers behind the agent codes (docs/SALES_API.md): code "<single|unlimited> <monthly %> <yearly %> [apply]" creates
 // them, "<single|unlimited> off [apply]" switches them off. Dry run without apply.
@@ -3147,7 +3114,6 @@ async function listingoptions(db) {
   else if (task === "singleprice") await singleprice(db, arg);
   else if (task === "reddecember") await reddecember(db, arg);
   else if (task === "agentoffers") await agentoffers(db, arg);
-  else if (task === "campaignpush") await campaignpush(db, arg);
   else if (task === "profilereminder") await profilereminder(db, auth, arg);
   else if (task === "clearsaves") await clearsaves(db, arg);
   else if (task === "smsauth") await smsauth(db, arg);
