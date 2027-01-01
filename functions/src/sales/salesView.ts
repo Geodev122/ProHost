@@ -34,14 +34,18 @@ export interface AccountFacts {
   authName: string | null;
 }
 
-/** B1: the minimal, masked view an agent sees before linking an account. */
-export function lookupView(a: AccountFacts, alreadyTagged: boolean) {
+/**
+ * B1: the minimal, masked view an agent sees before linking an account. The name only when [named]: the account used this agent's own
+ * code, or an admin asks. Anyone else's stays hidden, so a code typed at random tells nobody whose it is.
+ */
+export function lookupView(a: AccountFacts, alreadyTagged: boolean, named: boolean) {
   const p = a.profile ?? {};
   const name = typeof p.fullName === "string" && p.fullName.trim() ? p.fullName.trim() : (a.authName ?? "").trim();
   return {
     user_id: a.code,
     exists: true,
-    display_name: name || null,
+    display_name: (named && name) || null,
+    name_hidden: !named,
     phone_hint: phoneHint(p.phone),
     email_hint: emailHint(a.email ?? p.email),
     already_tagged: alreadyTagged,

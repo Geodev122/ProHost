@@ -1756,3 +1756,5 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   and every rendered screen: nothing left on the release branch. Maintenance `campaignpush` (the one-off Red December push) is removed.
   Live store read the same morning: Play (run 53115101104) and App Store (run 53115382875): prices 8.99 / 89.99 and 17.99 / 159.99, only
   the agent-code offers active, `red-december`, REDDECEMBER and PROHOST2026 off.
+- 1 Jan 2027 (branch `claude/incentive-join-web`, NOT live): two privacy points before joining opens. The contact form's news box starts
+  empty. `lookupUser` names an account only to the agent whose own code it used (`name_hidden` otherwise), and to an admin.

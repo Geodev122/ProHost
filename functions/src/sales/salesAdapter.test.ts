@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { LOOKUPS_PER_HOUR, runSalesOp, SalesDeps, SalesError, salesRefusal, salesSettingsFrom, STATUS_MAX, tagDecision, UserRow } from "./salesAdapter";
+import { Attribution, LOOKUPS_PER_HOUR, runSalesOp, SalesDeps, SalesError, salesRefusal, salesSettingsFrom, STATUS_MAX, tagDecision, UserRow } from "./salesAdapter";
 import { emailHint, phoneHint, userCodeOf, statusView } from "./salesView";
 import type { PaymentEvent } from "./paymentsLedger";
 import { codeBase, codeLabel, CodeRow } from "./agentCodes";
@@ -22,7 +22,7 @@ function fakeDeps(over: Partial<SalesDeps> = {}) {
     ["U-BBBBBB", user("U-BBBBBB", "uid-b")],
     ["U-CCCCCC", user("U-CCCCCC", "uid-c")],
   ]);
-  const attrs = new Map([["uid-a", { agentId: "agent-1", leadId: "lead-1" }], ["uid-c", { agentId: "agent-2", leadId: "lead-9" }]]);
+  const attrs = new Map<string, Attribution>([["uid-a", { agentId: "agent-1", leadId: "lead-1" }], ["uid-c", { agentId: "agent-2", leadId: "lead-9" }]]);
   let slots = 0;
   let inviteSlots = 0;
   const codes = new Map<string, CodeRow>();
@@ -118,11 +118,23 @@ test("every op but version needs agent_id and lead_id", async () => {
 test("B1 lookupUser: masked view by account code, never a UID", async () => {
   const { deps } = fakeDeps();
   const { result } = await runSalesOp("lookupUser", { ...CTX, user_id: "u-bbbbbb" }, deps, NOW);
-  assert.deepEqual(result, { user_id: "U-BBBBBB", exists: true, display_name: "Rima Haddad", phone_hint: "•••456", email_hint: "g***@example.com", already_tagged: false });
+  assert.deepEqual(result, { user_id: "U-BBBBBB", exists: true, display_name: null, name_hidden: true, phone_hint: "•••456", email_hint: "g***@example.com", already_tagged: false });
   assert.ok(!JSON.stringify(result).includes("uid-"));
   assert.deepEqual((await runSalesOp("lookupUser", { ...CTX, user_id: "U-ZZZZZZ" }, deps, NOW)).result, { user_id: "U-ZZZZZZ", exists: false });
   assert.equal(((await runSalesOp("lookupUser", { ...CTX, user_id: "U-CCCCCC" }, deps, NOW)).result as { already_tagged: boolean }).already_tagged, true);
   await assert.rejects(runSalesOp("lookupUser", { ...CTX, user_id: "someone@example.com" }, deps, NOW), (e: SalesError) => e.code === "bad_user_id");
+});
+
+test("B1 names an account only to the agent whose own code it used, and to an admin", async () => {
+  const { deps, attrs } = fakeDeps();
+  const look = async (who: object, code = "U-BBBBBB") => (await runSalesOp("lookupUser", { ...who, user_id: code }, deps, NOW)).result as { display_name: string | null; name_hidden: boolean };
+  const other = { agent_id: "agent-2", lead_id: "lead-9" };
+  assert.deepEqual([(await look(CTX)).display_name, (await look(CTX)).name_hidden], [null, true], "anybody's code");
+  attrs.set("uid-b", { agentId: "agent-1", leadId: "", via: "code" });
+  assert.deepEqual([(await look(CTX)).display_name, (await look(CTX)).name_hidden, (await look(other)).display_name], ["Rima Haddad", false, null]);
+  attrs.set("uid-b", { agentId: "agent-1", leadId: "lead-1", via: "tag" });
+  assert.equal((await look(CTX)).display_name, null, "typing a code and linking it isn't their using one");
+  assert.equal((await look({ ...CTX, as_admin: true })).display_name, "Rima Haddad");
 });
 
 test("B1 is rate-limited per agent", async () => {

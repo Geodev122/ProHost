@@ -48,7 +48,7 @@ Status, 14 Dec 2026:
 | Op | Args | Result |
 |---|---|---|
 | `version` | none | `{version: 1, ops: [...]}` |
-| `lookupUser` (B1) | `user_id` | `{user_id, exists: false}`, or `{user_id, exists: true, display_name, phone_hint: "•••456", email_hint: "r***@example.com", already_tagged}`. At most 120 lookups per agent per hour. `already_tagged` is a yes/no and never names the agent. |
+| `lookupUser` (B1) | `user_id` | `{user_id, exists: false}`, or `{user_id, exists: true, display_name, name_hidden, phone_hint: "•••456", email_hint: "r***@example.com", already_tagged}`. At most 120 lookups per agent per hour. `already_tagged` is a yes/no and never names the agent. `display_name` comes only when the account used this agent's own code (or with `as_admin`); otherwise it is null and `name_hidden` is true. |
 | `getStatus` (B2) | `user_ids` (≤ 100) | `{users: [...]}` in the order asked; details below. |
 | `tagAgent` (B5) | `user_id` | Links the account to the calling agent and lead: `{user_id, tagged: true, agent_id, lead_id, already, reassigned: false}`. The same agent again changes nothing (`already: true`, the first lead stays). Another agent's account: `409 conflict`, never naming them. Unknown code: `404 not_found`. |
 | `retagAgent` (B5, admin) | `user_id`, `to_agent_id`, `to_lead_id`, `reason` (≤ 200), `as_admin: true` | Moves the account to another agent; the old link is kept in the account's history. `{…, reassigned: true}`. |
