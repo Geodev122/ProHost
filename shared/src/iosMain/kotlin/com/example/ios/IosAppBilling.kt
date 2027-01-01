@@ -19,6 +19,7 @@ import com.example.ui.viewmodel.ActivePurchase
 import com.example.ui.viewmodel.AppBilling
 import com.example.ui.viewmodel.PurchaseHost
 import com.example.util.AppLog
+import com.example.util.nowMillis
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,6 +40,7 @@ class IosAppBilling(
     private val scope: CoroutineScope,
     private val repository: ProHostRepository,
     private val currentUser: StateFlow<AppUser?>,
+    private val pendingAutoPublishDraftId: StateFlow<String?>,
 ) : AppBilling {
 
     private val _products = MutableStateFlow<List<PlayProduct>>(emptyList())
@@ -51,6 +53,8 @@ class IosAppBilling(
     override val billingError: StateFlow<String?> = _error.asStateFlow()
     private val _success = MutableStateFlow<String?>(null)
     override val billingSuccess: StateFlow<String?> = _success.asStateFlow()
+    private val _info = MutableStateFlow<String?>(null)
+    override val billingInfo: StateFlow<String?> = _info.asStateFlow()
     private val _pending = MutableStateFlow(false)
     override val billingActivationPending: StateFlow<Boolean> = _pending.asStateFlow()
     private val _kycPrompt = MutableStateFlow(false)
@@ -58,6 +62,10 @@ class IosAppBilling(
 
     /** Transactions already sent to the server this session (one attempt each, like Android's purchase tokens). */
     private val verified = mutableSetOf<String>()
+
+    /** The Premium page was opened (it re-reads the plans each time), and the plans error it is showing, if any. */
+    private var premiumOpened = false
+    private var plansLoadError: String? = null
 
     init {
         store.observeStoreTransactions { tx -> scope.launch { verify(tx, fromCheckout = false, userInitiated = false) } }
@@ -69,11 +77,20 @@ class IosAppBilling(
             scope.launch {
                 // Unlimited and the single-listing tier, each as its own product, like the two Play products.
                 val mapped = AppleCatalog.asPlayProducts(products.map { it.toStoreProduct() })
-                _products.value = mapped
-                _connected.value = mapped.isNotEmpty()
-                if (mapped.isEmpty()) {
-                    AppLog.w(TAG, "StoreKit returned no ProHost products ($error)")
-                    _error.value = sharedText("app_store_plans_unavailable")
+                if (mapped.isNotEmpty()) {
+                    _products.value = mapped
+                    _connected.value = true
+                    // The plans are here: "couldn't be loaded" is no longer true.
+                    if (plansLoadError != null && _error.value == plansLoadError) _error.value = null
+                    plansLoadError = null
+                    return@launch
+                }
+                AppLog.w(TAG, "StoreKit returned no ProHost products ($error)")
+                // The app reads the plans at start: a failed read matters only once the Premium page asked for them, and only
+                // while none of them are there (a later failed read keeps the ones already shown).
+                if (premiumOpened && _products.value.isEmpty()) {
+                    plansLoadError = sharedText("app_store_plans_unavailable")
+                    _error.value = plansLoadError
                 }
             }
         }
@@ -84,6 +101,7 @@ class IosAppBilling(
     override fun clearBillingMessages() {
         _error.value = null
         _success.value = null
+        _info.value = null
     }
 
     override fun dismissBillingActivationPending() {
@@ -104,6 +122,16 @@ class IosAppBilling(
             _error.value = sharedText("app_store_plans_unavailable")
             return
         }
+        // A plan Google Play already bills: the App Store would sell a second subscription next to it (two payments).
+        val user = currentUser.value
+        if (user != null && StoreBrand.billedElsewhere(
+                user.ownerPackageId, user.entitlementSource, user.ownerPackageExpiryMillis, nowMillis(), AppStoreKind.APP_STORE
+            )
+        ) {
+            _error.value = sharedText("plan_billed_in_other_store")
+            return
+        }
+        parkPendingDraft(uid)
         val plan = PlayCatalog.planInterval(basePlanId) ?: basePlanId
         val regular = _products.value.flatMap { it.offers }.firstOrNull { it.basePlanId == basePlanId && it.offerId == null }
             ?.phases?.lastOrNull()
@@ -120,6 +148,20 @@ class IosAppBilling(
                 return@launch
             }
             purchase(basePlanId, plan, uid, signed.jws)
+        }
+    }
+
+    /** Saved before Apple's sheet opens, as on Android: the server publishes this draft when it grants the plan. */
+    private fun parkPendingDraft(uid: String) {
+        val draftId = pendingAutoPublishDraftId.value ?: return
+        scope.launch {
+            try {
+                repository.firestoreService.updateUserProfileDocument(uid, mapOf("pendingPlayPublishDraftId" to draftId))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                AppLog.w(TAG, "Draft to publish not saved: ${e.message}") // non-fatal: the listing stays a draft
+            }
         }
     }
 
@@ -143,7 +185,7 @@ class IosAppBilling(
                     1 -> Unit
                     2 -> {
                         AnalyticsTracker.premiumPurchasePending(plan)
-                        _success.value = sharedText("app_store_purchase_pending")
+                        _info.value = sharedText("app_store_purchase_pending")
                     }
                     else -> {
                         AppLog.w(TAG, "Purchase failed: ${reply.error}")
@@ -190,7 +232,10 @@ class IosAppBilling(
         }
     }
 
-    override fun retryBillingQuery(host: PurchaseHost?) = loadProducts()
+    override fun retryBillingQuery(host: PurchaseHost?) {
+        premiumOpened = true
+        loadProducts()
+    }
 
     private suspend fun applyEntitlements(transactions: List<StoreTransactionReply>, userInitiated: Boolean, force: Boolean) {
         val ours = transactions.filter { AppleCatalog.isAppleProduct(it.productId) }
@@ -243,6 +288,7 @@ class IosAppBilling(
     private suspend fun onPlanActivated(message: String) {
         _pending.value = false
         _error.value = null
+        _info.value = null
         _success.value = message
         refreshRole()
         if (currentUser.value?.canHost() == false) _kycPrompt.value = true

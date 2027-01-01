@@ -27,6 +27,19 @@ object StoreBrand {
         else -> null
     }
 
+    /**
+     * True while a plan that still grants today is billed by another store than this [device]'s (the person changed phone type).
+     * Buying here would then be a second subscription next to the first, so nothing is sold: the page sends to the store that bills it.
+     */
+    fun billedElsewhere(
+        planId: String?, entitlementSource: String?, expiryMillis: Long?, nowMillis: Long, device: AppStoreKind = current
+    ): Boolean {
+        val store = storeOf(entitlementSource) ?: return false
+        if (planId == null || PlayCatalog.isForcedUpgrade(planId)) return false
+        val live = expiryMillis == null || expiryMillis == 0L || expiryMillis > nowMillis
+        return live && store != device
+    }
+
     /** Where "Manage subscription" goes for a plan from [entitlementSource] on a [device]. */
     fun manageRoute(entitlementSource: String?, device: AppStoreKind = current): ManageRoute {
         val store = storeOf(entitlementSource) ?: device

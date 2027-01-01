@@ -1,18 +1,20 @@
 package com.example.ui.util
 
-import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.atStartOfDayIn
+import platform.Foundation.*
 
-private val MONTHS = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+/** Seconds between 1 January 1970 and 1 January 2001, NSDate's reference date. */
+private const val REFERENCE_DATE_SECONDS = 978_307_200.0
 
+/** NSDateFormatter reads the same patterns; null = the phone's locale, which carries the app's language (month names in Arabic). */
 actual fun formatMillisDate(millis: Long, pattern: String, languageTag: String?): String {
-    val d = Instant.fromEpochMilliseconds(millis).toLocalDateTime(TimeZone.currentSystemDefault()).date
-    return pattern
-        .replace("yyyy", d.year.toString())
-        .replace("MMM", MONTHS[d.monthNumber - 1])
-        .replace("d", d.dayOfMonth.toString())
+    val formatter = NSDateFormatter()
+    formatter.locale = if (languageTag == null) NSLocale.currentLocale else NSLocale(localeIdentifier = languageTag)
+    // A phone set to another calendar must still show the year the store bills in.
+    NSCalendar.calendarWithIdentifier(NSCalendarIdentifierGregorian)?.let { formatter.calendar = it }
+    formatter.dateFormat = pattern
+    return formatter.stringFromDate(NSDate(timeIntervalSinceReferenceDate = millis / 1000.0 - REFERENCE_DATE_SECONDS))
 }
 
 actual fun parseMillisDate(text: String, pattern: String, languageTag: String?): Long? =

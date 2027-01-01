@@ -441,7 +441,7 @@ fun SpecialistProfileScreen(
                                     ) {
                                         ProMetricTile(
                                             title = appString(Res.string.active_listings),
-                                            value = "${ownerActiveListings.size}",
+                                            value = "${ownerActiveListings.count { it.status == ListingStatus.ACTIVE }}",
                                             subtitle = appString(Res.string.commercial_units_live),
                                             icon = Icons.Default.HomeWork,
                                             iconTint = MaterialTheme.colorScheme.secondary,
@@ -449,7 +449,7 @@ fun SpecialistProfileScreen(
                                         )
                                         ProMetricTile(
                                             title = appString(Res.string.tenant_inquiries),
-                                            value = "${ownerIncomingRequests.size}",
+                                            value = "${com.example.ui.util.HostStats.shownRequests(ownerIncomingRequests)}",
                                             subtitle = appString(Res.string.applications_received),
                                             icon = Icons.Default.Inbox,
                                             iconTint = MaterialTheme.colorScheme.primary,

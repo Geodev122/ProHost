@@ -1453,6 +1453,38 @@
     <string name="srv_payment_processing">Your payment is still being processed by Google Play. Your plan activates as soon as it completes.</string>
     <string name="srv_subscription_expired">This subscription has already expired.</string>
     <string name="srv_purchase_other_account">This App Store purchase belongs to another ProHost account.</string>
+    <string name="plan_billed_in_other_store">This plan was bought in a different app store and is billed there. Change or cancel it there, so you don't pay twice.</string>
+    <string name="plan_renews_automatically">Renews automatically</string>
+    <string name="plan_switch_yearly_now_keeps_time">You pay the yearly price now and your year starts today. The unused time of your current plan is added to it, so it renews in about a year plus that time.</string>
+    <string name="plan_switch_now_time_credited">Starts now. Google Play turns the unused time of your current plan into time on the new one; you pay the new price when that time ends.</string>
+    <string name="plan_switch_now_app_store">Starts now. You pay the new price today and the App Store refunds the unused part of your current plan.</string>
+    <string name="plan_x_ends_in_x">'%1$s' ends in %2$s. It won't renew, and your listings are hidden after that.</string>
+    <string name="requests_accepted_x">Accepted (%1$s)</string>
+    <string name="requests_declined_x">Declined (%1$s)</string>
+    <string name="no_accepted_requests">No accepted requests</string>
+    <string name="no_declined_requests">No declined requests</string>
+    <string name="play_plans_not_returned">Premium plans aren't available right now. Make sure the app was installed from Google Play and you're signed in to the Play Store, then try again.</string>
+    <string name="play_plans_load_failed">Couldn't load Premium plans from Google Play. Check your connection and try again.</string>
+    <string name="play_offer_gone">This promo isn't available for your Google Play account any more.</string>
+    <string name="play_plan_no_offer">This plan has no active offer in Google Play yet. Please try again later.</string>
+    <string name="play_no_connection">Couldn't reach Google Play. Check your connection and try again.</string>
+    <string name="play_billing_unavailable">Google Play billing isn't available on this device or account.</string>
+    <string name="play_plan_unavailable">This plan isn't available right now.</string>
+    <string name="play_already_subscribed">You already have this subscription.</string>
+    <string name="play_wrong_install">Purchases only work in the app installed from Google Play. Please update from the Play Store.</string>
+    <string name="play_store_outdated">Your Google Play app doesn't support subscriptions. Please update it.</string>
+    <string name="play_purchase_failed">Google Play couldn't complete the purchase. Please try again.</string>
+    <string name="play_purchase_canceled">Purchase canceled — you weren't charged.</string>
+    <string name="play_payment_pending">Your payment is pending — your plan activates once Google Play confirms it.</string>
+    <string name="play_not_on_device">No app available to open Google Play on this device.</string>
+    <string name="srv_payment_safe">Your payment is safe. We couldn't confirm it with Google Play just now — your Pro Host plan will activate automatically within a few minutes. You don't need to pay again.</string>
+    <string name="srv_play_unknown_purchase">Google Play doesn't recognise this purchase. If you were charged, contact admin@pro-host.tech with your Google Play order number.</string>
+    <string name="srv_subscription_on_hold">This subscription is on hold or paused in Google Play. Fix the payment method or resume it in Google Play › Payments &amp; subscriptions.</string>
+    <string name="srv_old_plan">This Google Play purchase is for an older ProHost plan that is no longer offered. Subscribe to ProHost Premium instead, or cancel the old plan in Google Play › Payments &amp; subscriptions.</string>
+    <string name="srv_purchase_other_account_device">This Google Play purchase was made while a different ProHost account was signed in on this device. We've alerted our team to move it to this account — no need to pay again.</string>
+    <string name="srv_purchase_linked_elsewhere">This Google Play purchase is linked to a different ProHost account. We've alerted our team to review it — no need to pay again.</string>
+    <string name="srv_app_store_unverified">This App Store purchase couldn't be verified.</string>
+    <string name="srv_not_premium">This purchase isn't ProHost Premium.</string>
     <plurals name="x_dates">
         <item quantity="one">%1$s • 1 date</item>
         <item quantity="other">%1$s • %2$d dates</item>
@@ -1532,5 +1564,25 @@
     <plurals name="plan_n_years">
         <item quantity="one">%1$d year</item>
         <item quantity="other">%1$d years</item>
+    </plurals>
+    <plurals name="plan_x_renews_in_days">
+        <item quantity="one">%1$s — renews in %2$d day</item>
+        <item quantity="other">%1$s — renews in %2$d days</item>
+    </plurals>
+    <plurals name="plan_x_ends_in_days">
+        <item quantity="one">%1$s — ends in %2$d day</item>
+        <item quantity="other">%1$s — ends in %2$d days</item>
+    </plurals>
+    <plurals name="active_leases_count">
+        <item quantity="one">%1$d Active Lease</item>
+        <item quantity="other">%1$d Active Leases</item>
+    </plurals>
+    <plurals name="days_left_count">
+        <item quantity="one">%1$d Day Left</item>
+        <item quantity="other">%1$d Days Left</item>
+    </plurals>
+    <plurals name="total_requests_count">
+        <item quantity="one">%1$d Total Request</item>
+        <item quantity="other">%1$d Total Requests</item>
     </plurals>
 </resources>

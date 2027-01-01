@@ -40,8 +40,12 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.data.model.*
+import com.example.data.billing.AppStoreKind
+import com.example.data.billing.PlanSwitch
+import com.example.data.billing.PlanSwitchTiming
 import com.example.data.billing.PlayCatalog
 import com.example.data.billing.PlayOfferText
+import com.example.data.billing.StoreBrand
 import com.example.ui.components.ProHostAlertBanner
 import com.example.ui.components.ShimmerLoadingCard
 import com.example.ui.components.ProHostAlertSeverity
@@ -78,6 +82,7 @@ import com.example.shared.resources.this_usually_takes_a_few_seconds_taking_to
 import com.example.shared.resources.you_have_a_saved_draft_waiting_on_a_subscr
 import com.example.shared.resources.your_plan
 import com.example.ui.util.appString
+import com.example.ui.util.AppDates
 import com.example.ui.util.PlanTerms
 import com.example.ui.util.sharedPlural
 import com.example.ui.util.sharedText
@@ -108,6 +113,7 @@ fun OwnerSubscriptionsScreen(
     }
     val billingError by viewModel.platformBilling.billingError.collectAsState()
     val billingSuccess by viewModel.platformBilling.billingSuccess.collectAsState()
+    val billingInfo by viewModel.platformBilling.billingInfo.collectAsState()
     val storeProducts by viewModel.platformBilling.playProducts.collectAsState()
     // A sales agent's code: with one active, the store's new-customer offer for it shows on the plan cards (AgentOffer).
     val agentCode by viewModel.agentCode.collectAsState()
@@ -137,11 +143,15 @@ fun OwnerSubscriptionsScreen(
         purchaseHost?.let { viewModel.platformBilling.showBillingInAppMessages(it) }
     }
 
-    // SO3: Play branded chime when a purchase completes (billingSuccess transitions to non-null).
+    // SO3: Play branded chime when a purchase completes (billingSuccess transitions to non-null); a cancelled or pending
+    // payment is billingInfo: told, never celebrated.
     // The banners sit at the top of a scrolling screen, out of view from the plan
     // cards — also toast errors so a failed tap never looks like nothing happened.
     LaunchedEffect(billingError) {
         billingError?.let { UiMessages.show(it, long = true) }
+    }
+    LaunchedEffect(billingInfo) {
+        billingInfo?.let { UiMessages.show(it, long = true) }
     }
     LaunchedEffect(billingSuccess) {
         if (billingSuccess != null) {
@@ -205,14 +215,17 @@ fun OwnerSubscriptionsScreen(
     val isLifetimeGrant = PlayCatalog.isLifetimeExpiry(expiryMillis)
     val expiryDateString = remember(expiryMillis, isLifetimeGrant) {
         if (expiryMillis != null && !isLifetimeGrant) {
-            com.example.ui.util.formatMillisDate(expiryMillis, "MMM d, yyyy", "en-US")
+            AppDates.date(expiryMillis)
         } else null
     }
     // Find the Play purchase for the current plan so we can read isAutoRenewing.
     val currentPlayPurchase = remember(playActivePurchases) {
         playActivePurchases.firstOrNull { p -> p.products.any(PlayCatalog::isSupportedProduct) }
     }
-    val isAutoRenewing = currentPlayPurchase?.isAutoRenewing ?: true
+    // The store may not return the purchase on this phone: the server's status then says whether the plan was cancelled.
+    val isAutoRenewing = currentUser?.billingStatus != "CANCELED" && (currentPlayPurchase?.isAutoRenewing ?: true)
+    // The plan was bought in the other store (the person changed phone type): this page sells nothing, it sends there.
+    val billedElsewhere = StoreBrand.billedElsewhere(currentPlanId, currentUser?.entitlementSource, expiryMillis, now)
 
     // Tablets (owner, 19 Dec 2026): the list stays full width (it scrolls from anywhere); its items sit in a centred column.
     WithReadingGutter { gutter ->
@@ -251,6 +264,7 @@ fun OwnerSubscriptionsScreen(
                 SubscriptionStatusBanner(
                     billingStatus = currentUser?.billingStatus,
                     expiryDate = expiryDateString,
+                    billingStore = StoreBrand.storeOf(currentUser?.entitlementSource) ?: StoreBrand.current,
                     onOpenPlay = purchaseHost?.let { act -> { viewModel.platformBilling.openManageSubscriptions(act, PlayCatalog.productOf(PlayCatalog.tierOf(currentUser?.ownerPackageId))) } }
                 )
 
@@ -261,6 +275,15 @@ fun OwnerSubscriptionsScreen(
                 ProHostAlertBanner(
                     message = msg,
                     severity = ProHostAlertSeverity.SUCCESS,
+                    action = { BannerDismiss { viewModel.platformBilling.clearBillingMessages() } }
+                )
+            }
+        }
+        billingInfo?.let { msg ->
+            item {
+                ProHostAlertBanner(
+                    message = msg,
+                    severity = ProHostAlertSeverity.INFO,
                     action = { BannerDismiss { viewModel.platformBilling.clearBillingMessages() } }
                 )
             }
@@ -293,13 +316,14 @@ fun OwnerSubscriptionsScreen(
                     else -> sharedPlural("plan_n_days", remainingDays, remainingDays)
                 },
                 renewOk = remainingDays != null || isLifetimeGrant,
-                listingCount = ownerSpaces.size,
+                // Published ones: a plan limits those, never drafts ("3 of 1").
+                listingCount = ownerSpaces.count { it.status == ListingStatus.ACTIVE },
                 statusLine = when {
                     currentPlanId == null -> null
                     isSubscriptionExpired -> HeroStatus(Icons.Default.Warning, sharedText("expired_your_listings_are_hidden_until_you"), HeroTone.ERROR)
                     isForcedUpgrade || isLifetimeGrant -> HeroStatus(Icons.Default.CardGiftcard, sharedText("complimentary_access_granted_by_prohost"), HeroTone.SUCCESS)
                     !isAutoRenewing && remainingDays != null -> HeroStatus(Icons.Default.EventBusy, sharedText("cancelled_access_continues_until_x", expiryDateString), HeroTone.WARNING)
-                    remainingDays != null -> HeroStatus(Icons.Default.Autorenew, sharedText("renews_automatically_via_google_play"), HeroTone.SUCCESS)
+                    remainingDays != null -> HeroStatus(Icons.Default.Autorenew, sharedText(if (billedElsewhere) "plan_renews_automatically" else "renews_automatically_via_google_play"), HeroTone.SUCCESS)
                     else -> null
                 }
             )
@@ -404,8 +428,9 @@ fun OwnerSubscriptionsScreen(
                     modifier = Modifier.padding(start = 4.dp)
                 )
             } else {
-                // A live store subscription (Google Play or, on iPhone, the App Store).
-                val hasLivePlaySubscription = currentUser?.entitlementSource in setOf("google_play", "app_store") &&
+                // A live store subscription (Google Play or, on iPhone, the App Store). An ended plan leaves its source on the
+                // profile but no plan id: that person subscribes again like anyone else.
+                val hasLivePlaySubscription = currentPlanId != null && currentUser?.entitlementSource in setOf("google_play", "app_store") &&
                     !isForcedUpgrade && !isSubscriptionExpired
                 val currentKind = currentPlanId?.let { PlayOfferText.kindOf(premiumProduct, it) }
                 fun isCurrentPlan(id: String) = hasLivePlaySubscription &&
@@ -463,24 +488,32 @@ fun OwnerSubscriptionsScreen(
                     val isCurrent = isCurrentPlan(selectedPlan)
                     val selectedSummary = selectedKind?.let { offerSummaries[it] }
                         ?.takeIf { it.hasOffer && !hasLivePlaySubscription && !isCurrent }
-                    // Play: make the current plan and the options to change it obvious. Upgrades
-                    // (to yearly) apply now with credit for unused time; downgrades start at renewal.
-                    val isUpgrade = selectedKind == PlayCatalog.PlanKind.YEARLY
+                    // Play: make the current plan and the options to change it obvious. What a switch does, and when, comes
+                    // from the same rule the checkout uses (PlanSwitch).
+                    val currentTier = PlayCatalog.tierOf(currentPlanId)
+                    val targetTier = PlayCatalog.tierOf(selectedPlan)
+                    val switchTiming = PlanSwitch.timing(currentTier, currentKind, targetTier, selectedKind)
+                    // A switch of tier names it: "Switch to Monthly" says nothing to someone who already pays monthly.
+                    val switchTarget = if (targetTier == currentTier) selectedBadge
+                        else sharedText(if (targetTier == PlayCatalog.PlanTier.SINGLE) "tier_one_listing" else "tier_unlimited_listings") + " · " + selectedBadge
                     val actionLabel = when {
                         isForcedUpgrade -> sharedText("included_in_your_access")
+                        billedElsewhere -> sharedText("manage_subscription")
                         isCurrent -> sharedText("your_current_plan")
-                        hasLivePlaySubscription -> sharedText("switch_to_x", selectedBadge)
+                        hasLivePlaySubscription -> sharedText("switch_to_x", switchTarget)
                         isSubscriptionExpired -> sharedText("renew_x", selectedBadge)
                         selectedSummary?.trialSpan != null && selectedSummary.introSpan == null -> sharedText("start_free_trial_x", selectedBadge)
                         selectedSummary?.discountPercent != null -> sharedText("get_x_off_x", selectedSummary.discountPercent, selectedBadge)
                         else -> sharedText("subscribe_x", selectedBadge)
                     }
-                    val enabled = !isForcedUpgrade && !isCurrent
+                    val enabled = !isForcedUpgrade && !isCurrent && !billedElsewhere
                     Button(
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            if (billedElsewhere) {
+                                purchaseHost?.let { viewModel.platformBilling.openManageSubscriptions(it, PlayCatalog.productOf(currentTier)) }
                             // KYC gate before Google Play (photo, verified phone, address).
-                            if (currentUser?.canHost() == false) {
+                            } else if (currentUser?.canHost() == false) {
                                 pendingBasePlanId = selectedPlan
                                 showKycDialog = true
                             } else if (purchaseHost != null) {
@@ -489,7 +522,7 @@ fun OwnerSubscriptionsScreen(
                                 UiMessages.show(sharedText("cannot_launch_google_play_on_this_device"))
                             }
                         },
-                        enabled = enabled,
+                        enabled = enabled || billedElsewhere,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                         shape = Radius.Md,
                         colors = ProHostButtonDefaults.buttonColors(
@@ -497,7 +530,14 @@ fun OwnerSubscriptionsScreen(
                             contentColor = MaterialTheme.colorScheme.onSecondary
                         )
                     ) {
-                        Icon(if (enabled) Icons.Default.WorkspacePremium else Icons.Default.Verified, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(
+                            when {
+                                billedElsewhere -> Icons.Default.Settings
+                                enabled -> Icons.Default.WorkspacePremium
+                                else -> Icons.Default.Verified
+                            },
+                            contentDescription = null, modifier = Modifier.size(18.dp)
+                        )
                         Spacer(modifier = Modifier.width(Spacing.sm))
                         Text(actionLabel, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                     }
@@ -510,11 +550,18 @@ fun OwnerSubscriptionsScreen(
                     // A plan switch is charged the plain base plan (OfferChoice.BasePlanOnly), so its terms are too.
                     val terms = PlanTerms.describe(PlayOfferText.phases(premiumProduct, selectedPlan, basePlanOnly = hasLivePlaySubscription).orEmpty())
                     val notes = buildList {
+                        if (billedElsewhere) add(sharedText("plan_billed_in_other_store"))
                         if (enabled && terms != null) add(sharedText("x_renews_automatically_until_you_cancel_vi", terms))
                         if (enabled && hasLivePlaySubscription) add(
-                            if (isUpgrade) sharedText("you_pay_the_yearly_price_now_and_your_year") +
-                                sharedText("your_current_month_are_added_to_it_by_goog")
-                            else expiryDateString?.let { sharedText("plan_switch_starts_on_x", it) } ?: sharedText("plan_switch_starts_at_renewal")
+                            when (switchTiming) {
+                                PlanSwitchTiming.FULL_PRICE_NOW ->
+                                    if (currentKind == PlayCatalog.PlanKind.YEARLY) sharedText("plan_switch_yearly_now_keeps_time")
+                                    else sharedText("you_pay_the_yearly_price_now_and_your_year") + sharedText("your_current_month_are_added_to_it_by_goog")
+                                PlanSwitchTiming.TIME_CREDITED_NOW -> sharedText("plan_switch_now_time_credited")
+                                PlanSwitchTiming.REFUNDED_NOW -> sharedText("plan_switch_now_app_store")
+                                PlanSwitchTiming.AT_RENEWAL ->
+                                    expiryDateString?.let { sharedText("plan_switch_starts_on_x", it) } ?: sharedText("plan_switch_starts_at_renewal")
+                            }
                         )
                         if (enabled && !hasLivePlaySubscription && PlayOfferText.trialLabel(premiumProduct, selectedPlan) != null) add(
                             sharedText("no_charge_during_the_free_trial_cancel_in") +
@@ -875,7 +922,7 @@ fun PlanExplainer(summary: PlayOfferText.OfferSummary, hasOffer: Boolean) {
         return
     }
     val startsAt = remember(summary) {
-        com.example.ui.util.formatMillisDate(PlayOfferText.regularPriceStartsAt(com.example.util.nowMillis(), summary.introPeriods), "MMM d, yyyy")
+        AppDates.date(PlayOfferText.regularPriceStartsAt(com.example.util.nowMillis(), summary.introPeriods))
     }
     val recurring = PlanTerms.price(summary.recurring)
     val intro = summary.introSpan?.let(PlanTerms::span)
@@ -908,7 +955,7 @@ private fun RenewalExplainer(summary: PlayOfferText.OfferSummary) {
     val renewsAt = remember(summary) {
         // The plain base plan has a single (recurring) phase: the first renewal is one period from today.
         val period = when (summary.recurringPeriod) { "year" -> "P1Y"; "week" -> "P1W"; "day" -> "P1D"; else -> "P1M" }
-        com.example.ui.util.formatMillisDate(PlayOfferText.regularPriceStartsAt(com.example.util.nowMillis(), listOf(period to 1)), "MMM d, yyyy")
+        AppDates.date(PlayOfferText.regularPriceStartsAt(com.example.util.nowMillis(), listOf(period to 1)))
     }
     val price = PlanTerms.price(summary.recurring)
     val period = PlanTerms.period(summary.recurringPeriod)
@@ -1019,6 +1066,8 @@ private fun PremiumBenefits(tier: PlayCatalog.PlanTier) {
 private fun SubscriptionStatusBanner(
     billingStatus: String?,
     expiryDate: String?,
+    /** The store that bills this plan: it may not be this phone's. */
+    billingStore: AppStoreKind,
     onOpenPlay: (() -> Unit)?
 ) {
     data class StatusCopy(
@@ -1049,7 +1098,7 @@ private fun SubscriptionStatusBanner(
         "CANCELED" -> StatusCopy(
             com.example.ui.components.ProHostAlertSeverity.WARNING,
             sharedText("subscription_canceled"),
-            com.example.data.billing.StoreBrand.text(expiryDate?.let { sharedText("plan_canceled_until_x", it) } ?: sharedText("plan_canceled_until_end")),
+            expiryDate?.let { sharedText("plan_canceled_until_x", it) } ?: sharedText("plan_canceled_until_end"),
             sharedText("resubscribe")
         )
         "PENDING" -> StatusCopy(
@@ -1066,7 +1115,7 @@ private fun SubscriptionStatusBanner(
         { TextButton(onClick = onOpenPlay) { Text(actionLabel, fontWeight = FontWeight.Bold) } }
     } else null
     com.example.ui.components.ProHostAlertBanner(
-        message = copy.message,
+        message = StoreBrand.text(copy.message, billingStore),
         title = copy.title,
         severity = copy.severity,
         action = actionContent

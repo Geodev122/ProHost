@@ -21,6 +21,9 @@ private val AR_LABELS: Map<String, String> = mapOf(
     "Day-Based" to "باليوم",
     "Day-per-Week Basis" to "على أساس يوم في الأسبوع",
     "Declined" to "مرفوض",
+    // Reasons stored on a declined request in English: the host gave none, or the server closed it.
+    "Declined by space owner" to "رفضه مالك المساحة",
+    "The requested dates have passed." to "انقضت التواريخ المطلوبة.",
     "Desk in Shared Area" to "مكتب في منطقة مشتركة",
     "Found an Alternative Space" to "وجد مساحة بديلة",
     "Full Month (Exclusive)" to "شهر كامل (حصري)",

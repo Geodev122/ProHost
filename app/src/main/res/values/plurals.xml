@@ -80,4 +80,24 @@
         <item quantity="one">%1$d year</item>
         <item quantity="other">%1$d years</item>
     </plurals>
+    <plurals name="plan_x_renews_in_days">
+        <item quantity="one">%1$s — renews in %2$d day</item>
+        <item quantity="other">%1$s — renews in %2$d days</item>
+    </plurals>
+    <plurals name="plan_x_ends_in_days">
+        <item quantity="one">%1$s — ends in %2$d day</item>
+        <item quantity="other">%1$s — ends in %2$d days</item>
+    </plurals>
+    <plurals name="active_leases_count">
+        <item quantity="one">%1$d Active Lease</item>
+        <item quantity="other">%1$d Active Leases</item>
+    </plurals>
+    <plurals name="days_left_count">
+        <item quantity="one">%1$d Day Left</item>
+        <item quantity="other">%1$d Days Left</item>
+    </plurals>
+    <plurals name="total_requests_count">
+        <item quantity="one">%1$d Total Request</item>
+        <item quantity="other">%1$d Total Requests</item>
+    </plurals>
 </resources>
