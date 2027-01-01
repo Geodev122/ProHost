@@ -268,7 +268,7 @@ class BookingsRepository(private val repo: ProHostRepository) {
         return with(repo) {
             val request = _bookingRequests.value.find { it.id == requestId } ?: return false
             val now = com.example.util.nowMillis()
-            val reason = note ?: "Declined by space owner"
+            val reason = note ?: com.example.ui.util.DeclineReason.NONE_GIVEN
 
             val success = firestoreService.updateBookingStatus(requestId, BookingRequestStatus.REJECTED, reason)
             if (!success) return false
