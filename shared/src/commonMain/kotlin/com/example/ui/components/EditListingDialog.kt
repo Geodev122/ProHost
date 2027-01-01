@@ -20,7 +20,6 @@ import com.example.ui.util.UiMessages
 import com.example.ui.viewmodel.ListingCreateResult
 import com.example.ui.viewmodel.ProHostViewModel
 import com.example.ui.util.sharedText
-import com.example.util.confirmedOrNull
 
 /**
  * The one way a host edits a listing — the Create listing wizard in edit mode, opened from My Listings (Edit)
@@ -61,13 +60,13 @@ fun EditListingDialog(space: SpaceListing, viewModel: ProHostViewModel, onDone: 
         onListingUpdated = { updated ->
             val checked = respectingBookings(updated, space.id, viewModel, opened)
             // No answer in time = no internet: the write is queued on the phone, so the wizard closes instead of waiting for ever.
-            val success = confirmedOrNull { viewModel.updateOwnerListing(checked.listing) }
+            val success = viewModel.updateListingConfirmed(checked.listing)
             // A failed save keeps the edit open (the message shows over it), so the host's changes are not lost.
             if (success != false) onDone()
             UiMessages.show(
                 when {
                     success == null -> sharedText("saved_will_send_when_online")
-                    !success -> sharedText("failed_to_update_listing_please_try_again")
+                    !success -> sharedText(viewModel.listingSaveFailureKey("failed_to_update_listing_please_try_again"))
                     checked.kept.isNotEmpty() -> sharedText("listing_saved_booked_slots_kept", checked.kept.joinToString(", "))
                     else -> sharedText("listing_updated_successfully")
                 },
@@ -100,14 +99,14 @@ fun DraftListingDialog(draft: SpaceListing?, viewModel: ProHostViewModel, onDone
     // then opens the plans: entitlements.ts publishes this same Draft the moment the payment settles (see
     // ProHostViewModel.pendingAutoPublishDraftId). Only once the save is confirmed: a failed one would leave nothing to publish.
     suspend fun keepAsDraftAndOpenPlans(listing: SpaceListing, savedKey: String) {
-        val saved = confirmedOrNull { viewModel.saveListingDraft(listing.copy(status = ListingStatus.DRAFT)) }
-        onDone()
+        val saved = viewModel.saveDraftConfirmed(listing.copy(status = ListingStatus.DRAFT))
+        if (saved != false) onDone()
         UiMessages.show(
             sharedText(
                 when (saved) {
                     null -> "saved_will_send_when_online"
                     true -> savedKey
-                    false -> "couldn_t_save_this_as_a_draft_check_your_c"
+                    false -> viewModel.listingSaveFailureKey("couldn_t_save_this_as_a_draft_check_your_c")
                 }
             ),
             long = true
@@ -131,26 +130,27 @@ fun DraftListingDialog(draft: SpaceListing?, viewModel: ProHostViewModel, onDone
         onChangeBookedPrice = if (bookings.isEmpty()) null else { { showChangePrice = true } },
         onDismiss = onDone,
         onSaveDraft = { updated ->
-            val saved = confirmedOrNull { viewModel.saveListingDraft(respectingBookings(updated, draft?.id, viewModel).listing) }
-            onDone()
+            val saved = viewModel.saveDraftConfirmed(respectingBookings(updated, draft?.id, viewModel).listing)
+            // A refused save keeps the wizard open, so nothing the host typed is lost.
+            if (saved != false) onDone()
             UiMessages.show(
                 sharedText(
                     when (saved) {
                         null -> "saved_will_send_when_online"
                         true -> "draft_saved_continue_it_anytime_from_my_li"
-                        false -> "couldn_t_save_this_draft_please_try_again"
+                        false -> viewModel.listingSaveFailureKey("couldn_t_save_this_draft_please_try_again")
                     }
                 ),
-                long = saved == null
+                long = saved != true
             )
         },
         // Silent, unlike onSaveDraft above: never closes the wizard or shows a message, only keeps the work while the host types.
         onAutoSaveDraft = { updated ->
-            confirmedOrNull { viewModel.saveListingDraft(respectingBookings(updated, draft?.id, viewModel).listing, autosave = true) } == true
+            viewModel.saveDraftConfirmed(respectingBookings(updated, draft?.id, viewModel).listing, autosave = true) == true
         },
         onListingCreated = { created ->
             val listing = respectingBookings(created, draft?.id, viewModel).listing
-            when (confirmedOrNull { viewModel.createNewSpaceListing(listing) }) {
+            when (viewModel.createListingConfirmed(listing)) {
                 null -> {
                     onDone()
                     UiMessages.show(sharedText("saved_will_send_when_online"), long = true)
@@ -161,6 +161,7 @@ fun DraftListingDialog(draft: SpaceListing?, viewModel: ProHostViewModel, onDone
                 }
                 is ListingCreateResult.NoActivePackage -> keepAsDraftAndOpenPlans(listing, "saved_as_a_draft_you_need_an_active_subscr")
                 is ListingCreateResult.PlanLimitReached -> keepAsDraftAndOpenPlans(listing, "saved_as_draft_plan_publishes_one_listing")
+                is ListingCreateResult.Refused -> UiMessages.show(sharedText("listing_save_refused"), long = true)
                 is ListingCreateResult.Failed -> UiMessages.show(sharedText("couldn_t_publish_this_listing_check_your_c"), long = true)
             }
         }

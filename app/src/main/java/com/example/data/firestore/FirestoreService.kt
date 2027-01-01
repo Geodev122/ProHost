@@ -414,6 +414,7 @@ class FirestoreService(
             true
         } catch (e: Exception) {
             Log.e(TAG, "Error updating workspace listing fields: ${e.message}", e)
+            com.example.util.SaveFailures.note(e.message)
             false
         }
     }

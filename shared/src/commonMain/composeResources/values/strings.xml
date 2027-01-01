@@ -1517,6 +1517,7 @@
     <string name="location_not_found">Couldn't find where you are. Move the map to your place instead.</string>
     <string name="months_unit">months</string>
     <string name="no_times_next_7_days">No times offered in the next 7 days.</string>
+    <string name="listing_save_refused">ProHost didn't accept this listing, so it wasn't saved. We have been told. Please try again, or write to support from your profile.</string>
     <plurals name="x_dates">
         <item quantity="one">%1$s • 1 date</item>
         <item quantity="other">%1$s • %2$d dates</item>

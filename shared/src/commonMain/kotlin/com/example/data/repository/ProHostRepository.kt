@@ -421,6 +421,8 @@ class ProHostRepository(
                     firestoreService.recordHashtagUsage(safeListing.complementarySpecialties, safeListing.governorate.name)
                 }
             }
+        } else {
+            recordListingSaveFailure("publish", safeListing)
         }
         return success
     }
@@ -442,6 +444,28 @@ class ProHostRepository(
      * same protected fields as addSpaceListing/updateSpaceListing — see their doc
      * comments — since a re-save is really an update of the existing draft document.
      */
+    /** The server's answer to the last refused listing save (SaveFailures code), for the screen's message. */
+    var lastListingSaveFailure: String? = null
+        private set
+    private val reportedSaveFailures = mutableSetOf<String>()
+
+    /**
+     * A listing the server wouldn't save leaves a record (audit log, function log, a push to the admins). It used to leave none: in
+     * December every new place was refused and nobody knew. Once per listing, step and reason, as the wizard saves while one types;
+     * ids, counts and the code only, nothing the host wrote.
+     */
+    private fun recordListingSaveFailure(stage: String, listing: SpaceListing) {
+        val code = com.example.util.SaveFailures.take()
+        lastListingSaveFailure = code
+        if (!reportedSaveFailures.add("$stage|${listing.id}|$code")) return
+        addAuditLog(
+            actionType = "LISTING_SAVE_FAILED",
+            details = "step=$stage code=$code listing=${listing.id} photos=${listing.imageUrls.size} " +
+                "divisions=${listing.subdivisions.size} app=${com.example.util.AppInfo.versionName}",
+            severity = "WARN"
+        )
+    }
+
     suspend fun saveListingDraft(listing: SpaceListing): Boolean {
         val current = _spaces.value.find { it.id == listing.id }
         val draft = listing.copy(status = ListingStatus.DRAFT).keepingServerOwnedFields(current)
@@ -457,6 +481,8 @@ class ProHostRepository(
                 details = "Draft saved: ${draft.title} (${draft.district}) by ${draft.ownerName}",
                 severity = "INFO"
             )
+        } else {
+            recordListingSaveFailure("draft", draft)
         }
         return success
     }
@@ -502,6 +528,8 @@ class ProHostRepository(
                 details = "Admin updated workspace listing #${safeUpdate.id} (${safeUpdate.title})",
                 severity = "INFO"
             )
+        } else {
+            recordListingSaveFailure("edit", safeUpdate)
         }
         return success
     }

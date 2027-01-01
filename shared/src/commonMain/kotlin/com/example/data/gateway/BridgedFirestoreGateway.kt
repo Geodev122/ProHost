@@ -100,6 +100,7 @@ class BridgedFirestoreGateway(private val bridge: FirestoreBridge) : FirestoreGa
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
+        com.example.util.SaveFailures.note(e.message)
         false
     }
 

@@ -10591,6 +10591,23 @@
         }
       }
     },
+    "listing_save_refused": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ProHost didn't accept this listing, so it wasn't saved. We have been told. Please try again, or write to support from your profile."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يقبل ProHost هذا الإعلان، فلم يُحفظ. وصلنا تنبيه بذلك. حاول مرة أخرى، أو راسل الدعم من حسابك."
+          }
+        }
+      }
+    },
     "listing_saved_booked_slots_kept": {
       "extractionState": "manual",
       "localizations": {

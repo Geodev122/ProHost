@@ -47,8 +47,33 @@ function operatingDays(schedule: Data): string[] {
   return days;
 }
 
-/** The slots the host offers on [date] (ignores bookings, closed dates and the horizon). Monthly rooms offer none here. */
+/** The hours [start, end) the host blocked on weekday [day] ("Blocked times" of the schedule); a started hour counts whole. */
+function blockedHours(schedule: Data, day: string): Array<[number, number]> {
+  const out: Array<[number, number]> = [];
+  for (const raw of arr(schedule.blackoutSlots)) {
+    const b = obj(raw);
+    if (str(b.dayOfWeek).slice(0, 3).toLowerCase() !== day.toLowerCase()) continue;
+    const start = parseHour(b.startTime);
+    let end = parseHour(b.endTime);
+    if (start === null || end === null) continue;
+    if (/^\d+:0*[1-9]/.test(str(b.endTime).trim())) end += 1;
+    if (end <= start) end = 24; // "22:00 to 06:00": blocked until the day ends
+    out.push([start, end]);
+  }
+  return out;
+}
+
+/**
+ * The slots the host offers on [date] (ignores bookings, closed dates and the horizon). Monthly rooms offer none here.
+ * Never one inside the host's blocked times, nor one that ends at or before its start (nobody can book across midnight).
+ */
 export function offeredSlots(pricing: unknown, schedule: unknown, date: string): Slot[] {
+  const blocked = blockedHours(obj(schedule), weekdayOf(date));
+  return weeklySlots(pricing, schedule, date)
+    .filter((s) => s.startHour < s.endHour && !blocked.some(([start, end]) => start < s.endHour && s.startHour < end));
+}
+
+function weeklySlots(pricing: unknown, schedule: unknown, date: string): Slot[] {
   const p = obj(pricing);
   const s = obj(schedule);
   const day = weekdayOf(date);

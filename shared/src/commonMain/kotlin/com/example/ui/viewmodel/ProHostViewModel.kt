@@ -27,6 +27,8 @@ sealed class ListingCreateResult {
     // The 1 listing plan already has a published listing (ownerListingLimit on the profile, set by the server).
     object PlanLimitReached : ListingCreateResult()
     object Failed : ListingCreateResult()
+    /** The server refused the write (not the connection): recorded, and said as such. */
+    object Refused : ListingCreateResult()
 }
 
 /**
@@ -632,7 +634,50 @@ class ProHostViewModel(
         } else {
             com.example.analytics.AnalyticsTracker.appError("listing_publish", "write_failed")
         }
-        return if (saved) ListingCreateResult.Success else ListingCreateResult.Failed
+        return when {
+            saved -> ListingCreateResult.Success
+            repository.lastListingSaveFailure == com.example.util.SaveFailures.REFUSED -> ListingCreateResult.Refused
+            else -> ListingCreateResult.Failed
+        }
+    }
+
+    /**
+     * [createNewSpaceListing], waiting at most WRITE_CONFIRM_MS: null = no answer yet, the write is queued on the phone. The write
+     * itself goes on, so one that the server refuses later (the phone back online) is still recorded and said, never lost in silence.
+     */
+    suspend fun createListingConfirmed(listing: SpaceListing): ListingCreateResult? = confirmedOrLater(
+        write = { createNewSpaceListing(listing) },
+        onLate = { if (it == ListingCreateResult.Refused || it == ListingCreateResult.Failed) UiMessages.show(sharedText("listing_save_refused"), long = true) }
+    )
+
+    /** [saveListingDraft] and [updateOwnerListing] the same way: null = not confirmed yet, and a later refusal is said. */
+    suspend fun saveDraftConfirmed(listing: SpaceListing, autosave: Boolean = false): Boolean? = confirmedOrLater(
+        write = { saveListingDraft(listing, autosave) },
+        onLate = { ok -> if (!ok && !autosave) UiMessages.show(sharedText("listing_save_refused"), long = true) }
+    )
+
+    suspend fun updateListingConfirmed(updated: SpaceListing): Boolean? = confirmedOrLater(
+        write = { updateOwnerListing(updated) },
+        onLate = { ok -> if (!ok) UiMessages.show(sharedText("listing_save_refused"), long = true) }
+    )
+
+    /** The string that says why the last listing save failed: the server refused it, or the connection. */
+    fun listingSaveFailureKey(connectionKey: String): String =
+        if (repository.lastListingSaveFailure == com.example.util.SaveFailures.REFUSED) "listing_save_refused" else connectionKey
+
+    private suspend fun <T : Any> confirmedOrLater(write: suspend () -> T, onLate: (T) -> Unit): T? {
+        val job = viewModelScope.async { write() }
+        confirmedOrNull { job.await() }?.let { return it }
+        viewModelScope.launch {
+            try {
+                onLate(job.await())
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                com.example.util.AppLog.e("ProHostVM", "A queued listing save failed", e)
+            }
+        }
+        return null
     }
 
     /** The person's own listings read from the live list: `ownerSpaces.value` stays empty while no screen collects it. */

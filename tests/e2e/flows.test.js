@@ -358,6 +358,29 @@ test("a newly published place is found in Explore by another professional (app 1
   await waitFor("the old draft in Explore", async () => (await exploreAs(seeker)).includes(OLD));
 });
 
+test("a host whose Premium was given by an admin publishes a place, and others find it in Explore", async () => {
+  const seeker = await idTokenFor("e2e-explore-seeker", "SPECIALIST");
+  const admin = await idTokenFor("e2e-grant-admin", "ADMIN");
+  const vector = JSON.parse(readFileSync(new URL("../vectors/listing-owner-write.json", import.meta.url), "utf8"));
+  for (const tier of ["unlimited", "single"]) {
+    const OWNER = `e2e-granted-${tier}`;
+    const ID = `E2E-GRANTED-${tier.toUpperCase()}`;
+    await db.collection("user_profiles").doc(OWNER).set({ role: "SPECIALIST", fullName: "granted host", email: `${OWNER}@e2e.test`, phone: "" });
+    await idTokenFor(OWNER, "SPECIALIST");
+    const granted = await callable("forceProHostUpgrade", admin, { targetUid: OWNER, tier, sendEmail: false });
+    assert.ok(granted.result, `grant ${tier}: ${JSON.stringify(granted)}`);
+    assert.equal((await auth.getUser(OWNER)).customClaims?.role, "PRO_HOST", "the account is a host");
+    const save = listingSaver(await idTokenFor(OWNER, "PRO_HOST"));
+    const draft = { ...vector.ownerWrite, id: ID, ownerId: OWNER, updatedAt: Date.now() };
+    assert.equal(await save(ID, draft), 200, `${tier}: draft`);
+    assert.equal(await save(ID, { ...draft, status: "ACTIVE", updatedAt: Date.now() }), 200, `${tier}: Publish`);
+    await waitFor(`${tier}: the place in Explore`, async () => (await exploreAs(seeker)).includes(ID));
+    await new Promise((r) => setTimeout(r, 2000));
+    const after = (await db.collection("workspace_listings").doc(ID).get()).data();
+    assert.equal(after.status, "ACTIVE", `${tier}: still live; reasons: ${JSON.stringify(after.publishBlockedReasons)}`);
+  }
+});
+
 test("a sales agent's draft: the host publishes it as an ordinary save, and the server stamps the approval once", async () => {
   const OWNER = "e2e-agent-host";
   await db.collection("user_profiles").doc(OWNER).set({ role: "PRO_HOST", fullName: "agent host", email: `${OWNER}@e2e.test`, phone: "", ownerPackageId: "pro-montly" });

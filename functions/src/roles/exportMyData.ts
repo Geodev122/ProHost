@@ -25,12 +25,13 @@ export const exportMyData = onCall({ ...runAs("admin"), timeoutSeconds: 120, mem
   const now = Date.now();
 
   const limitRef = db.collection(LIMITS).doc(uid);
-  await db.runTransaction(async (tx) => {
+  const previous = await db.runTransaction(async (tx) => {
     const last = (await tx.get(limitRef)).data()?.lastAt;
     if (typeof last === "number" && now - last < WINDOW_MS) {
       throw new HttpsError("resource-exhausted", "You can download your data once an hour. Please try again later.");
     }
     tx.set(limitRef, { lastAt: now });
+    return typeof last === "number" ? last : null;
   });
 
   const profileRef = db.collection("user_profiles").doc(uid);

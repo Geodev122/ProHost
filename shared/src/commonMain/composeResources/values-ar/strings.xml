@@ -1516,6 +1516,7 @@
     <string name="location_not_found">تعذّر تحديد موقعك. حرّك الخريطة إلى مكانك بدلًا من ذلك.</string>
     <string name="months_unit">أشهر</string>
     <string name="no_times_next_7_days">لا توجد أوقات متاحة في الأيام السبعة القادمة.</string>
+    <string name="listing_save_refused">لم يقبل ProHost هذا الإعلان، فلم يُحفظ. وصلنا تنبيه بذلك. حاول مرة أخرى، أو راسل الدعم من حسابك.</string>
     <plurals name="x_dates">
         <item quantity="zero">%1$s • لا تواريخ</item>
         <item quantity="one">%1$s • تاريخ واحد</item>
