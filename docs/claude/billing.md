@@ -153,3 +153,8 @@ plan + recurring price + date;
   must carry the server's signed eligibility (`appleOfferEligibility`), else Apple gives it to every new customer. Create the App
   Store offer only after the release with agent codes is live. Red December stays the only public promotion; `offers` in
   `asc_prepare` (removes introductory offers) runs only when named. No discount is written in the code or the texts.
+- **Never a second subscription (1 Jan 2027):** `StoreBrand.billedElsewhere` (the plan is the other store's) and `StoreBrand.waitsInStore`
+  (on hold or paused: no plan on the profile, yet the store can still charge it) make Premium sell nothing and open the store; both
+  launch functions refuse too, and deleting an account names that store. `PlanSwitch` is the one rule for what a switch charges and
+  when: the checkout's replacement mode and the sentence under the button both read it. Cancelled, pending and "already active" are
+  `billingInfo`, not success. A plan that ends by itself keeps the person signed in; only an admin's revoke or suspension cuts the session.

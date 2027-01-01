@@ -4,6 +4,13 @@ One entry per executed step, newest at the bottom. Every step names its evidence
 
 Gate tooling in place (8 Nov 2026): `Parity Gate` workflow (build + unit tests + R8 + 280-render diff vs `refs/design-shots/golden-v1047`, never deploys), `Migration Checks` (shared TS/Kotlin test vectors, parity-table check, diff-tool tests), `scripts/migration/{diff_shots,fetch_ref,compare_android_ios,export_vectors,gen_parity_table,web_smoke}`.
 
+### 1 Jan 2027 — every function of the app checked, both sides (owner; branch `claude/feature-check`, in neither store)
+- About 280 functions traced from screen to rules; faults fixed with a test each (list in `docs/OPS_LOG.md`, same day). New tests that
+  drive the real screens: `PublishFlowTest`, `PublishRefusalTest`, `BookingPageTest`, `HostPagesTest`, `TwoPhonesTest` (a host and a
+  professional over one database in memory, English and Arabic, every page opened); server: `tests/e2e/publish-payloads.test.js`.
+- Visible changes, all corrections: listing page availability and prices, reasons on My Rentals, hour and month pickers in the wizard,
+  counts on the host's pages, Arabic where English was left, iPhone dates, bell and Legal.
+
 ### 1 Jan 2027 — "Make money by referring": a request to join the incentive program (owner; on the branch, in neither store)
 - Profile page, professionals and hosts (not admins): `IncentiveProgramCard` + `IncentiveProgramSheet` (shared UI), state from the new
   callable `incentiveProgram` (`functions/src/sales/incentiveProgram.ts`, contract in `docs/SALES_API.md` "Requests to join"). The card

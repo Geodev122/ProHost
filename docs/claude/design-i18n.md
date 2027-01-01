@@ -56,3 +56,8 @@
   (light) / dark (dark) for headings.
 - The Design Screenshots harness covers screens and every sheet/dialog/form (`OVERLAYS`, `TAPS` in
   `DesignScreenshotTest`); add a new overlay there when you add one.
+- Server sentences are stored in English and translated where they are shown: `ServerTexts.kt` (the app) and
+  `functions/src/notifications/reasonTexts.ts` (pushes). `ServerReasonTextsTest` / `ServerBillingTextsTest` compare both sides, so a new
+  server sentence needs its Arabic there. Plurals use `%1$d`: a plain `%d` is not filled on iPhone.
+- iPhone formatters are installed in `IosSeams.install()` (dates, weekdays, Gregorian). A seam with only an Android version silently shows
+  its plain default on iPhone: add both, or a test.
