@@ -635,7 +635,9 @@ data class BookingRequest(
     // Server-assigned public code ("B-XXXXXX"); read-only on the client, never written back.
     val displayCode: String = "",
     /** The host's latest "Change price" on a slot this booking uses — server-written, never sent back. */
-    val lastPriceChange: BookingPriceChange? = null
+    val lastPriceChange: BookingPriceChange? = null,
+    /** Every price change of this booking, oldest first. Read only: the server writes it (changeSlotPrice). */
+    val priceChanges: List<BookingPriceChange> = emptyList()
 ) {
     val isPending: Boolean get() = status == BookingRequestStatus.PENDING
     val isAccepted: Boolean get() = status == BookingRequestStatus.ACCEPTED
@@ -787,7 +789,8 @@ data class BookingRequest(
                 attendeePackageName = data["attendeePackageName"] as? String,
                 attendeePackagePriceUsd = (data["attendeePackagePriceUsd"] as? Number)?.toDouble() ?: 0.0,
                 isDemo = data["isDemo"] as? Boolean ?: (docId.startsWith("demo-") || docId.startsWith("DEMO-")),
-                lastPriceChange = (data["lastPriceChange"] as? Map<*, *>)?.let { BookingPriceChange.fromFirestoreMap(it) }
+                lastPriceChange = (data["lastPriceChange"] as? Map<*, *>)?.let { BookingPriceChange.fromFirestoreMap(it) },
+                priceChanges = (data["priceChanges"] as? List<*>).orEmpty().mapNotNull { c -> (c as? Map<*, *>)?.let { BookingPriceChange.fromFirestoreMap(it) } }
             )
         }
     }
@@ -845,7 +848,9 @@ data class BookingPriceChange(
     val oldTotal: Double = 0.0,
     val newTotal: Double = 0.0,
     /** ISO date the new price applies from; blank when this booking's current total didn't change. */
-    val effectiveFrom: String = ""
+    val effectiveFrom: String = "",
+    /** Which slot changed ("SHIFT|MORNING"); blank in records from before 2027. */
+    val slotKey: String = ""
 ) {
     val changedTotal: Boolean get() = mode != PriceChangeMode.KEEP && newTotal != oldTotal
 
@@ -858,7 +863,8 @@ data class BookingPriceChange(
             mode = runCatching { PriceChangeMode.valueOf(data["mode"] as? String ?: "") }.getOrDefault(PriceChangeMode.KEEP),
             oldTotal = (data["oldTotal"] as? Number)?.toDouble() ?: 0.0,
             newTotal = (data["newTotal"] as? Number)?.toDouble() ?: 0.0,
-            effectiveFrom = data["effectiveFrom"] as? String ?: ""
+            effectiveFrom = data["effectiveFrom"] as? String ?: "",
+            slotKey = data["slotKey"] as? String ?: ""
         )
     }
 }

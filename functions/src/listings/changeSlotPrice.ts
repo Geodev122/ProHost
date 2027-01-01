@@ -9,7 +9,7 @@ import { lowestPriceFor } from "./listingPrices";
 import { hasEnded, todayIso } from "../bookings/bookingTerms";
 import {
   PriceBookingDoc, PriceMode, PricingDoc, SlotKind, SlotRef, TierDoc,
-  bookingUses, priceOf, reprice, round2, withSlotPrice, withTierPrice,
+  bookingUses, priceOf, reprice, round2, slotKeyOf, withSlotPrice, withTierPrice,
 } from "../bookings/priceChange";
 import "../lib/admin";
 import { runAs } from "../lib/runtimeIdentity";
@@ -220,7 +220,7 @@ export const changeSlotPrice = onCall<ChangeSlotPriceData>(runAs("billing"), asy
     const applied: Applied[] = [];
     for (const doc of bookingsSnap.docs) {
       const b = doc.data() as PriceBookingDoc & {
-        practitionerId?: string; displayCode?: string; priceChanges?: unknown[];
+        practitionerId?: string; displayCode?: string;
       };
       if (hasEnded(b, today) || !bookingUses(b, spaceId, pricing, ref)) continue;
       const requested = decisions?.[doc.id];
@@ -230,6 +230,7 @@ export const changeSlotPrice = onCall<ChangeSlotPriceData>(runAs("billing"), asy
       const change = {
         at: Date.now(),
         slotLabel: label,
+        slotKey: slotKeyOf(ref),
         oldPrice: round2(oldPrice),
         newPrice: price,
         mode,
