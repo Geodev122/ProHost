@@ -39,6 +39,9 @@
   tour lift. After changing the building, labels, chips or scene sizes run `node scripts/website/check-home3d.js` (text-only
   Playwright: overlaps, clipping, clickability, taps, overflow, script errors, reduced motion, no-JS fallback; exits 1 on a
   problem) and bump `?v=` in `index.html` and `HOME3D_VERSION` together.
+  Privacy policy (Jan 2027, not live yet): `public/privacy-ar.html` is the Arabic version, line for line; change both together. Their `{{...}}`
+  dates are written by `scripts/legal/privacy_release.py dates`, and site-deploy refuses to publish without them. The app shows the file an admin
+  uploads (`docs/legal/privacy-for-the-app.html`), not `LegalContent.kt`. Steps: `docs/legal/legal-change-notice-2027-01.md`.
   Legal text (8 Nov 2026): `public/privacy.html`, `public/terms.html` and `public/delete-account.html` are the single source; the app's in-app Privacy/Terms
   (`shared/.../legal/LegalContent.kt`, between the GENERATED markers) are produced by `python3 scripts/legal/sync_legal_content.py` (CI runs `--check`), the function copy of the
   delete page is `functions/src/legal/deleteAccountPage.ts` (a test keeps it equal), and `EFFECTIVE_DATE` (Kotlin) must equal `CURRENT_CONSENT_VERSION`
