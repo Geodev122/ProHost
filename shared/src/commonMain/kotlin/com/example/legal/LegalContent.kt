@@ -52,8 +52,9 @@ object LegalContent {
                     "providers we use (including voice-note transcription), where files are stored, and that " +
                     "STOP stops our assistant's messages but does not delete a conversation. These changes " +
                     "apply from {{PUBLISHED_DATE}} to new accounts and to anyone who asks to join the " +
-                    "incentive program, and from {{EFFECTIVE_DATE}} to existing users (at least 14 days' " +
-                    "notice, see Section 13)."
+                    "incentive program, and from {{EFFECTIVE_DATE}} to existing users. We also changed how we " +
+                    "tell you about changes: registered users get a notice when an important change is made, " +
+                    "in place of 14 days before it (see Section 13)."
                 )
             ),
             LegalSection(
@@ -557,12 +558,14 @@ object LegalContent {
             LegalSection(
                 "13. Changes to This Policy",
                 listOf(
-                    "We may update this policy at any time. We will notify registered users of material " +
-                    "changes via in-app notification or email at least fourteen (14) days before they take " +
-                    "effect (or a longer period where required by mandatory law in your jurisdiction). " +
-                    "Continued use of the platform after that date constitutes acceptance of the revised " +
-                    "policy, without prejudice to any right you have to object to a change under Section 7 or " +
-                    "to delete your account beforehand. The changes dated {{PUBLISHED_DATE}} take effect for " +
+                    "We may update this policy at any time. When we make an important change, we notify " +
+                    "registered users by in-app notification or email at the time of the change. The date of " +
+                    "the latest change is at the top of this page, and the new text applies from that date. " +
+                    "Where the law asks for more, we do more: if we want to use data we already hold for a " +
+                    "new purpose, we tell you before we do; if a change needs your consent, it applies to you " +
+                    "only after you agree, and continuing to use ProHost does not count as agreeing; and if " +
+                    "the law where you live requires a longer notice, you get it. You can always object under " +
+                    "Section 7 or delete your account. The changes dated {{PUBLISHED_DATE}} take effect for " +
                     "existing users on {{EFFECTIVE_DATE}}."
                 )
             ),

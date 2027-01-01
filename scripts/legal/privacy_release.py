@@ -2,14 +2,15 @@
 """Everything the Privacy Policy needs around its two pages (public/privacy.html in English, public/privacy-ar.html in Arabic).
 
 The pages carry {{...}} marks where the two dates go: the day the text is published, and the day it starts to apply to
-existing users (Section 13 promises them at least 14 days' notice).
+existing users. The new Section 13 gives notice when a change is made (owner, 1 Jan 2027), but the policy of November 2026 still
+promises at least 14 days, and this change falls under it unless the owner decides otherwise.
 
   python3 scripts/legal/privacy_release.py app-file
       rebuilds docs/legal/privacy-for-the-app.html: both languages in one file with full addresses. The app's own "Privacy Policy"
       shows the file an admin uploads in Admin console > Security > Legal documents, so this one has to be uploaded there the
       same day (LegalContent.kt is not what people see for this document).
   python3 scripts/legal/privacy_release.py dates 2027-01-04 2027-01-18
-      writes both dates in every place (refuses fewer than 14 days), then the consent version, LegalContent.kt and the app file.
+      writes both dates in every place (refuses fewer than 14 days, see above), then the consent version, LegalContent.kt and the app file.
   python3 scripts/legal/privacy_release.py ready
       exits 1 while a mark is left. site-deploy.yml runs it, so an undated policy can't go online.
 """
@@ -56,7 +57,7 @@ def app_file():
 
 def dates(published, effective):
     if effective < published + timedelta(days=14):
-        sys.exit(f"{effective} is fewer than 14 days after {published}: Section 13 promises at least 14")
+        sys.exit(f"{effective} is fewer than 14 days after {published}: the policy published today promises at least 14")
     en = lambda d: f"{d.day} {MONTHS_EN[d.month - 1]} {d.year}"
     ar = lambda d: f"{d.day} {MONTHS_AR[d.month - 1]} {d.year}"
     values = {"{{PUBLISHED_DATE}}": en(published), "{{EFFECTIVE_DATE}}": en(effective),

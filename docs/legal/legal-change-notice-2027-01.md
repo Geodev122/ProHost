@@ -5,7 +5,8 @@ They carry `{{...}}` marks for two dates until `scripts/legal/privacy_release.py
 `site-deploy.yml` refuses to publish while a mark is left.
 
 ## Order on the day, each on the owner's yes
-1. `python3 scripts/legal/privacy_release.py dates <published> <effective>` (at least 14 days apart), then the website goes out.
+1. `python3 scripts/legal/privacy_release.py dates <published> <effective>` (14 days apart, because
+   the policy published today still promises that; when joining opens is the owner's open decision), then the website goes out.
 2. The same hour: upload `docs/legal/privacy-for-the-app.html` in Admin console > Security > Legal documents > Privacy Policy. The
    app shows that upload, not `LegalContent.kt`.
 3. The notice below to every registered user, by email and push. Maintenance `legalnotice` sent December's once and can't be
@@ -26,6 +27,7 @@ We've updated ProHost's Privacy Policy. The main changes:
   their code.
 - It explains how we contact clinics and workspace owners ourselves, and how to say no.
 - It names more of the services we use. It also has an Arabic version.
+- From now on we tell you when an important change is made, in place of 14 days before. A change that needs your consent waits for it.
 
 The new version applies to you from {effective date}. Read it here: https://pro-host.tech/privacy
 In Arabic: https://pro-host.tech/privacy-ar
@@ -48,6 +50,7 @@ The ProHost team
 - تشمل برنامج الحوافز الجديد والاختياري: طلبات الانتساب، وصور الهوية والتوقيع، وما يستطيع المنتسب رؤيته إذا استعملت رمزه.
 - تشرح كيف نتواصل بمبادرة منا مع العيادات وأصحاب مساحات العمل، وكيف ترفض ذلك.
 - تسمّي عددًا أكبر من الخدمات التي نعتمد عليها، وصارت لها نسخة عربية.
+- من الآن فصاعدًا نبلغك عند إجراء تغيير مهم، بدلًا من إبلاغك قبله بـ14 يومًا. والتغيير الذي يحتاج إلى موافقتك ينتظرها.
 
 تسري النسخة الجديدة عليك ابتداءً من {effective date}. اقرأها هنا: https://pro-host.tech/privacy-ar
 وبالإنكليزية: https://pro-host.tech/privacy
