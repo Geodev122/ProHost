@@ -5,9 +5,12 @@ import com.example.ui.util.locationLine
 import com.example.ui.util.UiMessages
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.data.auth.isSessionRefused
 import com.example.data.auth.toUserMessage
 import com.example.data.model.*
 import com.example.data.repository.ProHostRepository
+import com.example.util.confirmedOrNull
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import com.example.ui.util.sharedText
@@ -33,6 +36,15 @@ sealed class ListingCreateResult {
  * own default timeout is up to 70s, which reads as "hung" on a splash screen).
  */
 private const val SESSION_RESTORE_TIMEOUT_MS = 15_000L
+
+/** How long the phone's own copy of the profile may still take once the server didn't answer (Firestore gives up on the server first). */
+private const val STORED_PROFILE_TIMEOUT_MS = 5_000L
+
+/** Opened without internet: how often the server is asked again to confirm the session. */
+private const val SESSION_CONFIRM_RETRY_MS = 30_000L
+
+/** Sign out waits this long for the server to forget this phone's push address; without internet it would wait for ever. */
+private const val LOGOUT_WAIT_MS = 4_000L
 
 class ProHostViewModel(
     val repository: ProHostRepository = ProHostRepository.getInstance()
@@ -68,52 +80,133 @@ class ProHostViewModel(
         _pendingRegistrationPhone.value = null
     }
 
-    init {
-        val firebaseUser = com.example.data.auth.SessionAuth.currentUser()
-        if (firebaseUser != null) {
-            viewModelScope.launch {
-                try {
-                    // Force refresh ID token to instantly pick up any server-side custom claim changes (e.g. ADMIN role promotion)
-                    kotlinx.coroutines.withContext(com.example.util.ioDispatcher) {
-                        try {
-                            com.example.data.auth.SessionAuth.refreshIdToken()
-                        } catch (e: Exception) {
-                            // Non-fatal if offline
-                        }
-                    }
+    private val _canRetrySessionRestore = MutableStateFlow(false)
+    /** True when the session couldn't be opened for lack of internet: the sign-in page then offers Retry. */
+    val canRetrySessionRestore: StateFlow<Boolean> = _canRetrySessionRestore.asStateFlow()
 
-                    val user = kotlinx.coroutines.withTimeout(SESSION_RESTORE_TIMEOUT_MS) {
-                        com.example.data.auth.completeVerifiedLogin(repository, functionsClient, firebaseUser)
-                    }
-                    // Same completeness rule every sign-in path uses. Email/Google users have
-                    // no phone until KYC, so a phone check here used to sign them out on
-                    // every cold start.
-                    if (!user.isProfileComplete()) {
-                        repository.discardIncompleteSession()
-                        _pendingRegistrationPhone.value = firebaseUser.phoneNumber.orEmpty()
-                    } else {
-                        runCatching {
-                            com.example.util.PushTokens.current()?.let { token -> repository.registerFcmToken(user.id, token) }
-                        }
-                    }
-                } catch (e: com.example.data.auth.AccountSuspendedException) {
-                    // Same handling the explicit sign-in flow uses for this exception — the
-                    // account is server-confirmed suspended, so don't leave a locally-valid
-                    // Firebase session around for the next cold start to just retry.
-                    com.example.data.auth.SessionAuth.signOut()
-                } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
-                    // Session restore took >15s — most likely a slow connection with no
-                    // cached claim. currentUser stays null → ProHostNavGraph falls through
-                    // to LoginAuthScreen, but we surface a banner so the user knows why.
-                    _sessionRestoreError.value = sharedText("session_restore_timed_out_please_sign_in_a")
+    private var sessionRestoreJob: kotlinx.coroutines.Job? = null
+
+    init {
+        // A message about the last start ends with the sign-in: it used to stay and cover Requests and Saved.
+        viewModelScope.launch {
+            repository.currentUser.collect { if (it != null) showSessionRestoreError(null) }
+        }
+        com.example.data.auth.SessionAuth.currentUser()?.let { restoreSession(it) }
+    }
+
+    fun retrySessionRestore() {
+        com.example.data.auth.SessionAuth.currentUser()?.let { restoreSession(it) }
+    }
+
+    private fun showSessionRestoreError(text: String?, canRetry: Boolean = false) {
+        _sessionRestoreError.value = text
+        _canRetrySessionRestore.value = canRetry
+    }
+
+    private fun restoreSession(firebaseUser: com.example.data.auth.SignedInUser) {
+        showSessionRestoreError(null)
+        _isRestoringSession.value = true
+        sessionRestoreJob = viewModelScope.launch {
+            // Read beside the server's answer: without internet this is the copy kept on the phone.
+            val stored = async {
+                try {
+                    repository.getUserProfile(firebaseUser.uid)
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
                 } catch (e: Exception) {
-                    // Offline with no prior custom claim, or other transient failure.
-                    // repository.currentUser stays null — LoginAuthScreen handles it.
-                } finally {
-                    _isRestoringSession.value = false
+                    null
+                }
+            }
+            val openedOffline = try {
+                completeStoredLogin(firebaseUser)
+                false
+            } catch (e: com.example.data.auth.AccountSuspendedException) {
+                endSuspendedSession()
+                false
+            } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
+                openWithoutServer(firebaseUser, e, stored)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                openWithoutServer(firebaseUser, e, stored)
+            } finally {
+                stored.cancel()
+                _isRestoringSession.value = false
+            }
+            // Signed in with the phone's copy: the server still has to confirm the role and refresh the push token.
+            while (openedOffline) {
+                kotlinx.coroutines.delay(SESSION_CONFIRM_RETRY_MS)
+                if (repository.currentUser.value?.id != firebaseUser.uid) break
+                try {
+                    completeStoredLogin(firebaseUser)
+                    break
+                } catch (e: com.example.data.auth.AccountSuspendedException) {
+                    endSuspendedSession()
+                    break
+                } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
+                    continue
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    continue
                 }
             }
         }
+    }
+
+    /** The full sign-in of the session kept on the phone, as after a fresh sign-in; at most [SESSION_RESTORE_TIMEOUT_MS]. */
+    private suspend fun completeStoredLogin(firebaseUser: com.example.data.auth.SignedInUser) {
+        val user = kotlinx.coroutines.withTimeout(SESSION_RESTORE_TIMEOUT_MS) {
+            // Force refresh ID token to instantly pick up any server-side custom claim changes (e.g. ADMIN role promotion)
+            kotlinx.coroutines.withContext(com.example.util.ioDispatcher) {
+                try {
+                    com.example.data.auth.SessionAuth.refreshIdToken()
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // Non-fatal if offline
+                }
+            }
+            com.example.data.auth.completeVerifiedLogin(repository, functionsClient, firebaseUser)
+        }
+        // Same completeness rule every sign-in path uses. Email/Google users have
+        // no phone until KYC, so a phone check here used to sign them out on
+        // every cold start.
+        if (!user.isProfileComplete()) {
+            repository.discardIncompleteSession()
+            _pendingRegistrationPhone.value = firebaseUser.phoneNumber.orEmpty()
+        }
+    }
+
+    /**
+     * The server couldn't confirm the session ([cause]). A member whose profile is kept on the phone goes into the app, as without
+     * internet any day; only a refused session, or none kept here, leaves the sign-in page, with the reason. True when it opened.
+     */
+    private suspend fun openWithoutServer(
+        firebaseUser: com.example.data.auth.SignedInUser,
+        cause: Exception,
+        stored: kotlinx.coroutines.Deferred<AppUser?>
+    ): Boolean {
+        if (repository.currentUser.value != null) return false // the sign-in itself got through before the limit
+        val stillSignedIn = runCatching { com.example.data.auth.SessionAuth.currentUser()?.uid == firebaseUser.uid }.getOrDefault(false)
+        if (!stillSignedIn || cause.isSessionRefused()) {
+            showSessionRestoreError(sharedText("err_session_unverified"))
+            return false
+        }
+        val profile = kotlinx.coroutines.withTimeoutOrNull(STORED_PROFILE_TIMEOUT_MS) { stored.await() }
+        if (profile != null && profile.isProfileComplete()) {
+            repository.openStoredSession(profile)
+            return true
+        }
+        showSessionRestoreError(sharedText("no_internet_try_again"), canRetry = true)
+        return false
+    }
+
+    /** The server said the account is suspended: no session stays on the phone, and the sign-in page says why. */
+    private suspend fun endSuspendedSession() {
+        if (repository.currentUser.value != null) repository.logout(clearRemotePushToken = false)
+        com.example.data.auth.SessionAuth.signOut()
+        showSessionRestoreError(sharedText("srv_suspended"))
     }
 
     val pricingState: StateFlow<AdminPricingState> = repository.pricingState
@@ -634,12 +727,17 @@ class ProHostViewModel(
         // FCM-token-clear write *before* signOut() invalidates the auth context —
         // previously repository.logout() launched a fire-and-forget coroutine that
         // raced against signOut() and the write often arrived with no auth.
+        sessionRestoreJob?.cancel()
         viewModelScope.launch {
-            runCatching {
-                repository.logout()
-            }.onFailure { e ->
+            try {
+                confirmedOrNull(LOGOUT_WAIT_MS) { repository.logout() }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
                 com.example.util.AppLog.w("ProHostViewModel", "logout error: ${e.message}")
             }
+            // No answer in time (no internet): signed out here all the same, never left in the account.
+            if (repository.currentUser.value != null) repository.logout(clearRemotePushToken = false)
             com.example.data.auth.SessionAuth.signOut()
             com.example.data.auth.SessionAuth.clearCredentials()
         }
@@ -692,7 +790,7 @@ class ProHostViewModel(
      */
     /** Saves the WhatsApp number (the phone step of RequirementsSheet / KycScreen); null on success, else a message. */
     suspend fun saveWhatsAppNumber(e164Phone: String, source: String = "requirements"): String? = try {
-        if (repository.saveWhatsAppNumber(e164Phone)) {
+        if (savedOrQueued { repository.saveWhatsAppNumber(e164Phone) }) {
             com.example.analytics.AnalyticsTracker.kycComplete(source)
             null
         } else sharedText("the_number_couldn_t_be_saved_check_your_co")
@@ -704,13 +802,22 @@ class ProHostViewModel(
         e.toUserMessage(sharedText("the_number_couldn_t_be_saved_please_try_ag"))
     }
 
+    /**
+     * A profile write: false when the server refused it. Without internet it stays queued on the phone and goes out later: the screen
+     * goes on (the live profile already shows it) and the person is told.
+     */
+    private suspend fun savedOrQueued(write: suspend () -> Boolean): Boolean {
+        val saved = confirmedOrNull { write() }
+        if (saved == null) UiMessages.show(sharedText("saved_will_send_when_online"), long = true)
+        return saved != false
+    }
+
     suspend fun updateProfilePhoto(file: com.example.util.PickedFile): String? {
         val uid = currentUser.value?.id ?: return sharedText("your_session_expired_please_sign_in_again_2")
         return try {
-            val url = repository.storage
-                .uploadProfilePicture(uid, file)
+            val url = com.example.util.uploadOrNull { repository.storage.uploadProfilePicture(uid, file) }
                 ?: return sharedText("the_photo_couldn_t_be_uploaded_check_your")
-            val saved = repository.updateProfilePicture(url)
+            val saved = savedOrQueued { repository.updateProfilePicture(url) }
             com.example.analytics.AnalyticsTracker.profilePhotoUpload(saved, "requirements")
             if (saved) null else sharedText("the_photo_couldn_t_be_saved_please_try_aga")
         } catch (e: kotlinx.coroutines.CancellationException) {
@@ -724,7 +831,7 @@ class ProHostViewModel(
 
     /** Saves country + city (RequirementsSheet hosting step); returns an error message or null. */
     suspend fun updateAddress(country: String, city: String): String? = try {
-        if (repository.updateAddress(country, city)) {
+        if (savedOrQueued { repository.updateAddress(country, city) }) {
             com.example.analytics.AnalyticsTracker.profileUpdate("address")
             null
         } else sharedText("your_address_couldn_t_be_saved_please_try")
@@ -735,6 +842,7 @@ class ProHostViewModel(
         sharedText("your_address_couldn_t_be_saved_please_try")
     }
 
+    /** Saves Profile details: false when refused, null when there is no internet (it stays queued on the phone and goes out later). */
     suspend fun updateProfile(
         name: String,
         specialty: String,
@@ -743,9 +851,9 @@ class ProHostViewModel(
         governorate: String,
         city: String,
         profilePictureUrl: String? = null
-    ): Boolean {
-        return repository.updateCurrentUserProfile(name, specialty, phone, country, governorate, city, profilePictureUrl)
-            .also { if (it) com.example.analytics.AnalyticsTracker.profileUpdate("profile") }
+    ): Boolean? {
+        return confirmedOrNull { repository.updateCurrentUserProfile(name, specialty, phone, country, governorate, city, profilePictureUrl) }
+            .also { if (it != false) com.example.analytics.AnalyticsTracker.profileUpdate("profile") }
     }
 
     // Fires exactly once per space-detail view (call from a LaunchedEffect(space.id),
@@ -1426,7 +1534,8 @@ class ProHostViewModel(
 
     data class BlockedPerson(val uid: String, val name: String)
 
-    fun sendReport(target: ReportTarget, reason: String, details: String, alsoBlock: Boolean, onDone: (Boolean) -> Unit) {
+    /** [onDone] gets null when the report was sent, else the message to show. */
+    fun sendReport(target: ReportTarget, reason: String, details: String, alsoBlock: Boolean, onDone: (error: String?) -> Unit) {
         viewModelScope.launch {
             val payload = mapOf(
                 "targetType" to if (target.listingId != null) "listing" else "user",
@@ -1434,8 +1543,8 @@ class ProHostViewModel(
                 "reason" to reason, "details" to details.trim(), "alsoBlock" to alsoBlock
             ).filterValues { it != null }
             val result = functionsClient.reportContent(payload)
-            result.exceptionOrNull()?.let { reportFailure((it as? Exception) ?: Exception(it), "couldn_t_send_report") }
-            onDone(result.isSuccess)
+            // Shown inside the sheet: the message bar is behind it.
+            onDone(result.exceptionOrNull()?.let { failureText((it as? Exception) ?: Exception(it), "couldn_t_send_report") })
         }
     }
 
@@ -1448,29 +1557,37 @@ class ProHostViewModel(
         }
     }
 
-    fun unblockPerson(uid: String, onDone: (Boolean) -> Unit = {}) {
+    fun unblockPerson(uid: String, onDone: (error: String?) -> Unit) {
         viewModelScope.launch {
             val result = functionsClient.unblockUser(uid)
-            result.exceptionOrNull()?.let { reportFailure((it as? Exception) ?: Exception(it), "couldn_t_unblock") }
-            onDone(result.isSuccess)
+            onDone(result.exceptionOrNull()?.let { failureText((it as? Exception) ?: Exception(it), "couldn_t_unblock") })
         }
     }
 
-    /** The signed-in user's blocked list with names (owner-readable subcollection written by the server). */
-    suspend fun loadBlockedPeople(): List<BlockedPerson> {
-        val uid = currentUser.value?.id ?: return emptyList()
+    /**
+     * The signed-in user's blocked list with names (owner-readable subcollection written by the server); null when it couldn't be
+     * read. Without internet Firestore answers with what the phone has, which may be nothing: the profile says whether that is true.
+     */
+    suspend fun loadBlockedPeople(): List<BlockedPerson>? {
+        val user = currentUser.value ?: return emptyList()
         return try {
-            repository.firestoreService.listBlockedPeople(uid).map { (id, name) -> BlockedPerson(id, name) }
+            repository.firestoreService.listBlockedPeople(user.id).map { (id, name) -> BlockedPerson(id, name) }
+                .takeUnless { it.isEmpty() && user.blockedUserIds.isNotEmpty() }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
-            reportFailure(e, "couldn_t_load_blocked")
-            emptyList()
+            failureText(e, "couldn_t_load_blocked")
+            null
         }
     }
 
-    private fun reportFailure(e: Exception, fallback: String) {
+    private fun reportFailure(e: Exception, fallback: String) = UiMessages.show(failureText(e, fallback), long = true)
+
+    /** Logs the failure and gives its message, for a sheet or page that shows it itself. */
+    private fun failureText(e: Exception, fallback: String): String {
         val english = com.example.ui.util.sharedEnglish(fallback)
         com.example.util.AppLog.e("ProHostVM", english, e)
         com.example.analytics.AnalyticsTracker.appError(com.example.analytics.AnalyticsTracker.areaKey(english), com.example.analytics.AnalyticsTracker.errorCode(e))
-        UiMessages.show(e.toUserMessage(com.example.ui.util.sharedText(fallback)), long = true)
+        return e.toUserMessage(com.example.ui.util.sharedText(fallback))
     }
 }

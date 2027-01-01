@@ -25,6 +25,8 @@ import com.example.shared.resources.Res
 import com.example.shared.resources.close
 import com.example.shared.resources.download_pdf_a5
 import com.example.shared.resources.legal
+import com.example.shared.resources.no_internet_try_again
+import com.example.shared.resources.retry
 import com.example.shared.resources.this_document_hasn_t_been_published_yet_ch
 import com.example.ui.util.appString
 
@@ -64,20 +66,28 @@ fun LegalDocumentDialog(
     // is represented by adminVersion staying null after hasCheckedAdminVersion flips true.
     var adminVersion by remember(document.id) { mutableStateOf<LegalDocumentVersion?>(null) }
     var hasCheckedAdminVersion by remember(document.id) { mutableStateOf(false) }
+    // A failed read is not "nothing published": without internet the page says so and offers Retry.
+    var loadFailed by remember(document.id) { mutableStateOf(false) }
+    var attempt by remember(document.id) { mutableStateOf(0) }
     // The re-rental template's admin-uploaded PDF (if any) — separate from
     // adminVersion above since this document's WebView body always stays the
     // Kotlin-hardcoded content; only the download button's target changes.
     var rerentalPdfVersion by remember(document.id) { mutableStateOf<LegalDocumentVersion?>(null) }
 
-    LaunchedEffect(document.id) {
-        if (isAdminManaged) {
-            adminVersion = com.example.data.repository.ProHostRepository.getInstance()
+    LaunchedEffect(document.id, attempt) {
+        if (!isAdminManaged && !isRerentalTemplate) return@LaunchedEffect
+        hasCheckedAdminVersion = false
+        loadFailed = false
+        try {
+            val version = com.example.data.repository.ProHostRepository.getInstance()
                 .getLatestLegalDocumentVersion(document.id)
-            hasCheckedAdminVersion = true
-        } else if (isRerentalTemplate) {
-            rerentalPdfVersion = com.example.data.repository.ProHostRepository.getInstance()
-                .getLatestLegalDocumentVersion(document.id)
+            if (isAdminManaged) adminVersion = version else rerentalPdfVersion = version
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            loadFailed = true // the template's own button then generates the PDF on the phone
         }
+        hasCheckedAdminVersion = true
     }
 
     Dialog(
@@ -149,6 +159,20 @@ fun LegalDocumentDialog(
                     !hasCheckedAdminVersion -> {
                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             CircularProgressIndicator()
+                        }
+                    }
+                    loadFailed -> {
+                        Column(
+                            modifier = Modifier.fillMaxSize().padding(Spacing.lg),
+                            verticalArrangement = Arrangement.Center,
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                appString(Res.string.no_internet_try_again),
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            TextButton(onClick = { attempt++ }) { Text(appString(Res.string.retry)) }
                         }
                     }
                     adminVersion == null -> {

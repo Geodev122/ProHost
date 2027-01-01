@@ -355,13 +355,8 @@ class BridgedFirestoreGateway(private val bridge: FirestoreBridge) : FirestoreGa
     }
 
     @Suppress("UNCHECKED_CAST")
-    override suspend fun getUserProfile(userId: String): Map<String, Any>? = try {
+    override suspend fun getUserProfile(userId: String): Map<String, Any>? =
         get("${c.USER_PROFILES}/$userId")?.data as Map<String, Any>?
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        null
-    }
 
     override suspend fun getPricingState(): AdminPricingState? = try {
         get("${AdminPricingState.COLLECTION_PATH}/${AdminPricingState.DOCUMENT_ID}")?.let { AdminPricingState.fromFirestoreMap(it.data) }
@@ -400,13 +395,8 @@ class BridgedFirestoreGateway(private val bridge: FirestoreBridge) : FirestoreGa
         return true
     }
 
-    override suspend fun getLatestLegalDocumentVersion(docId: String): LegalDocumentVersion? = try {
+    override suspend fun getLatestLegalDocumentVersion(docId: String): LegalDocumentVersion? =
         get("${LegalDocumentVersion.COLLECTION_PATH}/$docId")?.let { LegalDocumentVersion.fromFirestoreMap(it.data) }
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        null
-    }
 
     override suspend fun publishLegalDocumentVersion(docId: String, version: LegalDocumentVersion): Boolean = ok {
         write { bridge.setDocument("${LegalDocumentVersion.COLLECTION_PATH}/$docId", version.toFirestoreMap(), true, it) }

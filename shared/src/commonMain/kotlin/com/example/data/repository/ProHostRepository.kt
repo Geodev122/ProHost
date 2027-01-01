@@ -48,8 +48,10 @@ class ProHostRepository(
     val _isCloudConnected = MutableStateFlow(false)
     val isCloudConnected: StateFlow<Boolean> = _isCloudConnected.asStateFlow()
 
+    // What the repositories guess from their own answers. The screens read the phone's real connection instead: a booking the
+    // server refused once showed "offline", and being offline hardly ever did.
     val _isOfflineMode = MutableStateFlow(false)
-    val isOfflineMode: StateFlow<Boolean> = _isOfflineMode.asStateFlow()
+    val isOfflineMode: StateFlow<Boolean> = com.example.util.Connectivity.offline
 
     val _syncStatusMessage = MutableStateFlow<String?>("Synced with Lebanese Cloud Network")
     val syncStatusMessage: StateFlow<String?> = _syncStatusMessage.asStateFlow()
@@ -251,7 +253,7 @@ class ProHostRepository(
                 onNotificationsUpdated = { onNotificationsSynced(it) },
                 onWorkspacesError = { error ->
                     if (_spaces.value.isEmpty()) {
-                        _spacesLoadError.value = error.toUserMessage("We couldn't load workspaces. Please try again.")
+                        _spacesLoadError.value = error.toUserMessage(com.example.ui.util.sharedText("err_cant_reach_server"))
                     }
                 },
                 publicListingsLimit = publicListingsLimit,
@@ -1145,7 +1147,10 @@ class ProHostRepository(
 
     suspend fun getUserProfile(uid: String): AppUser? = profilesRepo.getUserProfile(uid = uid)
 
-    suspend fun login(uid: String, email: String, verifiedRole: UserRole): AppUser = profilesRepo.login(uid = uid, email = email, verifiedRole = verifiedRole)
+    suspend fun login(uid: String, email: String, verifiedRole: UserRole, openIncomplete: Boolean = true): AppUser =
+        profilesRepo.login(uid = uid, email = email, verifiedRole = verifiedRole, openIncomplete = openIncomplete)
+
+    fun openStoredSession(user: AppUser) = profilesRepo.openStoredSession(user = user)
 
     suspend fun logout(clearRemotePushToken: Boolean = true) = profilesRepo.logout(clearRemotePushToken = clearRemotePushToken)
 

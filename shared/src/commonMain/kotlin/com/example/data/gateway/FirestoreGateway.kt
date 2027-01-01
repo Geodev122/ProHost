@@ -62,6 +62,7 @@ interface FirestoreGateway {
     /** Signs this device out of push: removes [token] from `fcmTokens` and clears `fcmToken` when it is this device's. */
     suspend fun removeFcmToken(uid: String, token: String?, clearLatest: Boolean): Boolean
     suspend fun deleteUserProfile(userId: String): Boolean
+    /** The stored profile (without internet: the copy kept on the phone), or null when there is none. Throws when it couldn't be read. */
     suspend fun getUserProfile(userId: String): Map<String, Any>?
     suspend fun getPricingState(): AdminPricingState?
     suspend fun saveBookingRequest(booking: BookingRequest): Boolean
@@ -74,6 +75,7 @@ interface FirestoreGateway {
     ): Boolean
     suspend fun updateBookingFields(requestId: String, fields: Map<String, Any?>): Boolean
     suspend fun saveSchema(schema: SpaceArchitectureSchema): Boolean
+    /** The published version, or null when none was published. Throws when it couldn't be read. */
     suspend fun getLatestLegalDocumentVersion(docId: String): LegalDocumentVersion?
     suspend fun publishLegalDocumentVersion(docId: String, version: LegalDocumentVersion): Boolean
 

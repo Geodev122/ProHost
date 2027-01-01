@@ -50,6 +50,7 @@ import com.example.shared.resources.report_why
 import com.example.shared.resources.send_report
 import com.example.shared.resources.unblock
 import com.example.ui.util.appString
+import com.example.ui.util.sharedText
 import com.example.shared.resources.block_this_host
 import com.example.shared.resources.block_this_person
 import com.example.shared.resources.report_also_block_host
@@ -131,6 +132,7 @@ fun ReportBlockFlows(
         var details by remember { mutableStateOf("") }
         var alsoBlock by remember { mutableStateOf(false) }
         var sending by remember { mutableStateOf(false) }
+        var failure by remember { mutableStateOf<String?>(null) }
         ProHostBottomSheet(onDismissRequest = { if (!sending) onReportClose() }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
             ProHostSheetHeader(title = appString(if (isListing) Res.string.report_this_listing else Res.string.report_this_person))
             Column(
@@ -166,14 +168,17 @@ fun ReportBlockFlows(
                     Checkbox(checked = alsoBlock, onCheckedChange = null)
                     Text(appString(if (isListing) Res.string.report_also_block_host else Res.string.report_also_block_person), style = MaterialTheme.typography.bodyMedium)
                 }
+                failure?.let { ProHostAlertBanner(message = it, severity = ProHostAlertSeverity.ERROR) }
                 ProPrimaryButton(
                     text = appString(Res.string.send_report),
                     onClick = {
                         val picked = reason ?: return@ProPrimaryButton
                         sending = true
-                        viewModel.sendReport(target, picked, details, alsoBlock) { ok ->
+                        failure = null
+                        viewModel.sendReport(target, picked, details, alsoBlock) { error ->
                             sending = false
-                            if (ok) { onReportClose(); showSent = true }
+                            failure = error
+                            if (error == null) { onReportClose(); showSent = true }
                         }
                     },
                     enabled = reason != null && !sending,
@@ -219,7 +224,12 @@ fun ReportBlockFlows(
 fun BlockedPeopleSheet(viewModel: ProHostViewModel, onDismiss: () -> Unit) {
     TrackScreen("blocked_people")
     var people by remember { mutableStateOf<List<ProHostViewModel.BlockedPerson>?>(null) }
-    LaunchedEffect(Unit) { people = viewModel.loadBlockedPeople() }
+    var failure by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) {
+        val loaded = viewModel.loadBlockedPeople()
+        if (loaded == null) failure = sharedText("couldn_t_load_blocked")
+        people = loaded.orEmpty()
+    }
     ProHostBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         ProHostSheetHeader(title = appString(Res.string.blocked_people))
         Column(
@@ -227,14 +237,20 @@ fun BlockedPeopleSheet(viewModel: ProHostViewModel, onDismiss: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
             val list = people
+            failure?.let { ProHostAlertBanner(message = it, severity = ProHostAlertSeverity.ERROR) }
             when {
                 list == null -> androidx.compose.material3.CircularProgressIndicator(modifier = Modifier.padding(Spacing.md))
+                list.isEmpty() && failure != null -> Unit
                 list.isEmpty() -> Text(appString(Res.string.blocked_people_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 else -> list.forEach { person ->
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(person.name.ifBlank { appString(Res.string.blocked_person_unnamed) }, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                         TextButton(onClick = {
-                            viewModel.unblockPerson(person.uid) { ok -> if (ok) people = people?.filterNot { it.uid == person.uid } }
+                            failure = null
+                            viewModel.unblockPerson(person.uid) { error ->
+                                failure = error
+                                if (error == null) people = people?.filterNot { it.uid == person.uid }
+                            }
                         }) { Text(appString(Res.string.unblock)) }
                     }
                 }
