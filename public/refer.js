@@ -16,15 +16,15 @@
       apply: "قدّم طلب انضمام", back: "هل بدأت طلبًا من قبل؟ اكتب البريد نفسه، فتعود إلى طلبك.",
       steps: ["معلوماتك", "بريدك", "اقرأ ووقّع", "الجواب"],
       form: "معلوماتك", formLead: "اكتبها كما هي على هويتك. تنتقل تلقائيًا إلى طلبك.", fromApp: "عبّأنا ما نعرفه من حسابك في التطبيق. راجعه وأكمل الباقي.",
-      name: "الاسم كما في الهوية", id: "رقم الهوية", address: "العنوان", phone: "الهاتف", email: "البريد الإلكتروني", emailHint: "يصلك عليه رمز الآن، ثم كل الخطوات التالية.", addressHint: "المدينة، الشارع، البناية، الطابق",
+      name: "الاسم كما في الهوية", id: "رقم الهوية", address: "العنوان", phone: "الهاتف", email: "البريد الإلكتروني", emailHint: "يصلك عليه رمز الآن، ثم كل الخطوات التالية.", emailKnown: "تصلك عليه كل الخطوات التالية.", addressHint: "المدينة، الشارع، البناية، الطابق",
       keep: "لا يرى هذه المعلومات سوى صاحب البرنامج، ولا تُستعمل إلا لطلبك ولانتسابك. والطلب الذي لا توقّعه يُحذف بعد 30 يومًا.", privacy: "سياسة الخصوصية", go: "متابعة", save: "احفظ", cancel: "إلغاء", required: "هذه الخانة مطلوبة.",
       code: "أكّد بريدك", codeLead: "أرسلنا رمزًا من 6 أرقام إلى", codeLabel: "الرمز", confirm: "تأكيد", again: "أرسل رمزًا جديدًا", sent: "أرسلنا رمزًا جديدًا.", change: "غيّر البريد", spam: "لم يصل؟ انظر أيضًا في البريد غير المرغوب فيه.",
       read: "اقرأ طلبك ووقّعه", number: "رقم طلبك", edit: "عدّل معلوماتك", pdf: "افتح الطلب كملف PDF", arabicOnly: "", page: "صفحة", of: "من", draft: "نسخة تجريبية للفحص: النص لم يُعتمد بعد.",
       ini: "ضع أحرفك الأولى على هذه الصفحة", iniTitle: "ارسم أحرفك الأولى", iniLead: "مرة واحدة فقط. بعدها تكفي كبسة على كل صفحة.", iniHint: "أحرفك الأولى هنا", use: "استعملها", redo: "امسح", redraw: "أعد رسم أحرفك الأولى",
       sign: "توقيعك", signHint: "وقّع هنا بإصبعك", signed: "يظهر توقيعك هنا", owner: "يُوقَّع عند قبول الطلب", dateLater: "تاريخ الإرسال",
       where: "الموقع (اختياري)", whereLead: "يمكنك أن تضيف مكانك الآن إلى سجل التوقيع. يسألك هاتفك أولًا.", addWhere: "أضف موقعي", whereOk: "أُضيف موقعك، بدقة", meter: "مترًا", whereNo: "لم يسمح الجهاز بالموقع. يمكنك المتابعة من دونه.", dropWhere: "أزله", finding: "نحدّد موقعك…",
-      submit: "وقّع وأرسل الطلب", submitting: "نرسل طلبك…", leftPages: "بقي أن تضع أحرفك الأولى على صفحة", leftSign: "بقي توقيعك", leftAgree: "بقيت موافقتك", leftNone: "كل شيء جاهز", nextBtn: "التالي", tooSmall: "التوقيع صغير جدًا. وقّع من جديد.",
-      doneTitle: "وصل طلبك", doneLead: "أرسلنا إليك رسالة فيها رابط هذه الصفحة. لا تحتاج إلى شيء الآن.", acceptedTitle: "مبروك، قُبل طلبك!", acceptedLead: "رابط الدورة في بريدك. ابدأ متى شئت.", declinedTitle: "لم يُقبل طلبك", declinedLead: "لا يمكننا ضمّك إلى برنامج الحوافز في الوقت الحالي. إذا كان لديك سؤال، راسلنا على admin@pro-host.tech.",
+      submit: "وقّع وأرسل الطلب", submitting: "نرسل طلبك…", leftPages: "بقي أن تضع أحرفك الأولى على صفحة", leftSign: "بقي توقيعك", leftAgree: "بقيت موافقتك", leftNone: "كل شيء جاهز", nextBtn: "التالي",
+      doneTitle: "وصل طلبك", doneLead: "أرسلنا إليك رسالة فيها رابط هذه الصفحة. لا تحتاج إلى شيء الآن.", acceptedTitle: "مبروك، قُبل طلبك!", acceptedLead: "رابط الدورة في بريدك. ابدأ متى شئت.", openTitle: "مبروك، حسابك مفتوح!", openLead: "وصلتك على بريدك رسالة فيها التطبيق وكلمة المرور وكودك ورابطك.", declinedTitle: "لم يُقبل طلبك", declinedLead: "لا يمكننا ضمّك إلى برنامج الحوافز في الوقت الحالي. إذا كان لديك سؤال، راسلنا على admin@pro-host.tech.",
       way: [["طلبك موقّع ومُرسَل", ""], ["جواب صاحب البرنامج", "يصلك على بريدك."], ["الدورة", "قصيرة، عبر الإنترنت، من دون تطبيق."], ["حسابك وكودك ورابطك", "تصلك كلها في رسالة واحدة بعد نجاحك."]], accountOpen: "وصلتك على بريدك مع شهادتك.",
       copy: "نزّل نسختك الموقّعة", print: "بصمة التوقيع", printLead: "رقم خاص بتوقيعك وحده. أي تغيير في السجل يغيّره.",
       closed: "لا نستقبل طلبات جديدة حاليًا", closedLead: "عد إلى هذه الصفحة لاحقًا.", gone: "هذا الرابط لم يعد يعمل", goneLead: "اكتب بريدك من جديد في النموذج، فتعود إلى طلبك.", start: "إلى أول الصفحة", offline: "تعذّر الاتصال. تأكّد من الإنترنت وحاول من جديد.", wait: "لحظة…"
@@ -38,15 +38,15 @@
       apply: "Apply to join", back: "Started a request before? Enter the same email to go back to it.",
       steps: ["Your details", "Your email", "Read and sign", "The answer"],
       form: "Your details", formLead: "Write them as they are on your ID. They go into your request automatically.", fromApp: "We filled in what we know from your account in the app. Check it and add the rest.",
-      name: "Name as on your ID", id: "ID number", address: "Address", phone: "Phone", email: "Email", emailHint: "You get a code there now, then every next step.", addressHint: "City, street, building, floor",
+      name: "Name as on your ID", id: "ID number", address: "Address", phone: "Phone", email: "Email", emailHint: "You get a code there now, then every next step.", emailKnown: "You get every next step there.", addressHint: "City, street, building, floor",
       keep: "Only the program's owner sees these details, and they're used only for your request and your membership. A request you don't sign is deleted after 30 days.", privacy: "Privacy Policy", go: "Continue", save: "Save", cancel: "Cancel", required: "This field is needed.",
       code: "Confirm your email", codeLead: "We sent a 6-digit code to", codeLabel: "Code", confirm: "Confirm", again: "Send a new code", sent: "We sent a new code.", change: "Change the email", spam: "Didn't get it? Look in your spam folder too.",
       read: "Read and sign your request", number: "Your request number", edit: "Edit your details", pdf: "Open the request as a PDF", arabicOnly: "The request and its conditions are in Arabic, and the Arabic text is what you sign. If you don't read Arabic, have someone you trust read it with you first.", page: "Page", of: "of", draft: "Test copy: this text isn't approved yet.",
       ini: "Put your initials on this page", iniTitle: "Draw your initials", iniLead: "Only once. After that, one press on each page is enough.", iniHint: "Your initials here", use: "Use them", redo: "Clear", redraw: "Draw your initials again",
       sign: "Your signature", signHint: "Sign here with your finger", signed: "Your signature shows here", owner: "Signed when the request is accepted", dateLater: "The day you send it",
       where: "Location (optional)", whereLead: "You can add where you are now to the signing record. Your phone asks you first.", addWhere: "Add my location", whereOk: "Your location is added, within", meter: "m", whereNo: "Your device didn't allow the location. You can go on without it.", dropWhere: "Remove it", finding: "Finding your location…",
-      submit: "Sign and send the request", submitting: "Sending your request…", leftPages: "Still to do: your initials on page", leftSign: "Still to do: your signature", leftAgree: "Still to do: your agreement", leftNone: "Everything is ready", nextBtn: "Next", tooSmall: "The signature is too small. Please sign again.",
-      doneTitle: "We have your request", doneLead: "We emailed you the link to this page. There's nothing you need to do now.", acceptedTitle: "Congratulations, you're accepted!", acceptedLead: "The course's link is in your email. Start whenever you like.", declinedTitle: "Your request wasn't accepted", declinedLead: "We can't add you to the incentive program for now. If you have a question, write to admin@pro-host.tech.",
+      submit: "Sign and send the request", submitting: "Sending your request…", leftPages: "Still to do: your initials on page", leftSign: "Still to do: your signature", leftAgree: "Still to do: your agreement", leftNone: "Everything is ready", nextBtn: "Next",
+      doneTitle: "We have your request", doneLead: "We emailed you the link to this page. There's nothing you need to do now.", acceptedTitle: "Congratulations, you're accepted!", acceptedLead: "The course's link is in your email. Start whenever you like.", openTitle: "Congratulations, your account is open!", openLead: "One email has the app, your password, your code and your link.", declinedTitle: "Your request wasn't accepted", declinedLead: "We can't add you to the incentive program for now. If you have a question, write to admin@pro-host.tech.",
       way: [["Your request is signed and sent", ""], ["The owner's answer", "You get it by email."], ["The course", "Short, online, no app needed."], ["Your account, code and link", "They come in one email after you pass."]], accountOpen: "They're in your email, with your certificate.",
       copy: "Download your signed copy", print: "Signature fingerprint", printLead: "A number that belongs to your signature alone. Any change to the record changes it.",
       closed: "We aren't taking new requests right now", closedLead: "Come back to this page later.", gone: "This link no longer works", goneLead: "Enter your email again in the form to go back to your request.", start: "Back to the start", offline: "Couldn't connect. Check your internet and try again.", wait: "One moment…"
@@ -139,7 +139,7 @@
   var FIELDS = [["name", "name", "text", "name", ""], ["id_number", "id", "text", "off", "ltr"], ["address", "address", "text", "street-address", ""], ["phone", "phone", "tel", "tel", "ltr"], ["email", "email", "email", "email", "ltr"]];
   function fields(values, locked) {
     return FIELDS.map(function (f) {
-      var id = "f-" + f[0], hint = { email: w("emailHint"), address: w("addressHint") }[f[0]];
+      var id = "f-" + f[0], hint = { email: w(pass && S.fromApp ? "emailKnown" : "emailHint"), address: w("addressHint") }[f[0]];
       if (f[0] === locked) return null;
       return h("div", { class: "field" }, h("label", { for: id, text: w(f[1]) }),
         h("input", { id: id, name: f[0], type: f[2], autocomplete: f[3], class: f[4], maxlength: f[0] === "email" ? 254 : 120, value: values[f[0]] || "", required: true, on: { input: function (e) { S.draft[f[0]] = e.target.value; mark(e.target, ""); } } }),
@@ -310,8 +310,13 @@
   function left() {
     var m = missing();
     nextBar.hidden = false;
-    nextBar.replaceChildren(h("div", {}, h("p", { role: "status", text: m ? m[0] : w("leftNone") }), h("button", { class: "btn", type: "button", id: "nextbtn", text: w("nextBtn"), on: { click: function () { var x = missing(); document.getElementById(x ? x[1] : "send").scrollIntoView({ block: "center" }); } } })));
+    nextBar.replaceChildren(h("div", {}, h("p", { role: "status", text: m ? m[0] : w("leftNone") }), h("button", { class: "btn", type: "button", id: "nextbtn", text: w("nextBtn"), on: { click: goNext } })));
     if (!m) nextBar.hidden = true;
+  }
+  /* First to the top of the page that waits, to read it; then, from there, to its box for the initials. */
+  function goNext() {
+    var x = missing(), at = document.getElementById(x ? x[1] : "send"), page = at.closest(".sheet");
+    if (page && page.getBoundingClientRect().top > innerHeight * .5) window.scrollTo(0, page.getBoundingClientRect().top + window.scrollY - 76); else at.scrollIntoView({ block: "center" });
   }
   function submit(e) {
     var m = missing();
@@ -350,7 +355,7 @@
   function status() {
     S.screen = "status";
     var v = S.view, yes = v.state === "accepted", nope = v.state === "declined", c = v.course || {}, way = w("way");
-    var at = nope ? 1 : !yes ? 1 : !c.passed ? 2 : c.account ? 4 : 3, k = yes ? "accepted" : nope ? "declined" : "done";
+    var at = nope ? 1 : !yes ? 1 : !c.passed ? 2 : c.account ? 4 : 3, k = at === 4 ? "open" : yes ? "accepted" : nope ? "declined" : "done";
     show(3, [h("h1", { text: w(k + "Title") }), h("p", { class: "lead", text: w(k + "Lead") }),
       h("div", { class: "card num" }, h("div", {}, h("span", { class: "fine", text: w("number") }), h("br"), h("b", { text: v.number })), h("button", { class: "link", type: "button", id: "copy", text: w("copy"), on: { click: file } })),
       nope ? null : h("div", { class: "card" }, h("ol", { class: "way" }, way.map(function (x, i) { return h("li", { class: i < at ? "done" : i === at ? "now" : "" }, h("b", { text: x[0] }), i === 3 && at === 4 ? h("p", { text: w("accountOpen") }) : x[1] && i >= at ? h("p", { text: x[1] }) : null); }))),
