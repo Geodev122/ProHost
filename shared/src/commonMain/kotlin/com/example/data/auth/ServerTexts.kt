@@ -25,11 +25,29 @@ object ServerTexts {
         "That is already the current price." to "srv_same_price",
         "Your payment is still being processed by Google Play. Your plan activates as soon as it completes." to "srv_payment_processing",
         "This subscription has already expired." to "srv_subscription_expired",
-        "This App Store purchase belongs to another ProHost account." to "srv_purchase_other_account"
+        "This App Store purchase belongs to another ProHost account." to "srv_purchase_other_account",
+        // functions/src/billing: verifyAndRestorePurchase.ts and appleEndpoints.ts (ServerBillingTextsTest compares them with the source).
+        "Your payment is safe. We couldn't confirm it with Google Play just now — your Pro Host plan " +
+            "will activate automatically within a few minutes. You don't need to pay again." to "srv_payment_safe",
+        "Google Play doesn't recognise this purchase. If you were charged, contact admin@pro-host.tech with your " +
+            "Google Play order number." to "srv_play_unknown_purchase",
+        "This subscription is on hold or paused in Google Play. Fix the payment method or resume it in " +
+            "Google Play › Payments & subscriptions." to "srv_subscription_on_hold",
+        "This Google Play purchase is for an older ProHost plan that is no longer offered. Subscribe to ProHost Premium instead, " +
+            "or cancel the old plan in Google Play › Payments & subscriptions." to "srv_old_plan",
+        "This Google Play purchase was made while a different ProHost account was signed in on this device. " +
+            "We've alerted our team to move it to this account — no need to pay again." to "srv_purchase_other_account_device",
+        "This Google Play purchase is linked to a different ProHost account. " +
+            "We've alerted our team to review it — no need to pay again." to "srv_purchase_linked_elsewhere",
+        "This App Store purchase couldn't be verified." to "srv_app_store_unverified",
+        "This purchase isn't ProHost Premium." to "srv_not_premium"
     )
 
     /** Every string resource this map points to (a test checks that each exists in both languages). */
     val resourceNames: Set<String> get() = KEYS.values.toSet()
+
+    /** The English sentences this map knows, exactly as the server writes them. */
+    val sentences: Set<String> get() = KEYS.keys
 
     /** [message] as it may be shown: unchanged in English; in Arabic its translation, or null when there is none. */
     fun shown(message: String?): String? {

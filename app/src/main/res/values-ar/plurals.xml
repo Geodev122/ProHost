@@ -160,4 +160,44 @@
         <item quantity="many">%1$d سنة</item>
         <item quantity="other">%1$d سنة</item>
     </plurals>
+    <plurals name="plan_x_renews_in_days">
+        <item quantity="zero">%1$s — تتجدّد خلال أقل من يوم</item>
+        <item quantity="one">%1$s — تتجدّد خلال يوم واحد</item>
+        <item quantity="two">%1$s — تتجدّد خلال يومين</item>
+        <item quantity="few">%1$s — تتجدّد خلال %2$d أيام</item>
+        <item quantity="many">%1$s — تتجدّد خلال %2$d يومًا</item>
+        <item quantity="other">%1$s — تتجدّد خلال %2$d يوم</item>
+    </plurals>
+    <plurals name="plan_x_ends_in_days">
+        <item quantity="zero">%1$s — تنتهي خلال أقل من يوم</item>
+        <item quantity="one">%1$s — تنتهي خلال يوم واحد</item>
+        <item quantity="two">%1$s — تنتهي خلال يومين</item>
+        <item quantity="few">%1$s — تنتهي خلال %2$d أيام</item>
+        <item quantity="many">%1$s — تنتهي خلال %2$d يومًا</item>
+        <item quantity="other">%1$s — تنتهي خلال %2$d يوم</item>
+    </plurals>
+    <plurals name="active_leases_count">
+        <item quantity="zero">لا عقود نشطة</item>
+        <item quantity="one">عقد نشط واحد</item>
+        <item quantity="two">عقدان نشطان</item>
+        <item quantity="few">%1$d عقود نشطة</item>
+        <item quantity="many">%1$d عقدًا نشطًا</item>
+        <item quantity="other">%1$d عقد نشط</item>
+    </plurals>
+    <plurals name="days_left_count">
+        <item quantity="zero">%1$d أيام متبقية</item>
+        <item quantity="one">يوم واحد متبقٍّ</item>
+        <item quantity="two">يومان متبقيان</item>
+        <item quantity="few">%1$d أيام متبقية</item>
+        <item quantity="many">%1$d يومًا متبقيًا</item>
+        <item quantity="other">%1$d يوم متبقٍّ</item>
+    </plurals>
+    <plurals name="total_requests_count">
+        <item quantity="zero">لا طلبات</item>
+        <item quantity="one">طلب واحد إجمالًا</item>
+        <item quantity="two">طلبان إجمالًا</item>
+        <item quantity="few">%1$d طلبات إجمالًا</item>
+        <item quantity="many">%1$d طلبًا إجمالًا</item>
+        <item quantity="other">%1$d طلب إجمالًا</item>
+    </plurals>
 </resources>
