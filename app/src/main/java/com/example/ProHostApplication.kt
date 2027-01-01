@@ -41,6 +41,7 @@ class ProHostApplication : Application() {
         }
         com.example.ui.util.AndroidUiMessages.init(this)
         com.example.data.auth.AndroidCallableFailures.install()
+        com.example.util.AndroidConnectivity.install(this)
         com.example.util.AndroidAppLog.install()
         com.example.data.repository.RepositoryDefaults.firestore = { com.example.data.firestore.FirestoreService.getInstance() }
         com.example.data.repository.RepositoryDefaults.functions = { com.example.data.auth.FirebaseFunctionsClient() }

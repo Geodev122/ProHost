@@ -2,8 +2,12 @@ package com.example.ios
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.window.ComposeUIViewController
 import com.example.shared.resources.Res
 import com.example.shared.resources.manrope_bold
@@ -17,6 +21,7 @@ import com.example.ui.navigation.AppRootSlots
 import com.example.ui.navigation.ProHostAppRoot
 import com.example.ui.screens.SplashContent
 import com.example.ui.theme.ProHostThemeBase
+import com.example.ui.theme.limitedFontScale
 import com.example.ui.theme.proHostTypography
 import com.example.ui.util.AdaptiveLayout
 import org.jetbrains.compose.resources.Font
@@ -37,16 +42,24 @@ fun MainViewController(): UIViewController {
 
 @Composable
 fun ProHostIosApp() {
+    // The same text size limit as Android (FontScaleCap); sheets and dialogs take their density from here too.
+    val density = LocalDensity.current
+    val limited = remember(density) { Density(density.density, limitedFontScale(density.fontScale)) }
+    CompositionLocalProvider(LocalDensity provides limited) { ProHostIosContent() }
+}
+
+@Composable
+private fun ProHostIosContent() {
     val typography = proHostTypography(display = manropeFamily(), body = robotoFamily())
     ProHostThemeBase(darkTheme = isSystemInDarkTheme(), typography = typography) {
         val target = IosPush.pendingTarget
         ProHostAppRoot(
-            deepLinkTab = target?.tab,
-            deepLinkBookingId = target?.bookingId,
-            deepLinkSpaceId = target?.spaceId,
-            deepLinkRoomId = target?.roomId,
-            deepLinkNonce = target?.nonce ?: 0L,
-            emailVerifiedDeepLink = target?.emailVerified == true,
+            deepLinkTab = target.tab,
+            deepLinkBookingId = target.bookingId,
+            deepLinkSpaceId = target.spaceId,
+            deepLinkRoomId = target.roomId,
+            deepLinkNonce = target.nonce,
+            emailVerifiedDeepLink = target.emailVerified,
             slots = IosAppRootSlots
         )
     }
@@ -65,6 +78,18 @@ private object IosAppRootSlots : AppRootSlots {
             contentDescription = stringResource(Res.string.prohost),
             onSplashCompleted = onSplashCompleted
         )
+    }
+
+    /** The bell's notification list and the Legal menu, as on Android; the other ids are admin windows. */
+    @Composable
+    override fun DrawerDialogs(
+        dialogId: String?,
+        viewModel: com.example.ui.viewmodel.ProHostViewModel,
+        onNavigateToTab: (String) -> Unit,
+        onOpenNotification: (com.example.data.model.FCMAlert, String) -> Unit,
+        onDismiss: () -> Unit
+    ) {
+        com.example.ui.components.memberDrawerDialog(dialogId, viewModel, onNavigateToTab, onOpenNotification, onDismiss)
     }
 }
 

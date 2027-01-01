@@ -141,6 +141,9 @@ object IosPlatform {
         googleSignIn = bridge
     }
 
+    /** Swift `ConnectivityWatch`: true while the phone has no connection at all. */
+    fun connectionChanged(offline: Boolean) = com.example.util.Connectivity.report(offline)
+
     private var seamsInstalled = false
 
     /** Runs [install] once (the Compose root can be recreated). */

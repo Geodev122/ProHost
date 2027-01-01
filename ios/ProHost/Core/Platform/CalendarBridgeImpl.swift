@@ -18,7 +18,10 @@ final class CalendarBridgeImpl: NSObject, CalendarBridge, EKEventEditViewDelegat
             var utc = Calendar(identifier: .gregorian)
             utc.timeZone = TimeZone(identifier: "UTC")!
             let day = utc.dateComponents([.year, .month, .day], from: Date(timeIntervalSince1970: TimeInterval(startUtcMillis) / 1000))
-            let start = Calendar.current.date(from: day) ?? Date()
+            // Gregorian here too: with the phone's own calendar (Hijri, Buddhist) the year would be read as another one.
+            var local = Calendar(identifier: .gregorian)
+            local.timeZone = .current
+            let start = local.date(from: day) ?? Date()
             event.startDate = start
             event.endDate = start
             if monthlyCount > 1 {

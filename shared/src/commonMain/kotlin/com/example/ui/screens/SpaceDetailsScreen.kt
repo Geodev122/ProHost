@@ -79,7 +79,7 @@ import com.example.shared.resources.the_host_has_been_notified_you_ll_get_a_pu
 import com.example.shared.resources.this_host_is_on_verification_process_their
 import com.example.shared.resources.up_to_x
 import com.example.shared.resources.view_request
-import com.example.shared.resources.x_amenities_included
+import com.example.shared.resources.n_amenities_included
 import com.example.shared.resources.your_in_app_rental_request_x
 import com.example.ui.util.appPlural
 import com.example.ui.util.appString
@@ -791,7 +791,7 @@ fun SpaceDetailsScreenContent(
                     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                         ProSectionHeader(
                             title = appString(Res.string.facilities_utilities),
-                            subtitle = appString(Res.string.x_amenities_included, liveSpace.essentialFacilities.size),
+                            subtitle = appPlural(Res.plurals.n_amenities_included, liveSpace.essentialFacilities.size, liveSpace.essentialFacilities.size),
                             icon = Icons.Default.Business
                         )
 

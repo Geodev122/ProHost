@@ -14,15 +14,11 @@ import com.example.ui.navigation.ProHostAppRoot
 import com.example.ui.theme.FontScaleCap
 import com.example.ui.theme.ProHostTheme
 import com.example.util.InAppUpdateManager
+import com.example.util.LinkTarget
 
 class MainActivity : ComponentActivity() {
-    private var targetTab by mutableStateOf<String?>(null)
-    private var targetBookingId by mutableStateOf<String?>(null)
-    private var targetSpaceId by mutableStateOf<String?>(null)
-    private var targetRoomId by mutableStateOf<String?>(null)
-    // One more on every tap / link: the shell routes each tap once, even to the same screen twice.
-    private var targetNonce by mutableStateOf(0L)
-    private var emailVerifiedDeepLink by mutableStateOf(false)
+    // The last notification tap or link; the shell routes each one once, even to the same screen twice.
+    private var target by mutableStateOf(LinkTarget())
     private var inAppUpdateManager: InAppUpdateManager? = null
 
     // Text grows with the phone's setting only up to "Large" (FontScaleCap), dialogs and sheets included.
@@ -41,7 +37,9 @@ class MainActivity : ComponentActivity() {
         com.example.ui.util.AndroidPlatformActions.attach(this) // intents start from this Activity (see PlatformActions)
         // Screenshots and screen recording are allowed on purpose (owner's choice): no FLAG_SECURE.
         enableEdgeToEdge()
-        handleIncomingIntent(intent)
+        // Rebuilt (theme, language, back from the background): the intent was handled already, and reading it again jumped back
+        // to the last push or link.
+        if (savedInstanceState == null) handleIncomingIntent(intent) else target = savedInstanceState.readTarget()
         com.example.data.sales.InstallReferrerCode.readOnce(this)
 
         // Initialize Google Play In-App Updates safely
@@ -59,18 +57,37 @@ class MainActivity : ComponentActivity() {
         setContent {
             ProHostTheme {
                 ProHostAppRoot(
-                    deepLinkTab = targetTab,
-                    deepLinkBookingId = targetBookingId,
-                    deepLinkSpaceId = targetSpaceId,
-                    deepLinkRoomId = targetRoomId,
-                    deepLinkNonce = targetNonce,
-                    emailVerifiedDeepLink = emailVerifiedDeepLink,
+                    deepLinkTab = target.tab,
+                    deepLinkBookingId = target.bookingId,
+                    deepLinkSpaceId = target.spaceId,
+                    deepLinkRoomId = target.roomId,
+                    deepLinkNonce = target.nonce,
+                    emailVerifiedDeepLink = target.emailVerified,
                     inAppUpdateManager = inAppUpdateManager,
                     slots = com.example.ui.navigation.AndroidAppRootSlots
                 )
             }
         }
     }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString("target_tab", target.tab)
+        outState.putString("target_booking", target.bookingId)
+        outState.putString("target_space", target.spaceId)
+        outState.putString("target_room", target.roomId)
+        outState.putBoolean("target_email_verified", target.emailVerified)
+        outState.putLong("target_nonce", target.nonce)
+    }
+
+    private fun Bundle.readTarget() = LinkTarget(
+        tab = getString("target_tab"),
+        bookingId = getString("target_booking"),
+        spaceId = getString("target_space"),
+        roomId = getString("target_room"),
+        emailVerified = getBoolean("target_email_verified"),
+        nonce = getLong("target_nonce")
+    )
 
     override fun onResume() {
         super.onResume()
@@ -118,16 +135,6 @@ class MainActivity : ComponentActivity() {
     private fun handleIncomingIntent(intent: Intent?) {
         if (intent == null) return
         logIncomingIntent(intent)
-        targetNonce += 1
-        val tab = intent.getStringExtra("target_tab")
-        val bookingId = intent.getStringExtra("booking_id")
-        if (!tab.isNullOrBlank()) {
-            targetTab = tab
-        }
-        if (!bookingId.isNullOrBlank()) {
-            targetBookingId = bookingId
-        }
-        intent.getStringExtra("space_id")?.takeIf { it.isNotBlank() }?.let { targetSpaceId = it }
         // A tapped push marks its inbox copy read, as tapping it in the in-app notification centre does.
         intent.getStringExtra("notification_id")?.let { com.example.data.repository.ProHostRepository.getInstance().markAlertOpenedFromTray(it) }
 
@@ -135,17 +142,19 @@ class MainActivity : ComponentActivity() {
         // listing share links (pro-host.tech/listing/{spaceId}?room=, reached only through a verified App Link),
         // prohost://verify-email/success, prohost://redeem?code= (old promo links: opens Premium, the code is ignored)
         // and prohost://<tab> links from notification action buttons.
-        val route = intent.data?.let(::routeOf) ?: return
-        route.listing?.let {
-            targetSpaceId = it.spaceId
-            targetRoomId = it.roomId
-        }
-        if (route.emailVerified) emailVerifiedDeepLink = true
+        val route = intent.data?.let(::routeOf)
+        target = target.next(
+            tab = route?.tab ?: intent.getStringExtra("target_tab"),
+            bookingId = intent.getStringExtra("booking_id"),
+            spaceId = route?.listing?.spaceId ?: intent.getStringExtra("space_id"),
+            roomId = route?.listing?.roomId,
+            emailVerified = route?.emailVerified == true
+        )
+        if (route == null) return
         // A sales agent's WhatsApp join link (pro-host.tech/join/{token}): kept until the person is registered, then claimed.
         com.example.data.sales.PendingJoinLink.offer(route.joinToken, com.example.util.nowMillis())
         // A sales agent's personal link (pro-host.tech/c/{CODE}): the same, and Premium opens.
         com.example.data.sales.PendingAgentCode.offer(route.agentCode, com.example.util.nowMillis())
-        route.tab?.let { targetTab = it }
     }
 
     private fun routeOf(data: android.net.Uri) = com.example.util.DeepLinkRouter.route(

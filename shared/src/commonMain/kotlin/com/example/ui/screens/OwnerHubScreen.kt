@@ -76,6 +76,7 @@ import com.example.shared.resources.x_views
 import com.example.shared.resources.you_don_t_have_any_workspace_listings_yet
 import com.example.shared.resources.your_listings_availability
 import com.example.ui.util.appString
+import com.example.ui.util.sharedPlural
 import com.example.ui.util.sharedText
 import com.example.ui.util.AppImage
 import com.example.ui.util.appPainter

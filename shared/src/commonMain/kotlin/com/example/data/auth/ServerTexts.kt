@@ -11,6 +11,7 @@ object ServerTexts {
     private val KEYS: Map<String, String> = mapOf(
         "Too many emails requested for this address. Please wait a while and try again." to "srv_email_rate",
         "We couldn't send the email right now. Please try again in a minute." to "srv_email_not_sent",
+        "Max 3 verification emails per day. Please check your spam folder." to "srv_verification_limit",
         "This account has been suspended. Contact support for help." to "srv_suspended",
         "You've sent several reports today. Please try again tomorrow." to "srv_reports_limit",
         "This listing no longer exists." to "srv_listing_gone",

@@ -53,4 +53,16 @@ class StoreBrandTest {
         assertEquals("To switch plans, open the App Store with the Apple Account", StoreBrand.text("To switch plans, open the Play Store with the Google account", ios))
         assertEquals("ألغِ اشتراكك في App Store أولًا", StoreBrand.text("ألغِ اشتراكك في Google Play أولًا", ios))
     }
+
+    @Test
+    fun onlyAStorePlanIsCancelledBeforeDeletingTheAccount() {
+        val play = AppStoreKind.GOOGLE_PLAY
+        val apple = AppStoreKind.APP_STORE
+        assertEquals(play, StoreBrand.storeToCancelIn("google_play", "pro-yearly", play))
+        assertEquals(apple, StoreBrand.storeToCancelIn("app_store", "prohost.premium.yearly", play))
+        assertEquals("an older plan has no source: the device's store", play, StoreBrand.storeToCancelIn(null, "pro-yearly", play))
+        assertEquals(null, StoreBrand.storeToCancelIn("admin_forced", "admin_forced", play))
+        assertEquals(null, StoreBrand.storeToCancelIn(null, "admin_forced_single", apple))
+        assertEquals(null, StoreBrand.storeToCancelIn("google_play", null, play))
+    }
 }

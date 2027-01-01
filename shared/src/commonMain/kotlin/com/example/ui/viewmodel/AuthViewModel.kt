@@ -12,12 +12,14 @@ import com.example.util.PushTokens
 import com.example.data.auth.AuthGateway
 import com.example.data.auth.AuthOutcome
 import com.example.data.auth.RegistrationDetails
+import com.example.data.auth.ServerTexts
 import com.example.data.auth.SessionFinisher
 import com.example.data.auth.isCallableUnavailable
 import com.example.data.auth.toUserMessage
 import com.example.data.model.isProfileComplete
 import com.example.data.repository.ProHostRepository
 import com.example.util.PasswordRules
+import com.example.util.confirmedOrNull
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -253,13 +255,17 @@ class AuthViewModel(
             AnalyticsTracker.authError(authMethod, "suspended")
             _isAuthenticating.value = false
             auth.signOut()
-            _authErrorMessage.value = e.message
+            _authErrorMessage.value = suspendedText(e)
         } catch (e: Exception) {
             AnalyticsTracker.authError(authMethod, AnalyticsTracker.errorCode(e))
             _isAuthenticating.value = false
             _authErrorMessage.value = e.toUserMessage(sharedText("sign_in_failed_please_try_again"))
         }
     }
+
+    /** The server's suspension sentence in the app language. */
+    private fun suspendedText(e: AccountSuspendedException): String =
+        ServerTexts.shown(e.message) ?: sharedText("srv_suspended")
 
     private fun requestRegistration(onVerified: (needsRegistration: Boolean) -> Unit) {
         AnalyticsTracker.registrationStart(authMethod)
@@ -280,12 +286,15 @@ class AuthViewModel(
             try {
                 // Idempotency guard: a double-tap or a process-death resume finds the profile already written.
                 if (session.existingProfileComplete()) {
+                    session.completeLogin() // opens the app; the profile alone left the person on the form
                     _isAuthenticating.value = false
                     onSuccess()
                     return@launch
                 }
                 val profilePictureUrl = registration.profilePicture?.let { session.uploadProfilePicture(it) }
-                val user = session.completeRegistration(
+                // The profile write is answered only once the server has it: without internet it would wait for ever. Finish can be
+                // pressed again, it writes the same fields.
+                val user = confirmedOrNull(REGISTRATION_LIMIT_MS) { session.completeRegistration(
                     RegistrationDetails(
                         fullName = registration.fullName,
                         email = registration.email,
@@ -297,7 +306,13 @@ class AuthViewModel(
                         city = registration.city,
                         tosAccepted = registration.tosAccepted
                     )
-                )
+                ) }
+                if (user == null) {
+                    AnalyticsTracker.authError("registration", "timeout")
+                    _isAuthenticating.value = false
+                    _authErrorMessage.value = sharedText("no_internet_try_again")
+                    return@launch
+                }
                 _isAuthenticating.value = false
                 registerFcmTokenForCurrentUser(user.id)
                 AnalyticsTracker.signUp(authMethod, user.role)
@@ -313,7 +328,7 @@ class AuthViewModel(
             } catch (e: AccountSuspendedException) {
                 auth.signOut()
                 _isAuthenticating.value = false
-                _authErrorMessage.value = e.message
+                _authErrorMessage.value = suspendedText(e)
             } catch (e: Exception) {
                 AnalyticsTracker.authError("registration", AnalyticsTracker.errorCode(e))
                 _isAuthenticating.value = false
@@ -329,6 +344,8 @@ class AuthViewModel(
         const val METHOD_PASSWORD: String = "password"
         const val METHOD_GOOGLE = "google"
         const val METHOD_APPLE = "apple"
+        /** Device check, role and profile together; a slow connection gets through, no connection stops here. */
+        private const val REGISTRATION_LIMIT_MS = 30_000L
         private val EMAIL = Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$")
         fun isPlausibleEmail(email: String): Boolean = email.length <= 254 && EMAIL.matches(email)
     }

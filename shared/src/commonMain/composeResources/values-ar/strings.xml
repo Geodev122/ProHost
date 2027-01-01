@@ -434,7 +434,6 @@
     <string name="prohost_premium">ProHost Premium</string>
     <string name="prohost_premium_plans_will_appear_here_onc">ستظهر خطط ProHost Premium هنا عندما يستجيب Google Play.</string>
     <string name="prohost_update_ready">تحديث ProHost جاهز</string>
-    <string name="prohost_vx_is_up_to_date">ProHost الإصدار %1$s محدَّث</string>
     <string name="proof_of_ownership">إثبات الملكية</string>
     <string name="provide_a_note_or_scheduling_reason_for_th">اكتب ملاحظة أو سببًا للمواعيد للأخصائي:</string>
     <string name="publish_a_workspace_listing_to_start_seein">انشر إعلانًا لمساحتك لتبدأ برؤية تحليلات حقيقية هنا.</string>
@@ -664,7 +663,6 @@
     <string name="whole_space_rented_as_one_unit">المساحة كاملة تؤجَّر كوحدة واحدة</string>
     <string name="workspace_listing_published_successfully">تم نشر إعلان المساحة بنجاح!</string>
     <string name="x_active_leases">%1$s عقود نشطة</string>
-    <string name="x_amenities_included">%1$s مرافق مشمولة</string>
     <string name="x_demand">طلب %1$s%%</string>
     <string name="x_done">%1$s: مكتمل</string>
     <string name="x_elapsed">انقضى %1$s%%</string>
@@ -877,7 +875,6 @@
     <string name="pending_admin_review">بانتظار مراجعة الإدارة</string>
     <string name="pending_approval">بانتظار الموافقة</string>
     <string name="pending_host">بانتظار المضيف</string>
-    <string name="pending_review">قيد المراجعة</string>
     <string name="per_attendee_per_person">لكل شخص من الحضور</string>
     <string name="per_attendee_x">حسب الحضور · %1$s</string>
     <string name="per_attendee_x_slots_x">حسب الحضور · %1$s فترات · %2$s</string>
@@ -931,7 +928,6 @@
     <string name="search_workspaces">ابحث في المساحات</string>
     <string name="search_workspaces_x">ابحث في المساحات: %1$s</string>
     <string name="selected_slots_x_xx">\n\n🗓 الفترات المختارة (%1$s):\n%2$s%3$s</string>
-    <string name="session_restore_timed_out_please_sign_in_a">انتهت مهلة استعادة الجلسة. يرجى تسجيل الدخول مجددًا.</string>
     <string name="share_usage_analytics_2">مشاركة بيانات الاستخدام</string>
     <string name="shift_based">بالمناوبة</string>
     <string name="show_workspaces_x">عرض المساحات (%1$s)</string>
@@ -1008,7 +1004,6 @@
     <string name="x_never_expires">%1$s — لا تنتهي أبدًا</string>
     <string name="x_of_x_photos_failed_to_upload_x">تعذّر رفع %1$s من %2$s صور: %3$s</string>
     <string name="x_renews_automatically_until_you_cancel_vi">%1$s · يتجدّد تلقائيًا حتى تُلغي · عبر Google Play</string>
-    <string name="x_renews_in_x_days">%1$s — تتجدّد خلال %2$s يومًا</string>
     <string name="x_renews_in_x_google_play_renews_it_automa">'%1$s' تتجدّد خلال %2$s. يجدّدها Google Play تلقائيًا؛ تحقّق من وسيلة الدفع في Google Play عند الحاجة.</string>
     <string name="x_slots_2">%1$s فترات</string>
     <string name="x_total_2">%1$s إجمالًا</string>
@@ -1018,7 +1013,6 @@
     <string name="you_pay_the_yearly_price_now_and_your_year">تدفع السعر السنوي الآن وتبدأ سنتك اليوم. الأيام غير المستخدمة من\u0020</string>
     <string name="you_re_offline_showing_cached_data">أنت غير متصل — عرض البيانات المحفوظة</string>
     <string name="your_address_couldn_t_be_saved_please_try">تعذّر حفظ عنوانك. يرجى المحاولة مرة أخرى.</string>
-    <string name="your_booking_at_x_starts_in_x_days">يبدأ حجزك في %1$s خلال %2$s أيام.</string>
     <string name="your_booking_at_x_starts_today">يبدأ حجزك في %1$s اليوم.</string>
     <string name="your_booking_at_x_starts_tomorrow">يبدأ حجزك في %1$s غدًا.</string>
     <string name="your_current_month_are_added_to_it_by_goog">شهرك الحالي يضيفها Google Play إليها، فيتجدّد بعد سنة تقريبًا مضافًا إليها تلك الأيام.</string>
@@ -1484,6 +1478,11 @@
     <string name="srv_purchase_linked_elsewhere">عملية الشراء هذه من Google Play مرتبطة بحساب ProHost آخر. أبلغنا فريقنا لمراجعتها — لا حاجة للدفع مجددًا.</string>
     <string name="srv_app_store_unverified">تعذّر التحقّق من عملية الشراء هذه من App Store.</string>
     <string name="srv_not_premium">عملية الشراء هذه ليست لـ ProHost Premium.</string>
+    <string name="email_not_confirmed">البريد غير مؤكَّد</string>
+    <string name="version_x_updates_from_app_store">ProHost الإصدار %1$s. تصل التحديثات عبر App Store.</string>
+    <string name="name_length_error">أدخل اسمك الكامل (من حرفين إلى 100 حرف).</string>
+    <string name="cancel_your_app_store_subscription_first">ألغِ اشتراكك في App Store أولًا — حذف الحساب لا يوقف الدفع.</string>
+    <string name="srv_verification_limit">طلبت 3 رسائل تأكيد اليوم. تحقّق من مجلد الرسائل غير المرغوب فيها، أو حاول غدًا.</string>
     <plurals name="x_dates">
         <item quantity="zero">%1$s • لا تواريخ</item>
         <item quantity="one">%1$s • تاريخ واحد</item>
@@ -1568,49 +1567,49 @@
         <item quantity="zero">لا تواريخ</item>
         <item quantity="one">تاريخ واحد</item>
         <item quantity="two">تاريخان</item>
-        <item quantity="few">%d تواريخ</item>
-        <item quantity="many">%d تاريخاً</item>
-        <item quantity="other">%d تاريخ</item>
+        <item quantity="few">%1$d تواريخ</item>
+        <item quantity="many">%1$d تاريخاً</item>
+        <item quantity="other">%1$d تاريخ</item>
     </plurals>
     <plurals name="n_times">
         <item quantity="zero">لا أوقات</item>
         <item quantity="one">وقت واحد</item>
         <item quantity="two">وقتان</item>
-        <item quantity="few">%d أوقات</item>
-        <item quantity="many">%d وقتاً</item>
-        <item quantity="other">%d وقت</item>
+        <item quantity="few">%1$d أوقات</item>
+        <item quantity="many">%1$d وقتاً</item>
+        <item quantity="other">%1$d وقت</item>
     </plurals>
     <plurals name="n_months">
         <item quantity="zero">لا أشهر</item>
         <item quantity="one">شهر واحد</item>
         <item quantity="two">شهران</item>
-        <item quantity="few">%d أشهر</item>
-        <item quantity="many">%d شهراً</item>
-        <item quantity="other">%d شهر</item>
+        <item quantity="few">%1$d أشهر</item>
+        <item quantity="many">%1$d شهراً</item>
+        <item quantity="other">%1$d شهر</item>
     </plurals>
     <plurals name="n_hours">
         <item quantity="zero">لا ساعات</item>
         <item quantity="one">ساعة واحدة</item>
         <item quantity="two">ساعتان</item>
-        <item quantity="few">%d ساعات</item>
-        <item quantity="many">%d ساعة</item>
-        <item quantity="other">%d ساعة</item>
+        <item quantity="few">%1$d ساعات</item>
+        <item quantity="many">%1$d ساعة</item>
+        <item quantity="other">%1$d ساعة</item>
     </plurals>
     <plurals name="n_shifts">
         <item quantity="zero">لا مناوبات</item>
         <item quantity="one">مناوبة واحدة</item>
         <item quantity="two">مناوبتان</item>
-        <item quantity="few">%d مناوبات</item>
-        <item quantity="many">%d مناوبة</item>
-        <item quantity="other">%d مناوبة</item>
+        <item quantity="few">%1$d مناوبات</item>
+        <item quantity="many">%1$d مناوبة</item>
+        <item quantity="other">%1$d مناوبة</item>
     </plurals>
     <plurals name="n_days">
         <item quantity="zero">لا أيام</item>
         <item quantity="one">يوم واحد</item>
         <item quantity="two">يومان</item>
-        <item quantity="few">%d أيام</item>
-        <item quantity="many">%d يوماً</item>
-        <item quantity="other">%d يوم</item>
+        <item quantity="few">%1$d أيام</item>
+        <item quantity="many">%1$d يوماً</item>
+        <item quantity="other">%1$d يوم</item>
     </plurals>
     <plurals name="plan_n_days">
         <item quantity="zero">%1$d يوم</item>
@@ -1683,5 +1682,45 @@
         <item quantity="few">%1$d طلبات إجمالًا</item>
         <item quantity="many">%1$d طلبًا إجمالًا</item>
         <item quantity="other">%1$d طلب إجمالًا</item>
+    </plurals>
+    <plurals name="n_people">
+        <item quantity="zero">لا أشخاص</item>
+        <item quantity="one">شخص واحد</item>
+        <item quantity="two">شخصان</item>
+        <item quantity="few">%1$d أشخاص</item>
+        <item quantity="many">%1$d شخصًا</item>
+        <item quantity="other">%1$d شخص</item>
+    </plurals>
+    <plurals name="n_amenities_included">
+        <item quantity="zero">لا مرافق مشمولة</item>
+        <item quantity="one">مرفق واحد مشمول</item>
+        <item quantity="two">مرفقان مشمولان</item>
+        <item quantity="few">%1$d مرافق مشمولة</item>
+        <item quantity="many">%1$d مرفقًا مشمولًا</item>
+        <item quantity="other">%1$d مرفق مشمول</item>
+    </plurals>
+    <plurals name="booking_starts_in_n_days">
+        <item quantity="zero">يبدأ حجزك في %1$s اليوم.</item>
+        <item quantity="one">يبدأ حجزك في %1$s خلال يوم واحد.</item>
+        <item quantity="two">يبدأ حجزك في %1$s خلال يومين.</item>
+        <item quantity="few">يبدأ حجزك في %1$s خلال %2$d أيام.</item>
+        <item quantity="many">يبدأ حجزك في %1$s خلال %2$d يومًا.</item>
+        <item quantity="other">يبدأ حجزك في %1$s خلال %2$d يوم.</item>
+    </plurals>
+    <plurals name="plan_renews_in_n_days">
+        <item quantity="zero">%1$s — تتجدّد اليوم</item>
+        <item quantity="one">%1$s — تتجدّد خلال يوم واحد</item>
+        <item quantity="two">%1$s — تتجدّد خلال يومين</item>
+        <item quantity="few">%1$s — تتجدّد خلال %2$d أيام</item>
+        <item quantity="many">%1$s — تتجدّد خلال %2$d يومًا</item>
+        <item quantity="other">%1$s — تتجدّد خلال %2$d يوم</item>
+    </plurals>
+    <plurals name="photos_not_read">
+        <item quantity="zero">أُضيفت كل الصور.</item>
+        <item quantity="one">تعذّرت قراءة صورة واحدة ولم تُضَف. إن كانت محفوظة في iCloud، فاتصل بالإنترنت وحاول مجددًا.</item>
+        <item quantity="two">تعذّرت قراءة صورتين ولم تُضافا. إن كانتا محفوظتين في iCloud، فاتصل بالإنترنت وحاول مجددًا.</item>
+        <item quantity="few">تعذّرت قراءة %1$d صور ولم تُضَف. إن كانت محفوظة في iCloud، فاتصل بالإنترنت وحاول مجددًا.</item>
+        <item quantity="many">تعذّرت قراءة %1$d صورة ولم تُضَف. إن كانت محفوظة في iCloud، فاتصل بالإنترنت وحاول مجددًا.</item>
+        <item quantity="other">تعذّرت قراءة %1$d صورة ولم تُضَف. إن كانت محفوظة في iCloud، فاتصل بالإنترنت وحاول مجددًا.</item>
     </plurals>
 </resources>

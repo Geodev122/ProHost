@@ -686,15 +686,10 @@ class FirestoreService(
             .documents.map { it.id to it.getString("displayName").orEmpty() }
     }
 
+    // A failed read throws: taken for "no profile", it once sent registered members back to the sign-up form.
     override suspend fun getUserProfile(userId: String): Map<String, Any>? {
-        return try {
-            val db = firestore ?: return null
-            val doc = db.collection(FirestoreSchema.Collections.USER_PROFILES).document(userId).get().await()
-            doc.data
-        } catch (e: Exception) {
-            Log.e(TAG, "Error fetching user profile: ${e.message}", e)
-            null
-        }
+        val db = firestore ?: return null
+        return db.collection(FirestoreSchema.Collections.USER_PROFILES).document(userId).get().await().data
     }
 
     // ==========================================
@@ -813,15 +808,9 @@ class FirestoreService(
     /** One-shot read of the currently-published version of legal document [docId], or
      * null if nothing has ever been uploaded for it (or the read fails). */
     override suspend fun getLatestLegalDocumentVersion(docId: String): LegalDocumentVersion? {
-        return try {
-            val db = firestore ?: return null
-            val snap = db.collection(LegalDocumentVersion.COLLECTION_PATH).document(docId).get().await()
-            if (!snap.exists()) return null
-            snap.data?.let { LegalDocumentVersion.fromFirestoreMap(it) }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error reading legal document version for $docId: ${e.message}", e)
-            null
-        }
+        val db = firestore ?: return null
+        return db.collection(LegalDocumentVersion.COLLECTION_PATH).document(docId).get().await().data
+            ?.let { LegalDocumentVersion.fromFirestoreMap(it) }
     }
 
     /**

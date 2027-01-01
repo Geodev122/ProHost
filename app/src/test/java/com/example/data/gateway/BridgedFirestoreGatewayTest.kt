@@ -136,4 +136,15 @@ class BridgedFirestoreGatewayTest {
         r.failWrites = true
         assertFalse(g.saveFcmToken("u1", "t"))
     }
+
+    /** A failed read is an error, never "no profile" or "nothing published". */
+    @Test fun failedReadsThrow() = runBlocking {
+        val broken = object : FirestoreBridge by Rec() {
+            override fun getDocument(docPath: String, completion: (DocSnapshot?, String?) -> Unit) = completion(null, "offline")
+        }
+        val gateway = BridgedFirestoreGateway(broken)
+        assertTrue(runCatching { gateway.getUserProfile("u1") }.isFailure)
+        assertTrue(runCatching { gateway.getLatestLegalDocumentVersion("terms_of_use") }.isFailure)
+        assertNull(BridgedFirestoreGateway(Rec()).getUserProfile("u1"))
+    }
 }

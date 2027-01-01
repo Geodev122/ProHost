@@ -1,7 +1,6 @@
 package com.example.ui.screens
 
 import com.example.ui.util.localizedLabel
-import com.example.ui.util.UiMessages
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -133,12 +132,21 @@ fun LoginAuthScreen(
     // The name from the Google / Apple credential — applied to the registration form via LaunchedEffect(step) below.
     var prefillGoogleName by rememberSaveable { mutableStateOf("") }
 
+    // Errors of this page itself (the view model has its own): shown in the step's error line, since no message bar is on screen here.
+    var localErrorMessage by rememberSaveable {
+        mutableStateOf<String?>(if (initialPhoneError) sharedText("please_enter_your_whatsapp_number_with_its") else null)
+    }
+    /** Why the Google or Apple sheet failed: no connection, else [fallback]. */
+    fun credentialErrorText(fallback: String): String =
+        sharedText(if (com.example.util.Connectivity.offline.value) "no_internet_try_again" else fallback)
+
     // Launches Google sign-in. Tries One Tap (GetGoogleIdOption) first; if that
     // produces NoCredentialException (can happen on fresh devices or after the user
     // previously dismissed One Tap too many times), falls back to the standard
     // Sign In With Google bottom-sheet (GetSignInWithGoogleOption), which is always
     // available when Play Services is present.
     fun launchAppleSignIn() {
+        localErrorMessage = null
         coroutineScope.launch {
             val creds = authCredentials ?: return@launch
             val rawNonce = com.example.data.auth.GoogleNonce.newNonce()
@@ -158,13 +166,14 @@ fun LoginAuthScreen(
                     com.example.analytics.AnalyticsTracker.authError("apple", "cancelled")
                 com.example.ui.components.AppleCredentialResult.Error -> {
                     com.example.analytics.AnalyticsTracker.authError("apple", "credential_error")
-                    UiMessages.show(sharedText("an_error_occurred_please_try_again"), long = true)
+                    localErrorMessage = credentialErrorText("an_error_occurred_please_try_again")
                 }
             }
         }
     }
 
     fun launchGoogleSignIn() {
+        localErrorMessage = null
         coroutineScope.launch {
             val creds = authCredentials ?: return@launch
             // One nonce per attempt, in every request below; the ID token must carry it back (see GoogleNonce).
@@ -173,8 +182,7 @@ fun LoginAuthScreen(
                 is GoogleCredentialResult.Token -> {
                     if (!com.example.data.auth.GoogleNonce.idTokenMatchesNonce(result.idToken, nonce)) {
                         com.example.analytics.AnalyticsTracker.authError("google", "nonce_mismatch")
-                        UiMessages.show(sharedText("google_sign_in_isn_t_available_right_now_p"),
-                            long = true)
+                        localErrorMessage = credentialErrorText("google_sign_in_isn_t_available_right_now_p")
                         return@launch
                     }
                     val googleName = result.displayName
@@ -191,13 +199,11 @@ fun LoginAuthScreen(
                 GoogleCredentialResult.Cancelled -> com.example.analytics.AnalyticsTracker.authError("google", "cancelled")
                 GoogleCredentialResult.Unavailable -> {
                     com.example.analytics.AnalyticsTracker.authError("google", "unavailable")
-                    UiMessages.show(sharedText("google_sign_in_isn_t_available_on_this_dev"),
-                        long = true)
+                    localErrorMessage = sharedText("google_sign_in_isn_t_available_on_this_dev")
                 }
                 GoogleCredentialResult.Error -> {
                     com.example.analytics.AnalyticsTracker.authError("google", "credential_error")
-                    UiMessages.show(sharedText("google_sign_in_isn_t_available_right_now_p"),
-                        long = true)
+                    localErrorMessage = credentialErrorText("google_sign_in_isn_t_available_right_now_p")
                 }
                 GoogleCredentialResult.NotGoogle -> Unit
             }
@@ -229,9 +235,6 @@ fun LoginAuthScreen(
     val isAuthenticating by authViewModel.isAuthenticating.collectAsState()
     val authErrorMessage by authViewModel.authErrorMessage.collectAsState()
 
-    var localErrorMessage by rememberSaveable {
-        mutableStateOf<String?>(if (initialPhoneError) sharedText("please_enter_your_whatsapp_number_with_its") else null)
-    }
     var showLegalDocument by remember { mutableStateOf<com.example.legal.LegalDocument?>(null) }
 
     // The WhatsApp number from Android's own number picker (Phone Number Hint): the person picks
@@ -455,6 +458,7 @@ fun LoginAuthScreen(
             email = emailInput,
             countdownSeconds = emailResendCountdownSeconds,
             isBusy = isAuthenticating,
+            error = error,
             onResend = { sendReset(next = false) },
             onBackToSignIn = { intent = AuthIntent.SIGN_IN; goTo(AuthStep.PASSWORD) }
         )
