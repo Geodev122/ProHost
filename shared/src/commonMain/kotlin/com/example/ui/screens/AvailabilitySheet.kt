@@ -386,7 +386,7 @@ fun AvailabilitySheet(
                     HorizontalDivider()
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(appString(Res.string.estimated_total), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text("$${com.example.util.formatFixed(totalUsd, 2, false)} USD",
+                        Text("$${com.example.util.formatFixed(totalUsd, 2, false)}",
                             style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                     }
                 }

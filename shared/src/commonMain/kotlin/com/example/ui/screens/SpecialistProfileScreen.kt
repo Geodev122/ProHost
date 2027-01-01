@@ -927,7 +927,7 @@ private fun ProfileRequestRow(request: RentalBookingRequest, onWhatsApp: (() -> 
         }
         BookingTimeBullets(request, maxLines = 2)
         Text(
-            "${com.example.ui.util.BookingTiming.duration(request)} · \u2066${formatUsd(request.totalAmountUsd)} USD\u2069",
+            "${com.example.ui.util.BookingTiming.duration(request)} · \u2066${formatUsd(request.totalAmountUsd)}\u2069",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

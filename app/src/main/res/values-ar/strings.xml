@@ -321,7 +321,7 @@
     <string name="name_id_and_sign_it_2_scan_or_photograph_t">الاسم/رقم الهوية ويوقّعه. 2. امسح المستند الموقّع ضوئيًا أو صوّره وارفعه أدناه.</string>
     <string name="needed_once_before_you_publish_listings">مطلوب مرة واحدة قبل نشر الإعلانات.</string>
     <string name="needed_once_before_your_first_booking_requ">مطلوب مرة واحدة قبل أول طلب حجز.</string>
-    <string name="new_price_usdx">السعر الجديد (USD%1$s)</string>
+    <string name="new_price_usdx">السعر الجديد (دولار%1$s)</string>
     <string name="next">التالي</string>
     <string name="next_photo">الصورة التالية</string>
     <string name="next_term_from_the_next_billing_period_nex">\"الفترة التالية\" ابتداءً من فترة الفوترة القادمة (الشهر القادم، أو يوم الاثنين القادم للحجوزات المؤرّخة).</string>
@@ -412,8 +412,8 @@
     <string name="preview_mode">وضع المعاينة</string>
     <string name="previous_photo">الصورة السابقة</string>
     <string name="price">السعر</string>
-    <string name="price_per_day_usd">السعر لكل يوم ($ دولار)</string>
-    <string name="price_per_shift_usd">السعر لكل مناوبة ($ دولار)</string>
+    <string name="price_per_day_usd">السعر لكل يوم (بالدولار)</string>
+    <string name="price_per_shift_usd">السعر لكل مناوبة (بالدولار)</string>
     <string name="price_range">نطاق السعر</string>
     <string name="privacy">الخصوصية</string>
     <string name="privacy_policy">سياسة الخصوصية</string>
@@ -443,7 +443,7 @@
     <string name="publish_listing">نشر الإعلان</string>
     <string name="published">منشور</string>
     <string name="rate_usd_mo">السعر (دولار/شهر)</string>
-    <string name="rate_x_usdx">السعر: %1$s$ دولار%2$s</string>
+    <string name="rate_x_usdx">السعر: %1$s دولار%2$s</string>
     <string name="re_book_space">إعادة حجز المساحة</string>
     <string name="read">مقروء</string>
     <string name="read_the_privacy_policy">اقرأ سياسة الخصوصية</string>
@@ -613,7 +613,7 @@
     <string name="total_bookings">إجمالي الحجوزات</string>
     <string name="total_commitment">إجمالي الالتزام</string>
     <string name="total_for_this_request">المجموع لهذا الطلب</string>
-    <string name="total_x_usd">\u0020المجموع: %1$s$ دولار</string>
+    <string name="total_x_usd">\u0020المجموع: %1$s دولار</string>
     <string name="turn_on">تفعيل</string>
     <string name="type_x">النوع: %1$s</string>
     <string name="unavailable">غير متاح</string>
@@ -624,7 +624,7 @@
     <string name="upload_your_own_proof_of_ownership">ارفع إثبات ملكيتك</string>
     <string name="uploading">جارٍ الرفع…</string>
     <string name="usd_hr">دولار/ساعة</string>
-    <string name="usdx">\u0020دولار%1$s</string>
+    <string name="usdx">%1$s</string>
     <string name="use_facility_operating_hours_x_x">استخدم ساعات عمل المنشأة (%1$s–%2$s)</string>
     <string name="use_templates">استخدم القوالب</string>
     <string name="phone_hint_unavailable">لا يوجد رقم على هذا الهاتف لمشاركته. اكتب رقم واتساب يدويًا.</string>
@@ -687,9 +687,9 @@
     <string name="x_to_do">%1$s: للقيام به</string>
     <string name="x_total">%1$s إجمالًا</string>
     <string name="x_total_requests">%1$s طلبًا إجمالًا</string>
-    <string name="x_usd">%1$s$ دولار</string>
+    <string name="x_usd">%1$s دولار</string>
     <string name="x_usd_2">%1$s دولار</string>
-    <string name="x_usdx">%1$s$ دولار%2$s</string>
+    <string name="x_usdx">%1$s دولار%2$s</string>
     <string name="x_view">%1$s مشاهدة</string>
     <string name="x_views">%1$s مشاهدات</string>
     <string name="x_workspaces_here">%1$s مساحات هنا</string>
@@ -981,8 +981,8 @@
     <string name="to_x">إلى: %1$s</string>
     <string name="to_x_2">\u0020بـ%1$s؟</string>
     <string name="total">المجموع</string>
-    <string name="total_for_the_booking_x_usd">\n💰 المجموع للحجز: %1$s$ دولار</string>
-    <string name="total_x_usd_2">• المجموع: %1$s$ دولار</string>
+    <string name="total_for_the_booking_x_usd">\n💰 المجموع للحجز: %1$s دولار</string>
+    <string name="total_x_usd_2">• المجموع: %1$s دولار</string>
     <string name="total_x_x">المجموع %1$s ← %2$s</string>
     <string name="try_a_different_space_type_division_type_o">جرّب نوع مساحة أو نوع قسم أو صيغة تسعير مختلفة.</string>
     <string name="undo">تراجع</string>
@@ -1101,7 +1101,7 @@
     <string name="shared_co_working_space">مساحة عمل مشتركة</string>
     <string name="private_studio_office">استوديو / مكتب خاص</string>
     <string name="active_tenancies_empty_description">عند موافقتك على طلبات الحجز، يظهر هنا تقدّم العقود والأيام المتبقية والتواصل مع الأخصائيين.</string>
-    <string name="outside_rent_due_x_slot_x_amount_x">إيجار خارج التطبيق مستحق من %1$s للفترة \'%2$s\' (المبلغ: %3$s$ دولار).</string>
+    <string name="outside_rent_due_x_slot_x_amount_x">إيجار خارج التطبيق مستحق من %1$s للفترة \'%2$s\' (المبلغ: %3$s دولار).</string>
     <string name="confirmed_space_hours_locked_x_x_x">تم التأكيد! ساعات المساحة (%1$s \u2066%2$s-%3$s\u2069) محجوزة.</string>
     <string name="save_draft_short">حفظ مسودة</string>
     <string name="get_x_off_x">خصم %1$d%% · %2$s</string>
