@@ -27,7 +27,7 @@ jobs:
           set +e
           ARGS=$(grep -v '^#' .github/debug-tests.txt | sed '/^$/d; s/.*/--tests "&"/' | tr '\n' ' ')
           eval gradle :app:testDebugUnitTest $ARGS --continue --no-daemon > g.log 2>&1; code=$?
-          grep -E "^e: |error:|FAILED|BUILD" g.log | head -150 || true
+          grep -E "^e: |error:|FAILED|BUILD|No tests found|What went wrong" -A3 g.log | head -200 || true
           python3 - <<'P'
           import glob,xml.etree.ElementTree as E
           for f in glob.glob('app/build/test-results/testDebugUnitTest/*.xml'):
