@@ -1877,13 +1877,16 @@ async function agentoffers(db, arg) {
 
 // Owner, 1 Dec 2026: Red December is the only promo. Creates + activates the Play offer red-december (1-listing yearly plan,
 // first year free, new customers) and deactivates every other ACTIVE offer on both products. Dry run unless code "apply".
+// "end" / "end apply" (L7, after 31 Dec 2026): switch off ONLY the red-december offer; every other offer (agent codes too) stays.
 async function reddecember(db, arg) {
-  const apply = String(arg || "") === "apply";
-  await step("playRedDecember", async () => {
-    const res = await serverTask(db, "playRedDecember", apply ? "apply" : null);
+  const code = String(arg || "").trim();
+  const end = code === "end" || code === "end apply";
+  const apply = code === "apply" || code === "end apply";
+  await step(end ? "playRedDecemberEnd" : "playRedDecember", async () => {
+    const res = await serverTask(db, "playRedDecember", end ? code : apply ? "apply" : null);
     if (!Array.isArray(res.steps)) throw new Error(`server answered: ${JSON.stringify(res).slice(0, 300)}`);
     res.steps.forEach((s) => notice(`playRedDecember ${s.step}: ${s.action} → ${s.result}`));
-    return `${apply ? "applied" : "dry run (code: apply to change Play)"}: ${res.steps.length} step(s)`;
+    return `${apply ? "applied" : `dry run (code: ${end ? "end apply" : "apply"} to change Play)`}: ${res.steps.length} step(s)`;
   });
   if (apply) await playcatalog(db);
 }

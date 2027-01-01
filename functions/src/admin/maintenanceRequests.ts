@@ -22,7 +22,7 @@ import { lintOffers, readPlayCatalog, readSinglePlanCatalog } from "../billing/p
 import { playOfferFix } from "../billing/playOfferFix";
 import { playSinglePlan } from "../billing/playSinglePlan";
 import { playSinglePrice, playUnlimitedPrice } from "../billing/playUnlimitedPrice";
-import { playRedDecember } from "../billing/playRedDecember";
+import { playRedDecember, playRedDecemberEnd } from "../billing/playRedDecember";
 import { playAgentOffers } from "../billing/playAgentOffers";
 import { runAppleSync } from "../billing/appleServerApi";
 import { PACKAGE_NAME, getPlayPublisher } from "../billing/billingHelpers";
@@ -93,6 +93,8 @@ export const onMaintenanceRequest = onDocumentCreated(
         )
         : task === "playUnlimitedPrice" ? await playUnlimitedPrice(event.data?.get("arg") === "apply")
         : task === "playSinglePrice" ? await playSinglePrice(String(event.data?.get("arg") ?? ""))
+        : task === "playRedDecember" && String(event.data?.get("arg") ?? "").startsWith("end")
+          ? await playRedDecemberEnd(event.data?.get("arg") === "end apply")
         : task === "playRedDecember" ? await playRedDecember(event.data?.get("arg") === "apply")
         : task === "playAgentOffers" ? await playAgentOffers(String(event.data?.get("arg") ?? ""))
         : task === "appleSync" ? await runAppleSync("maintenance_apple_sync")

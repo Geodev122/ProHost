@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { campaignOffer, offersToDeactivate } from "./playRedDecember";
+import { campaignOffer, isCampaignOffer, offersToDeactivate } from "./playRedDecember";
 import { RED_DECEMBER, RED_DECEMBER_TAGS, APPLE_REDEEM_URL } from "./offerClaims";
 
 test("campaign offer: 1 year free wherever the yearly plan sells, new customers of this subscription, promo tags", () => {
@@ -39,4 +39,14 @@ test("campaign constants: code, Apple redeem link, tags", () => {
   assert.equal(RED_DECEMBER.code, "REDDECEMBER");
   assert.equal(APPLE_REDEEM_URL, "https://apps.apple.com/redeem?ctx=offercodes&id=6831983164&code=REDDECEMBER");
   assert.deepEqual([...RED_DECEMBER_TAGS], ["promo", "code-reddecember", "ends-20261231"]);
+});
+
+test("end of Red December: only the campaign offer is it, never an agent-code offer or another plan's offer", () => {
+  const campaign = { productId: RED_DECEMBER.playProductId, basePlanId: RED_DECEMBER.playBasePlanId, offerId: RED_DECEMBER.playOfferId, state: "ACTIVE" };
+  assert.equal(isCampaignOffer(campaign), true);
+  const agent = { productId: RED_DECEMBER.playProductId, basePlanId: RED_DECEMBER.playBasePlanId, offerId: "agent-code-year",
+    state: "ACTIVE", offerTags: [{ tag: "agent-code" }, { tag: "promo" }] };
+  assert.equal(isCampaignOffer(agent), false);
+  assert.equal(isCampaignOffer({ ...campaign, basePlanId: "single-monthly" }), false);
+  assert.equal(isCampaignOffer({ ...campaign, productId: "package_pro_mrr" }), false);
 });

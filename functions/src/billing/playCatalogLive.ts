@@ -224,7 +224,7 @@ export function lintOffers(basePlans: LiveBasePlan[], nowMillis: number, product
       else if (!m) out.push(`${where}: malformed ${ends} (use ends-YYYYMMDD)`);
       // End of that day in Beirut; +02:00 never ends it early.
       else if (Date.parse(`${m[1]}-${m[2]}-${m[3]}T23:59:59+02:00`) < nowMillis) {
-        out.push(`${where}: promo ended (${ends}) but the offer is still ACTIVE — deactivate it (maintenance task reddecember)`);
+        out.push(`${where}: promo ended (${ends}) but the offer is still ACTIVE — deactivate it (maintenance task reddecember, code "end apply")`);
       }
       if (!o.phases.some((p) => AUDIT_REGIONS.some((r) => (phaseDiscountPercent(p.pricing[r], bp.prices[r]) ?? 0) > 0))) {
         out.push(`${where}: promo offer has no free or discounted phase`);

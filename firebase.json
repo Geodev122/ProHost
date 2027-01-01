@@ -36,13 +36,18 @@
       },
       {
         "source": "/rd",
-        "destination": "/reddecember?utm_source=short&utm_medium=social&utm_campaign=red_december",
+        "destination": "/get?utm_source=short&utm_medium=social&utm_campaign=red_december",
         "type": 302
       },
       {
         "source": "/red-december",
-        "destination": "/reddecember",
-        "type": 301
+        "destination": "/get?utm_source=reddecember&utm_medium=ended&utm_campaign=red_december",
+        "type": 302
+      },
+      {
+        "source": "/reddecember",
+        "destination": "/get?utm_source=reddecember&utm_medium=ended&utm_campaign=red_december",
+        "type": 302
       },
       {
         "source": "/ig",

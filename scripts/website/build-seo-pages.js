@@ -21,8 +21,6 @@ const NAV_LABEL = {
   "list-your-space": "List your space",
 };
 const getUrl = (medium, slug) => `/get?utm_source=website&amp;utm_medium=${medium}&amp;utm_campaign=seo_${slug.replace(/-/g, "_")}`;
-/** Red December (functions/src/billing/offerClaims.ts): the one promotion, one link for every device. */
-const redDecemberUrl = (medium) => `/reddecember?utm_source=website&amp;utm_medium=${medium}&amp;utm_campaign=red_december`;
 const PLAY_SVG = `<svg width="26" height="28" viewBox="0 0 26 28" aria-hidden="true"><path d="M1.2.5 14.6 14 1.2 27.5c-.5-.3-.8-.9-.8-1.6V2.1c0-.7.3-1.3.8-1.6z" fill="#00D7FE"/><path d="M19.1 9.5 14.6 14 1.2.5c.2-.1.4-.2.7-.2.3 0 .6.1.9.2l16.3 9z" fill="#00F076"/><path d="M19.1 18.5 2.8 27.7c-.3.2-.6.2-.9.2-.3 0-.5-.1-.7-.2L14.6 14l4.5 4.5z" fill="#FF3A44"/><path d="M24.6 14c0 .6-.3 1.2-.9 1.5l-4.6 3L14.6 14l4.5-4.5 4.6 3c.6.3.9.9.9 1.5z" fill="#FFD500"/></svg>`;
 const APPLE_SVG = `<svg width="24" height="28" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>`;
 /** The two store badges (same `.play` style); both go to the smart link /get, which sends each phone to its store. */
@@ -123,7 +121,7 @@ ${header(false)}
       ${storeBadges(getUrl("hero", p.slug), false)}
       <a class="btn btn-outline" href="${hosts ? "/#contact" : "#how"}">${hosts ? "Talk to our team" : "How it works"}</a>
     </div>
-    <ul class="ticks">${(hosts ? ["Red December: first year free with code REDDECEMBER", "No booking commission", "Cancel anytime in your store"] : ["Free for professionals", "Phone-verified community", "Live availability"]).map((t) => `<li>${t}</li>`).join("")}</ul>
+    <ul class="ticks">${(hosts ? ["Monthly or yearly Premium", "No booking commission", "Cancel anytime in your store"] : ["Free for professionals", "Phone-verified community", "Live availability"]).map((t) => `<li>${t}</li>`).join("")}</ul>
   </div>
   <img class="hero-img" src="/img/${p.img}.jpg" alt="${esc(p.imgAlt)}" width="640" height="800" fetchpriority="high">
 </div></section>
@@ -160,9 +158,9 @@ ${header(false)}
 </div></section>
 
 <section><div class="wrap">
-  <div class="final"><div><h2>${hosts ? "Red December: your first year of Premium free." : "Find your next room on ProHost."}</h2>
-    <p>${hosts ? "ProHost Premium (1 listing, yearly) with the code REDDECEMBER, for new subscribers until 31 December 2026. It then renews at the yearly price unless you cancel; your store shows the price and the date before you confirm." : "Free to download and free to book, on Google Play and the App Store. Search the map, check live availability and send your request in minutes."}</p></div>
-    <a class="btn btn-white" href="${hosts ? redDecemberUrl(`final_${p.slug.replace(/-/g, "_")}`) : getUrl("final", p.slug)}">${hosts ? "Get Red December" : "Get the ProHost app"}</a></div>
+  <div class="final"><div><h2>${hosts ? "List your space on ProHost." : "Find your next room on ProHost."}</h2>
+    <p>${hosts ? "Publish your rooms with ProHost Premium, monthly or yearly, billed by Google Play or the App Store. Your store shows the price before you confirm; cancel anytime in your store." : "Free to download and free to book, on Google Play and the App Store. Search the map, check live availability and send your request in minutes."}</p></div>
+    <a class="btn btn-white" href="${getUrl("final", p.slug)}">${hosts ? "Get ProHost Premium" : "Get the ProHost app"}</a></div>
   <div class="related"><b>Related:</b> ${p.related.map((s) => `<a href="/${s}">${esc(strip(bySlug[s].h1))}</a>`).join("")}</div>
 </div></section>
 </main>
@@ -180,7 +178,7 @@ function arabic() {
     ["هل الحجز مجاني للمهنيين؟", "نعم. البحث والحجز على ProHost مجانيان للمهنيين، وتدفع ثمن الغرفة مباشرة لصاحب المساحة."],
     ["هل ProHost متاح على iPhone؟", "نعم. ProHost متاح على App Store لأجهزة iPhone وعلى Google Play لأجهزة Android. حمّله من pro-host.tech/get."],
     ["كيف أتواصل مع صاحب المساحة؟", "من صفحة المساحة اضغط على زر واتساب لتسأل عن التجهيزات أو الموقف قبل الحجز، من دون أن يُنشر رقم صاحب المساحة."],
-    ["كم يكلّف عرض مساحتي على ProHost؟", "نشر المساحات وإدارتها جزء من اشتراك ProHost Premium الشهري أو السنوي عبر Google Play أو App Store. وفي عرض Red December يحصل المشتركون الجدد على السنة الأولى من ProHost Premium (إعلان واحد، الخطة السنوية) مجانًا مع الكود REDDECEMBER، ثم يتجدّد الاشتراك بالسعر السنوي ما لم تلغِه. الانضمام متاح حتى 31 ديسمبر 2026. يعرض المتجر السعر والتاريخ قبل التأكيد."],
+    ["كم يكلّف عرض مساحتي على ProHost؟", "نشر المساحات وإدارتها جزء من اشتراك ProHost Premium الشهري أو السنوي عبر Google Play أو App Store. اختر Premium · إعلان واحد أو Premium · إعلانات غير محدودة. يعرض المتجر السعر بعملتك قبل التأكيد، ويمكنك الإلغاء في أي وقت من المتجر."],
     ["هل يأخذ ProHost عمولة على الحجوزات؟", "لا. ProHost لا يأخذ عمولة ولا يعالج المدفوعات بينك وبين المهني، وتتفقان على الدفع مباشرة."],
   ];
   const ld = [ORG, WEBSITE,
@@ -232,7 +230,7 @@ ${header(true)}
 <section id="hosts"><div class="wrap two">
   <div><span class="eyebrow">لأصحاب المساحات</span><h2 class="h2s">غرفك فارغة جزءاً من الأسبوع؟ أجّرها.</h2>
     <p class="muted">مراكز طبية وعيادات خاصة وعيادات علاج نفسي ومساحات عمل مشتركة ومراكز تدريب وفنادق ومكاتب تعرض غرفها على ProHost لتملأ الساعات الفارغة مع مهنيين موثّقين. خمس طرق للتأجير لكل غرفة، صندوق طلبات واحد، توفّر مباشر يمنع الحجز المزدوج، وتغيير الأسعار في أي وقت مع إشعار المستأجرين تلقائياً.</p>
-    <a class="btn btn-orange" style="margin-top:1rem" href="${redDecemberUrl("hosts_ar")}">Red December 🎁 السنة الأولى مجانًا</a></div>
+    <a class="btn btn-orange" style="margin-top:1rem" href="/get?utm_source=website&amp;utm_medium=hosts_ar&amp;utm_campaign=seo_ar">اعرض مساحتك مع ProHost Premium</a></div>
   <div><span class="eyebrow">الموقع</span><h2 class="h2s">مساحات قريبة منك</h2>
     <p class="muted">تظهر كل مساحة على خريطة مباشرة، فتبحث في منطقتك وتفلتر حسب نوع المساحة وطريقة التسعير، وترى الغرف المتاحة الآن.</p>
     <p class="fine" style="margin-top:.8rem">يتغيّر التوفّر يومياً. افتح الخريطة في التطبيق لترى المساحات المعروضة قربك الآن.</p></div>
@@ -243,7 +241,7 @@ ${header(true)}
   <div class="faq">${faq.map(([q, a], i) => `<details${i ? "" : " open"}><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>
 </div></section>
 
-<section><div class="wrap"><div class="final"><div><h2>حمّل ProHost اليوم</h2><p>مجاني للتنزيل ومجاني للحجز، على Google Play وApp Store. ولأصحاب المساحات في Red December: السنة الأولى من ProHost Premium (إعلان واحد) مجانًا مع الكود REDDECEMBER للمشتركين الجدد حتى 31 ديسمبر 2026.</p></div>
+<section><div class="wrap"><div class="final"><div><h2>حمّل ProHost اليوم</h2><p>مجاني للتنزيل ومجاني للحجز، على Google Play وApp Store. ولأصحاب المساحات: ProHost Premium باشتراك شهري أو سنوي.</p></div>
   <a class="btn btn-white" href="/get?utm_source=website&amp;utm_medium=final&amp;utm_campaign=seo_ar">حمّل التطبيق</a></div></div></section>
 </main>
 ${footer(true)}

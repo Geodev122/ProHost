@@ -168,3 +168,35 @@ export async function playRedDecember(apply: boolean): Promise<{ apply: boolean;
   }
   return { apply, steps };
 }
+
+/** Pure: whether [offer] is the Red December campaign offer (and nothing else: agent-code offers and the rest are never it). */
+export function isCampaignOffer(o: Offer): boolean {
+  return o.productId === RED_DECEMBER.playProductId && o.basePlanId === RED_DECEMBER.playBasePlanId && o.offerId === RED_DECEMBER.playOfferId;
+}
+
+/**
+ * Maintenance `reddecember end` (L7, after 31 Dec 2026): switches off ONLY the `red-december` offer. Every other offer,
+ * the agent-code discounts included, is left as it is. People who took the free year keep it. Dry run unless `end apply`.
+ */
+export async function playRedDecemberEnd(apply: boolean): Promise<{ apply: boolean; steps: RedDecemberStep[] }> {
+  const publisher = await getPlayPublisher();
+  const steps: RedDecemberStep[] = [];
+  const where = `${RED_DECEMBER.playProductId}/${RED_DECEMBER.playBasePlanId}/${RED_DECEMBER.playOfferId}`;
+  const offers = await listOffers(publisher, PLAY_SINGLE_PRODUCT_ID);
+  const campaign = offers.filter(isCampaignOffer);
+  const others = offers.filter((o) => !isCampaignOffer(o) && o.state === "ACTIVE").map((o) => `${o.basePlanId}/${o.offerId}`);
+  steps.push({ step: "others", action: "none", result: `left as they are: ${others.length ? others.join(", ") : "no other ACTIVE offer"}` });
+  const offer = campaign[0];
+  if (!offer) { steps.push({ step: "campaign", action: "none", result: `${where} not found` }); return { apply, steps }; }
+  if (offer.state !== "ACTIVE") { steps.push({ step: "campaign", action: "none", result: `${where} already ${offer.state}` }); return { apply, steps }; }
+  const action = `deactivate ${where}`;
+  if (!apply) { steps.push({ step: "campaign", action, result: "dry run" }); return { apply, steps }; }
+  try {
+    const ids = { packageName: PACKAGE_NAME, productId: RED_DECEMBER.playProductId, basePlanId: RED_DECEMBER.playBasePlanId, offerId: RED_DECEMBER.playOfferId };
+    await publisher.monetization.subscriptions.basePlans.offers.deactivate({ ...ids, requestBody: ids });
+    steps.push({ step: "campaign", action, result: "INACTIVE (people who took the free year keep it)" });
+  } catch (e) {
+    steps.push({ step: "campaign", action, result: `failed — ${playReason(e)}` });
+  }
+  return { apply, steps };
+}
