@@ -319,6 +319,45 @@ test("a Pro Host creates a draft and publishes it through the rules; the server 
   assert.match(edited.displayCode || "", /^L-/, "server-owned fields the save did not send stay");
 });
 
+// The query the app's Explore runs (FirestoreService / IosSeams `exploreListings`), as another signed-in person, through the rules.
+async function exploreAs(token) {
+  const eq = (field, value) => ({ fieldFilter: { field: { fieldPath: field }, op: "EQUAL", value: firestoreValue(value) } });
+  const res = await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/v1/projects/${PROJECT}/databases/(default)/documents:runQuery`, {
+    method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ structuredQuery: {
+      from: [{ collectionId: "workspace_listings" }],
+      where: { compositeFilter: { op: "AND", filters: [eq("status", "ACTIVE"), eq("isOwnerSuspended", false), eq("isOwnerPackageLapsed", false)] } },
+      limit: 500,
+    } }),
+  });
+  const body = await res.json();
+  assert.equal(res.status, 200, JSON.stringify(body).slice(0, 300));
+  return body.filter((r) => r.document).map((r) => r.document.name.split("/").pop());
+}
+
+test("a newly published place is found in Explore by another professional (app 1.0.59+ sends no server flags)", async () => {
+  const OWNER = "e2e-explore-host";
+  await db.collection("user_profiles").doc(OWNER).set({ role: "PRO_HOST", fullName: "explore host", email: `${OWNER}@e2e.test`, phone: "", ownerPackageId: "pro-montly" });
+  const save = listingSaver(await idTokenFor(OWNER, "PRO_HOST"));
+  const seeker = await idTokenFor("e2e-explore-seeker", "SPECIALIST");
+  const vector = JSON.parse(readFileSync(new URL("../vectors/listing-owner-write.json", import.meta.url), "utf8"));
+  const draft = (ID) => ({ ...vector.ownerWrite, id: ID, ownerId: OWNER, updatedAt: Date.now() });
+  assert.equal(await save("E2E-EXPLORE-1", draft("E2E-EXPLORE-1")), 200, "draft");
+  assert.ok(!(await exploreAs(seeker)).includes("E2E-EXPLORE-1"), "a draft never shows");
+  assert.equal(await save("E2E-EXPLORE-1", { ...draft("E2E-EXPLORE-1"), status: "ACTIVE" }), 200, "Publish");
+  await waitFor("the new place in Explore", async () => (await exploreAs(seeker)).includes("E2E-EXPLORE-1"));
+
+  // A draft that existed before the server stamped the flags: publishing it makes it visible too.
+  const OLD = "E2E-EXPLORE-OLD";
+  assert.equal(await save(OLD, draft(OLD)), 200, "draft");
+  await waitFor("the creation trigger", async () => (await db.collection("workspace_listings").doc(OLD).get()).data()?.createdAtMillis);
+  await new Promise((r) => setTimeout(r, 1500));
+  const { FieldValue } = require("firebase-admin/firestore");
+  await db.collection("workspace_listings").doc(OLD).update({ isOwnerSuspended: FieldValue.delete(), isOwnerPackageLapsed: FieldValue.delete() });
+  assert.equal(await save(OLD, { ...draft(OLD), status: "ACTIVE" }), 200, "Publish");
+  await waitFor("the old draft in Explore", async () => (await exploreAs(seeker)).includes(OLD));
+});
+
 test("a sales agent's draft: the host publishes it as an ordinary save, and the server stamps the approval once", async () => {
   const OWNER = "e2e-agent-host";
   await db.collection("user_profiles").doc(OWNER).set({ role: "PRO_HOST", fullName: "agent host", email: `${OWNER}@e2e.test`, phone: "", ownerPackageId: "pro-montly" });

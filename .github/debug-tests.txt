@@ -1,0 +1,2 @@
+# one test class or pattern per line, for debug-feature-check.yml
+com.example.ui.screens.ExploreScreenFiltersTest

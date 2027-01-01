@@ -9,6 +9,8 @@
 //   node scripts/maintenance/run.js occupancy        rebuild booking_occupancy from ACCEPTED bookings
 //   node scripts/maintenance/run.js lifecycle [apply]     Storage retention: delete listing_verification_docs/ and booking_agreements/ after 365 days (dry run shows the bucket's rules)
 //   node scripts/maintenance/run.js ttl [apply]           Firestore TTL policies on notifications.ttlAt (48 h) and mail.expireAt (30 d): dry run shows state, apply creates them
+//   node scripts/maintenance/run.js exploreflags [apply] listings without the two flags Explore's query needs (places published from app
+//                                                    1.0.59 on were visible to their own host only): counts; apply fills them
 //   node scripts/maintenance/run.js favrecount [apply] listing save counts (favoriteCount) recounted from user_profiles.savedSpaceIds,
 //                                                    the owner's own save excluded; dry run prints counts only, apply writes
 //   node scripts/maintenance/run.js officeleadsmoke  live check of pro-host.tech/list-your-office: posts ONE test lead from
@@ -400,6 +402,26 @@ async function clearsaves(db, arg) {
     }
     if (w) await w.close();
     return `profiles=${people} oldSaves=${removed}${w ? " cleared" : " — run with code apply to clear"}`;
+  });
+}
+
+async function exploreflags(db, arg) {
+  // Counts only. Explore asks for isOwnerSuspended == false and isOwnerPackageLapsed == false; Firestore never matches a missing field.
+  const { missingExploreFlags } = require(`${LIB}/listings/listingCountTracker`);
+  await step(arg === "apply" ? "exploreflags apply" : "exploreflags (dry run)", async () => {
+    const snap = await db.collection("workspace_listings").select("ownerId", "status", "isOwnerSuspended", "isOwnerPackageLapsed").get();
+    const w = arg === "apply" ? db.bulkWriter() : null;
+    let missing = 0, hiddenLive = 0, failed = 0;
+    for (const d of snap.docs) {
+      if (!Object.keys(missingExploreFlags(d.data(), undefined)).length) continue;
+      const ownerId = d.get("ownerId");
+      const owner = typeof ownerId === "string" && ownerId ? (await db.collection("user_profiles").doc(ownerId).get()).data() : undefined;
+      missing++;
+      if ((d.get("status") ?? "ACTIVE") === "ACTIVE") hiddenLive++;
+      if (w) w.update(d.ref, missingExploreFlags(d.data(), owner), { lastUpdateTime: d.updateTime }).catch(() => { failed++; });
+    }
+    if (w) await w.close();
+    return `${snap.size} listings; ${missing} without the flags, ${hiddenLive} of them published (invisible in Explore)${w ? `; filled, ${failed} changed meanwhile (run again)` : ""}`;
   });
 }
 
@@ -3074,6 +3096,7 @@ async function listingoptions(db) {
   if (task === "audit") await audit(db, auth);
   else if (task === "j8") { await j8(db, auth); await audit(db, auth); }
   else if (task === "occupancy") await occupancy(db);
+  else if (task === "exploreflags") await exploreflags(db, (arg || "").trim());
   else if (task === "favrecount") await favrecount(db, (arg || "").trim());
   else if (task === "ttl") await ttl(db, (arg || "").trim());
   else if (task === "backups") await backups((arg || "").trim());

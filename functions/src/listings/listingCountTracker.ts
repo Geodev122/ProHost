@@ -25,6 +25,29 @@ function isActiveStatus(status: unknown): boolean {
   return status === undefined || status === null || status === "ACTIVE";
 }
 
+/**
+ * Explore's query asks for `isOwnerSuspended == false` and `isOwnerPackageLapsed == false`, and Firestore never matches a document
+ * where the field is missing. Since app 1.0.59 a host's save no longer sends the two (server-owned) flags, so a newly published
+ * place was visible to its own host only. The server now puts them on every listing that lacks them: false, unless the host's
+ * account says otherwise. Never overwrites a stored value.
+ */
+export function missingExploreFlags(
+  listing: Record<string, unknown> | undefined, owner: Record<string, unknown> | undefined
+): Record<string, boolean> {
+  const flags: Record<string, boolean> = {};
+  if (typeof listing?.isOwnerSuspended !== "boolean") flags.isOwnerSuspended = owner?.isSuspended === true;
+  if (typeof listing?.isOwnerPackageLapsed !== "boolean") flags.isOwnerPackageLapsed = false;
+  return flags;
+}
+
+async function stampExploreFlags(
+  ref: FirebaseFirestore.DocumentReference, listing: Record<string, unknown> | undefined, ownerId: string
+): Promise<void> {
+  if (Object.keys(missingExploreFlags(listing, undefined)).length === 0) return;
+  const owner = (await getFirestore().collection("user_profiles").doc(ownerId).get()).data();
+  await ref.update(missingExploreFlags(listing, owner)).catch(ignoreNotFound);
+}
+
 export const onWorkspaceListingCreated = onDocumentCreated(
   { document: "workspace_listings/{spaceId}", ...runAs("triggers") },
   async (event) => {
@@ -36,6 +59,7 @@ export const onWorkspaceListingCreated = onDocumentCreated(
     // same convention as isOwnerSuspended), so it can't be backdated/spoofed.
     // Feeds the Admin Console's "listings published by date" chart.
     await event.data?.ref.update({ createdAtMillis: Date.now() }).catch(ignoreNotFound);
+    await stampExploreFlags(event.data!.ref, listing, ownerId);
     if (!isActiveStatus(listing?.status)) return;
     await getFirestore().collection("user_profiles").doc(ownerId)
       .update({ activeListingCount: FieldValue.increment(1) }).catch(ignoreNotFound);
@@ -93,6 +117,8 @@ export const onWorkspaceListingStatusChanged = onDocumentUpdated(
     const db = getFirestore();
     const profileRef = db.collection("user_profiles").doc(ownerId);
     if (isActive) {
+      // A draft made before the flags were stamped at creation must still appear in Explore once published.
+      if (event.data?.after) await stampExploreFlags(event.data.after.ref, after, ownerId);
       await profileRef.update({ activeListingCount: FieldValue.increment(1) }).catch(ignoreNotFound);
     } else {
       await db.runTransaction(async (tx) => {
