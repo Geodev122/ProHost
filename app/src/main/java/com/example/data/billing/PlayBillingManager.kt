@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.util.Log
+import com.example.R
+import com.example.ui.util.uiText
 import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingFlowParams
@@ -57,8 +59,8 @@ class PlayBillingManager(
     private val _activePurchases = MutableStateFlow<List<Purchase>>(emptyList())
     val activePurchases: StateFlow<List<Purchase>> = _activePurchases.asStateFlow()
 
-    /** A user-facing outcome of a billing action. */
-    data class BillingMessage(val text: String, val isError: Boolean)
+    /** A user-facing outcome of a billing action. [isPlansLoad]: reading the plans failed, which a later good read makes untrue. */
+    data class BillingMessage(val text: String, val isError: Boolean, val isPlansLoad: Boolean = false)
 
     // Buffered so a message emitted while no screen is collecting isn't dropped.
     private val _billingMessages = MutableSharedFlow<BillingMessage>(extraBufferCapacity = 8)
@@ -151,16 +153,13 @@ class PlayBillingManager(
                     Log.w(TAG, "Play couldn't fetch: $reasons")
                     if (list.isEmpty()) {
                         com.example.analytics.AnalyticsTracker.premiumPlansLoadFailed(reasons.take(90))
-                        emitMessage(
-                            "Premium plans aren't available right now. Make sure the app was installed " +
-                                "from Google Play and you're signed in to the Play Store, then try again."
-                        )
+                        emitMessage(uiText(R.string.play_plans_not_returned), isPlansLoad = true)
                     }
                 }
             } else {
                 Log.e(TAG, "Error querying product details: ${billingResult.debugMessage}")
                 com.example.analytics.AnalyticsTracker.premiumPlansLoadFailed("response_${billingResult.responseCode}")
-                emitMessage("Couldn't load Premium plans from Google Play. Check your connection and try again.")
+                emitMessage(uiText(R.string.play_plans_load_failed), isPlansLoad = true)
             }
         }
     }
@@ -189,8 +188,7 @@ class PlayBillingManager(
         }
         val offerToken = chosen?.offerToken ?: run {
             emitMessage(
-                if (offerChoice is OfferChoice.Specific) "This promo isn't available for your Google Play account any more."
-                else "This plan has no active offer in Google Play yet. Please try again later."
+                if (offerChoice is OfferChoice.Specific) uiText(R.string.play_offer_gone) else uiText(R.string.play_plan_no_offer)
             )
             return false
         }
@@ -245,14 +243,13 @@ class PlayBillingManager(
     private fun userMessageFor(responseCode: Int): String = when (responseCode) {
         BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE,
         BillingClient.BillingResponseCode.SERVICE_DISCONNECTED,
-        BillingClient.BillingResponseCode.NETWORK_ERROR -> "Couldn't reach Google Play. Check your connection and try again."
-        BillingClient.BillingResponseCode.BILLING_UNAVAILABLE -> "Google Play billing isn't available on this device or account."
-        BillingClient.BillingResponseCode.ITEM_UNAVAILABLE -> "This plan isn't available right now."
-        BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> "You already have this subscription."
-        BillingClient.BillingResponseCode.DEVELOPER_ERROR ->
-            "Purchases only work in the app installed from Google Play. Please update from the Play Store."
-        BillingClient.BillingResponseCode.FEATURE_NOT_SUPPORTED -> "Your Google Play app doesn't support subscriptions. Please update it."
-        else -> "Google Play couldn't complete the purchase. Please try again."
+        BillingClient.BillingResponseCode.NETWORK_ERROR -> uiText(R.string.play_no_connection)
+        BillingClient.BillingResponseCode.BILLING_UNAVAILABLE -> uiText(R.string.play_billing_unavailable)
+        BillingClient.BillingResponseCode.ITEM_UNAVAILABLE -> uiText(R.string.play_plan_unavailable)
+        BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> uiText(R.string.play_already_subscribed)
+        BillingClient.BillingResponseCode.DEVELOPER_ERROR -> uiText(R.string.play_wrong_install)
+        BillingClient.BillingResponseCode.FEATURE_NOT_SUPPORTED -> uiText(R.string.play_store_outdated)
+        else -> uiText(R.string.play_purchase_failed)
     }
 
     override fun onPurchasesUpdated(billingResult: BillingResult, purchases: MutableList<Purchase>?) {
@@ -263,10 +260,10 @@ class PlayBillingManager(
             BillingClient.BillingResponseCode.USER_CANCELED -> {
                 com.example.analytics.AnalyticsTracker.premiumPurchaseFailed(lastLaunchedPlan, "user_cancelled")
                 Log.i(TAG, "User canceled Google Play purchase flow")
-                emitMessage("Purchase canceled — you weren't charged.", isError = false)
+                emitMessage(uiText(R.string.play_purchase_canceled), isError = false)
             }
             BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> {
-                emitMessage("You already have this subscription.")
+                emitMessage(uiText(R.string.play_already_subscribed))
                 queryActivePurchases()
             }
             else -> {
@@ -353,7 +350,7 @@ class PlayBillingManager(
             }
             Purchase.PurchaseState.PENDING -> if (fromCheckout) {
                 com.example.analytics.AnalyticsTracker.premiumPurchasePending(lastLaunchedPlan)
-                emitMessage("Your payment is pending — your plan activates once Google Play confirms it.", isError = false)
+                emitMessage(uiText(R.string.play_payment_pending), isError = false)
             }
             else -> Unit
         }
@@ -412,7 +409,7 @@ class PlayBillingManager(
         try {
             activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri)))
         } catch (e: android.content.ActivityNotFoundException) {
-            emitMessage("No app available to open Google Play on this device.")
+            emitMessage(uiText(R.string.play_not_on_device))
         }
     }
 
@@ -445,9 +442,9 @@ class PlayBillingManager(
         if (billingClient.isReady) show() else startConnection { show() }
     }
 
-    private fun emitMessage(msg: String, isError: Boolean = true) {
+    private fun emitMessage(msg: String, isError: Boolean = true, isPlansLoad: Boolean = false) {
         coroutineScope.launch {
-            _billingMessages.emit(BillingMessage(msg, isError))
+            _billingMessages.emit(BillingMessage(msg, isError, isPlansLoad))
         }
     }
 

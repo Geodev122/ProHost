@@ -17,6 +17,24 @@ class StoreBrandTest {
     }
 
     @Test
+    fun aLivePlanOfTheOtherStoreIsNeverSoldAgainHere() {
+        val now = 1_800_000_000_000L
+        val later = now + 86_400_000L
+        fun elsewhere(plan: String?, source: String?, expiry: Long?, device: AppStoreKind) = StoreBrand.billedElsewhere(plan, source, expiry, now, device)
+        assertEquals(true, elsewhere("prohost.single.monthly", "app_store", later, AppStoreKind.GOOGLE_PLAY))
+        assertEquals(true, elsewhere("single-monthly", "google_play", later, AppStoreKind.APP_STORE))
+        assertEquals(true, elsewhere("single-monthly", "google_play", null, AppStoreKind.APP_STORE))
+        // The same store: a normal switch.
+        assertEquals(false, elsewhere("single-monthly", "google_play", later, AppStoreKind.GOOGLE_PLAY))
+        assertEquals(false, elsewhere("prohost.single.monthly", "app_store", later, AppStoreKind.APP_STORE))
+        // Ended (the source stays on the profile), granted by ProHost, or never had one: free to buy.
+        assertEquals(false, elsewhere(null, "app_store", null, AppStoreKind.GOOGLE_PLAY))
+        assertEquals(false, elsewhere("prohost.single.monthly", "app_store", now - 1, AppStoreKind.GOOGLE_PLAY))
+        assertEquals(false, elsewhere("admin_forced", "admin_forced", PlayCatalog.LIFETIME_EXPIRY_MILLIS, AppStoreKind.APP_STORE))
+        assertEquals(false, elsewhere(null, null, null, AppStoreKind.APP_STORE))
+    }
+
+    @Test
     fun androidTextsAreUntouched() {
         val s = "Cancel in Google Play before 3 May and you won't be charged."
         assertEquals(s, StoreBrand.text(s, AppStoreKind.GOOGLE_PLAY))

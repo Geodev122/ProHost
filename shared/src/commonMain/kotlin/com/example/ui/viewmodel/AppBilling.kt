@@ -27,7 +27,10 @@ interface AppBilling {
     val playBillingConnected: StateFlow<Boolean> get() = NoBillingState.falseFlow
     val activePurchases: StateFlow<List<ActivePurchase>> get() = NoBillingState.purchases
     val billingError: StateFlow<String?> get() = NoBillingState.noText
+    /** A plan became active or was restored, and nothing else: the page celebrates it. */
     val billingSuccess: StateFlow<String?> get() = NoBillingState.noText
+    /** Neither an error nor an activation: the person backed out, the payment is pending, the plan was active already. */
+    val billingInfo: StateFlow<String?> get() = NoBillingState.noText
     val billingActivationPending: StateFlow<Boolean> get() = NoBillingState.falseFlow
     val kycPromptAfterActivation: StateFlow<Boolean> get() = NoBillingState.falseFlow
 
