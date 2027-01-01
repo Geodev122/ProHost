@@ -204,7 +204,6 @@
   }
 
   // ---- 4. The request itself: read, initials on each page of the conditions, signature ----------------------------------------------
-  var KEYS = ["name", "id_number", "address", "phone", "email"];
   function segments(list) { return list.map(function (s) { return s[1] ? h("b", { text: s[0] }) : s[0]; }); }
   function block(b, d) {
     if (b.t === "table") return h("div", { class: "wide" }, table(b.rows, d));
@@ -212,12 +211,21 @@
     var m = /^(.{1,3}\))\s*$/.exec(b.s[0][0]);
     return m ? h("p", { class: "cl" }, h("span", { text: m[1] }), h("span", {}, segments(b.s.slice(1)))) : h("p", {}, segments(b.s));
   }
-  // The request's own three tables are known by their words, so a text may have others before or after them.
+  // The request's own three tables are known by their words, so a text may have others before or after them, and a row may hold two details.
+  var LABELS = { "الاسم كما في الهوية": "name", "رقم الهوية": "id_number", "العنوان": "address", "الهاتف": "phone", "البريد الإلكتروني": "email" };
+  function lines(text) { return text.split("\n").map(function (l) { var m = /^(صاحب البرنامج:)(.*)$/.exec(l); return m ? h("p", {}, h("b", { text: m[1] }), m[2]) : h("p", { text: l }); }); }
   function table(rows, d) {
     var first = rows[0][0];
-    if (/^الاسم كما في الهوية/.test(first)) return h("table", {}, rows.map(function (r, i) { return h("tr", {}, h("td", { class: "k", text: r[0] }), h("td", {}, h("bdi", { text: d[KEYS[i]] }))); }));
+    if (LABELS[first]) {
+      var pairs = [];
+      rows.forEach(function (r) { for (var i = 0; i < r.length; i += 2) pairs.push(r[i]); });
+      return h("table", {}, pairs.map(function (k) { return h("tr", {}, h("td", { class: "k", text: k }), h("td", {}, h("bdi", { text: d[LABELS[k]] }))); }));
+    }
     if (/^توقيع مقد/.test(first)) return h("table", {}, h("tr", {}, h("td", {}, h("b", { text: first }), h("span", { class: "later", id: "sign-here" }, signature())), h("td", {}, h("b", { text: rows[0][1] }), h("span", { class: "later", text: T.ar.dateLater }))));
-    if (/^توقيع صاحب/.test(first)) return h("table", {}, h("tr", {}, rows[0].map(function (c, i) { return h("td", {}, h("b", { text: c }), i ? null : h("span", { class: "later", text: T.ar.owner })); })));
+    if (rows.some(function (r) { return /^توقيع صاحب/.test(r[0]); })) return h("table", rows.length > 1 ? { class: "owner" } : {}, rows.map(function (r, n) {
+      if (r.length === 1) return h("tr", {}, h("td", { colspan: "2", class: n ? "" : "head" }, lines(r[0])));
+      return h("tr", {}, r.map(function (c, i) { return h("td", {}, h("b", { text: c }), i ? null : h("span", { class: "later", text: T.ar.owner })); }));
+    }));
     return h("table", { class: "plain" }, rows.map(function (r, i) { return h("tr", {}, r.map(function (c) { return h("td", i === 0 ? { class: "k", style: "width:auto" } : {}, c); })); }));
   }
   function signature() { return S.signature ? h("img", { src: S.signature.url, alt: w("sign") }) : T.ar.signed; }
