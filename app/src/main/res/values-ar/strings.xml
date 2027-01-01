@@ -1428,7 +1428,7 @@
     <string name="incentive_point_honest_body">لا حسابات وهمية، ولا مال أو هدايا مقابل التنزيل أو التقييم أو المراجعات.</string>
     <string name="incentive_point_next_title">ماذا يحدث بعد ذلك</string>
     <string name="incentive_point_next_body">تملأ طلبك وتوقّعه في صفحة ProHost. يراجعه ProHost، وله أن يقبله أو يرفضه. وإذا قبله، تتابع دورة قصيرة عبر الإنترنت قبل أن تبدأ.</string>
-    <string name="incentive_data_note">تفتح صفحة آمنة في متصفّحك، وفيها اسمك وبريدك الإلكتروني ورقم هاتفك ومدينتك. لا يُرسَل شيء قبل أن توقّع.</string>
+    <string name="incentive_data_note">تفتح صفحة آمنة في متصفّحك، وفيها اسمك وبريدك الإلكتروني ورقم هاتفك ومدينتك. لا يُرسَل طلبك إلى ProHost إلا حين توقّعه.</string>
     <string name="incentive_send">تابع إلى طلبي</string>
     <string name="incentive_sending">جارٍ الفتح…</string>
     <string name="incentive_try_again">تعذّر فتح طلبك. حاول مجددًا.</string>

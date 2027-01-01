@@ -9093,13 +9093,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A secure page opens in your browser with your name, email, phone number and city already filled in. Nothing is sent before you sign."
+            "value": "A secure page opens in your browser with your name, email, phone number and city already filled in. Your request goes to ProHost only when you sign it."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تفتح صفحة آمنة في متصفّحك، وفيها اسمك وبريدك الإلكتروني ورقم هاتفك ومدينتك. لا يُرسَل شيء قبل أن توقّع."
+            "value": "تفتح صفحة آمنة في متصفّحك، وفيها اسمك وبريدك الإلكتروني ورقم هاتفك ومدينتك. لا يُرسَل طلبك إلى ProHost إلا حين توقّعه."
           }
         }
       }

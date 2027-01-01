@@ -1425,7 +1425,7 @@
     <string name="incentive_point_honest_body">No fake accounts, and no payments or gifts for downloads, ratings or reviews.</string>
     <string name="incentive_point_next_title">What happens next</string>
     <string name="incentive_point_next_body">You fill in and sign your request on ProHost's page. ProHost reviews it and can accept or decline it. If it's accepted, you take a short online course before you start.</string>
-    <string name="incentive_data_note">A secure page opens in your browser with your name, email, phone number and city already filled in. Nothing is sent before you sign.</string>
+    <string name="incentive_data_note">A secure page opens in your browser with your name, email, phone number and city already filled in. Your request goes to ProHost only when you sign it.</string>
     <string name="incentive_send">Continue to my request</string>
     <string name="incentive_sending">Opening…</string>
     <string name="incentive_try_again">Couldn't open your request. Please try again.</string>
