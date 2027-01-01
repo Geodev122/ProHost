@@ -111,7 +111,8 @@ class MediaPickersTest {
         val launch = launchOf(registry) { rememberDocumentPicker { file, name -> got += file to name } }
         compose.runOnIdle { launch() }
         compose.waitForIdle()
-        assertEquals(listOf<Any?>("application/pdf,image/*"), registry.launched)
+        // Two types, each on its own: one "application/pdf,image/*" string greyed out the photos in the system picker.
+        assertEquals(listOf("application/pdf", "image/*"), (registry.launched.single() as Array<*>).toList())
         assertEquals(listOf(PickedFile("content://nobody.home/docs/lease.pdf") to "lease.pdf"), got)
     }
 

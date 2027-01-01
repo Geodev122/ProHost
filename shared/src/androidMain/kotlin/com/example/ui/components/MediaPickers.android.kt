@@ -55,7 +55,8 @@ actual fun rememberImagesPicker(onPicked: (List<PickedFile>) -> Unit): () -> Uni
 @Composable
 actual fun rememberDocumentPicker(onPicked: (file: PickedFile, displayName: String) -> Unit): () -> Unit {
     val context = LocalContext.current
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+    // OpenDocument takes a list of types. GetContent takes one: "application/pdf,image/*" in it greyed out every photo.
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) {
             var resolvedName: String? = null
             context.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
@@ -65,7 +66,7 @@ actual fun rememberDocumentPicker(onPicked: (file: PickedFile, displayName: Stri
             onPicked(PickedFile(uri.toString()), resolvedName ?: (uri.lastPathSegment ?: "document"))
         }
     }
-    return { launcher.launch("application/pdf,image/*") }
+    return { launcher.launch(arrayOf("application/pdf", "image/*")) }
 }
 
 private fun createCameraCaptureUri(context: Context): Uri {
