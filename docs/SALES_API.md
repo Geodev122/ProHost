@@ -143,7 +143,9 @@ Geodev122/social-agent, `docs/JOIN_REQUESTS.md`); the page calls the console's `
   `?lang=ar|en` picks the language. Without tags the page names the app it was opened in, when it can tell.
 - **`incentiveProgram {start?}` (callable):** answers `{open, status}` (`none`, `pending`, `accepted`, `declined`) for the app's card; with
   `start: true` also `url`: the page with a one-hour pass after `#app=`, so the form opens with the account's name, email, phone and city.
-  A verified sign-in email needs no code there. `app_config/incentive_program.open = false` hides the card for everyone who hasn't asked.
+  A verified sign-in email needs no code there. The card shows only while
+  `app_config/incentive_program.open` is `true` (none = closed; Maintenance `incentive`, `open apply` / `close apply`), so a release can go
+  out with joining closed. Someone who already asked keeps seeing where their request stands.
 - **Admin ops, no `lead_id`:** `joinPass {pass}` → `{name, email, email_verified, phone, city, lang, user_code}`; `joinStatus {email,
   user_code?, status, number}` → `{in_app}`, which moves the card of the account that pressed the button, or of the one whose verified
   sign-in is that email. ProHost stores no detail of the request: `incentive_requests/{uid}` holds the status and the number only.

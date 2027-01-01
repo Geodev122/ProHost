@@ -5,7 +5,8 @@
  * Geodev122/social-agent, docs/JOIN_REQUESTS.md). This file holds the app's two parts of it: a pass that opens that page with the
  * account's own details in the form, and the card's state, which the console reports back (`joinStatus`, salesAdapter.ts).
  *
- * `app_config/incentive_program.open = false` hides the card in every installed app, without a release.
+ * Closed until it is opened: the card shows only while `app_config/incentive_program.open` is exactly `true` (Maintenance `incentive`,
+ * `open apply` / `close apply`), in every installed app and without a release. With no setting at all nobody sees it.
  */
 import { createHash, randomBytes } from "crypto";
 import { HttpsError } from "firebase-functions/v2/https";
@@ -39,6 +40,9 @@ export function personOf(profile: Record<string, unknown> | undefined, auth: { e
   return { name, email: email || text(profile.email, 254).toLowerCase(), email_verified: !!email && auth.emailVerified === true, phone: text(profile.phone, 24), city: text(profile.city, 80), lang: profile.appLanguage === "ar" ? "ar" : "en", user_code: text(profile.displayCode, 20) };
 }
 
+/** Takes requests only when someone opened it: a missing or damaged setting means closed. */
+export const programOpen = (config: Record<string, unknown> | undefined) => config?.open === true;
+
 /** What the card shows: `none` until the account's request was signed. */
 export function statusOf(doc: Record<string, unknown> | undefined): RequestStatus | "none" {
   const s = doc?.status;
@@ -51,7 +55,7 @@ export const incentiveProgram = onCall<{ start?: boolean }>({ ...runAs("auth") }
   if (!uid) throw new HttpsError("unauthenticated", "Sign in first.");
   const db = getFirestore();
   const [config, existing] = await Promise.all([db.collection("app_config").doc("incentive_program").get(), db.collection(INCENTIVE_REQUESTS).doc(uid).get()]);
-  const open = config.get("open") !== false, status = statusOf(existing.data());
+  const open = programOpen(config.data()), status = statusOf(existing.data());
   if (request.data?.start !== true || status !== "none") return { open, status };
   if (!open) throw new HttpsError("failed-precondition", "Requests are closed for now.");
   const profile = (await db.collection("user_profiles").doc(uid).get()).data();

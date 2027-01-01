@@ -11,6 +11,7 @@
 //   node scripts/maintenance/run.js ttl [apply]           Firestore TTL policies on notifications.ttlAt (48 h) and mail.expireAt (30 d): dry run shows state, apply creates them
 //   node scripts/maintenance/run.js favrecount [apply] listing save counts (favoriteCount) recounted from user_profiles.savedSpaceIds,
 //                                                    the owner's own save excluded; dry run prints counts only, apply writes
+//   node scripts/maintenance/run.js incentive [open|close] [apply]  the incentive program's card in the apps: state; dry run without apply
 //   node scripts/maintenance/run.js officeleadsmoke  live check of pro-host.tech/list-your-office: posts ONE test lead from
 //                                                    admin@pro-host.tech to websiteOfficeLead (handed to the social agent's project,
 //                                                    recorded back through agentAdapter) and checks the contact book and admin email
@@ -2417,6 +2418,19 @@ function studioTokenNotice(cfg) {
   notice(`studio token: ${left === null ? "expiry unknown" : `${left} days left`}${from}${left !== null && left < 14 ? " · reconnect Instagram in the social agent console (Platforms › Instagram)" : ""}`);
 }
 
+/** The incentive program's card in the apps (functions/src/sales/incentiveProgram.ts): closed unless app_config/incentive_program.open is true. */
+async function incentive(db, arg) {
+  const ref = db.doc("app_config/incentive_program"), m = /^(open|close)( apply)?$/.exec(String(arg || "").trim());
+  const now = async () => ((await ref.get()).data()?.open === true ? "OPEN (the card shows)" : "closed (the card is hidden)");
+  const waiting = (await db.collection("incentive_requests").count().get()).data().count;
+  notice(`incentive: ${await now()}; accounts with a request: ${waiting}`);
+  if (arg && !m) return fail("incentive: code is empty, 'open', 'close', 'open apply' or 'close apply'");
+  if (!m) return;
+  if (!m[2]) return notice(`incentive: dry run; '${m[1]} apply' writes it`);
+  await ref.set({ open: m[1] === "open", updatedAtMillis: Date.now() }, { merge: true });
+  notice(`incentive: now ${await now()}`);
+}
+
 /**
  * G4 (10 Dec 2026): deletes a function the deploy left behind (removed from the code, still deployed) plus its Cloud Scheduler job.
  * Only names on the list; code empty = dry run (state only), `apply` deletes. The research functions moved to the social agent
@@ -3114,6 +3128,7 @@ async function listingoptions(db) {
   else if (task === "singleprice") await singleprice(db, arg);
   else if (task === "reddecember") await reddecember(db, arg);
   else if (task === "agentoffers") await agentoffers(db, arg);
+  else if (task === "incentive") await incentive(db, arg);
   else if (task === "profilereminder") await profilereminder(db, auth, arg);
   else if (task === "clearsaves") await clearsaves(db, arg);
   else if (task === "smsauth") await smsauth(db, arg);

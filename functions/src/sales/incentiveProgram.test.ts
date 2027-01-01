@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Firestore } from "firebase-admin/firestore";
-import { newPass, PASS_TTL, personOf, personOfPass, setRequestStatus, statusOf } from "./incentiveProgram";
+import { newPass, PASS_TTL, personOf, personOfPass, programOpen, setRequestStatus, statusOf } from "./incentiveProgram";
 import { runSalesOp, SalesDeps, SalesError } from "./salesAdapter";
 
 const NOW = Date.UTC(2027, 0, 1, 9, 0, 0);
@@ -27,6 +27,10 @@ test("professionals and hosts can ask; the form opens with their own profile, an
   assert.deepEqual([host?.email, host?.email_verified, host?.phone, host?.lang], ["old@example.com", false, "", "en"], "no address on the sign-in: the profile's, which isn't proven");
   assert.equal(personOf(profile(), { email: "maya@example.com", emailVerified: false })?.email_verified, false);
   for (const p of [profile({ role: "ADMIN" }), profile({ fullName: " " }), undefined]) assert.equal(personOf(p, {}), null);
+});
+
+test("closed until it is opened", () => {
+  assert.deepEqual([undefined, {}, { open: false }, { open: "true" }, { open: 1 }, { open: true }].map(programOpen), [false, false, false, false, false, true]);
 });
 
 test("the card's state", () => {
