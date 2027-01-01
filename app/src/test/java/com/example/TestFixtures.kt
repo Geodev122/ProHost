@@ -17,6 +17,17 @@ open class FakeFunctionsClient : FirebaseFunctionsClient() {
         agentCodeClaims += code to source
         return Result.success(agentCodeReply)
     }
+    val incentiveCalls = mutableListOf<Boolean>()
+    var incentiveReply: com.example.data.sales.IncentiveProgramState? =
+        com.example.data.sales.IncentiveProgramState(open = true, com.example.data.sales.IncentiveStatus.NONE)
+    override suspend fun incentiveProgram(apply: Boolean): Result<com.example.data.sales.IncentiveProgramState> {
+        incentiveCalls += apply
+        val now = incentiveReply ?: return Result.failure(IllegalStateException("offline"))
+        if (apply && now.status == com.example.data.sales.IncentiveStatus.NONE) {
+            incentiveReply = now.copy(status = com.example.data.sales.IncentiveStatus.PENDING)
+        }
+        return Result.success(incentiveReply!!)
+    }
     override suspend fun recordAuditLog(actionType: String, details: String, severity: String): Result<Unit> = Result.success(Unit)
 
     /** Last changeSlotPrice payload; set [changeSlotPriceError] to make the call fail. */

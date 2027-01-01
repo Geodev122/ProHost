@@ -734,6 +734,10 @@ service cloud.firestore {
     match /sales_codes/{code} {
       allow read, write: if false;
     }
+    // Requests to join the incentive program (functions/src/sales/incentiveProgram.ts): server-only, also for the person who asked.
+    match /incentive_requests/{uid} {
+      allow read, write: if false;
+    }
 
     // Default deny for anything not explicitly matched above.
     match /{document=**} {

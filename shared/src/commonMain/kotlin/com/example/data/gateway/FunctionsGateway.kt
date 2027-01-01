@@ -48,6 +48,11 @@ interface FunctionsGateway {
      * page shows when it is null. [source]: `link` (the agent's link or an install through it) or `typed`.
      */
     suspend fun claimAgentCode(code: String?, source: String): Result<com.example.data.sales.AgentCodeReply>
+    /**
+     * The incentive program card on the Profile page (`incentiveProgram`, docs/SALES_API.md "Requests to join"): reads where this
+     * account's request stands, and with [apply] sends the request first. The server takes the person's details from their profile.
+     */
+    suspend fun incentiveProgram(apply: Boolean): Result<com.example.data.sales.IncentiveProgramState>
     /** App Store (iOS): Apple's signed answer whether this account may take [productId]'s introductory offer (`appleOfferEligibility`). */
     suspend fun appleOfferEligibility(productId: String, transactionId: String): Result<AppleOfferEligibility> =
         Result.failure(UnsupportedOperationException("appleOfferEligibility is iOS only"))

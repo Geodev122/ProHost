@@ -167,6 +167,10 @@ fun SpecialistProfileScreen(
     // Profile › More › Profile details: the form is its own page now (owner, 22 Nov 2026).
     var showProfileDetails by remember { mutableStateOf(false) }
     var showRequirementsSheet by remember { mutableStateOf(false) }
+    val incentiveState by viewModel.incentiveProgram.collectAsState()
+    val incentiveProgram = incentiveState.takeIf { user.role != UserRole.ADMIN }
+    var showIncentiveSheet by remember { mutableStateOf(false) }
+    LaunchedEffect(user.id) { if (user.role != UserRole.ADMIN) viewModel.refreshIncentiveProgram() }
 
     Box(
         modifier = Modifier
@@ -523,6 +527,12 @@ fun SpecialistProfileScreen(
                     }
                 }
             }
+            // "Make money by referring": a request to join the incentive program, for professionals and hosts (owner, 1 Jan 2027).
+            if (incentiveProgram?.isVisible == true) {
+                item {
+                    com.example.ui.components.IncentiveProgramCard(status = incentiveProgram.status, onOpen = { showIncentiveSheet = true })
+                }
+            }
             // =========================================================================
             // 5. YOUR REQUESTS: only live ones (pending, approved, active), compact (owner, 22 Nov 2026).
             //    Full details and every other action stay in My Rentals ("View request").
@@ -771,6 +781,13 @@ fun SpecialistProfileScreen(
                 requireAddress = user.role == UserRole.PRO_HOST,
                 onDismiss = { showRequirementsSheet = false },
                 onReady = { showRequirementsSheet = false }
+            )
+        }
+
+        if (showIncentiveSheet) {
+            com.example.ui.components.IncentiveProgramSheet(
+                onApply = { done -> viewModel.applyToIncentiveProgram(done) },
+                onDismiss = { showIncentiveSheet = false }
             )
         }
 

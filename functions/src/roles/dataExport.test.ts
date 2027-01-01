@@ -44,3 +44,9 @@ test("export shape", () => {
   assert.equal(buildDataExport({ uid: "u2", exportedAt: new Date(0), profile: null, notifications: [], listings: [],
     bookingsAsSpecialist: [], bookingsAsHost: [] }).profile, null);
 });
+
+test("the incentive program request is included only when there is one, without who decided it", () => {
+  const base = { uid: "u", exportedAt: new Date(0), profile: null, notifications: [], listings: [], bookingsAsSpecialist: [], bookingsAsHost: [] };
+  assert.ok(!("incentiveProgramRequest" in buildDataExport(base)));
+  assert.deepEqual(buildDataExport({ ...base, incentiveRequest: { uid: "u", status: "pending", decidedBy: "admin" } }).incentiveProgramRequest, { uid: "u", status: "pending" });
+});

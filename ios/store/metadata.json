@@ -106,8 +106,8 @@
   "nextVersion": {
     "versionString": "1.0.8",
     "whatsNew": {
-      "en-US": "The Premium page is simpler and easier to read: the plan, its price and its renewal date in one place.\nIn Arabic, the plan terms are now fully in Arabic.",
-      "ar-SA": "صفحة Premium أبسط وأوضح: الخطة وسعرها وتاريخ تجديدها في مكان واحد.\nوأصبحت شروط الخطط بالعربية كاملة."
+      "en-US": "New on your profile: apply to join the ProHost incentive program.\nThe Premium page is simpler and easier to read: the plan, its price and its renewal date in one place.\nIn Arabic, the plan terms are now fully in Arabic.",
+      "ar-SA": "جديد في ملفك الشخصي: قدّم طلب الانضمام إلى برنامج حوافز ProHost.\nصفحة Premium أبسط وأوضح: الخطة وسعرها وتاريخ تجديدها في مكان واحد.\nوأصبحت شروط الخطط بالعربية كاملة."
     }
   }
 }

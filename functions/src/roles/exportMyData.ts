@@ -34,12 +34,13 @@ export const exportMyData = onCall({ ...runAs("admin"), timeoutSeconds: 120, mem
   });
 
   const profileRef = db.collection("user_profiles").doc(uid);
-  const [profile, notifications, listings, asSpecialist, asHost] = await Promise.all([
+  const [profile, notifications, listings, asSpecialist, asHost, incentive] = await Promise.all([
     profileRef.get(),
     profileRef.collection(NOTIFICATIONS).limit(MAX_NOTIFICATIONS).get(),
     db.collection("workspace_listings").where("ownerId", "==", uid).get(),
     db.collection("booking_requests").where("practitionerId", "==", uid).limit(MAX_BOOKINGS).get(),
     db.collection("booking_requests").where("ownerId", "==", uid).limit(MAX_BOOKINGS).get(),
+    db.collection("incentive_requests").doc(uid).get(),
   ]);
   const withId = (d: FirebaseFirestore.QueryDocumentSnapshot) => ({ id: d.id, ...d.data() });
   const data = buildDataExport({
@@ -50,6 +51,7 @@ export const exportMyData = onCall({ ...runAs("admin"), timeoutSeconds: 120, mem
     listings: listings.docs.map(withId),
     bookingsAsSpecialist: asSpecialist.docs.map(withId),
     bookingsAsHost: asHost.docs.map(withId),
+    incentiveRequest: incentive.data() ?? null,
   });
 
   await recordAuditLog({

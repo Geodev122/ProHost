@@ -23,6 +23,7 @@ salesadapter admin
 setaccountsuspended admin
 setlistingverification admin
 claimagentcode auth
+incentiveprogram auth
 claimjoinlink auth
 clickemailotplink auth
 mailingadmincampaign auth
@@ -82,9 +83,11 @@ onworkspacelistingstatuschanged triggers
 pruneexpirednotifications triggers
 requestlistingverification triggers
 adminresolvereport admin
+adminincentiverequests admin
 adminschemasuggestions admin
 blockuser admin
 reportcontent admin
+resolveincentiverequest admin
 resolveschemasuggestion admin
 suggestschemaitem admin
 unblockuser admin

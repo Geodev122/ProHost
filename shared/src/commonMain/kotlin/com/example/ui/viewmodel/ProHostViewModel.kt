@@ -312,6 +312,34 @@ class ProHostViewModel(
         }
     }
 
+    // The incentive program card on the Profile page (owner, 1 Jan 2027): null (no card) until the server answered for this account.
+    private val _incentiveProgram = MutableStateFlow<com.example.data.sales.IncentiveProgramState?>(null)
+    val incentiveProgram: StateFlow<com.example.data.sales.IncentiveProgramState?> = _incentiveProgram.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            currentUser.map { it?.id }.distinctUntilChanged().collect { _incentiveProgram.value = null }
+        }
+    }
+
+    /** Reads where the account's request stands; the card stays as it was when it can't be read. */
+    fun refreshIncentiveProgram() {
+        val uid = currentUser.value?.id ?: return
+        viewModelScope.launch {
+            functionsClient.incentiveProgram(apply = false).onSuccess { if (currentUser.value?.id == uid) _incentiveProgram.value = it }
+        }
+    }
+
+    /** Sends the request to join; [done] says whether ProHost has it. */
+    fun applyToIncentiveProgram(done: (sent: Boolean) -> Unit) {
+        val uid = currentUser.value?.id
+        viewModelScope.launch {
+            val reply = functionsClient.incentiveProgram(apply = true).getOrNull()
+            if (reply != null && currentUser.value?.id == uid) _incentiveProgram.value = reply
+            done(reply != null && reply.status != com.example.data.sales.IncentiveStatus.NONE)
+        }
+    }
+
     // Pushes come in each person's app language (owner, 19 Dec 2026). The shell reports the language ([appLanguageChanged]); it is
     // saved as `appLanguage` on a signed-in, complete profile: once per run, and again when the person changes it. Nothing is shown.
     private val appLanguage = MutableStateFlow<String?>(null)

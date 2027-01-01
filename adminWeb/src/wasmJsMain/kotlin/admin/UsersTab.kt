@@ -89,6 +89,7 @@ fun UsersTab(gateway: AdminGateway) {
       MetricTile("Specialists", counts?.get("specialists")?.int()?.toString() ?: "…", Modifier.weight(1f))
       MetricTile("New (30d)", counts?.get("newUsers30d")?.int()?.let { "+$it" } ?: "…", Modifier.weight(1f))
     }
+    IncentiveRequestsCard(gateway)
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
       Column(Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
         Text("User Directory", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)

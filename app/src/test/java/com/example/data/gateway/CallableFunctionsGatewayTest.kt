@@ -89,6 +89,18 @@ class CallableFunctionsGatewayTest {
         assertTrue(gw(RecordingTransport()).appleOfferEligibility("prohost.single.monthly", "700").isFailure)
     }
 
+    @Test fun incentiveProgramReadsOrApplies() = runBlocking {
+        val t = RecordingTransport(CallableReply(mapOf("open" to true, "status" to "pending"), null, null))
+        val state = gw(t).incentiveProgram(apply = true).getOrThrow()
+        gw(t).incentiveProgram(apply = false)
+        assertEquals(com.example.data.sales.IncentiveProgramState(true, com.example.data.sales.IncentiveStatus.PENDING), state)
+        assertEquals(listOf<Triple<String, Map<String, Any?>?, Int>>(Triple("incentiveProgram", mapOf("apply" to true), 0), Triple("incentiveProgram", null, 0)), t.calls)
+        val closed = com.example.data.sales.IncentiveProgramState.from(mapOf("open" to false, "status" to "none"))
+        assertEquals(false, closed.isVisible)
+        assertEquals(true, com.example.data.sales.IncentiveProgramState.from(mapOf("open" to false, "status" to "accepted")).isVisible)
+        assertEquals(false, com.example.data.sales.IncentiveProgramState.from(null).isVisible)
+    }
+
     @Test fun exportMyDataReadsTheFileTextAndName() = runBlocking {
         val g = gw(RecordingTransport(CallableReply(mapOf("ok" to true, "fileName" to "prohost-data-2026-12-03.json", "json" to "{\n  \"schemaVersion\": 1\n}"), null, null)))
         val file = g.exportMyData().getOrThrow()

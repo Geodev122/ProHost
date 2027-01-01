@@ -1,8 +1,10 @@
 <en-US>
+New on your profile: apply to join the ProHost incentive program.
 The Premium page is simpler and easier to read: the plan, its price and its renewal date in one place.
 In Arabic, the plan terms are now fully in Arabic.
 </en-US>
 <ar>
+جديد في ملفك الشخصي: قدّم طلب الانضمام إلى برنامج حوافز ProHost.
 صفحة Premium أبسط وأوضح: الخطة وسعرها وتاريخ تجديدها في مكان واحد.
 وأصبحت شروط الخطط بالعربية كاملة.
 </ar>

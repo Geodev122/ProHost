@@ -1749,3 +1749,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   /reddecember, /red-december, /rd 302 to /get, reddecember.html removed, home link-preview image re-rendered without the code strip.
   Agent: `campaignPromos` already skips it (ends tag, and now INACTIVE). App: `RedDecember.isLive` false after 31 Dec (card and
   banner gone, unit-tested, no release). People who took the free year keep it.
+- 1 Jan 2027 (owner): the app update also gets a card to apply for the incentive program (Profile, professionals and hosts). Built on
+  `claude/premium-without-red-december`; nothing deployed, nothing sent to a store. Order when the owner says go: functions, rules and
+  the web admin first (push to `main`), then both stores.

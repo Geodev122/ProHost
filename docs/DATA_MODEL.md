@@ -152,6 +152,7 @@ the original `ig_*` collections and `app_config/instagram*`, plus an optional `i
   `status` (OPEN · APPROVED · DISMISSED), `suggestedBy[]`, `createdAtMillis`, `resolvedBy`, `resolvedAtMillis`; written by
   `suggestSchemaItem` / `resolveSchemaSuggestion`, listed by `adminSchemaSuggestions` (web console Schema › Suggestions).
   `schema_suggestion_limits/{uid}` (`day`, `count`; 20 per day). Approval appends the item to `schema_architecture/main`.
+- `incentive_requests/{uid}` (server-only, 1 Jan 2027): see `docs/SALES_API.md` "Requests to join".
 - Subdivision `displayCode`: a room whose stored code belongs to another room (duplicated room) gets its own code
   (`ids/displayCodes.ts` `nextSubdivisionCode`).
 - Shared vectors now also cover per-attendee pricing (`tests/vectors/attendee-pricing.json`) and saved keys

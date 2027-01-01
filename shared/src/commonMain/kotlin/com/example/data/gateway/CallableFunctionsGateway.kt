@@ -121,6 +121,10 @@ class CallableFunctionsGateway(private val transport: CallableTransport) : Funct
         com.example.data.sales.AgentCodeReply.from(call("claimAgentCode", if (code == null) null else mapOf("code" to code, "source" to source)))
     }
 
+    override suspend fun incentiveProgram(apply: Boolean): Result<com.example.data.sales.IncentiveProgramState> = runCatching {
+        com.example.data.sales.IncentiveProgramState.from(call("incentiveProgram", if (apply) mapOf("apply" to true) else null))
+    }
+
     override suspend fun appleOfferEligibility(productId: String, transactionId: String): Result<AppleOfferEligibility> = runCatching {
         val data = call("appleOfferEligibility", mapOf("productId" to productId, "transactionId" to transactionId))
         val jws = data["jws"] as? String ?: throw IllegalStateException("appleOfferEligibility returned no jws.")

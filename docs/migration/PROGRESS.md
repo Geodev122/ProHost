@@ -4,6 +4,15 @@ One entry per executed step, newest at the bottom. Every step names its evidence
 
 Gate tooling in place (8 Nov 2026): `Parity Gate` workflow (build + unit tests + R8 + 280-render diff vs `refs/design-shots/golden-v1047`, never deploys), `Migration Checks` (shared TS/Kotlin test vectors, parity-table check, diff-tool tests), `scripts/migration/{diff_shots,fetch_ref,compare_android_ios,export_vectors,gen_parity_table,web_smoke}`.
 
+### 1 Jan 2027 — "Make money by referring": a request to join the incentive program (owner; on the branch, in neither store)
+- Profile page, professionals and hosts (not admins): `IncentiveProgramCard` + `IncentiveProgramSheet` (shared UI), state from the new
+  callable `incentiveProgram` (`functions/src/sales/incentiveProgram.ts`, contract in `docs/SALES_API.md` "Requests to join"). The card
+  is hidden until the server answers, so it needs the functions deployed first. Web admin: Users › `IncentiveRequestsCard`.
+- Wording checked against App Review Guidelines 3.2.2(x), 5.6, 5.6.3 and Google Play's ratings, reviews and installs policy: no amount,
+  no promised income, nothing earned for downloads, sign-ups, ratings or reviews.
+- New server-only collection `incentive_requests` (rules + rules test), in account deletion and the data export; `services.map` +3.
+- Renders: `profile_host`, `profile_incentive`, `profile_incentive_host`, `incentive_sheet`, `incentive_sheet_2` (new).
+
 ### 16 Dec 2026 — sales API step 4: status events to the sales console (backend only, no app change; live 16 Dec, see below)
 - B6 gains invited, activated and listing published events on the existing `sales_outbox` (rules `functions/src/sales/salesStatusEvents.ts`,
   triggers `salesStatus.ts`, queue and body `salesPush.ts`; contract `docs/SALES_API.md` "Status events"). Only server-side state of

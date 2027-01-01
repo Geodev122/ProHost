@@ -9019,6 +9019,465 @@
         }
       }
     },
+    "incentive_accepted_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ProHost will contact you about the next steps to join the incentive program."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سيتواصل معك ProHost بشأن الخطوات التالية للانضمام إلى برنامج الحوافز."
+          }
+        }
+      }
+    },
+    "incentive_accepted_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your request was accepted"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم قبول طلبك"
+          }
+        }
+      }
+    },
+    "incentive_card_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Join the ProHost incentive program. Share your own code or link, and earn a commission when people who join through you pay for a subscription."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انضم إلى برنامج حوافز ProHost. شارك كودك أو رابطك الخاص، واحصل على عمولة عندما يدفع من ينضم عن طريقك ثمن اشتراكه."
+          }
+        }
+      }
+    },
+    "incentive_card_button": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply to join"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قدّم طلب انضمام"
+          }
+        }
+      }
+    },
+    "incentive_card_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make money by referring"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اكسب المال من إحالاتك"
+          }
+        }
+      }
+    },
+    "incentive_data_note": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your name, email, phone number and city from your profile are sent to ProHost with the request."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُرسَل مع الطلب إلى ProHost اسمك وبريدك الإلكتروني ورقم هاتفك ومدينتك من ملفك الشخصي."
+          }
+        }
+      }
+    },
+    "incentive_declined_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We can't add you to the incentive program for now. If you have a question, contact support."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يمكننا ضمّك إلى برنامج الحوافز في الوقت الحالي. إذا كان لديك سؤال، تواصل مع الدعم."
+          }
+        }
+      }
+    },
+    "incentive_declined_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your request wasn't accepted"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يُقبل طلبك"
+          }
+        }
+      }
+    },
+    "incentive_pending_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We review every request to join the incentive program. You'll see the answer here."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نراجع كل طلب انضمام إلى برنامج الحوافز. سترى الجواب هنا."
+          }
+        }
+      }
+    },
+    "incentive_pending_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your request is with ProHost"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طلبك وصل إلى ProHost"
+          }
+        }
+      }
+    },
+    "incentive_point_amount_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There is no salary and no promised amount. Some members may earn nothing."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا راتب ولا مبلغ موعود. وقد لا يكسب بعض المنتسبين شيئًا."
+          }
+        }
+      }
+    },
+    "incentive_point_amount_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No guaranteed income"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا دخل مضمون"
+          }
+        }
+      }
+    },
+    "incentive_point_code_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you're accepted, you get a personal code and link to share with people who could use ProHost."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إذا قُبل طلبك، تحصل على كود ورابط شخصيين تشاركهما مع من قد يفيده ProHost."
+          }
+        }
+      }
+    },
+    "incentive_point_code_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your own code and link"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كود ورابط خاصان بك"
+          }
+        }
+      }
+    },
+    "incentive_point_honest_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No fake accounts, and no payments or gifts for downloads, ratings or reviews."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا حسابات وهمية، ولا مال أو هدايا مقابل التنزيل أو التقييم أو المراجعات."
+          }
+        }
+      }
+    },
+    "incentive_point_honest_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Honest sharing"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مشاركة صادقة"
+          }
+        }
+      }
+    },
+    "incentive_point_member_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You join as an independent member, not as an employee of ProHost."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنضم كمنتسب مستقل، لا كموظف لدى ProHost."
+          }
+        }
+      }
+    },
+    "incentive_point_member_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You stay independent"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تبقى مستقلًا"
+          }
+        }
+      }
+    },
+    "incentive_point_next_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ProHost reviews your request and can accept or decline it. Before you start, you read and sign the program's terms and take a short online course."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يراجع ProHost طلبك، وله أن يقبله أو يرفضه. وقبل أن تبدأ، تقرأ شروط البرنامج وتوقّعها وتتابع دورة قصيرة عبر الإنترنت."
+          }
+        }
+      }
+    },
+    "incentive_point_next_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What happens next"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ماذا يحدث بعد ذلك"
+          }
+        }
+      }
+    },
+    "incentive_point_paid_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You earn when someone who joined with your code or link pays for a subscription. Downloads, sign-ups and free periods earn nothing."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تكسب عندما يدفع من انضم بكودك أو رابطك ثمن اشتراك. التنزيل والتسجيل والفترات المجانية لا تُحتسب."
+          }
+        }
+      }
+    },
+    "incentive_point_paid_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paid on real payments only"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العمولة على الدفعات الفعلية فقط"
+          }
+        }
+      }
+    },
+    "incentive_send": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send my request"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أرسل طلبي"
+          }
+        }
+      }
+    },
+    "incentive_sending": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sending…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ الإرسال…"
+          }
+        }
+      }
+    },
+    "incentive_sheet_subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How it works, before you apply"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف يعمل البرنامج، قبل أن تقدّم طلبك"
+          }
+        }
+      }
+    },
+    "incentive_sheet_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ProHost incentive program"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برنامج حوافز ProHost"
+          }
+        }
+      }
+    },
+    "incentive_try_again": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't send your request. Please try again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر إرسال طلبك. حاول مجددًا."
+          }
+        }
+      }
+    },
     "included_in_your_access": {
       "extractionState": "manual",
       "localizations": {

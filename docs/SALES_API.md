@@ -128,6 +128,17 @@ Every agent has one personal code and link. The server makes the code when the c
 - **Pushed events:** a linked account's events carry `code` and `previous_agent_id`; payments carry `net_micros`, the store's own
   figure of what it pays out (Google Play; waits up to 26 h for it), `null` for the App Store, which states the price only.
 
+## Requests to join (`functions/src/sales/incentiveProgram.ts`; 1 Jan 2027, waits for the next release)
+The app's Profile page shows professionals and hosts a card, "Make money by referring", with the program's conditions and a request to
+join. It names no amount and promises no income; money comes only from real payments.
+- **`incentiveProgram {apply?}` (callable):** answers `{open, status}` (`none`, `pending`, `accepted`, `declined`); with `apply: true`
+  it stores the request first, one per account, with the name, email, phone, city and language of the account's own profile, and
+  tells the admins (push and email). `app_config/incentive_program.open = false` hides the card for everyone who hasn't asked.
+- **Web admin, Users › Incentive program requests:** `adminIncentiveRequests` lists them; `resolveIncentiveRequest {uid, decision}`
+  (`accept`, `decline`, `reopen`) only marks the request, and the person sees it on their card. No contract, code, message or agent
+  account comes from it: that stays the console's Add an agent.
+- The request is deleted with the account and is part of "Download my data".
+
 ## Agent papers (25 Dec 2026)
 The console signs its agents' papers online (its `docs/AGENT_PAPERS.md`) and asks ProHost to send its emails, whose words are in
 `functions/src/sales/paperMail.ts` (Arabic first, then English). Admin op, no `lead_id`: `sendPaperMail {kind, to, name, expires_at, …}`
@@ -286,6 +297,7 @@ Without `apply`, each form is a dry run. The values are run parameters and never
 | `sales_api_log` | the call log |
 | `sales_attributions/{uid}` | `agentId`, `leadId`, `userCode`, `via`, `at`; with a code also `code`, `source`, `previous[]`. One agent per account. |
 | `sales_codes/{CODE}` | `code`, `agentId`, `label` (first name), `active`, `createdAt`, `updatedAt` |
+| `incentive_requests/{uid}` | a request to join the incentive program: `name`, `email`, `phone`, `role`, `userCode`, `city`, `lang`, `status`, `createdAtMillis`, `updatedAtMillis`, `decidedBy` |
 | `sales_payments/{eventId}` | the ledger |
 | `sales_invites/{invite_id}` | `channel`, `uid`, `userCode`, `agentId`, `leadId`, `hint` (masked), `createdAt`, `expiresAt`, `sends[]`; a phone invite also `tokenHash` and, once claimed, `uid`, `userCode`, `joinedAt`. No name is stored. An email link's token is kept only as a hash in `auth_password_invites/{uid}` (category `sales_invite`). |
 | `sales_outbox/{eventId}` | the B6 queue: `uid`, `agentId`, `leadId`, `userCode`, `state` (pending, sent, expired), `attempts`, `createdAt`, `nextAt`, `firstFailAt`, `lastStatus`, `lastError` (an HTTP status or error kind, never a body), `sentAt`, `alertedAt`, `leaseUntil`; a status event also `kind: "status"`, `status`, `at`, `inviteId`, `channel`, `listingId` (server-side only, never sent), `listingCode` (a payment entry has no `kind` and points at its ledger row) |

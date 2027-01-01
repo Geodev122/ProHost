@@ -121,6 +121,15 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
         com.example.util.AppInfo.versionName = GOLDEN_VERSION_NAME
         // Tablet renders (TabletScreenshotTest) switch the tablet layout on for this render only; phones never see it. The shipped
         // default (on since 1.0.62) comes back afterwards, so other tests in the same JVM see the app's real setting.
+        // The profile's incentive program card shows what the server answers: a local answer for the profile pages (owner, 1 Jan 2027).
+        val functionsBefore = com.example.data.repository.RepositoryDefaults.functions
+        if (screen.startsWith("profile") || screen == "delete_account") {
+            val answers = com.example.FakeFunctionsClient()
+            if (screen.startsWith("profile_incentive")) {
+                answers.incentiveReply = answers.incentiveReply?.copy(status = com.example.data.sales.IncentiveStatus.PENDING)
+            }
+            com.example.data.repository.RepositoryDefaults.functions = { answers }
+        }
         val shippedTabletDefault = com.example.ui.util.AdaptiveLayout.tabletEnabled
         com.example.ui.util.AdaptiveLayout.tabletEnabled = isTablet(variant)
         try {
@@ -167,6 +176,7 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
         } finally {
             runCatching { compose.mainClock.autoAdvance = true }
             com.example.ui.util.AdaptiveLayout.tabletEnabled = shippedTabletDefault
+            com.example.data.repository.RepositoryDefaults.functions = functionsBefore
         }
     }
 
@@ -429,7 +439,8 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
             "legal_documents" -> DrawerDialogsHandler(dialogId = "legal_documents", viewModel = vm, onDismiss = {})
             "notifications" -> DrawerDialogsHandler(dialogId = "fcm_alerts", viewModel = vm, onDismiss = {})
             "analytics_consent" -> AnalyticsConsentDialog()
-            "delete_account" -> SpecialistProfileScreen(viewModel = vm)
+            "delete_account", "profile_host", "profile_incentive", "profile_incentive_host" -> SpecialistProfileScreen(viewModel = vm)
+            "incentive_sheet", "incentive_sheet_2" -> com.example.ui.components.IncentiveProgramSheet(onApply = {}, onDismiss = {})
             "reject_request" -> OwnerRentalRequestsScreenContent(
                 incomingRequests = listOf(mockBooking2, mockBooking1), spaces = listOf(mockSpace1, mockSpace2), viewModel = vm
             )
@@ -566,7 +577,8 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
             "analytics_consent", "delete_account", "reject_request", "request_detail", "change_price",
             "listing_wizard_1", "listing_wizard_2", "listing_wizard_3", "listing_wizard_3_empty", "listing_division_sheet",
             "listing_division_sheet_2", "listing_edit", "listing_edit_2", "listing_verification", "location_prompt",
-            "delete_listing", "share_menu", "change_price_slots", "change_price_new"
+            "delete_listing", "share_menu", "change_price_slots", "change_price_new",
+            "profile_host", "profile_incentive", "profile_incentive_host", "incentive_sheet", "incentive_sheet_2"
         )
         /** Dialogs holding a text field: rendered on a manual clock (see capture()). */
         val FIELD_DIALOGS = setOf("cancel_booking", "country_picker", "reject_request")
@@ -585,13 +597,18 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
             "delete_listing" to listOf(Tap.Desc(R.string.delete_listing_2)),
             "share_menu" to listOf(Tap.Desc(R.string.share)),
             "change_price_slots" to listOf(Tap.Literal(mockSpace1.title)),
-            "change_price_new" to listOf(Tap.Literal(mockSpace1.title), Tap.Label("Morning"))
+            "change_price_new" to listOf(Tap.Literal(mockSpace1.title), Tap.Label("Morning")),
+            // The incentive program card (owner, 1 Jan 2027) on both account types, its sheet and the card after the request.
+            "profile_host" to listOf(Tap.Scroll(R.string.incentive_card_button)),
+            "profile_incentive" to listOf(Tap.Scroll(R.string.incentive_pending_title)),
+            "profile_incentive_host" to listOf(Tap.Scroll(R.string.incentive_pending_title)),
+            "incentive_sheet_2" to listOf(Tap.Scroll(R.string.incentive_send))
         )
         val HOST_SCREENS = setOf(
             "renting_requests", "owner_analytics", "manage_listing", "requirements_host", "reject_request",
             "request_detail", "change_price", "listing_wizard_1", "listing_wizard_2", "listing_wizard_3", "listing_wizard_3_empty",
             "listing_division_sheet", "listing_division_sheet_2", "listing_edit", "listing_edit_2", "listing_verification",
-            "delete_listing", "change_price_slots", "change_price_new"
+            "delete_listing", "change_price_slots", "change_price_new", "profile_host", "profile_incentive_host"
         )
         /** Smallest common phone (360 dp wide) at the largest text the app allows. */
         const val SMALL = "small"
@@ -619,7 +636,7 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
         val SELF_SIZED_OVERLAYS = setOf(
             "splash", "request_sent", "requirements", "requirements_host", "rebook", "edit_booking", "cancel_booking", "country_picker",
             "legal_documents", "notifications", "analytics_consent", "request_detail", "change_price", "change_price_slots",
-            "change_price_new", "listing_division_sheet", "listing_division_sheet_2", "location_prompt"
+            "change_price_new", "listing_division_sheet", "listing_division_sheet_2", "location_prompt", "incentive_sheet", "incentive_sheet_2"
         )
         /** Pages that are a tab (or open over one) and so sit beside the rail on a tablet: the role whose tabs show, and the tab. */
         val TABLET_TABS: Map<String, Pair<UserRole, com.example.ui.navigation.AppNavTab>> = mapOf(
@@ -632,6 +649,9 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
             "profile" to (UserRole.SPECIALIST to com.example.ui.navigation.AppNavTab.ProfessionalProfile),
             "profile_verify_email" to (UserRole.SPECIALIST to com.example.ui.navigation.AppNavTab.ProfessionalProfile),
             "delete_account" to (UserRole.SPECIALIST to com.example.ui.navigation.AppNavTab.ProfessionalProfile),
+            "profile_incentive" to (UserRole.SPECIALIST to com.example.ui.navigation.AppNavTab.ProfessionalProfile),
+            "profile_host" to (UserRole.PRO_HOST to com.example.ui.navigation.AppNavTab.ProfessionalProfile),
+            "profile_incentive_host" to (UserRole.PRO_HOST to com.example.ui.navigation.AppNavTab.ProfessionalProfile),
             "owner_hub" to (UserRole.PRO_HOST to com.example.ui.navigation.AppNavTab.ManageListings),
             "delete_listing" to (UserRole.PRO_HOST to com.example.ui.navigation.AppNavTab.ManageListings)
         )

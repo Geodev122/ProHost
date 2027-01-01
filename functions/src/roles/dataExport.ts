@@ -62,6 +62,15 @@ export interface ExportParts {
   listings: Record<string, unknown>[];
   bookingsAsSpecialist: Record<string, unknown>[];
   bookingsAsHost: Record<string, unknown>[];
+  /** The person's request to join the incentive program, without who decided it. */
+  incentiveRequest?: Record<string, unknown> | null;
+}
+
+/** The request to join the incentive program, without which admin decided it. */
+function requestForExport(doc: Record<string, unknown>): Record<string, unknown> {
+  const out = withoutTechnical(doc);
+  delete out.decidedBy;
+  return out;
 }
 
 export function buildDataExport(p: ExportParts): Record<string, unknown> {
@@ -76,5 +85,6 @@ export function buildDataExport(p: ExportParts): Record<string, unknown> {
     listings: p.listings.map((l) => plain(withoutTechnical(l))),
     bookingsAsSpecialist: p.bookingsAsSpecialist.map((b) => plain(bookingForExport(b, "specialist"))),
     bookingsAsHost: p.bookingsAsHost.map((b) => plain(bookingForExport(b, "host"))),
+    ...(p.incentiveRequest ? { incentiveProgramRequest: plain(requestForExport(p.incentiveRequest)) } : {}),
   };
 }
