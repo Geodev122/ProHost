@@ -9,6 +9,18 @@ import com.example.ui.util.sharedText
  */
 object ServerTexts {
     private val KEYS: Map<String, String> = mapOf(
+        // Why a booking request never reached the host (`rejectionReason` with `rejectedBySystem`, shown in My Rentals).
+        "The requested dates have passed." to "srv_dates_passed",
+        "This space is no longer available." to "srv_space_unavailable",
+        "This listing is no longer available." to "srv_space_unavailable",
+        "This room is no longer available." to "srv_room_unavailable",
+        "This space isn't available to you." to "srv_space_not_for_you",
+        "You blocked this host. Unblock them in Profile › More › Blocked people to send a request." to "srv_you_blocked_host",
+        "We couldn't confirm the price for this request. Please send it again." to "srv_price_not_confirmed",
+        "We couldn't confirm these dates. Please send the request again." to "srv_dates_not_confirmed",
+        "The total doesn't match the chosen times. Please send a new request." to "srv_total_mismatch",
+        "The price no longer matches this room's attendee pricing. Please send a new request." to "srv_attendee_price_changed",
+        "The number of attendees is outside this room's limits." to "srv_attendees_outside_limits",
         "Too many emails requested for this address. Please wait a while and try again." to "srv_email_rate",
         "We couldn't send the email right now. Please try again in a minute." to "srv_email_not_sent",
         "Max 3 verification emails per day. Please check your spam folder." to "srv_verification_limit",

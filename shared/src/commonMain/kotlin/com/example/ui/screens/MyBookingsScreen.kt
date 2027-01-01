@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.sp
 import com.example.data.model.*
 import com.example.ui.components.*
 import com.example.ui.theme.*
+import com.example.ui.util.RentalsTab
 import com.example.ui.viewmodel.ProHostViewModel
 import com.example.shared.resources.Res
 import com.example.shared.resources.active_x
@@ -134,15 +135,10 @@ fun MyBookingsScreen(
     }
 
     // A booking whose term has ended is history (Past): no Edit or Cancel on something that already happened.
-    val ended = remember(userBookings) { userBookings.filter { com.example.ui.util.BookingTerms.hasEnded(it) }.map { it.id }.toSet() }
-    val activeBookings = remember(userBookings, ended) { userBookings.filter { it.status == BookingRequestStatus.ACCEPTED && it.id !in ended } }
-    val pendingBookings = remember(userBookings, ended) { userBookings.filter { it.status == BookingRequestStatus.PENDING && it.id !in ended } }
-    val pastBookings = remember(userBookings, ended) {
-        userBookings.filter {
-            it.status == BookingRequestStatus.REJECTED || it.status == BookingRequestStatus.CANCELLED ||
-                ((it.status == BookingRequestStatus.ACCEPTED || it.status == BookingRequestStatus.PENDING) && it.id in ended)
-        }
-    }
+    val byTab = remember(userBookings) { userBookings.groupBy { RentalsTab.of(it) } }
+    val activeBookings = byTab[RentalsTab.ACTIVE].orEmpty()
+    val pendingBookings = byTab[RentalsTab.PENDING].orEmpty()
+    val pastBookings = byTab[RentalsTab.PAST].orEmpty()
 
     // SO2: Play branded notification sound when booking transitions to ACCEPTED or REJECTED.
     val prevBookingStatuses = remember { mutableStateMapOf<String, BookingRequestStatus>() }
@@ -193,20 +189,12 @@ fun MyBookingsScreen(
     LaunchedEffect(highlightBookingId, userBookings.isNotEmpty()) {
         val id = highlightBookingId ?: return@LaunchedEffect
         val target = latestBookings.firstOrNull { it.id == id } ?: return@LaunchedEffect
-        selectedMainTab = when (target.status) {
-            BookingRequestStatus.ACCEPTED -> 0
-            BookingRequestStatus.PENDING -> 1
-            else -> 2
-        }
+        // The same rule as the three lists: an accepted booking whose dates are over is in Past.
+        val tab = RentalsTab.of(target)
+        selectedMainTab = tab.ordinal
         flashBookingId = target.id
         kotlinx.coroutines.delay(150) // let the selected tab's list compose
-        val list = latestBookings.filter {
-            when (selectedMainTab) {
-                0 -> it.status == BookingRequestStatus.ACCEPTED
-                1 -> it.status == BookingRequestStatus.PENDING
-                else -> it.status == BookingRequestStatus.REJECTED || it.status == BookingRequestStatus.CANCELLED
-            }
-        }
+        val list = latestBookings.filter { RentalsTab.of(it) == tab }
         val index = list.indexOfFirst { it.id == target.id }
         if (index >= 0) runCatching { bookingsListState.animateScrollToItem(index) }
         kotlinx.coroutines.delay(2_500)
@@ -352,8 +340,13 @@ fun MyBookingsScreen(
                             // Never fall back to firstOrNull: an edit request must reference
                             // the booking's own space (replacesBookingId ties them together),
                             // so opening the dialog for a different space is wrong.
-                            editTargetSpaceId = space?.id
-                            editSourceBooking = booking
+                            if (space == null) {
+                                // Paused or removed by the host since: say so, as Re-book does.
+                                UiMessages.show(sharedText("this_space_is_no_longer_available_to_edit"))
+                            } else {
+                                editTargetSpaceId = space.id
+                                editSourceBooking = booking
+                            }
                         },
                         onAddPaymentReminders = {
                             com.example.ui.util.PaymentReminders.add(booking, booking.publicCode)
@@ -371,6 +364,9 @@ fun MyBookingsScreen(
                         onContactWhatsApp = {
                             if (space != null) {
                                 viewModel.launchWhatsAppInquiry(space, booking.formula, booking)
+                            } else {
+                                // A paused listing can't be read by its tenant; the booking still knows the host.
+                                viewModel.launchWhatsAppAboutBooking(booking)
                             }
                         },
                         onCancelRequest = {
@@ -417,7 +413,8 @@ fun MyBookingsScreen(
                     rebookSourceBooking = null
                 },
                 attendeePackages = architectureSchema.attendeePackages.filter { it.isEnabled },
-                initialAttendeeCount = sourceBooking?.attendeeCount ?: 0
+                initialAttendeeCount = sourceBooking?.attendeeCount ?: 0,
+                initialSubdivisionId = sourceBooking?.subdivisionId
             )
         }
     }
@@ -463,7 +460,8 @@ fun MyBookingsScreen(
                     editSourceBooking = null
                 },
                 attendeePackages = architectureSchema.attendeePackages.filter { it.isEnabled },
-                initialAttendeeCount = sourceBooking.attendeeCount
+                initialAttendeeCount = sourceBooking.attendeeCount,
+                initialSubdivisionId = sourceBooking.subdivisionId
             )
         }
     }
@@ -612,8 +610,22 @@ fun BookingReservationCard(
                     BookingRequestStatus.ACCEPTED -> ProStatusBadge(ProBadgeType.ACCEPTED_LOCKED)
                     BookingRequestStatus.PENDING -> ProStatusBadge(ProBadgeType.PENDING)
                     BookingRequestStatus.CANCELLED -> ProStatusBadge(ProBadgeType.CUSTOM_INFO, customText = sharedText("cancelled"))
-                    BookingRequestStatus.REJECTED -> ProStatusBadge(ProBadgeType.CUSTOM_ERROR, customText = sharedText("declined"))
+                    BookingRequestStatus.REJECTED -> ProStatusBadge(
+                        ProBadgeType.CUSTOM_ERROR,
+                        // Closed by the system (price changed, time taken, dates passed): the host never saw it, so nobody declined it.
+                        customText = sharedText(if (booking.rejectedBySystem) "not_sent" else "declined")
+                    )
                 }
+            }
+
+            // Why it was declined, or never reached the host.
+            com.example.ui.util.DeclineReason.line(booking)?.let { reason ->
+                Text(
+                    reason,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.testTag("booking_decline_reason")
+                )
             }
 
             // Step Progress Tracker — only meaningful while a request is still
@@ -874,7 +886,7 @@ fun BookingStatusProgressStepper(
     startDate: String = "",
     modifier: Modifier = Modifier
 ) {
-    val steps = listOf("Requested", "Host Review", "Confirmed", "Access Active")
+    val steps = listOf("step_requested", "step_host_review", "step_confirmed", "step_access_active").map { sharedText(it) }
     // An accepted booking is only "Access Active" once its start date arrives.
     val hasStarted = remember(startDate) {
         // Started once the start date (midnight, local) is no later than now, i.e. the date is today or earlier; anything that is not a date counts as started.

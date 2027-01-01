@@ -56,6 +56,7 @@ import com.example.shared.resources.confirm_your_request
 import com.example.shared.resources.dates_and_times_summary
 import com.example.shared.resources.estimated_total
 import com.example.shared.resources.n_dates
+import com.example.shared.resources.n_people
 import com.example.shared.resources.n_times
 import com.example.shared.resources.no_slots_configured_for_this_space
 import com.example.shared.resources.period_x_to_x
@@ -66,7 +67,6 @@ import com.example.shared.resources.send
 import com.example.shared.resources.viewing_as_host_only_professionals_can_req
 import com.example.shared.resources.whatsapp
 import com.example.shared.resources.x_more_slots
-import com.example.shared.resources.n_people
 import com.example.shared.resources.x_person
 import com.example.ui.util.appPlural
 import com.example.ui.util.appString
@@ -95,6 +95,8 @@ fun AvailabilitySheet(
     selectedSubdivisionId: String?,
     availabilitySheetState: SheetState,
     isSendingSlotRequest: Boolean,
+    /** Why the last Send didn't go through; shown in the confirm window, the only surface on top. */
+    sendProblem: String?,
     availabilityPanelStateHolder: MutableState<String>,
     datedSelectionState: MutableState<Map<String, Set<String>>>,
     monthlyStartState: MutableState<String?>,
@@ -299,8 +301,9 @@ fun AvailabilitySheet(
                         Spacer(modifier = Modifier.width(Spacing.sm))
                         Text(appString(if (isMonthly) Res.string.request_this_period else Res.string.request_these_dates), fontWeight = FontWeight.Bold)
                     }
-                    // WhatsApp: a structured message listing the chosen dates and times
-                    Button(
+                    // WhatsApp: a structured message listing the chosen dates and times. Without a usable host number there is nobody
+                    // to write to, so there is no button (as on the page and after sending).
+                    if (viewModel.formatWhatsAppNumber(liveSpace.ownerPhone).isNotBlank()) Button(
                         onClick = {
                             val lines = (if (isMonthly) listOfNotNull(monthlyLine) else selectionLines)
                                 .mapIndexed { i, line -> "  ${i + 1}. $line" }.joinToString("\n")
@@ -345,11 +348,12 @@ fun AvailabilitySheet(
             title = { Text(appString(Res.string.confirm_your_request)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                    if (sendProblem != null) ProHostAlertBanner(message = sendProblem, severity = ProHostAlertSeverity.ERROR)
                     // Space / location / room summary
                     listOf(
-                        "Space" to liveSpace.title,
-                        "Location" to liveSpace.locationLine(),
-                        "Room" to (selectedSubdivision?.name ?: "Whole Space")
+                        sharedText("space") to liveSpace.title,
+                        sharedText("location") to liveSpace.locationLine(),
+                        localizedLabel("Room") to (selectedSubdivision?.name ?: sharedText("whole_space"))
                     ).forEach { (label, value) ->
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -371,7 +375,7 @@ fun AvailabilitySheet(
                         HorizontalDivider()
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(appString(Res.string.attendees), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(appPlural(Res.plurals.n_people, dialogQuote.attendees, dialogQuote.attendees), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                            Text(appPlural(Res.plurals.n_people, dialogQuote.attendees, dialogQuote.attendees.toString()), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                         }
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(appString(Res.string.price), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

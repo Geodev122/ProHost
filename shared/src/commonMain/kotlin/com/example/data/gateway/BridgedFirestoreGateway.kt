@@ -286,6 +286,16 @@ class BridgedFirestoreGateway(private val bridge: FirestoreBridge) : FirestoreGa
         }
     }
 
+    override suspend fun lookUpListing(spaceId: String): ListingLookup = try {
+        get("${c.WORKSPACE_LISTINGS}/$spaceId")?.takeIf { it.data["ownerId"] != null }
+            ?.let { ListingLookup.Found(SpaceListing.fromFirestoreMap(it.id, it.data)) } ?: ListingLookup.Gone
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        // The bridge passes the error's text: the rules' refusal is "Missing or insufficient permissions."
+        if (e.message?.contains("insufficient permissions", ignoreCase = true) == true) ListingLookup.Gone else ListingLookup.Unreachable
+    }
+
     override suspend fun getTopHashtags(limit: Long): List<String> = try {
         query(c.HASHTAG_USAGE, "count", true, limit.toInt()).mapNotNull { it.data["tag"] as? String }
     } catch (e: CancellationException) {

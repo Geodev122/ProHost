@@ -510,6 +510,23 @@ class FirestoreService(
         }
     }
 
+    override suspend fun lookUpListing(spaceId: String): com.example.data.gateway.ListingLookup {
+        val db = firestore ?: return com.example.data.gateway.ListingLookup.Unreachable
+        return try {
+            val doc = db.collection(FirestoreSchema.Collections.WORKSPACE_LISTINGS).document(spaceId).get().await()
+            doc.data?.takeIf { it["ownerId"] != null }
+                ?.let { com.example.data.gateway.ListingLookup.Found(SpaceListing.fromFirestoreMap(doc.id, it)) }
+                ?: com.example.data.gateway.ListingLookup.Gone
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            Log.w(TAG, "lookUpListing failed: ${e.message}")
+            // Refused by the rules = paused, a draft again, or deleted. Any other failure says nothing about the listing.
+            val refused = (e as? com.google.firebase.firestore.FirebaseFirestoreException)?.code ==
+                com.google.firebase.firestore.FirebaseFirestoreException.Code.PERMISSION_DENIED
+            if (refused) com.example.data.gateway.ListingLookup.Gone else com.example.data.gateway.ListingLookup.Unreachable
+        }
+    }
+
     /** Top-used hashtags overall, for CreateListingDialog's autosuggest — a fixed
      *  top-N snapshot fetched once when the dialog opens, filtered client-side by
      *  prefix as the host types, not a per-keystroke query. */

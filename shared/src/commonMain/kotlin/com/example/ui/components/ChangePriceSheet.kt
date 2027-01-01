@@ -433,11 +433,14 @@ private fun ImpactRow(
             mode == PriceChangeMode.KEEP -> sharedText("keeps_x_old_price", formatUsd(old))
             newTotal == old -> sharedText("stays_x_for_now_the_new_price_applies_when", formatUsd(old))
             else -> sharedText("total_x_x", formatUsd(old), formatUsd(newTotal)) +
-                if (effectiveFrom.isNotBlank() && effectiveFrom > today) " from $effectiveFrom" else sharedText("from_today")
+                if (effectiveFrom.isNotBlank() && effectiveFrom > today) fromDateText(effectiveFrom) else sharedText("from_today")
         }
         Text(summary, style = MaterialTheme.typography.bodySmall)
     }
 }
+
+/** " from 2027-02-01" in the app language; the date reads left to right inside Arabic. */
+private fun fromDateText(isoDate: String): String = " " + sharedText("from_date_x", "\u2066$isoDate\u2069")
 
 /** "Price updated" line for a booking whose host changed a slot price (host and specialist screens). */
 @Composable
@@ -448,7 +451,7 @@ fun PriceChangeNote(change: com.example.data.model.BookingPriceChange, modifier:
         change.newTotal == change.oldTotal ->
             sharedText("host_changed_x_to_x_applies_when_this_book", change.slotLabel, formatUsd(change.newPrice))
         else -> sharedText("price_updated_x_x", formatUsd(change.oldTotal), formatUsd(change.newTotal)) +
-            (if (change.effectiveFrom.isNotBlank()) " from ${change.effectiveFrom}" else "") +
+            (if (change.effectiveFrom.isNotBlank()) fromDateText(change.effectiveFrom) else "") +
             " (${change.slotLabel} ${formatUsd(change.oldPrice)} → ${formatUsd(change.newPrice)})"
     }
     Surface(

@@ -63,11 +63,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.*
 import com.example.shared.resources.Res
-import com.example.shared.resources.x_workspaces_here
+import com.example.shared.resources.n_workspaces_here
 import com.example.shared.resources.high_accuracy_gps_locate
 import com.example.shared.resources.map_center_x
 import com.example.shared.resources.search_this_area
 import com.example.shared.resources.select_choices_and_request
+import com.example.ui.util.appPlural
 import com.example.ui.util.appString
 import com.example.ui.util.sharedText
 
@@ -294,7 +295,7 @@ fun LebanonMapCanvas(
             MapMarkerSpec(
                 key = "cluster_${cell.first}_${cell.second}",
                 position = GeoPoint(centLat, centLng),
-                title = appString(Res.string.x_workspaces_here, group.size),
+                title = appPlural(Res.plurals.n_workspaces_here, group.size, group.size),
                 snippet = group.take(3).joinToString(", ") { it.title },
                 icon = MapIcon.Cluster(
                     group.size.coerceAtMost(MAX_CLUSTER_LABEL + 1),
@@ -367,7 +368,7 @@ fun LebanonMapCanvas(
                         tint = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = appString(Res.string.map_center_x, detectedCenterCountry.toString()),
+                        text = appString(Res.string.map_center_x, com.example.ui.util.ListingLocation.countryLabel(detectedCenterCountry.orEmpty())),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
@@ -471,7 +472,7 @@ fun LebanonMapCanvas(
                         // The badge matches the pin's ring segment for this room (marker design F, owner 30 Nov 2026).
                         val badgeColor = sub?.let { Color(MarkerColors.roomColor(it.type)) } ?: typeColor
                         val displayName = sub?.name ?: space.title
-                        val typeBadge = sub?.type?.displayName ?: localizedLabel(space.spaceType.displayName)
+                        val typeBadge = localizedLabel(sub?.type?.displayName ?: space.spaceType.displayName)
                         val lowestPrice = if (sub != null) {
                             com.example.ui.util.SpaceCalculationUtils.findLowestPriceForSubdivision(sub)
                         } else {
@@ -548,7 +549,7 @@ fun LebanonMapCanvas(
                                         }
                                         Row(verticalAlignment = Alignment.Bottom) {
                                             Text(
-                                                text = "$${lowestPrice.amount.toInt()}",
+                                                text = com.example.util.NumberFormats.usdAuto(lowestPrice.amount),
                                                 style = MaterialTheme.typography.titleSmall,
                                                 fontWeight = FontWeight.ExtraBold,
                                                 color = MaterialTheme.colorScheme.primary

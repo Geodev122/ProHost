@@ -101,8 +101,8 @@
         <item quantity="other">%1$d Total Requests</item>
     </plurals>
     <plurals name="n_people">
-        <item quantity="one">%1$d person</item>
-        <item quantity="other">%1$d people</item>
+        <item quantity="one">%1$s person</item>
+        <item quantity="other">%1$s people</item>
     </plurals>
     <plurals name="n_amenities_included">
         <item quantity="one">%1$d amenity included</item>
@@ -119,5 +119,25 @@
     <plurals name="photos_not_read">
         <item quantity="one">%1$d photo couldn\'t be read and wasn\'t added. If it is in iCloud, connect to the internet and try again.</item>
         <item quantity="other">%1$d photos couldn\'t be read and weren\'t added. If they are in iCloud, connect to the internet and try again.</item>
+    </plurals>
+    <plurals name="n_slots_open">
+        <item quantity="one">%1$d slot open</item>
+        <item quantity="other">%1$d slots open</item>
+    </plurals>
+    <plurals name="n_attendees">
+        <item quantity="one">%1$d attendee</item>
+        <item quantity="other">%1$d attendees</item>
+    </plurals>
+    <plurals name="n_workspaces_here">
+        <item quantity="one">%1$d workspace here</item>
+        <item quantity="other">%1$d workspaces here</item>
+    </plurals>
+    <plurals name="slots_rented_label">
+        <item quantity="one">Rented slot</item>
+        <item quantity="other">Rented slots</item>
+    </plurals>
+    <plurals name="slots_remaining_label">
+        <item quantity="one">Remaining slot</item>
+        <item quantity="other">Remaining slots</item>
     </plurals>
 </resources>

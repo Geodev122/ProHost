@@ -3,7 +3,6 @@ package com.example.ui.components
 import com.example.ui.util.timeRange
 import com.example.ui.util.locationLine
 import com.example.ui.util.localizedLabel
-import com.example.ui.util.UiMessages
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -46,6 +45,7 @@ import com.example.shared.resources.includes_x
 import com.example.shared.resources.intended_use_team_size_special_equipment_n
 import com.example.shared.resources.more_attendees
 import com.example.shared.resources.n_dates
+import com.example.shared.resources.n_people
 import com.example.shared.resources.n_times
 import com.example.shared.resources.no_slots_configured_for_this_space
 import com.example.shared.resources.no_tier_covers_x_attendees_adjust_the_numb
@@ -55,9 +55,7 @@ import com.example.shared.resources.pick_dates_then_times
 import com.example.shared.resources.pick_start_date_and_length
 import com.example.shared.resources.requirements_notes
 import com.example.shared.resources.this_room_has_no_attendee_pricing_yet_cont
-import com.example.shared.resources.x_people
 import com.example.shared.resources.x_person
-import com.example.shared.resources.x_x_people
 import com.example.ui.util.appPlural
 import com.example.ui.util.appString
 import com.example.ui.util.sharedText
@@ -90,11 +88,13 @@ fun RebookDialog(
     onDismiss: () -> Unit,
     onRequestSubmitted: () -> Unit,
     attendeePackages: List<AttendeePackage> = emptyList(),
-    initialAttendeeCount: Int = 0
+    initialAttendeeCount: Int = 0,
+    /** The room the booking is for: the window opens on it (null = a whole place, or the first room). */
+    initialSubdivisionId: String? = null
 ) {
     com.example.ui.components.TrackScreen("rebook")
     BookingSlotSelectorDialog(
-        target = BookingDialogTarget(space = space, initialFormula = initialFormula, replacesBookingId = null, initialAttendeeCount = initialAttendeeCount),
+        target = BookingDialogTarget(space = space, initialFormula = initialFormula, replacesBookingId = null, initialAttendeeCount = initialAttendeeCount, initialSubdivisionId = initialSubdivisionId),
         viewModel = viewModel,
         copy = BookingDialogCopy(
             headerTitle = sharedText("re_book_this_space"),
@@ -124,11 +124,13 @@ fun EditBookingDialog(
     onDismiss: () -> Unit,
     onRequestSubmitted: () -> Unit,
     attendeePackages: List<AttendeePackage> = emptyList(),
-    initialAttendeeCount: Int = 0
+    initialAttendeeCount: Int = 0,
+    /** The room the booking is for: the window opens on it (null = a whole place, or the first room). */
+    initialSubdivisionId: String? = null
 ) {
     com.example.ui.components.TrackScreen("edit_booking")
     BookingSlotSelectorDialog(
-        target = BookingDialogTarget(space = space, initialFormula = initialFormula, replacesBookingId = replacesBookingId, initialAttendeeCount = initialAttendeeCount),
+        target = BookingDialogTarget(space = space, initialFormula = initialFormula, replacesBookingId = replacesBookingId, initialAttendeeCount = initialAttendeeCount, initialSubdivisionId = initialSubdivisionId),
         viewModel = viewModel,
         copy = BookingDialogCopy(
             headerTitle = sharedText("propose_a_booking_change"),
@@ -153,8 +155,12 @@ data class BookingDialogTarget(
     val space: SpaceListing,
     val initialFormula: RentalFormula?,
     val replacesBookingId: String?,
-    val initialAttendeeCount: Int = 0
-)
+    val initialAttendeeCount: Int = 0,
+    val initialSubdivisionId: String? = null
+) {
+    /** The booked room, or the first one when it is unknown or no longer exists. */
+    val startRoom: Subdivision? get() = space.subdivisions.firstOrNull { it.id == initialSubdivisionId } ?: space.subdivisions.firstOrNull()
+}
 
 data class BookingDialogCopy(
     val headerTitle: String,
@@ -182,7 +188,7 @@ private fun BookingSlotSelectorDialog(
     val replacesBookingId = target.replacesBookingId
     val locale = com.example.ui.components.rememberAppLanguageTag()
     val hasSubdivisions = space.subdivisions.isNotEmpty()
-    var selectedSubdivision by remember { mutableStateOf(space.subdivisions.firstOrNull()) }
+    var selectedSubdivision by remember { mutableStateOf(target.startRoom) }
     LaunchedEffect(space.id) {
         com.example.analytics.AnalyticsTracker.beginBookingCheckout(space, selectedSubdivision)
     }
@@ -241,6 +247,9 @@ private fun BookingSlotSelectorDialog(
     val canSubmit = hasSelection && (!isAttendeeMode || attendeeQuote != null)
     val monthlyTerm = monthlyStart?.let { com.example.ui.util.DateSlots.monthlyTerm(it, monthlyMonths) }
 
+    // Why the chosen times can't be sent, said inside this window (the app's message bar is hidden behind it).
+    var problemText by remember(subId, datedSelection, monthlyStart, monthlyMonths) { mutableStateOf<String?>(null) }
+
     fun submit(alsoOpenWhatsApp: Boolean) {
         val start = monthlyStart
         val problem = if (isMonthly) {
@@ -249,7 +258,7 @@ private fun BookingSlotSelectorDialog(
             com.example.ui.util.DateSlots.bookedSlotsProblem(pickedSlots, today, pricing, schedule, closedDates, roomBookings, checkPrices = !isAttendeeMode)
         }
         if (problem != null) {
-            UiMessages.show(problem)
+            problemText = problem
             return
         }
         val summary = if (isMonthly) com.example.ui.util.DateSlots.describeMonthly(start.orEmpty(), monthlyMonths) else com.example.ui.util.DateSlots.describe(pickedSlots)
@@ -434,6 +443,8 @@ private fun BookingSlotSelectorDialog(
                 }
             }
 
+            problemText?.let { ProHostAlertBanner(message = it, severity = ProHostAlertSeverity.ERROR, modifier = Modifier.padding(bottom = Spacing.sm)) }
+
             // Stacked full width: side by side, "Request and Contact" was cut off on small phones.
             Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 ProOutlinedButton(
@@ -481,7 +492,7 @@ fun AttendeeCountAndTiers(
             Column(modifier = Modifier.weight(1f)) {
                 Text(appString(Res.string.attendees), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
                 Text(
-                    if (max != null) appString(Res.string.x_x_people, min, max) else appString(Res.string.at_least_x, min),
+                    if (max != null) appPlural(Res.plurals.n_people, max, "$min–$max") else appString(Res.string.at_least_x, min),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -517,6 +528,7 @@ fun AttendeeCountAndTiers(
             tiers.forEach { tier ->
                 val active = quote?.tier?.id == tier.id
                 val range = tier.maxAttendees?.let { "${tier.minAttendees}–$it" } ?: "${tier.minAttendees}+"
+                val rangeText = appPlural(Res.plurals.n_people, tier.maxAttendees ?: tier.minAttendees, range)
                 Surface(
                     shape = MaterialTheme.shapes.medium,
                     color = if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
@@ -525,8 +537,8 @@ fun AttendeeCountAndTiers(
                 ) {
                     Row(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(tier.name.ifBlank { "$range people" }, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
-                            Text(appString(Res.string.x_people, range), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(tier.name.ifBlank { rangeText }, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
+                            Text(rangeText, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             if (tier.inclusions.isNotEmpty()) {
                                 Text(
                                     appString(Res.string.includes_x, tier.inclusions.joinToString()),

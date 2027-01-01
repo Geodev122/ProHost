@@ -71,12 +71,26 @@ object PaymentCalendar {
                 description = description,
                 allDayStartUtcMillis = schedule.firstDueUtcMillis,
                 allDayEndUtcMillis = schedule.firstDueUtcMillis + DAY_MILLIS,
-                rrule = if (schedule.isMonthly) "FREQ=MONTHLY;COUNT=${schedule.occurrences}" else null
+                rrule = if (schedule.isMonthly) monthlyRule(schedule.firstDueUtcMillis, schedule.occurrences) else null
             )
         } catch (e: Exception) {
             if (!isNoCalendarApp(e)) throw e
             UiMessages.show(sharedText("calendar_no_app"), long = true)
         }
+    }
+
+    /**
+     * "Every month, [occurrences] times" from the first due day. Calendars skip a month that doesn't have that day, so a rent from the
+     * 31st had no reminder in February or April, and extra ones after it ended. When a month of the term is too short the day is
+     * counted from the month's end: the 31st is the last day of every month; the 30th and 29th come on their day in 31-day months and
+     * a day or two before it in shorter ones, never late and never skipped. (BYSETPOS would say it exactly, but Android's calendar
+     * ignores it beside BYMONTHDAY and would show four reminders a month; the iPhone builds its own exact rule.)
+     */
+    fun monthlyRule(firstDueUtcMillis: Long, occurrences: Int): String {
+        val first = IsoDate.dateFromUtcMillis(firstDueUtcMillis)
+        val rule = "FREQ=MONTHLY;COUNT=$occurrences"
+        val someMonthIsShorter = (1 until occurrences).any { IsoDate.plusMonths(first, it).dayOfMonth != first.dayOfMonth }
+        return if (someMonthIsShorter) "$rule;BYMONTHDAY=${first.dayOfMonth - 32}" else rule
     }
 
     /**

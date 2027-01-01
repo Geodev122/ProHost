@@ -201,12 +201,12 @@
         <item quantity="other">%1$d طلب إجمالًا</item>
     </plurals>
     <plurals name="n_people">
-        <item quantity="zero">لا أشخاص</item>
-        <item quantity="one">شخص واحد</item>
-        <item quantity="two">شخصان</item>
-        <item quantity="few">%1$d أشخاص</item>
-        <item quantity="many">%1$d شخصًا</item>
-        <item quantity="other">%1$d شخص</item>
+        <item quantity="zero">%1$s شخص</item>
+        <item quantity="one">%1$s شخص</item>
+        <item quantity="two">%1$s شخص</item>
+        <item quantity="few">%1$s أشخاص</item>
+        <item quantity="many">%1$s شخصًا</item>
+        <item quantity="other">%1$s شخص</item>
     </plurals>
     <plurals name="n_amenities_included">
         <item quantity="zero">لا مرافق مشمولة</item>
@@ -239,5 +239,45 @@
         <item quantity="few">تعذّرت قراءة %1$d صور ولم تُضَف. إن كانت محفوظة في iCloud، فاتصل بالإنترنت وحاول مجددًا.</item>
         <item quantity="many">تعذّرت قراءة %1$d صورة ولم تُضَف. إن كانت محفوظة في iCloud، فاتصل بالإنترنت وحاول مجددًا.</item>
         <item quantity="other">تعذّرت قراءة %1$d صورة ولم تُضَف. إن كانت محفوظة في iCloud، فاتصل بالإنترنت وحاول مجددًا.</item>
+    </plurals>
+    <plurals name="n_slots_open">
+        <item quantity="zero">لا فترات متاحة</item>
+        <item quantity="one">فترة واحدة متاحة</item>
+        <item quantity="two">فترتان متاحتان</item>
+        <item quantity="few">%1$d فترات متاحة</item>
+        <item quantity="many">%1$d فترة متاحة</item>
+        <item quantity="other">%1$d فترة متاحة</item>
+    </plurals>
+    <plurals name="n_attendees">
+        <item quantity="zero">لا حضور</item>
+        <item quantity="one">شخص واحد</item>
+        <item quantity="two">شخصان</item>
+        <item quantity="few">%1$d أشخاص</item>
+        <item quantity="many">%1$d شخصًا</item>
+        <item quantity="other">%1$d شخص</item>
+    </plurals>
+    <plurals name="n_workspaces_here">
+        <item quantity="zero">لا مساحات هنا</item>
+        <item quantity="one">مساحة واحدة هنا</item>
+        <item quantity="two">مساحتان هنا</item>
+        <item quantity="few">%1$d مساحات هنا</item>
+        <item quantity="many">%1$d مساحة هنا</item>
+        <item quantity="other">%1$d مساحة هنا</item>
+    </plurals>
+    <plurals name="slots_rented_label">
+        <item quantity="zero">فترات مؤجَّرة</item>
+        <item quantity="one">فترة مؤجَّرة</item>
+        <item quantity="two">فترتان مؤجَّرتان</item>
+        <item quantity="few">فترات مؤجَّرة</item>
+        <item quantity="many">فترة مؤجَّرة</item>
+        <item quantity="other">فترة مؤجَّرة</item>
+    </plurals>
+    <plurals name="slots_remaining_label">
+        <item quantity="zero">فترات متبقية</item>
+        <item quantity="one">فترة متبقية</item>
+        <item quantity="two">فترتان متبقيتان</item>
+        <item quantity="few">فترات متبقية</item>
+        <item quantity="many">فترة متبقية</item>
+        <item quantity="other">فترة متبقية</item>
     </plurals>
 </resources>

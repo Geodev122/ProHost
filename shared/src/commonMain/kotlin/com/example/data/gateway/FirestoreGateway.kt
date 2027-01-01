@@ -48,6 +48,8 @@ interface FirestoreGateway {
     suspend fun recordHashtagUsage(tags: List<String>, governorate: String): Boolean
     suspend fun markNotificationsRead(uid: String, ids: List<String>): Boolean
     suspend fun fetchListing(spaceId: String): SpaceListing?
+    /** Like [fetchListing], but tells a listing that is gone from one that couldn't be read. */
+    suspend fun lookUpListing(spaceId: String): ListingLookup
     suspend fun getTopHashtags(limit: Long = 30): List<String>
     suspend fun getHashtagAnalytics(limit: Long = 50): List<HashtagUsageEntry>
     suspend fun saveUserProfile(user: AppUser): Boolean

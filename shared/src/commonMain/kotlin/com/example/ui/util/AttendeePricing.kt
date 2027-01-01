@@ -59,18 +59,19 @@ object AttendeePricing {
         return Quote(tier, count, count * tier.pricePerAttendeeUsd)
     }
 
-    /** "20 attendees × $8/person (Standard)" */
+    /** "20 attendees × $8/person (Standard)", in the app language. */
     fun describe(quote: Quote): String =
-        "${quote.attendees} attendee${if (quote.attendees == 1) "" else "s"} × $${formatUsd(quote.tier.pricePerAttendeeUsd)}/person" +
+        sharedPlural("n_attendees", quote.attendees, quote.attendees) +
+            " × " + sharedText("x_person", formatUsd(quote.tier.pricePerAttendeeUsd)) +
             quote.tier.name.takeIf { it.isNotBlank() }?.let { " ($it)" }.orEmpty()
 
     /** Attendee line for a saved booking, or null for a strategy-priced booking. */
     fun bookingSummary(booking: com.example.data.model.BookingRequest): String? {
         if (booking.attendeeCount <= 0) return null
         val perPerson = booking.attendeePackagePriceUsd.takeIf { it > 0.0 }
-            ?.let { " × $${formatUsd(it)}/person" }.orEmpty()
+            ?.let { " × " + sharedText("x_person", formatUsd(it)) }.orEmpty()
         val tier = booking.attendeePackageName?.takeIf { it.isNotBlank() }?.let { " ($it)" }.orEmpty()
-        return "${booking.attendeeCount} attendee${if (booking.attendeeCount == 1) "" else "s"}$perPerson$tier"
+        return sharedPlural("n_attendees", booking.attendeeCount, booking.attendeeCount) + perPerson + tier
     }
 
     fun formatUsd(amount: Double): String = com.example.util.NumberFormats.plainAmount(amount)

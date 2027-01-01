@@ -880,6 +880,30 @@ class ProHostViewModel(
         selectedFormula: RentalFormula? = null,
         request: RentalBookingRequest? = null,
         subdivision: Subdivision? = null
+    ) = openHostWhatsApp(space, selectedFormula, request, subdivision, listingKnown = true)
+
+    /**
+     * WhatsApp to the host of [request] when its listing can't be read any more (the host paused it after renting, or it was
+     * removed): the booking itself holds the host's name and number, so the person can always reach their host.
+     */
+    fun launchWhatsAppAboutBooking(request: RentalBookingRequest) = openHostWhatsApp(
+        space = SpaceListing(
+            id = request.spaceId, title = request.spaceTitle, spaceType = SpaceType.PRIVATE_OFFICE,
+            governorate = request.governorate, district = request.spaceDistrict, streetAddress = "", floorInfo = "",
+            lat = 0.0, lng = 0.0, isShared = false, complementarySpecialties = emptyList(), residentPractitioners = emptyList(),
+            essentialFacilities = emptyList(), equipment = emptyList(), rules = PremisesRules(),
+            ownerId = request.ownerId, ownerName = request.ownerName, ownerPhone = request.ownerPhone, ownerEmail = ""
+        ),
+        selectedFormula = request.formula, request = request, subdivision = null, listingKnown = false
+    )
+
+    /** [listingKnown] false: [space] holds only what the booking knew, so its place, code and statistics are left out. */
+    private fun openHostWhatsApp(
+        space: SpaceListing,
+        selectedFormula: RentalFormula?,
+        request: RentalBookingRequest?,
+        subdivision: Subdivision?,
+        listingKnown: Boolean
     ) {
         val user = currentUser.value
         val professionalName = user?.fullName?.takeIf { it.isNotBlank() } ?: sharedText("a_prohost_specialist")
@@ -891,29 +915,33 @@ class ProHostViewModel(
         }
 
         val attendeeLine = request?.let { com.example.ui.util.AttendeePricing.bookingSummary(it) }
+        fun fromPrice(price: com.example.ui.util.SpaceCalculationUtils.PriceDisplay) =
+            sharedText("from_xx", com.example.ui.util.ListingPrice.amountText(price.amount), price.unitLabel)
         val priceLabel = when {
             attendeeLine != null -> sharedText("per_attendee_x", attendeeLine)
             subdivision != null -> {
                 val price = com.example.ui.util.SpaceCalculationUtils.findLowestPriceForSubdivision(subdivision)
-                if (price.amount > 0.0) sharedText("from_xx", price.amount.toInt(), price.unitLabel) else localizedLabel(subdivision.pricing.strategyType.displayName)
+                if (price.amount > 0.0) fromPrice(price) else localizedLabel(subdivision.pricing.strategyType.displayName)
             }
             selectedFormula != null -> {
                 val unit = com.example.ui.util.SpaceCalculationUtils.rateUnitLabel(selectedFormula.type)
-                "\$${selectedFormula.rateUsd.toInt()}$unit"
+                com.example.util.NumberFormats.usdAuto(selectedFormula.rateUsd) + unit
             }
             else -> {
-                val price = com.example.ui.util.SpaceCalculationUtils.findLowestConfiguredPrice(space)
-                sharedText("from_xx", price.amount.toInt(), price.unitLabel)
+                fromPrice(com.example.ui.util.SpaceCalculationUtils.findLowestConfiguredPrice(space))
             }
         }
-        val roomLabel = subdivision?.name ?: selectedFormula?.scheduleDescription?.takeIf { it.isNotBlank() }
+        // The booked room by its name. (The formula's description is the dates and times: they are in the booking details.)
+        val roomLabel = subdivision?.name
+            ?: if (request != null) request.subdivisionName?.takeIf { it.isNotBlank() }
+            else selectedFormula?.scheduleDescription?.takeIf { it.isNotBlank() }
 
         val bookingDetails = if (request != null) {
-            val daysStr = request.selectedDays.takeIf { it.isNotEmpty() }?.joinToString() ?: request.formula.daysOfWeek.joinToString()
+            val daysStr = request.selectedDays.ifEmpty { request.formula.daysOfWeek }.joinToString { localizedLabel(it) }
             val timesStr = if (request.selectedStartHour.isNotBlank() && request.selectedEndHour.isNotBlank())
                 "${request.selectedStartHour}–${request.selectedEndHour}"
             else "${request.formula.startHour}–${request.formula.endHour}"
-            val shiftStr = request.selectedShift.takeIf { it.isNotBlank() }?.let { " · $it" } ?: ""
+            val shiftStr = request.selectedShift.takeIf { it.isNotBlank() }?.let { " · ${localizedLabel(it)}" } ?: ""
             buildString {
                 appendLine()
                 appendLine()
@@ -928,7 +956,7 @@ class ProHostViewModel(
                 // Duration in the booking's own unit (hours / shifts / days, months only for monthly).
                 appendLine(sharedText("start_xx", com.example.ui.util.BookingTiming.start(request), " · " + com.example.ui.util.BookingTiming.duration(request)))
                 if (attendeeLine != null) appendLine(sharedText("attendees_x", attendeeLine))
-                appendLine(sharedText("total_x_usd_2", request.totalAmountUsd.toInt()))
+                appendLine(sharedText("total_x_usd_2", com.example.ui.util.ListingPrice.amountText(request.totalAmountUsd)))
                 if (request.clinicalNotes.isNotBlank()) appendLine(sharedText("notes_x", request.clinicalNotes))
             }.trimEnd()
         } else ""
@@ -938,22 +966,24 @@ class ProHostViewModel(
             appendLine()
             appendLine(sharedText("i_m_x_x_and_i_found_your_space_on_prohost", professionalName, specialty))
             appendLine()
-            appendLine("*Space:* ${space.title}")
-            appendLine(sharedText("location_x", space.locationLine()))
+            appendLine(sharedText("whatsapp_space_line", space.title))
+            if (listingKnown) appendLine(sharedText("location_x", space.locationLine()))
             if (roomLabel != null) appendLine(sharedText("room_area_x", roomLabel))
-            appendLine("*Price:* $priceLabel")
+            appendLine(sharedText("whatsapp_price_line", priceLabel))
             append(bookingDetails)
             appendLine()
             appendLine()
-            append(sharedText("i_d_love_to_discuss_availability_and_next", space.publicCode))
+            append(if (listingKnown) sharedText("i_d_love_to_discuss_availability_and_next", space.publicCode) else sharedText("whatsapp_about_my_booking"))
         }
 
         try {
             val encoded = com.example.util.formUrlEncode(rawMessage)
             val url = "https://wa.me/$cleanPhone?text=$encoded"
             com.example.ui.util.PlatformActions.require().openUrl(url)
-            com.example.analytics.AnalyticsTracker.generateLead(space, subdivision)
-            repository.incrementSpaceInquiryCount(space.id)
+            if (listingKnown) {
+                com.example.analytics.AnalyticsTracker.generateLead(space, subdivision)
+                repository.incrementSpaceInquiryCount(space.id)
+            }
             repository.addAuditLog(
                 actionType = "WHATSAPP_INQUIRY_SPECIALIST_TO_HOST",
                 details = "${professionalName} contacted host ${space.ownerName} via WhatsApp about listing '${space.title}' (${space.id})" +
@@ -1098,29 +1128,38 @@ class ProHostViewModel(
 
         viewModelScope.launch {
             try {
-                val (request, synced) = repository.createBookingRequest(
-                    space = space,
-                    formula = formula,
-                    practitioner = user,
-                    startDate = startDate,
-                    durationMonths = durationMonths,
-                    notes = notes,
-                    selectedDays = selectedDays,
-                    selectedCalendarDates = selectedCalendarDates,
-                    selectedStartHour = selectedStartHour,
-                    selectedEndHour = selectedEndHour,
-                    selectedShift = selectedShift,
-                    calculatedTotalUsd = calculatedTotalUsd,
-                    subdivisionId = subdivisionId,
-                    subdivisionName = subdivisionName,
-                    replacesBookingId = replacesBookingId,
-                    attendeeCount = attendeeCount,
-                    selectedAttendeePackageId = selectedAttendeePackageId,
-                    attendeePackageName = attendeePackageName,
-                    attendeePackagePriceUsd = attendeePackagePriceUsd,
-                    bookedSlots = submission.bookedSlots,
-                    dateModel = submission.dateModel
-                )
+                val result = confirmedOrNull {
+                    repository.createBookingRequest(
+                        space = space,
+                        formula = formula,
+                        practitioner = user,
+                        startDate = startDate,
+                        durationMonths = durationMonths,
+                        notes = notes,
+                        selectedDays = selectedDays,
+                        selectedCalendarDates = selectedCalendarDates,
+                        selectedStartHour = selectedStartHour,
+                        selectedEndHour = selectedEndHour,
+                        selectedShift = selectedShift,
+                        calculatedTotalUsd = calculatedTotalUsd,
+                        subdivisionId = subdivisionId,
+                        subdivisionName = subdivisionName,
+                        replacesBookingId = replacesBookingId,
+                        attendeeCount = attendeeCount,
+                        selectedAttendeePackageId = selectedAttendeePackageId,
+                        attendeePackageName = attendeePackageName,
+                        attendeePackagePriceUsd = attendeePackagePriceUsd,
+                        bookedSlots = submission.bookedSlots,
+                        dateModel = submission.dateModel
+                    )
+                }
+                if (result == null) {
+                    // No answer (no internet): the request is queued on the phone and goes out by itself. Not "try again": that would be a second one.
+                    com.example.analytics.AnalyticsTracker.bookingRequestFailed("not_confirmed")
+                    UiMessages.show(sharedText("saved_will_send_when_online"), long = true)
+                    return@launch
+                }
+                val (request, synced) = result
                 if (synced) {
                     com.example.analytics.AnalyticsTracker.bookingRequest(
                         space = space,
@@ -1150,7 +1189,8 @@ class ProHostViewModel(
                     },
                     long = true)
 
-                if (alsoOpenWhatsApp) {
+                // Only about a request the host really has.
+                if (alsoOpenWhatsApp && synced) {
                     launchWhatsAppInquiry(space, formula, request)
                 }
             } catch (e: kotlinx.coroutines.CancellationException) {
@@ -1270,12 +1310,16 @@ class ProHostViewModel(
     }
 
     fun cancelBookingRequest(requestId: String) {
+        // The code people see (B-…), read before the request leaves the list.
+        val code = bookingRequests.value.firstOrNull { it.id == requestId }?.publicCode ?: publicCode("", requestId)
         viewModelScope.launch {
             try {
-                val success = repository.cancelBookingRequest(requestId)
-                if (success) {
+                val success = confirmedOrNull { repository.cancelBookingRequest(requestId) }
+                if (success == null) {
+                    UiMessages.show(sharedText("saved_will_send_when_online"), long = true)
+                } else if (success) {
                     com.example.analytics.AnalyticsTracker.bookingCancelled(by = "specialist", reasonCode = "pending_withdrawn")
-                    UiMessages.show(sharedText("booking_request_x_cancelled", requestId))
+                    UiMessages.show(sharedText("booking_request_x_cancelled", code))
                 } else {
                     UiMessages.show(sharedText("could_not_cancel_the_request_check_your_co"), long = true)
                 }
