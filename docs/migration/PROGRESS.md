@@ -916,3 +916,10 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   unpriced hourly place borrowed its monthly figure. Live data read with `listingoptions` (run 53161051467): 1 live listing, 2 rooms,
   none states a capacity, so the People filter can't narrow them. Known limit, unchanged: with a day set, bookings are followed for 60
   listings at most (`MAX_OCCUPANCY_LISTINGS`).
+- 1 Jan 2027 — Website: the incentive program in 3D at the top of `/` and `/ar`, a side menu on phones, and the phones' quick button (owner, voice), all
+  OFF (`scripts/website/home-top.json`). Goes on with the owner's yes once `/refer` takes requests.
+- 1 Jan 2027 — Website, second round (owner, voice 19:38Z, "a translation, not another design … Free to book we stopped … everything 3D modelled"): `/` and `/ar` are
+  one page (`scripts/website/home.js`); booking is no longer advertised as free on any page or share picture; facts checked against this branch's code (7 corrected:
+  verified phone, weekly repeat, one-tap accept, one dashboard, number never shared, live pins, requests on WhatsApp); the two films that still offered "4 months free"
+  are new ones in both languages; the building, phone and small models are real Blender models (`scripts/website/site3d/`), and everything starts without a tap.
+  Still saying "free to book" outside the website: both stores' texts, old marketing scripts. Not live.

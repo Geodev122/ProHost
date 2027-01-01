@@ -80,7 +80,7 @@
     <string name="booking_request_x_declined_space_hours_rem">رُفض طلب الحجز #%1$s. تبقى ساعات المساحة متاحة.</string>
     <string name="bookings">الحجوزات</string>
     <string name="browse_and_book_verified_spaces">تصفّح واحجز مساحات موثّقة</string>
-    <string name="browsing_and_booking_workspaces_is_free_pr">تصفّح المساحات وحجزها مجاني. ProHost Premium مطلوب فقط لنشر الإعلانات.</string>
+    <string name="browsing_and_booking_workspaces_is_free_pr">ProHost Premium مطلوب فقط لنشر الإعلانات، لا لتصفّح المساحات أو حجزها.</string>
     <string name="by_specialists">حسب الأخصائيين</string>
     <string name="can_t_accept_x_it_overlaps_accepted_bookin">لا يمكن قبول %1$s — يتعارض مع الحجز المقبول %2$s\u0020</string>
     <string name="can_t_reach_server">تعذّر الوصول إلى الخادم</string>
@@ -1308,7 +1308,7 @@
     <string name="notifications_blocked_message">الإشعارات متوقفة لتطبيق ProHost. افتح الإعدادات واسمح بالإشعارات كي لا تفوتك طلبات الحجز.</string>
     <string name="launch_location_prompt_message">يُستخدم لعرض المساحات القريبة منك وتوسيط الخريطة على مكانك. لا يتتبّع ProHost موقعك أبداً.</string>
     <string name="device_location_off_message">الموقع متوقف على هذا الجهاز. فعّله من الإعدادات › الخصوصية والأمن › خدمات الموقع لترى المساحات القريبة منك.</string>
-    <string name="agent_draft_banner_title">جهّز لك وكيل ProHost إعلانًا</string>
+    <string name="agent_draft_banner_title">جهّز لك مسوّق مستقل لـ ProHost إعلانًا</string>
     <string name="agent_draft_banner_body">راجعه وعدّل ما تريد، ثم انشره.</string>
     <string name="agent_draft_banner_action">راجِعه</string>
     <!-- Download my data (E13, owner OK 3 Dec 2026) -->

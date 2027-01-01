@@ -1228,13 +1228,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your ProHost agent prepared a listing for you"
+            "value": "A ProHost marketer prepared a listing for you"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "جهّز لك وكيل ProHost إعلانًا"
+            "value": "جهّز لك مسوّق مستقل لـ ProHost إعلانًا"
           }
         }
       }
@@ -3041,13 +3041,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Browsing and booking workspaces is free. ProHost Premium is needed only to publish listings."
+            "value": "ProHost Premium is needed only to publish listings, not to browse or book."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تصفّح المساحات وحجزها مجاني. ProHost Premium مطلوب فقط لنشر الإعلانات."
+            "value": "ProHost Premium مطلوب فقط لنشر الإعلانات، لا لتصفّح المساحات أو حجزها."
           }
         }
       }

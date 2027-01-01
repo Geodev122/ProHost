@@ -1,0 +1,27 @@
+/* The quick button on phones (/quick.js): ProHost's character in the corner, and a small list of quick actions above it. */
+.quick { display: none; }
+@media (max-width: 900px) {
+  .quick.in { display: block; position: fixed; z-index: 45; inset-inline-end: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateY(calc(-1px * var(--up, 0))); transition: transform .25s cubic-bezier(.2,.7,.2,1); animation: quick-in .5s cubic-bezier(.2,.8,.2,1.1) backwards; }
+  .quick.in.aside { transform: translateX(calc(100% - 14px)); }
+  html[dir="rtl"] .quick.in.aside { transform: translateX(calc(14px - 100%)); }
+  @keyframes quick-in { from { opacity: 0; transform: translateY(40px) scale(.7); } }
+  body.has-quick footer.site { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
+}
+.quick-btn { position: relative; display: block; width: 64px; height: 64px; border: 3px solid #fff; border-radius: 50%; padding: 0; overflow: hidden; background: #2B5A8C; box-shadow: 0 12px 28px -8px rgba(9,16,28,.6); cursor: pointer; }
+.quick-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.quick-btn .x { position: absolute; inset: 0; display: none; place-items: center; background: rgba(28,42,64,.6); color: #fff; }
+.quick-btn .x svg { width: 24px; height: 24px; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; fill: none; }
+.quick-btn[aria-expanded="true"] .x { display: grid; }
+.quick-list { position: absolute; inset-inline-end: 0; bottom: 76px; display: grid; gap: .55rem; justify-items: end; list-style: none; margin: 0; padding: 0; }
+.quick-list[hidden] { display: none; }
+.quick-list a { display: inline-flex; align-items: center; gap: .65rem; min-height: 50px; padding: .45rem 1.1rem .45rem .5rem; border-radius: 99px; background: #fff; color: #1C2A40; text-decoration: none; white-space: nowrap; font: 700 .98rem/1.2 var(--head); box-shadow: 0 14px 30px -10px rgba(9,16,28,.55); animation: quick-up .25s cubic-bezier(.2,.7,.2,1) backwards; }
+.quick-list li:first-child a { animation-delay: .05s; }
+@keyframes quick-up { from { opacity: 0; transform: translateY(12px); } }
+html[dir="rtl"] .quick-list a { font-family: 'Cairo', var(--head); padding: .45rem .5rem .45rem 1.1rem; }
+.quick-list i { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: #D2432F; color: #fff; flex: none; }
+.quick-list li:last-child i { background: #2B5A8C; }
+.quick-list svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+/* two things further down used to push the page sideways on a phone: the tilted phone's labels (/), a long button (/ar) */
+#pros { overflow-x: clip; }
+@media (prefers-reduced-motion: reduce) { .quick.in, .quick-list a { animation: none; transition: none; } }
+@media print { .quick { display: none !important; } }
