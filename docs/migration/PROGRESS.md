@@ -4,6 +4,15 @@ One entry per executed step, newest at the bottom. Every step names its evidence
 
 Gate tooling in place (8 Nov 2026): `Parity Gate` workflow (build + unit tests + R8 + 280-render diff vs `refs/design-shots/golden-v1047`, never deploys), `Migration Checks` (shared TS/Kotlin test vectors, parity-table check, diff-tool tests), `scripts/migration/{diff_shots,fetch_ref,compare_android_ios,export_vectors,gen_parity_table,web_smoke}`.
 
+### 1 Jan 2027 — One way to join the incentive program: app, website and shared links (owner; branch `claude/incentive-join-web`, live nowhere)
+- New page `/refer` (Arabic, English, phone first): conditions, form, email code, the request with its own number, initials and signature on
+  the screen, then its status. Same words as the app's sheet. Linked from `/`, `/ar` and the footers.
+- The app's sheet opens that page with the account's details (`incentiveProgram {start}` → `url`); the card refreshes on return. Six strings changed
+  (EN, AR, iOS catalogue). `adminIncentiveRequests`, `resolveIncentiveRequest` and the web admin's `IncentiveRequestsCard` are gone: requests are
+  decided in the sales console only. `services.map` -2; new server-only `incentive_passes` (rules, rules test, account deletion).
+- `salesAdapter`: `joinPass`, `joinStatus`; `paperMail`: `join_code`, `join_received`, `join_accepted`, `join_declined`, and the account email's code and link.
+- Needs, in order, on the owner's yes: these functions, then the console's `salesJoin`, then the site, then the app release.
+
 ### 1 Jan 2027 — "Make money by referring": a request to join the incentive program (owner; on the branch, in neither store)
 - Profile page, professionals and hosts (not admins): `IncentiveProgramCard` + `IncentiveProgramSheet` (shared UI), state from the new
   callable `incentiveProgram` (`functions/src/sales/incentiveProgram.ts`, contract in `docs/SALES_API.md` "Requests to join"). The card

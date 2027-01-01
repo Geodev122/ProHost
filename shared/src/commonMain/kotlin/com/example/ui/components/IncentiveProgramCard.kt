@@ -56,7 +56,7 @@ import com.example.ui.util.sharedText
  * "Make money by referring" on the Profile page of professionals and hosts (owner, 1 Jan 2027): a request to join the incentive program,
  * in mint green with its three steps (the design he picked). The words promise no amount: the page that opens says that only paid
  * subscriptions count. After a request the card shows where it stands; the decision is the admin's, and nothing here gives a code, a
- * contract or an account.
+ * contract or an account: the request is filled in and signed on pro-host.tech/refer, the same page for everybody.
  */
 @Composable
 fun IncentiveProgramCard(status: IncentiveStatus, onOpen: () -> Unit, modifier: Modifier = Modifier) {
@@ -129,10 +129,10 @@ private fun RowScope.StepTile(icon: ImageVector, label: String, mint: MintCardCo
     }
 }
 
-/** What joining means, in plain words, and the request itself. [onApply] answers whether ProHost has the request. */
+/** What joining means, in plain words, then the page that takes the request. [onApply] answers whether that page opened. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun IncentiveProgramSheet(onApply: (done: (sent: Boolean) -> Unit) -> Unit, onDismiss: () -> Unit) {
+fun IncentiveProgramSheet(onApply: (done: (opened: Boolean) -> Unit) -> Unit, onDismiss: () -> Unit) {
     TrackScreen("incentive_program")
     var sending by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
@@ -170,10 +170,10 @@ fun IncentiveProgramSheet(onApply: (done: (sent: Boolean) -> Unit) -> Unit, onDi
                 onClick = {
                     sending = true
                     failed = false
-                    onApply { sent ->
+                    onApply { opened ->
                         sending = false
-                        failed = !sent
-                        if (sent) onDismiss()
+                        failed = !opened
+                        if (opened) onDismiss()
                     }
                 },
                 enabled = !sending,

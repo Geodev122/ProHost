@@ -144,6 +144,10 @@
         "destination": "/get.html"
       },
       {
+        "source": "/refer",
+        "destination": "/refer.html"
+      },
+      {
         "source": "/join/**",
         "destination": "/join.html"
       },

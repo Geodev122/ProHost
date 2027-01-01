@@ -12,6 +12,21 @@ const COURSE = { ...BASE, kind: "course", url: `${SITE}/course#${T}`};
 const COPY = { ...BASE, kind: "copy", url: `${SITE}/papers#${T}` };
 const ACCOUNT = { ...BASE, kind: "account", url: `${SITE}/sign-in`, password: "abcd-EFGH-2345-wxyz", certificate: Buffer.from("%PDF-1.7 test").toString("base64"), certificate_name: "Certificate-Rami.pdf" };
 
+const PAGE = "https://pro-host.tech/refer#" + T;
+const JCODE = { ...BASE, kind: "join_code", code: "048213" }, RECEIVED = { ...BASE, kind: "join_received", number: "PH-1001", url: PAGE }, DECLINED = { ...RECEIVED, kind: "join_declined" };
+const ACCEPTED = { ...BASE, kind: "join_accepted", number: "PH-1001", url: COURSE.url, request_url: PAGE }, WITH_CODE = { ...ACCOUNT, code: "RANA21", code_url: "https://pro-host.tech/c/RANA21" };
+
+test("requests to join: only the website's own page, the request's number, and a code with its own link", () => {
+  for (const m of [JCODE, RECEIVED, DECLINED, ACCEPTED, WITH_CODE]) assert.equal(paperMailOf(m, NOW).kind, m.kind);
+  for (const b of [{ ...RECEIVED, number: "" }, { ...RECEIVED, number: "MOU-RANA21" }, { ...RECEIVED, url: PAGE.replace("refer", "c") }, { ...RECEIVED, url: COURSE.url }, { ...ACCEPTED, url: PAGE }, { ...ACCEPTED, request_url: "https://x.example/refer#" + T },
+    { ...JCODE, code: "1" }, { ...WITH_CODE, code_url: "https://pro-host.tech/c/OTHER22" }, { ...WITH_CODE, code: "" }]) assert.throws(() => paperMailOf(b, NOW), JSON.stringify(b));
+  const html = (m: Record<string, unknown>) => paperMailTemplate(paperMailOf(m, NOW)).html;
+  assert.equal(html(ACCEPTED).split(`href="${PAGE}"`).length - 1, 2);
+  assert.equal(html(WITH_CODE).split('href="https://pro-host.tech/c/RANA21"').length - 1, 2);
+  assert.ok(!html(ACCOUNT).includes("pro-host.tech/c/"));
+  assert.match(html(RECEIVED), /entered in a request to join/);
+});
+
 test("the console names a person, an email and its own pages; anything else is refused", () => {
   for (const m of [SIGN, CODE, COURSE, ACCOUNT, COPY]) assert.equal(paperMailOf(m, NOW).to, "rami@example.org");
   const bad: Record<string, unknown>[] = [{ kind: "x" }, { to: "nobody" }, { name: "" }, { url: "https://evil.example/papers#" + T }, { url: SIGN.url.replace("papers", "course") },
@@ -46,10 +61,10 @@ test("a reply reaches Georges, not the noreply sender", () => {
 });
 
 test("the words: both languages, the links, the last day, names escaped, and no job words nor a figure from the papers", () => {
-  for (const m of [SIGN, CODE, COURSE, ACCOUNT, COPY] as { kind: string; url?: string; code?: string; password?: string }[]) {
+  for (const m of [SIGN, CODE, COURSE, ACCOUNT, COPY, JCODE, RECEIVED, DECLINED, ACCEPTED, WITH_CODE] as { kind: string; url?: string; code?: string; password?: string }[]) {
     const { subject, html } = paperMailTemplate(paperMailOf({ ...m }, NOW));
     if (m.url) assert.equal(html.split(`href="${m.url}"`).length - 1, 2);
-    if (m.kind !== "code") {
+    if (m.kind !== "code" && m.kind !== "join_code") {
       assert.ok(html.includes("4 January 2027") && html.includes("4 كانون الثاني 2027"));
       assert.ok(html.includes("Rami &lt;b&gt;Test") && !html.includes("<b>Test"));
     }
@@ -58,7 +73,7 @@ test("the words: both languages, the links, the last day, names escaped, and no 
     assert.doesNotMatch(text, /employ|hired|\bjob\b|salary|عقد عمل|موظف|راتب|توظيف|وكيل/i);
     assert.ok(!html.includes("you have a ProHost account"));
     // The secret is in the body, twice (each language), never in the subject or the preview a locked phone shows.
-    for (const s of [m.code, m.password].filter((x): x is string => !!x)) {
+    for (const s of [m.kind === "account" ? "" : m.code, m.password].filter((x): x is string => !!x)) {
       assert.equal(html.split(s).length - 1, 2);
       assert.ok(!subject.includes(s));
     }
