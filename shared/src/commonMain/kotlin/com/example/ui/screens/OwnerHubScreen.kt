@@ -76,6 +76,7 @@ import com.example.shared.resources.x_views
 import com.example.shared.resources.you_don_t_have_any_workspace_listings_yet
 import com.example.shared.resources.your_listings_availability
 import com.example.ui.util.appString
+import com.example.ui.util.sharedPlural
 import com.example.ui.util.sharedText
 import com.example.ui.util.AppImage
 import com.example.ui.util.appPainter
@@ -489,7 +490,7 @@ fun OwnerHubScreenContent(
                                 } else if (com.example.data.billing.PlayCatalog.isLifetimeExpiry(ownerPackageExpiryMillis)) {
                                     sharedText("x_never_expires", localizedLabel(com.example.data.billing.PlayCatalog.planLabel(currentPlanId)))
                                 } else if (daysRemaining != null) {
-                                    sharedText("x_renews_in_x_days", localizedLabel(com.example.data.billing.PlayCatalog.planLabel(currentPlanId)), daysRemaining)
+                                    sharedPlural("plan_renews_in_n_days", daysRemaining.toInt(), localizedLabel(com.example.data.billing.PlayCatalog.planLabel(currentPlanId)), daysRemaining)
                                 } else {
                                     localizedLabel(com.example.data.billing.PlayCatalog.planLabel(currentPlanId))
                                 },

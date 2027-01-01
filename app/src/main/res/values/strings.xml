@@ -434,7 +434,6 @@
     <string name="prohost_premium">ProHost Premium</string>
     <string name="prohost_premium_plans_will_appear_here_onc">ProHost Premium plans will appear here once Google Play responds.</string>
     <string name="prohost_update_ready">ProHost Update Ready</string>
-    <string name="prohost_vx_is_up_to_date">ProHost v%1$s is up to date</string>
     <string name="proof_of_ownership">Proof of Ownership</string>
     <string name="provide_a_note_or_scheduling_reason_for_th">Provide a note or scheduling reason for the professional:</string>
     <string name="publish_a_workspace_listing_to_start_seein">Publish a workspace listing to start seeing real analytics here.</string>
@@ -664,7 +663,6 @@
     <string name="whole_space_rented_as_one_unit">Whole space rented as one unit</string>
     <string name="workspace_listing_published_successfully">Workspace listing published successfully!</string>
     <string name="x_active_leases">%1$s Active Leases</string>
-    <string name="x_amenities_included">%1$s amenities included</string>
     <string name="x_demand">%1$s%% demand</string>
     <string name="x_done">%1$s: done</string>
     <string name="x_elapsed">%1$s%% Elapsed</string>
@@ -877,7 +875,6 @@
     <string name="pending_admin_review">Pending Admin Review</string>
     <string name="pending_approval">Pending Approval</string>
     <string name="pending_host">Pending Host</string>
-    <string name="pending_review">Pending Review</string>
     <string name="per_attendee_per_person">per attendee per person</string>
     <string name="per_attendee_x">Per attendee · %1$s</string>
     <string name="per_attendee_x_slots_x">Per attendee · %1$s slots · %2$s</string>
@@ -931,7 +928,6 @@
     <string name="search_workspaces">Search workspaces</string>
     <string name="search_workspaces_x">Search workspaces: %1$s</string>
     <string name="selected_slots_x_xx">\n\n🗓 Selected Slots (%1$s):\n%2$s%3$s</string>
-    <string name="session_restore_timed_out_please_sign_in_a">Session restore timed out. Please sign in again.</string>
     <string name="share_usage_analytics_2">share usage analytics</string>
     <string name="shift_based">Shift-Based</string>
     <string name="show_workspaces_x">Show Workspaces (%1$s)</string>
@@ -1008,7 +1004,6 @@
     <string name="x_never_expires">%1$s — never expires</string>
     <string name="x_of_x_photos_failed_to_upload_x">%1$s of %2$s photos failed to upload: %3$s</string>
     <string name="x_renews_automatically_until_you_cancel_vi">%1$s · renews automatically until you cancel · via Google Play</string>
-    <string name="x_renews_in_x_days">%1$s — renews in %2$s days</string>
     <string name="x_renews_in_x_google_play_renews_it_automa">\'%1$s\' renews in %2$s. Google Play renews it automatically; check your payment method in Google Play if needed.</string>
     <string name="x_slots_2">%1$s Slots</string>
     <string name="x_total_2">%1$s Total</string>
@@ -1018,7 +1013,6 @@
     <string name="you_pay_the_yearly_price_now_and_your_year">You pay the yearly price now and your year starts today. The unused days of\u0020</string>
     <string name="you_re_offline_showing_cached_data">You\'re offline — showing cached data</string>
     <string name="your_address_couldn_t_be_saved_please_try">Your address couldn\'t be saved. Please try again.</string>
-    <string name="your_booking_at_x_starts_in_x_days">Your booking at %1$s starts in %2$s days.</string>
     <string name="your_booking_at_x_starts_today">Your booking at %1$s starts today.</string>
     <string name="your_booking_at_x_starts_tomorrow">Your booking at %1$s starts tomorrow.</string>
     <string name="your_current_month_are_added_to_it_by_goog">your current month are added to it by Google Play, so it renews in about a year plus those days.</string>
@@ -1455,4 +1449,9 @@
     <string name="srv_payment_processing">Your payment is still being processed by Google Play. Your plan activates as soon as it completes.</string>
     <string name="srv_subscription_expired">This subscription has already expired.</string>
     <string name="srv_purchase_other_account">This App Store purchase belongs to another ProHost account.</string>
+    <string name="email_not_confirmed">Email not confirmed</string>
+    <string name="version_x_updates_from_app_store">ProHost v%1$s. Updates come through the App Store.</string>
+    <string name="name_length_error">Enter your full name (2 to 100 letters).</string>
+    <string name="cancel_your_app_store_subscription_first">Cancel your App Store subscription first — deleting doesn\'t stop charges.</string>
+    <string name="srv_verification_limit">You asked for 3 verification emails today. Please check your spam folder, or try again tomorrow.</string>
 </resources>

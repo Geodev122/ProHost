@@ -93,7 +93,8 @@ private final class PhotoDelegate: NSObject, PHPickerViewControllerDelegate {
                 group.leave()
             }
         }
-        group.notify(queue: .main) { self.done(urls.compactMap { $0 }) }
+        // A photo that couldn't be read keeps its place as "", so the shared code can say how many are missing.
+        group.notify(queue: .main) { self.done(urls.map { $0 ?? "" }) }
     }
 }
 

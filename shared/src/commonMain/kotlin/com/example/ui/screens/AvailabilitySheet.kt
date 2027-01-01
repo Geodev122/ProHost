@@ -66,7 +66,7 @@ import com.example.shared.resources.send
 import com.example.shared.resources.viewing_as_host_only_professionals_can_req
 import com.example.shared.resources.whatsapp
 import com.example.shared.resources.x_more_slots
-import com.example.shared.resources.x_people
+import com.example.shared.resources.n_people
 import com.example.shared.resources.x_person
 import com.example.ui.util.appPlural
 import com.example.ui.util.appString
@@ -371,7 +371,7 @@ fun AvailabilitySheet(
                         HorizontalDivider()
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(appString(Res.string.attendees), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(appString(Res.string.x_people, dialogQuote.attendees), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                            Text(appPlural(Res.plurals.n_people, dialogQuote.attendees, dialogQuote.attendees), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                         }
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(appString(Res.string.price), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

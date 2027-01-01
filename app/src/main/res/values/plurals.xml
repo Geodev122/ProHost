@@ -41,28 +41,28 @@
         <item quantity="other">%1$d month term</item>
     </plurals>
     <plurals name="n_dates">
-        <item quantity="one">%d date</item>
-        <item quantity="other">%d dates</item>
+        <item quantity="one">%1$d date</item>
+        <item quantity="other">%1$d dates</item>
     </plurals>
     <plurals name="n_times">
-        <item quantity="one">%d time</item>
-        <item quantity="other">%d times</item>
+        <item quantity="one">%1$d time</item>
+        <item quantity="other">%1$d times</item>
     </plurals>
     <plurals name="n_months">
-        <item quantity="one">%d month</item>
-        <item quantity="other">%d months</item>
+        <item quantity="one">%1$d month</item>
+        <item quantity="other">%1$d months</item>
     </plurals>
     <plurals name="n_hours">
-        <item quantity="one">%d hour</item>
-        <item quantity="other">%d hours</item>
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
     </plurals>
     <plurals name="n_shifts">
-        <item quantity="one">%d shift</item>
-        <item quantity="other">%d shifts</item>
+        <item quantity="one">%1$d shift</item>
+        <item quantity="other">%1$d shifts</item>
     </plurals>
     <plurals name="n_days">
-        <item quantity="one">%d day</item>
-        <item quantity="other">%d days</item>
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
     </plurals>
     <plurals name="plan_n_days">
         <item quantity="one">%1$d day</item>
@@ -79,5 +79,25 @@
     <plurals name="plan_n_years">
         <item quantity="one">%1$d year</item>
         <item quantity="other">%1$d years</item>
+    </plurals>
+    <plurals name="n_people">
+        <item quantity="one">%1$d person</item>
+        <item quantity="other">%1$d people</item>
+    </plurals>
+    <plurals name="n_amenities_included">
+        <item quantity="one">%1$d amenity included</item>
+        <item quantity="other">%1$d amenities included</item>
+    </plurals>
+    <plurals name="booking_starts_in_n_days">
+        <item quantity="one">Your booking at %1$s starts in %2$d day.</item>
+        <item quantity="other">Your booking at %1$s starts in %2$d days.</item>
+    </plurals>
+    <plurals name="plan_renews_in_n_days">
+        <item quantity="one">%1$s — renews in %2$d day</item>
+        <item quantity="other">%1$s — renews in %2$d days</item>
+    </plurals>
+    <plurals name="photos_not_read">
+        <item quantity="one">%1$d photo couldn\'t be read and wasn\'t added. If it is in iCloud, connect to the internet and try again.</item>
+        <item quantity="other">%1$d photos couldn\'t be read and weren\'t added. If they are in iCloud, connect to the internet and try again.</item>
     </plurals>
 </resources>

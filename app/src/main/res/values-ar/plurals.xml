@@ -84,49 +84,49 @@
         <item quantity="zero">لا تواريخ</item>
         <item quantity="one">تاريخ واحد</item>
         <item quantity="two">تاريخان</item>
-        <item quantity="few">%d تواريخ</item>
-        <item quantity="many">%d تاريخاً</item>
-        <item quantity="other">%d تاريخ</item>
+        <item quantity="few">%1$d تواريخ</item>
+        <item quantity="many">%1$d تاريخاً</item>
+        <item quantity="other">%1$d تاريخ</item>
     </plurals>
     <plurals name="n_times">
         <item quantity="zero">لا أوقات</item>
         <item quantity="one">وقت واحد</item>
         <item quantity="two">وقتان</item>
-        <item quantity="few">%d أوقات</item>
-        <item quantity="many">%d وقتاً</item>
-        <item quantity="other">%d وقت</item>
+        <item quantity="few">%1$d أوقات</item>
+        <item quantity="many">%1$d وقتاً</item>
+        <item quantity="other">%1$d وقت</item>
     </plurals>
     <plurals name="n_months">
         <item quantity="zero">لا أشهر</item>
         <item quantity="one">شهر واحد</item>
         <item quantity="two">شهران</item>
-        <item quantity="few">%d أشهر</item>
-        <item quantity="many">%d شهراً</item>
-        <item quantity="other">%d شهر</item>
+        <item quantity="few">%1$d أشهر</item>
+        <item quantity="many">%1$d شهراً</item>
+        <item quantity="other">%1$d شهر</item>
     </plurals>
     <plurals name="n_hours">
         <item quantity="zero">لا ساعات</item>
         <item quantity="one">ساعة واحدة</item>
         <item quantity="two">ساعتان</item>
-        <item quantity="few">%d ساعات</item>
-        <item quantity="many">%d ساعة</item>
-        <item quantity="other">%d ساعة</item>
+        <item quantity="few">%1$d ساعات</item>
+        <item quantity="many">%1$d ساعة</item>
+        <item quantity="other">%1$d ساعة</item>
     </plurals>
     <plurals name="n_shifts">
         <item quantity="zero">لا مناوبات</item>
         <item quantity="one">مناوبة واحدة</item>
         <item quantity="two">مناوبتان</item>
-        <item quantity="few">%d مناوبات</item>
-        <item quantity="many">%d مناوبة</item>
-        <item quantity="other">%d مناوبة</item>
+        <item quantity="few">%1$d مناوبات</item>
+        <item quantity="many">%1$d مناوبة</item>
+        <item quantity="other">%1$d مناوبة</item>
     </plurals>
     <plurals name="n_days">
         <item quantity="zero">لا أيام</item>
         <item quantity="one">يوم واحد</item>
         <item quantity="two">يومان</item>
-        <item quantity="few">%d أيام</item>
-        <item quantity="many">%d يوماً</item>
-        <item quantity="other">%d يوم</item>
+        <item quantity="few">%1$d أيام</item>
+        <item quantity="many">%1$d يوماً</item>
+        <item quantity="other">%1$d يوم</item>
     </plurals>
     <plurals name="plan_n_days">
         <item quantity="zero">%1$d يوم</item>
@@ -159,5 +159,45 @@
         <item quantity="few">%1$d سنوات</item>
         <item quantity="many">%1$d سنة</item>
         <item quantity="other">%1$d سنة</item>
+    </plurals>
+    <plurals name="n_people">
+        <item quantity="zero">لا أشخاص</item>
+        <item quantity="one">شخص واحد</item>
+        <item quantity="two">شخصان</item>
+        <item quantity="few">%1$d أشخاص</item>
+        <item quantity="many">%1$d شخصًا</item>
+        <item quantity="other">%1$d شخص</item>
+    </plurals>
+    <plurals name="n_amenities_included">
+        <item quantity="zero">لا مرافق مشمولة</item>
+        <item quantity="one">مرفق واحد مشمول</item>
+        <item quantity="two">مرفقان مشمولان</item>
+        <item quantity="few">%1$d مرافق مشمولة</item>
+        <item quantity="many">%1$d مرفقًا مشمولًا</item>
+        <item quantity="other">%1$d مرفق مشمول</item>
+    </plurals>
+    <plurals name="booking_starts_in_n_days">
+        <item quantity="zero">يبدأ حجزك في %1$s اليوم.</item>
+        <item quantity="one">يبدأ حجزك في %1$s خلال يوم واحد.</item>
+        <item quantity="two">يبدأ حجزك في %1$s خلال يومين.</item>
+        <item quantity="few">يبدأ حجزك في %1$s خلال %2$d أيام.</item>
+        <item quantity="many">يبدأ حجزك في %1$s خلال %2$d يومًا.</item>
+        <item quantity="other">يبدأ حجزك في %1$s خلال %2$d يوم.</item>
+    </plurals>
+    <plurals name="plan_renews_in_n_days">
+        <item quantity="zero">%1$s — تتجدّد اليوم</item>
+        <item quantity="one">%1$s — تتجدّد خلال يوم واحد</item>
+        <item quantity="two">%1$s — تتجدّد خلال يومين</item>
+        <item quantity="few">%1$s — تتجدّد خلال %2$d أيام</item>
+        <item quantity="many">%1$s — تتجدّد خلال %2$d يومًا</item>
+        <item quantity="other">%1$s — تتجدّد خلال %2$d يوم</item>
+    </plurals>
+    <plurals name="photos_not_read">
+        <item quantity="zero">أُضيفت كل الصور.</item>
+        <item quantity="one">تعذّرت قراءة صورة واحدة ولم تُضَف. إن كانت محفوظة في iCloud، فاتصل بالإنترنت وحاول مجددًا.</item>
+        <item quantity="two">تعذّرت قراءة صورتين ولم تُضافا. إن كانتا محفوظتين في iCloud، فاتصل بالإنترنت وحاول مجددًا.</item>
+        <item quantity="few">تعذّرت قراءة %1$d صور ولم تُضَف. إن كانت محفوظة في iCloud، فاتصل بالإنترنت وحاول مجددًا.</item>
+        <item quantity="many">تعذّرت قراءة %1$d صورة ولم تُضَف. إن كانت محفوظة في iCloud، فاتصل بالإنترنت وحاول مجددًا.</item>
+        <item quantity="other">تعذّرت قراءة %1$d صورة ولم تُضَف. إن كانت محفوظة في iCloud، فاتصل بالإنترنت وحاول مجددًا.</item>
     </plurals>
 </resources>
