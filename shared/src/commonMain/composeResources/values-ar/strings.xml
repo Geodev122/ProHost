@@ -1397,8 +1397,8 @@
     <string name="incentive_point_code_body">إذا قُبل طلبك، تحصل على كود ورابط شخصيين تشاركهما مع من قد يفيده ProHost.</string>
     <string name="incentive_point_paid_title">العمولة على الدفعات الفعلية فقط</string>
     <string name="incentive_point_paid_body">تكسب عندما يدفع من انضم بكودك أو رابطك ثمن اشتراك. التنزيل والتسجيل والفترات المجانية لا تُحتسب.</string>
-    <string name="incentive_point_amount_title">لا دخل مضمون</string>
-    <string name="incentive_point_amount_body">لا راتب ولا مبلغ موعود. وقد لا يكسب بعض المنتسبين شيئًا.</string>
+    <string name="incentive_point_amount_title">النتائج غير مضمونة</string>
+    <string name="incentive_point_amount_body">لا مبلغ موعود. وقد لا يكسب بعض المنتسبين شيئًا.</string>
     <string name="incentive_point_member_title">تبقى مستقلًا</string>
     <string name="incentive_point_member_body">تنضم كمنتسب مستقل، لا كموظف لدى ProHost.</string>
     <string name="incentive_point_honest_title">مشاركة صادقة</string>

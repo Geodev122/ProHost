@@ -1,10 +1,12 @@
 <en-US>
-New on your profile: apply to join the ProHost incentive program.
-The Premium page is simpler and easier to read: the plan, its price and its renewal date in one place.
-In Arabic, the plan terms are now fully in Arabic.
+Search finds more: the filters now bring every space that matches your price, day, shift, hours and group size.
+A cleaner look for your profile, the small windows and the plan page. Verified is now a simple tick.
+The Premium page is easier to read: the plan, its price and its renewal date in one place.
+Many fixes in booking, publishing a space, and the Arabic version.
 </en-US>
 <ar>
-جديد في ملفك الشخصي: قدّم طلب الانضمام إلى برنامج حوافز ProHost.
-صفحة Premium أبسط وأوضح: الخطة وسعرها وتاريخ تجديدها في مكان واحد.
-وأصبحت شروط الخطط بالعربية كاملة.
+بحث أدقّ: الفلاتر تُظهر الآن كل مساحة تطابق السعر واليوم والدوام والساعات وعدد الأشخاص.
+شكل أوضح لملفك الشخصي وللنوافذ الصغيرة ولصفحة الخطط. والتوثيق أصبح علامة صح بسيطة.
+صفحة Premium أسهل للقراءة: الخطة وسعرها وتاريخ تجديدها في مكان واحد.
+وإصلاحات كثيرة في الحجز ونشر المساحات والنسخة العربية.
 </ar>

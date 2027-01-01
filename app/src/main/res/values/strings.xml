@@ -1400,8 +1400,8 @@
     <string name="incentive_point_code_body">If you\'re accepted, you get a personal code and link to share with people who could use ProHost.</string>
     <string name="incentive_point_paid_title">Paid on real payments only</string>
     <string name="incentive_point_paid_body">You earn when someone who joined with your code or link pays for a subscription. Downloads, sign-ups and free periods earn nothing.</string>
-    <string name="incentive_point_amount_title">No guaranteed income</string>
-    <string name="incentive_point_amount_body">There is no salary and no promised amount. Some members may earn nothing.</string>
+    <string name="incentive_point_amount_title">Results aren\'t guaranteed</string>
+    <string name="incentive_point_amount_body">No amount is promised. Some members may earn nothing.</string>
     <string name="incentive_point_member_title">You stay independent</string>
     <string name="incentive_point_member_body">You join as an independent member, not as an employee of ProHost.</string>
     <string name="incentive_point_honest_title">Honest sharing</string>
