@@ -23,6 +23,8 @@ Gate tooling in place (8 Nov 2026): `Parity Gate` workflow (build + unit tests +
 - Owner, same day: the Ready to book / Ready to host card and every bottom sheet are no longer grey-blue; he tried a cream and
   turned it down, then picked look 4 of five: white with a navy band behind the title (`brandBandBrush()`, `ProHostSheetHeader`), the pop-ups (`ProHostDialog`) and the plan choice (`PlanTierSwitch`) too;
   dark mode gets the same band over its own dark surfaces.
+- Joining ships closed: the card needs `app_config/incentive_program.open = true` (Maintenance `incentive`), and the website's links to `/refer` wait in
+  their own commit, which is reverted on opening day.
 - Host performance card: its title is no longer cut (the badge stands under the subtitle, `ProSectionHeader(trailingBelow)`) and a long tile title
   no longer squeezes its icon (`ProMetricTile`).
 - The incentive card is mint green with three steps (share, subscribe, earn) and a dark green button (`mintCardColors()`), his pick of five designs.
