@@ -387,6 +387,10 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
                     "profile" -> SpecialistProfileScreen(viewModel = vm)
                     "owner_analytics" -> OwnerAnalyticsScreen(viewModel = vm)
                     "premium_plans" -> PremiumPlans()
+                    "tier_now" -> androidx.compose.material3.MaterialTheme(
+                        colorScheme = androidx.compose.material3.MaterialTheme.colorScheme.copy(surfaceContainerHigh = androidx.compose.ui.graphics.Color(0xFFEAEEF4))
+                    ) { TierChoice() }
+                    "tier_cream" -> TierChoice()
                     "whatsapp_number" -> KycScreen(currentPhone = "", onSave = { null }, onKycComplete = {})
                     "manage_listing" -> ManageListingScreen(space = mockSpace1, viewModel = vm, onBack = {})
                     else -> Overlay(screen, vm)
@@ -559,6 +563,18 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
         }
     }
 
+    @Composable
+    private fun TierChoice() {
+        Column(Modifier.fillMaxSize().proHostScreenBackground().padding(16.dp)) {
+            PlanTierSwitch(
+                selected = PlayCatalog.PlanTier.SINGLE,
+                monthlyPrice = { if (it == PlayCatalog.PlanTier.SINGLE) "$8.99" else "$17.99" },
+                currentTier = null,
+                onSelect = {}
+            )
+        }
+    }
+
     companion object {
         const val OUT_DIR = "build/design-shots"
         /** The app version the golden baseline (golden-v1058p) was rendered at. */
@@ -566,7 +582,7 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
 
         val SCREENS = listOf(
             "explore_list", "explore_map", "space_details", "saved", "my_rentals", "profile",
-            "premium", "premium_plans", "whatsapp_number", "owner_hub", "manage_listing", "renting_requests", "renting_progress", "owner_analytics"
+            "premium", "premium_plans", "tier_now", "tier_cream", "whatsapp_number", "owner_hub", "manage_listing", "renting_requests", "renting_progress", "owner_analytics"
         )
         /** Sheets, dialogs and forms (captured with their windows). */
         val OVERLAYS = listOf(

@@ -1110,7 +1110,7 @@ private fun BannerDismiss(onClick: () -> Unit) {
  * member's current tier carries a "current" mark.
  */
 @Composable
-private fun PlanTierSwitch(
+fun PlanTierSwitch(
     selected: PlayCatalog.PlanTier,
     monthlyPrice: (PlayCatalog.PlanTier) -> String?,
     currentTier: PlayCatalog.PlanTier?,
