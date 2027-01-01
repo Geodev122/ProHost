@@ -58,6 +58,7 @@ import com.example.shared.resources.usdx
 import com.example.shared.resources.x_more
 import com.example.shared.resources.x_more_2
 import com.example.ui.util.appString
+import com.example.ui.util.sharedPlural
 import com.example.ui.util.sharedText
 
 data class SubdivisionRentalCardInfo(
@@ -98,6 +99,7 @@ fun SubdivisionRentalCard(
             .fillMaxWidth()
             .then(if (!isOccupied) Modifier.clickable(onClick = onClick) else Modifier)
     ) {
+        Column {
         Box {
             Column {
                 // Photo carousel
@@ -201,7 +203,7 @@ fun SubdivisionRentalCard(
 
                     // Pricing
                     Text(
-                        priceSummary + if (isPerAttendee) sharedText("person_2") else "",
+                        priceSummary,
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.secondary
@@ -253,7 +255,7 @@ fun SubdivisionRentalCard(
                                     border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant)
                                 ) {
                                     Text(
-                                        a,
+                                        localizedLabel(a),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurface,
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -314,23 +316,6 @@ fun SubdivisionRentalCard(
                             }
                         }
                     }
-
-                    // Explicit CTA — the whole card is also tappable (peek preview),
-                    // but this button jumps straight to the full availability sheet
-                    // so it's never left implicit that this card can be booked from.
-                    if (!isOccupied) {
-                        Button(
-                            onClick = onCheckAvailability,
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = MaterialTheme.shapes.small,
-                            colors = proPrimaryButtonColors(),
-                            contentPadding = PaddingValues(vertical = 8.dp)
-                        ) {
-                            Icon(Icons.Default.EventAvailable, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(Spacing.sm))
-                            Text(appString(Res.string.check_availability), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                        }
-                    }
                 }
             }
 
@@ -357,6 +342,23 @@ fun SubdivisionRentalCard(
                     }
                 }
             }
+        }
+
+        // Explicit CTA — the whole card is also tappable (peek preview),
+        // but this button jumps straight to the full availability sheet
+        // so it's never left implicit that this card can be booked from. It stays under an
+        // occupied room too: the calendar shows from when it is free again.
+        Button(
+            onClick = onCheckAvailability,
+            modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 8.dp),
+            shape = MaterialTheme.shapes.small,
+            colors = proPrimaryButtonColors(),
+            contentPadding = PaddingValues(vertical = 8.dp)
+        ) {
+            Icon(Icons.Default.EventAvailable, contentDescription = null, modifier = Modifier.size(16.dp))
+            Spacer(modifier = Modifier.width(Spacing.sm))
+            Text(appString(Res.string.check_availability), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+        }
         }
     }
 }
@@ -451,12 +453,16 @@ fun DetailsBookingBar(
     roomName: String?,
     showAvailability: Boolean,
     hasSchedule: Boolean,
+    /** Free slots of the room's week; for a monthly room 1 when nobody rents it today, else 0. */
     openSlotCount: Int,
+    /** 0 = the room has no price yet: no price is shown. */
     priceUsd: Double,
     pricePrefix: String,
     priceUnit: String,
     formulaName: String,
     isPreview: Boolean,
+    /** A monthly room is rented whole, so the bar says available / occupied instead of counting slots. */
+    isMonthly: Boolean,
     onOpenAvailability: () -> Unit
 ) {
     val pro = MaterialTheme.proColors
@@ -523,7 +529,9 @@ fun DetailsBookingBar(
                     }
                     val (dot, label) = when {
                         !hasSchedule -> MaterialTheme.colorScheme.outline to sharedText("no_schedule_yet")
-                        openSlotCount > 0 -> pro.success to "$openSlotCount slot${if (openSlotCount == 1) "" else "s"} open"
+                        openSlotCount > 0 -> pro.success to
+                            (if (isMonthly) sharedText("available") else sharedPlural("n_slots_open", openSlotCount, openSlotCount))
+                        isMonthly -> MaterialTheme.colorScheme.error to sharedText("currently_occupied")
                         else -> MaterialTheme.colorScheme.error to sharedText("fully_booked_2")
                     }
                     Row(
@@ -557,9 +565,9 @@ fun DetailsBookingBar(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.md)
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.Bottom) {
+                    if (priceUsd > 0.0) Row(verticalAlignment = Alignment.Bottom) {
                         Text(
-                            "$pricePrefix$${priceUsd.toInt()}",
+                            pricePrefix + com.example.util.NumberFormats.usdAuto(priceUsd),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.ExtraBold,
                             color = MaterialTheme.colorScheme.onSurface
