@@ -9903,23 +9903,6 @@
         }
       }
     },
-    "license_id_verified": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "License / ID Verified"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الرخصة / الهوية موثّقة"
-          }
-        }
-      }
-    },
     "link_copied_to_clipboard": {
       "extractionState": "manual",
       "localizations": {
@@ -23220,23 +23203,6 @@
         }
       }
     },
-    "verified_listing": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verified Listing"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "إعلان موثّق"
-          }
-        }
-      }
-    },
     "verified_member": {
       "extractionState": "manual",
       "localizations": {
@@ -23284,40 +23250,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "مساحة موثّقة"
-          }
-        }
-      }
-    },
-    "verified_space_host": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verified space host"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "مضيف مساحة موثّق"
-          }
-        }
-      }
-    },
-    "verified_status": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verified Status"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "حالة التوثيق"
           }
         }
       }

@@ -639,12 +639,16 @@ fun OwnerHubScreenContent(
                         }
 
                         Column {
-                            Text(
-                                text = space.title,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                                Text(
+                                    text = space.title,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.weight(1f, fill = false)
+                                )
+                                if (space.isVerified) VerifiedMark()
+                            }
                             Text(
                                 text = space.locationLine(),
                                 style = MaterialTheme.typography.bodySmall,
@@ -709,23 +713,20 @@ fun OwnerHubScreenContent(
                         }
 
                         // Listing Verified is genuinely earned now — see
-                        // SpaceListing.isVerified's doc comment — so this is either a
-                        // static confirmation or a tappable entry point, never a badge
-                        // shown unconditionally.
+                        // SpaceListing.isVerified's doc comment — so a verified
+                        // listing shows its icon beside the title, and any other one
+                        // shows this tappable entry point.
                         val verificationPending = !space.isVerified && !space.verificationDocUrl.isNullOrBlank()
-                        Surface(
-                            color = when {
-                                space.isVerified -> MaterialTheme.proColors.successContainer
-                                verificationPending -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f)
-                                else -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
-                            },
+                        if (!space.isVerified) Surface(
+                            color = if (verificationPending) MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f)
+                            else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
                             shape = MaterialTheme.shapes.small,
-                            border = if (space.isVerified) null else BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 // Still tappable while pending, in case the host wants to
                                 // re-submit a better document before Admin reviews it.
-                                .let { if (space.isVerified) it else it.clickable { onOpenListingVerification(space) } }
+                                .clickable { onOpenListingVerification(space) }
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -737,34 +738,24 @@ fun OwnerHubScreenContent(
                                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                                 ) {
                                     Icon(
-                                        when {
-                                            space.isVerified -> Icons.Default.Verified
-                                            verificationPending -> Icons.Default.HourglassTop
-                                            else -> Icons.Default.VerifiedUser
-                                        },
+                                        if (verificationPending) Icons.Default.HourglassTop else Icons.Default.VerifiedUser,
                                         contentDescription = null,
-                                        tint = if (space.isVerified) MaterialTheme.proColors.success else MaterialTheme.colorScheme.primary,
+                                        tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Text(
-                                        text = when {
-                                            space.isVerified -> sharedText("verified_listing")
-                                            verificationPending -> sharedText("pending_admin_review")
-                                            else -> sharedText("earn_verified_badge")
-                                        },
+                                        text = if (verificationPending) sharedText("pending_admin_review") else sharedText("earn_verified_badge"),
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (space.isVerified) MaterialTheme.proColors.onSuccessContainer else MaterialTheme.colorScheme.onPrimaryContainer
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer
                                     )
                                 }
-                                if (!space.isVerified) {
-                                    Text(
-                                        text = if (verificationPending) appString(Res.string.tap_to_re_submit) else appString(Res.string.tap_to_submit_proof),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
-                                }
+                                Text(
+                                    text = if (verificationPending) appString(Res.string.tap_to_re_submit) else appString(Res.string.tap_to_submit_proof),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
                             }
                         }
 

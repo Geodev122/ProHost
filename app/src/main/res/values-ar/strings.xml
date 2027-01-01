@@ -824,7 +824,6 @@
     <string name="keep">إبقاء</string>
     <string name="keeps_x_old_price">يبقى على %1$s — السعر القديم.</string>
     <string name="let_s_discuss_onboarding_and_walk_through">لنناقش تفاصيل البدء والجولة التعريفية.</string>
-    <string name="license_id_verified">الرخصة / الهوية موثّقة</string>
     <string name="list">قائمة</string>
     <string name="list_your_space_set_subdivisions_choose_re">اعرض مساحتك، وحدّد الأقسام، واختر طريقة التأجير، وحافظ على نشاط عملك.</string>
     <string name="live">منشور</string>
@@ -992,9 +991,6 @@
     <string name="until_x">حتى %1$s</string>
     <string name="verification_did_not_return_a_valid_sessio">لم يُرجع التحقق جلسة صالحة. يرجى المحاولة مرة أخرى.</string>
     <string name="verification_email_sent_check_your_inbox">أُرسل بريد التوثيق. تحقّق من صندوق الوارد.</string>
-    <string name="verified_listing">إعلان موثّق</string>
-    <string name="verified_space_host">مضيف مساحة موثّق</string>
-    <string name="verified_status">حالة التوثيق</string>
     <string name="welcome_back_x_2">أهلًا بعودتك، %1$s!</string>
     <string name="whole_space">المساحة كاملة</string>
     <string name="whole_space_2">المساحة كاملة</string>

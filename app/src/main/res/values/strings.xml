@@ -823,7 +823,6 @@
     <string name="keep">Keep</string>
     <string name="keeps_x_old_price">Keeps %1$s — old price.</string>
     <string name="let_s_discuss_onboarding_and_walk_through">Let\'s discuss onboarding and walk-through details.</string>
-    <string name="license_id_verified">License / ID Verified</string>
     <string name="list">List</string>
     <string name="list_your_space_set_subdivisions_choose_re">List your space, set subdivisions, choose renting modal, and keep your business active.</string>
     <string name="live">Live</string>
@@ -991,9 +990,6 @@
     <string name="until_x">Until %1$s</string>
     <string name="verification_did_not_return_a_valid_sessio">Verification did not return a valid session. Please try again.</string>
     <string name="verification_email_sent_check_your_inbox">Verification email sent. Check your inbox.</string>
-    <string name="verified_listing">Verified Listing</string>
-    <string name="verified_space_host">Verified space host</string>
-    <string name="verified_status">Verified Status</string>
     <string name="welcome_back_x_2">Welcome back, %1$s!</string>
     <string name="whole_space">Whole Space</string>
     <string name="whole_space_2">Whole space</string>

@@ -387,12 +387,10 @@ fun SpecialistProfileScreen(
                                     UserRole.ADMIN -> sharedText("system_spaces_cloud_sync_status_and_transa")
                                 },
                                 icon = Icons.Default.Analytics,
-                                trailingBelow = true,
+                                trailingBelow = !user.isVerified,
                                 trailingContent = {
-                                    ProStatusBadge(
-                                        type = if (user.isVerified) ProBadgeType.CUSTOM_SUCCESS else ProBadgeType.CUSTOM_WARNING,
-                                        customText = if (user.isVerified) sharedText("verified_status") else sharedText("pending_review")
-                                    )
+                                    if (user.isVerified) VerifiedMark(size = 24.dp)
+                                    else ProStatusBadge(ProBadgeType.CUSTOM_WARNING, customText = sharedText("pending_review"))
                                 }
                             )
 

@@ -512,7 +512,7 @@ fun SpaceDetailsScreenContent(
                         .padding(14.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                        // The category chip gives way (ellipsis) so the Verified badge always fits, even at large font sizes.
+                        // The category chip gives way (ellipsis) so the verified icon always fits, even at large font sizes.
                         Surface(
                             color = Color(0x33FFFFFF),
                             shape = MaterialTheme.shapes.small,
@@ -530,7 +530,7 @@ fun SpaceDetailsScreenContent(
                             )
                         }
                         if (liveSpace.isVerified) {
-                            ProStatusBadge(type = ProBadgeType.VERIFIED_MEMBER, customText = sharedText("verified"))
+                            VerifiedMark(onPhoto = true)
                         }
                     }
                     Spacer(modifier = Modifier.height(Spacing.sm))
@@ -759,7 +759,7 @@ fun SpaceDetailsScreenContent(
                         ) {
                             ProMemberAvatar(
                                 name = liveSpace.ownerName.ifBlank { sharedText("space_host") },
-                                specialty = if (liveSpace.isVerified) sharedText("verified_space_host") else sharedText("space_host"),
+                                specialty = sharedText("space_host"),
                                 isVerified = liveSpace.isVerified,
                                 imageUrl = liveSpace.ownerProfilePictureUrl,
                                 size = 44.dp,

@@ -231,7 +231,7 @@ internal fun AdminListingsCatalogTab(
                         }
 
                         if (space.isVerified) {
-                            ProStatusBadge(ProBadgeType.CUSTOM_SUCCESS, customText = "Verified")
+                            VerifiedMark()
                         } else if (!space.verificationDocUrl.isNullOrBlank()) {
                             ProStatusBadge(ProBadgeType.CUSTOM_WARNING, customText = "Pending Verification")
                         }
