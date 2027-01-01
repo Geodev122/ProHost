@@ -160,38 +160,12 @@ class NoticesTest {
         settle()
     }
 
-    // DIAGNOSIS, not kept: what keeps changing while the page won't rest.
-    private fun watchLoop(name: String): () -> Unit {
-        val main = Thread.currentThread()
-        val changes = java.util.concurrent.ConcurrentHashMap<String, Int>()
-        val stacks = java.util.concurrent.ConcurrentHashMap<String, Int>()
-        val seen = java.util.concurrent.atomic.AtomicBoolean(false)
-        val h = androidx.compose.runtime.snapshots.Snapshot.registerApplyObserver { set, _ ->
-            if (seen.get()) set.forEach { changes.merge(it.toString().take(160).replace(Regex("@[0-9a-f]+"), ""), 1, Int::plus) }
-        }
-        val t = Thread {
-            try {
-                Thread.sleep(5000); seen.set(true)
-                repeat(300) {
-                    Thread.sleep(10)
-                    main.stackTrace.filter { it.className.startsWith("androidx.compose") || it.className.startsWith("com.example") || it.className.startsWith("android.") }
-                        .take(14).joinToString("\n      ") { "${it.className}.${it.methodName}:${it.lineNumber}" }.let { k -> stacks.merge(k, 1, Int::plus) }
-                }
-                File("build/notice-shots").mkdirs()
-                File("build/notice-shots/loop-$name.txt").writeText("CHANGES\n" + changes.entries.sortedByDescending { it.value }.take(25).joinToString("\n") { "${it.value} ${it.key}" } +
-                    "\nSTACKS\n" + stacks.entries.sortedByDescending { it.value }.take(14).joinToString("\n") { "${it.value} ${it.key}" })
-            } catch (_: InterruptedException) {}
-        }.apply { isDaemon = true; start() }
-        return { t.interrupt(); h.dispose() }
-    }
-
     /** The list behind the bell, from the real shell, with [kinds] in it. */
     private fun theList(name: String, to: String, role: UserRole, language: String, vararg kinds: String) {
         val mine = kinds.map { kind -> words(language).filter { it.kind == kind }.let { all -> all.find { it.to == to } ?: all.first() } }
         val vm = signedIn(role, mine.mapIndexed { i, w -> alert(w, i) })
         show(language) { ProHostAppRoot(deepLinkTab = "pro_profile", deepLinkNonce = 1L, slots = Slots, viewModel = vm) }
-        val stop = watchLoop("$name-$language")
-        try { openBell(mine.size) } finally { stop() }
+        openBell(mine.size)
         assertTrue(mine.take(2).all { isShown(it.title) && isShown(it.body) })
         keep("$name-$language")
     }

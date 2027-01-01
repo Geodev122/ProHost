@@ -160,8 +160,9 @@ private fun NotificationsDialog(
                         .heightIn(max = (rememberScreenHeightDp() * 0.6f).dp)
                 ) {
                     items(fcmAlerts, key = { it.id }) { alert ->
-                        // Inserted/removed rows slide and fade instead of jumping.
-                        Box(Modifier.animateItem()) {
+                        // No animateItem here: Android measures a dialog at two widths on every pass, a text that wraps differently moves the rows
+                        // below it, and animating that asks for the next pass, without end (NoticesTest, three notices in English).
+                        Box {
                             Card(
                                 modifier = Modifier.fillMaxWidth(),
                                 colors = CardDefaults.cardColors(
