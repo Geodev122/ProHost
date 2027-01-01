@@ -1,0 +1,6 @@
+node_modules
+models/*.png
+models/*.glb
+models/*.blend
+models/*.ttf
+__pycache__
