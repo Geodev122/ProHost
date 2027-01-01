@@ -1,3 +1,5 @@
 com.example.ui.navigation.EveryPageTest
 com.example.ui.navigation.TwoPhonesTest
 com.example.ui.screens.PublishFlowTest
+com.example.ui.screens.SignInPagesTest
+com.example.ui.screens.HostPagesTest

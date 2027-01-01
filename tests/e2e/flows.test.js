@@ -647,7 +647,7 @@ test("marked as paid by the professional, and the host's payment reminder, reach
 test("a plan about to end is told once; an auto-renewing one never; an ended one hides the places", async () => {
   // The hourly sweep itself (it is started by the clock in the cloud), on the same database.
   process.env.GCLOUD_PROJECT ||= PROJECT;
-  const { expirePackages } = require("../../functions/lib/packages/expirePackages.js");
+  const { expirePackages } = require("./lib/packages/expirePackages.js");
   const day = 24 * 60 * 60 * 1000;
   const people = {
     "e2e-ends-granted": { ownerPackageExpiryMillis: Date.now() + 2 * day },

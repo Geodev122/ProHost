@@ -26,11 +26,13 @@ import com.example.data.repository.ProHostRepository
 import com.example.data.repository.RepositoryDefaults
 import com.example.ui.theme.ProHostTheme
 import com.example.ui.util.UiText
+import com.example.ui.util.sharedText
 import com.example.ui.viewmodel.AppBilling
 import com.example.ui.viewmodel.BillingDefaults
 import com.example.ui.viewmodel.ProHostViewModel
 import com.example.ui.viewmodel.PurchaseHost
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -65,6 +67,8 @@ class HostPagesTest {
             )
         )
         override val playBillingConnected = MutableStateFlow(true)
+        override val billingInfo = MutableStateFlow<String?>(null)
+        override val billingSuccess = MutableStateFlow<String?>(null)
         override fun endConnection() {}
         override fun launchSubscription(host: PurchaseHost, basePlanId: String, offerChoice: OfferChoice) { launched += basePlanId }
         override fun openManageSubscriptions(host: PurchaseHost, productId: String?) { managed += productId }
@@ -148,6 +152,53 @@ class HostPagesTest {
         show { OwnerSubscriptionsScreen(vm) }
         assertTrue(isShown("Subscribe · Yearly"))
         assertFalse(isShown("Switch to"))
+    }
+
+    @Test fun `what hosting needs is asked before the store opens, and nothing is bought without it`() {
+        val vm = signedIn("phone" to "+96170000001", "country" to "Lebanon", "city" to "Beirut")
+        show { OwnerSubscriptionsScreen(vm) }
+        press("Subscribe ·")
+        assertTrue("the photo is asked for", isShown("Add a photo"))
+        assertEquals(emptyList<String>(), store.launched)
+    }
+
+    /** Google Play's own answer, through the app's billing code, when the person closes its payment sheet. */
+    @Test fun `backing out of the payment is said calmly, never as a failure or a success`() {
+        UiText.init(compose.activity.resources)
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main.immediate + kotlinx.coroutines.Job())
+        val manager = com.example.data.billing.PlayBillingManager(compose.activity, scope)
+        val said = mutableListOf<com.example.data.billing.PlayBillingManager.BillingMessage>()
+        var bought = 0
+        scope.launch { manager.billingMessages.collect { said += it } }
+        scope.launch { manager.purchaseEvents.collect { bought++ } }
+        fun answer(code: Int) = manager.onPurchasesUpdated(com.android.billingclient.api.BillingResult.newBuilder().setResponseCode(code).build(), null)
+        answer(com.android.billingclient.api.BillingClient.BillingResponseCode.USER_CANCELED)
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        assertEquals(listOf(false), said.map { it.isError })
+        assertEquals(sharedText("play_purchase_canceled"), said.single().text)
+        answer(com.android.billingclient.api.BillingClient.BillingResponseCode.NETWORK_ERROR)
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        assertEquals(listOf(false, true), said.map { it.isError })
+        assertEquals(0, bought)
+        scope.cancel()
+    }
+
+    @Test fun `the page celebrates a plan that started, and only that`() {
+        val played = mutableListOf<com.example.util.AppSound>()
+        val before = com.example.util.SoundPlayer.current
+        com.example.util.SoundPlayer.current = object : com.example.util.SoundPlayer { override fun play(sound: com.example.util.AppSound) { played += sound } }
+        try {
+            val vm = signedIn("phone" to "+96170000001")
+            show { OwnerSubscriptionsScreen(vm) }
+            store.billingInfo.value = "Purchase canceled"
+            compose.waitForIdle()
+            assertEquals(emptyList<com.example.util.AppSound>(), played)
+            store.billingSuccess.value = "Your plan is active"
+            compose.waitForIdle()
+            assertEquals(1, played.size)
+        } finally {
+            com.example.util.SoundPlayer.current = before
+        }
     }
 
     @Test fun `a switch of tier is named and says what is charged`() {
