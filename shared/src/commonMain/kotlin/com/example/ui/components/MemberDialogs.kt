@@ -182,6 +182,7 @@ private fun NotificationsDialog(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Row(
+                                            modifier = Modifier.weight(1f), // a long title wraps; "Mark read" keeps its room
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                                         ) {

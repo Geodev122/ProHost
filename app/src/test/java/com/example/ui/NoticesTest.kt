@@ -149,8 +149,8 @@ class NoticesTest {
         captureScreenRoboImage(filePath = "build/notice-shots/$name.png")
     }
 
-    private fun openBell() {
-        compose.onAllNodes(hasContentDescription(UiText.get(R.string.notifications_x_unread, 1), substring = true)).onFirst()
+    private fun openBell(unread: Int = 1) {
+        compose.onAllNodes(hasContentDescription(UiText.get(R.string.notifications_x_unread, unread), substring = true)).onFirst()
             .performSemanticsAction(SemanticsActions.OnClick)
         settle()
     }
@@ -160,19 +160,26 @@ class NoticesTest {
         settle()
     }
 
-    // Tall, so that the picture holds the whole list.
-    private companion object { const val TALL = "w390dp-h1400dp-xxhdpi" }
-    private fun theList(to: String, role: UserRole, language: String) {
-        val mine = words(language).filter { it.to == to }
+    /** The list behind the bell, from the real shell, with [kinds] in it. */
+    private fun theList(name: String, to: String, role: UserRole, language: String, vararg kinds: String) {
+        val mine = kinds.map { kind -> words(language).first { it.to == to && it.kind == kind } }
         val vm = signedIn(role, mine.mapIndexed { i, w -> alert(w, i) })
-        show(language) { DrawerDialogsHandler("fcm_alerts", vm, onDismiss = {}) }
-        assertTrue(mine.size > 1 && mine.take(2).all { isShown(it.title) })
-        keep("list-$to-$language")
+        show(language) { ProHostAppRoot(deepLinkTab = "pro_profile", deepLinkNonce = 1L, slots = Slots, viewModel = vm) }
+        openBell(mine.size)
+        assertTrue(mine.take(2).all { isShown(it.title) && isShown(it.body) })
+        keep("$name-$language")
     }
-    @Config(qualifiers = TALL) @Test fun `the host's notices in the list, English`() = theList("host", UserRole.PRO_HOST, "en")
-    @Config(qualifiers = TALL) @Test fun `the host's notices in the list, Arabic`() = theList("host", UserRole.PRO_HOST, "ar")
-    @Config(qualifiers = TALL) @Test fun `the professional's notices in the list, English`() = theList("pro", UserRole.SPECIALIST, "en")
-    @Config(qualifiers = TALL) @Test fun `the professional's notices in the list, Arabic`() = theList("pro", UserRole.SPECIALIST, "ar")
+    private fun both(language: String) = theList("both-notices", "host", UserRole.PRO_HOST, language, "incentive_program", "publish_place")
+    private fun hostReminders(language: String) =
+        theList("host-reminders", "host", UserRole.PRO_HOST, language, "request_waiting", "booking_tomorrow", "unfinished_listing")
+    private fun professionalReminders(language: String) =
+        theList("professional-reminders", "pro", UserRole.SPECIALIST, language, "booking_tomorrow", "lease_ending", "new_place")
+    @Test fun `both notices in the list, English`() = both("en")
+    @Test fun `both notices in the list, Arabic`() = both("ar")
+    @Test fun `the host's reminders in the list, English`() = hostReminders("en")
+    @Test fun `the host's reminders in the list, Arabic`() = hostReminders("ar")
+    @Test fun `the professional's reminders in the list, English`() = professionalReminders("en")
+    @Test fun `the professional's reminders in the list, Arabic`() = professionalReminders("ar")
 
     private fun incentiveFromThePhone(language: String, role: UserRole) {
         val target = words(language).first { it.kind == "incentive_program" }.data["targetTab"]
