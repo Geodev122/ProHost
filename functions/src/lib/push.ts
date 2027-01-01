@@ -85,16 +85,17 @@ export function fcmMessage(
   title: string,
   body: string,
   data: Record<string, string>,
-  notificationId?: string
+  notificationId?: string,
+  announcement = false
 ) {
   const category = data.category || "GENERAL";
   // A push older than the in-app copy (48 h) is no longer worth showing; FCM and APNs drop it instead of delivering late.
   const ttlSeconds = Math.floor(NOTIFICATION_TTL_MS / 1000);
-  return {
-    token,
-    data: { title, body, ...data, ...(notificationId ? { notificationId } : {}) },
-    android: { priority: "high" as const, ttl: NOTIFICATION_TTL_MS },
-    apns: {
+  // An announcement never appears on an iPhone's screen: App Store Review Guideline 4.5.4 wants an opt-in inside the app before
+  // a push that promotes something, and the app has none. Without an alert iOS shows nothing; the copy waits behind the bell.
+  const apns: { headers: Record<string, string>; payload: { aps: Record<string, unknown> } } = announcement
+    ? { headers: { "apns-priority": "5" }, payload: { aps: { "content-available": 1 } } }
+    : {
       headers: {
         "apns-priority": "10",
         "apns-expiration": String(Math.floor(Date.now() / 1000) + ttlSeconds),
@@ -102,7 +103,12 @@ export function fcmMessage(
       },
       // thread-id groups alerts of one kind (bookings, billing…) in Notification Centre, like Android's channels.
       payload: { aps: { alert: { title, body }, sound: "default", "thread-id": category } },
-    },
+    };
+  return {
+    token,
+    data: { title, body, ...data, ...(notificationId ? { notificationId } : {}) },
+    android: { priority: announcement ? "normal" as const : "high" as const, ttl: NOTIFICATION_TTL_MS },
+    apns,
   };
 }
 
@@ -133,13 +139,17 @@ export async function sendPushToUser(
   uid: string,
   titleText: PushText,
   bodyText: PushText,
-  data: Record<string, string> = {}
+  data: Record<string, string> = {},
+  /** [announcement]: news about ProHost, not about the person's own bookings, places or plan (see [fcmMessage]). */
+  options: { announcement?: boolean } = {}
 ): Promise<void> {
   try {
     const db = getFirestore();
     const profileRef = db.collection("user_profiles").doc(uid);
     const profileSnap = await profileRef.get();
     if (!profileSnap.exists) return; // a deleted account: no inbox, no push
+    // Turned off in the app (Profile > Notifications): no push and no copy behind the bell. Only for news, never for their own bookings or plan.
+    if (options.announcement && profileSnap.data()?.announcementsOff === true) return;
     // The in-app copy and the device push are in the person's app language.
     const lang = pushLanguage(profileSnap.data());
     const title = pushText(titleText, lang);
@@ -163,7 +173,7 @@ export async function sendPushToUser(
       return;
     }
 
-    const results = await Promise.allSettled(tokens.map((t) => getMessaging().send(fcmMessage(t, title, body, data, notificationId))));
+    const results = await Promise.allSettled(tokens.map((t) => getMessaging().send(fcmMessage(t, title, body, data, notificationId, options.announcement))));
     const stale = tokens.filter((_, i) => {
       const r = results[i];
       return r.status === "rejected" && isDeadTokenError(r.reason as { code?: string; message?: string });

@@ -1228,13 +1228,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your ProHost agent prepared a listing for you"
+            "value": "A ProHost marketer prepared a listing for you"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "جهّز لك وكيل ProHost إعلانًا"
+            "value": "جهّز لك مسوّق مستقل لـ ProHost إعلانًا"
           }
         }
       }
@@ -3041,13 +3041,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Browsing and booking workspaces is free. ProHost Premium is needed only to publish listings."
+            "value": "ProHost Premium is needed only to publish listings, not to browse or book."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تصفّح المساحات وحجزها مجاني. ProHost Premium مطلوب فقط لنشر الإعلانات."
+            "value": "ProHost Premium مطلوب فقط لنشر الإعلانات، لا لتصفّح المساحات أو حجزها."
           }
         }
       }
@@ -4034,6 +4034,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "اختر بيانات الاستخدام التي تشاركها"
+          }
+        }
+      }
+    },
+    "choose_what_you_hear_from_us": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose what you hear from us"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر ما يصلك منّا"
           }
         }
       }
@@ -9591,13 +9608,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "ProHost will contact you about the next steps to join the incentive program."
+            "value": "Check your email: the link to the course is there. After you pass it, you get your account, code and link."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "سيتواصل معك ProHost بشأن الخطوات التالية للانضمام إلى برنامج الحوافز."
+            "value": "انظر في بريدك: رابط الدورة هناك. وبعد نجاحك فيها، يصلك حسابك وكودك ورابطك."
           }
         }
       }
@@ -9659,13 +9676,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your name, email, phone number and city from your profile are sent to ProHost with the request."
+            "value": "A secure page opens in your browser with your name, email, phone number and city already filled in. Your request goes to ProHost only when you sign it."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يُرسَل مع الطلب إلى ProHost اسمك وبريدك الإلكتروني ورقم هاتفك ومدينتك من ملفك الشخصي."
+            "value": "تفتح صفحة آمنة في متصفّحك، وفيها اسمك وبريدك الإلكتروني ورقم هاتفك ومدينتك. لا يُرسَل طلبك إلى ProHost إلا حين توقّعه."
           }
         }
       }
@@ -9744,13 +9761,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "There is no salary and no promised amount. Some members may earn nothing."
+            "value": "No amount is promised. Some members may earn nothing."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا راتب ولا مبلغ موعود. وقد لا يكسب بعض المنتسبين شيئًا."
+            "value": "لا مبلغ موعود. وقد لا يكسب بعض المنتسبين شيئًا."
           }
         }
       }
@@ -9761,13 +9778,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No guaranteed income"
+            "value": "Results aren't guaranteed"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا دخل مضمون"
+            "value": "النتائج غير مضمونة"
           }
         }
       }
@@ -9880,13 +9897,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "ProHost reviews your request and can accept or decline it. Before you start, you read and sign the program's terms and take a short online course."
+            "value": "You fill in and sign your request on ProHost's page. ProHost reviews it and can accept or decline it. If it's accepted, you take a short online course before you start."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يراجع ProHost طلبك، وله أن يقبله أو يرفضه. وقبل أن تبدأ، تقرأ شروط البرنامج وتوقّعها وتتابع دورة قصيرة عبر الإنترنت."
+            "value": "تملأ طلبك وتوقّعه في صفحة ProHost. يراجعه ProHost، وله أن يقبله أو يرفضه. وإذا قبله، تتابع دورة قصيرة عبر الإنترنت قبل أن تبدأ."
           }
         }
       }
@@ -9948,13 +9965,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send my request"
+            "value": "Continue to my request"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أرسل طلبي"
+            "value": "تابع إلى طلبي"
           }
         }
       }
@@ -9965,13 +9982,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sending…"
+            "value": "Opening…"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "جارٍ الإرسال…"
+            "value": "جارٍ الفتح…"
           }
         }
       }
@@ -10067,13 +10084,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn't send your request. Please try again."
+            "value": "Couldn't open your request. Please try again."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعذّر إرسال طلبك. حاول مجددًا."
+            "value": "تعذّر فتح طلبك. حاول مجددًا."
           }
         }
       }
@@ -10465,23 +10482,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "هيّا بنا"
-          }
-        }
-      }
-    },
-    "license_id_verified": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "License / ID Verified"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الرخصة / الهوية موثّقة"
           }
         }
       }
@@ -12406,7 +12406,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "السعر الجديد (USD%1$@)"
+            "value": "السعر الجديد (دولار%1$@)"
           }
         }
       }
@@ -14259,7 +14259,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "إيجار خارج التطبيق مستحق من %1$@ للفترة '%2$@' (المبلغ: %3$@$ دولار)."
+            "value": "إيجار خارج التطبيق مستحق من %1$@ للفترة '%2$@' (المبلغ: %3$@ دولار)."
           }
         }
       }
@@ -16921,7 +16921,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "السعر لكل يوم ($ دولار)"
+            "value": "السعر لكل يوم (بالدولار)"
           }
         }
       }
@@ -16938,7 +16938,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "السعر لكل مناوبة ($ دولار)"
+            "value": "السعر لكل مناوبة (بالدولار)"
           }
         }
       }
@@ -17432,6 +17432,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "عضو ProHost"
+          }
+        }
+      }
+    },
+    "prohost_news": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ProHost news"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أخبار ProHost"
+          }
+        }
+      }
+    },
+    "prohost_news_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "News about ProHost and new places in your city. Notifications about your bookings and your account don't change."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أخبار عن ProHost وأماكن جديدة في مدينتك. إشعارات حجوزاتك وحسابك لا تتغيّر."
           }
         }
       }
@@ -18009,7 +18043,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "السعر: %1$@$ دولار%2$@"
+            "value": "السعر: %1$@ دولار%2$@"
           }
         }
       }
@@ -25185,7 +25219,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "\n💰 المجموع للحجز: %1$@$ دولار"
+            "value": "\n💰 المجموع للحجز: %1$@ دولار"
           }
         }
       }
@@ -25284,7 +25318,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": " المجموع: %1$@$ دولار"
+            "value": " المجموع: %1$@ دولار"
           }
         }
       }
@@ -25301,7 +25335,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "• المجموع: %1$@$ دولار"
+            "value": "• المجموع: %1$@ دولار"
           }
         }
       }
@@ -25777,7 +25811,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": " دولار%1$@"
+            "value": "%1$@"
           }
         }
       }
@@ -25901,23 +25935,6 @@
         }
       }
     },
-    "verified_listing": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verified Listing"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "إعلان موثّق"
-          }
-        }
-      }
-    },
     "verified_member": {
       "extractionState": "manual",
       "localizations": {
@@ -25965,40 +25982,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "مساحة موثّقة"
-          }
-        }
-      }
-    },
-    "verified_space_host": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verified space host"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "مضيف مساحة موثّق"
-          }
-        }
-      }
-    },
-    "verified_status": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verified Status"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "حالة التوثيق"
           }
         }
       }
@@ -27505,7 +27488,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@$ دولار"
+            "value": "%1$@ دولار"
           }
         }
       }
@@ -27539,7 +27522,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@$ دولار%2$@"
+            "value": "%1$@ دولار%2$@"
           }
         }
       }

@@ -48,11 +48,11 @@ Status, 14 Dec 2026:
 | Op | Args | Result |
 |---|---|---|
 | `version` | none | `{version: 1, ops: [...]}` |
-| `lookupUser` (B1) | `user_id` | `{user_id, exists: false}`, or `{user_id, exists: true, display_name, phone_hint: "•••456", email_hint: "r***@example.com", already_tagged}`. At most 120 lookups per agent per hour. `already_tagged` is a yes/no and never names the agent. |
+| `lookupUser` (B1) | `user_id` | `{user_id, exists: false}`, or `{user_id, exists: true, display_name, name_hidden, phone_hint: "•••456", email_hint: "r***@example.com", already_tagged}`. At most 120 lookups per agent per hour. `already_tagged` is a yes/no and never names the agent. `display_name` comes only when the account used this agent's own code (or with `as_admin`); otherwise it is null and `name_hidden` is true. |
 | `getStatus` (B2) | `user_ids` (≤ 100) | `{users: [...]}` in the order asked; details below. |
-| `tagAgent` (B5) | `user_id` | Links the account to the calling agent and lead: `{user_id, tagged: true, agent_id, lead_id, already, reassigned: false}`. The same agent again changes nothing (`already: true`, the first lead stays). Another agent's account: `409 conflict`, never naming them. Unknown code: `404 not_found`. |
+| `tagAgent` (B5, admin) | `user_id`, `as_admin: true` | Since 1 Jan 2027 `403 admin_only` without `as_admin`: an agent's people count only by the agent's own code or link. Links the account to the calling agent and lead: `{user_id, tagged: true, agent_id, lead_id, already, reassigned: false}`. The same agent again changes nothing (`already: true`, the first lead stays). Another agent's account: `409 conflict`, never naming them. Unknown code: `404 not_found`. |
 | `retagAgent` (B5, admin) | `user_id`, `to_agent_id`, `to_lead_id`, `reason` (≤ 200), `as_admin: true` | Moves the account to another agent; the old link is kept in the account's history. `{…, reassigned: true}`. |
-| `inviteAccount` (B3) | `name` (2–100) and exactly one of `email` / `phone` | Email: `{status: "already_exists"}` for an address that has any ProHost account (it is never touched; ask the person for their User ID and use `lookupUser` + `tagAgent`), or `{status: "invited", user_id, invite_id, expires_at, mail_queued}`. The account is created without a password, linked to the agent at once, and the person gets a bilingual mail with a 24 h "Choose my password" button. Then they sign in to the app and register; their User ID stays the one returned here. At most 30 invites per agent per hour. Phone: `{status: "already_exists"}` for a WhatsApp number already on a profile, or `{status: "invited", user_id: null, invite_id, join_url, expires_at}`: no account is made; the agent sends `join_url` (`https://pro-host.tech/join/…`, 24 h) on WhatsApp themselves (ProHost sends nothing). The person installs the app, taps the link, and signs up with email, Google or Apple; once registered, the app claims the link and the account is linked to the agent (`getInvites` then shows its `user_id` and `joined`). An account that already has an agent stays with it. |
+| `inviteAccount` (B3) | `name` (2–100) and exactly one of `email` / `phone` | Email: `{status: "already_exists"}` for an address that has any ProHost account (it is never touched; the person uses the agent's code or link), or `{status: "invited", user_id, invite_id, expires_at, mail_queued}`. The account is created without a password, linked to the agent at once, and the person gets a bilingual mail with a 24 h "Choose my password" button. Then they sign in to the app and register; their User ID stays the one returned here. At most 30 invites per agent per hour. Phone: `{status: "already_exists"}` for a WhatsApp number already on a profile, or `{status: "invited", user_id: null, invite_id, join_url, expires_at}`: no account is made; the agent sends `join_url` (`https://pro-host.tech/join/…`, 24 h) on WhatsApp themselves (ProHost sends nothing). The person installs the app, taps the link, and signs up with email, Google or Apple; once registered, the app claims the link and the account is linked to the agent (`getInvites` then shows its `user_id` and `joined`). An account that already has an agent stays with it. |
 | `resendInvite` (B3) | `invite_id` | A new 24 h link (the old one stops working). Email: `{invite_id, user_id, expires_at, mail_queued}`; phone: `{invite_id, user_id: null, join_url, expires_at}` to send again. Only the agent's own invites (`404` otherwise), at most 3 per invite per day (`429`), never after the person registered (`409 already_joined`). |
 | `createDraftListing` (B4) | `user_id`, `fields` (below), `photos` (optional) | A **new** listing in Draft for an account linked to this agent: `{user_id, listing_id: "L-XXXXXX", status: "DRAFT", photos: n}`. It never updates, publishes or prices an existing listing. Not linked: `404 not_linked`. Disabled or suspended account: `409 account_inactive`. Bad fields or photos: `400 bad_request` with the reason. At most 5 drafts per agent per account per day (`429`). |
 | `getInvites` (B3) | none | `{invites: [{invite_id, user_id, channel, hint, lead_id, created_at, expires_at, status: sent|expired|joined, sends}]}`, newest first, at most 200 (an admin call: every agent's, with `agent_id`). |
@@ -128,16 +128,31 @@ Every agent has one personal code and link. The server makes the code when the c
 - **Pushed events:** a linked account's events carry `code` and `previous_agent_id`; payments carry `net_micros`, the store's own
   figure of what it pays out (Google Play; waits up to 26 h for it), `null` for the App Store, which states the price only.
 
-## Requests to join (`functions/src/sales/incentiveProgram.ts`; 1 Jan 2027, waits for the next release)
-The app's Profile page shows professionals and hosts a card, "Make money by referring", with the program's conditions and a request to
-join. It names no amount and promises no income; money comes only from real payments.
-- **`incentiveProgram {apply?}` (callable):** answers `{open, status}` (`none`, `pending`, `accepted`, `declined`); with `apply: true`
-  it stores the request first, one per account, with the name, email, phone, city and language of the account's own profile, and
-  tells the admins (push and email). `app_config/incentive_program.open = false` hides the card for everyone who hasn't asked.
-- **Web admin, Users › Incentive program requests:** `adminIncentiveRequests` lists them; `resolveIncentiveRequest {uid, decision}`
-  (`accept`, `decline`, `reopen`) only marks the request, and the person sees it on their card. No contract, code, message or agent
-  account comes from it: that stays the console's Add an agent.
-- The request is deleted with the account and is part of "Download my data".
+## Requests to join (`functions/src/sales/incentiveProgram.ts`; 1 Jan 2027, on a branch, live nowhere)
+One page takes every request to join the incentive program: **`https://pro-host.tech/refer`** (`public/refer.html`, `refer.js`, `refer.css`),
+whether the person comes from the app's card, the website or a link in a post or an ad. It names no amount and promises no income. The
+steps: short conditions (the app sheet's words) > a form with the five fields of the request's own table > a code proves the email > the
+request opens with its own number (`PH-1001`), filled in > initials, pictures of the passport or the national ID, signature, electronic stamp > the owner accepts with one press > the
+course > the account, code and link. The request, its text, its signing and its record live in the sales console (repo
+Geodev122/social-agent, `docs/JOIN_REQUESTS.md`); the page calls the console's `salesJoin` and keeps nothing but the tab's own token.
+- **Identity pictures:** the passport's photo page, or the ID's front and back, from the camera or a file. `public/idcheck.js` looks at each one on the
+  phone itself (dark, blurred, a reflection, no writing, too small) and asks for a new one; after two refusals the person can send it as it is. It says
+  nothing about whether the paper is real. Tried in a browser with made-up cards by the console's `scripts/join_shots.js`. Only the owner's console
+  reads the pictures; the rest is in its `docs/JOIN_REQUESTS.md`.
+- **Links for posts and ads:** the same address; tags (`?utm_source=instagram&utm_medium=ad`, or `?s=name`) show in the console's list.
+  `?lang=ar|en` picks the language. Without tags the page names the app it was opened in, when it can tell.
+- **`incentiveProgram {start?}` (callable):** answers `{open, status}` (`none`, `pending`, `accepted`, `declined`) for the app's card; with
+  `start: true` also `url`: the page with a one-hour pass after `#app=`, so the form opens with the account's name, email, phone and city.
+  A verified sign-in email needs no code there. The card shows only while
+  `app_config/incentive_program.open` is `true` (none = closed; Maintenance `incentive`, `open apply` / `close apply`), so a release can go
+  out with joining closed. Someone who already asked keeps seeing where their request stands.
+- **Admin ops, no `lead_id`:** `joinPass {pass}` → `{name, email, email_verified, phone, city, lang, user_code}`; `joinStatus {email,
+  user_code?, status, number}` → `{in_app}`, which moves the card of the account that pressed the button, or of the one whose verified
+  sign-in is that email. ProHost stores no detail of the request: `incentive_requests/{uid}` holds the status and the number only.
+- **Emails (`sendPaperMail`):** `join_code {code}`; `join_received` and `join_declined {number, url}`; `join_accepted {number, url, request_url}`
+  (congratulations with the course's link); then `account`, which with `code` and `code_url` also brings the personal code and link.
+  Codes have their own hourly limit (`JOIN_CODES_PER_HOUR`).
+- The status is deleted with the account and is part of "Download my data".
 
 ## Agent papers (25 Dec 2026)
 The console signs its agents' papers online (its `docs/AGENT_PAPERS.md`) and asks ProHost to send its emails, whose words are in
@@ -297,7 +312,8 @@ Without `apply`, each form is a dry run. The values are run parameters and never
 | `sales_api_log` | the call log |
 | `sales_attributions/{uid}` | `agentId`, `leadId`, `userCode`, `via`, `at`; with a code also `code`, `source`, `previous[]`. One agent per account. |
 | `sales_codes/{CODE}` | `code`, `agentId`, `label` (first name), `active`, `createdAt`, `updatedAt` |
-| `incentive_requests/{uid}` | a request to join the incentive program: `name`, `email`, `phone`, `role`, `userCode`, `city`, `lang`, `status`, `createdAtMillis`, `updatedAtMillis`, `decidedBy` |
+| `incentive_requests/{uid}` | where the account's request to join the incentive program stands: `status`, `number`, `updatedAtMillis` |
+| `incentive_passes/{hash}` | the one-hour pass behind the app's button: `uid`, `expiresAt` |
 | `sales_payments/{eventId}` | the ledger |
 | `sales_invites/{invite_id}` | `channel`, `uid`, `userCode`, `agentId`, `leadId`, `hint` (masked), `createdAt`, `expiresAt`, `sends[]`; a phone invite also `tokenHash` and, once claimed, `uid`, `userCode`, `joinedAt`. No name is stored. An email link's token is kept only as a hash in `auth_password_invites/{uid}` (category `sales_invite`). |
 | `sales_outbox/{eventId}` | the B6 queue: `uid`, `agentId`, `leadId`, `userCode`, `state` (pending, sent, expired), `attempts`, `createdAt`, `nextAt`, `firstFailAt`, `lastStatus`, `lastError` (an HTTP status or error kind, never a body), `sentAt`, `alertedAt`, `leaseUntil`; a status event also `kind: "status"`, `status`, `at`, `inviteId`, `channel`, `listingId` (server-side only, never sent), `listingCode` (a payment entry has no `kind` and points at its ledger row) |

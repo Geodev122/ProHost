@@ -38,6 +38,7 @@ export { recordClientAuditLog } from "./audit/recordClientAuditLog";
 
 export { onBookingRequestCreated, onBookingRequestStatusChanged, onBookingPaymentAcknowledged } from "./notifications/bookingNotifications";
 export { sendPaymentReminder } from "./notifications/sendPaymentReminder";
+export { sendNotices } from "./notifications/notices";
 
 export { onWorkspaceListingCreated, onWorkspaceListingDeleted, onWorkspaceListingStatusChanged } from "./listings/listingCountTracker";
 export { onWorkspaceListingPublishValidation } from "./listings/publishValidation";
@@ -64,7 +65,7 @@ export { agentAdapter } from "./adapter/agentAdapter";
 export { salesAdapter } from "./sales/salesAdapter";
 export { claimJoinLink } from "./sales/joinLink";
 export { claimAgentCode } from "./sales/agentCodes";
-export { incentiveProgram, adminIncentiveRequests, resolveIncentiveRequest } from "./sales/incentiveProgram";
+export { incentiveProgram } from "./sales/incentiveProgram";
 export { salesPaymentToConsole, salesLinkBackfill, salesPushRetry, salesVoidedSweep } from "./sales/salesPush";
 export { salesInvitedToConsole, salesActivatedToConsole, salesListingToConsole } from "./sales/salesStatus";
 export {

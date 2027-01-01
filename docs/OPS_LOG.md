@@ -1782,3 +1782,7 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   (`.github/workflows/ios-pages.yml`, `tests/iphone`, English and Arabic; `TestServer.swift` is in debug builds only). Found: the
   contract template said nothing when its PDF couldn't be made or opened (now said on the page).
   Order on the go: functions and rules, `exploreflags apply` (after its dry run), then both stores with the console.
+- 1 Jan 2027 (branch `claude/incentive-join-web`, NOT live): two privacy points before joining opens. The contact form's news box starts
+  empty. `lookupUser` names an account only to the agent whose own code it used (`name_hidden` otherwise), and to an admin.
+- 1 Jan 2027 (same branch, NOT live; owner, 25 Dec): no agent links an account by hand. `tagAgent` answers only an admin call; the
+  console no longer offers or accepts it. `salesadapter` in Maintenance also counts linked accounts by how they came (read-only).

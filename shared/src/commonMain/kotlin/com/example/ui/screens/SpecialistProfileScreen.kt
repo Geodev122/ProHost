@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.example.ui.components.drawer.DrawerIdentityCard
 import androidx.compose.foundation.verticalScroll
@@ -35,6 +36,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -63,6 +65,7 @@ import com.example.shared.resources.cancel_this_request
 import com.example.shared.resources.cancel_your_google_play_subscription_first
 import com.example.shared.resources.check_update
 import com.example.shared.resources.choose_what_usage_data_you_share
+import com.example.shared.resources.choose_what_you_hear_from_us
 import com.example.shared.resources.city
 import com.example.shared.resources.commercial_units_live
 import com.example.shared.resources.confirmed_workspace_slots
@@ -93,9 +96,12 @@ import com.example.shared.resources.monthly_listing_value_hint
 import com.example.shared.resources.more
 import com.example.shared.resources.no_active_workspace_leases
 import com.example.shared.resources.not_signed_in
+import com.example.shared.resources.notifications
 import com.example.shared.resources.pending_requests
 import com.example.shared.resources.privacy
 import com.example.shared.resources.profile_picture_2
+import com.example.shared.resources.prohost_news
+import com.example.shared.resources.prohost_news_hint
 import com.example.shared.resources.prohost_premium
 import com.example.shared.resources.prohost_up_to_date
 import com.example.shared.resources.published
@@ -143,7 +149,10 @@ fun SpecialistProfileScreen(
     onOpenLegal: (() -> Unit)? = null,
     onSignOut: (() -> Unit)? = null,
     // "View request" on a profile request card: opens My Rentals on that booking.
-    onViewRequest: (String) -> Unit = { onNavigateToTab("pro_rentals") }
+    onViewRequest: (String) -> Unit = { onNavigateToTab("pro_rentals") },
+    // A notification about the incentive program ("incentive_program"): its page opens once, when the card has nothing else to say.
+    openIncentiveProgram: Boolean = false,
+    onIncentiveProgramOpened: () -> Unit = {}
 ) {
     val needsEmailVerification by viewModel.needsEmailVerification.collectAsState()
     val coroutineScope = rememberCoroutineScope()
@@ -171,7 +180,21 @@ fun SpecialistProfileScreen(
     val incentiveState by viewModel.incentiveProgram.collectAsState()
     val incentiveProgram = incentiveState.takeIf { user.role != UserRole.ADMIN }
     var showIncentiveSheet by remember { mutableStateOf(false) }
-    LaunchedEffect(user.id) { if (user.role != UserRole.ADMIN) viewModel.refreshIncentiveProgram() }
+    // Again when the person comes back from the page where they signed the request.
+    val incentiveLifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(user.id, incentiveLifecycle) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME && user.role != UserRole.ADMIN) viewModel.refreshIncentiveProgram()
+        }
+        incentiveLifecycle.lifecycle.addObserver(observer)
+        onDispose { incentiveLifecycle.lifecycle.removeObserver(observer) }
+    }
+    LaunchedEffect(openIncentiveProgram, incentiveProgram) {
+        if (openIncentiveProgram && incentiveProgram != null) {
+            showIncentiveSheet = incentiveProgram.open && incentiveProgram.status == com.example.data.sales.IncentiveStatus.NONE
+            onIncentiveProgramOpened()
+        }
+    }
 
     Box(
         modifier = Modifier
@@ -373,12 +396,10 @@ fun SpecialistProfileScreen(
                                     UserRole.ADMIN -> sharedText("system_spaces_cloud_sync_status_and_transa")
                                 },
                                 icon = Icons.Default.Analytics,
-                                trailingBelow = true,
+                                trailingBelow = !user.isVerified,
                                 trailingContent = {
-                                    ProStatusBadge(
-                                        type = if (user.isVerified) ProBadgeType.CUSTOM_SUCCESS else ProBadgeType.CUSTOM_WARNING,
-                                        customText = if (user.isVerified) sharedText("verified_status") else sharedText("email_not_confirmed")
-                                    )
+                                    if (user.isVerified) VerifiedMark(size = 24.dp)
+                                    else ProStatusBadge(ProBadgeType.CUSTOM_WARNING, customText = sharedText("email_not_confirmed"))
                                 }
                             )
 
@@ -678,6 +699,26 @@ fun SpecialistProfileScreen(
                     }
                 }
             }
+            // News about ProHost can be turned off here (the phone's own setting would take the bookings with it). Admins get none.
+            if (user.role != UserRole.ADMIN) item {
+                ProSurfaceCard {
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                        ProSectionHeader(
+                            title = appString(Res.string.notifications),
+                            subtitle = appString(Res.string.choose_what_you_hear_from_us),
+                            icon = Icons.Default.Notifications
+                        )
+                        ListItem(
+                            modifier = Modifier.toggleable(
+                                value = !user.announcementsOff, role = Role.Switch, onValueChange = { viewModel.setAnnouncements(it) }
+                            ),
+                            headlineContent = { Text(appString(Res.string.prohost_news)) },
+                            supportingContent = { Text(appString(Res.string.prohost_news_hint)) },
+                            trailingContent = { Switch(checked = !user.announcementsOff, onCheckedChange = null) }
+                        )
+                    }
+                }
+            }
             item {
                 ProSurfaceCard {
                     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
@@ -783,7 +824,12 @@ fun SpecialistProfileScreen(
 
         if (showIncentiveSheet) {
             com.example.ui.components.IncentiveProgramSheet(
-                onApply = { done -> viewModel.applyToIncentiveProgram(done) },
+                onApply = { done ->
+                    viewModel.startIncentiveRequest { url ->
+                        if (url != null) com.example.ui.util.PlatformActions.require().openUrl(url)
+                        done(url != null || viewModel.incentiveProgram.value?.status != com.example.data.sales.IncentiveStatus.NONE)
+                    }
+                },
                 onDismiss = { showIncentiveSheet = false }
             )
         }
@@ -910,7 +956,7 @@ private fun ProfileRequestRow(request: RentalBookingRequest, onWhatsApp: (() -> 
         }
         BookingTimeBullets(request, maxLines = 2)
         Text(
-            "${com.example.ui.util.BookingTiming.duration(request)} · \u2066${formatUsd(request.totalAmountUsd)} USD\u2069",
+            "${com.example.ui.util.BookingTiming.duration(request)} · \u2066${formatUsd(request.totalAmountUsd)}\u2069",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

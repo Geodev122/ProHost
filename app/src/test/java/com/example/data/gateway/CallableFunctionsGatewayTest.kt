@@ -89,12 +89,15 @@ class CallableFunctionsGatewayTest {
         assertTrue(gw(RecordingTransport()).appleOfferEligibility("prohost.single.monthly", "700").isFailure)
     }
 
-    @Test fun incentiveProgramReadsOrApplies() = runBlocking {
+    @Test fun incentiveProgramReadsOrStarts() = runBlocking {
         val t = RecordingTransport(CallableReply(mapOf("open" to true, "status" to "pending"), null, null))
-        val state = gw(t).incentiveProgram(apply = true).getOrThrow()
-        gw(t).incentiveProgram(apply = false)
+        val state = gw(t).incentiveProgram(start = true).getOrThrow()
+        gw(t).incentiveProgram(start = false)
         assertEquals(com.example.data.sales.IncentiveProgramState(true, com.example.data.sales.IncentiveStatus.PENDING), state)
-        assertEquals(listOf<Triple<String, Map<String, Any?>?, Int>>(Triple("incentiveProgram", mapOf("apply" to true), 0), Triple("incentiveProgram", null, 0)), t.calls)
+        assertEquals(listOf<Triple<String, Map<String, Any?>?, Int>>(Triple("incentiveProgram", mapOf("start" to true), 0), Triple("incentiveProgram", null, 0)), t.calls)
+        val page = "https://pro-host.tech/refer#app=abc&lang=ar"
+        assertEquals(page, com.example.data.sales.IncentiveProgramState.from(mapOf("open" to true, "status" to "none", "url" to page)).url)
+        assertEquals("only our own page opens", null, com.example.data.sales.IncentiveProgramState.from(mapOf("open" to true, "url" to "https://x.example/refer#a")).url)
         val closed = com.example.data.sales.IncentiveProgramState.from(mapOf("open" to false, "status" to "none"))
         assertEquals(false, closed.isVisible)
         assertEquals(true, com.example.data.sales.IncentiveProgramState.from(mapOf("open" to false, "status" to "accepted")).isVisible)

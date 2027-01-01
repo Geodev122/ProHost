@@ -480,7 +480,7 @@ fun OwnerRequestDetailSheet(
                 ?: "${chosenDays.joinToString(", ") { localizedLabel(it) }} · \u2066$chosenHours\u2069${if (request.selectedShift.isNotBlank()) " · ${localizedLabel(request.selectedShift)}" else ""}")
             // Start and duration in the request's own unit (hours / shifts / days; months only for monthly rooms).
             DetailRow(Icons.Default.CalendarToday, sharedText("start_date"), "${com.example.ui.util.BookingTiming.start(request)} · ${com.example.ui.util.BookingTiming.duration(request)}")
-            DetailRow(Icons.Default.AttachMoney, sharedText("total"), "\u2066${formatUsd(request.totalAmountUsd)} USD\u2069${if (attendeeLine != null) " · $attendeeLine" else ""}")
+            DetailRow(Icons.Default.AttachMoney, sharedText("total"), "\u2066${formatUsd(request.totalAmountUsd)}\u2069${if (attendeeLine != null) " · $attendeeLine" else ""}")
             request.lastPriceChange?.let { PriceChangeNote(it, Modifier.fillMaxWidth()) }
             DetailRow(Icons.Default.Schedule, sharedText("submitted"), formattedTime)
             if (request.clinicalNotes.isNotBlank()) DetailRow(Icons.AutoMirrored.Filled.Notes, sharedText("notes"), request.clinicalNotes)

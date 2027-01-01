@@ -37,18 +37,24 @@ object LegalContent {
             LegalSection(
                 "Summary and What Changed",
                 listOf(
-                    "Summary: ProHost is a marketplace that connects specialists with host spaces. We collect " +
-                    "only what we need to run it, we do not sell your personal data, we do not track you " +
-                    "across other companies' apps or websites, and we do not use advertising identifiers. You " +
-                    "can access, correct, export or delete your account and its data at any time, in the app " +
-                    "or by email, wherever you live.",
-                    "What changed on 8 November 2026: we corrected how sign-in works (email and password, " +
-                    "Google, and Sign in with Apple; no SMS codes), added the ProHost app for iOS and Apple " +
-                    "App Store subscriptions, named the service providers we use (including Google Maps, " +
-                    "Apple, our AI assistant provider and our website host), described our automated " +
-                    "assistant on Instagram and WhatsApp, and added backup, deletion and EU Digital Services " +
-                    "Act details. These changes apply to new accounts, including iOS accounts, from today and " +
-                    "to existing users from 17 December 2026 (14 days' notice, see Section 13)."
+                    "Summary: ProHost is a marketplace that connects specialists with host spaces. We do not " +
+                    "sell your personal data, we do not track you across other companies' apps or websites, " +
+                    "and we do not use advertising identifiers. This Policy says what we collect, why, who " +
+                    "sees it, how long we keep it and how to have it corrected, copied or deleted. You can " +
+                    "download a copy of your data and delete your account in the app, and write to us about " +
+                    "anything else, wherever you live.",
+                    "What changed on {{PUBLISHED_DATE}}: we added the incentive program (requests to join, " +
+                    "identity pictures, electronic signing, members' accounts), referral codes and what a " +
+                    "member sees when you use one, the people and businesses we contact ourselves, and " +
+                    "ProHost's reminders and announcements. We also made the rest more exact: what other " +
+                    "signed-in users see of a listing and its host, what stays after an account is deleted, " +
+                    "when the app asks for your location, what crash reports and usage analytics hold, which " +
+                    "providers we use (including voice-note transcription), where files are stored, and that " +
+                    "STOP stops our assistant's messages but does not delete a conversation. These changes " +
+                    "apply from {{PUBLISHED_DATE}} to new accounts and to anyone who asks to join the " +
+                    "incentive program, and from {{EFFECTIVE_DATE}} to existing users. We also changed how we " +
+                    "tell you about changes: registered users get a notice when an important change is made, " +
+                    "in place of 14 days before it (see Section 13)."
                 )
             ),
             LegalSection(
@@ -64,13 +70,18 @@ object LegalContent {
                     "ProHost is operated by Georges El Najjar, Maalaka North, Zahle, Central Bekaa, Lebanon " +
                     "(المعلقة الشمالية، زحلة، البقاع الأوسط، لبنان).",
                     "Privacy contact and single point of contact for users and authorities (including under " +
-                    "the EU Digital Services Act): admin@pro-host.tech. We write to you in English; you may " +
-                    "write to us in English or Arabic."
+                    "the EU Digital Services Act): admin@pro-host.tech. You may write to us in English or " +
+                    "Arabic."
                 )
             ),
             LegalSection(
                 "2. Data We Collect",
                 listOf(
+                    "Most of this comes from you. Where it comes from someone else, we say so below. Your " +
+                    "name, email and acceptance of the Terms are needed to open an account; a profile photo " +
+                    "and WhatsApp number are needed to request a booking or host; country and city are needed " +
+                    "to publish a listing. Without them, that feature does not work. Everything marked " +
+                    "optional can be left out.",
                     "2.1 Account Data",
                     "• Email address and sign-in method — you sign in with email and password, with your " +
                     "Google account, or (on iOS) with Sign in with Apple. If you use Apple's \"Hide My " +
@@ -78,120 +89,215 @@ object LegalContent {
                     "store your plain password: Firebase Authentication keeps only a salted hash. Email is " +
                     "also used for service emails (verification, password reset, booking and subscription " +
                     "notices).",
-                    "• Display name and specialty/profession — provided during registration; shown to the " +
-                    "other party in a booking transaction.",
-                    "• WhatsApp number — entered by you (it is self-declared and not verified by SMS) so that " +
-                    "hosts and specialists can reach you about bookings. On Android you may choose to fill it " +
-                    "from the system number picker; we do not read your number without that choice.",
-                    "• Country and city — needed to publish a listing and to show relevant spaces.",
-                    "• Profile photo — optional; stored in Google Cloud Storage if uploaded.",
+                    "• Name and profession — provided during registration.",
+                    "• WhatsApp number — entered by you (it is not verified by SMS) so that hosts and " +
+                    "specialists can reach each other. On Android the system's number picker may open once at " +
+                    "sign-up; we receive a number only if you choose one.",
+                    "• Country and city — needed to publish a listing and to show relevant spaces. The app " +
+                    "may suggest the country from your phone's region or mobile network, or from your " +
+                    "location if you allowed it. We do not work it out from your IP address.",
+                    "• Profile photo — needed before you request a booking or host; otherwise optional.",
                     "• Listing verification documents — only if, as a Pro Host, you ask for the optional " +
                     "\"Listing Verified\" badge and upload a proof of ownership or of your right to rent out " +
-                    "that space; never requested at registration and never required of a Specialist. " +
-                    "Documents are stored privately and reviewed by a ProHost administrator.",
-                    "• Consent record — the date and version of the Terms and Privacy Policy you accepted.",
+                    "that space. They are stored privately and seen only by a ProHost administrator.",
+                    "• Account records — the date and version of the Terms and Privacy Policy you accepted, " +
+                    "when you joined and last signed in, your app language, your analytics choice, whether " +
+                    "you turned ProHost news off, the people you block, and whether you started a listing you " +
+                    "have not finished.",
                     "2.2 Listing and Booking Data",
-                    "• Space address, map position (the pin a host places), photos, pricing and availability " +
-                    "configured by Pro Hosts.",
-                    "• Booking requests, confirmation status and rental period.",
-                    "• The WhatsApp number of the other party is shown when a booking request is made or " +
-                    "confirmed, so you can arrange the rental directly.",
+                    "• What a Pro Host enters: the space's name, address, floor, map position, photos, " +
+                    "prices, rules and availability. While you fill in a new listing, the app saves it as a " +
+                    "draft on our servers a few seconds after you type a name or an address; only you and our " +
+                    "administrators can see a draft.",
+                    "• Booking requests: the space, dates, price, status, the specialist's name, profession, " +
+                    "email, WhatsApp number and any notes you write, and the reason if a booking is declined " +
+                    "or cancelled. Please do not put patients' or clients' information in the notes.",
+                    "• Rental agreements or space rules, if a Pro Host attaches a file when accepting a " +
+                    "request. We do not write or check these files; they hold whatever the host put in them.",
                     "• Saved listings (favourites), so you can find them again.",
                     "2.3 Usage, Device and Location Data",
-                    "• Approximate location — used only while the app is open, to show nearby spaces and to " +
-                    "detect your country at sign-up.",
-                    "• Precise location — requested only when you tap \"Locate me\" to place or find a " +
-                    "workspace on the map; it is used once for that action and is not stored continuously. " +
-                    "You may decline, or grant approximate location only, and still use the app (you can " +
-                    "place the pin by hand). On iOS and Android the system permission prompt applies and you " +
-                    "can change it at any time in system settings.",
+                    "• Location — if location is off for ProHost, the app asks for it when it starts, and you " +
+                    "can answer \"Not now\". On iPhone, and on Android 16 or older, the system question can " +
+                    "also cover precise location; on newer Android phones precise location is given only " +
+                    "through the \"Locate me\" button. We use it while the app is open to show where you are " +
+                    "on the map, to find spaces around you, and to fill in a country, a city or a listing's " +
+                    "pin when you ask. ProHost does not save your own position or put it in analytics; only a " +
+                    "pin, country or city that you confirm is saved. To turn a position into a place name, " +
+                    "the phone sends it to Google (Android) or Apple (iPhone). You can refuse or change this " +
+                    "at any time in the system settings and still use the app.",
                     "• Maps — maps are drawn by the Google Maps SDK. Google receives the information needed " +
                     "to show a map (for example your IP address, device and app details, and the area shown) " +
                     "under Google's Privacy Policy (https://policies.google.com/privacy) and the Google " +
                     "Maps/Google Earth Additional Terms (https://maps.google.com/help/terms_maps/).",
-                    "• Photos and camera — the app does not request access to your photo library or camera in " +
-                    "advance. Photos you add come from the system photo picker (only the photos you select " +
-                    "are shared with the app); the camera is used only if you choose \"Take photo\".",
-                    "• Push notifications — if you allow them, we store a push token (Firebase Cloud " +
-                    "Messaging on Android; Apple Push Notification service through Firebase on iOS) and keep " +
-                    "a short in-app notification history (48 hours).",
-                    "• Security and device integrity — to protect accounts and our servers from abuse we use " +
-                    "Firebase App Check (Play Integrity on Android, Apple App Attest on iOS). These checks " +
-                    "confirm that requests come from a genuine copy of our app; they do not identify you or " +
-                    "read your files.",
-                    "• Crash and diagnostic logs via Google Firebase Crashlytics — anonymised and never " +
-                    "linked to your account.",
-                    "• Usage analytics (only if you choose \"Allow\") via Google Analytics for Firebase: " +
-                    "screens opened, searches and filters used, listings and rooms viewed, booking and " +
-                    "subscription steps, and errors. These events are linked to your pseudonymous ProHost " +
-                    "code (U-…), your role, country, plan status and account-age range — never to your name, " +
-                    "email, phone number or an advertising identifier. Some subscription and booking events " +
-                    "(for example renewals) are sent from our servers on your behalf, only while your choice " +
-                    "is \"Allow\". Nothing is collected until you choose, and you can change your choice any " +
-                    "time in Profile › Privacy. Analytics data is never used for advertising.",
+                    "• Photos and camera — the app does not ask for your photo library. Photos you add come " +
+                    "from the system photo picker (only the photos you select are shared with the app); the " +
+                    "camera is used only if you choose \"Take photo\".",
+                    "• Push notifications — if you allow them, we store a push token for each device " +
+                    "(Firebase Cloud Messaging on Android; Apple Push Notification service through Firebase " +
+                    "on iOS) and keep a short in-app notification history (48 hours).",
+                    "• Security and device integrity — we use Firebase App Check, Google Play Integrity " +
+                    "(Android) and Apple App Attest (iOS) to confirm that requests come from a genuine copy " +
+                    "of our app. On Android, the check at sign-in includes your ProHost account identifier. " +
+                    "These checks do not read your files.",
+                    "• Crash reports through Google Firebase Crashlytics — always on, because we need them to " +
+                    "repair the app. They hold technical details of the crash, the phone model and system " +
+                    "version, and a random installation number. We do not add your name, email, phone number " +
+                    "or account to them.",
+                    "• Usage analytics (only if you choose \"Allow\") through Google Analytics for Firebase: " +
+                    "screens opened, words searched and filters used, listings and rooms viewed, booking and " +
+                    "subscription steps, and errors. They are linked to your pseudonymous ProHost code (U-…) " +
+                    "and to general facts such as your role, profession, country and region, plan, number of " +
+                    "listings, sign-up method and account age — never to your name, email, phone number or an " +
+                    "advertising identifier. Google may also work out an approximate place from your IP " +
+                    "address. Some events (for example subscription renewals) are sent from our servers, only " +
+                    "while your choice is \"Allow\". Nothing is collected until you choose, and you can " +
+                    "change your choice at any time in Profile › Privacy. Analytics data is never used for " +
+                    "advertising.",
+                    "• On your phone — the app keeps your settings and a temporary copy of recently shown " +
+                    "data so that it works with a weak connection. Removing the app removes them.",
                     "• No tracking. We do not use the advertising identifier (the Android advertising ID or " +
                     "Apple's IDFA), we do not combine your data with other companies' data to track you " +
                     "across apps and websites, and therefore we do not show Apple's App Tracking Transparency " +
                     "prompt.",
+                    "• Security and activity records — our servers keep a log of important actions, with your " +
+                    "name or email and the time: for example signing in, registering, contacting a host or a " +
+                    "specialist on WhatsApp through the app (both names, never the message), booking, " +
+                    "changing a listing or deleting an account.",
                     "2.4 Subscription and Purchase Data",
                     "If you subscribe to ProHost Premium, the store you bought it from processes the payment: " +
                     "Google Play on Android, the Apple App Store on iOS. We never receive your card or bank " +
                     "details. We receive and store the purchase identifiers (on Google Play the purchase " +
-                    "token and order ID; on the App Store the transaction identifiers), the plan (monthly or " +
-                    "yearly), the subscription status and the renewal/expiry dates, linked to your account, " +
-                    "to verify the purchase, grant and remove Pro Host access and prevent fraud. Both stores " +
-                    "send us notifications when a subscription renews, is cancelled or refunded.",
+                    "token and order ID; on the App Store the transaction identifiers), the plan, the amount " +
+                    "and currency, the subscription status and the renewal or expiry dates, linked to your " +
+                    "account, to verify the purchase, grant and remove Pro Host access and prevent fraud. " +
+                    "Both stores tell us when a subscription renews, is cancelled or refunded.",
                     "2.5 Communications and Our Automated Assistant",
-                    "• Between users — ProHost does not host or store chat messages between users. Direct " +
-                    "communication happens on WhatsApp, which is governed by Meta's own privacy policy. We " +
-                    "only store the event record (booking request/acceptance) within our platform.",
-                    "• Our assistant on Instagram and WhatsApp — when you message or comment on ProHost's " +
-                    "Instagram account (@prohost.app) or its WhatsApp number, an automated AI assistant may " +
-                    "reply. It says that it is an AI assistant, and you can write STOP at any time or ask for " +
-                    "a person. We process the messages you send, your public profile name on that platform, " +
-                    "and a short summary needed to keep the conversation going, using Anthropic's API as our " +
-                    "AI provider (Anthropic does not use this content to train its models under its " +
-                    "commercial terms). The assistant only looks up your ProHost account after you give it " +
-                    "your registration email and agree, and it never reads back account details. If you " +
-                    "choose to leave your name, email, WhatsApp number, profession and city as an " +
-                    "office-owner or partner enquiry, we store them as a lead after you consent. " +
-                    "Conversations are kept so that a chat can continue and are deleted when you ask us to " +
-                    "(write STOP or email us); Meta processes the messages on its platforms under its own " +
-                    "policies.",
+                    "• Between users — ProHost does not host or store chat messages between users. You talk " +
+                    "on WhatsApp, which is governed by Meta's own privacy policy.",
+                    "• Our assistant on Instagram, WhatsApp and LinkedIn — when you message ProHost on " +
+                    "Instagram (@prohost.app) or WhatsApp, or comment on our Instagram or LinkedIn page, an " +
+                    "automated AI assistant may reply. It says that it is an AI assistant, and you can ask " +
+                    "for a person. We keep your messages, a short summary of the conversation, your name or " +
+                    "username on that platform and, on WhatsApp, your number. The text is processed by " +
+                    "Anthropic, our AI provider, which does not use it to train its models under its " +
+                    "commercial terms. If you send a voice note, Google turns it into text; we keep the text, " +
+                    "not the recording.",
+                    "• If you give the assistant your registration email, it uses it to look up general facts " +
+                    "of your account (such as your role, plan and whether you have a listing) so that it can " +
+                    "help you. Please do not give it if you don't want that. It does not read your account " +
+                    "details back to you.",
+                    "• If you leave your name, contact details, profession or city as an enquiry, we keep " +
+                    "them as a lead (see 2.9).",
+                    "• STOP — write STOP and the assistant stops writing to you. STOP does not delete what " +
+                    "was already kept: to have it deleted, write to admin@pro-host.tech.",
+                    "• Please do not send health information or other sensitive details to the assistant.",
                     "• Reports and support — if you report content or contact us, we keep the message, the " +
-                    "content concerned and our decision.",
-                    "2.6 Website Contact Form and Newsletter",
-                    "When you use the contact form on pro-host.tech we store your name, email and, if you " +
-                    "give them, your phone number, organization, role and message, and we email your request " +
-                    "to our team at admin@pro-host.tech so we can answer you.",
-                    "If you tick \"Send me ProHost news and offers\" or subscribe to the newsletter, we keep " +
-                    "your email (and the details you gave) in our mailing list and send you occasional " +
-                    "ProHost news and offers from noreply@pro-host.tech. Every email has an Unsubscribe link " +
-                    "that removes you immediately; you can also write to admin@pro-host.tech.",
-                    "This data is stored in Google Firebase, is accessible only to ProHost administrators, " +
-                    "and is never sold. We keep contact requests for as long as needed to handle them and our " +
-                    "relationship with you, and newsletter data until you unsubscribe (after which we keep " +
-                    "only a record that you opted out, so we don't email you again)."
+                    "content concerned, who reported and who was reported, and our decision.",
+                    "2.6 Website Forms and Newsletter",
+                    "When you use the contact form or the partner form on pro-host.tech we store your name, " +
+                    "email and, if you give them, your phone number, organization, role and message, and we " +
+                    "email your request to our team at admin@pro-host.tech so we can answer you.",
+                    "When you use the \"List your office\" form we store your name, email, WhatsApp number, " +
+                    "profession, city and message and the campaign link you came from. Our team uses them to " +
+                    "contact you, and may pass them to a member of our incentive program to follow up (see " +
+                    "2.9).",
+                    "If the box \"Send me ProHost news and offers\" is ticked when you send a form, or if you " +
+                    "subscribe to the newsletter, we keep your email (and the details you gave) in our " +
+                    "mailing list and send you occasional ProHost news and offers from noreply@pro-host.tech. " +
+                    "Every email has an Unsubscribe link that stops them immediately; you can also write to " +
+                    "admin@pro-host.tech.",
+                    "To prevent abuse, the forms also keep a coded form (a hash) of your IP address and email " +
+                    "with a counter. We use it only to count requests.",
+                    "2.7 Requests to Join the Incentive Program",
+                    "The incentive program is optional. When you ask to join it on pro-host.tech/refer, we " +
+                    "collect:",
+                    "• your name as on your ID, ID number, address, phone number and email. If you start in " +
+                    "the app, we fill in what your profile already has. We store the form when you press " +
+                    "Continue, before you sign;",
+                    "• pictures of your passport, or of both sides of your national ID. Your own device " +
+                    "checks that a picture is clear; we do not check faces or use face recognition. We remove " +
+                    "the place and device details that a phone stores inside a picture;",
+                    "• your drawn signature and initials;",
+                    "• a signing record that proves who signed, what and when: your details, how your email " +
+                    "was confirmed, the date and time, your IP address, the type of device and browser, its " +
+                    "time zone, when you initialled each page and, only if you choose to add it, your " +
+                    "location. Part of this record, including a location you added, is printed on your signed " +
+                    "copy;",
+                    "• the language you used and where you came from (the app, the website, a post or an ad).",
+                    "If your request is accepted, we open a member account and keep your code and link, your " +
+                    "course progress, final check and certificate, the contacts and notes you write in the " +
+                    "members' console, and your Wallet: amounts recorded, statements, objections, withdrawals " +
+                    "and the Whish or OMT name and number you ask us to pay to.",
+                    "2.8 Referral Codes and Invitations",
+                    "• If you open a member's link, enter a member's code or accept a member's invitation, we " +
+                    "record on your account which member it was, the code, how it reached us and when. On " +
+                    "Android the code can also reach the app through Google Play when you install it. You see " +
+                    "the first name of the member whose code you used.",
+                    "• That member can see your ProHost code (U-…), the dates you joined, published a listing " +
+                    "and paid, whether your plan is active, and the payment facts from which their own amount " +
+                    "is calculated. Their list does not show your name.",
+                    "• If a member already has you as a contact and you open an account through their " +
+                    "invitation, code or link, or our administrators link the two, that member also sees, " +
+                    "next to your contact details, whether your account is active, your plan and its end " +
+                    "date, how many listings you have and this month's payments. A member cannot look up an " +
+                    "account by typing its ProHost code. If they invite an email address or number that " +
+                    "already has an account, they are told only that it has one.",
+                    "• A member can send you an invitation by email or phone. If the invitation goes to your " +
+                    "email, we prepare an account without a password for you; if you don't want it, tell us " +
+                    "and we delete it.",
+                    "2.9 People and Businesses We Contact Ourselves",
+                    "We look for clinics, offices, workspace owners and professionals who may want to use " +
+                    "ProHost. If you never contacted us, we may hold: your name or your business's name, " +
+                    "business phone numbers, emails, website, social media page, city, type of activity, and " +
+                    "a short extract of, and link to, a public post offering or looking for a space, and our " +
+                    "own estimate of whether ProHost may suit you.",
+                    "• Where it comes from: public sources (business websites, web search results, public " +
+                    "Instagram and Facebook pages and posts, company pages on LinkedIn), earlier contact " +
+                    "lists of our own, our website forms and our assistant.",
+                    "• Why: to tell you about ProHost. If we don't reach you, or the moment isn't right, a " +
+                    "member may try again later, unless you ask us not to contact you.",
+                    "• Who sees it: our team and members of our incentive program. A member sees only the " +
+                    "city, type of activity, source, date added and status, and the kind of answer if someone " +
+                    "tried before, until they open the contact; then they see the name, phone numbers, " +
+                    "emails, social pages and notes. Anthropic's AI helps us search and sort.",
+                    "• Your choice: you can object at any time, for any reason. Tell the person who contacts " +
+                    "you, write STOP, or write to admin@pro-host.tech. We mark the contact \"Do not " +
+                    "contact\": no other member can open it, and the member who had it no longer sees your " +
+                    "contact details. We delete it if you ask, and then keep only what is needed not to " +
+                    "contact you again."
                 )
             ),
             LegalSection(
                 "3. How We Use Your Data",
                 listOf(
                     "• To create and secure your account, sign you in and prevent fraud and abuse (including " +
-                    "attestation checks and, where you request it, listing verification).",
-                    "• To display your listing and profile details to users searching in the app.",
-                    "• To facilitate booking requests, confirmations and price-change notices.",
+                    "integrity checks, activity records and, where you request it, listing verification).",
+                    "• To show your listing and host details to signed-in users and to facilitate booking " +
+                    "requests, confirmations and price-change notices.",
                     "• To sell, verify and manage ProHost Premium through Google Play and the Apple App " +
                     "Store.",
-                    "• To send service messages and push notifications you need (bookings, subscription " +
-                    "changes, security).",
-                    "• To provide customer support, handle reports and investigate disputes.",
+                    "• To send service messages (bookings, subscription changes, security) and reminders " +
+                    "about your own activity, for example a request without an answer, a booking that starts " +
+                    "tomorrow, a monthly rental that is ending or a listing you have not finished.",
+                    "• To tell you, in the app or by a notification on your phone, about ProHost itself, for " +
+                    "example new spaces in your city, publishing a space or the incentive program. This is on " +
+                    "when you start. You can turn it off at any time in the app, under Profile › " +
+                    "Notifications › ProHost news; messages about your bookings and your account keep coming. " +
+                    "On iPhone this news appears only in the app's own notification list, not on your screen. " +
+                    "Your phone's settings turn off all of ProHost's notifications.",
+                    "• To receive, sign, review and answer requests to join the incentive program, to make " +
+                    "sure that a request is in the name of the person who sends it, to run the membership of " +
+                    "those who are accepted, and to calculate and pay amounts due to them.",
+                    "• To contact people and businesses who may want to use ProHost (see 2.9), to answer " +
+                    "website requests and assistant conversations and, if you chose it, to send ProHost news " +
+                    "and offers.",
+                    "• To provide support, handle reports and investigate disputes.",
+                    "• To improve the platform through aggregated analytics (only with your consent) and " +
+                    "crash reports — never sold to third parties.",
                     "• To comply with legal obligations, including data-protection, consumer-protection, and " +
                     "tax/accounting laws applicable in the jurisdictions where we or our users operate.",
-                    "• To improve the platform through aggregated analytics (only with your consent) and " +
-                    "crash diagnostics — never sold to third parties.",
-                    "• To answer website contact requests and AI-assistant conversations and, only with your " +
-                    "consent, to send ProHost news and offers (see 2.5 and 2.6)."
+                    "We do not make decisions with legal or similarly important effects about you by " +
+                    "automated means alone."
                 )
             ),
             LegalSection(
@@ -201,14 +307,19 @@ object LegalContent {
                     "the UK GDPR, or an equivalent law applies to our processing of your personal data, we " +
                     "rely on the following legal bases:",
                     "• Contract performance (GDPR Art. 6(1)(b)) — processing necessary to register your " +
-                    "account, provide Premium and fulfil booking transactions you initiate.",
+                    "account, provide Premium, fulfil booking transactions you initiate, and handle your " +
+                    "request to join the incentive program and your membership.",
                     "• Legitimate interest (GDPR Art. 6(1)(f)) — fraud prevention, device-integrity checks, " +
-                    "listing verification, platform security, content moderation and diagnostics, balanced " +
-                    "against your rights and never overriding them.",
-                    "• Consent (GDPR Art. 6(1)(a)) — optional analytics, precise location when you tap " +
-                    "\"Locate me\", push notifications, AI-assistant account look-ups and lead capture, and " +
-                    "marketing communications; you may withdraw consent at any time without affecting the " +
-                    "lawfulness of processing before withdrawal.",
+                    "activity records, listing verification, platform security, content moderation and crash " +
+                    "reports; reminders and news about ProHost, which you can turn off in the app; recording " +
+                    "which member referred you; checking identity pictures and keeping the signing record, to " +
+                    "prevent requests in someone else's name and to prove what was signed; and contacting " +
+                    "businesses and professionals who may want to use ProHost. We balance these against your " +
+                    "rights, and you can object (Section 7).",
+                    "• Consent (GDPR Art. 6(1)(a)) — optional analytics, location, push notifications, " +
+                    "account look-ups by our assistant, the location you may add when signing, and the " +
+                    "newsletter; you may withdraw consent at any time without affecting the lawfulness of " +
+                    "processing before withdrawal.",
                     "• Legal obligation (GDPR Art. 6(1)(c)) — compliance with applicable law, including " +
                     "responding to a lawful request from a competent authority."
                 )
@@ -218,32 +329,51 @@ object LegalContent {
                 listOf(
                     "We do not sell your personal data, and we do not \"share\" it for cross-context " +
                     "behavioural advertising as that term is used in the California Consumer Privacy Act as " +
-                    "amended by the California Privacy Rights Act (\"CCPA/CPRA\"). We share data only as " +
-                    "follows:",
-                    "• Between users — a Specialist's name, specialty and WhatsApp number are shared with a " +
-                    "Pro Host when a booking request is made or confirmed, and vice versa.",
+                    "amended by the California Privacy Rights Act (\"CCPA/CPRA\"). Data is seen by others " +
+                    "only as follows:",
+                    "• What signed-in users see of a listing — while a listing is active, every signed-in " +
+                    "user can see the space's details, address and map position and the Pro Host's name, " +
+                    "photo and WhatsApp number, so that they can ask before booking.",
+                    "• What anyone sees — an active listing also has a public web page with its title, " +
+                    "description, photo, category, city or district and room names, without the host's name, " +
+                    "number or exact address. Listing and profile photos can be opened by anyone who has " +
+                    "their link.",
+                    "• Between the two sides of a booking — when a specialist sends a request, the Pro Host " +
+                    "receives their name, profession, WhatsApp number, notes and, in the booking record, " +
+                    "their email. Both sides can open an agreement attached to the booking; its link works " +
+                    "for whoever has it, so please don't pass it on.",
+                    "• Members of our incentive program — independent people who tell others about ProHost. " +
+                    "They see what Sections 2.8 and 2.9 describe and nothing else, and they undertake in " +
+                    "writing to keep it confidential and to use it only for the program.",
+                    "• Identity pictures are seen only by the owner of ProHost, who reviews each request, and " +
+                    "each opening in our console is recorded. They are never sent by email or shown to other " +
+                    "users or members. For accepted members only, the owner may also keep a copy of the " +
+                    "signed request, the identity pictures and the certificate in a private Google Drive " +
+                    "folder that only the owner can open.",
                     "• Google (Google LLC / Google Ireland Limited) — Firebase Authentication, Firestore, " +
-                    "Cloud Storage, Cloud Functions, App Check, Cloud Messaging, Crashlytics and Analytics; " +
-                    "the Google Maps SDK; and sign-in with Google. Google acts as our service provider / " +
-                    "processor under its data processing terms, and for Google sign-in and Google Maps under " +
-                    "its own privacy policy. See Firebase Privacy " +
-                    "(https://firebase.google.com/support/privacy).",
+                    "Cloud Storage, Cloud Functions, App Check, Play Integrity, Cloud Messaging, Crashlytics, " +
+                    "Analytics and BigQuery; speech-to-text for voice notes; Google Sheets and Drive, where " +
+                    "our team keeps some lists of contacts and messages to our assistant; Google Maps and " +
+                    "place names; and sign-in with Google. Google acts as our service provider / processor " +
+                    "under its data processing terms, and for Google sign-in and Google Maps under its own " +
+                    "privacy policy. See Firebase Privacy (https://firebase.google.com/support/privacy).",
                     "• Google Play — subscription purchases on Android are processed by Google under the " +
                     "Google Play Terms of Service; we exchange the purchase token with Google's Play " +
                     "Developer API to verify and manage your subscription.",
                     "• Apple (Apple Inc. and Apple Distribution International) — Sign in with Apple, App " +
                     "Store subscription processing and server notifications, Apple Push Notification service, " +
-                    "App Attest and TestFlight (for testers). Apple's own Privacy Policy " +
-                    "(https://www.apple.com/legal/privacy/) applies to what Apple collects.",
-                    "• Anthropic (Anthropic PBC) — AI model provider for our automated assistant (see 2.5). " +
-                    "We send only the conversation needed to answer.",
-                    "• Meta (Meta Platforms Ireland Limited / Meta Platforms, Inc.) — Instagram and WhatsApp, " +
-                    "through which our assistant and WhatsApp conversations run; Meta's own policies apply.",
-                    "• Netlify (Netlify, Inc.) — hosts the pro-host.tech website and serves its pages; it " +
-                    "processes technical request data such as IP address and requested page for delivery and " +
-                    "security.",
-                    "• Email delivery and domain services — providers that send our service emails and host " +
-                    "our domain and mailboxes, acting only on our instructions.",
+                    "App Attest, place names on iPhone and TestFlight (for testers). Apple's own Privacy " +
+                    "Policy (https://www.apple.com/legal/privacy/) applies to what Apple collects.",
+                    "• Anthropic (Anthropic PBC) — AI model provider for our assistant (see 2.5) and for " +
+                    "finding and sorting contacts (see 2.9).",
+                    "• Meta (Meta Platforms Ireland Limited / Meta Platforms, Inc.) and LinkedIn — the " +
+                    "platforms on which our assistant answers; their own policies apply.",
+                    "• Netlify (Netlify, Inc.) — hosts the pro-host.tech website; it processes technical " +
+                    "request data such as IP address and requested page, and passes on some requests to our " +
+                    "servers, including messages that Instagram, WhatsApp and LinkedIn deliver to our " +
+                    "assistant.",
+                    "• Email delivery and domain services — providers that send our emails and host our " +
+                    "domain and mailboxes, acting only on our instructions.",
                     "• Legal process — we may disclose data if required by a valid court order or legal " +
                     "obligation, or to protect the rights and safety of users.",
                     "• Business transfer — in the event of a merger, acquisition or asset sale, data may " +
@@ -254,51 +384,71 @@ object LegalContent {
             LegalSection(
                 "6. Data Retention",
                 listOf(
-                    "• Active account data is retained while your account remains open.",
-                    "• Booking records are retained for five (5) years for legal and dispute-resolution " +
-                    "purposes, or longer where a longer statutory limitation period applies in the relevant " +
+                    "• Account data is kept while your account remains open.",
+                    "• Booking records are kept for five (5) years for legal and dispute-resolution purposes, " +
+                    "or longer where a longer statutory limitation period applies in the relevant " +
                     "jurisdiction.",
-                    "• Subscription and purchase records are kept while the subscription is active and for up " +
-                    "to five (5) years after it ends, for tax, accounting and chargeback/fraud purposes.",
-                    "• Upon account deletion, personal data is removed from our live systems within thirty " +
-                    "(30) calendar days except where retention is required by law. Encrypted system backups " +
-                    "(daily backups kept 7 days, weekly backups kept 8 weeks) roll off automatically, so " +
-                    "deleted data can remain in backups for up to 8 weeks and is not restored except for " +
-                    "disaster recovery.",
-                    "• In-app notifications are deleted automatically 48 hours after they are sent.",
-                    "• Copies of the emails we send you (for example password-reset and booking emails) are " +
-                    "deleted after 30 days.",
-                    "• Listing verification documents and booking agreements are deleted one year after they " +
-                    "are uploaded.",
-                    "• Reports and moderation records are kept for as long as needed to handle the report and " +
-                    "protect users, and longer only where a dispute or legal claim requires it.",
-                    "• Assistant conversations and leads are kept until you ask us to delete them or, for " +
-                    "leads, until the enquiry is completed; STOP or an email to admin@pro-host.tech deletes " +
-                    "them.",
-                    "• Pseudonymous analytics events are kept for 14 months in Google Analytics and for up to " +
-                    "26 months in our private BigQuery export; aggregated, non-identifiable reports may be " +
-                    "retained indefinitely. Withdrawing consent stops collection and resets the analytics " +
-                    "identifier on your device."
+                    "• Subscription and purchase records, and the record of which member referred you, are " +
+                    "kept while the subscription is active and for up to five (5) years after it ends, for " +
+                    "tax, accounting, chargeback and fraud purposes.",
+                    "• When you delete your account, your profile, listings, listing photos, verification " +
+                    "documents, saved listings, notification history, push tokens and sign-in account are " +
+                    "deleted from our live systems at once; Google's storage may keep older copies of deleted " +
+                    "files for a time, which only our administrators can reach. These stay: booking records " +
+                    "with another user, which keep your name, email, WhatsApp number and notes because they " +
+                    "are also the other person's record, and the agreements attached to them (up to one year " +
+                    "after upload); purchase and referral records; reports; website requests, newsletter data " +
+                    "and assistant conversations; security and activity records; and a request or membership " +
+                    "in the incentive program, which is separate from the app account. Ask us if you want any " +
+                    "of these deleted too: we delete within thirty (30) days what we are not required or " +
+                    "entitled to keep.",
+                    "• Backups — encrypted database backups (daily kept 7 days, weekly kept 8 weeks) roll off " +
+                    "automatically, so deleted data can remain in them for up to 8 weeks and is not restored " +
+                    "except for disaster recovery.",
+                    "• In-app notifications are deleted automatically 48 hours after they are sent, and the " +
+                    "copies of emails in our sending system after 30 days.",
+                    "• Listing verification documents and agreements are deleted one year after they are " +
+                    "uploaded.",
+                    "• Requests to join the incentive program — a form whose email is not confirmed is " +
+                    "deleted after 24 hours; a request you don't sign is deleted, with its pictures, 30 days " +
+                    "after your last change. If your request is declined, the identity pictures are deleted " +
+                    "30 days later, and the signed request is kept as a record. If you are accepted, your " +
+                    "request, identity pictures and payment records are kept during your membership and " +
+                    "afterwards for as long as the law requires or a claim is possible.",
+                    "• Reports, security and activity records are kept for as long as needed to protect " +
+                    "users, handle a report or a dispute, and answer a legal claim. They have no automatic " +
+                    "end date.",
+                    "• Assistant conversations, website requests and the contacts in 2.9 are kept until we no " +
+                    "longer need them or you ask us to delete them. They have no automatic end date.",
+                    "• Newsletter data is used until you unsubscribe; we then keep the record that you opted " +
+                    "out, so that we don't email you again.",
+                    "• Analytics events are kept for 14 months in Google Analytics and for up to 26 months in " +
+                    "our private BigQuery export; aggregated, non-identifiable reports may be retained " +
+                    "indefinitely. Withdrawing consent stops collection and resets the analytics identifier " +
+                    "on your device."
                 )
             ),
             LegalSection(
                 "7. Your Privacy Rights",
                 listOf(
                     "Your specific rights depend on where you live. We honour the applicable rights below for " +
-                    "every user, regardless of location, as a matter of policy — not only where strictly " +
-                    "required by law.",
-                    "7.1 If You Are in the EEA, UK, or a Similar GDPR-Aligned Jurisdiction",
-                    "• Access (Art. 15) a copy of personal data we hold about you.",
+                    "every user, and for anyone else whose data we hold, regardless of location, as a matter " +
+                    "of policy — not only where strictly required by law.",
+                    "7.1 If You Are in the EEA, UK, Lebanon, or a Similar Jurisdiction",
+                    "• Access (Art. 15) a copy of personal data we hold about you. In the app, Profile › More " +
+                    "› Download my data gives you your profile, notifications, listings and bookings at once; " +
+                    "write to us for the rest.",
                     "• Rectification (Art. 16) of inaccurate or incomplete data — most details can be edited " +
                     "in Profile.",
-                    "• Erasure (Art. 17) of your account and associated personal data — available directly in " +
-                    "the app (Profile → Delete Account, on Android and iOS) or by written request to " +
-                    "admin@pro-host.tech or via our web request page. Processed within 30 days. On iOS, " +
-                    "deleting your account also revokes the Sign in with Apple connection.",
-                    "• Restriction of processing (Art. 18) and objection (Art. 21) in certain circumstances.",
+                    "• Erasure (Art. 17) — delete your account in the app (Profile › Delete Account, on " +
+                    "Android and iOS), or write to admin@pro-host.tech for your account or any other data, as " +
+                    "explained on our deletion page. Requests by email are handled by a person within 30 " +
+                    "days. On iOS, deleting your account also revokes the Sign in with Apple connection.",
+                    "• Restriction of processing (Art. 18) and objection (Art. 21) to processing based on our " +
+                    "legitimate interest, and to being contacted by us or by a member. For ProHost news in " +
+                    "the app, the switch under Profile › Notifications does this at once.",
                     "• Data portability (Art. 20) — a machine-readable export of data you provided.",
-                    "• Withdraw consent (Art. 7(3)) for optional analytics, location, notifications, " +
-                    "assistant look-ups or communications at any time.",
+                    "• Withdraw consent (Art. 7(3)) at any time.",
                     "• Lodge a complaint with your local data protection supervisory authority — see Section " +
                     "12.",
                     "7.2 If You Are a California or Other U.S. State Resident",
@@ -311,46 +461,47 @@ object LegalContent {
                     "(e.g. completing a transaction, legal compliance).",
                     "• Correct inaccurate personal information.",
                     "• Opt out of \"sale\" or \"sharing\" — we do not sell personal information or share it " +
-                    "for cross-context behavioural advertising, so there is nothing to opt out of; we do not " +
-                    "use dark patterns to obscure this fact.",
-                    "• Limit use of sensitive personal information — we do not use verification documents or " +
-                    "precise geolocation for any purpose beyond verification, safety, and providing the core " +
-                    "booking/discovery features you request.",
+                    "for cross-context behavioural advertising, so there is nothing to opt out of.",
+                    "• Limit use of sensitive personal information — we do not use verification documents, ID " +
+                    "numbers, identity pictures or precise location for any purpose beyond verification, " +
+                    "safety, the incentive program you asked to join, and the booking and map features you " +
+                    "use.",
                     "• Non-discrimination — we will not deny you goods or services, or provide a different " +
                     "level of service, because you exercised a privacy right.",
                     "• Appeal a denied request, and designate an authorised agent to submit a request on your " +
                     "behalf (subject to identity verification).",
                     "To exercise any right in Section 7.1 or 7.2, contact us at admin@pro-host.tech or use " +
                     "the in-app options. We will verify your identity before acting on a request and will " +
-                    "respond within the time required by applicable law (generally thirty (30) to forty-five " +
-                    "(45) days)."
+                    "respond within the time required by the law that applies to you (ten (10) days for " +
+                    "requests to access or correct data under Lebanese law, and generally thirty (30) to " +
+                    "forty-five (45) days elsewhere)."
                 )
             ),
             LegalSection(
                 "8. Security",
                 listOf(
-                    "We employ industry-standard security measures: HTTPS-only data transmission, Firebase " +
-                    "Security Rules limiting data access to authenticated owners, server-side-only " +
-                    "enforcement of sensitive fields (role, verification status, payment entitlements), " +
-                    "password hashing by Firebase Authentication, app-integrity checks (Firebase App Check), " +
-                    "private storage of verification documents, and no storage of payment card data. No " +
-                    "system is perfectly secure; we cannot guarantee absolute security. If we become aware of " +
-                    "a data breach creating a real risk to your rights, we will notify affected users and, " +
-                    "where legally required, the competent supervisory authority, without undue delay and in " +
-                    "any event within the timeframe required by applicable law (for example 72 hours under " +
-                    "GDPR Art. 33 where feasible)."
+                    "We use HTTPS for all data transmission, Firebase Security Rules that limit who can read " +
+                    "each kind of data as described in Section 5, server-side-only control of sensitive " +
+                    "fields (role, verification status, payment entitlements), password hashing by Firebase " +
+                    "Authentication, app-integrity checks, private storage of verification documents, ID " +
+                    "numbers and identity pictures, and we store no payment card data. No system is perfectly " +
+                    "secure; we cannot guarantee absolute security. If we become aware of a data breach " +
+                    "creating a real risk to your rights, we will notify affected users and, where legally " +
+                    "required, the competent supervisory authority, without undue delay and in any event " +
+                    "within the timeframe required by applicable law (for example 72 hours under GDPR Art. 33 " +
+                    "where feasible)."
                 )
             ),
             LegalSection(
                 "9. Cookies and Tracking on This Website",
                 listOf(
-                    "The ProHost marketing website (pro-host.tech) uses no third-party advertising or " +
-                    "behavioural-tracking cookies. Google Fonts are loaded from Google's servers; see " +
-                    "Google's Privacy Policy (https://policies.google.com/privacy) for how font requests are " +
-                    "handled. The site is served by Netlify, which processes technical request data (see " +
-                    "Section 5). We honour the Global Privacy Control (GPC) signal and equivalent \"Do Not " +
-                    "Track\" browser signals as a valid opt-out request under CCPA/CPRA where applicable, " +
-                    "though as noted in Section 5 we do not sell or share personal information in any event."
+                    "The pro-host.tech website uses no advertising, analytics or behavioural-tracking " +
+                    "cookies. The page for joining the incentive program keeps your language and your place " +
+                    "in the form in the browser tab until you close it. Fonts are loaded from Google's " +
+                    "servers, which receive your IP address; see Google's Privacy Policy " +
+                    "(https://policies.google.com/privacy). The site is served by Netlify (see Section 5). " +
+                    "Because we do not sell or share personal information or track you, browser signals such " +
+                    "as Global Privacy Control or \"Do Not Track\" have nothing to switch off here."
                 )
             ),
             LegalSection(
@@ -386,41 +537,43 @@ object LegalContent {
             LegalSection(
                 "12. International Data Transfers & Regional Compliance",
                 listOf(
-                    "ProHost's infrastructure runs on Google Firebase / Google Cloud (primarily in the " +
-                    "European Union, europe-west1), and our providers (Apple, Anthropic, Meta, Netlify and " +
-                    "others in Section 5) may process data in the United States, the European Union, or other " +
-                    "countries where they operate. Where we transfer personal data protected by the GDPR or " +
-                    "UK GDPR outside the EEA or UK to a country not deemed adequate by the European " +
-                    "Commission or UK authorities, we rely on an appropriate safeguard recognised under " +
-                    "Chapter V GDPR, in particular the European Commission's Standard Contractual Clauses (or " +
-                    "the UK International Data Transfer Addendum) and, where a provider is certified, the " +
-                    "EU-U.S. Data Privacy Framework, together with the providers' supplementary security " +
-                    "measures.",
+                    "Our databases and servers run on Google Firebase / Google Cloud in the European Union " +
+                    "(europe-west1). Files you upload in the app (photos, verification documents and " +
+                    "agreements) are stored by Google in the United States. Our other providers (Apple, " +
+                    "Anthropic, Meta, LinkedIn, Netlify and others in Section 5) may process data in the " +
+                    "United States, the European Union, or other countries where they operate, and ProHost's " +
+                    "operator and its members may see data from Lebanon. Where we transfer personal data " +
+                    "protected by the GDPR or UK GDPR outside the EEA or UK to a country not deemed adequate " +
+                    "by the European Commission or UK authorities, we rely on an appropriate safeguard " +
+                    "recognised under Chapter V GDPR, in particular the European Commission's Standard " +
+                    "Contractual Clauses (or the UK International Data Transfer Addendum) and, where a " +
+                    "provider is certified, the EU-U.S. Data Privacy Framework, together with the providers' " +
+                    "supplementary security measures.",
                     "EU/UK/EEA users: you may lodge a complaint with the supervisory authority in your " +
                     "country of habitual residence or place of alleged infringement (for example, the Irish " +
                     "Data Protection Commission for the EU, or the UK Information Commissioner's Office for " +
                     "the UK) at any time, in addition to contacting us directly.",
                     "California and other U.S. states: the rights and disclosures in Section 7.2 apply to you " +
                     "regardless of where our servers are physically located.",
-                    "Lebanon: we operate in compliance with Lebanese Law No. 81/2018 (Electronic Transactions " +
-                    "and Personal Data) and applicable consumer-protection obligations. Users located in " +
-                    "Lebanon have all rights described in Section 7.1, applied by ProHost as a matter of " +
-                    "policy even though Lebanese law does not currently mandate an identical standalone " +
-                    "regime.",
-                    "We do not transfer personal data to any jurisdiction without an appropriate safeguard of " +
-                    "the kind described above, or another legally recognised transfer mechanism, in place."
+                    "Lebanon: Lebanese Law No. 81/2018 (Electronic Transactions and Personal Data) applies to " +
+                    "us. It gives you, among others, the right to know who holds your data, why and who " +
+                    "receives it, to have a copy, to object, and to have wrong or outdated data corrected or " +
+                    "erased free of charge within ten days, and to go to the judge of urgent matters if we " +
+                    "refuse. We also apply the rights in Section 7.1 to you as a matter of policy."
                 )
             ),
             LegalSection(
                 "13. Changes to This Policy",
                 listOf(
-                    "We may update this policy at any time. We will notify registered users of material " +
-                    "changes via in-app notification or email at least fourteen (14) days before they take " +
-                    "effect (or a longer period where required by mandatory law in your jurisdiction). " +
-                    "Continued use of the platform after that date constitutes acceptance of the revised " +
-                    "policy, without prejudice to any right you have to object to a change under Section 7 or " +
-                    "to delete your account beforehand. The changes dated 8 November 2026 take effect for " +
-                    "existing users on 17 December 2026."
+                    "We may update this policy at any time. When we make an important change, we notify " +
+                    "registered users by in-app notification or email at the time of the change. The date of " +
+                    "the latest change is at the top of this page, and the new text applies from that date. " +
+                    "Where the law asks for more, we do more: if we want to use data we already hold for a " +
+                    "new purpose, we tell you before we do; if a change needs your consent, it applies to you " +
+                    "only after you agree, and continuing to use ProHost does not count as agreeing; and if " +
+                    "the law where you live requires a longer notice, you get it. You can always object under " +
+                    "Section 7 or delete your account. The changes dated {{PUBLISHED_DATE}} take effect for " +
+                    "existing users on {{EFFECTIVE_DATE}}."
                 )
             ),
             LegalSection(

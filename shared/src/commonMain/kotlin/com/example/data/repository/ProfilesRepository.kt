@@ -339,6 +339,11 @@ class ProfilesRepository(private val repo: ProHostRepository) {
     suspend fun registerFcmToken(uid: String, token: String): Boolean =
         with(repo) { firestoreService.saveFcmToken(uid, token) }
 
+    /** `listingStartedAt`: when the host last opened the empty wizard (the server's "your place isn't published yet" notice). */
+    suspend fun noteListingStarted(uid: String) {
+        with(repo) { firestoreService.updateUserProfileDocument(uid, mapOf("listingStartedAt" to com.example.util.nowMillis())) }
+    }
+
     /** The last (uid, language) saved in this run, so the language is written once per run and again only when it changes. */
     private var savedAppLanguage: Pair<String, String>? = null
 
@@ -351,13 +356,23 @@ class ProfilesRepository(private val repo: ProHostRepository) {
         val lang = if (language == "ar") "ar" else "en"
         if (savedAppLanguage == (uid to lang)) return true
         return try {
-            with(repo) { firestoreService.updateUserProfileDocument(uid, mapOf("appLanguage" to lang)) }
+            with(repo) { firestoreService.updateUserProfileDocument(uid, mapOf("appLanguage" to lang, "noticeLevel" to com.example.util.NoticePages.LEVEL)) }
             savedAppLanguage = uid to lang
             true
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
             false
+        }
+    }
+
+    /** Profile > Notifications: news about ProHost on or off. Messages about the person's own bookings, places and plan always go. */
+    suspend fun setAnnouncements(on: Boolean): Boolean {
+        return with(repo) {
+            val current = _currentUser.value ?: return false
+            val success = firestoreService.updateUserProfileFields(current.id, mapOf("announcementsOff" to !on))
+            if (success) _currentUser.value = (_currentUser.value ?: current).copy(announcementsOff = !on)
+            return success
         }
     }
 

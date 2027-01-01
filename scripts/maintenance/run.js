@@ -13,6 +13,7 @@
 //                                                    1.0.59 on were visible to their own host only): counts; apply fills them
 //   node scripts/maintenance/run.js favrecount [apply] listing save counts (favoriteCount) recounted from user_profiles.savedSpaceIds,
 //                                                    the owner's own save excluded; dry run prints counts only, apply writes
+//   node scripts/maintenance/run.js incentive [open|close] [apply]  the incentive program's card in the apps: state; dry run without apply
 //   node scripts/maintenance/run.js officeleadsmoke  live check of pro-host.tech/list-your-office: posts ONE test lead from
 //                                                    admin@pro-host.tech to websiteOfficeLead (handed to the social agent's project,
 //                                                    recorded back through agentAdapter) and checks the contact book and admin email
@@ -1876,6 +1877,30 @@ async function legalnotice(db, arg) {
   notice(`legalnotice: emails queued ${emails} of ${counts.withEmail}; push sent to ${pushes} of ${targets.length} accounts; a copy went to admin@`);
 }
 
+// Automatic notices (functions/src/notifications/notices.ts): code empty = what is switched on and how many people each notice would reach
+// now (counts only, sends nothing); "on <name>…" / "off <name>…" / "off all" switches them. Names: request_waiting, booking_tomorrow,
+// lease_ending, unfinished_listing, new_place, incentive_program, publish_place. "on" makes the hourly job send to real people:
+// only after the owner's yes for that notice, and only once the apps that open its page are in the stores.
+async function notices(db, arg) {
+  const [verb, ...names] = String(arg || "").trim().split(/[\s,]+/).filter(Boolean);
+  const { dueNotices, switchesOf } = require(`${LIB}/notifications/notices`);
+  const { REMINDERS, ANNOUNCEMENTS } = require(`${LIB}/notifications/noticeRules`);
+  const all = [...REMINDERS, ...ANNOUNCEMENTS];
+  const ref = db.collection("app_config").doc("notices");
+  const on = switchesOf((await ref.get()).data());
+  if (verb) {
+    const wanted = verb === "off" && names[0] === "all" ? all : names;
+    if ((verb !== "on" && verb !== "off") || !wanted.length || wanted.some((n) => !all.includes(n))) throw new Error(`code: empty, "on <name>…", "off <name>…" or "off all"; names: ${all.join(", ")}`);
+    for (const n of wanted) { if (verb === "off") delete on[n]; else on[n] = on[n] || Date.now(); }
+    await ref.set({ on });
+  }
+  notice(`notices: switched on: ${Object.keys(on).join(", ") || "none"}`);
+  const now = Date.now();
+  const counts = Object.fromEntries(all.map((n) => [n, 0]));
+  for (const n of await dueNotices(db, Object.fromEntries(all.map((k) => [k, on[k] || now])), now, true)) counts[n.kind]++;
+  notice(`notices: due at this moment if each were on: ${JSON.stringify(counts)}`);
+}
+
 // The Google Play offers behind the agent codes (docs/SALES_API.md): code "<single|unlimited> <monthly %> <yearly %> [apply]" creates
 // them, "<single|unlimited> off [apply]" switches them off. Dry run without apply.
 async function agentoffers(db, arg) {
@@ -2463,6 +2488,19 @@ function studioTokenNotice(cfg) {
   notice(`studio token: ${left === null ? "expiry unknown" : `${left} days left`}${from}${left !== null && left < 14 ? " · reconnect Instagram in the social agent console (Platforms › Instagram)" : ""}`);
 }
 
+/** The incentive program's card in the apps (functions/src/sales/incentiveProgram.ts): closed unless app_config/incentive_program.open is true. */
+async function incentive(db, arg) {
+  const ref = db.doc("app_config/incentive_program"), m = /^(open|close)( apply)?$/.exec(String(arg || "").trim());
+  const now = async () => ((await ref.get()).data()?.open === true ? "OPEN (the card shows)" : "closed (the card is hidden)");
+  const waiting = (await db.collection("incentive_requests").count().get()).data().count;
+  notice(`incentive: ${await now()}; accounts with a request: ${waiting}`);
+  if (arg && !m) return fail("incentive: code is empty, 'open', 'close', 'open apply' or 'close apply'");
+  if (!m) return;
+  if (!m[2]) return notice(`incentive: dry run; '${m[1]} apply' writes it`);
+  await ref.set({ open: m[1] === "open", updatedAtMillis: Date.now() }, { merge: true });
+  notice(`incentive: now ${await now()}`);
+}
+
 /**
  * G4 (10 Dec 2026): deletes a function the deploy left behind (removed from the code, still deployed) plus its Cloud Scheduler job.
  * Only names on the list; code empty = dry run (state only), `apply` deletes. The research functions moved to the social agent
@@ -2549,6 +2587,11 @@ async function salesadapter(db, arg) {
   const failing = pending ? (await outbox.where("state", "==", "pending").limit(200).get()).docs.map((d) => d.data()).filter((e) => e.firstFailAt) : [];
   const errors = [...new Set(failing.map((e) => String(e.lastError || "?").slice(0, 40)))].slice(0, 3).join(", ");
   notice(`salesadapter: push queue pending ${pending} (failing ${failing.length}${errors ? `: ${errors}` : ""}) · sent ${sent} · given up ${expired} · test pushes ${cur.pushTest === true ? "on" : "off"}`);
+  // How each linked account came to its agent: counts only (read-only). Since 1 Jan 2027 nobody is linked by hand ("tag").
+  const ways = ["code", "join", "invite_email", "admin_reassign", "tag"];
+  const links = db.collection("sales_attributions");
+  const [all, ...by] = (await Promise.all([links, ...ways.map((w) => links.where("via", "==", w))].map((q) => q.count().get()))).map((c) => c.data().count);
+  notice(`salesadapter: linked accounts ${all} · ${ways.map((w, i) => `${w} ${by[i]}`).join(" · ")}`);
   if (!verb) return;
   const next = {};
   if (uri && cur.audience !== uri) next.audience = uri;
@@ -3137,6 +3180,7 @@ async function listingoptions(db) {
   else if (task === "iamaudit") await iamaudit();
   else if (task === "iamtrim") await iamtrim(arg);
   else if (task === "legalnotice") await legalnotice(db, arg);
+  else if (task === "notices") await notices(db, arg);
   else if (task === "activityaudit") await activityaudit(arg);
   else if (task === "keysecurity") await keysecurity(arg);
   else if (task === "authorphans") await authorphans(db, auth);
@@ -3161,6 +3205,7 @@ async function listingoptions(db) {
   else if (task === "singleprice") await singleprice(db, arg);
   else if (task === "reddecember") await reddecember(db, arg);
   else if (task === "agentoffers") await agentoffers(db, arg);
+  else if (task === "incentive") await incentive(db, arg);
   else if (task === "profilereminder") await profilereminder(db, auth, arg);
   else if (task === "clearsaves") await clearsaves(db, arg);
   else if (task === "smsauth") await smsauth(db, arg);

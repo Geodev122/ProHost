@@ -1,136 +1,103 @@
 /**
  * Requests to join the incentive program (owner, 1 Jan 2027; docs/SALES_API.md "Requests to join"): the card on the app's Profile page,
- * for professional and host accounts. A request only reaches the admin: it waits in `incentive_requests/{uid}` (server-only), the admins
- * get a push and an email, and the web console (Users › Incentive program requests) marks it accepted or declined. Nothing here sends a
- * contract, makes a code or opens an agent account, whatever the decision; that stays the console's "Add an agent".
+ * for professional and host accounts. The request itself is one page for everybody, pro-host.tech/refer, whether they come from the app,
+ * the website or a link in a post or an ad; it is filled in, signed, accepted and followed in the sales console (repo
+ * Geodev122/social-agent, docs/JOIN_REQUESTS.md). This file holds the app's two parts of it: a pass that opens that page with the
+ * account's own details in the form, and the card's state, which the console reports back (`joinStatus`, salesAdapter.ts).
  *
- * `app_config/incentive_program.open = false` hides the card in every installed app, without a release.
+ * Closed until it is opened: the card shows only while `app_config/incentive_program.open` is exactly `true` (Maintenance `incentive`,
+ * `open apply` / `close apply`), in every installed app and without a release. With no setting at all nobody sees it.
  */
-import * as logger from "firebase-functions/logger";
+import { createHash, randomBytes } from "crypto";
 import { HttpsError } from "firebase-functions/v2/https";
-import { getFirestore } from "firebase-admin/firestore";
+import { getAuth } from "firebase-admin/auth";
+import { Firestore, getFirestore } from "firebase-admin/firestore";
 import "../lib/admin";
-import { recordAuditLog } from "../lib/auditLog";
 import { onCall } from "../lib/callable";
-import { sendEmail } from "../lib/email";
-import { esc } from "../lib/emailTemplates";
-import { sendPushToAdmins } from "../lib/push";
 import { runAs } from "../lib/runtimeIdentity";
-import { ADMIN_EMAIL } from "../website/mailTemplates";
 
+/** `incentive_requests/{uid}`: where the account's request stands. No detail of the request is kept here. */
 export const INCENTIVE_REQUESTS = "incentive_requests";
+/** `incentive_passes/{hash}`: which account pressed the button, for an hour. */
+export const INCENTIVE_PASSES = "incentive_passes";
+export const PASS_TTL = 3_600_000;
+export const JOIN_PAGE = "https://pro-host.tech/refer";
 /** The accounts the card is for. */
 export const APPLICANT_ROLES = ["SPECIALIST", "PRO_HOST"];
 
 export type RequestStatus = "pending" | "accepted" | "declined";
-export const DECISIONS: Record<string, RequestStatus> = { accept: "accepted", decline: "declined", reopen: "pending" };
-
-export interface IncentiveRequest {
-  uid: string; name: string; email: string; phone: string; role: string; userCode: string; city: string; lang: "en" | "ar";
-  status: RequestStatus; createdAtMillis: number; updatedAtMillis: number;
-}
+/** What the form opens with. */
+export interface JoinPerson { name: string; email: string; email_verified: boolean; phone: string; city: string; lang: "en" | "ar"; user_code: string }
 
 const text = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
+const hashOf = (t: string) => createHash("sha256").update(t).digest("hex");
 
-/** The request as it is stored, from the account's own profile (the app sends nothing but "apply"); null when the account can't apply. */
-export function requestFromProfile(uid: string, profile: Record<string, unknown> | undefined, tokenEmail: unknown, now: number): IncentiveRequest | null {
+/** From the account's own profile; null when the account can't apply (pure). The email is the sign-in's: it is the one that is verified. */
+export function personOf(profile: Record<string, unknown> | undefined, auth: { email?: string; emailVerified?: boolean }): JoinPerson | null {
   if (!profile || !APPLICANT_ROLES.includes(String(profile.role ?? ""))) return null;
-  const name = text(profile.fullName, 100);
+  const name = text(profile.fullName, 80), email = text(auth.email, 254).toLowerCase();
   if (!name) return null;
-  return {
-    uid, name, email: text(tokenEmail, 254) || text(profile.email, 254), phone: text(profile.phone, 30), role: String(profile.role),
-    userCode: text(profile.displayCode, 20), city: text(profile.city, 80), lang: profile.appLanguage === "ar" ? "ar" : "en",
-    status: "pending", createdAtMillis: now, updatedAtMillis: now,
-  };
+  return { name, email: email || text(profile.email, 254).toLowerCase(), email_verified: !!email && auth.emailVerified === true, phone: text(profile.phone, 24), city: text(profile.city, 80), lang: profile.appLanguage === "ar" ? "ar" : "en", user_code: text(profile.displayCode, 20) };
 }
 
-/** What the card shows: `none` until the account applied. */
+/** Takes requests only when someone opened it: a missing or damaged setting means closed. */
+export const programOpen = (config: Record<string, unknown> | undefined) => config?.open === true;
+
+/** What the card shows: `none` until the account's request was signed. */
 export function statusOf(doc: Record<string, unknown> | undefined): RequestStatus | "none" {
   const s = doc?.status;
   return s === "pending" || s === "accepted" || s === "declined" ? s : "none";
 }
 
-/** The admin's email: who asks, and where to decide. Reply goes to the person. */
-export function requestEmail(r: IncentiveRequest) {
-  const rows: Array<[string, string]> = [
-    ["Name", r.name], ["Email", r.email], ["Phone", r.phone], ["Account", r.role === "PRO_HOST" ? "Pro Host" : "Professional"],
-    ["Code", r.userCode], ["City", r.city], ["App language", r.lang === "ar" ? "Arabic" : "English"],
-  ];
-  const shown = rows.filter(([, v]) => v);
-  const table = shown.map(([k, v]) =>
-    `<tr><td style="padding:6px 14px 6px 0;color:#5B6B7F;font:600 13px/1.5 Arial,sans-serif;white-space:nowrap">${k}</td><td style="padding:6px 0;color:#14213D;font:14px/1.5 Arial,sans-serif">${esc(v)}</td></tr>`).join("");
-  const next = "Accept or decline it in the web admin: Users, Incentive program requests. Nothing was sent to this person, and no account was opened.";
-  return {
-    subject: `[ProHost Incentive program] ${r.name} asks to join`.slice(0, 140),
-    html: `<div style="max-width:560px;margin:0 auto;font-family:Arial,sans-serif">
-<h1 style="margin:0 0 14px;color:#14213D;font:800 22px/1.25 Arial,sans-serif">${esc(r.name)} asks to join the incentive program</h1>
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px">${table}</table>
-<p style="margin:0;color:#5B6B7F;font:14px/1.6 Arial,sans-serif">${next}</p></div>`,
-    text: `${r.name} asks to join the incentive program\n\n${shown.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\n${next}`,
-  };
-}
-
-/** The app's one call: reads the card's state, and with `apply: true` sends the account's request first. One request per account. */
-export const incentiveProgram = onCall<{ apply?: boolean }>({ ...runAs("auth") }, async (request) => {
+/** The app's one call: reads the card's state; with `start: true` also the address the button opens, good for an hour. */
+export const incentiveProgram = onCall<{ start?: boolean }>({ ...runAs("auth") }, async (request) => {
   const uid = request.auth?.uid;
   if (!uid) throw new HttpsError("unauthenticated", "Sign in first.");
   const db = getFirestore();
-  const ref = db.collection(INCENTIVE_REQUESTS).doc(uid);
-  const [config, existing] = await Promise.all([db.collection("app_config").doc("incentive_program").get(), ref.get()]);
-  const open = config.get("open") !== false;
-  const status = statusOf(existing.data());
-  if (request.data?.apply !== true || status !== "none") return { open, status };
+  const [config, existing] = await Promise.all([db.collection("app_config").doc("incentive_program").get(), db.collection(INCENTIVE_REQUESTS).doc(uid).get()]);
+  const open = programOpen(config.data()), status = statusOf(existing.data());
+  if (request.data?.start !== true || status !== "none") return { open, status };
   if (!open) throw new HttpsError("failed-precondition", "Requests are closed for now.");
-
   const profile = (await db.collection("user_profiles").doc(uid).get()).data();
-  const row = requestFromProfile(uid, profile, request.auth?.token.email, Date.now());
-  if (!row) throw new HttpsError("failed-precondition", "Finish registering first.");
-  // create() fails when a second tap got here first: one request, one alert.
-  const created = await ref.create({ ...row }).then(() => true, (e: { code?: number | string }) => {
-    if (e?.code === 6 || e?.code === "already-exists") return false;
-    throw e;
-  });
-  if (created) {
-    await Promise.all([
-      sendPushToAdmins("Incentive program request", `${row.name} asks to join. Decide in the web admin: Users › Incentive program requests.`,
-        { category: "ADMIN_LEAD", targetTab: "admin_console" }),
-      sendEmail({ to: ADMIN_EMAIL, ...(row.email ? { replyTo: row.email } : {}), ...requestEmail(row) }),
-    ]);
-    logger.info("incentive_request", { account: row.userCode, role: row.role });
-  }
-  return { open, status: "pending" };
+  const person = personOf(profile, { email: String(request.auth?.token.email ?? "") });
+  if (!person) throw new HttpsError("failed-precondition", "Finish registering first.");
+  return { open, status, url: `${JOIN_PAGE}#app=${await newPass(uid, Date.now(), db)}&lang=${person.lang}` };
 });
 
-function requireAdmin(request: { auth?: { uid: string; token: Record<string, unknown> } }) {
-  if (!request.auth) throw new HttpsError("unauthenticated", "Sign in required.");
-  if (request.auth.token.role !== "ADMIN") throw new HttpsError("permission-denied", "Admins only.");
-  return request.auth;
+/** Only the pass's hash is stored, one per account: a new press ends the one before. */
+export async function newPass(uid: string, now: number, db: Firestore): Promise<string> {
+  const pass = randomBytes(32).toString("base64url"), col = db.collection(INCENTIVE_PASSES);
+  const old = await col.where("uid", "==", uid).get();
+  await Promise.all(old.docs.map((d) => d.ref.delete()));
+  await col.doc(hashOf(pass)).create({ uid, expiresAt: now + PASS_TTL });
+  return pass;
 }
 
-/** Every request, the waiting ones first, then the newest (web admin). */
-export const adminIncentiveRequests = onCall({ ...runAs("admin") }, async (request) => {
-  requireAdmin(request);
-  const snap = await getFirestore().collection(INCENTIVE_REQUESTS).orderBy("createdAtMillis", "desc").limit(300).get();
-  const rows = snap.docs.map((d) => d.data() as IncentiveRequest);
-  return { rows: [...rows.filter((r) => r.status === "pending"), ...rows.filter((r) => r.status !== "pending")] };
-});
+interface People { byUid: (uid: string) => Promise<{ email?: string; emailVerified?: boolean }>; byEmail: (email: string) => Promise<{ uid: string; emailVerified?: boolean } | null> }
+const LIVE: People = {
+  byUid: (uid) => getAuth().getUser(uid),
+  byEmail: (email) => getAuth().getUserByEmail(email).catch((e: { code?: string }) => { if (e?.code === "auth/user-not-found") return null; throw e; }),
+};
 
-/** The admin's decision: it only marks the request (the person sees it on their card). */
-export const resolveIncentiveRequest = onCall<{ uid?: string; decision?: string }>({ ...runAs("admin") }, async (request) => {
-  const auth = requireAdmin(request);
-  const uid = String(request.data?.uid ?? "");
-  const decision = String(request.data?.decision ?? "");
-  const status = Object.prototype.hasOwnProperty.call(DECISIONS, decision) ? DECISIONS[decision] : null;
-  if (!uid || uid.includes("/") || !status) throw new HttpsError("invalid-argument", "uid and a decision are required.");
-  const ref = getFirestore().collection(INCENTIVE_REQUESTS).doc(uid);
-  const doc = await ref.get();
-  if (!doc.exists) throw new HttpsError("not-found", "This request is gone.");
-  await ref.update({ status, updatedAtMillis: Date.now(), decidedBy: auth.uid });
-  await recordAuditLog({
-    actionType: "INCENTIVE_REQUEST_RESOLVED",
-    details: `Incentive program request of ${doc.get("userCode") || uid} marked ${status} by ${auth.token.email ?? auth.uid}.`,
-    actorEmail: String(auth.token.email ?? "system@prohost.app"),
-    severity: "INFO",
-  });
-  return { ok: true, status };
-});
+/** The account behind a pass (the console asks, for the page that holds it); null once it is over. */
+export async function personOfPass(pass: string, now: number, db: Firestore = getFirestore(), people: People = LIVE): Promise<JoinPerson | null> {
+  const d = (await db.collection(INCENTIVE_PASSES).doc(hashOf(pass)).get()).data();
+  if (!d || now > Number(d.expiresAt)) return null;
+  const uid = String(d.uid);
+  return personOf((await db.collection("user_profiles").doc(uid).get()).data(), await people.byUid(uid));
+}
+
+/**
+ * The console says where a request stands, and the account's card then shows it; true when there is an app account to show it to: the one
+ * that pressed the card's button ([userCode], whatever email its person signed with), or the one whose verified sign-in is this email.
+ */
+export async function setRequestStatus(r: { email: string; userCode: string; status: RequestStatus; number: string }, now: number, db: Firestore = getFirestore(), people: People = LIVE): Promise<boolean> {
+  let uid = r.userCode ? (await db.collection("user_profiles").where("displayCode", "==", r.userCode).limit(1).get()).docs[0]?.id : undefined;
+  if (!uid) {
+    const user = await people.byEmail(r.email);
+    if (user?.emailVerified) uid = user.uid;
+  }
+  if (!uid) return false;
+  await db.collection(INCENTIVE_REQUESTS).doc(uid).set({ uid, status: r.status, number: r.number, updatedAtMillis: now });
+  return true;
+}

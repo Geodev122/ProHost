@@ -738,6 +738,9 @@ service cloud.firestore {
     match /incentive_requests/{uid} {
       allow read, write: if false;
     }
+    match /incentive_passes/{hash} {
+      allow read, write: if false;
+    }
 
     // Default deny for anything not explicitly matched above.
     match /{document=**} {

@@ -94,6 +94,9 @@ fun DraftListingDialog(draft: SpaceListing?, viewModel: ProHostViewModel, onDone
     val bookings = draft?.let { activeBookingsFor(it.id, allBookings) }.orEmpty()
     var showChangePrice by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { viewModel.refreshTopHashtags() }
+    // A new place was started. A draft exists only once it has a name or an address; a host who leaves before that is known by this.
+    var startNoted by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) { if (draft == null && !startNoted) { startNoted = true; viewModel.noteListingStarted() } }
 
     // Saves exactly what the host built as a Draft (the listing id Publish would have used) instead of losing the whole wizard,
     // then opens the plans: entitlements.ts publishes this same Draft the moment the payment settles (see

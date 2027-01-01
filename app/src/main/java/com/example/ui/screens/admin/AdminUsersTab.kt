@@ -259,12 +259,8 @@ internal fun AdminUsersDirectoryTab(
                         }
                         Column {
                             Text("Phone Status:", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(
-                                if (user.isVerified) "Verified" else "Unverified",
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.Bold,
-                                color = if (user.isVerified) FreshGreen else StatusError
-                            )
+                            if (user.isVerified) VerifiedMark(size = 18.dp)
+                            else Text("Unverified", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = StatusError)
                         }
                     }
 

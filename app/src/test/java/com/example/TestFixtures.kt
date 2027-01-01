@@ -17,16 +17,14 @@ open class FakeFunctionsClient : FirebaseFunctionsClient() {
         agentCodeClaims += code to source
         return Result.success(agentCodeReply)
     }
+    val INCENTIVE_PAGE = "https://pro-host.tech/refer#app=" + "A".repeat(43) + "&lang=en"
     val incentiveCalls = mutableListOf<Boolean>()
     var incentiveReply: com.example.data.sales.IncentiveProgramState? =
         com.example.data.sales.IncentiveProgramState(open = true, com.example.data.sales.IncentiveStatus.NONE)
-    override suspend fun incentiveProgram(apply: Boolean): Result<com.example.data.sales.IncentiveProgramState> {
-        incentiveCalls += apply
+    override suspend fun incentiveProgram(start: Boolean): Result<com.example.data.sales.IncentiveProgramState> {
+        incentiveCalls += start
         val now = incentiveReply ?: return Result.failure(IllegalStateException("offline"))
-        if (apply && now.status == com.example.data.sales.IncentiveStatus.NONE) {
-            incentiveReply = now.copy(status = com.example.data.sales.IncentiveStatus.PENDING)
-        }
-        return Result.success(incentiveReply!!)
+        return Result.success(if (start && now.status == com.example.data.sales.IncentiveStatus.NONE) now.copy(url = INCENTIVE_PAGE) else now)
     }
     override suspend fun recordAuditLog(actionType: String, details: String, severity: String): Result<Unit> = Result.success(Unit)
 

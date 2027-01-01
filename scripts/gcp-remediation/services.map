@@ -83,15 +83,14 @@ onworkspacelistingstatuschanged triggers
 pruneexpirednotifications triggers
 requestlistingverification triggers
 adminresolvereport admin
-adminincentiverequests admin
 adminschemasuggestions admin
 blockuser admin
 reportcontent admin
-resolveincentiverequest admin
 resolveschemasuggestion admin
 suggestschemaitem admin
 unblockuser admin
 expirestalebookingrequests triggers
+sendnotices triggers
 verifyappletransaction billing
 appleoffereligibility billing
 appstorenotifications billing

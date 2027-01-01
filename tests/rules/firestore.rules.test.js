@@ -179,6 +179,15 @@ describe("user_profiles", () => {
     await assertSucceeds(updateDoc(doc(specCtx(), "user_profiles", SPEC), { appLanguage: "en" }));
     await assertFails(updateDoc(doc(spec2Ctx(), "user_profiles", SPEC2), { appLanguage: "ar" }));
   });
+  test("what the automatic notices read is the owner's to save, and what they sent is the server's (owner, 1 Jan 2027)", async () => {
+    await assertSucceeds(updateDoc(doc(specCtx(), "user_profiles", SPEC), { appLanguage: "en", noticeLevel: 1 }));
+    await assertSucceeds(updateDoc(doc(specCtx(), "user_profiles", SPEC), { listingStartedAt: Date.now() }));
+    await assertFails(updateDoc(doc(spec2Ctx(), "user_profiles", SPEC), { listingStartedAt: 1 }));
+    await assertSucceeds(setDoc(doc(specCtx(), "user_profiles", SPEC), { announcementsOff: true, updatedAt: 1 }, { merge: true }));
+    await assertFails(setDoc(doc(spec2Ctx(), "user_profiles", SPEC), { announcementsOff: false, updatedAt: 1 }, { merge: true }));
+    await assertFails(getDoc(doc(specCtx(), "notice_log", "x")));
+    await assertFails(setDoc(doc(specCtx(), "notice_log", "x"), { uid: SPEC }));
+  });
   test("the WhatsApp contact number stays editable", async () => {
     await assertSucceeds(updateDoc(doc(specCtx(), "user_profiles", SPEC), { phone: "+96179999999" }));
   });
@@ -312,7 +321,7 @@ describe("workspace_listings", () => {
     }
   });
   test("sales agent API collections are server-only, even for admins and the account they are about", async () => {
-    for (const [col, id] of [["sales_api_log", "c1"], ["sales_attributions", SPEC], ["sales_payments", "gp:GPA.1"], ["sales_invites", "i1"], ["sales_outbox", "gp:GPA.1"], ["sales_rate", "agent-1_2026121412"], ["sales_codes", "MAYA27"], ["incentive_requests", SPEC]]) {
+    for (const [col, id] of [["sales_api_log", "c1"], ["sales_attributions", SPEC], ["sales_payments", "gp:GPA.1"], ["sales_invites", "i1"], ["sales_outbox", "gp:GPA.1"], ["sales_rate", "agent-1_2026121412"], ["sales_codes", "MAYA27"], ["incentive_requests", SPEC], ["incentive_passes", "h1"]]) {
       await assertFails(getDoc(doc(specCtx(), col, id)));
       await assertFails(setDoc(doc(specCtx(), col, id), { uid: SPEC, agentId: "agent-1" }));
       await assertFails(getDoc(doc(adminCtx(), col, id)));

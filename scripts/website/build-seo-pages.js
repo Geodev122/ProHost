@@ -1,14 +1,14 @@
 #!/usr/bin/env node
-// Builds the pro-host.tech search landing pages (English + Arabic) from seo-pages.js into public/.
+// Builds the pro-host.tech pages into public/: the home page in English and Arabic (home.js) and the search landing pages (seo-pages.js).
 // Run after editing copy:  node scripts/website/build-seo-pages.js
 const fs = require("fs");
 const path = require("path");
-const { PAGES, AR, LEGACY_SLUGS } = require("./seo-pages");
+const { PAGES, LEGACY_SLUGS } = require("./seo-pages");
+const homeTop = require("./home-top");
+const { home } = require("./home");
 
 const SITE = "https://pro-host.tech";
 const PUB = path.join(__dirname, "..", "..", "public");
-/** Cache-busting version of /home3d.css and /home3d.js (the interactive building on / and /ar); bump it with every change to them. */
-const HOME3D_VERSION = "20261210";
 const PLAY = "https://play.google.com/store/apps/details?id=app.geonajjar.prohost";
 const APP_STORE = "https://apps.apple.com/app/id6831983164";
 const APPLE_APP_ID = "6831983164";
@@ -24,15 +24,15 @@ const getUrl = (medium, slug) => `/get?utm_source=website&amp;utm_medium=${mediu
 const PLAY_SVG = `<svg width="26" height="28" viewBox="0 0 26 28" aria-hidden="true"><path d="M1.2.5 14.6 14 1.2 27.5c-.5-.3-.8-.9-.8-1.6V2.1c0-.7.3-1.3.8-1.6z" fill="#00D7FE"/><path d="M19.1 9.5 14.6 14 1.2.5c.2-.1.4-.2.7-.2.3 0 .6.1.9.2l16.3 9z" fill="#00F076"/><path d="M19.1 18.5 2.8 27.7c-.3.2-.6.2-.9.2-.3 0-.5-.1-.7-.2L14.6 14l4.5 4.5z" fill="#FF3A44"/><path d="M24.6 14c0 .6-.3 1.2-.9 1.5l-4.6 3L14.6 14l4.5-4.5 4.6 3c.6.3.9.9.9 1.5z" fill="#FFD500"/></svg>`;
 const APPLE_SVG = `<svg width="24" height="28" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>`;
 /** The two store badges (same `.play` style); both go to the smart link /get, which sends each phone to its store. */
-const storeBadges = (href, ar) =>
-  `<a class="play" href="${href}" aria-label="${ar ? "حمّل ProHost من Google Play" : "Get ProHost on Google Play"}">${PLAY_SVG}<span><small>GET IT ON</small><b>Google Play</b></span></a>\n      <a class="play" href="${href}" aria-label="${ar ? "حمّل ProHost من App Store" : "Download ProHost on the App Store"}">${APPLE_SVG}<span><small>DOWNLOAD ON THE</small><b>App Store</b></span></a>`;
+const storeBadges = (href) =>
+  `<a class="play" href="${href}" aria-label="Get ProHost on Google Play">${PLAY_SVG}<span><small>GET IT ON</small><b>Google Play</b></span></a>\n      <a class="play" href="${href}" aria-label="Download ProHost on the App Store">${APPLE_SVG}<span><small>DOWNLOAD ON THE</small><b>App Store</b></span></a>`;
 
 const ORG = { "@type": "Organization", "@id": `${SITE}/#org`, name: "ProHost", url: `${SITE}/`, logo: `${SITE}/logo.png`, email: "admin@pro-host.tech",
   sameAs: [PLAY, APP_STORE] };
 
 const WEBSITE = { "@type": "WebSite", "@id": `${SITE}/#site`, url: `${SITE}/`, name: "ProHost", inLanguage: ["en", "ar"], publisher: { "@id": `${SITE}/#org` } };
 
-function head({ lang, dir, title, description, keywords, canonical, image, imageAlt, ld, alternates, robots, extraHead }) {
+function head({ lang, dir, title, description, keywords, canonical, image, imageAlt, ld, alternates, robots }) {
   return `<!DOCTYPE html>
 <html lang="${lang}"${dir ? ` dir="${dir}"` : ""}>
 <head>
@@ -66,29 +66,29 @@ ${(alternates || []).map(([hl, href]) => `<link rel="alternate" hreflang="${hl}"
 <link rel="icon" type="image/png" href="/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600${lang === "ar" ? "&family=Cairo:wght@400;600;700;800" : ""}&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/landing.css">${extraHead || ""}
+<link rel="stylesheet" href="/landing.css">
 <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": ld })}</script>
 </head>`;
 }
 
-const header = (ar) => `<header class="top"><div class="wrap nav">
-  <a class="brand" href="${ar ? "/ar" : "/"}" aria-label="ProHost"><img class="mark" src="/logo.png" alt="ProHost logo" width="34" height="34"><span>Pro<i>Host</i></span></a>
-  <nav aria-label="${ar ? "القائمة" : "Main"}">${ar
-    ? `<a href="#rooms">المساحات</a><a href="#how">كيف يعمل</a><a href="#hosts">لأصحاب المساحات</a><a href="#faq">أسئلة</a><a href="/" hreflang="en" lang="en">English</a>`
-    : `<a href="/clinic-room-rental">Clinics</a><a href="/therapy-room-rental">Therapy rooms</a><a href="/meeting-room-rental">Meeting rooms</a><a href="/list-your-space">List your space</a><a href="/ar" hreflang="ar" lang="ar">العربية</a>`}</nav>
-  <a class="btn btn-orange" href="/get?utm_source=website&amp;utm_medium=header&amp;utm_campaign=seo">${ar ? "حمّل التطبيق" : "Get the app"}</a>
+/** What home-top.json has on for the footers ("" while it is off). */
+const TOP = homeTop.pieces(false, "", "");
+const header = () => `<header class="top"><div class="wrap nav">
+  <a class="brand" href="/" aria-label="ProHost"><img class="mark" src="/logo.png" alt="ProHost logo" width="34" height="34"><span>Pro<i>Host</i></span></a>
+  <nav aria-label="Main"><a href="/clinic-room-rental">Clinics</a><a href="/therapy-room-rental">Therapy rooms</a><a href="/meeting-room-rental">Meeting rooms</a><a href="/list-your-space">List your space</a><a href="/ar" hreflang="ar" lang="ar">العربية</a></nav>
+  <a class="btn btn-orange" href="/get?utm_source=website&amp;utm_medium=header&amp;utm_campaign=seo">Get the app</a>
 </div></header>`;
 
-function footer(ar) {
+function footer() {
   const links = PAGES.map((p) => `<a href="/${p.slug}">${NAV_LABEL[p.slug]}</a>`).join("");
   return `<footer class="site"><div class="wrap">
   <div class="foot">
     <div style="max-width:340px"><a class="brand" href="/"><img class="mark" src="/logo.png" alt="" width="34" height="34"><span>Pro<i>Host</i></span></a>
-      <p style="margin-top:.8rem">${ar ? "احجز وأجّر العيادات وغرف العلاج والمكاتب ومساحات العمل المشتركة وقاعات التدريب والاجتماعات، بالساعة أو بالدوام أو باليوم أو بالشهر أو حسب عدد المشاركين." : "Rent and book clinics, therapy rooms, offices, coworking spaces, classrooms and meeting rooms, by the hour, shift, day, month or per attendee."}</p></div>
-    <nav aria-label="Popular searches" class="fcol"><b>${ar ? "مساحات" : "Find a space"}</b>${links}<a href="/ar" lang="ar">العربية</a></nav>
-    <nav aria-label="Company" class="fcol"><b>ProHost</b><a href="/">Home</a><a href="/#premium">Premium</a><a href="/#contact">Contact</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Use</a><a href="/delete-account">Delete account</a></nav>
+      <p style="margin-top:.8rem">Rent and book clinics, therapy rooms, offices, coworking spaces, classrooms and meeting rooms, by the hour, shift, day, month or per attendee.</p></div>
+    <nav aria-label="Popular searches" class="fcol"><b>Find a space</b>${links}<a href="/ar" lang="ar">العربية</a></nav>
+    <nav aria-label="Company" class="fcol"><b>ProHost</b><a href="/">Home</a><a href="/#premium">Premium</a>${TOP.footer}<a href="/#contact">Contact</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Use</a><a href="/delete-account">Delete account</a></nav>
   </div>
-  <div class="copy"><span>© 2026 ProHost, operated by <span lang="ar" dir="rtl">جورج خليل النجار</span> (Georges Khalil El Najjar) · admin@pro-host.tech</span></div>
+  <div class="copy"><span>© 2027 ProHost, operated by <span lang="ar" dir="rtl">جورج خليل النجار</span> (Georges Khalil El Najjar) · admin@pro-host.tech</span></div>
 </div></footer>`;
 }
 
@@ -109,7 +109,7 @@ function page(p) {
   const html = `${head({ lang: "en", title: p.title, description: p.description, keywords: p.keywords, canonical: url, image, imageAlt: p.imgAlt, ld,
     alternates: [["en", url], ["ar", `${SITE}/ar`], ["x-default", url]] })}
 <body>
-${header(false)}
+${header()}
 <main>
 <nav class="crumbs wrap" aria-label="Breadcrumb"><a href="/">ProHost</a> <span aria-hidden="true">›</span> <span>${NAV_LABEL[p.slug]}</span></nav>
 <section class="hero"><div class="wrap hero-grid">
@@ -118,10 +118,10 @@ ${header(false)}
     <h1>${p.h1}</h1>
     <p class="lead">${p.lead}</p>
     <div class="ctas">
-      ${storeBadges(getUrl("hero", p.slug), false)}
+      ${storeBadges(getUrl("hero", p.slug))}
       <a class="btn btn-outline" href="${hosts ? "/#contact" : "#how"}">${hosts ? "Talk to our team" : "How it works"}</a>
     </div>
-    <ul class="ticks">${(hosts ? ["Monthly or yearly Premium", "No booking commission", "Cancel anytime in your store"] : ["Free for professionals", "Phone-verified community", "Live availability"]).map((t) => `<li>${t}</li>`).join("")}</ul>
+    <ul class="ticks">${(hosts ? ["Monthly or yearly Premium", "No booking commission", "Cancel anytime in your store"] : ["By the hour, shift, day or month", "Live availability", "On Google Play and the App Store"]).map((t) => `<li>${t}</li>`).join("")}</ul>
   </div>
   <img class="hero-img" src="/img/${p.img}.jpg" alt="${esc(p.imgAlt)}" width="640" height="800" fetchpriority="high">
 </div></section>
@@ -136,8 +136,8 @@ ${header(false)}
   <ol class="steps">${(hosts
     ? [["List your space", "Add photos, rooms, amenities and opening hours. Your listing appears on the ProHost map for professionals nearby."],
        ["Set how each room is rented", `Choose ${p.modes.join(", ").toLowerCase()} pricing, room by room, and change prices whenever you need.`],
-       ["Accept requests", "Requests land in one inbox with every detail. Accept in a tap, talk on WhatsApp, and your availability updates itself."]]
-    : [["Search the map", "Open ProHost, filter by space type, room and pricing formula, and see what is available in your area."],
+       ["Accept requests", "Requests land in one inbox with every detail. Accept, talk on WhatsApp, and your availability updates itself."]]
+    : [["Search the map", "Open ProHost, filter by date, space type, room and pricing formula, and see what is available in your area."],
        ["Pick your slots", "Open a room, check its live availability and choose the days and hours you need. The total is shown before you send."],
        ["Get confirmed", "The host accepts your request in the app. Track it in My Rentals, message the host on WhatsApp and add payment reminders."]])
     .map(([t, d]) => `<li><h3>${t}</h3><p>${d}</p></li>`).join("")}</ol>
@@ -148,7 +148,7 @@ ${header(false)}
   <div><span class="eyebrow">${hosts ? "Who lists on ProHost" : "Who books on ProHost"}</span><h2 class="h2s">${hosts ? "Built for every kind of space" : "Made for independent professionals"}</h2>
     <ul class="list">${p.who.map((w) => `<li>${w}</li>`).join("")}</ul></div>
   <div><span class="eyebrow">Where</span><h2 class="h2s">${hosts ? "Found by professionals near your space" : "Spaces near you"}</h2>
-    <p class="muted">${hosts ? "Every listing appears on a live map, so professionals searching in your area see your rooms and their live availability." : "Every listing appears on a live map. Search your area, filter by space type and pricing, and see which rooms are free right now."}</p>
+    <p class="muted">${hosts ? "Every listing appears on a live map, so professionals searching in your area find your rooms and open their live availability." : "Every listing appears on a live map. Search your area, filter by date, space type and pricing, and see which rooms are free then."}</p>
     <p class="fine" style="margin-top:.8rem">Availability changes daily. Open the map in the app to see the spaces listed near you right now.</p></div>
 </div></section>
 
@@ -159,97 +159,22 @@ ${header(false)}
 
 <section><div class="wrap">
   <div class="final"><div><h2>${hosts ? "List your space on ProHost." : "Find your next room on ProHost."}</h2>
-    <p>${hosts ? "Publish your rooms with ProHost Premium, monthly or yearly, billed by Google Play or the App Store. Your store shows the price before you confirm; cancel anytime in your store." : "Free to download and free to book, on Google Play and the App Store. Search the map, check live availability and send your request in minutes."}</p></div>
+    <p>${hosts ? "Publish your rooms with ProHost Premium, monthly or yearly, billed by Google Play or the App Store. Your store shows the price before you confirm; cancel anytime in your store." : "On Google Play and the App Store. Search the map, check live availability and send your request in minutes."}</p></div>
     <a class="btn btn-white" href="${getUrl("final", p.slug)}">${hosts ? "Get ProHost Premium" : "Get the ProHost app"}</a></div>
   <div class="related"><b>Related:</b> ${p.related.map((s) => `<a href="/${s}">${esc(strip(bySlug[s].h1))}</a>`).join("")}</div>
 </div></section>
 </main>
-${footer(false)}
+${footer()}
 </body>
 </html>
 `;
   fs.writeFileSync(path.join(PUB, `${p.slug}.html`), html);
 }
 
-function arabic() {
-  const url = `${SITE}/ar`;
-  const faq = [
-    ["هل يمكنني استئجار عيادة لبضع ساعات فقط في الأسبوع؟", "نعم. كثير من العيادات على ProHost معروضة بالدوام أو بالساعة، فتحجز مثلاً صباح الاثنين والخميس فقط، ويظهر لك المجموع قبل إرسال الطلب."],
-    ["هل الحجز مجاني للمهنيين؟", "نعم. البحث والحجز على ProHost مجانيان للمهنيين، وتدفع ثمن الغرفة مباشرة لصاحب المساحة."],
-    ["هل ProHost متاح على iPhone؟", "نعم. ProHost متاح على App Store لأجهزة iPhone وعلى Google Play لأجهزة Android. حمّله من pro-host.tech/get."],
-    ["كيف أتواصل مع صاحب المساحة؟", "من صفحة المساحة اضغط على زر واتساب لتسأل عن التجهيزات أو الموقف قبل الحجز، من دون أن يُنشر رقم صاحب المساحة."],
-    ["كم يكلّف عرض مساحتي على ProHost؟", "نشر المساحات وإدارتها جزء من اشتراك ProHost Premium الشهري أو السنوي عبر Google Play أو App Store. اختر Premium · إعلان واحد أو Premium · إعلانات غير محدودة. يعرض المتجر السعر بعملتك قبل التأكيد، ويمكنك الإلغاء في أي وقت من المتجر."],
-    ["هل يأخذ ProHost عمولة على الحجوزات؟", "لا. ProHost لا يأخذ عمولة ولا يعالج المدفوعات بينك وبين المهني، وتتفقان على الدفع مباشرة."],
-  ];
-  const ld = [ORG, WEBSITE,
-    { "@type": "WebPage", "@id": `${url}#page`, url, name: AR.title, description: AR.description, inLanguage: "ar", isPartOf: { "@id": `${SITE}/#site` } },
-    { "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }];
-  const rooms = [
-    ["medical", "عيادات للايجار بالساعة أو بالدوام", "للأطباء وأطباء الأسنان وأخصائيي التغذية والعلاج الفيزيائي: غرف عيادات داخل مراكز طبية وعيادات خاصة."],
-    ["therapy", "غرف علاج نفسي واستشارات", "للمعالجين النفسيين والمستشارين والمدرّبين: غرف هادئة وخاصة تحجزها لساعات جلساتك فقط."],
-    ["meeting", "قاعات اجتماعات ومؤتمرات", "قاعات في فنادق ومراكز أعمال ومساحات عمل مشتركة، بالساعة أو باليوم أو حسب عدد المشاركين."],
-    ["classroom", "قاعات تدريب وصفوف", "للمدرّبين ومراكز الدورات: صفوف متاحة في المساء وعطلة نهاية الأسبوع، مع تسعير حسب عدد المتدرّبين."],
-    ["cowork", "مساحات عمل مشتركة (كووركينغ)", "للمستقلين والعاملين عن بُعد والشركات الناشئة: مقعد ليوم واحد أو مكتب ثابت بالشهر، مع إنترنت وكهرباء احتياطية."],
-    ["office", "مكاتب خاصة ومكاتب مشتركة", "للمستقلين والاستشاريين والفرق الصغيرة: مكتب باليوم أو مقعد بالشهر من دون عقد طويل."],
-  ];
-  const html = `${head({ lang: "ar", dir: "rtl", title: AR.title, description: AR.description, keywords: AR.keywords, canonical: url, image: `${SITE}/img/og-hero.jpg`, imageAlt: "ProHost: تأجير العيادات والمكاتب والقاعات بالساعة", ld,
-    alternates: [["ar", url], ["en", `${SITE}/`], ["x-default", `${SITE}/`]], extraHead: `\n<link rel="stylesheet" href="/home3d.css?v=${HOME3D_VERSION}">` })}
-<body class="rtl">
-${header(true)}
-<main>
-<section class="hero"><div class="wrap hero-grid">
-  <div>
-    <span class="eyebrow">للمهنيين ولأصحاب المساحات</span>
-    <h1>عيادة أو مكتب أو قاعة… <em>بالساعة</em> أو بالدوام أو بالشهر</h1>
-    <p class="lead">ProHost تطبيق لحجز وتأجير مساحات العمل: عيادات، غرف علاج نفسي، مكاتب، مساحات عمل مشتركة، وقاعات اجتماعات وتدريب. احجز الوقت الذي تحتاجه فقط، أو اعرض غرفك الفارغة واربح منها.</p>
-    <div class="ctas">
-      ${storeBadges("/get?utm_source=website&amp;utm_medium=hero&amp;utm_campaign=seo_ar", true)}
-      <a class="btn btn-outline" href="#hosts">لأصحاب المساحات</a>
-    </div>
-    <ul class="ticks"><li>مجاني للمهنيين</li><li>أرقام هاتف موثّقة</li><li>توفّر مباشر من دون حجز مزدوج</li></ul>
-  </div>
-  <div class="hero-visual b3-panel" data-building>
-    <!-- /home3d.js puts the interactive 3D building here (the same one as the English home page); without JS the photo stays. -->
-    <img class="hero-img" src="/img/clinic.jpg" alt="غرفة عيادة للايجار بالساعة عبر ProHost" width="640" height="800" loading="lazy">
-  </div>
-</div></section>
-
-<section id="rooms"><div class="wrap">
-  <div class="sec-head"><span class="eyebrow">ماذا تجد على ProHost</span><h2>مساحات عمل لكل مهنة</h2></div>
-  <div class="cards3">${rooms.map(([img, t, d]) => `<article class="rcard"><img src="/img/${img}.jpg" alt="${esc(t)}" width="640" height="800" loading="lazy"><div><h3>${t}</h3><p>${d}</p></div></article>`).join("")}</div>
-</div></section>
-
-<section id="how" class="white"><div class="wrap">
-  <div class="sec-head"><span class="eyebrow">كيف يعمل</span><h2>من البحث إلى الحجز المؤكد بثلاث خطوات</h2></div>
-  <ol class="steps"><li><h3>ابحث على الخريطة</h3><p>افتح ProHost وفلتر حسب نوع المساحة والغرفة وطريقة التسعير، وشاهد ما هو متاح في منطقتك.</p></li>
-    <li><h3>اختر أوقاتك</h3><p>افتح الغرفة، تحقق من التوفّر المباشر، واختر الأيام والساعات. يظهر المجموع قبل الإرسال.</p></li>
-    <li><h3>احصل على التأكيد</h3><p>يقبل صاحب المساحة طلبك في التطبيق. تابعه في «إيجاراتي» وتواصل عبر واتساب وأضف تذكيرات الدفع.</p></li></ol>
-  <div class="modes"><b>طرق الإيجار:</b> <span class="chip">بالساعة</span><span class="chip">بالدوام</span><span class="chip">باليوم</span><span class="chip">بالشهر</span><span class="chip">حسب عدد المشاركين</span></div>
-</div></section>
-
-<section id="hosts"><div class="wrap two">
-  <div><span class="eyebrow">لأصحاب المساحات</span><h2 class="h2s">غرفك فارغة جزءاً من الأسبوع؟ أجّرها.</h2>
-    <p class="muted">مراكز طبية وعيادات خاصة وعيادات علاج نفسي ومساحات عمل مشتركة ومراكز تدريب وفنادق ومكاتب تعرض غرفها على ProHost لتملأ الساعات الفارغة مع مهنيين موثّقين. خمس طرق للتأجير لكل غرفة، صندوق طلبات واحد، توفّر مباشر يمنع الحجز المزدوج، وتغيير الأسعار في أي وقت مع إشعار المستأجرين تلقائياً.</p>
-    <a class="btn btn-orange" style="margin-top:1rem" href="/get?utm_source=website&amp;utm_medium=hosts_ar&amp;utm_campaign=seo_ar">اعرض مساحتك مع ProHost Premium</a></div>
-  <div><span class="eyebrow">الموقع</span><h2 class="h2s">مساحات قريبة منك</h2>
-    <p class="muted">تظهر كل مساحة على خريطة مباشرة، فتبحث في منطقتك وتفلتر حسب نوع المساحة وطريقة التسعير، وترى الغرف المتاحة الآن.</p>
-    <p class="fine" style="margin-top:.8rem">يتغيّر التوفّر يومياً. افتح الخريطة في التطبيق لترى المساحات المعروضة قربك الآن.</p></div>
-</div></section>
-
-<section id="faq" class="white"><div class="wrap">
-  <div class="sec-head center"><span class="eyebrow">أسئلة شائعة</span><h2>أسئلة وأجوبة</h2></div>
-  <div class="faq">${faq.map(([q, a], i) => `<details${i ? "" : " open"}><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>
-</div></section>
-
-<section><div class="wrap"><div class="final"><div><h2>حمّل ProHost اليوم</h2><p>مجاني للتنزيل ومجاني للحجز، على Google Play وApp Store. ولأصحاب المساحات: ProHost Premium باشتراك شهري أو سنوي.</p></div>
-  <a class="btn btn-white" href="/get?utm_source=website&amp;utm_medium=final&amp;utm_campaign=seo_ar">حمّل التطبيق</a></div></div></section>
-</main>
-${footer(true)}
-<script src="/home3d.js?v=${HOME3D_VERSION}" defer></script>
-</body>
-</html>
-`;
-  fs.writeFileSync(path.join(PUB, "ar.html"), html);
+/** / and /ar: one page, home.js, in both languages. */
+function homePages() {
+  const kit = { SITE, PLAY, APP_STORE, APPLE_APP_ID, esc, ORG, WEBSITE, PLAY_SVG, APPLE_SVG };
+  for (const [ar, file] of [[false, "index.html"], [true, "ar.html"]]) fs.writeFileSync(path.join(PUB, file), home(ar, kit, homeTop));
 }
 
 /** /partner: the strategic-partner offer linked from the introduction email. Not in the sitemap and noindex: it is shared by link. */
@@ -274,7 +199,7 @@ function partner() {
   const html = `${head({ lang: "en", title, description, keywords: "ProHost strategic partner, ProHost sponsor, ProHost partnership", canonical: url, image: `${SITE}/img/og/partner.jpg`, imageAlt: "ProHost strategic partner offer", ld,
     alternates: [["en", url], ["x-default", url]], robots: "noindex, follow" })}
 <body>
-${header(false)}
+${header()}
 <main>
 <section class="hero"><div class="wrap hero-grid">
   <div>
@@ -329,7 +254,7 @@ ${header(false)}
 <section><div class="wrap"><div class="final"><div><h2>Interested in being our partner?</h2><p>Send the form above and we will set up a call.</p></div>
   <a class="btn btn-white" href="#enquiry">Send a partner enquiry</a></div></div></section>
 </main>
-${footer(false)}
+${footer()}
 <script>
 (function () {
   var BASE = "https://europe-west1-prohost-f766f.cloudfunctions.net/", form = document.getElementById("partnerForm"), st = document.getElementById("pf_status");
@@ -368,9 +293,9 @@ function listYourOffice() {
   const T = {
     eyebrow: ["For practitioners with their own office", "للمختصّين الذين يملكون مكتبًا"],
     h1: ["Your office sits empty between sessions?", "مكتبك فارغ بين جلساتك؟"],
-    lead: ["Psychologists, life coaches, therapists and other practitioners: list your office on ProHost and rent it by the hour to verified professionals. You choose the hours and the price.", "أخصائيون نفسيون، مدرّبو حياة، معالجون وغيرهم: اعرض مكتبك على ProHost وأجّره بالساعة لمختصّين موثّقين. أنت تختار الساعات والسعر."],
-    t1: ["Rent by the hour, shift or day", "تأجير بالساعة أو بالدوام أو باليوم"],
-    t2: ["Requests come to you on WhatsApp", "تصلك الطلبات على واتساب"],
+    lead: ["Psychologists, life coaches, therapists and other practitioners: list your office on ProHost and rent it by the hour to other professionals. You choose the hours and the price.", "أخصائيون نفسيون، مدرّبو حياة، معالجون وغيرهم: اعرض مكتبك على ProHost وأجّره بالساعة لمختصّين آخرين. أنت تختار الساعات والسعر."],
+    t1: ["Rent by the hour, shift or day", "تأجير بالساعة أو بالمناوبة أو باليوم"],
+    t2: ["You accept every request in the app", "تقبل كل طلب في التطبيق"],
     t3: ["Turn empty hours into revenue", "حوّل الساعات الفارغة إلى دخل"],
     formTitle: ["Interested? Leave your details", "مهتم؟ اترك بياناتك"],
     formSub: ["Our team will contact you on WhatsApp to set up your listing.", "سيتواصل معك فريقنا على واتساب لإعداد إعلانك."],
@@ -389,11 +314,16 @@ function listYourOffice() {
     s3: ["Professionals book your hours", "المختصّون يحجزون ساعاتك"], s3d: ["You accept each request in the ProHost app.", "تقبل كل طلب من تطبيق ProHost."],
   };
   const tx = (k) => `<span data-t="${k}">${T[k][0]}</span>`;
+  // The header and footer, shared with the English pages, change language with the rest of this page.
+  const shell = [["Clinics", "عيادات"], ["Therapy rooms", "غرف علاج"], ["Meeting rooms", "قاعات اجتماعات"], ["List your space", "اعرض مساحتك"], ["Get the app", "حمّل التطبيق"], ["Find a space", "ابحث عن مساحة"], ["Clinic rooms", "عيادات"], ["Training rooms", "قاعات تدريب"], ["Coworking spaces", "مساحات عمل مشتركة"], ["Offices & desks", "مكاتب"], ["Home", "الصفحة الرئيسية"], ["Contact", "تواصل معنا"], ["Privacy Policy", "سياسة الخصوصية"], ["Terms of Use", "شروط الاستخدام"], ["Delete account", "حذف الحساب"],
+    ["Rent and book clinics, therapy rooms, offices, coworking spaces, classrooms and meeting rooms, by the hour, shift, day, month or per attendee.", "تأجير وحجز العيادات وغرف العلاج والمكاتب ومساحات العمل المشتركة والصفوف وقاعات الاجتماعات، بالساعة أو بالمناوبة أو باليوم أو بالشهر أو لكل شخص."]];
+  shell.forEach((pair, i) => { T["x" + i] = pair; });
+  const both = (html) => shell.reduce((h, [en], i) => h.split(`>${en}<`).join(`>${tx("x" + i)}<`), html);
   const profs = [["Psychologist", "أخصائي نفسي"], ["Life coach", "مدرّب حياة"], ["Therapist", "معالج"], ["Nutritionist", "أخصائي تغذية"], ["Physiotherapist", "معالج فيزيائي"], ["Other", "غير ذلك"]];
   const html = `${head({ lang: "en", title, description, keywords: "list your office, rent office by the hour, therapy room rental, ProHost", canonical: url, image: `${SITE}/img/og-hero.jpg`, imageAlt: "ProHost: list your office by the hour", ld: [ORG, WEBSITE],
     alternates: [["en", url], ["x-default", url]], robots: "noindex, follow" })}
 <body>
-${header(false)}
+${both(header())}
 <main>
 <section class="hero"><div class="wrap hero-grid">
   <div>
@@ -429,7 +359,7 @@ ${header(false)}
   </ol>
 </div></section>
 </main>
-${footer(false)}
+${both(footer())}
 <script>
 (function () {
   var T = ${JSON.stringify(Object.fromEntries(Object.entries(T).map(([k, v]) => [k, v[1]])))};
@@ -476,10 +406,10 @@ ${footer(false)}
 }
 
 PAGES.forEach(page);
-arabic();
+homePages();
 partner();
 listYourOffice();
 // A retired slug must not linger as a static file: firebase.json 301-redirects it to the new page.
 Object.keys(LEGACY_SLUGS).forEach((old) => { const f = path.join(PUB, `${old}.html`); if (fs.existsSync(f)) { fs.unlinkSync(f); console.log(`removed retired page ${old}.html`); } });
-console.log(`built ${PAGES.length} English pages + /ar + /partner + /list-your-office`);
+console.log(`built ${PAGES.length} English pages + / and /ar + /partner + /list-your-office`);
 module.exports = { PAGES, LEGACY_SLUGS };

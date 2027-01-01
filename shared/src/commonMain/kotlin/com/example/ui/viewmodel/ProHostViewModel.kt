@@ -437,17 +437,20 @@ class ProHostViewModel(
     fun refreshIncentiveProgram() {
         val uid = currentUser.value?.id ?: return
         viewModelScope.launch {
-            functionsClient.incentiveProgram(apply = false).onSuccess { if (currentUser.value?.id == uid) _incentiveProgram.value = it }
+            functionsClient.incentiveProgram(start = false).onSuccess { if (currentUser.value?.id == uid) _incentiveProgram.value = it }
         }
     }
 
-    /** Sends the request to join; [done] says whether ProHost has it. */
-    fun applyToIncentiveProgram(done: (sent: Boolean) -> Unit) {
+    /**
+     * The request is one page for everybody, from the app, the website or a shared link: [done] gets its address, with this account's
+     * details filled in. Null when it couldn't be asked; an account whose request is already with ProHost gets the card's new state instead.
+     */
+    fun startIncentiveRequest(done: (url: String?) -> Unit) {
         val uid = currentUser.value?.id
         viewModelScope.launch {
-            val reply = functionsClient.incentiveProgram(apply = true).getOrNull()
-            if (reply != null && currentUser.value?.id == uid) _incentiveProgram.value = reply
-            done(reply != null && reply.status != com.example.data.sales.IncentiveStatus.NONE)
+            val reply = functionsClient.incentiveProgram(start = true).getOrNull()?.takeIf { currentUser.value?.id == uid }
+            if (reply != null) _incentiveProgram.value = reply.copy(url = null)
+            done(reply?.url)
         }
     }
 
@@ -458,6 +461,12 @@ class ProHostViewModel(
     /** The app's language tag ("ar", "ar-LB", "en-US"…), from the shell. */
     fun appLanguageChanged(languageTag: String) {
         appLanguage.value = if (languageTag.substringBefore('-').lowercase() == "ar") "ar" else "en"
+    }
+
+    /** A host opened the wizard for a new place. Nothing is shown, and a failure changes nothing for the host. */
+    fun noteListingStarted() {
+        val user = currentUser.value?.takeIf { it.role == UserRole.PRO_HOST } ?: return
+        viewModelScope.launch { runCatching { repository.noteListingStarted(user.id) } }
     }
 
     init {
@@ -894,6 +903,21 @@ class ProHostViewModel(
             com.example.analytics.AnalyticsTracker.profilePhotoUpload(false, "requirements")
             reportFailure(e, "the_photo_couldn_t_be_uploaded_please_try")
             sharedText("the_photo_couldn_t_be_uploaded_please_try")
+        }
+    }
+
+    /** Profile > Notifications: news about ProHost on or off. */
+    fun setAnnouncements(on: Boolean) {
+        viewModelScope.launch {
+            val saved = try {
+                savedOrQueued { repository.setAnnouncements(on) }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                reportFailure(e, "couldn_t_save_that_please_try_again")
+                false
+            }
+            if (!saved) UiMessages.show(sharedText("couldn_t_save_that_please_try_again"))
         }
     }
 

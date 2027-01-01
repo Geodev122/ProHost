@@ -79,7 +79,7 @@
     <string name="booking_request_x_declined_space_hours_rem">Booking Request #%1$s Declined. Space hours remain available.</string>
     <string name="bookings">Bookings</string>
     <string name="browse_and_book_verified_spaces">Browse and book verified spaces</string>
-    <string name="browsing_and_booking_workspaces_is_free_pr">Browsing and booking workspaces is free. ProHost Premium is needed only to publish listings.</string>
+    <string name="browsing_and_booking_workspaces_is_free_pr">ProHost Premium is needed only to publish listings, not to browse or book.</string>
     <string name="by_specialists">By Specialists</string>
     <string name="can_t_accept_x_it_overlaps_accepted_bookin">Can\'t accept %1$s — it overlaps accepted booking %2$s\u0020</string>
     <string name="can_t_reach_server">Can\'t reach server</string>
@@ -813,7 +813,6 @@
     <string name="keep">Keep</string>
     <string name="keeps_x_old_price">Keeps %1$s — old price.</string>
     <string name="let_s_discuss_onboarding_and_walk_through">Let\'s discuss onboarding and walk-through details.</string>
-    <string name="license_id_verified">License / ID Verified</string>
     <string name="list">List</string>
     <string name="list_your_space_set_subdivisions_choose_re">List your space, set subdivisions, choose renting modal, and keep your business active.</string>
     <string name="live">Live</string>
@@ -978,9 +977,6 @@
     <string name="until_x">Until %1$s</string>
     <string name="verification_did_not_return_a_valid_sessio">Verification did not return a valid session. Please try again.</string>
     <string name="verification_email_sent_check_your_inbox">Verification email sent. Check your inbox.</string>
-    <string name="verified_listing">Verified Listing</string>
-    <string name="verified_space_host">Verified space host</string>
-    <string name="verified_status">Verified Status</string>
     <string name="welcome_back_x_2">Welcome back, %1$s!</string>
     <string name="whole_space">Whole Space</string>
     <string name="whole_space_2">Whole space</string>
@@ -1311,7 +1307,7 @@
     <string name="notifications_blocked_message">Notifications are turned off for ProHost. Open Settings and allow notifications so you don\'t miss booking requests.</string>
     <string name="launch_location_prompt_message">Used to show spaces near you and to centre the map on where you are. ProHost never tracks your location.</string>
     <string name="device_location_off_message">Location is turned off on this device. Turn it on in Settings › Privacy &amp; Security › Location Services to see spaces near you.</string>
-    <string name="agent_draft_banner_title">Your ProHost agent prepared a listing for you</string>
+    <string name="agent_draft_banner_title">A ProHost marketer prepared a listing for you</string>
     <string name="agent_draft_banner_body">Check it, change anything, then publish it.</string>
     <string name="agent_draft_banner_action">Review</string>
     <!-- Download my data (E13, owner OK 3 Dec 2026) -->
@@ -1395,7 +1391,7 @@
     <string name="incentive_pending_title">Your request is with ProHost</string>
     <string name="incentive_pending_body">We review every request to join the incentive program. You\'ll see the answer here.</string>
     <string name="incentive_accepted_title">Your request was accepted</string>
-    <string name="incentive_accepted_body">ProHost will contact you about the next steps to join the incentive program.</string>
+    <string name="incentive_accepted_body">Check your email: the link to the course is there. After you pass it, you get your account, code and link.</string>
     <string name="incentive_declined_title">Your request wasn\'t accepted</string>
     <string name="incentive_declined_body">We can\'t add you to the incentive program for now. If you have a question, contact support.</string>
     <string name="incentive_sheet_title">ProHost incentive program</string>
@@ -1404,18 +1400,18 @@
     <string name="incentive_point_code_body">If you\'re accepted, you get a personal code and link to share with people who could use ProHost.</string>
     <string name="incentive_point_paid_title">Paid on real payments only</string>
     <string name="incentive_point_paid_body">You earn when someone who joined with your code or link pays for a subscription. Downloads, sign-ups and free periods earn nothing.</string>
-    <string name="incentive_point_amount_title">No guaranteed income</string>
-    <string name="incentive_point_amount_body">There is no salary and no promised amount. Some members may earn nothing.</string>
+    <string name="incentive_point_amount_title">Results aren\'t guaranteed</string>
+    <string name="incentive_point_amount_body">No amount is promised. Some members may earn nothing.</string>
     <string name="incentive_point_member_title">You stay independent</string>
     <string name="incentive_point_member_body">You join as an independent member, not as an employee of ProHost.</string>
     <string name="incentive_point_honest_title">Honest sharing</string>
     <string name="incentive_point_honest_body">No fake accounts, and no payments or gifts for downloads, ratings or reviews.</string>
     <string name="incentive_point_next_title">What happens next</string>
-    <string name="incentive_point_next_body">ProHost reviews your request and can accept or decline it. Before you start, you read and sign the program\'s terms and take a short online course.</string>
-    <string name="incentive_data_note">Your name, email, phone number and city from your profile are sent to ProHost with the request.</string>
-    <string name="incentive_send">Send my request</string>
-    <string name="incentive_sending">Sending…</string>
-    <string name="incentive_try_again">Couldn\'t send your request. Please try again.</string>
+    <string name="incentive_point_next_body">You fill in and sign your request on ProHost\'s page. ProHost reviews it and can accept or decline it. If it\'s accepted, you take a short online course before you start.</string>
+    <string name="incentive_data_note">A secure page opens in your browser with your name, email, phone number and city already filled in. Your request goes to ProHost only when you sign it.</string>
+    <string name="incentive_send">Continue to my request</string>
+    <string name="incentive_sending">Opening…</string>
+    <string name="incentive_try_again">Couldn\'t open your request. Please try again.</string>
     <string name="saved_will_send_when_online">No internet right now. It\'s saved on this phone and will be sent when you\'re back online.</string>
     <string name="no_internet_try_again">No internet. Check your connection and try again.</string>
     <string name="err_network">Network error. Please check your connection and try again.</string>
@@ -1538,4 +1534,7 @@
     <string name="cancelled_by_prohost_x">Cancelled by ProHost: %1$s</string>
     <string name="plan_waits_in_store">Your plan is still open in the store, waiting for your payment or for you to resume it. Fix it there: a new plan here would be a second payment.</string>
     <string name="srv_price_changed_resend">The price changed. Please send a new request.</string>
+    <string name="choose_what_you_hear_from_us">Choose what you hear from us</string>
+    <string name="prohost_news">ProHost news</string>
+    <string name="prohost_news_hint">News about ProHost and new places in your city. Notifications about your bookings and your account don\'t change.</string>
 </resources>

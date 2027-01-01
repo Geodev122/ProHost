@@ -152,12 +152,13 @@ fun StatusBadge(
     customIcon: ImageVector? = null,
     shape: CornerBasedShape = MaterialTheme.shapes.small
 ) {
+    if (status == StatusBadgeType.VERIFIED) return VerifiedMark(modifier)
     val pro = MaterialTheme.proColors
     val scheme = MaterialTheme.colorScheme
     val (bg, text, defaultIcon, defaultText) = when (status) {
         StatusBadgeType.AVAILABLE -> Quad(pro.success, pro.onSuccess, Icons.Default.CheckCircle, sharedText("available"))
         StatusBadgeType.OCCUPIED -> Quad(pro.locked, pro.onLocked, Icons.Default.Lock, sharedText("occupied_booked"))
-        StatusBadgeType.VERIFIED -> Quad(pro.success, pro.onSuccess, Icons.Default.Verified, sharedText("license_id_verified"))
+        StatusBadgeType.VERIFIED -> Quad(pro.success, pro.onSuccess, Icons.Default.Verified, sharedText("verified"))
         StatusBadgeType.PENDING -> Quad(pro.warning, pro.onWarning, Icons.Default.HourglassTop, sharedText("pending_approval"))
         StatusBadgeType.MAINTENANCE -> Quad(scheme.onSurfaceVariant, scheme.surface, Icons.Default.Build, sharedText("maintenance_slot"))
         StatusBadgeType.CANCELLED -> Quad(scheme.error, scheme.onError, Icons.Default.Cancel, sharedText("cancelled_unavailable"))
@@ -192,6 +193,22 @@ fun StatusBadge(
             )
         }
     }
+}
+
+/**
+ * Verified, as an icon and never in words (owner, 1 Jan 2027). Screen readers still say "Verified". [onPhoto] puts it on a white disc,
+ * so it stays clear over any picture.
+ */
+@Composable
+fun VerifiedMark(modifier: Modifier = Modifier, size: Dp = 20.dp, onPhoto: Boolean = false) {
+    val disc = if (onPhoto) Modifier.background(Color.White, CircleShape).padding(3.dp) else Modifier
+    Icon(
+        Icons.Default.Verified,
+        contentDescription = appString(Res.string.verified),
+        // The disc is white in both themes, so the icon keeps the light theme's green there.
+        tint = if (onPhoto) com.example.ui.theme.StatusSuccessStrong else MaterialTheme.proColors.success,
+        modifier = modifier.then(disc).size(size)
+    )
 }
 
 private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
@@ -497,23 +514,13 @@ fun ProMemberAvatar(
             ProAvatar(initials = initials, isVerified = isVerified, size = size, imageUrl = imageUrl, modifier = Modifier)
 
             Column {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = name,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    if (isVerified) {
-                        Spacer(modifier = Modifier.width(Spacing.xs))
-                        Icon(
-                            Icons.Default.Verified,
-                            contentDescription = appString(Res.string.verified),
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
-                }
+                // No second mark beside the name: the tick on the photo already says verified.
+                Text(
+                    text = name,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
                 Text(
                     text = specialty,
                     style = MaterialTheme.typography.bodySmall,
@@ -1056,35 +1063,7 @@ fun WorkspaceCard(
                     contentScale = androidx.compose.ui.layout.ContentScale.Crop
                 )
             }
-            if (isVerified) {
-                Surface(
-                    color = MaterialTheme.proColors.successContainer,
-                    shape = MaterialTheme.shapes.small,
-                    border = BorderStroke(1.dp, MaterialTheme.proColors.success.copy(alpha = 0.5f)),
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(8.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Verified,
-                            contentDescription = null,
-                            tint = MaterialTheme.proColors.onSuccessContainer,
-                            modifier = Modifier.size(12.dp)
-                        )
-                        Text(
-                            text = appString(Res.string.verified),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.proColors.onSuccessContainer
-                        )
-                    }
-                }
-            }
+            if (isVerified) VerifiedMark(onPhoto = true, modifier = Modifier.align(Alignment.TopStart).padding(Spacing.sm))
             if (onToggleSave != null) {
                 Surface(
                     onClick = onToggleSave,

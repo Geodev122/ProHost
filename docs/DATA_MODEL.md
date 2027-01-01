@@ -146,13 +146,16 @@ the original `ig_*` collections and `app_config/instagram*`, plus an optional `i
   listings; publishing requires it), `adminHidden` + `adminHiddenPrevStatus` (server-only: admin Hide / Deactivate pauses the
   listing; Activate restores the previous status; the owner can't republish or clear it). Slots a pending or accepted booking
   uses are put back on any save (`listings/slotUsage.ts` ↔ `SlotUsage.kt`, `tests/vectors/slot-usage.json`).
+- `notice_log/{key}` (server-only): an automatic notice that was sent, `{ kind, uid, at }`; deleted with the account. `notice_places/{listingId}`
+  (server-only): when a place was first seen in Explore. `app_config/notices`: `{ on: { <name>: since millis } }`. On the profile, written by
+  the app: `listingStartedAt` (the host opened the empty wizard), `noticeLevel` (which pages a notice may open) and `announcementsOff` (no news about ProHost). See `docs/claude/data-backend.md`.
 - `booking_requests`: PENDING requests whose first day has passed are closed by `expireStaleBookingRequests` (every 6 h,
   `rejectedBySystem`); a block closes the pair's PENDING requests.
 - `schema_suggestions/{CATEGORY_slug}` (server-only): host taxonomy suggestions — `category`, `name`, `scopedToIds`, `amenityGroup`,
   `status` (OPEN · APPROVED · DISMISSED), `suggestedBy[]`, `createdAtMillis`, `resolvedBy`, `resolvedAtMillis`; written by
   `suggestSchemaItem` / `resolveSchemaSuggestion`, listed by `adminSchemaSuggestions` (web console Schema › Suggestions).
   `schema_suggestion_limits/{uid}` (`day`, `count`; 20 per day). Approval appends the item to `schema_architecture/main`.
-- `incentive_requests/{uid}` (server-only, 1 Jan 2027): see `docs/SALES_API.md` "Requests to join".
+- `incentive_requests/{uid}`, `incentive_passes/{hash}` (server-only, 1 Jan 2027): see `docs/SALES_API.md` "Requests to join".
 - Subdivision `displayCode`: a room whose stored code belongs to another room (duplicated room) gets its own code
   (`ids/displayCodes.ts` `nextSubdivisionCode`).
 - Shared vectors now also cover per-attendee pricing (`tests/vectors/attendee-pricing.json`) and saved keys

@@ -1,0 +1,160 @@
+[
+  {
+    "kind": "request_waiting",
+    "to": "host",
+    "title": {
+      "en": "A booking request is waiting",
+      "ar": "طلب حجز ينتظر ردّك"
+    },
+    "body": {
+      "en": "A booking request for \"Cedar Clinic\" is waiting for your answer. Accept or decline it in Requests.",
+      "ar": "طلب حجز «Cedar Clinic» ينتظر ردّك. اقبله أو ارفضه من صفحة الطلبات."
+    },
+    "data": {
+      "category": "BOOKING_REQUEST",
+      "targetTab": "owner_requests",
+      "bookingId": "B1"
+    },
+    "announcement": false
+  },
+  {
+    "kind": "booking_tomorrow",
+    "to": "pro",
+    "title": {
+      "en": "Your booking is tomorrow",
+      "ar": "حجزك غدًا"
+    },
+    "body": {
+      "en": "Reminder: your booking at \"Cedar Clinic\" starts tomorrow.",
+      "ar": "تذكير: يبدأ حجزك في «Cedar Clinic» غدًا."
+    },
+    "data": {
+      "category": "BOOKING_UPDATE",
+      "targetTab": "pro_rentals",
+      "bookingId": "B1"
+    },
+    "announcement": false
+  },
+  {
+    "kind": "booking_tomorrow",
+    "to": "host",
+    "title": {
+      "en": "A booking starts tomorrow",
+      "ar": "حجز يبدأ غدًا"
+    },
+    "body": {
+      "en": "Reminder: Rana's booking at \"Cedar Clinic\" starts tomorrow.",
+      "ar": "تذكير: يبدأ غدًا حجز Rana في «Cedar Clinic»."
+    },
+    "data": {
+      "category": "BOOKING_UPDATE",
+      "targetTab": "owner_progress",
+      "bookingId": "B1"
+    },
+    "announcement": false
+  },
+  {
+    "kind": "lease_ending",
+    "to": "pro",
+    "title": {
+      "en": "Your rental is ending",
+      "ar": "إيجارك ينتهي قريبًا"
+    },
+    "body": {
+      "en": "Your rental at \"Cedar Clinic\" ends in 7 days. To stay longer, ask to extend it from My Rentals.",
+      "ar": "ينتهي إيجارك في «Cedar Clinic» خلال 7 أيام. إذا أردت البقاء، اطلب التمديد من «إيجاراتي»."
+    },
+    "data": {
+      "category": "BOOKING_UPDATE",
+      "targetTab": "pro_rentals",
+      "bookingId": "L1"
+    },
+    "announcement": false
+  },
+  {
+    "kind": "unfinished_listing",
+    "to": "host",
+    "title": {
+      "en": "Your place isn't published yet",
+      "ar": "مكانك لم يُنشر بعد"
+    },
+    "body": {
+      "en": "What you filled in for \"Cedar Clinic\" is saved. Finish it and publish it whenever you like.",
+      "ar": "ما أدخلته عن «Cedar Clinic» محفوظ. أكمله وانشره متى شئت."
+    },
+    "data": {
+      "category": "LISTING_REMINDER",
+      "targetTab": "manage_listings"
+    },
+    "announcement": false
+  },
+  {
+    "kind": "unfinished_listing",
+    "to": "host",
+    "title": {
+      "en": "Your place isn't published yet",
+      "ar": "مكانك لم يُنشر بعد"
+    },
+    "body": {
+      "en": "You started adding a place. You can finish it and publish it whenever you like.",
+      "ar": "بدأت بإضافة مكانك ولم تكمله. يمكنك إكماله ونشره متى شئت."
+    },
+    "data": {
+      "category": "LISTING_REMINDER",
+      "targetTab": "add_listing"
+    },
+    "announcement": false
+  },
+  {
+    "kind": "new_place",
+    "to": "pro",
+    "title": {
+      "en": "A new place in your city",
+      "ar": "مكان جديد في مدينتك"
+    },
+    "body": {
+      "en": "\"Cedar Clinic\" is now in Explore.",
+      "ar": "«Cedar Clinic» أصبح في صفحة الاستكشاف."
+    },
+    "data": {
+      "category": "NEW_PLACE",
+      "targetTab": "search_map",
+      "spaceId": "P1"
+    },
+    "announcement": true
+  },
+  {
+    "kind": "incentive_program",
+    "to": "pro",
+    "title": {
+      "en": "Share ProHost and benefit",
+      "ar": "شارك ProHost واستفد"
+    },
+    "body": {
+      "en": "Share ProHost with people you know, with your own code, and benefit from every new subscriber. Ask to join from the app.",
+      "ar": "شارك ProHost مع معارفك بكودك الخاص، واستفد من كل مشترك جديد. قدّم طلبك من التطبيق."
+    },
+    "data": {
+      "category": "ANNOUNCEMENT",
+      "targetTab": "incentive_program"
+    },
+    "announcement": true
+  },
+  {
+    "kind": "publish_place",
+    "to": "host",
+    "title": {
+      "en": "Publish your place",
+      "ar": "انشر مكانك"
+    },
+    "body": {
+      "en": "Add your place now. Once it's published, everyone looking in Explore sees it.",
+      "ar": "أضف مكانك الآن. بعد نشره، يظهر لكل من يبحث في صفحة الاستكشاف."
+    },
+    "data": {
+      "category": "ANNOUNCEMENT",
+      "targetTab": "add_listing"
+    },
+    "announcement": true
+  }
+]

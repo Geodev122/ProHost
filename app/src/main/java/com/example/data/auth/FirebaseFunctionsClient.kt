@@ -605,10 +605,10 @@ open class FirebaseFunctionsClient : com.example.data.gateway.FunctionsGateway {
         }
     }
 
-    /** The incentive program card (functions/src/sales/incentiveProgram.ts): reads the account's request, or sends it with [apply]. */
-    override suspend fun incentiveProgram(apply: Boolean): Result<com.example.data.sales.IncentiveProgramState> {
+    /** The incentive program card (functions/src/sales/incentiveProgram.ts): where the request stands, and with [start] the page's address. */
+    override suspend fun incentiveProgram(start: Boolean): Result<com.example.data.sales.IncentiveProgramState> {
         return try {
-            val reply = functions.getHttpsCallable("incentiveProgram").call(if (apply) mapOf("apply" to true) else null).await()
+            val reply = functions.getHttpsCallable("incentiveProgram").call(if (start) mapOf("start" to true) else null).await()
             Result.success(com.example.data.sales.IncentiveProgramState.from(reply.data as? Map<*, *>))
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e

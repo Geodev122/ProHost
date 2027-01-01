@@ -162,7 +162,7 @@ fun DrawerIdentityCard(
                             horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                         ) {
                             Text(
-                                text = user?.fullName ?: appString(Res.string.prohost_member),
+                                text = user?.fullName?.ifBlank { null } ?: appString(Res.string.prohost_member),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = pro.onBrandHeader,

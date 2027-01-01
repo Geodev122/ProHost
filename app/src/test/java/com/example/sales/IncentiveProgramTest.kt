@@ -49,32 +49,36 @@ class IncentiveProgramTest {
 
     private fun signIn(uid: String, role: UserRole) = runBlocking { repository.login(uid = uid, email = "$uid@example.com", verifiedRole = role) }
 
-    @Test fun `a professional and a host can ask, and then see where the request stands`() {
+    @Test fun `a professional and a host get the page with their details, and then see where the request stands`() {
         for (role in listOf(UserRole.SPECIALIST, UserRole.PRO_HOST)) {
             functions.incentiveReply = functions.incentiveReply!!.copy(status = IncentiveStatus.NONE)
             signIn("uid-$role", role)
             assertNull("no card before the server answered", vm.incentiveProgram.value)
             vm.refreshIncentiveProgram()
             assertEquals(IncentiveStatus.NONE, vm.incentiveProgram.value?.status)
-            var sent: Boolean? = null
-            vm.applyToIncentiveProgram { sent = it }
-            assertEquals(true, sent)
+            var page: String? = null
+            vm.startIncentiveRequest { page = it }
+            assertEquals(functions.INCENTIVE_PAGE, page)
+            assertNull("the address isn't kept", vm.incentiveProgram.value?.url)
+            functions.incentiveReply = functions.incentiveReply!!.copy(status = IncentiveStatus.PENDING) // signed on the page
+            vm.refreshIncentiveProgram()
             assertEquals(IncentiveStatus.PENDING, vm.incentiveProgram.value?.status)
         }
-        assertEquals(listOf(false, true, false, true), functions.incentiveCalls)
+        assertEquals(listOf(false, true, false, false, true, false), functions.incentiveCalls)
     }
 
-    @Test fun `a request that didn't reach ProHost says so and can be sent again`() {
+    @Test fun `without an answer nothing opens, and a request that is already there shows itself instead`() {
         signIn("uid-1", UserRole.SPECIALIST)
         vm.refreshIncentiveProgram()
         val open = functions.incentiveReply
         functions.incentiveReply = null
-        var sent: Boolean? = null
-        vm.applyToIncentiveProgram { sent = it }
-        assertEquals(false, sent)
+        var page: String? = "x"
+        vm.startIncentiveRequest { page = it }
+        assertNull(page)
         assertEquals(IncentiveStatus.NONE, vm.incentiveProgram.value?.status)
-        functions.incentiveReply = open
-        vm.applyToIncentiveProgram { sent = it }
-        assertEquals(true, sent)
+        functions.incentiveReply = open!!.copy(status = IncentiveStatus.ACCEPTED)
+        vm.startIncentiveRequest { page = it }
+        assertNull(page)
+        assertEquals(IncentiveStatus.ACCEPTED, vm.incentiveProgram.value?.status)
     }
 }

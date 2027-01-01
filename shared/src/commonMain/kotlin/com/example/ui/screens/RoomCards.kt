@@ -470,7 +470,8 @@ fun DetailsBookingBar(
         color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
         shadowElevation = Elevation.level3,
-        tonalElevation = Elevation.level2,
+        // White in light mode: a tonal step tints it grey-blue.
+        tonalElevation = if (MaterialTheme.proColors.isDark) Elevation.level2 else Elevation.level0,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
         modifier = Modifier.fillMaxWidth()
     ) {

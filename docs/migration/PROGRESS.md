@@ -4,6 +4,22 @@ One entry per executed step, newest at the bottom. Every step names its evidence
 
 Gate tooling in place (8 Nov 2026): `Parity Gate` workflow (build + unit tests + R8 + 280-render diff vs `refs/design-shots/golden-v1047`, never deploys), `Migration Checks` (shared TS/Kotlin test vectors, parity-table check, diff-tool tests), `scripts/migration/{diff_shots,fetch_ref,compare_android_ios,export_vectors,gen_parity_table,web_smoke}`.
 
+### 1 Jan 2027 — One way to join the incentive program: app, website and shared links (owner; branch `claude/incentive-join-web`, live nowhere)
+- New page `/refer` (Arabic, English, phone first): conditions, form, email code, the request with its own number, initials and signature on
+  the screen, then its status. Same words as the app's sheet. Linked from `/`, `/ar` and the footers.
+- The app's sheet opens that page with the account's details (`incentiveProgram {start}` → `url`); the card refreshes on return. Six strings changed
+  (EN, AR, iOS catalogue). `adminIncentiveRequests`, `resolveIncentiveRequest` and the web admin's `IncentiveRequestsCard` are gone: requests are
+  decided in the sales console only. `services.map` -2; new server-only `incentive_passes` (rules, rules test, account deletion).
+- `salesAdapter`: `joinPass`, `joinStatus`; `paperMail`: `join_code`, `join_received`, `join_accepted`, `join_declined`, and the account email's code and link.
+- Needs, in order, on the owner's yes: these functions, then the console's `salesJoin`, then the site, then the app release.
+
+### 1 Jan 2027 — Automatic notices and two announcements (owner, on a call; branch claude/app-notices, switched off, nothing sent)
+- Five reminders he picked: a request the host hasn't answered for a day, a booking that starts tomorrow (both sides), a monthly rental in its
+  last week, a place started and not published for three days, a new place in the professional's city (once a week at most). Two announcements:
+  the incentive program (everyone) and publishing a place (hosts with a plan and no published place).
+- A draft reaches the server 3 seconds after a name or an address is typed. A host who leaves before that is known by `listingStartedAt`.
+- The function needs `services.map` +1 (`sendnotices triggers`) and nothing else; no new index, no rules change (default deny covers both collections).
+
 ### 1 Jan 2027 — every function of the app checked, both sides (owner; branch `claude/feature-check`, in neither store)
 - About 280 functions traced from screen to rules; faults fixed with a test each (list in `docs/OPS_LOG.md`, same day). New tests that
   drive the real screens: `PublishFlowTest`, `PublishRefusalTest`, `BookingPageTest`, `HostPagesTest`, `TwoPhonesTest` (a host and a
@@ -24,6 +40,12 @@ Gate tooling in place (8 Nov 2026): `Parity Gate` workflow (build + unit tests +
 - Owner, same day: the Ready to book / Ready to host card and every bottom sheet are no longer grey-blue; he tried a cream and
   turned it down, then picked look 4 of five: white with a navy band behind the title (`brandBandBrush()`, `ProHostSheetHeader`), the pop-ups (`ProHostDialog`) and the plan choice (`PlanTierSwitch`) too;
   dark mode gets the same band over its own dark surfaces.
+- Verified is an icon, never words (`VerifiedMark`): listing cards, the listing page and its host card, My Spaces (beside the title), the host
+  performance card and the admin tabs. Screen readers still say "Verified". The filter "Verified only" and "Earn Verified Badge" keep their words: they are actions.
+- The listing page's bottom bar is white in light mode too (it still had the grey-blue tint). The host card shows verified once, as the tick on the photo.
+- An amount names its currency once: Arabic says "1800 دولار" or "$350/مناوبة", no longer both. An account with no name yet reads "ProHost member" on its card.
+- Joining ships closed: the card needs `app_config/incentive_program.open = true` (Maintenance `incentive`), and the website's links to `/refer` wait in
+  their own commit, which is reverted on opening day.
 - Host performance card: its title is no longer cut (the badge stands under the subtitle, `ProSectionHeader(trailingBelow)`) and a long tile title
   no longer squeezes its icon (`ProMetricTile`).
 - The incentive card is mint green with three steps (share, subscribe, earn) and a dark green button (`mintCardColors()`), his pick of five designs.
@@ -897,3 +919,10 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   unpriced hourly place borrowed its monthly figure. Live data read with `listingoptions` (run 53161051467): 1 live listing, 2 rooms,
   none states a capacity, so the People filter can't narrow them. Known limit, unchanged: with a day set, bookings are followed for 60
   listings at most (`MAX_OCCUPANCY_LISTINGS`).
+- 1 Jan 2027 — Website: the incentive program in 3D at the top of `/` and `/ar`, a side menu on phones, and the phones' quick button (owner, voice), all
+  OFF (`scripts/website/home-top.json`). Goes on with the owner's yes once `/refer` takes requests.
+- 1 Jan 2027 — Website, second round (owner, voice 19:38Z, "a translation, not another design … Free to book we stopped … everything 3D modelled"): `/` and `/ar` are
+  one page (`scripts/website/home.js`); booking is no longer advertised as free on any page or share picture; facts checked against this branch's code (7 corrected:
+  verified phone, weekly repeat, one-tap accept, one dashboard, number never shared, live pins, requests on WhatsApp); the two films that still offered "4 months free"
+  are new ones in both languages; the building, phone and small models are real Blender models (`scripts/website/site3d/`), and everything starts without a tap.
+  Still saying "free to book" outside the website: both stores' texts, old marketing scripts. Not live.
