@@ -164,7 +164,7 @@ fun ProHostDialog(
 // ---------------------------------------------------------------------------
 
 /**
- * Drop-in replacement for `ModalBottomSheet`: shared 24dp top corners, light warm cream (dark mode: theme surface),
+ * Drop-in replacement for `ModalBottomSheet`: shared 24dp top corners, white ([com.example.ui.theme.panelContainer]; dark mode: theme surface),
  * a drag handle and a scrim derived from the theme's `scrim`. With [accentTint] the dark-mode sheet
  * takes a faint Special Blue wash (used by the booking flow so the trigger bar and the
  * sheet it opens read as one design); the wash and handle come from `primary`, so they
@@ -183,7 +183,7 @@ fun ProHostBottomSheet(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val surface = MaterialTheme.colorScheme.surface
-    val container = com.example.ui.theme.warmContainer(
+    val container = com.example.ui.theme.panelContainer(
         dark = if (accentTint) MaterialTheme.colorScheme.primary.copy(alpha = 0.06f).compositeOver(surface) else surface
     )
     val handle = if (accentTint) MaterialTheme.colorScheme.primary.copy(alpha = 0.6f) else MaterialTheme.colorScheme.outlineVariant
@@ -194,7 +194,7 @@ fun ProHostBottomSheet(
         shape = shape,
         containerColor = container,
         contentColor = contentColorFor(surface),
-        // Light mode: no blue tint on the boxes inside (calendar, people), so they are white on the cream.
+        // Light mode: no blue tint on the boxes inside (calendar, people), so they stay white.
         tonalElevation = if (MaterialTheme.proColors.isDark) Elevation.level2 else Elevation.level0,
         scrimColor = scrimColor,
         contentWindowInsets = contentWindowInsets,

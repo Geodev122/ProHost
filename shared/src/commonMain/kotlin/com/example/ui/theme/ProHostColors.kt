@@ -99,19 +99,13 @@ val DarkProHostColors = ProHostColors(
     isDark = true
 )
 
-/** Light warm cream behind the "Ready to book / host" card and every bottom sheet (owner, 1 Jan 2027: not the grey-blue, not white). */
-val WarmCream = Color(0xFFFBF3E4)
-val WarmCreamBorder = Color(0xFFEEE0C6)
-
-/** [WarmCream] in light mode; dark mode keeps [dark]. */
+/**
+ * Behind the "Ready to book / host" card and every bottom sheet (owner, 1 Jan 2027: not the grey-blue, not the cream). Plain white in
+ * light mode until he picks one of the five looks; dark mode keeps [dark].
+ */
 @Composable
 @ReadOnlyComposable
-fun warmContainer(dark: Color): Color = if (LocalProHostColors.current.isDark) dark else WarmCream
-
-/** The hairline around a cream card in light mode; dark mode keeps [dark]. */
-@Composable
-@ReadOnlyComposable
-fun warmBorder(dark: Color): Color = if (LocalProHostColors.current.isDark) dark else WarmCreamBorder
+fun panelContainer(dark: Color): Color = if (LocalProHostColors.current.isDark) dark else PureWhite
 
 /** The mint green "Make money by referring" card (owner, 1 Jan 2027: design 3 of five). Every text pair is at least 4.5:1. */
 @Immutable
