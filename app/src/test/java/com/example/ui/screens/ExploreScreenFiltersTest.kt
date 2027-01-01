@@ -10,6 +10,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
@@ -82,7 +83,8 @@ class ExploreScreenFiltersTest {
     }
 
     private fun tap(text: String) {
-        val node = compose.onAllNodes(hasText(text), useUnmergedTree = true).onFirst()
+        // The last one: the filter window sits over the list, whose cards print the same words ("Per-Hour", "Office").
+        val node = compose.onAllNodes(hasText(text), useUnmergedTree = true).onLast()
         runCatching { node.performScrollTo() } // a control of the scrolling part; the footer doesn't scroll
         node.performClick()
         compose.waitForIdle()
