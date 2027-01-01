@@ -1404,7 +1404,9 @@
     <string name="plan_one_listing_summary">إعلان واحد وطلبات حجزه</string>
     <string name="plan_x_of_one">%1$s من 1</string>
     <string name="incentive_card_title">اكسب المال من إحالاتك</string>
-    <string name="incentive_card_body">انضم إلى برنامج حوافز ProHost. شارك كودك أو رابطك الخاص، واحصل على عمولة عندما يدفع من ينضم عن طريقك ثمن اشتراكه.</string>
+    <string name="incentive_step_share">شارك كودك</string>
+    <string name="incentive_step_subscribe">يشتركون</string>
+    <string name="incentive_step_earn">تكسب</string>
     <string name="incentive_card_button">قدّم طلب انضمام</string>
     <string name="incentive_pending_title">طلبك وصل إلى ProHost</string>
     <string name="incentive_pending_body">نراجع كل طلب انضمام إلى برنامج الحوافز. سترى الجواب هنا.</string>

@@ -100,12 +100,37 @@ val DarkProHostColors = ProHostColors(
 )
 
 /** Light warm cream behind the "Ready to book / host" card and every bottom sheet (owner, 1 Jan 2027: not the grey-blue, not white). */
-val WarmCream = Color(0xFFFBF3E6)
+val WarmCream = Color(0xFFFBF3E4)
+val WarmCreamBorder = Color(0xFFEEE0C6)
 
 /** [WarmCream] in light mode; dark mode keeps [dark]. */
 @Composable
 @ReadOnlyComposable
 fun warmContainer(dark: Color): Color = if (LocalProHostColors.current.isDark) dark else WarmCream
+
+/** The hairline around a cream card in light mode; dark mode keeps [dark]. */
+@Composable
+@ReadOnlyComposable
+fun warmBorder(dark: Color): Color = if (LocalProHostColors.current.isDark) dark else WarmCreamBorder
+
+/** The mint green "Make money by referring" card (owner, 1 Jan 2027: design 3 of five). Every text pair is at least 4.5:1. */
+@Immutable
+data class MintCardColors(
+    val container: Color, val border: Color, val title: Color, val tile: Color, val onTile: Color, val button: Color, val onButton: Color
+)
+
+private val LightMintCard = MintCardColors(
+    container = Color(0xFFDCEFE4), border = Color(0xFFBBDDC9), title = Color(0xFF143A26), tile = Color(0xFFC6E3D2), onTile = Color(0xFF2B5A41),
+    button = Color(0xFF236B47), onButton = PureWhite
+)
+private val DarkMintCard = MintCardColors(
+    container = Color(0xFF17301F), border = Color(0xFF2B5A41), title = Color(0xFFDCEFE4), tile = Color(0xFF214A33), onTile = Color(0xFFC6E3D2),
+    button = Color(0xFF8FD3AC), onButton = Color(0xFF0B2A17)
+)
+
+@Composable
+@ReadOnlyComposable
+fun mintCardColors(): MintCardColors = if (LocalProHostColors.current.isDark) DarkMintCard else LightMintCard
 
 val LocalProHostColors = staticCompositionLocalOf { LightProHostColors }
 

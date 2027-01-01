@@ -56,7 +56,7 @@ fun KycCompletionBanner(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
         color = com.example.ui.theme.warmContainer(dark = MaterialTheme.colorScheme.surfaceContainerHigh),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+        border = BorderStroke(1.dp, com.example.ui.theme.warmBorder(dark = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)))
     ) {
         Column(
             modifier = Modifier.padding(Spacing.lg),

@@ -1401,7 +1401,9 @@
     <string name="plan_one_listing_summary">One listing and its booking requests</string>
     <string name="plan_x_of_one">%1$s of 1</string>
     <string name="incentive_card_title">Make money by referring</string>
-    <string name="incentive_card_body">Join the ProHost incentive program. Share your own code or link, and earn a commission when people who join through you pay for a subscription.</string>
+    <string name="incentive_step_share">Share your code</string>
+    <string name="incentive_step_subscribe">They subscribe</string>
+    <string name="incentive_step_earn">You earn</string>
     <string name="incentive_card_button">Apply to join</string>
     <string name="incentive_pending_title">Your request is with ProHost</string>
     <string name="incentive_pending_body">We review every request to join the incentive program. You'll see the answer here.</string>

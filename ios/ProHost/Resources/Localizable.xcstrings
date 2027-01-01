@@ -9053,23 +9053,6 @@
         }
       }
     },
-    "incentive_card_body": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Join the ProHost incentive program. Share your own code or link, and earn a commission when people who join through you pay for a subscription."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "انضم إلى برنامج حوافز ProHost. شارك كودك أو رابطك الخاص، واحصل على عمولة عندما يدفع من ينضم عن طريقك ثمن اشتراكه."
-          }
-        }
-      }
-    },
     "incentive_card_button": {
       "extractionState": "manual",
       "localizations": {
@@ -9457,6 +9440,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "برنامج حوافز ProHost"
+          }
+        }
+      }
+    },
+    "incentive_step_earn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You earn"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تكسب"
+          }
+        }
+      }
+    },
+    "incentive_step_share": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share your code"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شارك كودك"
+          }
+        }
+      }
+    },
+    "incentive_step_subscribe": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They subscribe"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يشتركون"
           }
         }
       }

@@ -13,6 +13,7 @@ Gate tooling in place (8 Nov 2026): `Parity Gate` workflow (build + unit tests +
 - New server-only collection `incentive_requests` (rules + rules test), in account deletion and the data export; `services.map` +3.
 - Owner, same day: the Ready to book / Ready to host card and every bottom sheet are a light warm cream (`WarmCream`, `warmContainer()`),
   no longer grey-blue; dark mode and the centred dialogs are unchanged.
+- The incentive card is mint green with three steps (share, subscribe, earn) and a dark green button (`mintCardColors()`), his pick of five designs.
 - Renders: `profile_ready_host`, `profile_host`, `profile_incentive`, `profile_incentive_host`, `incentive_sheet`, `incentive_sheet_2` (new).
 
 ### 16 Dec 2026 — sales API step 4: status events to the sales console (backend only, no app change; live 16 Dec, see below)
