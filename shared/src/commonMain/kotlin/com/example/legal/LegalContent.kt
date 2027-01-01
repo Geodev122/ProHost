@@ -101,8 +101,9 @@ object LegalContent {
                     "\"Listing Verified\" badge and upload a proof of ownership or of your right to rent out " +
                     "that space. They are stored privately and seen only by a ProHost administrator.",
                     "• Account records — the date and version of the Terms and Privacy Policy you accepted, " +
-                    "when you joined and last signed in, your app language, your analytics choice, the people " +
-                    "you block, and whether you started a listing you have not finished.",
+                    "when you joined and last signed in, your app language, your analytics choice, whether " +
+                    "you turned ProHost news off, the people you block, and whether you started a listing you " +
+                    "have not finished.",
                     "2.2 Listing and Booking Data",
                     "• What a Pro Host enters: the space's name, address, floor, map position, photos, " +
                     "prices, rules and availability. While you fill in a new listing, the app saves it as a " +
@@ -235,10 +236,12 @@ object LegalContent {
                     "• That member can see your ProHost code (U-…), the dates you joined, published a listing " +
                     "and paid, whether your plan is active, and the payment facts from which their own amount " +
                     "is calculated. Their list does not show your name.",
-                    "• If a member looks up your account with your ProHost code to link it to a contact they " +
-                    "already have, they see your name and a partly hidden phone number and email before " +
-                    "linking, and afterwards also your plan and its end date, how many listings you have and " +
-                    "this month's payments.",
+                    "• If a member already has you as a contact and you open an account through their " +
+                    "invitation, code or link, or our administrators link the two, that member also sees, " +
+                    "next to your contact details, whether your account is active, your plan and its end " +
+                    "date, how many listings you have and this month's payments. A member cannot look up an " +
+                    "account by typing its ProHost code. If they invite an email address or number that " +
+                    "already has an account, they are told only that it has one.",
                     "• A member can send you an invitation by email or phone. If the invitation goes to your " +
                     "email, we prepare an account without a password for you; if you don't want it, tell us " +
                     "and we delete it.",
@@ -277,8 +280,11 @@ object LegalContent {
                     "about your own activity, for example a request without an answer, a booking that starts " +
                     "tomorrow, a monthly rental that is ending or a listing you have not finished.",
                     "• To tell you, in the app or by a notification on your phone, about ProHost itself, for " +
-                    "example new spaces in your city, publishing a space or the incentive program. You can " +
-                    "turn off ProHost's notifications in your phone's settings.",
+                    "example new spaces in your city, publishing a space or the incentive program. This is on " +
+                    "when you start. You can turn it off at any time in the app, under Profile › " +
+                    "Notifications › ProHost news; messages about your bookings and your account keep coming. " +
+                    "On iPhone this news appears only in the app's own notification list, not on your screen. " +
+                    "Your phone's settings turn off all of ProHost's notifications.",
                     "• To receive, sign, review and answer requests to join the incentive program, to make " +
                     "sure that a request is in the name of the person who sends it, to run the membership of " +
                     "those who are accepted, and to calculate and pay amounts due to them.",
@@ -305,11 +311,11 @@ object LegalContent {
                     "request to join the incentive program and your membership.",
                     "• Legitimate interest (GDPR Art. 6(1)(f)) — fraud prevention, device-integrity checks, " +
                     "activity records, listing verification, platform security, content moderation and crash " +
-                    "reports; reminders and announcements about ProHost; recording which member referred you; " +
-                    "checking identity pictures and keeping the signing record, to prevent requests in " +
-                    "someone else's name and to prove what was signed; and contacting businesses and " +
-                    "professionals who may want to use ProHost. We balance these against your rights, and you " +
-                    "can object (Section 7).",
+                    "reports; reminders and news about ProHost, which you can turn off in the app; recording " +
+                    "which member referred you; checking identity pictures and keeping the signing record, to " +
+                    "prevent requests in someone else's name and to prove what was signed; and contacting " +
+                    "businesses and professionals who may want to use ProHost. We balance these against your " +
+                    "rights, and you can object (Section 7).",
                     "• Consent (GDPR Art. 6(1)(a)) — optional analytics, location, push notifications, " +
                     "account look-ups by our assistant, the location you may add when signing, and the " +
                     "newsletter; you may withdraw consent at any time without affecting the lawfulness of " +
@@ -439,7 +445,8 @@ object LegalContent {
                     "explained on our deletion page. Requests by email are handled by a person within 30 " +
                     "days. On iOS, deleting your account also revokes the Sign in with Apple connection.",
                     "• Restriction of processing (Art. 18) and objection (Art. 21) to processing based on our " +
-                    "legitimate interest, and to being contacted by us or by a member.",
+                    "legitimate interest, and to being contacted by us or by a member. For ProHost news in " +
+                    "the app, the switch under Profile › Notifications does this at once.",
                     "• Data portability (Art. 20) — a machine-readable export of data you provided.",
                     "• Withdraw consent (Art. 7(3)) at any time.",
                     "• Lodge a complaint with your local data protection supervisory authority — see Section " +
