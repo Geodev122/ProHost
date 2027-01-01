@@ -26,6 +26,7 @@ import com.example.ui.components.*
 import com.example.ui.theme.*
 import com.example.ui.viewmodel.ProHostViewModel
 import com.example.shared.resources.Res
+import com.example.shared.resources.active_leases_count
 import com.example.shared.resources.active_tenancies_empty_description
 import com.example.shared.resources.active_tenancies_x
 import com.example.shared.resources.agreement_x_usd
@@ -46,11 +47,17 @@ import com.example.shared.resources.shift_x_x
 import com.example.shared.resources.space_x
 import com.example.shared.resources.view_requests
 import com.example.shared.resources.whatsapp
-import com.example.shared.resources.x_active_leases
 import com.example.shared.resources.x_elapsed
 import com.example.shared.resources.you_marked_this_paid_2
+import com.example.ui.util.BookingTiming
+import com.example.ui.util.HostStats
+import com.example.ui.util.appPlural
 import com.example.ui.util.appString
+import com.example.ui.util.sharedPlural
 import com.example.ui.util.sharedText
+
+/** One line of the Alerts card; [markPaid]: a finished rental, which has no card of its own any more, can be marked paid here. */
+private data class HostReminder(val isUrgent: Boolean, val text: String, val markPaid: BookingRequest? = null)
 
 @Composable
 fun OwnerRentingProgressScreen(
@@ -75,15 +82,16 @@ fun OwnerRentingProgressScreen(
         }
     }
 
-    val activeBookings = remember(allBookingRequests, currentUser) {
+    val hostBookings = remember(allBookingRequests, currentUser) {
         val user = currentUser
-        val list = if (user != null) {
+        if (user != null) {
             allBookingRequests.filter { it.ownerId == user.id || user.role == UserRole.ADMIN }
         } else {
             emptyList()
         }
-        list.filter { it.status == BookingRequestStatus.ACCEPTED }
     }
+    val activeBookings = remember(hostBookings) { HostStats.running(hostBookings) }
+    val endedUnpaidBookings = remember(hostBookings) { HostStats.endedUnpaid(hostBookings) }
 
     var cancelTargetBooking by remember { mutableStateOf<BookingRequest?>(null) }
     var changePriceFor by remember { mutableStateOf<BookingRequest?>(null) }
@@ -105,8 +113,10 @@ fun OwnerRentingProgressScreen(
     OwnerRentingProgressScreenContent(
         ownerSpaces = ownerSpaces,
         activeBookings = activeBookings,
+        endedUnpaidBookings = endedUnpaidBookings,
         currentPlanId = currentUser?.ownerPackageId,
         ownerPackageExpiryMillis = currentUser?.ownerPackageExpiryMillis,
+        planRenews = currentUser?.billingStatus != "CANCELED",
         hasLoadedBookingsOnce = hasLoadedBookingsOnce,
         isOffline = isOffline,
         onWhatsAppPractitioner = { booking ->
@@ -143,12 +153,16 @@ fun OwnerRentingProgressScreenContent(
     onMarkPaid: (BookingRequest) -> Unit = {},
     onOpenRequests: () -> Unit = {},
     onChangePrice: (BookingRequest) -> Unit = {},
+    /** Finished rentals the host hasn't marked as paid: only their "rent due" line stays. */
+    endedUnpaidBookings: List<BookingRequest> = emptyList(),
+    /** False once the subscription is cancelled: the plan then ends on its date instead of renewing. */
+    planRenews: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     // Generate Dynamic Reminders & Alerts
-    // Each reminder is (isUrgent, text) — isUrgent drives icon and tint selection.
-    val reminders = remember(ownerSpaces, activeBookings, currentPlanId, ownerPackageExpiryMillis) {
-        val list = mutableListOf<Pair<Boolean, String>>()
+    // isUrgent drives icon and tint selection.
+    val reminders = remember(ownerSpaces, activeBookings, endedUnpaidBookings, currentPlanId, ownerPackageExpiryMillis, planRenews) {
+        val list = mutableListOf<HostReminder>()
 
         // 1. Package renewal reminder — host-level (currentPlanId/ownerPackageExpiryMillis),
         // not per-listing. The old per-listing SpaceListing.subscriptionExpiryMillis this
@@ -157,33 +171,35 @@ fun OwnerRentingProgressScreenContent(
         val daysLeft = ownerPackageExpiryMillis?.let {
             ((it - com.example.util.nowMillis() + 86399999L) / (24 * 60 * 60 * 1000)).coerceAtLeast(1)
         }
-        val daysLabel = if (daysLeft == 1L) sharedText("t_1_day") else "$daysLeft days"
+        val daysLabel = if (daysLeft == 1L) sharedText("t_1_day") else (daysLeft ?: 0L).toInt().let { sharedPlural("plan_n_days", it, it) }
         val planName = localizedLabel(com.example.data.billing.PlayCatalog.planLabel(currentPlanId))
         if (currentPlanId != null && daysLeft != null &&
             !com.example.data.billing.PlayCatalog.isLifetimeExpiry(ownerPackageExpiryMillis)) {
-            if (daysLeft <= 7) {
-                list.add(Pair(true, sharedText("x_renews_in_x_google_play_renews_it_automa", planName, daysLabel)))
+            if (!planRenews) {
+                list.add(HostReminder(daysLeft <= 7, sharedText("plan_x_ends_in_x", planName, daysLabel)))
+            } else if (daysLeft <= 7) {
+                list.add(HostReminder(true, sharedText("x_renews_in_x_google_play_renews_it_automa", planName, daysLabel)))
             } else {
-                list.add(Pair(false, sharedText("x_is_active_renews_in_x", planName, daysLabel)))
+                list.add(HostReminder(false, sharedText("x_is_active_renews_in_x", planName, daysLabel)))
             }
         }
 
         // 2. Outside payment reminders — only for bookings not yet acknowledged as paid
-        activeBookings.filter { !it.paymentAcknowledgedByHost }.forEach { booking ->
-            list.add(Pair(true, sharedText("outside_rent_due_x_slot_x_amount_x", booking.practitionerName,
-                booking.selectedDateTimeRange.ifBlank { booking.formula.scheduleDescription }, booking.totalAmountUsd.toInt()
-            )))
-        }
+        fun rentDue(booking: BookingRequest) = sharedText("outside_rent_due_x_slot_x_amount_x", booking.practitionerName,
+            BookingTiming.lines(booking).joinToString("; "), com.example.util.NumberFormats.plainAmount(booking.totalAmountUsd)
+        )
+        endedUnpaidBookings.forEach { list.add(HostReminder(true, rentDue(it), markPaid = it)) }
+        activeBookings.filter { !it.paymentAcknowledgedByHost }.forEach { list.add(HostReminder(true, rentDue(it))) }
 
         // 3. Scheduling checklist reminder
         activeBookings.forEach { booking ->
             val daysOfWeek = booking.selectedDays.ifEmpty { booking.formula.daysOfWeek }
-            list.add(Pair(false, sharedText("practice_schedule_x_has_an_upcoming_shift", booking.practitionerName, daysOfWeek.joinToString()) +
+            list.add(HostReminder(false, sharedText("practice_schedule_x_has_an_upcoming_shift", booking.practitionerName, daysOfWeek.joinToString { localizedLabel(it) }) +
                 sharedText("at_x", booking.spaceTitle)))
         }
 
         if (list.isEmpty()) {
-            list.add(Pair(false, sharedText("all_clear_no_pending_payments_or_active_co")))
+            list.add(HostReminder(false, sharedText("all_clear_no_pending_payments_or_active_co")))
         }
         list
     }
@@ -226,7 +242,7 @@ fun OwnerRentingProgressScreenContent(
                                 modifier = Modifier.size(18.dp)
                             )
                             Text(
-                                text = appString(Res.string.x_active_leases, activeBookings.size),
+                                text = appPlural(Res.plurals.active_leases_count, activeBookings.size, activeBookings.size),
                                 fontWeight = FontWeight.Bold,
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -258,7 +274,7 @@ fun OwnerRentingProgressScreenContent(
                     )
 
                     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                        reminders.forEach { (isUrgent, reminderText) ->
+                        reminders.forEach { (isUrgent, reminderText, finishedUnpaid) ->
                             Surface(
                                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                                 shape = MaterialTheme.shapes.medium,
@@ -282,6 +298,11 @@ fun OwnerRentingProgressScreenContent(
                                         lineHeight = 16.sp,
                                         modifier = Modifier.weight(1f)
                                     )
+                                    if (finishedUnpaid != null) {
+                                        TextButton(onClick = { onMarkPaid(finishedUnpaid) }) {
+                                            Text(appString(Res.string.mark_as_paid), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -391,7 +412,7 @@ fun OwnerRentingProgressScreenContent(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            ProStatusBadge(type = ProBadgeType.CUSTOM_SUCCESS, customText = sharedText("x_days_left", remainingDays))
+                            ProStatusBadge(type = ProBadgeType.CUSTOM_SUCCESS, customText = sharedPlural("days_left_count", remainingDays, remainingDays))
                         }
 
                         // Shift details badge
@@ -401,11 +422,7 @@ fun OwnerRentingProgressScreenContent(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(modifier = Modifier.padding(Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                                val chosenDaysStr = if (booking.selectedDays.isNotEmpty()) {
-                                    booking.selectedDays.joinToString(", ")
-                                } else {
-                                    booking.formula.daysOfWeek.joinToString(", ")
-                                }
+                                val chosenDaysStr = booking.selectedDays.ifEmpty { booking.formula.daysOfWeek }.joinToString(", ") { localizedLabel(it) }
                                 val chosenHoursStr = if (booking.selectedStartHour.isNotBlank() && booking.selectedEndHour.isNotBlank()) {
                                     timeRange(booking.selectedStartHour, booking.selectedEndHour)
                                 } else {
@@ -413,15 +430,18 @@ fun OwnerRentingProgressScreenContent(
                                 }
 
                                 Text(
-                                    text = booking.selectedDateTimeRange.takeIf { booking.dateModel == 2 && it.isNotBlank() }
-                                        ?.let { "\u2066$it\u2069" } ?: appString(Res.string.shift_x_x, chosenDaysStr, chosenHoursStr),
+                                    text = if (booking.dateModel == 2 && booking.selectedDateTimeRange.isNotBlank()) {
+                                        BookingTiming.lines(booking).joinToString("\n")
+                                    } else {
+                                        appString(Res.string.shift_x_x, chosenDaysStr, chosenHoursStr)
+                                    },
                                     style = MaterialTheme.typography.bodySmall,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
                                     text = (com.example.ui.util.AttendeePricing.bookingSummary(booking)
-                                        ?: appString(Res.string.rate_x_usdx, booking.formula.rateUsd.toInt(), com.example.ui.util.SpaceCalculationUtils.rateUnitLabel(booking.formula.type))) +
+                                        ?: appString(Res.string.rate_x_usdx, com.example.util.NumberFormats.plainAmount(booking.formula.rateUsd), com.example.ui.util.SpaceCalculationUtils.rateUnitLabel(booking.formula.type))) +
                                         appString(Res.string.agreement_x_usd, formatUsd(booking.totalAmountUsd)),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant

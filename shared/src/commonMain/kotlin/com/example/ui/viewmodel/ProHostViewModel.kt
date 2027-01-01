@@ -11,6 +11,7 @@ import com.example.data.repository.ProHostRepository
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import com.example.ui.util.sharedText
+import com.example.util.confirmedOrNull
 
 /**
  * Distinguishes *why* a listing-create attempt failed, so the caller can show a
@@ -33,6 +34,9 @@ sealed class ListingCreateResult {
  * own default timeout is up to 70s, which reads as "hung" on a splash screen).
  */
 private const val SESSION_RESTORE_TIMEOUT_MS = 15_000L
+
+/** How long the space rules picked at Accept may take to upload before the host is told there is no connection. */
+private const val AGREEMENT_UPLOAD_MS = 60_000L
 
 class ProHostViewModel(
     val repository: ProHostRepository = ProHostRepository.getInstance()
@@ -428,6 +432,10 @@ class ProHostViewModel(
     /** Android: BillingController (the app reads it as `viewModel.billing`). */
     val platformBilling: AppBilling = BillingDefaults.create(viewModelScope, repository, currentUser, pendingAutoPublishDraftId)
 
+    // "A saved draft is waiting on a subscription" is over once the plan is active: the server publishes that draft.
+    init {
+        viewModelScope.launch { platformBilling.billingSuccess.collect { if (it != null) _pendingAutoPublishDraftId.value = null } }
+    }
 
     // payBookingViaWhish (booking rent settlement inside the app) is gone —
     // Specialist and Pro Host settle rent entirely outside the app now. Host
@@ -1076,15 +1084,18 @@ class ProHostViewModel(
                 val agreementUrl = if (agreement != null) {
                     val storageService = repository.storage
                     val ext = com.example.util.FileAccess.require().extension(agreement, "pdf")
-                    storageService.uploadBookingAgreement(requestId, agreement, ext).also {
-                        if (it == null) {
-                            UiMessages.show(sharedText("could_not_upload_space_rules_please_try_ag"), long = true)
-                            return@launch
-                        }
+                    // An upload is not queued on the phone: without internet it would go on trying for minutes.
+                    val uploaded = confirmedOrNull(AGREEMENT_UPLOAD_MS) { storageService.uploadBookingAgreement(requestId, agreement, ext).orEmpty() }
+                    if (uploaded.isNullOrBlank()) {
+                        UiMessages.show(sharedText(if (uploaded == null) "no_internet_try_again" else "could_not_upload_space_rules_please_try_ag"), long = true)
+                        return@launch
                     }
+                    uploaded
                 } else null
-                val success = repository.acceptBookingRequest(requestId, agreementUrl)
-                if (success) {
+                val success = confirmedOrNull { repository.acceptBookingRequest(requestId, agreementUrl) }
+                if (success == null) {
+                    UiMessages.show(sharedText("saved_will_send_when_online"), long = true)
+                } else if (success) {
                     bookingRequests.value.firstOrNull { it.id == requestId }.let { b ->
                         com.example.analytics.AnalyticsTracker.bookingAccepted(
                             b?.totalAmountUsd, b?.formula?.type?.name, isEdit = !b?.replacesBookingId.isNullOrBlank()
@@ -1131,10 +1142,13 @@ class ProHostViewModel(
     fun rejectBookingRequest(requestId: String, note: String? = null) {
         viewModelScope.launch {
             try {
-                val success = repository.rejectBookingRequest(requestId, note)
-                if (success) {
-                    com.example.analytics.AnalyticsTracker.bookingRejected(bookingRequests.value.firstOrNull { it.id == requestId }?.formula?.type?.name)
-                    UiMessages.show(sharedText("booking_request_x_declined_space_hours_rem", requestId))
+                val request = bookingRequests.value.firstOrNull { it.id == requestId }
+                val success = confirmedOrNull { repository.rejectBookingRequest(requestId, note) }
+                if (success == null) {
+                    UiMessages.show(sharedText("saved_will_send_when_online"), long = true)
+                } else if (success) {
+                    com.example.analytics.AnalyticsTracker.bookingRejected(request?.formula?.type?.name)
+                    UiMessages.show(sharedText("booking_request_x_declined_space_hours_rem", request?.publicCode ?: publicCode("", requestId)))
                 } else {
                     UiMessages.show(sharedText("could_not_decline_the_request_check_your_c"), long = true)
                 }
@@ -1180,13 +1194,19 @@ class ProHostViewModel(
         val user = currentUser.value ?: return
         viewModelScope.launch {
             try {
-                val success = repository.cancelAcceptedBooking(
-                    requestId = requestId,
-                    reasonCode = reasonCode,
-                    note = note,
-                    cancelledByUid = user.id,
-                    cancelledByRole = user.role.name
-                )
+                val success = confirmedOrNull {
+                    repository.cancelAcceptedBooking(
+                        requestId = requestId,
+                        reasonCode = reasonCode,
+                        note = note,
+                        cancelledByUid = user.id,
+                        cancelledByRole = user.role.name
+                    )
+                }
+                if (success == null) {
+                    UiMessages.show(sharedText("saved_will_send_when_online"), long = true)
+                    return@launch
+                }
                 // Which side of THIS booking cancelled (a Pro Host can be the renter of an old booking).
                 val cancelled = bookingRequests.value.firstOrNull { it.id == requestId }
                 if (success) com.example.analytics.AnalyticsTracker.bookingCancelled(
@@ -1212,7 +1232,11 @@ class ProHostViewModel(
     fun acknowledgePayment(requestId: String, asHost: Boolean) {
         viewModelScope.launch {
             try {
-                val success = repository.acknowledgePayment(requestId, asHost)
+                val success = confirmedOrNull { repository.acknowledgePayment(requestId, asHost) }
+                if (success == null) {
+                    UiMessages.show(sharedText("saved_will_send_when_online"), long = true)
+                    return@launch
+                }
                 if (success) {
                     val amount = bookingRequests.value.firstOrNull { it.id == requestId }?.totalAmountUsd
                     com.example.analytics.AnalyticsTracker.paymentAcknowledged(amount)
@@ -1277,7 +1301,11 @@ class ProHostViewModel(
         val previous = spaces.value.firstOrNull { it.id == spaceId }?.status
         viewModelScope.launch {
             try {
-                val success = repository.setListingStatus(spaceId, status)
+                val success = confirmedOrNull { repository.setListingStatus(spaceId, status) }
+                if (success == null) {
+                    UiMessages.show(sharedText("saved_will_send_when_online"), long = true)
+                    return@launch
+                }
                 if (success) com.example.analytics.AnalyticsTracker.listingStatusChange(previous?.name, status.name)
                 // Pause and resume are reversible: say what happened and offer the way back.
                 if (success && previous != null && previous != ListingStatus.DRAFT && previous != status) {

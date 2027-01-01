@@ -157,11 +157,13 @@ fun OwnerHubScreen(
         return
     }
 
+    val purchaseHost = rememberPurchaseHost()
     OwnerHubScreenContent(
         ownerSpaces = ownerSpaces,
         allBookingRequests = allBookingRequests,
         currentPlanId = currentUser?.ownerPackageId,
         ownerPackageExpiryMillis = currentUser?.ownerPackageExpiryMillis,
+        planRenews = currentUser?.billingStatus != "CANCELED",
         // Admin's listing/booking capability is unconditional — never a purchased
         // package (see ProHostNavGraph excluding OwnerSubscriptions from Admin's
         // allowed tabs) — so the package/renewal banner never shows for Admin.
@@ -170,22 +172,16 @@ fun OwnerHubScreen(
         onManageSpace = onManageSpace,
         onOpenRenewal = {
             val expiry = currentUser?.ownerPackageExpiryMillis
-            if (expiry != null && expiry > com.example.util.nowMillis()) {
-                // Active Play subscription — open Play Store subscription management
-                // Include the specific product ID so Play Store deep-links directly
-                // to this subscription rather than the generic subscriptions list.
-                val productId = currentUser?.ownerPackageId
-                    ?.takeIf { currentUser?.entitlementSource == "google_play" || com.example.data.billing.PlayCatalog.kindOf(it) != null }
-                    ?.let { com.example.data.billing.PlayCatalog.productOf(com.example.data.billing.PlayCatalog.tierOf(it)) }
-                val uri = if (productId != null)
-                    "market://subscriptions?sku=$productId&package=app.geonajjar.prohost"
-                else
-                    "market://subscriptions?package=app.geonajjar.prohost"
-                if (!com.example.ui.util.PlatformActions.require().openUrlFromScreen(uri)) {
-                    onOpenSubscriptions?.invoke()
-                }
+            val planId = currentUser?.ownerPackageId
+            if (expiry != null && expiry > com.example.util.nowMillis() && purchaseHost != null &&
+                !com.example.data.billing.PlayCatalog.isForcedUpgrade(planId)
+            ) {
+                // A live subscription: the same route as Premium and Profile, to the store the plan was bought in.
+                viewModel.platformBilling.openManageSubscriptions(
+                    purchaseHost, com.example.data.billing.PlayCatalog.productOf(com.example.data.billing.PlayCatalog.tierOf(planId))
+                )
             } else {
-                // Expired or no subscription — navigate to subscriptions screen to pick a Play plan
+                // Expired, no subscription, or a plan given by ProHost (no store bills it): the Premium page.
                 onOpenSubscriptions?.invoke()
             }
         },
@@ -375,6 +371,8 @@ fun OwnerHubScreenContent(
     onOpenListingVerification: (SpaceListing) -> Unit = {},
     onContinueDraft: (SpaceListing) -> Unit = {},
     onToggleListingStatus: (SpaceListing) -> Unit = {},
+    /** False once the subscription is cancelled: the plan then ends on its date instead of renewing. */
+    planRenews: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val hubHaptic = LocalHapticFeedback.current
@@ -489,7 +487,10 @@ fun OwnerHubScreenContent(
                                 } else if (com.example.data.billing.PlayCatalog.isLifetimeExpiry(ownerPackageExpiryMillis)) {
                                     sharedText("x_never_expires", localizedLabel(com.example.data.billing.PlayCatalog.planLabel(currentPlanId)))
                                 } else if (daysRemaining != null) {
-                                    sharedText("x_renews_in_x_days", localizedLabel(com.example.data.billing.PlayCatalog.planLabel(currentPlanId)), daysRemaining)
+                                    com.example.ui.util.sharedPlural(
+                                        if (planRenews) "plan_x_renews_in_days" else "plan_x_ends_in_days", daysRemaining.toInt(),
+                                        localizedLabel(com.example.data.billing.PlayCatalog.planLabel(currentPlanId)), daysRemaining.toInt()
+                                    )
                                 } else {
                                     localizedLabel(com.example.data.billing.PlayCatalog.planLabel(currentPlanId))
                                 },
@@ -594,7 +595,8 @@ fun OwnerHubScreenContent(
                     it.spaceId == space.id && it.status == BookingRequestStatus.ACCEPTED &&
                         !com.example.ui.util.SpaceCalculationUtils.hasEnded(it)
                 }
-                val rentedH = spaceAcceptedBookings.sumOf { it.formula.totalWeeklyHours }
+                // The hours really booked in the coming 7 days (a stored request always says 30 a week).
+                val rentedH = com.example.ui.util.HostStats.rentedHoursNextWeek(spaceAcceptedBookings, space.schedule)
                 val blackoutH = space.schedule.blackoutSlots.sumOf { slot ->
                     val start = slot.startTime.substringBefore(":").toIntOrNull() ?: 18
                     val end = slot.endTime.substringBefore(":").toIntOrNull() ?: 22

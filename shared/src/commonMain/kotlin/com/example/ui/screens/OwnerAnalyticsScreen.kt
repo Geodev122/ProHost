@@ -1,6 +1,8 @@
 package com.example.ui.screens
 
+import com.example.ui.util.HostStats
 import com.example.ui.util.SaveStats
+import com.example.util.NumberFormats.plainAmount
 import com.example.ui.util.locationLine
 import com.example.ui.util.localizedLabel
 import androidx.compose.foundation.background
@@ -121,15 +123,15 @@ fun OwnerAnalyticsScreen(
 
     // Portfolio-wide financial summary
     val confirmedRevThisMonth = remember(acceptedBookings, ownerSpaceIds, currentMonthStart, now) {
-        acceptedBookings.filter { it.spaceId in ownerSpaceIds && it.createdAt in currentMonthStart..now }
+        acceptedBookings.filter { it.spaceId in ownerSpaceIds && HostStats.confirmedAt(it) in currentMonthStart..now }
             .sumOf { it.totalAmountUsd }
     }
     val confirmedRevLastMonth = remember(acceptedBookings, ownerSpaceIds, prevMonthStart, prevMonthSameDay) {
-        acceptedBookings.filter { it.spaceId in ownerSpaceIds && it.createdAt in prevMonthStart..prevMonthSameDay }
+        acceptedBookings.filter { it.spaceId in ownerSpaceIds && HostStats.confirmedAt(it) in prevMonthStart..prevMonthSameDay }
             .sumOf { it.totalAmountUsd }
     }
     val bookingsThisMonth = remember(acceptedBookings, ownerSpaceIds, currentMonthStart, now) {
-        acceptedBookings.count { it.spaceId in ownerSpaceIds && it.createdAt in currentMonthStart..now }
+        acceptedBookings.count { it.spaceId in ownerSpaceIds && HostStats.confirmedAt(it) in currentMonthStart..now }
     }
     val pendingRevenue = remember(pendingBookings, ownerSpaceIds) {
         pendingBookings.filter { it.spaceId in ownerSpaceIds }.sumOf { it.totalAmountUsd }
@@ -237,7 +239,7 @@ fun OwnerAnalyticsScreen(
                     ) {
                         ProMetricTile(
                             title = appString(Res.string.est_mrr),
-                            value = "$${totalRevenuePotential.toInt()}",
+                            value = "$${plainAmount(totalRevenuePotential)}",
                             subtitle = appString(Res.string.monthly_potential),
                             icon = Icons.Default.AttachMoney,
                             iconTint = MaterialTheme.proColors.success,
@@ -285,7 +287,7 @@ fun OwnerAnalyticsScreen(
                                 )
                                 Column {
                                     Text(
-                                        text = appString(Res.string.x_usd, confirmedRevThisMonth.toInt()),
+                                        text = appString(Res.string.x_usd, plainAmount(confirmedRevThisMonth)),
                                         style = MaterialTheme.typography.headlineSmall,
                                         fontWeight = FontWeight.ExtraBold,
                                         color = MaterialTheme.proColors.success
@@ -309,7 +311,7 @@ fun OwnerAnalyticsScreen(
                                 )
                                 Column(horizontalAlignment = Alignment.End) {
                                     Text(
-                                        text = if (revenueDelta >= 0) "+$${revenueDelta.toInt()}" else "-$${(-revenueDelta).toInt()}",
+                                        text = if (revenueDelta >= 0) "+$${plainAmount(revenueDelta)}" else "-$${plainAmount(-revenueDelta)}",
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.Bold,
                                         color = if (revenueDelta >= 0) MaterialTheme.proColors.success else MaterialTheme.colorScheme.error
@@ -339,7 +341,7 @@ fun OwnerAnalyticsScreen(
                         )
                         ProMetricTile(
                             title = appString(Res.string.pending),
-                            value = "$${pendingRevenue.toInt()}",
+                            value = "$${plainAmount(pendingRevenue)}",
                             subtitle = appString(Res.string.awaiting_approval),
                             icon = Icons.Default.HourglassTop,
                             iconTint = MaterialTheme.colorScheme.secondary,
@@ -375,11 +377,10 @@ fun OwnerAnalyticsScreen(
                         // screen's ambient background (see DisciplineDemandBar) — stays legible in
                         // dark mode, where a hardcoded dark navy would be near-invisible.
                         val demandColors = listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary, MaterialTheme.proColors.warning, MaterialTheme.proColors.success)
-                        val maxCount = specialtyDemand.first().second
                         specialtyDemand.forEachIndexed { index, (specialty, count) ->
                             DisciplineDemandBar(
                                 name = specialty,
-                                percentage = if (maxCount > 0) (count * 100 / maxCount) else 0,
+                                percentage = HostStats.sharePercent(count, ownerBookings.size),
                                 color = demandColors[index % demandColors.size]
                             )
                         }
@@ -410,16 +411,15 @@ fun OwnerAnalyticsScreen(
                             MaterialTheme.proColors.warning,
                             MaterialTheme.colorScheme.primary
                         )
-                        val maxRequests = bookingMix.first().requests
                         bookingMix.forEachIndexed { index, row ->
                             Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                                 DisciplineDemandBar(
                                     name = "${row.label} · ${row.requests}",
-                                    percentage = if (maxRequests > 0) row.requests * 100 / maxRequests else 0,
+                                    percentage = HostStats.sharePercent(row.requests, ownerBookings.size),
                                     color = mixColors[index % mixColors.size]
                                 )
                                 Text(
-                                    appString(Res.string.x_accepted_x_value, row.accepted, com.example.util.NumberFormats.usdWhole(row.acceptedValueUsd)),
+                                    appString(Res.string.x_accepted_x_value, row.accepted, com.example.util.NumberFormats.usdAuto(row.acceptedValueUsd)),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -472,10 +472,10 @@ fun OwnerAnalyticsScreen(
                     } else {
                         yieldListings.forEach { listing ->
                             val thisMonth = acceptedBookings
-                                .filter { it.spaceId == listing.id && it.createdAt in currentMonthStart..now }
+                                .filter { it.spaceId == listing.id && HostStats.confirmedAt(it) in currentMonthStart..now }
                                 .sumOf { it.totalAmountUsd }
                             val prevMonth = acceptedBookings
-                                .filter { it.spaceId == listing.id && it.createdAt in prevMonthStart..prevMonthSameDay }
+                                .filter { it.spaceId == listing.id && HostStats.confirmedAt(it) in prevMonthStart..prevMonthSameDay }
                                 .sumOf { it.totalAmountUsd }
                             val diff = thisMonth - prevMonth
 
@@ -499,7 +499,7 @@ fun OwnerAnalyticsScreen(
                                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                     )
                                     Text(
-                                        text = if (diff >= 0) "+$${diff.toInt()}" else "-$${(-diff).toInt()}",
+                                        text = if (diff >= 0) "+$${plainAmount(diff)}" else "-$${plainAmount(-diff)}",
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
                                         color = if (diff >= 0) MaterialTheme.proColors.success else MaterialTheme.colorScheme.error
@@ -510,12 +510,12 @@ fun OwnerAnalyticsScreen(
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
                                     Text(
-                                        text = appString(Res.string.this_month_x, thisMonth.toInt()),
+                                        text = appString(Res.string.this_month_x, plainAmount(thisMonth)),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = if (thisMonth >= prevMonth) MaterialTheme.proColors.success else MaterialTheme.colorScheme.error
                                     )
                                     Text(
-                                        text = appString(Res.string.last_month_x, prevMonth.toInt()),
+                                        text = appString(Res.string.last_month_x, plainAmount(prevMonth)),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -525,11 +525,11 @@ fun OwnerAnalyticsScreen(
                                 if (listing.subdivisions.isNotEmpty()) {
                                     listing.subdivisions.forEach { sub ->
                                         val subThis = acceptedBookings
-                                            .filter { it.spaceId == listing.id && it.subdivisionId == sub.id && it.createdAt in currentMonthStart..now }
+                                            .filter { it.spaceId == listing.id && it.subdivisionId == sub.id && HostStats.confirmedAt(it) in currentMonthStart..now }
                                             .sumOf { it.totalAmountUsd }
                                         val subPrev = acceptedBookings
                                             .filter {
-                                                it.spaceId == listing.id && it.subdivisionId == sub.id && it.createdAt in prevMonthStart..prevMonthSameDay
+                                                it.spaceId == listing.id && it.subdivisionId == sub.id && HostStats.confirmedAt(it) in prevMonthStart..prevMonthSameDay
                                             }
                                             .sumOf { it.totalAmountUsd }
                                         val subDiff = subThis - subPrev
@@ -566,12 +566,12 @@ fun OwnerAnalyticsScreen(
                                             }
                                             Column(horizontalAlignment = Alignment.End) {
                                                 Text(
-                                                    text = "$${subThis.toInt()} / $${subPrev.toInt()}",
+                                                    text = "$${plainAmount(subThis)} / $${plainAmount(subPrev)}",
                                                     style = MaterialTheme.typography.labelSmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
                                                 Text(
-                                                    text = if (subDiff >= 0) "+$${subDiff.toInt()}" else "-$${(-subDiff).toInt()}",
+                                                    text = if (subDiff >= 0) "+$${plainAmount(subDiff)}" else "-$${plainAmount(-subDiff)}",
                                                     style = MaterialTheme.typography.labelSmall,
                                                     fontWeight = FontWeight.SemiBold,
                                                     color = if (subDiff >= 0) MaterialTheme.proColors.success else MaterialTheme.colorScheme.error
@@ -673,7 +673,7 @@ fun ListingHealthCard(space: SpaceListing) {
                         maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
                     Text(
-                        text = "${space.locationLine()} • $${lowestPrice.toInt()}$lowestUnit",
+                        text = "${space.locationLine()} • $${plainAmount(lowestPrice)}$lowestUnit",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
