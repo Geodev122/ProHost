@@ -183,9 +183,9 @@ fun ProHostBottomSheet(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val surface = MaterialTheme.colorScheme.surface
-    val container = if (accentTint) {
-        MaterialTheme.colorScheme.primary.copy(alpha = 0.06f).compositeOver(surface)
-    } else surface
+    val container = com.example.ui.theme.warmContainer(
+        dark = if (accentTint) MaterialTheme.colorScheme.primary.copy(alpha = 0.06f).compositeOver(surface) else surface
+    )
     val handle = if (accentTint) MaterialTheme.colorScheme.primary.copy(alpha = 0.6f) else MaterialTheme.colorScheme.outlineVariant
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,

@@ -439,7 +439,7 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
             "legal_documents" -> DrawerDialogsHandler(dialogId = "legal_documents", viewModel = vm, onDismiss = {})
             "notifications" -> DrawerDialogsHandler(dialogId = "fcm_alerts", viewModel = vm, onDismiss = {})
             "analytics_consent" -> AnalyticsConsentDialog()
-            "delete_account", "profile_host", "profile_incentive", "profile_incentive_host" -> SpecialistProfileScreen(viewModel = vm)
+            "delete_account", "profile_host", "profile_ready_host", "profile_incentive", "profile_incentive_host" -> SpecialistProfileScreen(viewModel = vm)
             "incentive_sheet", "incentive_sheet_2" -> com.example.ui.components.IncentiveProgramSheet(onApply = {}, onDismiss = {})
             "reject_request" -> OwnerRentalRequestsScreenContent(
                 incomingRequests = listOf(mockBooking2, mockBooking1), spaces = listOf(mockSpace1, mockSpace2), viewModel = vm
@@ -578,7 +578,7 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
             "listing_wizard_1", "listing_wizard_2", "listing_wizard_3", "listing_wizard_3_empty", "listing_division_sheet",
             "listing_division_sheet_2", "listing_edit", "listing_edit_2", "listing_verification", "location_prompt",
             "delete_listing", "share_menu", "change_price_slots", "change_price_new",
-            "profile_host", "profile_incentive", "profile_incentive_host", "incentive_sheet", "incentive_sheet_2"
+            "profile_host", "profile_ready_host", "profile_incentive", "profile_incentive_host", "incentive_sheet", "incentive_sheet_2"
         )
         /** Dialogs holding a text field: rendered on a manual clock (see capture()). */
         val FIELD_DIALOGS = setOf("cancel_booking", "country_picker", "reject_request")
@@ -608,7 +608,7 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
             "renting_requests", "owner_analytics", "manage_listing", "requirements_host", "reject_request",
             "request_detail", "change_price", "listing_wizard_1", "listing_wizard_2", "listing_wizard_3", "listing_wizard_3_empty",
             "listing_division_sheet", "listing_division_sheet_2", "listing_edit", "listing_edit_2", "listing_verification",
-            "delete_listing", "change_price_slots", "change_price_new", "profile_host", "profile_incentive_host"
+            "delete_listing", "change_price_slots", "change_price_new", "profile_host", "profile_ready_host", "profile_incentive_host"
         )
         /** Smallest common phone (360 dp wide) at the largest text the app allows. */
         const val SMALL = "small"
@@ -650,6 +650,7 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
             "profile_verify_email" to (UserRole.SPECIALIST to com.example.ui.navigation.AppNavTab.ProfessionalProfile),
             "delete_account" to (UserRole.SPECIALIST to com.example.ui.navigation.AppNavTab.ProfessionalProfile),
             "profile_incentive" to (UserRole.SPECIALIST to com.example.ui.navigation.AppNavTab.ProfessionalProfile),
+            "profile_ready_host" to (UserRole.PRO_HOST to com.example.ui.navigation.AppNavTab.ProfessionalProfile),
             "profile_host" to (UserRole.PRO_HOST to com.example.ui.navigation.AppNavTab.ProfessionalProfile),
             "profile_incentive_host" to (UserRole.PRO_HOST to com.example.ui.navigation.AppNavTab.ProfessionalProfile),
             "owner_hub" to (UserRole.PRO_HOST to com.example.ui.navigation.AppNavTab.ManageListings),

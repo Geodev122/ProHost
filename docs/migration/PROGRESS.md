@@ -11,7 +11,9 @@ Gate tooling in place (8 Nov 2026): `Parity Gate` workflow (build + unit tests +
 - Wording checked against App Review Guidelines 3.2.2(x), 5.6, 5.6.3 and Google Play's ratings, reviews and installs policy: no amount,
   no promised income, nothing earned for downloads, sign-ups, ratings or reviews.
 - New server-only collection `incentive_requests` (rules + rules test), in account deletion and the data export; `services.map` +3.
-- Renders: `profile_host`, `profile_incentive`, `profile_incentive_host`, `incentive_sheet`, `incentive_sheet_2` (new).
+- Owner, same day: the Ready to book / Ready to host card and every bottom sheet are a light warm cream (`WarmCream`, `warmContainer()`),
+  no longer grey-blue; dark mode and the centred dialogs are unchanged.
+- Renders: `profile_ready_host`, `profile_host`, `profile_incentive`, `profile_incentive_host`, `incentive_sheet`, `incentive_sheet_2` (new).
 
 ### 16 Dec 2026 — sales API step 4: status events to the sales console (backend only, no app change; live 16 Dec, see below)
 - B6 gains invited, activated and listing published events on the existing `sales_outbox` (rules `functions/src/sales/salesStatusEvents.ts`,

@@ -99,6 +99,14 @@ val DarkProHostColors = ProHostColors(
     isDark = true
 )
 
+/** Light warm cream behind the "Ready to book / host" card and every bottom sheet (owner, 1 Jan 2027: not the grey-blue, not white). */
+val WarmCream = Color(0xFFFBF3E6)
+
+/** [WarmCream] in light mode; dark mode keeps [dark]. */
+@Composable
+@ReadOnlyComposable
+fun warmContainer(dark: Color): Color = if (LocalProHostColors.current.isDark) dark else WarmCream
+
 val LocalProHostColors = staticCompositionLocalOf { LightProHostColors }
 
 /** Theme-resolved extended palette: `MaterialTheme.proColors.success`. */
