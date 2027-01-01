@@ -1,0 +1,10 @@
+page.waitForSelector: Timeout 90000ms exceeded.
+Call log:
+  - waiting for locator('.hero-visual.is-3d') to be visible
+
+    at go (/home/runner/work/ProHost/ProHost/scripts/website/site3d/preview.js:17:278)
+    at async /home/runner/work/ProHost/ProHost/scripts/website/site3d/preview.js:24:82
+    at async /home/runner/work/ProHost/ProHost/scripts/website/site3d/preview.js:23:5 {
+  log: [ "  - waiting for locator('.hero-visual.is-3d') to be visible" ],
+  name: 'TimeoutError'
+}
