@@ -387,6 +387,14 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
                     "profile" -> SpecialistProfileScreen(viewModel = vm)
                     "owner_analytics" -> OwnerAnalyticsScreen(viewModel = vm)
                     "premium_plans" -> PremiumPlans()
+                    "premium_tiers" -> Column(Modifier.fillMaxSize().proHostScreenBackground().padding(16.dp).readingWidth()) {
+                        PlanTierSwitch(
+                            title = androidx.compose.ui.res.stringResource(R.string.choose_your_plan),
+                            selected = PlayCatalog.PlanTier.SINGLE,
+                            monthlyPrice = { if (it == PlayCatalog.PlanTier.SINGLE) "$8.99" else "$17.99" },
+                            currentTier = null, onSelect = {}
+                        )
+                    }
                     "whatsapp_number" -> KycScreen(currentPhone = "", onSave = { null }, onKycComplete = {})
                     "manage_listing" -> ManageListingScreen(space = mockSpace1, viewModel = vm, onBack = {})
                     else -> Overlay(screen, vm)
@@ -566,7 +574,7 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
 
         val SCREENS = listOf(
             "explore_list", "explore_map", "space_details", "saved", "my_rentals", "profile",
-            "premium", "premium_plans", "whatsapp_number", "owner_hub", "manage_listing", "renting_requests", "renting_progress", "owner_analytics"
+            "premium", "premium_plans", "premium_tiers", "whatsapp_number", "owner_hub", "manage_listing", "renting_requests", "renting_progress", "owner_analytics"
         )
         /** Sheets, dialogs and forms (captured with their windows). */
         val OVERLAYS = listOf(

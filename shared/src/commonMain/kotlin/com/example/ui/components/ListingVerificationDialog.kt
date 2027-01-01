@@ -95,187 +95,182 @@ fun ListingVerificationDialog(
             shape = MaterialTheme.shapes.extraLarge,
             color = MaterialTheme.colorScheme.surfaceContainerHigh
         ) {
-            Column(modifier = Modifier.fillMaxSize().padding(20.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Text(appString(Res.string.get_listing_verified), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                        Text(space.title, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Column {
+                ProHostSheetHeader(
+                    title = appString(Res.string.get_listing_verified),
+                    subtitle = space.title,
+                    inDialog = true,
+                    trailing = {
+                        IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, contentDescription = appString(Res.string.close)) }
                     }
-                    IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = appString(Res.string.close))
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(Spacing.sm))
-                Text(
-                    appString(Res.string.optional_submit_a_document_for_admin_revie) +
-                    appString(Res.string.this_listing_published),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Spacer(modifier = Modifier.height(Spacing.md))
+                Column(modifier = Modifier.fillMaxSize().padding(20.dp)) {
+                    Text(
+                        appString(Res.string.optional_submit_a_document_for_admin_revie) +
+                        appString(Res.string.this_listing_published),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(Spacing.md))
 
-                Column(
-                    modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.md)
-                ) {
-                    // Path selector
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                        PathCard(
-                            title = appString(Res.string.i_m_re_renting_this_space),
-                            subtitle = appString(Res.string.the_real_owner_signs_an_authorization),
-                            icon = Icons.Default.Description,
-                            selected = chosenPath == ListingVerificationDocType.RERENTAL_AUTHORIZATION,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            chosenPath = ListingVerificationDocType.RERENTAL_AUTHORIZATION
-                            docState = DocumentPickerState()
-                            uploadedUrl = null
-                        }
-                        PathCard(
-                            title = appString(Res.string.i_am_the_space_owner),
-                            subtitle = appString(Res.string.upload_your_own_proof_of_ownership),
-                            icon = Icons.Default.HomeWork,
-                            selected = chosenPath == ListingVerificationDocType.SELF_OWNERSHIP_PROOF,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            chosenPath = ListingVerificationDocType.SELF_OWNERSHIP_PROOF
-                            docState = DocumentPickerState()
-                            uploadedUrl = null
-                        }
-                    }
-
-                    when (chosenPath) {
-                        ListingVerificationDocType.RERENTAL_AUTHORIZATION -> {
-                            Card(
-                                shape = MaterialTheme.shapes.medium,
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                    Column(
+                        modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.md)
+                    ) {
+                        // Path selector
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                            PathCard(
+                                title = appString(Res.string.i_m_re_renting_this_space),
+                                subtitle = appString(Res.string.the_real_owner_signs_an_authorization),
+                                icon = Icons.Default.Description,
+                                selected = chosenPath == ListingVerificationDocType.RERENTAL_AUTHORIZATION,
+                                modifier = Modifier.weight(1f)
                             ) {
-                                Column(modifier = Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                                    Text(
-                                        appString(Res.string.t_1_download_the_authorization_template_prin) +
-                                        appString(Res.string.name_id_and_sign_it_2_scan_or_photograph_t),
-                                        style = MaterialTheme.typography.bodySmall
-                                    )
-                                    OutlinedButton(onClick = { showTemplateDialog = true }, modifier = Modifier.fillMaxWidth()) {
-                                        Icon(Icons.Default.PictureAsPdf, contentDescription = null, modifier = Modifier.size(16.dp))
-                                        Spacer(modifier = Modifier.width(Spacing.xs))
-                                        Text(appString(Res.string.download_authorization_template))
+                                chosenPath = ListingVerificationDocType.RERENTAL_AUTHORIZATION
+                                docState = DocumentPickerState()
+                                uploadedUrl = null
+                            }
+                            PathCard(
+                                title = appString(Res.string.i_am_the_space_owner),
+                                subtitle = appString(Res.string.upload_your_own_proof_of_ownership),
+                                icon = Icons.Default.HomeWork,
+                                selected = chosenPath == ListingVerificationDocType.SELF_OWNERSHIP_PROOF,
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                chosenPath = ListingVerificationDocType.SELF_OWNERSHIP_PROOF
+                                docState = DocumentPickerState()
+                                uploadedUrl = null
+                            }
+                        }
+
+                        when (chosenPath) {
+                            ListingVerificationDocType.RERENTAL_AUTHORIZATION -> {
+                                Card(
+                                    shape = MaterialTheme.shapes.medium,
+                                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                                ) {
+                                    Column(modifier = Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                                        Text(
+                                            appString(Res.string.t_1_download_the_authorization_template_prin) +
+                                            appString(Res.string.name_id_and_sign_it_2_scan_or_photograph_t),
+                                            style = MaterialTheme.typography.bodySmall
+                                        )
+                                        OutlinedButton(onClick = { showTemplateDialog = true }, modifier = Modifier.fillMaxWidth()) {
+                                            Icon(Icons.Default.PictureAsPdf, contentDescription = null, modifier = Modifier.size(16.dp))
+                                            Spacer(modifier = Modifier.width(Spacing.xs))
+                                            Text(appString(Res.string.download_authorization_template))
+                                        }
                                     }
                                 }
+                                DocumentPickerField(
+                                    label = appString(Res.string.signed_authorization_statement),
+                                    helperText = appString(Res.string.pdf_jpg_or_png),
+                                    state = docState,
+                                    onStateChanged = { newState ->
+                                        docState = newState
+                                        val file = newState.file
+                                        if (file != null) {
+                                            coroutineScope.launch {
+                                                isUploading = true
+                                                uploadError = null
+                                                val ext = newState.fileName?.substringAfterLast('.', "pdf") ?: "pdf"
+                                                uploadedUrl = storageService.uploadListingVerificationDocument(space.id, file, ext)
+                                                if (uploadedUrl == null) {
+                                                    uploadError = sharedText("couldn_t_upload_that_document_check_your_c")
+                                                }
+                                                isUploading = false
+                                            }
+                                        } else {
+                                            uploadedUrl = null
+                                            uploadError = null
+                                        }
+                                    },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    required = false
+                                )
                             }
-                            DocumentPickerField(
-                                label = appString(Res.string.signed_authorization_statement),
-                                helperText = appString(Res.string.pdf_jpg_or_png),
-                                state = docState,
-                                onStateChanged = { newState ->
-                                    docState = newState
-                                    val file = newState.file
-                                    if (file != null) {
-                                        coroutineScope.launch {
-                                            isUploading = true
-                                            uploadError = null
-                                            val ext = newState.fileName?.substringAfterLast('.', "pdf") ?: "pdf"
-                                            uploadedUrl = storageService.uploadListingVerificationDocument(space.id, file, ext)
-                                            if (uploadedUrl == null) {
-                                                uploadError = sharedText("couldn_t_upload_that_document_check_your_c")
+                            ListingVerificationDocType.SELF_OWNERSHIP_PROOF -> {
+                                Text(
+                                    appString(Res.string.a_title_deed_lease_contract_or_other_docum),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                DocumentPickerField(
+                                    label = appString(Res.string.proof_of_ownership),
+                                    helperText = appString(Res.string.pdf_jpg_or_png),
+                                    state = docState,
+                                    onStateChanged = { newState ->
+                                        docState = newState
+                                        val file = newState.file
+                                        if (file != null) {
+                                            coroutineScope.launch {
+                                                isUploading = true
+                                                uploadError = null
+                                                val ext = newState.fileName?.substringAfterLast('.', "pdf") ?: "pdf"
+                                                uploadedUrl = storageService.uploadListingVerificationDocument(space.id, file, ext)
+                                                if (uploadedUrl == null) {
+                                                    uploadError = sharedText("couldn_t_upload_that_document_check_your_c")
+                                                }
+                                                isUploading = false
                                             }
-                                            isUploading = false
+                                        } else {
+                                            uploadedUrl = null
+                                            uploadError = null
                                         }
-                                    } else {
-                                        uploadedUrl = null
-                                        uploadError = null
-                                    }
-                                },
-                                modifier = Modifier.fillMaxWidth(),
-                                required = false
-                            )
+                                    },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    required = false
+                                )
+                            }
+                            null -> {}
                         }
-                        ListingVerificationDocType.SELF_OWNERSHIP_PROOF -> {
+
+                        if (isUploading) {
+                            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        }
+                        if (uploadError != null) {
                             Text(
-                                appString(Res.string.a_title_deed_lease_contract_or_other_docum),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            DocumentPickerField(
-                                label = appString(Res.string.proof_of_ownership),
-                                helperText = appString(Res.string.pdf_jpg_or_png),
-                                state = docState,
-                                onStateChanged = { newState ->
-                                    docState = newState
-                                    val file = newState.file
-                                    if (file != null) {
-                                        coroutineScope.launch {
-                                            isUploading = true
-                                            uploadError = null
-                                            val ext = newState.fileName?.substringAfterLast('.', "pdf") ?: "pdf"
-                                            uploadedUrl = storageService.uploadListingVerificationDocument(space.id, file, ext)
-                                            if (uploadedUrl == null) {
-                                                uploadError = sharedText("couldn_t_upload_that_document_check_your_c")
-                                            }
-                                            isUploading = false
-                                        }
-                                    } else {
-                                        uploadedUrl = null
-                                        uploadError = null
-                                    }
-                                },
-                                modifier = Modifier.fillMaxWidth(),
-                                required = false
+                                uploadError!!,
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall
                             )
                         }
-                        null -> {}
                     }
 
-                    if (isUploading) {
-                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    Spacer(modifier = Modifier.height(Spacing.md))
+                    Button(
+                        colors = proPrimaryButtonColors(),
+                        onClick = {
+                            val docType = chosenPath ?: return@Button
+                            val url = uploadedUrl ?: return@Button
+                            isSubmitting = true
+                            submitError = null
+                            coroutineScope.launch {
+                                val success = viewModel.requestListingVerification(space.id, url, docType)
+                                if (success) {
+                                    onDismiss()
+                                } else {
+                                    submitError = sharedText("couldn_t_reach_server_your_document_is_sav")
+                                    isSubmitting = false
+                                }
+                            }
+                        },
+                        enabled = chosenPath != null && uploadedUrl != null && !isUploading && !isSubmitting,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = MaterialTheme.shapes.medium
+                    ) {
+                        Icon(Icons.Default.Verified, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(Spacing.sm))
+                        Text(appString(Res.string.submit_for_admin_review))
                     }
-                    if (uploadError != null) {
+                    if (submitError != null) {
                         Text(
-                            uploadError!!,
+                            submitError!!,
                             color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(top = Spacing.xs)
                         )
                     }
-                }
-
-                Spacer(modifier = Modifier.height(Spacing.md))
-                Button(
-                    colors = proPrimaryButtonColors(),
-                    onClick = {
-                        val docType = chosenPath ?: return@Button
-                        val url = uploadedUrl ?: return@Button
-                        isSubmitting = true
-                        submitError = null
-                        coroutineScope.launch {
-                            val success = viewModel.requestListingVerification(space.id, url, docType)
-                            if (success) {
-                                onDismiss()
-                            } else {
-                                submitError = sharedText("couldn_t_reach_server_your_document_is_sav")
-                                isSubmitting = false
-                            }
-                        }
-                    },
-                    enabled = chosenPath != null && uploadedUrl != null && !isUploading && !isSubmitting,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.medium
-                ) {
-                    Icon(Icons.Default.Verified, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(Spacing.sm))
-                    Text(appString(Res.string.submit_for_admin_review))
-                }
-                if (submitError != null) {
-                    Text(
-                        submitError!!,
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(top = Spacing.xs)
-                    )
                 }
             }
         }

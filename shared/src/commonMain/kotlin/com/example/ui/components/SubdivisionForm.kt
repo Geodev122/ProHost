@@ -708,79 +708,80 @@ private fun SearchablePickerDialog(
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             modifier = Modifier.tabletMaxWidth().fillMaxWidth(0.95f).fillMaxHeight(0.88f).padding(8.dp)
         ) {
-            Column(
-                modifier = Modifier.padding(Spacing.lg),
-                verticalArrangement = Arrangement.spacedBy(Spacing.md)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(title, fontWeight = FontWeight.Bold, fontSize = MaterialTheme.typography.titleMedium.fontSize)
-                    IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, contentDescription = appString(Res.string.close)) }
-                }
-                InputField(
-                    value = query,
-                    onValueChange = { query = it },
-                    label = "",
-                    placeholder = appString(Res.string.search_or_type_new),
-                    leadingIcon = Icons.Default.Search,
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
-                )
-                if (canAddCustom) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                val trimmed = query.trim()
-                                onAddCustom?.invoke(trimmed)
-                                onToggle(trimmed)
-                                query = ""
-                            }
-                            .padding(vertical = Spacing.xs),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
-                    ) {
-                        Icon(Icons.Default.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-                        Text(appString(Res.string.add_x, query.trim()), fontSize = MaterialTheme.typography.bodySmall.fontSize, color = MaterialTheme.colorScheme.primary)
+            Column {
+                ProHostSheetHeader(
+                    title = title,
+                    inDialog = true,
+                    trailing = {
+                        IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, contentDescription = appString(Res.string.close)) }
                     }
-                }
-                if (filtered.isEmpty() && !canAddCustom) {
-                    Text(
-                        appString(Res.string.no_matches),
-                        fontSize = MaterialTheme.typography.labelSmall.fontSize,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Column(
+                    modifier = Modifier.padding(Spacing.lg),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.md)
+                ) {
+                    InputField(
+                        value = query,
+                        onValueChange = { query = it },
+                        label = "",
+                        placeholder = appString(Res.string.search_or_type_new),
+                        leadingIcon = Icons.Default.Search,
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
                     )
-                }
-                LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                    items(filtered) { option ->
-                        val isSelected = option in selected
+                    if (canAddCustom) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable { onToggle(option) }
+                                .clickable {
+                                    val trimmed = query.trim()
+                                    onAddCustom?.invoke(trimmed)
+                                    onToggle(trimmed)
+                                    query = ""
+                                }
                                 .padding(vertical = Spacing.xs),
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                         ) {
-                            if (multiSelect) {
-                                Checkbox(checked = isSelected, onCheckedChange = { onToggle(option) })
-                            } else {
-                                RadioButton(selected = isSelected, onClick = { onToggle(option) })
-                            }
-                            Spacer(modifier = Modifier.width(Spacing.xs))
-                            Text(option, fontSize = MaterialTheme.typography.bodySmall.fontSize)
+                            Icon(Icons.Default.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                            Text(appString(Res.string.add_x, query.trim()), fontSize = MaterialTheme.typography.bodySmall.fontSize, color = MaterialTheme.colorScheme.primary)
                         }
                     }
-                }
-                if (multiSelect) {
-                    Button(colors = proPrimaryButtonColors(), 
-                        onClick = onDismiss,
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.small
-                    ) {
-                        Text(appString(Res.string.done_x_selected, selected.size))
+                    if (filtered.isEmpty() && !canAddCustom) {
+                        Text(
+                            appString(Res.string.no_matches),
+                            fontSize = MaterialTheme.typography.labelSmall.fontSize,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                        items(filtered) { option ->
+                            val isSelected = option in selected
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { onToggle(option) }
+                                    .padding(vertical = Spacing.xs),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                if (multiSelect) {
+                                    Checkbox(checked = isSelected, onCheckedChange = { onToggle(option) })
+                                } else {
+                                    RadioButton(selected = isSelected, onClick = { onToggle(option) })
+                                }
+                                Spacer(modifier = Modifier.width(Spacing.xs))
+                                Text(option, fontSize = MaterialTheme.typography.bodySmall.fontSize)
+                            }
+                        }
+                    }
+                    if (multiSelect) {
+                        Button(colors = proPrimaryButtonColors(), 
+                            onClick = onDismiss,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = MaterialTheme.shapes.small
+                        ) {
+                            Text(appString(Res.string.done_x_selected, selected.size))
+                        }
                     }
                 }
             }

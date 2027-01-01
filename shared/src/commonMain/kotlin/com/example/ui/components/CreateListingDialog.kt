@@ -231,14 +231,16 @@ fun CreateListingDialog(
     if (currentUser == null) {
         Dialog(onDismissRequest = onDismiss) {
             Card(shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
-                Column(modifier = Modifier.padding(Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                    Text(appString(Res.string.sign_in_required), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        appString(Res.string.your_account_couldn_t_be_loaded_please_sig),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    CustomButton(text = appString(Res.string.close), onClick = onDismiss, modifier = Modifier.align(Alignment.End), variant = CustomButtonVariant.TEXT)
+                Column {
+                    ProHostSheetHeader(title = appString(Res.string.sign_in_required), inDialog = true)
+                    Column(modifier = Modifier.padding(Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                        Text(
+                            appString(Res.string.your_account_couldn_t_be_loaded_please_sig),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        CustomButton(text = appString(Res.string.close), onClick = onDismiss, modifier = Modifier.align(Alignment.End), variant = CustomButtonVariant.TEXT)
+                    }
                 }
             }
         }
@@ -1291,90 +1293,90 @@ private fun FacilityPickerDialog(
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             modifier = Modifier.tabletMaxWidth().fillMaxWidth(0.95f).fillMaxHeight(0.88f).padding(8.dp)
         ) {
-            Column(
-                modifier = Modifier.fillMaxSize().padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(Spacing.md)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(appString(Res.string.select_shared_essential_facilities), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, contentDescription = appString(Res.string.close)) }
-                }
-
-                InputField(
-                    value = query,
-                    onValueChange = { query = it },
-                    label = "",
-                    placeholder = appString(Res.string.search_facilities),
-                    leadingIcon = Icons.Default.Search,
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
-                )
-
-                LazyColumn(
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.xs)
-                ) {
-                    items(filtered, key = { it }) { facility ->
-                        val isChecked = currentSelected.contains(facility)
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(MaterialTheme.shapes.small)
-                                .clickable {
-                                    currentSelected = if (isChecked) currentSelected - facility else currentSelected + facility
-                                }
-                                .padding(horizontal = 8.dp, vertical = 6.dp)
-                        ) {
-                            Checkbox(
-                                checked = isChecked,
-                                onCheckedChange = { checked ->
-                                    currentSelected = if (checked) currentSelected + facility else currentSelected - facility
-                                }
-                            )
-                            Spacer(modifier = Modifier.width(Spacing.sm))
-                            Text(facility, style = MaterialTheme.typography.bodyMedium)
-                        }
+            Column {
+                ProHostSheetHeader(
+                    title = appString(Res.string.select_shared_essential_facilities),
+                    inDialog = true,
+                    trailing = {
+                        IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, contentDescription = appString(Res.string.close)) }
                     }
-                }
-
-                HorizontalDivider()
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-                    verticalAlignment = Alignment.CenterVertically
+                )
+                Column(
+                    modifier = Modifier.fillMaxSize().padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.md)
                 ) {
                     InputField(
-                        value = newFacilityInput,
-                        onValueChange = { newFacilityInput = it },
+                        value = query,
+                        onValueChange = { query = it },
                         label = "",
-                        placeholder = appString(Res.string.add_new_to_master_list),
-                        modifier = Modifier.weight(1f),
+                        placeholder = appString(Res.string.search_facilities),
+                        leadingIcon = Icons.Default.Search,
+                        modifier = Modifier.fillMaxWidth(),
                         singleLine = true
                     )
-                    CustomButton(
-                        text = appString(Res.string.add_new),
-                        onClick = {
-                            val trimmed = newFacilityInput.trim()
-                            if (trimmed.isNotBlank() && !facilities.contains(trimmed)) {
-                                onAddNewFacility(trimmed)
-                                currentSelected = currentSelected + trimmed
-                                newFacilityInput = ""
+
+                    LazyColumn(
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.xs)
+                    ) {
+                        items(filtered, key = { it }) { facility ->
+                            val isChecked = currentSelected.contains(facility)
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(MaterialTheme.shapes.small)
+                                    .clickable {
+                                        currentSelected = if (isChecked) currentSelected - facility else currentSelected + facility
+                                    }
+                                    .padding(horizontal = 8.dp, vertical = 6.dp)
+                            ) {
+                                Checkbox(
+                                    checked = isChecked,
+                                    onCheckedChange = { checked ->
+                                        currentSelected = if (checked) currentSelected + facility else currentSelected - facility
+                                    }
+                                )
+                                Spacer(modifier = Modifier.width(Spacing.sm))
+                                Text(facility, style = MaterialTheme.typography.bodyMedium)
                             }
                         }
+                    }
+
+                    HorizontalDivider()
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        InputField(
+                            value = newFacilityInput,
+                            onValueChange = { newFacilityInput = it },
+                            label = "",
+                            placeholder = appString(Res.string.add_new_to_master_list),
+                            modifier = Modifier.weight(1f),
+                            singleLine = true
+                        )
+                        CustomButton(
+                            text = appString(Res.string.add_new),
+                            onClick = {
+                                val trimmed = newFacilityInput.trim()
+                                if (trimmed.isNotBlank() && !facilities.contains(trimmed)) {
+                                    onAddNewFacility(trimmed)
+                                    currentSelected = currentSelected + trimmed
+                                    newFacilityInput = ""
+                                }
+                            }
+                        )
+                    }
+
+                    CustomButton(
+                        text = appString(Res.string.save_apply_x_selected, currentSelected.size),
+                        onClick = { onSave(currentSelected); onDismiss() },
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
-
-                CustomButton(
-                    text = appString(Res.string.save_apply_x_selected, currentSelected.size),
-                    onClick = { onSave(currentSelected); onDismiss() },
-                    modifier = Modifier.fillMaxWidth()
-                )
             }
         }
     }

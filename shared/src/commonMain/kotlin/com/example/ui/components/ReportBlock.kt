@@ -12,7 +12,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Flag
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -186,7 +185,7 @@ fun ReportBlockFlows(
     }
 
     if (showSent) {
-        AlertDialog(
+        ProHostDialog(
             onDismissRequest = { showSent = false },
             title = { Text(appString(Res.string.report_sent)) },
             text = { Text(appString(if (isListing) Res.string.report_sent_body_host else Res.string.report_sent_body_person)) },
@@ -196,7 +195,7 @@ fun ReportBlockFlows(
 
     if (showBlock) {
         var blocking by remember { mutableStateOf(false) }
-        AlertDialog(
+        ProHostDialog(
             onDismissRequest = { if (!blocking) onBlockClose() },
             title = {
                 Text(if (target.name.isBlank()) appString(if (isListing) Res.string.block_this_host else Res.string.block_this_person) + "?"

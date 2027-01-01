@@ -91,407 +91,394 @@ fun DrawerDialogsHandler(
         Surface(
             shape = MaterialTheme.shapes.extraLarge,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            tonalElevation = Elevation.level3,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = Spacing.md)
         ) {
-            Column(
-                modifier = Modifier
-                    .padding(20.dp)
-                    .fillMaxWidth()
-            ) {
-                // Header
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    val title = when (dialogId) {
-                        "admin_audit" -> sharedText("central_security_audits")
-                        // One title carrying the live unread count — this used to be a
-                        // separate chrome title ("Real-time Alerts Terminal") plus a
-                        // second, redundant "Notifications" heading inside the content.
-                        "fcm_alerts" -> {
-                            val unreadCount = fcmAlerts.count { !it.isRead }
-                            if (unreadCount > 0) sharedText("notifications_x_new", unreadCount) else sharedText("notifications")
-                        }
-                        else -> sharedText("information_sheet")
+            Column(modifier = Modifier.fillMaxWidth()) {
+                val title = when (dialogId) {
+                    "admin_audit" -> sharedText("central_security_audits")
+                    // One title carrying the live unread count — this used to be a
+                    // separate chrome title ("Real-time Alerts Terminal") plus a
+                    // second, redundant "Notifications" heading inside the content.
+                    "fcm_alerts" -> {
+                        val unreadCount = fcmAlerts.count { !it.isRead }
+                        if (unreadCount > 0) sharedText("notifications_x_new", unreadCount) else sharedText("notifications")
                     }
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = appString(Res.string.close))
-                    }
+                    else -> sharedText("information_sheet")
                 }
-
-                HorizontalDivider(modifier = Modifier.padding(vertical = Spacing.md))
-
-                // Scrollable Content Pane
-                Box(
-                    modifier = Modifier
-                        .weight(1f, fill = false)
-                        .heightIn(max = 480.dp)
-                ) {
-                    when (dialogId) {
-                        // "Renting Requests"/"Renting Progress" (Pro Host side) and
-                        // "Pending Requests"/"Payment Due Reminders" (this section, both
-                        // roles) all used to open their own cramped read-only dialogs —
-                        // duplicates of content already on the real My Bookings / Renting
-                        // Requests / Renting Progress screens, with weaker actions (a
-                        // "Send Payment Reminder" that was Toast-only fakery, a WhatsApp
-                        // button with no cancellation option, etc.). All four now route
-                        // straight to the real screen instead (see AppDrawerContent.kt).
-                        "admin_audit" -> {
-                            val sdfShort = remember { SimpleDateFormat("MMM d, yyyy", Locale.US) }
-                            val filteredAuditLogs = remember(auditLogs, auditFromMillis, auditToMillis) {
-                                auditLogs.filter { log ->
-                                    (auditFromMillis == null || log.timestamp >= auditFromMillis!!) &&
-                                        (auditToMillis == null || log.timestamp <= auditToMillis!!)
-                                }
-                            }
-
-                            Column(verticalArrangement = Arrangement.spacedBy(Spacing.md), modifier = Modifier.fillMaxWidth()) {
-                                // Date-range filter bar
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    AssistChip(
-                                        onClick = { showAuditFromPicker = true },
-                                        label = {
-                                            Text(
-                                                auditFromMillis?.let { sharedText("from_x", sdfShort.format(Date(it))) } ?: sharedText("from_any"),
-                                                style = MaterialTheme.typography.labelSmall
-                                            )
-                                        },
-                                        leadingIcon = { Icon(Icons.Default.DateRange, contentDescription = null, modifier = Modifier.size(14.dp)) }
-                                    )
-                                    AssistChip(
-                                        onClick = { showAuditToPicker = true },
-                                        label = {
-                                            Text(
-                                                auditToMillis?.let { sharedText("to_x", sdfShort.format(Date(it))) } ?: sharedText("to_any"),
-                                                style = MaterialTheme.typography.labelSmall
-                                            )
-                                        },
-                                        leadingIcon = { Icon(Icons.Default.DateRange, contentDescription = null, modifier = Modifier.size(14.dp)) }
-                                    )
-                                    if (auditFromMillis != null || auditToMillis != null) {
-                                        IconButton(onClick = { auditFromMillis = null; auditToMillis = null }, modifier = Modifier.size(40.dp)) {
-                                            Icon(Icons.Default.Close, contentDescription = appString(Res.string.clear_date_filter), modifier = Modifier.size(16.dp))
-                                        }
+                com.example.ui.components.ProHostSheetHeader(
+                    title = title,
+                    inDialog = true,
+                    trailing = {
+                        IconButton(onClick = onDismiss) {
+                            Icon(Icons.Default.Close, contentDescription = appString(Res.string.close))
+                        }
+                    }
+                )
+                Column(modifier = Modifier.padding(20.dp).fillMaxWidth()) {
+                    // Scrollable Content Pane
+                    Box(
+                        modifier = Modifier
+                            .weight(1f, fill = false)
+                            .heightIn(max = 480.dp)
+                    ) {
+                        when (dialogId) {
+                            // "Renting Requests"/"Renting Progress" (Pro Host side) and
+                            // "Pending Requests"/"Payment Due Reminders" (this section, both
+                            // roles) all used to open their own cramped read-only dialogs —
+                            // duplicates of content already on the real My Bookings / Renting
+                            // Requests / Renting Progress screens, with weaker actions (a
+                            // "Send Payment Reminder" that was Toast-only fakery, a WhatsApp
+                            // button with no cancellation option, etc.). All four now route
+                            // straight to the real screen instead (see AppDrawerContent.kt).
+                            "admin_audit" -> {
+                                val sdfShort = remember { SimpleDateFormat("MMM d, yyyy", Locale.US) }
+                                val filteredAuditLogs = remember(auditLogs, auditFromMillis, auditToMillis) {
+                                    auditLogs.filter { log ->
+                                        (auditFromMillis == null || log.timestamp >= auditFromMillis!!) &&
+                                            (auditToMillis == null || log.timestamp <= auditToMillis!!)
                                     }
                                 }
 
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        appString(Res.string.x_of_x_entries, filteredAuditLogs.size, auditLogs.size),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                    CustomButton(
-                                        text = appString(Res.string.export_csv),
-                                        onClick = {
-                                            val csv = viewModel.repository.exportAuditLogsToCsv(auditFromMillis, auditToMillis)
-                                            viewModel.shareExportData(sharedText("audit_logs"), csv)
-                                        },
-                                        variant = CustomButtonVariant.PRIMARY,
-                                        icon = Icons.Default.Download,
-                                        compact = true
-                                    )
-                                }
+                                Column(verticalArrangement = Arrangement.spacedBy(Spacing.md), modifier = Modifier.fillMaxWidth()) {
+                                    // Date-range filter bar
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        AssistChip(
+                                            onClick = { showAuditFromPicker = true },
+                                            label = {
+                                                Text(
+                                                    auditFromMillis?.let { sharedText("from_x", sdfShort.format(Date(it))) } ?: sharedText("from_any"),
+                                                    style = MaterialTheme.typography.labelSmall
+                                                )
+                                            },
+                                            leadingIcon = { Icon(Icons.Default.DateRange, contentDescription = null, modifier = Modifier.size(14.dp)) }
+                                        )
+                                        AssistChip(
+                                            onClick = { showAuditToPicker = true },
+                                            label = {
+                                                Text(
+                                                    auditToMillis?.let { sharedText("to_x", sdfShort.format(Date(it))) } ?: sharedText("to_any"),
+                                                    style = MaterialTheme.typography.labelSmall
+                                                )
+                                            },
+                                            leadingIcon = { Icon(Icons.Default.DateRange, contentDescription = null, modifier = Modifier.size(14.dp)) }
+                                        )
+                                        if (auditFromMillis != null || auditToMillis != null) {
+                                            IconButton(onClick = { auditFromMillis = null; auditToMillis = null }, modifier = Modifier.size(40.dp)) {
+                                                Icon(Icons.Default.Close, contentDescription = appString(Res.string.clear_date_filter), modifier = Modifier.size(16.dp))
+                                            }
+                                        }
+                                    }
 
-                                LazyColumn(
-                                    verticalArrangement = Arrangement.spacedBy(Spacing.sm),
-                                    modifier = Modifier.fillMaxWidth().weight(1f, fill = false)
-                                ) {
-                                    items(filteredAuditLogs, key = { it.id }) { log ->
-                                        Card(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-                                        ) {
-                                            Column(modifier = Modifier.padding(Spacing.sm)) {
-                                                Row(
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                    horizontalArrangement = Arrangement.SpaceBetween
-                                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            appString(Res.string.x_of_x_entries, filteredAuditLogs.size, auditLogs.size),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        CustomButton(
+                                            text = appString(Res.string.export_csv),
+                                            onClick = {
+                                                val csv = viewModel.repository.exportAuditLogsToCsv(auditFromMillis, auditToMillis)
+                                                viewModel.shareExportData(sharedText("audit_logs"), csv)
+                                            },
+                                            variant = CustomButtonVariant.PRIMARY,
+                                            icon = Icons.Default.Download,
+                                            compact = true
+                                        )
+                                    }
+
+                                    LazyColumn(
+                                        verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+                                        modifier = Modifier.fillMaxWidth().weight(1f, fill = false)
+                                    ) {
+                                        items(filteredAuditLogs, key = { it.id }) { log ->
+                                            Card(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                                            ) {
+                                                Column(modifier = Modifier.padding(Spacing.sm)) {
+                                                    Row(
+                                                        modifier = Modifier.fillMaxWidth(),
+                                                        horizontalArrangement = Arrangement.SpaceBetween
+                                                    ) {
+                                                        Text(
+                                                            log.actionType,
+                                                            color = MaterialTheme.proColors.success,
+                                                            fontWeight = FontWeight.Bold,
+                                                            style = MaterialTheme.typography.labelSmall
+                                                        )
+                                                        Text(
+                                                            log.severity,
+                                                            color = if (log.severity == "SECURE") MaterialTheme.colorScheme.error else MaterialTheme.proColors.warning,
+                                                            fontWeight = FontWeight.Bold,
+                                                            style = MaterialTheme.typography.labelSmall
+                                                        )
+                                                    }
+                                                    Text(log.details, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelSmall)
                                                     Text(
-                                                        log.actionType,
-                                                        color = MaterialTheme.proColors.success,
-                                                        fontWeight = FontWeight.Bold,
-                                                        style = MaterialTheme.typography.labelSmall
-                                                    )
-                                                    Text(
-                                                        log.severity,
-                                                        color = if (log.severity == "SECURE") MaterialTheme.colorScheme.error else MaterialTheme.proColors.warning,
-                                                        fontWeight = FontWeight.Bold,
+                                                        appString(Res.string.actor_x, log.actorEmail) +
+                                                            "${SimpleDateFormat("MMM d, yyyy HH:mm", Locale.US).format(Date(log.timestamp))}",
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                         style = MaterialTheme.typography.labelSmall
                                                     )
                                                 }
-                                                Text(log.details, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelSmall)
-                                                Text(
-                                                    appString(Res.string.actor_x, log.actorEmail) +
-                                                        "${SimpleDateFormat("MMM d, yyyy HH:mm", Locale.US).format(Date(log.timestamp))}",
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    style = MaterialTheme.typography.labelSmall
-                                                )
                                             }
                                         }
                                     }
                                 }
-                            }
 
-                            if (showAuditFromPicker) {
-                                val pickerState = rememberDatePickerState(initialSelectedDateMillis = auditFromMillis)
-                                DatePickerDialog(
-                                    onDismissRequest = { showAuditFromPicker = false },
-                                    confirmButton = {
-                                        TextButton(onClick = {
-                                            auditFromMillis = pickerState.selectedDateMillis
-                                            showAuditFromPicker = false
-                                        }) { Text("OK") }
-                                    },
-                                    dismissButton = { TextButton(onClick = { showAuditFromPicker = false }) { Text(appString(Res.string.cancel)) } }
-                                ) {
-                                    DatePicker(state = pickerState)
-                                }
-                            }
-
-                            if (showAuditToPicker) {
-                                val pickerState = rememberDatePickerState(initialSelectedDateMillis = auditToMillis)
-                                DatePickerDialog(
-                                    onDismissRequest = { showAuditToPicker = false },
-                                    confirmButton = {
-                                        TextButton(onClick = {
-                                            // Inclusive end-of-day so "To: today" also includes today's entries.
-                                            auditToMillis = pickerState.selectedDateMillis?.plus(24L * 60 * 60 * 1000 - 1)
-                                            showAuditToPicker = false
-                                        }) { Text("OK") }
-                                    },
-                                    dismissButton = { TextButton(onClick = { showAuditToPicker = false }) { Text(appString(Res.string.cancel)) } }
-                                ) {
-                                    DatePicker(state = pickerState)
-                                }
-                            }
-                        }
-                        "fcm_alerts" -> {
-                            Column(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalArrangement = Arrangement.spacedBy(Spacing.md)
-                            ) {
-                                if (fcmAlerts.isEmpty()) {
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(Spacing.xl),
-                                        horizontalAlignment = Alignment.CenterHorizontally
+                                if (showAuditFromPicker) {
+                                    val pickerState = rememberDatePickerState(initialSelectedDateMillis = auditFromMillis)
+                                    DatePickerDialog(
+                                        onDismissRequest = { showAuditFromPicker = false },
+                                        confirmButton = {
+                                            TextButton(onClick = {
+                                                auditFromMillis = pickerState.selectedDateMillis
+                                                showAuditFromPicker = false
+                                            }) { Text("OK") }
+                                        },
+                                        dismissButton = { TextButton(onClick = { showAuditFromPicker = false }) { Text(appString(Res.string.cancel)) } }
                                     ) {
-                                        Icon(
-                                            imageVector = Icons.Default.NotificationsNone,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.outlineVariant,
-                                            modifier = Modifier.size(48.dp)
-                                        )
-                                        Spacer(modifier = Modifier.height(Spacing.sm))
+                                        DatePicker(state = pickerState)
+                                    }
+                                }
+
+                                if (showAuditToPicker) {
+                                    val pickerState = rememberDatePickerState(initialSelectedDateMillis = auditToMillis)
+                                    DatePickerDialog(
+                                        onDismissRequest = { showAuditToPicker = false },
+                                        confirmButton = {
+                                            TextButton(onClick = {
+                                                // Inclusive end-of-day so "To: today" also includes today's entries.
+                                                auditToMillis = pickerState.selectedDateMillis?.plus(24L * 60 * 60 * 1000 - 1)
+                                                showAuditToPicker = false
+                                            }) { Text("OK") }
+                                        },
+                                        dismissButton = { TextButton(onClick = { showAuditToPicker = false }) { Text(appString(Res.string.cancel)) } }
+                                    ) {
+                                        DatePicker(state = pickerState)
+                                    }
+                                }
+                            }
+                            "fcm_alerts" -> {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalArrangement = Arrangement.spacedBy(Spacing.md)
+                                ) {
+                                    if (fcmAlerts.isEmpty()) {
+                                        Column(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(Spacing.xl),
+                                            horizontalAlignment = Alignment.CenterHorizontally
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.NotificationsNone,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.outlineVariant,
+                                                modifier = Modifier.size(48.dp)
+                                            )
+                                            Spacer(modifier = Modifier.height(Spacing.sm))
+                                            Text(
+                                                text = appString(Res.string.no_notifications_yet),
+                                                fontWeight = FontWeight.Bold,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                style = MaterialTheme.typography.bodyMedium
+                                            )
+                                            Text(
+                                                text = appString(Res.string.real_time_updates_received_via_push_messag),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                textAlign = TextAlign.Center,
+                                                modifier = Modifier.padding(horizontal = Spacing.lg)
+                                            )
+                                        }
+                                    } else {
+                                        if (fcmAlerts.any { !it.isRead }) {
+                                            TextButton(
+                                                onClick = { viewModel.markAllAlertsRead() },
+                                                modifier = Modifier.align(Alignment.End)
+                                            ) { Text(appString(Res.string.mark_all_read), fontWeight = FontWeight.Bold) }
+                                        }
                                         Text(
-                                            text = appString(Res.string.no_notifications_yet),
-                                            fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            style = MaterialTheme.typography.bodyMedium
-                                        )
-                                        Text(
-                                            text = appString(Res.string.real_time_updates_received_via_push_messag),
+                                            appString(Res.string.notifications_are_kept_for_48_hours),
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            textAlign = TextAlign.Center,
-                                            modifier = Modifier.padding(horizontal = Spacing.lg)
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
-                                    }
-                                } else {
-                                    if (fcmAlerts.any { !it.isRead }) {
-                                        TextButton(
-                                            onClick = { viewModel.markAllAlertsRead() },
-                                            modifier = Modifier.align(Alignment.End)
-                                        ) { Text(appString(Res.string.mark_all_read), fontWeight = FontWeight.Bold) }
-                                    }
-                                    Text(
-                                        appString(Res.string.notifications_are_kept_for_48_hours),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                    LazyColumn(
-                                        verticalArrangement = Arrangement.spacedBy(Spacing.sm),
-                                        modifier = Modifier.fillMaxWidth()
-                                            .heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.6f).dp)
-                                    ) {
-                                        items(fcmAlerts, key = { it.id }) { alert ->
-                                            // Inserted/removed rows slide and fade instead of jumping.
-                                            Box(Modifier.animateItem()) {
-                                            Card(
-                                                modifier = Modifier.fillMaxWidth(),
-                                                colors = CardDefaults.cardColors(
-                                                    containerColor = if (alert.isRead) {
-                                                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
-                                                    } else {
-                                                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.15f)
-                                                    }
-                                                ),
-                                                border = if (!alert.isRead) {
-                                                    BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
-                                                } else null
-                                            ) {
-                                                Column(modifier = Modifier.padding(Spacing.md)) {
-                                                    Row(
-                                                        modifier = Modifier.fillMaxWidth(),
-                                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                                        verticalAlignment = Alignment.CenterVertically
-                                                    ) {
-                                                        Row(
-                                                            verticalAlignment = Alignment.CenterVertically,
-                                                            horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
-                                                        ) {
-                                                            Icon(
-                                                                imageVector = when (alert.category) {
-                                                                    "ADMIN_SUBSCRIPTION", "ADMIN_LEAD" -> Icons.Default.AdminPanelSettings
-                                                                    "BOOKING_REQUEST" -> Icons.Default.Inbox
-                                                                    "BOOKING_UPDATE" -> Icons.AutoMirrored.Filled.EventNote
-                                                                    "PACKAGE_ACTIVATED", "PACKAGE_RENEWED" -> Icons.Default.Verified
-                                                                    "PACKAGE_EXPIRED" -> Icons.Default.EventBusy
-                                                                    "PAYMENT_REMINDER" -> Icons.Default.CreditCard
-                                                                    "LISTING_VERIFICATION", "LISTING_VERIFICATION_REQUEST" -> Icons.AutoMirrored.Filled.FactCheck
-                                                                    else -> Icons.Default.Notifications
-                                                                },
-                                                                contentDescription = null,
-                                                                tint = when (alert.category) {
-                                                                    "PACKAGE_ACTIVATED", "PACKAGE_RENEWED" -> MaterialTheme.colorScheme.primary
-                                                                    "PACKAGE_EXPIRED" -> MaterialTheme.colorScheme.error
-                                                                    "PAYMENT_REMINDER" -> MaterialTheme.colorScheme.tertiary
-                                                                    else -> MaterialTheme.colorScheme.onSurfaceVariant
-                                                                },
-                                                                modifier = Modifier.size(16.dp)
-                                                            )
-                                                            Text(
-                                                                text = alert.title,
-                                                                fontWeight = FontWeight.Bold,
-                                                                style = MaterialTheme.typography.bodyMedium,
-                                                                color = if (alert.isRead) {
-                                                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                                                } else {
-                                                                    MaterialTheme.colorScheme.onSurface
-                                                                }
-                                                            )
+                                        LazyColumn(
+                                            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+                                            modifier = Modifier.fillMaxWidth()
+                                                .heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.6f).dp)
+                                        ) {
+                                            items(fcmAlerts, key = { it.id }) { alert ->
+                                                // Inserted/removed rows slide and fade instead of jumping.
+                                                Box(Modifier.animateItem()) {
+                                                Card(
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    colors = CardDefaults.cardColors(
+                                                        containerColor = if (alert.isRead) {
+                                                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+                                                        } else {
+                                                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.15f)
                                                         }
-
-                                                        if (!alert.isRead) {
-                                                            TextButton(
-                                                                onClick = { viewModel.markAlertAsRead(alert.id) },
-                                                                contentPadding = PaddingValues(0.dp),
-                                                                modifier = Modifier.heightIn(min = 48.dp)
+                                                    ),
+                                                    border = if (!alert.isRead) {
+                                                        BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
+                                                    } else null
+                                                ) {
+                                                    Column(modifier = Modifier.padding(Spacing.md)) {
+                                                        Row(
+                                                            modifier = Modifier.fillMaxWidth(),
+                                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                                            verticalAlignment = Alignment.CenterVertically
+                                                        ) {
+                                                            Row(
+                                                                verticalAlignment = Alignment.CenterVertically,
+                                                                horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                                                             ) {
+                                                                Icon(
+                                                                    imageVector = when (alert.category) {
+                                                                        "ADMIN_SUBSCRIPTION", "ADMIN_LEAD" -> Icons.Default.AdminPanelSettings
+                                                                        "BOOKING_REQUEST" -> Icons.Default.Inbox
+                                                                        "BOOKING_UPDATE" -> Icons.AutoMirrored.Filled.EventNote
+                                                                        "PACKAGE_ACTIVATED", "PACKAGE_RENEWED" -> Icons.Default.Verified
+                                                                        "PACKAGE_EXPIRED" -> Icons.Default.EventBusy
+                                                                        "PAYMENT_REMINDER" -> Icons.Default.CreditCard
+                                                                        "LISTING_VERIFICATION", "LISTING_VERIFICATION_REQUEST" -> Icons.AutoMirrored.Filled.FactCheck
+                                                                        else -> Icons.Default.Notifications
+                                                                    },
+                                                                    contentDescription = null,
+                                                                    tint = when (alert.category) {
+                                                                        "PACKAGE_ACTIVATED", "PACKAGE_RENEWED" -> MaterialTheme.colorScheme.primary
+                                                                        "PACKAGE_EXPIRED" -> MaterialTheme.colorScheme.error
+                                                                        "PAYMENT_REMINDER" -> MaterialTheme.colorScheme.tertiary
+                                                                        else -> MaterialTheme.colorScheme.onSurfaceVariant
+                                                                    },
+                                                                    modifier = Modifier.size(16.dp)
+                                                                )
                                                                 Text(
-                                                                    appString(Res.string.mark_read),
-                                                                    fontSize = MaterialTheme.typography.labelSmall.fontSize,
-                                                                    fontWeight = FontWeight.Bold
+                                                                    text = alert.title,
+                                                                    fontWeight = FontWeight.Bold,
+                                                                    style = MaterialTheme.typography.bodyMedium,
+                                                                    color = if (alert.isRead) {
+                                                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                                                    } else {
+                                                                        MaterialTheme.colorScheme.onSurface
+                                                                    }
                                                                 )
                                                             }
-                                                        } else {
+
+                                                            if (!alert.isRead) {
+                                                                TextButton(
+                                                                    onClick = { viewModel.markAlertAsRead(alert.id) },
+                                                                    contentPadding = PaddingValues(0.dp),
+                                                                    modifier = Modifier.heightIn(min = 48.dp)
+                                                                ) {
+                                                                    Text(
+                                                                        appString(Res.string.mark_read),
+                                                                        fontSize = MaterialTheme.typography.labelSmall.fontSize,
+                                                                        fontWeight = FontWeight.Bold
+                                                                    )
+                                                                }
+                                                            } else {
+                                                                Text(
+                                                                    text = appString(Res.string.read),
+                                                                    style = MaterialTheme.typography.labelSmall,
+                                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                                )
+                                                            }
+                                                        }
+
+                                                        Spacer(modifier = Modifier.height(Spacing.xs))
+                                                        Text(
+                                                            text = alert.body,
+                                                            style = MaterialTheme.typography.bodySmall,
+                                                            color = if (alert.isRead) {
+                                                                MaterialTheme.colorScheme.outline
+                                                            } else {
+                                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                                            }
+                                                        )
+
+                                                        Spacer(modifier = Modifier.height(Spacing.xs))
+                                                        Row(
+                                                            modifier = Modifier.fillMaxWidth(),
+                                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                                            verticalAlignment = Alignment.CenterVertically
+                                                        ) {
                                                             Text(
-                                                                text = appString(Res.string.read),
+                                                                text = relativeTime(alert.timestamp),
                                                                 style = MaterialTheme.typography.labelSmall,
                                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                                             )
-                                                        }
-                                                    }
 
-                                                    Spacer(modifier = Modifier.height(Spacing.xs))
-                                                    Text(
-                                                        text = alert.body,
-                                                        style = MaterialTheme.typography.bodySmall,
-                                                        color = if (alert.isRead) {
-                                                            MaterialTheme.colorScheme.outline
-                                                        } else {
-                                                            MaterialTheme.colorScheme.onSurfaceVariant
-                                                        }
-                                                    )
-
-                                                    Spacer(modifier = Modifier.height(Spacing.xs))
-                                                    Row(
-                                                        modifier = Modifier.fillMaxWidth(),
-                                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                                        verticalAlignment = Alignment.CenterVertically
-                                                    ) {
-                                                        Text(
-                                                            text = relativeTime(alert.timestamp),
-                                                            style = MaterialTheme.typography.labelSmall,
-                                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                                        )
-
-                                                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                                                            if (onNavigateToTab != null || onOpenNotification != null) {
-                                                                FilledTonalButton(
-                                                                    onClick = {
-                                                                        viewModel.markAlertAsRead(alert.id)
-                                                                        // Prefer the server-provided targetTab; fall back to a
-                                                                        // category-to-tab mapping for legacy notifications.
-                                                                        val resolvedTab = alert.targetTab?.takeIf { it.isNotBlank() }
-                                                                            ?: when (alert.category) {
-                                                                                "ADMIN_SUBSCRIPTION", "ADMIN_LEAD" -> "admin_console"
-                                                                                "BOOKING_REQUEST" -> "owner_requests"
-                                                                                "PRICE_CHANGE" -> "pro_rentals"
-                                                                                "PAYMENT_REMINDER", "PACKAGE_EXPIRED",
-                                                                                "PACKAGE_ACTIVATED", "PACKAGE_RENEWED" -> "owner_subscriptions"
-                                                                                "LISTING_VERIFICATION", "LISTING_VERIFICATION_REQUEST" -> "manage_listings"
-                                                                                else ->
-                                                                                    if (currentUser?.role == UserRole.SPECIALIST)
-                                                                                        "pro_rentals"
-                                                                                    else "owner_progress"
-                                                                            }
-                                                                        com.example.analytics.AnalyticsTracker.notificationOpen(alert.category, "in_app:$resolvedTab")
-                                                                        if (onOpenNotification != null) onOpenNotification(alert, resolvedTab)
-                                                                        else onNavigateToTab?.invoke(resolvedTab)
-                                                                    },
-                                                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                                                                    modifier = Modifier.heightIn(min = 36.dp)
-                                                                ) {
-                                                                    Icon(
-                                                                        Icons.AutoMirrored.Filled.ArrowForward,
-                                                                        contentDescription = null,
-                                                                        modifier = Modifier.size(12.dp)
-                                                                    )
-                                                                    Spacer(modifier = Modifier.width(Spacing.xs))
-                                                                    Text(appString(Res.string.open), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                                                            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                                                                if (onNavigateToTab != null || onOpenNotification != null) {
+                                                                    FilledTonalButton(
+                                                                        onClick = {
+                                                                            viewModel.markAlertAsRead(alert.id)
+                                                                            // Prefer the server-provided targetTab; fall back to a
+                                                                            // category-to-tab mapping for legacy notifications.
+                                                                            val resolvedTab = alert.targetTab?.takeIf { it.isNotBlank() }
+                                                                                ?: when (alert.category) {
+                                                                                    "ADMIN_SUBSCRIPTION", "ADMIN_LEAD" -> "admin_console"
+                                                                                    "BOOKING_REQUEST" -> "owner_requests"
+                                                                                    "PRICE_CHANGE" -> "pro_rentals"
+                                                                                    "PAYMENT_REMINDER", "PACKAGE_EXPIRED",
+                                                                                    "PACKAGE_ACTIVATED", "PACKAGE_RENEWED" -> "owner_subscriptions"
+                                                                                    "LISTING_VERIFICATION", "LISTING_VERIFICATION_REQUEST" -> "manage_listings"
+                                                                                    else ->
+                                                                                        if (currentUser?.role == UserRole.SPECIALIST)
+                                                                                            "pro_rentals"
+                                                                                        else "owner_progress"
+                                                                                }
+                                                                            com.example.analytics.AnalyticsTracker.notificationOpen(alert.category, "in_app:$resolvedTab")
+                                                                            if (onOpenNotification != null) onOpenNotification(alert, resolvedTab)
+                                                                            else onNavigateToTab?.invoke(resolvedTab)
+                                                                        },
+                                                                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                                                                        modifier = Modifier.heightIn(min = 36.dp)
+                                                                    ) {
+                                                                        Icon(
+                                                                            Icons.AutoMirrored.Filled.ArrowForward,
+                                                                            contentDescription = null,
+                                                                            modifier = Modifier.size(12.dp)
+                                                                        )
+                                                                        Spacer(modifier = Modifier.width(Spacing.xs))
+                                                                        Text(appString(Res.string.open), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                                                                    }
                                                                 }
+                                                                // A "WhatsApp" quick-reply button used to live here, but FCMAlert
+                                                                // carries no related contact/phone at all — it always messaged a
+                                                                // single hardcoded number regardless of which alert or user it
+                                                                // was for. Removed rather than left sending real messages to an
+                                                                // unrelated number; "Open Screen" above still routes to the real
+                                                                // screen the alert is about.
                                                             }
-                                                            // A "WhatsApp" quick-reply button used to live here, but FCMAlert
-                                                            // carries no related contact/phone at all — it always messaged a
-                                                            // single hardcoded number regardless of which alert or user it
-                                                            // was for. Removed rather than left sending real messages to an
-                                                            // unrelated number; "Open Screen" above still routes to the real
-                                                            // screen the alert is about.
                                                         }
                                                     }
                                                 }
                                             }
+    }
                                         }
-}
                                     }
                                 }
                             }
                         }
                     }
-                }
 
-                Spacer(modifier = Modifier.height(Spacing.lg))
+                    Spacer(modifier = Modifier.height(Spacing.lg))
+                }
             }
         }
     }

@@ -52,7 +52,8 @@ private val LightColorScheme = lightColorScheme(
     surfaceContainerLowest = Color(0xFFFFFFFF),
     surfaceContainerLow = Color(0xFFF6F8FB),
     surfaceContainer = Color(0xFFF0F3F8),
-    surfaceContainerHigh = Color(0xFFEAEEF4),
+    // White: what pop-ups, date pickers and the plan choice stand on (owner, 1 Jan 2027: no grey-blue, look 4).
+    surfaceContainerHigh = Color(0xFFFFFFFF),
     surfaceContainerHighest = Color(0xFFE3E8F0),
     surfaceBright = Color(0xFFFBFCFE),
     surfaceDim = Color(0xFFDCE2EB),

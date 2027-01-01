@@ -35,6 +35,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -55,7 +57,9 @@ import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.TravelExplore
 import androidx.compose.material.icons.filled.WarningAmber
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -74,6 +78,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -122,10 +127,11 @@ import com.example.ui.util.localizedLabel
 // ---------------------------------------------------------------------------
 
 /**
- * Drop-in replacement for Material's `AlertDialog` with the ProHost look: 16dp corners,
- * theme surface, primary-tinted icon, secondary-variant body text. Same parameter
+ * Drop-in replacement for Material's `AlertDialog` with the ProHost look: 16dp corners, icon and title
+ * on the navy band over the theme surface (owner, 1 Jan 2027: look 4), secondary-variant body text. Same parameter
  * names as `AlertDialog`, so call sites only swap the function name.
  */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun ProHostDialog(
     onDismissRequest: () -> Unit,
@@ -138,27 +144,59 @@ fun ProHostDialog(
     shape: Shape = MaterialTheme.shapes.large,
     containerColor: Color = MaterialTheme.colorScheme.surface,
     iconContentColor: Color = MaterialTheme.colorScheme.primary,
-    titleContentColor: Color = MaterialTheme.colorScheme.onSurface,
     textContentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     tonalElevation: Dp = 3.dp,
     properties: DialogProperties = DialogProperties()
 ) {
-    AlertDialog(
-        onDismissRequest = onDismissRequest,
-        confirmButton = confirmButton,
-        modifier = modifier,
-        dismissButton = dismissButton,
-        icon = icon,
-        title = title,
-        text = text,
-        shape = shape,
-        containerColor = containerColor,
-        iconContentColor = iconContentColor,
-        titleContentColor = titleContentColor,
-        textContentColor = textContentColor,
-        tonalElevation = tonalElevation,
-        properties = properties
-    )
+    val onBand = MaterialTheme.proColors.onBrandHeader
+    BasicAlertDialog(onDismissRequest = onDismissRequest, modifier = modifier, properties = properties) {
+        Surface(
+            shape = shape,
+            color = containerColor,
+            tonalElevation = if (MaterialTheme.proColors.isDark) tonalElevation else Elevation.level0
+        ) {
+            Column {
+                if (title != null || icon != null) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().background(brandBandBrush()).padding(horizontal = Spacing.lg, vertical = Spacing.md),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        // On its own small disc, so a red or blue icon stays readable on the navy.
+                        icon?.let {
+                            Surface(shape = CircleShape, color = containerColor, contentColor = iconContentColor, modifier = Modifier.size(36.dp)) {
+                                Box(contentAlignment = Alignment.Center) { it() }
+                            }
+                        }
+                        title?.let {
+                            CompositionLocalProvider(LocalContentColor provides onBand) {
+                                ProvideTextStyle(MaterialTheme.typography.titleLarge) {
+                                    Box(modifier = Modifier.weight(1f).semantics { heading() }) { it() }
+                                }
+                            }
+                        }
+                    }
+                }
+                Column(modifier = Modifier.padding(start = Spacing.xl, end = Spacing.xl, top = Spacing.lg, bottom = Spacing.lg)) {
+                    text?.let {
+                        CompositionLocalProvider(LocalContentColor provides textContentColor) {
+                            ProvideTextStyle(MaterialTheme.typography.bodyMedium) {
+                                Box(modifier = Modifier.weight(1f, fill = false).padding(bottom = Spacing.lg)) { it() }
+                            }
+                        }
+                    }
+                    FlowRow(
+                        modifier = Modifier.align(Alignment.End),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.md)
+                    ) {
+                        dismissButton?.invoke()
+                        confirmButton()
+                    }
+                }
+            }
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -220,8 +258,8 @@ fun brandBandBrush(): Brush =
     Brush.horizontalGradient(listOf(MaterialTheme.proColors.brandHeaderStart, MaterialTheme.proColors.brandHeaderEnd))
 
 /**
- * The title of a [ProHostBottomSheet], on the navy band that continues its drag handle. Put it first in the sheet, above the part that
- * scrolls. [leading] and [trailing] (back, close, a menu, a status) take the band's white through the content colour.
+ * The title of a [ProHostBottomSheet] (or, with [inDialog], of a pop-up) on the navy band, which continues the sheet's drag handle. Put it
+ * first, above the part that scrolls. [inDialog]: a pop-up has no handle above the title, so the band starts here. [leading] and [trailing] (back, close, a menu, a status) take the band's white through the content colour.
  */
 @Composable
 fun ProHostSheetHeader(
@@ -230,10 +268,11 @@ fun ProHostSheetHeader(
     subtitle: String? = null,
     icon: ImageVector? = null,
     leading: (@Composable () -> Unit)? = null,
+    inDialog: Boolean = false,
     trailing: (@Composable RowScope.() -> Unit)? = null
 ) {
     val onBand = MaterialTheme.proColors.onBrandHeader
-    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides onBand) {
+    CompositionLocalProvider(LocalContentColor provides onBand) {
         Row(
             modifier = modifier
                 .fillMaxWidth()
@@ -241,6 +280,7 @@ fun ProHostSheetHeader(
                 .padding(
                     start = if (leading != null) Spacing.xs else Spacing.lg,
                     end = if (trailing != null) Spacing.sm else Spacing.lg,
+                    top = if (inDialog) Spacing.md else 0.dp,
                     bottom = Spacing.md
                 ),
             verticalAlignment = Alignment.CenterVertically

@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import com.example.ui.theme.proColors
+import androidx.compose.foundation.background
 import com.example.ui.theme.Spacing
 
 import com.example.ui.theme.Radius
@@ -49,33 +51,36 @@ fun SystemStylePermissionDialog(
         Surface(
             shape = Radius.Lg,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            tonalElevation = Elevation.level3,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Column(
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(Spacing.lg)
-            ) {
-                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
-                Text(
-                    title,
-                    style = MaterialTheme.typography.titleLarge,
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                message?.let {
-                    Text(
-                        it,
-                        style = MaterialTheme.typography.bodyMedium,
-                        textAlign = TextAlign.Center,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+            Column {
+                val onBand = MaterialTheme.proColors.onBrandHeader
+                Column(
+                    modifier = Modifier.fillMaxWidth().background(brandBandBrush()).padding(horizontal = 24.dp, vertical = 20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(Spacing.md)
+                ) {
+                    Icon(icon, contentDescription = null, tint = onBand, modifier = Modifier.size(28.dp))
+                    Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, color = onBand)
                 }
-                extra?.invoke(this)
-                Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm), modifier = Modifier.fillMaxWidth()) {
-                    PermissionChoice(allowLabel, onAllow)
-                    PermissionChoice(denyLabel, onDeny)
+                Column(
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(Spacing.lg)
+                ) {
+                    message?.let {
+                        Text(
+                            it,
+                            style = MaterialTheme.typography.bodyMedium,
+                            textAlign = TextAlign.Center,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    extra?.invoke(this)
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm), modifier = Modifier.fillMaxWidth()) {
+                        PermissionChoice(allowLabel, onAllow)
+                        PermissionChoice(denyLabel, onDeny)
+                    }
                 }
             }
         }

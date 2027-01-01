@@ -3,6 +3,7 @@ package com.example.ui.screens
 import com.example.ui.components.WithReadingGutter
 import com.example.ui.util.localizedLabel
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.role
 import com.example.ui.theme.Radius
@@ -321,27 +322,31 @@ fun OwnerSubscriptionsScreen(
                 }
             }
         }
-        item {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(start = 4.dp, top = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = if (currentPlanId != null && !isSubscriptionExpired) appString(Res.string.your_plan) else appString(Res.string.choose_your_plan),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.8.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                if (pricesLoading) {
-                    CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.secondary)
+        // With two tiers on offer this title stands on the navy band of the plan choice itself.
+        if (!singleTierOffered) {
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(start = 4.dp, top = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = if (currentPlanId != null && !isSubscriptionExpired) appString(Res.string.your_plan) else appString(Res.string.choose_your_plan),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.8.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (pricesLoading) {
+                        CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.secondary)
+                    }
                 }
             }
         }
         if (singleTierOffered) {
             item {
                 PlanTierSwitch(
+                    title = if (currentPlanId != null && !isSubscriptionExpired) appString(Res.string.your_plan) else appString(Res.string.choose_your_plan),
                     selected = selectedTier,
                     monthlyPrice = { tier ->
                         val product = playBillingProducts.firstOrNull { it.productId == PlayCatalog.productOf(tier) }
@@ -1107,10 +1112,11 @@ private fun BannerDismiss(onClick: () -> Unit) {
 /**
  * 1 listing · Unlimited: which ProHost Premium tier the plan tiles below show (owner, 22 Nov 2026). A segmented card with
  * 1 listing first and marked "Recommended"; each half shows the tier's regular monthly price as Play returns it. The
- * member's current tier carries a "current" mark.
+ * member's current tier carries a "current" mark. White under a navy band with [title] (owner, 1 Jan 2027: look 4).
  */
 @Composable
-private fun PlanTierSwitch(
+fun PlanTierSwitch(
+    title: String,
     selected: PlayCatalog.PlanTier,
     monthlyPrice: (PlayCatalog.PlanTier) -> String?,
     currentTier: PlayCatalog.PlanTier?,
@@ -1123,52 +1129,63 @@ private fun PlanTierSwitch(
             modifier = Modifier.fillMaxWidth(),
             shape = Radius.Lg,
             color = scheme.surfaceContainerHigh,
+            border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.6f)),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(4.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                listOf(PlayCatalog.PlanTier.SINGLE, PlayCatalog.PlanTier.UNLIMITED).forEach { tier ->
-                    val isSelected = tier == selected
-                    val single = tier == PlayCatalog.PlanTier.SINGLE
-                    val label = if (single) sharedText("tier_one_listing") else sharedText("tier_unlimited_listings")
-                    Surface(
-                        onClick = { onSelect(tier) },
-                        modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 64.dp)
-                            .semantics { this.selected = isSelected; role = androidx.compose.ui.semantics.Role.Tab },
-                        shape = Radius.Md,
-                        color = if (isSelected) scheme.surface else Color.Transparent,
-                        border = if (isSelected) BorderStroke(2.dp, accent) else null,
-                        shadowElevation = if (isSelected) Elevation.level1 else Elevation.level0,
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.sm),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)
+            Column {
+                Text(
+                    title,
+                    modifier = Modifier.fillMaxWidth().background(com.example.ui.components.brandBandBrush())
+                        .padding(horizontal = Spacing.lg, vertical = Spacing.md).semantics { heading() },
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.proColors.onBrandHeader
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(Spacing.sm),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    listOf(PlayCatalog.PlanTier.SINGLE, PlayCatalog.PlanTier.UNLIMITED).forEach { tier ->
+                        val isSelected = tier == selected
+                        val single = tier == PlayCatalog.PlanTier.SINGLE
+                        val label = if (single) sharedText("tier_one_listing") else sharedText("tier_unlimited_listings")
+                        Surface(
+                            onClick = { onSelect(tier) },
+                            modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 64.dp)
+                                .semantics { this.selected = isSelected; role = androidx.compose.ui.semantics.Role.Tab },
+                            shape = Radius.Md,
+                            color = if (isSelected) scheme.surface else Color.Transparent,
+                            border = if (isSelected) BorderStroke(2.dp, accent) else null,
+                            shadowElevation = if (isSelected) Elevation.level1 else Elevation.level0,
                         ) {
-                            if (single) {
-                                PlanChip(
-                                    sharedText("tier_recommended").uppercase(),
-                                    container = if (isSelected) accent else accent.copy(alpha = 0.16f),
-                                    content = if (isSelected) scheme.onSecondary else accent
-                                )
-                            }
-                            Text(
-                                if (tier == currentTier) "$label · ${sharedText("tier_current")}" else label,
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.SemiBold,
-                                color = if (isSelected) scheme.onSurface else scheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                            )
-                            monthlyPrice(tier)?.let { price ->
+                            Column(
+                                modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.sm),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)
+                            ) {
+                                if (single) {
+                                    PlanChip(
+                                        sharedText("tier_recommended").uppercase(),
+                                        container = if (isSelected) accent else accent.copy(alpha = 0.16f),
+                                        content = if (isSelected) scheme.onSecondary else accent
+                                    )
+                                }
                                 Text(
-                                    sharedText("tier_from_x_month", price),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = if (isSelected && single) accent else scheme.onSurfaceVariant,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                    maxLines = 1
+                                    if (tier == currentTier) "$label · ${sharedText("tier_current")}" else label,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.SemiBold,
+                                    color = if (isSelected) scheme.onSurface else scheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                 )
+                                monthlyPrice(tier)?.let { price ->
+                                    Text(
+                                        sharedText("tier_from_x_month", price),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = if (isSelected && single) accent else scheme.onSurfaceVariant,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                        maxLines = 1
+                                    )
+                                }
                             }
                         }
                     }

@@ -30,7 +30,14 @@
     "rebook",
     "edit_booking",
     "change_price",
-    "request_detail"
+    "request_detail",
+    "cancel_booking",
+    "country_picker",
+    "legal_documents",
+    "notifications",
+    "listing_verification",
+    "location_prompt",
+    "analytics_consent"
   ],
   "removed": [
     "redeem_code"
@@ -87,7 +94,8 @@
     "space_details": "Owner 21 Dec 2026 (voice 13:28-13:29Z, «كل الان اب باك جراوند يكون مثلها»): every in-app page on the blurred sign-in photo (proHostScreenBackground = BrandBackdrop, window-aligned) instead of the white gradient with dots; dialogs and sheets show it behind their scrim.",
     "share_menu": "Owner 21 Dec 2026 (voice 13:28-13:29Z, «كل الان اب باك جراوند يكون مثلها»): every in-app page on the blurred sign-in photo (proHostScreenBackground = BrandBackdrop, window-aligned) instead of the white gradient with dots; dialogs and sheets show it behind their scrim.",
     "whatsapp_number": "Owner 21 Dec 2026 (voice 13:28-13:29Z, «كل الان اب باك جراوند يكون مثلها»): every in-app page on the blurred sign-in photo (proHostScreenBackground = BrandBackdrop, window-aligned) instead of the white gradient with dots; dialogs and sheets show it behind their scrim.",
-    "bottom sheets (request_sent, requirements, rebook, edit_booking, change_price, request_detail, filters, availability_sheet)": "Owner 1 Jan 2027: the grey-blue behind the Ready to book / Ready to host card and every bottom sheet goes: white with a navy band behind the title (light and dark)."
+    "bottom sheets (request_sent, requirements, rebook, edit_booking, change_price, request_detail, filters, availability_sheet)": "Owner 1 Jan 2027: the grey-blue behind the Ready to book / Ready to host card and every bottom sheet goes: white with a navy band behind the title (light and dark).",
+    "pop-ups (cancel_booking, country_picker, legal_documents, notifications, listing_verification, location_prompt, analytics_consent, delete_*) and the plan choice (premium_tiers)": "Owner 1 Jan 2027: the small windows and the plan choice take look 4 too: white with a navy band behind the title."
   },
   "suffixes": [],
   "_comment_suffixes": "Emptied 3 Dec 2026: golden-v1058 already has the 23 Nov dark-mode contrast, so every _dark render must match it again."
