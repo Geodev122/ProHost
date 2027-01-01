@@ -39,14 +39,20 @@
   `isVerified` (phone-auth claim, legacy accounts only) as the phone check. Missing steps are collected by the one shared
   `RequirementsSheet` (photo, `WhatsAppNumberSection`, and the address step with `requireAddress`), opened over the booking
   page, Premium or Profile's `KycCompletionBanner`.
-- Explore filters: country matching uses `effectiveCountry` (blank = Lebanon, legacy listings) and the
+- Explore filters: country matching uses `ExploreText.country` (blank = Lebanon, legacy listings) and the
   Country dropdown is always shown. "Pricing formula" options are `PricingFormulaFilter` (four strategies
   + PER_ATTENDEE, priced per person from the cheapest tier); never list `RentalStrategyType.entries` there.
   Room-level filters live in `ui/util/ExploreFilter.kt` (pure; tests `ExploreFilterTest`, `DiscoveryFiltersViewModelTest`): division
   type, how it's rented, price, people and When. Price is always shown (owner, 19 Dec 2026): the range is read in one unit
   (`priceUnit`, else the single way picked) and goes when that unit changes. When reuses `DateSlots` (the availability sheet's rules)
   with accepted bookings from `booking_occupancy`, followed only while a day is set (cap `MAX_OCCUPANCY_LISTINGS`); never write a
-  second free/taken rule. People: a room with no stated capacity stays in. The list and the map show the same matching rooms
+  second free/taken rule. People: a room with no stated capacity stays in; a per-person room takes only group sizes its tiers cover.
+  Price (1 Jan 2027): a room matches when any price it really offers is in the range; with a day or time, only the prices of the free
+  slots asked for (chosen hours: the dearest hour needed); per person with a group size, that size's tier. The slider filters by the
+  whole dollars it shows (`pickedRange`), and an end left at its edge is no limit. All filters and the search run in
+  `ExploreFilter.search` (the view model only feeds it); country names and search words are read by `ExploreText` ("لبنان", "lebanon "
+  and blank are Lebanon; ة/ه and أ/ا alike). `ExploreFilterCatalogTest` checks every mix against hand-written answers and
+  `ExploreScreenFiltersTest` taps the real window in English and Arabic: extend both with any new filter. The list and the map show the same matching rooms
   (`matchingSubdivisionIds`; the map gets copies with only those rooms and taps open the full listing). Clear all clears every
   filter and the search. To see which pricing formulas, division types, shift names and price spans live listings really use, run
   the read-only Maintenance task `listingoptions` (counts only, 19 Dec 2026).

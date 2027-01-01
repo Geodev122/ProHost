@@ -100,8 +100,9 @@ class ExploreFilterTest {
         assertEquals(setOf("A"), matching(divided, DiscoveryFilterState(selectedDivisionTypes = setOf(Level2Type.OFFICE))))
         assertEquals(setOf("B"), matching(divided, DiscoveryFilterState(selectedStrategies = setOf(PricingFormulaFilter.HOURLY))))
         assertEquals(setOf("C"), matching(divided, DiscoveryFilterState(selectedStrategies = setOf(PricingFormulaFilter.PER_ATTENDEE))))
-        // Price per shift: $40-$45 keeps the office (its cheapest shift is $40) and nothing priced in another unit.
+        // Price per shift: the office has a $40 and a $55 shift, so either price finds it; nothing priced in another unit shows.
         assertEquals(setOf("A"), matching(divided, DiscoveryFilterState(priceUnit = PricingFormulaFilter.SHIFT_BASED, priceRange = 40f..45f)))
+        assertEquals(setOf("A"), matching(divided, DiscoveryFilterState(priceUnit = PricingFormulaFilter.SHIFT_BASED, priceRange = 50f..60f)))
         assertEquals(emptySet<String>(), matching(divided, DiscoveryFilterState(priceUnit = PricingFormulaFilter.SHIFT_BASED, priceRange = 41f..45f)))
         // People: 6 is too many for the 4-seat office, fits the conference room (5-20) and the room with no stated capacity.
         assertEquals(setOf("B", "C"), matching(divided, DiscoveryFilterState(people = 6)))
@@ -187,12 +188,87 @@ class ExploreFilterTest {
     @Test
     fun `price bounds per unit`() {
         val bounds = ExploreFilter.priceBounds(ExploreFilter.units(divided) + ExploreFilter.units(wholePlace))
-        // A room's price is its lowest, as on its card ($40 for shifts of $40 and $55).
-        assertEquals(40f..41f, bounds[PricingFormulaFilter.SHIFT_BASED])
+        // Every price a room offers ($40 and $55 shifts), so the slider reaches them all.
+        assertEquals(40f..55f, bounds[PricingFormulaFilter.SHIFT_BASED])
         assertEquals(15f..16f, bounds[PricingFormulaFilter.HOURLY]) // one price: never a zero-width slider
         assertEquals(8f..9f, bounds[PricingFormulaFilter.PER_ATTENDEE])
         assertEquals(900f..901f, bounds[PricingFormulaFilter.MONTHLY])
         assertNull(bounds[PricingFormulaFilter.DAY_BASED])
+    }
+
+    @Test
+    fun `the price is the one of the chosen time`() {
+        val morning = DiscoveryFilterState(date = monday, shift = ShiftName.MORNING, priceUnit = PricingFormulaFilter.SHIFT_BASED, priceRange = 0f..45f)
+        assertEquals(setOf("A"), matching(divided, morning)) // the morning is $40
+        assertEquals(emptySet<String>(), matching(divided, morning.copy(shift = ShiftName.EVENING))) // the evening is $55
+        assertEquals(setOf("A"), matching(divided, morning.copy(shift = ShiftName.EVENING, priceRange = 50f..60f)))
+        // Any time that day: one free shift in the range is enough; once the $40 morning is booked, only $55 is left.
+        val anyTime = morning.copy(shift = null)
+        assertEquals(setOf("A"), matching(divided, anyTime))
+        val booked = listOf(booking("A", listOf(BookedSlot(monday, "MORNING", 8, 12, "MORNING"))))
+        assertEquals(emptySet<String>(), matching(divided, anyTime, booked))
+        // Chosen hours: the dearest hour they need counts.
+        val evenings = hourlyRoom.copy(
+            pricing = RentalPricingConfig(
+                strategyType = RentalStrategyType.HOURLY,
+                hourly = HourlyConfig((9 until 17).associate { h -> "Mon|$h" to (if (h < 13) 15.0 else 25.0) })
+            )
+        )
+        val place = divided.copy(subdivisions = listOf(evenings))
+        val hours = DiscoveryFilterState(date = monday, fromHour = 11, toHour = 13, priceUnit = PricingFormulaFilter.HOURLY, priceRange = 0f..20f)
+        assertEquals(setOf("B"), matching(place, hours))
+        assertEquals(emptySet<String>(), matching(place, hours.copy(toHour = 14)))
+        assertEquals(setOf("B"), matching(place, hours.copy(toHour = 14, priceRange = 20f..30f)))
+    }
+
+    @Test
+    fun `a shift the host switched off has no price`() {
+        val office = shiftOffice.copy(
+            pricing = shiftOffice.pricing.copy(
+                shiftBased = shiftOffice.pricing.shiftBased!!.copy(
+                    shifts = shiftOffice.pricing.shiftBased!!.shifts.map { if (it.name == ShiftName.MORNING) it.copy(isUnavailable = true) else it }
+                )
+            )
+        )
+        val place = divided.copy(subdivisions = listOf(office))
+        val upTo45 = DiscoveryFilterState(priceUnit = PricingFormulaFilter.SHIFT_BASED, priceRange = 0f..45f)
+        assertEquals(emptySet<String>(), matching(place, upTo45))
+        assertEquals(55f..56f, ExploreFilter.priceBounds(ExploreFilter.units(place))[PricingFormulaFilter.SHIFT_BASED])
+    }
+
+    @Test
+    fun `a per-person room takes the groups its tiers cover, at that group's price`() {
+        val tiers = listOf(
+            AttendeePackage(id = "T1", name = "Small", pricePerAttendeeUsd = 8.0, minAttendees = 1, maxAttendees = 10),
+            AttendeePackage(id = "T2", name = "Large", pricePerAttendeeUsd = 5.0, minAttendees = 20, maxAttendees = 50)
+        )
+        val place = divided.copy(subdivisions = listOf(conference.copy(attendeeTiers = tiers)))
+        assertEquals(setOf("C"), matching(place, DiscoveryFilterState(people = 10)))
+        assertEquals(emptySet<String>(), matching(place, DiscoveryFilterState(people = 15))) // no tier covers 15: it can't be booked
+        assertEquals(setOf("C"), matching(place, DiscoveryFilterState(people = 20)))
+        val upTo6 = DiscoveryFilterState(people = 5, priceUnit = PricingFormulaFilter.PER_ATTENDEE, priceRange = 0f..6f)
+        assertEquals(emptySet<String>(), matching(place, upTo6)) // five people pay $8 each
+        assertEquals(setOf("C"), matching(place, upTo6.copy(people = 20)))
+        assertEquals(setOf("C"), matching(place, upTo6.copy(people = 0))) // nobody said how many: one of its prices is $5
+    }
+
+    @Test
+    fun `a monthly figure never stands in for an hourly price`() {
+        val unpriced = wholePlace.copy(baseMonthlyRateUsd = 500.0, pricing = RentalPricingConfig(strategyType = RentalStrategyType.HOURLY, hourly = HourlyConfig()))
+        assertNull(ExploreFilter.priceBounds(ExploreFilter.units(unpriced))[PricingFormulaFilter.HOURLY])
+        val monthly = wholePlace.copy(baseMonthlyRateUsd = 500.0, pricing = RentalPricingConfig(strategyType = RentalStrategyType.MONTHLY, monthly = MonthlyConfig()))
+        assertEquals(500f..501f, ExploreFilter.priceBounds(ExploreFilter.units(monthly))[PricingFormulaFilter.MONTHLY])
+    }
+
+    @Test
+    fun `the slider filters by the whole dollars it shows`() {
+        // A stop at 15.3 reads "$15": a $15 room stays. Before, 15.3 itself was the limit and hid it.
+        assertEquals(15f..30f, ExploreFilter.pickedRange(15.3f..30.2f, 10f..40f))
+        // An end left at its edge is no limit, so a dearer or cheaper room loaded later isn't dropped.
+        assertEquals(20f..Float.MAX_VALUE, ExploreFilter.pickedRange(20f..40f, 10f..40f))
+        assertEquals(0f..30f, ExploreFilter.pickedRange(10f..30f, 10f..40f))
+        assertNull(ExploreFilter.pickedRange(10f..40f, 10f..40f))
+        assertNull(ExploreFilter.pickedRange(10.2f..39.8f, 10f..40f)) // reads $10 – $40: nothing was narrowed
     }
 
     @Test
