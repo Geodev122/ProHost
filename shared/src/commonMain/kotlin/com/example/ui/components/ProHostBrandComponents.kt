@@ -30,7 +30,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -190,7 +189,7 @@ fun ProHostBottomSheet(
     val handle = if (accentTint) MaterialTheme.colorScheme.primary.copy(alpha = 0.6f) else MaterialTheme.colorScheme.outlineVariant
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
-        modifier = if (com.example.ui.theme.PanelLook.option == 1) modifier.border(1.dp, com.example.ui.theme.PanelLook.Navy, shape) else modifier,
+        modifier = modifier,
         sheetState = sheetState,
         shape = shape,
         containerColor = container,
@@ -211,7 +210,7 @@ fun ProHostBottomSheet(
                         .padding(vertical = Spacing.md)
                         .size(width = 36.dp, height = 4.dp)
                         .clip(CircleShape)
-                        .background(if (banded) pro.onBrandHeader.copy(alpha = 0.6f) else handle)
+                        .background(if (banded) pro.onBrandHeader.copy(alpha = 0.6f) else if (com.example.ui.theme.PanelLook.option == 1) com.example.ui.theme.PanelLook.Navy else handle)
                 )
             }
         },

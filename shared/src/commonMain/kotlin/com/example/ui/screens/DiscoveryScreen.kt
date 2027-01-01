@@ -923,7 +923,7 @@ private fun DiscoveryFilterSheet(
                     Icon(Icons.Default.Close, contentDescription = appString(Res.string.close), tint = head)
                 }
             }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = if (com.example.ui.theme.PanelLook.option == 1) com.example.ui.theme.PanelLook.Navy else MaterialTheme.colorScheme.outlineVariant)
             Column(
                 modifier = Modifier
                     .weight(1f)
