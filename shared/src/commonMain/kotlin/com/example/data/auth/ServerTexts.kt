@@ -53,7 +53,14 @@ object ServerTexts {
         "This Google Play purchase is linked to a different ProHost account. " +
             "We've alerted our team to review it — no need to pay again." to "srv_purchase_linked_elsewhere",
         "This App Store purchase couldn't be verified." to "srv_app_store_unverified",
-        "This purchase isn't ProHost Premium." to "srv_not_premium"
+        "This purchase isn't ProHost Premium." to "srv_not_premium",
+        // Why the server moved a listing back to Draft (`publishBlockedReasons`, functions/src/listings/publishValidation.ts).
+        "Missing pinned map location." to "draft_reason_pin",
+        "Missing at least one listing photo." to "draft_reason_photo",
+        "No priced availability configured." to "draft_reason_price",
+        "No division has priced availability configured." to "draft_reason_division_price",
+        "Your plan publishes 1 listing. Upgrade to ProHost Premium (unlimited) to publish more." to "draft_reason_plan_limit",
+        "No time can be booked. Check the open days, hours and months." to "publish_nothing_offered"
     )
 
     /** Every string resource this map points to (a test checks that each exists in both languages). */

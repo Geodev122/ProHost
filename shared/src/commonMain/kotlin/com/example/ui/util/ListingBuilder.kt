@@ -12,6 +12,7 @@ import com.example.data.model.SpaceOperatingSchedule
 import com.example.data.model.SpaceType
 import com.example.data.model.Subdivision
 import com.example.util.GeoPoint
+import com.example.util.ResolvedAddress
 
 /**
  * The open days as the wizard's day chips show them. Older documents kept Sunday only in isSundayOperating (the separate
@@ -52,6 +53,26 @@ data class ListingForm(
     val mode: RentMode = RentMode.WHOLE,
     val divisions: List<Subdivision> = emptyList()
 )
+
+/** The wizard's address fields, filled from the pin or typed by the host. */
+data class PinAddress(val street: String, val district: String, val city: String, val cityEn: String, val country: String) {
+    /**
+     * These fields after the pin moved to [found]. A lookup that failed (no country) keeps what the host had. In another city the old
+     * street and area go even when the new pin has none: an old street beside a new city sends people to the wrong place.
+     */
+    fun movedTo(found: ResolvedAddress): PinAddress {
+        val line = listOf(found.street, found.area).filter { it.isNotBlank() }.joinToString(", ")
+        if (found.country.isBlank()) return copy(street = line.ifBlank { street }, district = found.area.ifBlank { district })
+        val sameCity = found.city.trim().equals(city.trim(), ignoreCase = true) && found.country.trim().equals(country.trim(), ignoreCase = true)
+        return PinAddress(
+            street = line.ifBlank { if (sameCity) street else "" },
+            district = found.area.ifBlank { if (sameCity) district else "" },
+            city = found.city,
+            cityEn = found.cityEn,
+            country = found.country
+        )
+    }
+}
 
 /**
  * The listing the wizard saves (pure; ListingBuilderTest). Publish, Save draft, auto-save and an edit's Save all build it here,
@@ -152,6 +173,10 @@ object ListingBuilder {
     fun dividedMonthly(divisions: List<Subdivision>): Double = divisions
         .filter { !AttendeePricing.isPerAttendee(it) && it.pricing.hasRealPrice() }
         .minOfOrNull { monthlyEquivalent(it.pricing) } ?: 0.0
+
+    /** `baseMonthlyRateUsd` for [listing] as it is priced now (mirrored in functions/src/listings/changeSlotPrice.ts). */
+    fun baseMonthlyOf(listing: SpaceListing): Double =
+        if (listing.subdivisions.isNotEmpty()) dividedMonthly(listing.subdivisions) else monthlyEquivalent(listing.pricing)
 
     /** The rough monthly figure kept in `baseMonthlyRateUsd` for an undivided listing (legacy display field only). */
     fun monthlyEquivalent(p: RentalPricingConfig): Double = when (p.strategyType) {

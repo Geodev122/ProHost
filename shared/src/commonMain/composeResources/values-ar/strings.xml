@@ -1498,6 +1498,24 @@
     <string name="srv_attendees_outside_limits">عدد الحضور خارج الحدّ المسموح في هذه الغرفة.</string>
     <string name="whatsapp_about_my_booking">أودّ التحدث بشأن حجزي.</string>
     <string name="from_date_x">ابتداءً من %1$s</string>
+    <string name="publish_needs_open_day">اختر يوم عمل واحدًا على الأقل.</string>
+    <string name="end_hour_after_start">يجب أن يكون وقت الانتهاء بعد وقت البدء. آخر وقت للانتهاء هو 24:00: لا يمكن أن تتجاوز المناوبة منتصف الليل.</string>
+    <string name="publish_months_past">انقضت الأشهر المتاحة. اختر شهرًا أخيرًا لاحقًا.</string>
+    <string name="publish_nothing_offered">لا يمكن لأحد الحجز بعد: لا يوجد وقت متاح. تحقّق من أيام العمل والساعات والأسعار وأيام الإغلاق.</string>
+    <string name="hour_needs_price">اكتب سعرًا لهذا اليوم أولًا.</string>
+    <string name="save_waits_for_photos">ما زال رفع الصور جاريًا. ستُحفظ مسودتك عند انتهائه.</string>
+    <string name="wait_for_photos">ما زال رفع الصور جاريًا. انتظر لحظة ثم حاول مجددًا.</string>
+    <string name="resume_plan_limit">خطتك تنشر إعلانًا واحدًا. أوقف الإعلان المنشور أولًا، أو انتقل إلى الخطة غير المحدودة.</string>
+    <string name="resume_needs_plan">تحتاج إلى خطة فعّالة لعرض هذا الإعلان من جديد.</string>
+    <string name="listing_hidden_by_prohost">أخفى ProHost هذا الإعلان. تواصل مع الدعم لعرضه من جديد.</string>
+    <string name="draft_reason_pin">ضع العلامة على الخريطة.</string>
+    <string name="draft_reason_photo">أضف صورة واحدة على الأقل.</string>
+    <string name="draft_reason_price">حدّد سعرًا والأوقات المتاحة.</string>
+    <string name="draft_reason_division_price">حدّد سعرًا وأوقاتًا لقسم واحد على الأقل.</string>
+    <string name="draft_reason_plan_limit">خطتك تنشر إعلانًا واحدًا. انتقل إلى ProHost Premium (غير محدود) لنشر المزيد.</string>
+    <string name="location_not_found">تعذّر تحديد موقعك. حرّك الخريطة إلى مكانك بدلًا من ذلك.</string>
+    <string name="months_unit">أشهر</string>
+    <string name="no_times_next_7_days">لا توجد أوقات متاحة في الأيام السبعة القادمة.</string>
     <plurals name="x_dates">
         <item quantity="zero">%1$s • لا تواريخ</item>
         <item quantity="one">%1$s • تاريخ واحد</item>
@@ -1699,12 +1717,12 @@
         <item quantity="other">%1$d طلب إجمالًا</item>
     </plurals>
     <plurals name="n_people">
-        <item quantity="zero">لا أشخاص</item>
-        <item quantity="one">شخص واحد</item>
-        <item quantity="two">شخصان</item>
-        <item quantity="few">%1$d أشخاص</item>
-        <item quantity="many">%1$d شخصًا</item>
-        <item quantity="other">%1$d شخص</item>
+        <item quantity="zero">%1$s شخص</item>
+        <item quantity="one">%1$s شخص</item>
+        <item quantity="two">%1$s شخص</item>
+        <item quantity="few">%1$s أشخاص</item>
+        <item quantity="many">%1$s شخصًا</item>
+        <item quantity="other">%1$s شخص</item>
     </plurals>
     <plurals name="n_amenities_included">
         <item quantity="zero">لا مرافق مشمولة</item>

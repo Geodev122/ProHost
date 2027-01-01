@@ -440,14 +440,17 @@ fun SpaceDetailsScreenContent(
                                         modifier = Modifier.size(21.dp)
                                     )
                                 }
-                                Box(
-                                    Modifier
-                                        .width(1.dp)
-                                        .height(20.dp)
-                                        .background(MaterialTheme.colorScheme.outlineVariant)
-                                )
-                                IconButton(onClick = { showShareMenu = true }, modifier = Modifier.size(42.dp)) {
-                                    Icon(Icons.Outlined.Share, contentDescription = appString(Res.string.share), modifier = Modifier.size(20.dp))
+                                // A draft or paused place has no public page: its link would open "not available" for everyone else.
+                                if (liveSpace.status == ListingStatus.ACTIVE) {
+                                    Box(
+                                        Modifier
+                                            .width(1.dp)
+                                            .height(20.dp)
+                                            .background(MaterialTheme.colorScheme.outlineVariant)
+                                    )
+                                    IconButton(onClick = { showShareMenu = true }, modifier = Modifier.size(42.dp)) {
+                                        Icon(Icons.Outlined.Share, contentDescription = appString(Res.string.share), modifier = Modifier.size(20.dp))
+                                    }
                                 }
                                 // Report / Block: signed-in people looking at someone else's listing.
                                 if (canReportListing) {

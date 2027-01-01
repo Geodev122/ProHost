@@ -96,7 +96,8 @@ fun ListingLocationMapPicker(
                         confirmPin(here)
                     }
                     LocateResult.Unavailable -> UiMessages.show(sharedText("gps_signal_unavailable"))
-                    LocateResult.NoFix, LocateResult.Silent -> Unit
+                    // The spinner stopping with no word looked like a dead button.
+                    LocateResult.NoFix, LocateResult.Silent -> UiMessages.show(sharedText("location_not_found"), long = true)
                 }
             }
         }

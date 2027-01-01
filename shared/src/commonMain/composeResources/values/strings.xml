@@ -1499,6 +1499,24 @@
     <string name="srv_attendees_outside_limits">The number of attendees is outside this room's limits.</string>
     <string name="whatsapp_about_my_booking">I'd like to talk about my booking.</string>
     <string name="from_date_x">from %1$s</string>
+    <string name="publish_needs_open_day">Choose at least one open day.</string>
+    <string name="end_hour_after_start">Each end time must be after its start time. 24:00 is the latest end: a shift can't pass midnight.</string>
+    <string name="publish_months_past">The months you offer have passed. Choose a later last month.</string>
+    <string name="publish_nothing_offered">Nobody can book yet: no time is offered. Check the open days, hours, prices and closed dates.</string>
+    <string name="hour_needs_price">Type a price for this day first.</string>
+    <string name="save_waits_for_photos">Photos are still uploading. Your draft will be saved when they finish.</string>
+    <string name="wait_for_photos">Photos are still uploading. Wait a moment, then try again.</string>
+    <string name="resume_plan_limit">Your plan publishes 1 listing. Pause the live one first, or switch to Unlimited.</string>
+    <string name="resume_needs_plan">You need an active plan to show this listing again.</string>
+    <string name="listing_hidden_by_prohost">ProHost hid this listing. Contact support to show it again.</string>
+    <string name="draft_reason_pin">Set the pin on the map.</string>
+    <string name="draft_reason_photo">Add at least one photo.</string>
+    <string name="draft_reason_price">Set a price and the times you offer.</string>
+    <string name="draft_reason_division_price">Give at least one division a price and times.</string>
+    <string name="draft_reason_plan_limit">Your plan publishes 1 listing. Upgrade to ProHost Premium (unlimited) to publish more.</string>
+    <string name="location_not_found">Couldn't find where you are. Move the map to your place instead.</string>
+    <string name="months_unit">months</string>
+    <string name="no_times_next_7_days">No times offered in the next 7 days.</string>
     <plurals name="x_dates">
         <item quantity="one">%1$s • 1 date</item>
         <item quantity="other">%1$s • %2$d dates</item>
@@ -1600,8 +1618,8 @@
         <item quantity="other">%1$d Total Requests</item>
     </plurals>
     <plurals name="n_people">
-        <item quantity="one">%1$d person</item>
-        <item quantity="other">%1$d people</item>
+        <item quantity="one">%1$s person</item>
+        <item quantity="other">%1$s people</item>
     </plurals>
     <plurals name="n_amenities_included">
         <item quantity="one">%1$d amenity included</item>

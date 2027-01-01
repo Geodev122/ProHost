@@ -14,7 +14,6 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import com.example.ui.util.sharedText
-import com.example.util.confirmedOrNull
 
 /**
  * Distinguishes *why* a listing-create attempt failed, so the caller can show a
@@ -28,6 +27,19 @@ sealed class ListingCreateResult {
     // The 1 listing plan already has a published listing (ownerListingLimit on the profile, set by the server).
     object PlanLimitReached : ListingCreateResult()
     object Failed : ListingCreateResult()
+}
+
+/**
+ * Why [listingId] can't go live for [user] now, or null (an admin never has a plan). Resume asks what Publish asks: the server moves
+ * a second listing of the 1 listing plan back to Draft by itself, so without this a Resume said "live again" and was undone.
+ */
+fun publishRefusal(user: AppUser?, own: List<SpaceListing>, listingId: String, nowMillis: Long): ListingCreateResult? {
+    if (user == null) return ListingCreateResult.NoActivePackage
+    if (user.role == UserRole.ADMIN) return null
+    val expiry = user.ownerPackageExpiryMillis
+    if (user.ownerPackageId == null || (expiry != null && expiry <= nowMillis)) return ListingCreateResult.NoActivePackage
+    val limit = user.ownerListingLimit ?: return null
+    return if (own.count { it.id != listingId && it.status == ListingStatus.ACTIVE } >= limit) ListingCreateResult.PlanLimitReached else null
 }
 
 /**
@@ -605,7 +617,7 @@ class ProHostViewModel(
         // The 1 listing plan: checked before publishing (the server would move a second one back to Draft anyway).
         val limit = user?.ownerListingLimit
         if (!isAdmin && listing.status == ListingStatus.ACTIVE && limit != null &&
-            ownerSpaces.value.count { it.id != listing.id && it.status == ListingStatus.ACTIVE } >= limit
+            myOwnSpaces().count { it.id != listing.id && it.status == ListingStatus.ACTIVE } >= limit
         ) {
             com.example.analytics.AnalyticsTracker.listingPublishBlocked("plan_limit")
             return ListingCreateResult.PlanLimitReached
@@ -622,6 +634,9 @@ class ProHostViewModel(
         }
         return if (saved) ListingCreateResult.Success else ListingCreateResult.Failed
     }
+
+    /** The person's own listings read from the live list: `ownerSpaces.value` stays empty while no screen collects it. */
+    private fun myOwnSpaces(): List<SpaceListing> = spaces.value.filter { it.ownerId == currentUser.value?.id }
 
     private fun hasActivePackage(user: AppUser?): Boolean {
         if (user?.ownerPackageId == null) return false
@@ -1450,7 +1465,21 @@ class ProHostViewModel(
 
     /** Pause/Resume a published listing, or publish a Draft — see setListingStatus's doc comment. */
     fun setListingStatus(spaceId: String, status: ListingStatus) {
-        val previous = spaces.value.firstOrNull { it.id == spaceId }?.status
+        val target = spaces.value.firstOrNull { it.id == spaceId }
+        val previous = target?.status
+        if (status == ListingStatus.ACTIVE) {
+            // Say why it can't go live instead of "please try again" (or "live again" for a listing the server then takes back).
+            val refusal = if (target?.isHiddenByAdmin == true && currentUser.value?.role != UserRole.ADMIN) "listing_hidden_by_prohost"
+            else when (publishRefusal(currentUser.value, myOwnSpaces(), spaceId, com.example.util.nowMillis())) {
+                ListingCreateResult.NoActivePackage -> "resume_needs_plan"
+                ListingCreateResult.PlanLimitReached -> "resume_plan_limit"
+                else -> null
+            }
+            if (refusal != null) {
+                UiMessages.show(sharedText(refusal), long = true)
+                return
+            }
+        }
         viewModelScope.launch {
             try {
                 val success = confirmedOrNull { repository.setListingStatus(spaceId, status) }

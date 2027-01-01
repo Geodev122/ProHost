@@ -37,6 +37,7 @@ import com.example.shared.resources.add_tier
 import com.example.shared.resources.add_x
 import com.example.shared.resources.amenities
 import com.example.shared.resources.attendee_tiers
+import com.example.shared.resources.back
 import com.example.shared.resources.blocked_times_optional
 import com.example.shared.resources.booking_window
 import com.example.shared.resources.booking_window_hint
@@ -46,6 +47,9 @@ import com.example.shared.resources.custom_hours
 import com.example.shared.resources.max_capacity
 import com.example.shared.resources.max_capacity_hint
 import com.example.shared.resources.publish_needs_capacity
+import com.example.shared.resources.discard
+import com.example.shared.resources.discard_changes_body
+import com.example.shared.resources.discard_changes_title
 import com.example.shared.resources.division_hashtags_hint
 import com.example.shared.resources.division_how_rented
 import com.example.shared.resources.division_how_rented_hint
@@ -60,6 +64,7 @@ import com.example.shared.resources.e_g_1_20_people_at_8_per_person_21_60_at_6
 import com.example.shared.resources.e_g_dentalclinic
 import com.example.shared.resources.e_g_weekly_maintenance
 import com.example.shared.resources.edit_division
+import com.example.shared.resources.end_hour_after_start
 import com.example.shared.resources.from
 import com.example.shared.resources.from_hh_mm
 import com.example.shared.resources.hashtags
@@ -92,6 +97,10 @@ import com.example.shared.resources.to_hh_mm
 import com.example.shared.resources.to_must_be_at_least_from
 import com.example.shared.resources.turn_on
 import com.example.shared.resources.use_templates
+import com.example.ui.util.Bookability
+import com.example.ui.util.OpenTimes
+import com.example.ui.util.PriceInput
+import com.example.ui.util.QuickPrice
 import com.example.ui.util.appString
 import com.example.ui.util.sharedText
 import com.example.ui.util.chipDays
@@ -127,7 +136,9 @@ fun SubdivisionForm(
     // The division has pending or accepted bookings that have not ended: its rental type stays as it is.
     hasBookings: Boolean = false,
     // Booked and editable by its host: prices change only through Change price (changeSlotPrice), which tells the renters.
-    onChangePrice: (() -> Unit)? = null
+    onChangePrice: (() -> Unit)? = null,
+    // Told when something typed here would be lost by closing the form (DivisionSheet asks before it closes then).
+    onUnsavedChange: (Boolean) -> Unit = {}
 ) {
     val priceLocked = hasBookings && onChangePrice != null
     val coroutineScope = rememberCoroutineScope()
@@ -204,6 +215,21 @@ fun SubdivisionForm(
         } else null
     )
 
+    // What the form held when it opened; anything different (or a photo still uploading) is work that closing would lose.
+    val asOpened = remember { buildCurrentSubdivision() }
+    val hasUnsavedWork = isUploadingSubImage || buildCurrentSubdivision() != asOpened
+    LaunchedEffect(hasUnsavedWork) { onUnsavedChange(hasUnsavedWork) }
+
+    // The hours this division's prices follow: its own when switched on, else the place's. Times that open newly get the one price.
+    fun currentTimes(): OpenTimes =
+        if (subScheduleOverrideEnabled) OpenTimes(subOverrideDays.toList(), subOverrideOpeningHour, subOverrideClosingHour)
+        else OpenTimes(operatingDays, openingHour, closingHour)
+    fun changeTimes(change: () -> Unit) {
+        val before = currentTimes()
+        change()
+        if (subPricingMode != SubdivisionPricingMode.PER_ATTENDEE) subPricing = QuickPrice.followOpenTimes(subPricing, before, currentTimes())
+    }
+
     val pickDivisionImages = rememberImagesPicker { files ->
         coroutineScope.launch {
             isUploadingSubImage = true
@@ -260,7 +286,11 @@ fun SubdivisionForm(
         subPricing.strategyType == RentalStrategyType.MONTHLY && !m.isIndefinite && toM != null && toY != null &&
             (toY * 12 + toM) < (m.fromYear * 12 + m.fromMonth)
     } == true
-    val isSubFormValid = subName.isNotBlank() && !monthlyWindowInvalid && if (isPerAttendee) {
+    // A booked price is read-only here, so a stored shift with odd hours must not block saving the rest.
+    val endsBeforeStart = !priceLocked && Bookability.endsBeforeStart(
+        subPricing, currentTimes().let { SpaceOperatingSchedule(openingHour = it.openingHour, closingHour = it.closingHour) }
+    )
+    val isSubFormValid = subName.isNotBlank() && !monthlyWindowInvalid && !endsBeforeStart && if (isPerAttendee) {
         attendeeBlocker == null
     } else {
         subPricing.hasRealPrice() && (subCapacity ?: 0) > 0
@@ -442,7 +472,7 @@ fun SubdivisionForm(
                         FilterChip(
                             selected = on,
                             onClick = { subAmenitiesSelected = if (on) subAmenitiesSelected - amenity else subAmenitiesSelected + amenity },
-                            label = { Text(amenity) },
+                            label = { Text(localizedLabel(amenity)) },
                             leadingIcon = if (on) {
                                 { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
                             } else null
@@ -522,11 +552,13 @@ fun SubdivisionForm(
                     Switch(
                         checked = subScheduleOverrideEnabled,
                         onCheckedChange = { enabled ->
-                            subScheduleOverrideEnabled = enabled
-                            if (enabled) {
-                                subOverrideOpeningHour = openingHour
-                                subOverrideClosingHour = closingHour
-                                subOverrideDays = operatingDays.toSet()
+                            changeTimes {
+                                subScheduleOverrideEnabled = enabled
+                                if (enabled) {
+                                    subOverrideOpeningHour = openingHour
+                                    subOverrideClosingHour = closingHour
+                                    subOverrideDays = operatingDays.toSet()
+                                }
                             }
                         }
                     )
@@ -535,11 +567,11 @@ fun SubdivisionForm(
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
                     OperatingScheduleEditorSection(
                         openingHour = subOverrideOpeningHour,
-                        onOpeningHourChange = { subOverrideOpeningHour = it },
+                        onOpeningHourChange = { changeTimes { subOverrideOpeningHour = it } },
                         closingHour = subOverrideClosingHour,
-                        onClosingHourChange = { subOverrideClosingHour = it },
+                        onClosingHourChange = { changeTimes { subOverrideClosingHour = it } },
                         selectedDays = subOverrideDays,
-                        onDaysChange = { subOverrideDays = it }
+                        onDaysChange = { days -> changeTimes { subOverrideDays = days } }
                     )
 
                     // Room-specific blocked time — independent of the whole space's blackout slots.
@@ -558,7 +590,7 @@ fun SubdivisionForm(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
-                                            "${slot.dayOfWeek}  ${slot.startTime}–${slot.endTime}" +
+                                            "${localizedLabel(slot.dayOfWeek)}  ${slot.startTime}–${slot.endTime}" +
                                                 if (slot.reason.isNotBlank()) "  ·  ${slot.reason}" else "",
                                             style = MaterialTheme.typography.labelSmall,
                                             modifier = Modifier.weight(1f)
@@ -635,6 +667,7 @@ fun SubdivisionForm(
             Text(
                 appString(
                     when {
+                        endsBeforeStart -> Res.string.end_hour_after_start
                         monthlyWindowInvalid -> Res.string.monthly_window_invalid
                         subName.isNotBlank() && subPricing.hasRealPrice() && (subCapacity ?: 0) <= 0 -> Res.string.publish_needs_capacity
                         else -> Res.string.division_save_hint
@@ -696,8 +729,10 @@ private fun SearchablePickerDialog(
     onAddCustom: ((String) -> Unit)? = null
 ) {
     var query by remember { mutableStateOf("") }
-    val filtered = options.filter { query.isBlank() || it.contains(query, ignoreCase = true) }
-    val canAddCustom = onAddCustom != null && query.isNotBlank() && filtered.none { it.equals(query.trim(), ignoreCase = true) }
+    // Shown in the app's language, so a host may search in either.
+    val filtered = options.filter { query.isBlank() || it.contains(query, ignoreCase = true) || localizedLabel(it).contains(query, ignoreCase = true) }
+    val canAddCustom = onAddCustom != null && query.isNotBlank() &&
+        filtered.none { it.equals(query.trim(), ignoreCase = true) || localizedLabel(it).equals(query.trim(), ignoreCase = true) }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -770,7 +805,7 @@ private fun SearchablePickerDialog(
                                     RadioButton(selected = isSelected, onClick = { onToggle(option) })
                                 }
                                 Spacer(modifier = Modifier.width(Spacing.xs))
-                                Text(option, fontSize = MaterialTheme.typography.bodySmall.fontSize)
+                                Text(localizedLabel(option), fontSize = MaterialTheme.typography.bodySmall.fontSize)
                             }
                         }
                     }
@@ -859,12 +894,9 @@ private fun AttendeeTierEditor(
                         InputField(
                             value = priceText,
                             onValueChange = { v ->
-                                // Decimals allowed ("7.5"); at most one dot and two decimals.
-                                val cleaned = v.filter { it.isDigit() || it == '.' }
-                                if (cleaned.count { it == '.' } <= 1 && cleaned.substringAfter('.', "").length <= 2) {
-                                    priceText = cleaned
-                                    update(index) { it.copy(pricePerAttendeeUsd = cleaned.toDoubleOrNull() ?: 0.0) }
-                                }
+                                // Decimals allowed ("7.5"), read like every other price (PriceInput).
+                                priceText = PriceInput.clean(v)
+                                update(index) { it.copy(pricePerAttendeeUsd = PriceInput.parse(priceText) ?: 0.0) }
                             },
                             label = appString(Res.string.person),
                             singleLine = true,
@@ -939,9 +971,19 @@ fun DivisionSheet(
     onChangePrice: (() -> Unit)? = null
 ) {
     TrackScreen("listing_division_sheet", "CreateListingDialog")
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetScope = rememberCoroutineScope()
+    var hasUnsavedWork by remember { mutableStateOf(false) }
+    var askDiscard by remember { mutableStateOf(false) }
     ProHostBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        onDismissRequest = {
+            if (hasUnsavedWork) {
+                // Swipe down and Back hide the sheet first: bring it back (its form is still there) and ask, like the wizard does.
+                askDiscard = true
+                sheetScope.launch { sheetState.show() }
+            } else onDismiss()
+        },
+        sheetState = sheetState
     ) {
         ProHostSheetHeader(title = if (initial != null) appString(Res.string.edit_division) else appString(Res.string.add_division))
         Column(
@@ -956,7 +998,7 @@ fun DivisionSheet(
                 spaceId = spaceId,
                 initial = initial,
                 onSave = onSave,
-                onCancel = onDismiss,
+                onCancel = { if (hasUnsavedWork) askDiscard = true else onDismiss() },
                 operatingDays = operatingDays,
                 openingHour = openingHour,
                 closingHour = closingHour,
@@ -964,8 +1006,27 @@ fun DivisionSheet(
                 onAddCustomAmenity = onAddCustomAmenity,
                 attendeeTemplates = attendeeTemplates,
                 hasBookings = hasBookings,
-                onChangePrice = onChangePrice
+                onChangePrice = onChangePrice,
+                onUnsavedChange = { hasUnsavedWork = it }
             )
         }
+    }
+    if (askDiscard) {
+        ProHostDialog(
+            onDismissRequest = { askDiscard = false },
+            title = { Text(appString(Res.string.discard_changes_title)) },
+            text = { Text(appString(Res.string.discard_changes_body)) },
+            confirmButton = {
+                CustomButton(text = appString(Res.string.back), onClick = { askDiscard = false }, compact = true)
+            },
+            dismissButton = {
+                CustomButton(
+                    text = appString(Res.string.discard),
+                    onClick = { askDiscard = false; onDismiss() },
+                    variant = CustomButtonVariant.OUTLINED,
+                    compact = true
+                )
+            }
+        )
     }
 }

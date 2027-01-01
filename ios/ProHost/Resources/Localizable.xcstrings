@@ -6851,6 +6851,91 @@
         }
       }
     },
+    "draft_reason_division_price": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Give at least one division a price and times."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حدّد سعرًا وأوقاتًا لقسم واحد على الأقل."
+          }
+        }
+      }
+    },
+    "draft_reason_photo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add at least one photo."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضف صورة واحدة على الأقل."
+          }
+        }
+      }
+    },
+    "draft_reason_pin": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set the pin on the map."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ضع العلامة على الخريطة."
+          }
+        }
+      }
+    },
+    "draft_reason_plan_limit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your plan publishes 1 listing. Upgrade to ProHost Premium (unlimited) to publish more."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خطتك تنشر إعلانًا واحدًا. انتقل إلى ProHost Premium (غير محدود) لنشر المزيد."
+          }
+        }
+      }
+    },
+    "draft_reason_price": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set a price and the times you offer."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حدّد سعرًا والأوقات المتاحة."
+          }
+        }
+      }
+    },
     "draft_saved_continue_it_anytime_from_my_li": {
       "extractionState": "manual",
       "localizations": {
@@ -7204,6 +7289,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "تم توثيق البريد الإلكتروني! أصبح حسابك في المستوى 2."
+          }
+        }
+      }
+    },
+    "end_hour_after_start": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each end time must be after its start time. 24:00 is the latest end: a shift can't pass midnight."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يجب أن يكون وقت الانتهاء بعد وقت البدء. آخر وقت للانتهاء هو 24:00: لا يمكن أن تتجاوز المناوبة منتصف الليل."
           }
         }
       }
@@ -9180,6 +9282,23 @@
         }
       }
     },
+    "hour_needs_price": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type a price for this day first."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اكتب سعرًا لهذا اليوم أولًا."
+          }
+        }
+      }
+    },
     "how_it_s_rented": {
       "extractionState": "manual",
       "localizations": {
@@ -10353,6 +10472,23 @@
         }
       }
     },
+    "listing_hidden_by_prohost": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ProHost hid this listing. Contact support to show it again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أخفى ProHost هذا الإعلان. تواصل مع الدعم لعرضه من جديد."
+          }
+        }
+      }
+    },
     "listing_is_live_again": {
       "extractionState": "manual",
       "localizations": {
@@ -10638,6 +10774,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "الموقع متوقف لتطبيق ProHost. افتح الإعدادات › الأذونات › الموقع واختر \"السماح أثناء استخدام التطبيق فقط\"."
+          }
+        }
+      }
+    },
+    "location_not_found": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't find where you are. Move the map to your place instead."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر تحديد موقعك. حرّك الخريطة إلى مكانك بدلًا من ذلك."
           }
         }
       }
@@ -11080,6 +11233,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "الشهر الأخير يسبق الشهر الأول. غيِّر أحدهما للحفظ."
+          }
+        }
+      }
+    },
+    "months_unit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "months"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أشهر"
           }
         }
       }
@@ -11687,13 +11857,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%1$lld person"
+                  "value": "%1$@ person"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%1$lld people"
+                  "value": "%1$@ people"
                 }
               }
             }
@@ -11705,37 +11875,37 @@
               "zero": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "لا أشخاص"
+                  "value": "%1$@ شخص"
                 }
               },
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "شخص واحد"
+                  "value": "%1$@ شخص"
                 }
               },
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "شخصان"
+                  "value": "%1$@ شخص"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%1$lld أشخاص"
+                  "value": "%1$@ أشخاص"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%1$lld شخصًا"
+                  "value": "%1$@ شخصًا"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%1$lld شخص"
+                  "value": "%1$@ شخص"
                 }
               }
             }
@@ -13189,6 +13359,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "لا توجد فئة تغطي %1$@ من الحضور — عدّل العدد."
+          }
+        }
+      }
+    },
+    "no_times_next_7_days": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No times offered in the next 7 days."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا توجد أوقات متاحة في الأيام السبعة القادمة."
           }
         }
       }
@@ -17402,6 +17589,23 @@
         }
       }
     },
+    "publish_months_past": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The months you offer have passed. Choose a later last month."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انقضت الأشهر المتاحة. اختر شهرًا أخيرًا لاحقًا."
+          }
+        }
+      }
+    },
     "publish_needs_capacity": {
       "extractionState": "manual",
       "localizations": {
@@ -17453,6 +17657,23 @@
         }
       }
     },
+    "publish_needs_open_day": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose at least one open day."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر يوم عمل واحدًا على الأقل."
+          }
+        }
+      }
+    },
     "publish_needs_photo": {
       "extractionState": "manual",
       "localizations": {
@@ -17500,6 +17721,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "حدّد سعرًا لقسم واحد على الأقل."
+          }
+        }
+      }
+    },
+    "publish_nothing_offered": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nobody can book yet: no time is offered. Check the open days, hours, prices and closed dates."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يمكن لأحد الحجز بعد: لا يوجد وقت متاح. تحقّق من أيام العمل والساعات والأسعار وأيام الإغلاق."
           }
         }
       }
@@ -19521,6 +19759,40 @@
         }
       }
     },
+    "resume_needs_plan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You need an active plan to show this listing again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحتاج إلى خطة فعّالة لعرض هذا الإعلان من جديد."
+          }
+        }
+      }
+    },
+    "resume_plan_limit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your plan publishes 1 listing. Pause the live one first, or switch to Unlimited."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خطتك تنشر إعلانًا واحدًا. أوقف الإعلان المنشور أولًا، أو انتقل إلى الخطة غير المحدودة."
+          }
+        }
+      }
+    },
     "retry": {
       "extractionState": "manual",
       "localizations": {
@@ -20044,6 +20316,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "حفظ المساحة"
+          }
+        }
+      }
+    },
+    "save_waits_for_photos": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photos are still uploading. Your draft will be saved when they finish."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما زال رفع الصور جاريًا. ستُحفظ مسودتك عند انتهائه."
           }
         }
       }
@@ -25687,6 +25976,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "مقابل %1$@ الشهر الماضي"
+          }
+        }
+      }
+    },
+    "wait_for_photos": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photos are still uploading. Wait a moment, then try again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما زال رفع الصور جاريًا. انتظر لحظة ثم حاول مجددًا."
           }
         }
       }
