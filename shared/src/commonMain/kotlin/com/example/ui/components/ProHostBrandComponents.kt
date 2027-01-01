@@ -177,7 +177,7 @@ fun ProHostDialog(
                         }
                     }
                 }
-                Column(modifier = Modifier.padding(start = Spacing.xl, end = Spacing.xl, top = Spacing.lg, bottom = Spacing.lg)) {
+                Column(modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.xl, vertical = Spacing.lg)) {
                     text?.let {
                         CompositionLocalProvider(LocalContentColor provides textContentColor) {
                             ProvideTextStyle(MaterialTheme.typography.bodyMedium) {

@@ -428,6 +428,7 @@ fun OwnerRequestDetailSheet(
                     BookingRequestStatus.REJECTED -> ProStatusBadge(ProBadgeType.CUSTOM_ERROR, customText = sharedText("declined"))
                     BookingRequestStatus.CANCELLED -> ProStatusBadge(ProBadgeType.CUSTOM_INFO, customText = sharedText("cancelled"))
                 }
+                Spacer(modifier = Modifier.width(Spacing.sm)) // the badge ends where the sheet's content ends
             }
         )
         Column(
