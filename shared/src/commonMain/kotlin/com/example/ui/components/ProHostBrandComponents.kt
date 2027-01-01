@@ -164,8 +164,8 @@ fun ProHostDialog(
 // ---------------------------------------------------------------------------
 
 /**
- * Drop-in replacement for `ModalBottomSheet`: shared 24dp top corners, theme surface,
- * a drag handle and a scrim derived from the theme's `scrim`. With [accentTint] the sheet
+ * Drop-in replacement for `ModalBottomSheet`: shared 24dp top corners, light warm cream (dark mode: theme surface),
+ * a drag handle and a scrim derived from the theme's `scrim`. With [accentTint] the dark-mode sheet
  * takes a faint Special Blue wash (used by the booking flow so the trigger bar and the
  * sheet it opens read as one design); the wash and handle come from `primary`, so they
  * re-tone automatically in dark mode.
@@ -194,7 +194,8 @@ fun ProHostBottomSheet(
         shape = shape,
         containerColor = container,
         contentColor = contentColorFor(surface),
-        tonalElevation = Elevation.level2,
+        // Light mode: no blue tint on the boxes inside (calendar, people), so they are white on the cream.
+        tonalElevation = if (MaterialTheme.proColors.isDark) Elevation.level2 else Elevation.level0,
         scrimColor = scrimColor,
         contentWindowInsets = contentWindowInsets,
         dragHandle = {
