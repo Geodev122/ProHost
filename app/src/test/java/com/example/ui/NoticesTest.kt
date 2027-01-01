@@ -107,7 +107,7 @@ class NoticesTest {
     private fun signedIn(role: UserRole, alerts: List<FCMAlert> = emptyList()): ProHostViewModel {
         repository = ProHostRepository(gateway, functions)
         runBlocking { repository.login(uid = "me", email = "me@example.com", verifiedRole = role) }
-        repository._currentUser.value = repository._currentUser.value!!.copy(name = "Rana Haddad", phone = "+96171234567")
+        repository._currentUser.value = repository._currentUser.value!!.copy(fullName = "Rana Haddad", phone = "+96171234567")
         repository.replaceSpacesForTest(demoSpaces().take(1).map { it.copy(id = "P1", title = "Cedar Clinic", status = ListingStatus.ACTIVE) })
         repository._hasLoadedBookingsOnce.value = true
         repository._fcmAlerts.value = alerts
