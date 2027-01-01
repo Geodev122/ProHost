@@ -292,15 +292,12 @@ class PublishFlowTest {
         wizard(draft(listOf(Subdivision(id = "SUB-1", name = "Room 1", type = Level2Type.ROOMS, capacity = 2, imageUrls = listOf(photo), pricing = priced(RentalStrategyType.HOURLY))), RentMode.DIVIDED))
         press(sharedText("next"))
         press("Room 1")
-        press(sharedText("more_options"))
+        // "More options" is open by itself for a room that already says how many people it fits.
         fun tag(word: String) {
             // Its field has no label of its own, only the grey example.
             val unnamed = SemanticsMatcher("an unnamed empty field") { n ->
-                n.config.getOrNull(SemanticsProperties.EditableText)?.text == "" && n.config.getOrNull(SemanticsProperties.Text).orEmpty().all { it.text.isBlank() || it.text == sharedText("e_g_dentalclinic") }
+                n.config.getOrNull(SemanticsProperties.EditableText)?.text == "" && n.config.getOrNull(SemanticsProperties.Text).orEmpty().all { it.text.isBlank() || it.text == "#" || it.text == sharedText("e_g_dentalclinic") }
             }
-            assertTrue("the hashtag field among " + compose.onAllNodes(SemanticsMatcher("any") { true }, useUnmergedTree = true).fetchSemanticsNodes().flatMap { n ->
-                n.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } + listOfNotNull(n.config.getOrNull(SemanticsProperties.EditableText)?.let { "[${it.text}]" })
-            }, compose.onAllNodes(unnamed and hasSetTextAction()).fetchSemanticsNodes().isNotEmpty())
             compose.onAllNodes(unnamed and hasSetTextAction()).onLast().performTextReplacement(word)
             compose.waitForIdle()
             tapIcon(sharedText("add_hashtag"))
