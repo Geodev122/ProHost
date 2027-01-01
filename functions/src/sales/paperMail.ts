@@ -5,6 +5,10 @@
  * link to the contract signed by both. The console says who, which
  * and the links; the words are here, and every link must be one of the console's own pages. No ID number, address, phone or figure from
  * the papers is ever in an email.
+ *
+ * And those of a request to join the incentive program, signed on pro-host.tech/refer ("Requests to join"): a code that proves the email;
+ * that the request arrived; the answer, which for an accepted one carries the course's link; then the same last email as everyone's, with
+ * the personal code and link in it.
  */
 import { createHash } from "crypto";
 import { getFirestore } from "firebase-admin/firestore";
@@ -20,7 +24,10 @@ export type PaperMailRequest = Common & (
   | { kind: "code"; code: string }
   | { kind: "course"; url: string }
   | { kind: "copy"; url: string }
-  | { kind: "account"; url: string; password: string; certificate: string; certificateName: string });
+  | { kind: "account"; url: string; password: string; certificate: string; certificateName: string; code?: string; codeUrl?: string }
+  | { kind: "join_code"; code: string }
+  | { kind: "join_received" | "join_declined"; url: string; number: string }
+  | { kind: "join_accepted"; url: string; requestUrl: string; number: string });
 export type PaperMailKind = PaperMailRequest["kind"];
 
 /** The sender is noreply@; the signing email asks the agent to reply when something is wrong, so a reply must reach Georges. */
@@ -28,11 +35,15 @@ export const PAPER_REPLY_TO = "admin@pro-host.tech";
 const CONSOLE = "https://social-agent-999.web.app";
 const page = (path: string) => new RegExp(`^https://social-agent-999\\.web\\.app/${path}#[A-Za-z0-9_-]{43}$`);
 const PAPERS = page("papers"), COURSE = page("course"), APP = `${CONSOLE}/sign-in`;
+/** A person's own request to join, on the website's page for it. */
+const REQUEST = /^https:\/\/pro-host\.tech\/refer#[A-Za-z0-9_-]{43}$/;
 /** The whole course as one file, beside the console: a new version of it replaces the file there and nothing here. */
 export const COURSE_PDF = `${CONSOLE}/academy/ProHost-Agent-Course.pdf`;
 /** Emails one address may get in a day, and all of them together in an hour. */
 export const PAPER_MAILS_PER_ADDRESS = 12;
 export const PAPER_MAILS_PER_HOUR = 40;
+/** Codes for requests to join count apart: a busy day on a post or an ad never holds back anyone's contract, course or password. */
+export const JOIN_CODES_PER_HOUR = 100;
 
 /** Validates the console's arguments (pure; unit-tested). Throws a message for the API's 400. */
 export function paperMailOf(args: Record<string, unknown>, now: number): PaperMailRequest {
@@ -42,7 +53,8 @@ export function paperMailOf(args: Record<string, unknown>, now: number): PaperMa
   if (name.length < 2 || name.length > 100) throw new Error("name: 2-100 characters");
   if (!Number.isFinite(expiresAt) || expiresAt <= now || expiresAt > now + 92 * 86_400_000) throw new Error("expires_at: a time in the next 92 days");
   const number = s(args.number);
-  if (number && !/^MOU-[A-Z]{2,10}[0-9]{2,5}(-[0-9]{1,3})?$/.test(number)) throw new Error("number: a contract number like MOU-MAYA27");
+  const join = String(args.kind).startsWith("join_");
+  if (join ? args.kind !== "join_code" && !/^PH-[0-9]{4,8}$/.test(number) : number && !/^MOU-[A-Z]{2,10}[0-9]{2,5}(-[0-9]{1,3})?$/.test(number)) throw new Error("number: a contract number like MOU-MAYA27, or a request's like PH-1001");
   const common = { to, name, expiresAt, ...(number ? { number } : {}) }, own = (u: string, re: RegExp) => { if (!re.test(u)) throw new Error("url is not one of the console's own pages"); return u; };
   switch (args.kind) {
     case "sign": return { ...common, kind: "sign", url: own(url, PAPERS) };
@@ -58,9 +70,16 @@ export function paperMailOf(args: Record<string, unknown>, now: number): PaperMa
       if (!/^[A-Za-z0-9-]{12,40}$/.test(password)) throw new Error("password: 12-40 letters, figures or hyphens");
       if (!/^JVBERi[A-Za-z0-9+/=]+$/.test(certificate) || certificate.length > 500_000) throw new Error("certificate: a PDF in base64, up to 500,000 characters");
       if (!/^[A-Za-z0-9-]{1,90}\.pdf$/.test(certificateName)) throw new Error("certificate_name: a PDF's file name");
-      return { ...common, kind: "account", url, password, certificate, certificateName };
+      const code = s(args.code), codeUrl = s(args.code_url);
+      if ((code || codeUrl) && (!/^[A-Z]{2,10}[0-9]{2,5}$/.test(code) || codeUrl !== `https://pro-host.tech/c/${code}`)) throw new Error("code and code_url: a code like MAYA27 and its own link");
+      return { ...common, kind: "account", url, password, certificate, certificateName, ...(code ? { code, codeUrl } : {}) };
     }
-    default: throw new Error("kind: sign, code, course, copy or account");
+    case "join_code":
+      if (!/^\d{6}$/.test(s(args.code))) throw new Error("code: 6 figures");
+      return { ...common, kind: "join_code", code: s(args.code) };
+    case "join_received": case "join_declined": return { ...common, kind: args.kind, number, url: own(url, REQUEST) };
+    case "join_accepted": return { ...common, kind: "join_accepted", number, url: own(url, COURSE), requestUrl: own(s(args.request_url), REQUEST) };
+    default: throw new Error("kind: sign, code, course, copy, account, join_code, join_received, join_accepted or join_declined");
   }
 }
 
@@ -81,11 +100,12 @@ const ltr = (s: string) => `<span dir="ltr">${esc(s)}</span>`;
 /** A code or a password: large, one width, easy to copy. */
 const secret = (s: string) => `<p style="text-align:center;margin:20px 0"><span dir="ltr" style="display:inline-block;background:#F4F1EE;border-radius:10px;padding:14px 20px;font-family:Menlo,Consolas,monospace;font-size:22px;letter-spacing:1px;color:#1A1A1A">${esc(s)}</span></p>`;
 const WHY = "You're receiving this because ProHost sent you an agreement to sign.";
+const WHY_JOIN = "You're receiving this because this email was entered in a request to join ProHost's incentive program.";
 
 export function paperMailTemplate(r: PaperMailRequest): { subject: string; html: string } {
   const day = paperDay(r.expiresAt), name = esc(r.name);
   const numberAr = r.number ? `<p>رقم الوثيقة: ${B(ltr(r.number))}</p>` : "", numberEn = r.number ? `<p>Document number: ${B(ltr(r.number))}</p>` : "";
-  const mail = (subject: string, arabic: string, english: string, preview: string) => ({ subject, html: layout(subject, ar(arabic) + en(english), preview, WHY) });
+  const mail = (subject: string, arabic: string, english: string, preview: string) => ({ subject, html: layout(subject, ar(arabic) + en(english), preview, r.kind.startsWith("join_") ? WHY_JOIN : WHY) });
   switch (r.kind) {
     case "sign": return mail("مذكرة التفاهم مع ProHost جاهزة لتوقيعك · Your ProHost MOU is ready to sign", `
       <h2>مرحبًا ${name}</h2>
@@ -149,34 +169,87 @@ export function paperMailTemplate(r: PaperMailRequest): { subject: string; html:
       <p>Keep the file. This link works until ${B(day.en)} and it's only for you. The same copy is in your files on ProHost Agents once your account is open.</p>`, "نسختك الموقّعة · Your signed copy");
     case "account": return mail("مبروك، نجحت: شهادتك وحسابك على ProHost Agents · You passed: your certificate and your account", `
       <h2>مبروك ${name}!</h2>
-      <p>أكملت دورة ProHost للمسوّقين المستقلين ونجحت. مع هذه الرسالة ملفّان: ${B("شهادتك")}، و${B("الدورة كاملة")} لترجع إليها متى احتجت.</p>
+      <p>أكملت دورة ProHost ونجحت. مع هذه الرسالة ملفّان: ${B("شهادتك")}، و${B("الدورة كاملة")} لترجع إليها متى احتجت.</p>
       <p>وفُتح حسابك على ProHost Agents.</p>
       <p>البريد: ${B(ltr(r.to))}<br/>كلمة المرور المؤقتة:</p>
       ${secret(r.password)}
       ${button(r.url, "افتح ProHost Agents")}
       <p>1. ادخل بهذا البريد وبكلمة المرور المؤقتة.<br/>2. يطلب منك التطبيق فورًا كلمة مرور جديدة: اختر واحدة تخصّك وحدك.<br/>3. ضع التطبيق على هاتفك: على أندرويد، من قائمة Chrome اختر "${ltr("Install app")}" أو "${ltr("Add to Home screen")}". على آيفون، افتح الرابط في Safari، ثم زر المشاركة، ثم "${ltr("Add to Home Screen")}".</p>
+      ${r.code ? `<h2>كودك ورابطك جاهزان ومفعّلان</h2>${secret(r.code)}<p>رابطك: <a href="${esc(r.codeUrl!)}">${ltr(r.codeUrl!)}</a></p><p>شارك أيًّا منهما مع من قد يفيده ProHost. تجدهما دائمًا داخل التطبيق، ومعهما مشتركوك ومحفظتك.</p>` : ""}
       <p>تعمل كلمة المرور المؤقتة حتى ${B(day.ar)}. بعد ذلك، اضغط "${ltr("Forgot your password?")}" في صفحة الدخول.</p>
       <p class="fine">لا ترسل هذه الرسالة إلى أحد. ولن يطلب منك ProHost كلمة مرورك أبدًا.</p>`, `
       <h2>Congratulations, ${name}!</h2>
-      <p>You finished ProHost's course for independent marketers and passed. Two files come with this email: ${B("your certificate")}, and ${B("the whole course")} to go back to whenever you need it.</p>
+      <p>You finished ProHost's course and passed. Two files come with this email: ${B("your certificate")}, and ${B("the whole course")} to go back to whenever you need it.</p>
       <p>Your ProHost Agents account is open too.</p>
       <p>Email: ${B(ltr(r.to))}<br/>Temporary password:</p>
       ${secret(r.password)}
       ${button(r.url, "Open ProHost Agents")}
       <p>1. Sign in with this email and the temporary password.<br/>2. The app asks for a new password right away: choose one that only you know.<br/>3. Put the app on your phone. On Android, open the Chrome menu and choose "Install app" or "Add to Home screen". On an iPhone, open the link in Safari, press Share, then "Add to Home Screen".</p>
+      ${r.code ? `<h2>Your code and link are ready, and they're on</h2>${secret(r.code)}<p>Your link: <a href="${esc(r.codeUrl!)}">${ltr(r.codeUrl!)}</a></p><p>Share either one with people who could use ProHost. You'll always find them in the app, with your subscribers and your Wallet.</p>` : ""}
       <p>The temporary password works until ${B(day.en)}. After that, press "Forgot your password?" on the sign-in page.</p>
       <p class="fine">Don't forward this email to anyone. ProHost will never ask you for your password.</p>`, "شهادتك، والدورة، وكلمة مرور مؤقتة · Your certificate, the course and a temporary password");
+    case "join_code": return mail("رمز تأكيد بريدك في ProHost · Your ProHost email code", `
+      <h2>أكّد بريدك</h2>
+      <p>كتبتَ هذا البريد في طلب انضمام إلى برنامج حوافز ProHost. اكتب هذا الرمز في الصفحة المفتوحة عندك، فيفتح طلبك:</p>
+      ${secret(r.code)}
+      <p>يعمل الرمز نصف ساعة.</p>
+      <p class="fine">لم تطلب هذا الرمز؟ تجاهل الرسالة ولا تعطه لأحد: ربما أخطأ شخص في كتابة بريده.</p>`, `
+      <h2>Confirm your email</h2>
+      <p>You entered this email in a request to join ProHost's incentive program. Type this code on the page you have open, and your request opens:</p>
+      ${secret(r.code)}
+      <p>The code works for half an hour.</p>
+      <p class="fine">Didn't ask for it? Ignore this email and give the code to nobody: someone may have mistyped their own address.</p>`, "اكتب الرمز في الصفحة المفتوحة عندك · Type the code on the page you have open");
+    case "join_received": return mail(`وصل طلبك ${r.number} · We have your request ${r.number}`, `
+      <h2>وصل طلبك، ${name}</h2>
+      <p>وقّعتَ طلب الانتساب إلى برنامج حوافز ProHost. رقم طلبك: ${B(ltr(r.number))}</p>
+      <p>يقرأه صاحب البرنامج، وله أن يقبله أو يرفضه. يصلك الجواب على هذا البريد. لا تحتاج إلى شيء الآن.</p>
+      ${button(r.url, "افتح طلبك")}
+      <p>في الصفحة نفسها تنزّل نسختك الموقّعة مع سجل التوقيع. يعمل الرابط حتى ${B(day.ar)}، وهو لك وحدك، فلا ترسله إلى أحد.</p>
+      <p class="fine">لم توقّع هذا الطلب؟ ردّ على هذه الرسالة فورًا.</p>`, `
+      <h2>We have your request, ${name}</h2>
+      <p>You signed the request to join ProHost's incentive program. Your request number: ${B(ltr(r.number))}</p>
+      <p>The program's owner reads it and can accept or decline it. You get the answer at this email. There's nothing you need to do now.</p>
+      ${button(r.url, "Open your request")}
+      <p>On the same page you can download your signed copy with its signing record. The link works until ${B(day.en)}. It's only for you, so don't send it to anyone.</p>
+      <p class="fine">Didn't sign this request? Reply to this email right away.</p>`, "يصلك الجواب على هذا البريد · You get the answer at this email");
+    case "join_declined": return mail(`جواب طلبك ${r.number} · The answer to your request ${r.number}`, `
+      <h2>مرحبًا ${name}</h2>
+      <p>شكرًا لأنك قدّمت طلبًا. لا يمكننا ضمّك إلى برنامج حوافز ProHost في الوقت الحالي. رقم طلبك: ${B(ltr(r.number))}</p>
+      <p>إذا كان لديك سؤال، ردّ على هذه الرسالة.</p>
+      ${button(r.url, "افتح طلبك")}
+      <p class="fine">تبقى نسختك الموقّعة في هذه الصفحة حتى ${B(day.ar)}.</p>`, `
+      <h2>Hello ${name}</h2>
+      <p>Thank you for applying. We can't add you to ProHost's incentive program for now. Your request number: ${B(ltr(r.number))}</p>
+      <p>If you have a question, reply to this email.</p>
+      ${button(r.url, "Open your request")}
+      <p class="fine">Your signed copy stays on this page until ${B(day.en)}.</p>`, "بخصوص طلب الانضمام · About your request to join");
+    case "join_accepted": return mail("مبروك، قُبل طلبك: ابدأ الدورة · Congratulations, you're accepted: start the course", `
+      <h2>مبروك ${name}!</h2>
+      <p>قُبل طلبك ${B(ltr(r.number))} في برنامج حوافز ProHost. بقيت خطوة واحدة قبل أن يُفتح حسابك: دورة ProHost للمنتسبين. تفتح في المتصفّح، بلا تطبيق وبلا حساب. الدروس بالإنكليزية مع ترجمة عربية.</p>
+      ${button(r.url, "ابدأ الدورة")}
+      <p>في أول شاشة تأكّد من اسمك وبريدك: الاسم يُكتب على شهادتك كما هو. يمكنك أن تتوقف وتكمل متى شئت من الرابط نفسه.</p>
+      <p>حين تنجح في الاختبار الأخير، تصلك رسالة واحدة فيها شهادتك، والتطبيق الذي تضعه على هاتفك، وكلمة مرور مؤقتة، وكودك ورابطك مفعّلين.</p>
+      <p><a href="${esc(r.requestUrl)}">نزّل نسخة طلبك الموقّعة والمقبولة</a></p>
+      <p class="fine">يعمل الرابطان حتى ${B(day.ar)}، وهما لك وحدك، فلا ترسلهما إلى أحد.</p>`, `
+      <h2>Congratulations, ${name}!</h2>
+      <p>Your request ${B(ltr(r.number))} to join ProHost's incentive program was accepted. One step is left before your account opens: ProHost's course for members. It opens in your browser, with no app and no account. The lessons are in English with Arabic subtitles.</p>
+      ${button(r.url, "Start the course")}
+      <p>On the first screen, check your name and email: your certificate will say the name exactly as it is there. You can stop and go on whenever you like, from the same link.</p>
+      <p>When you pass the final check, one email brings your certificate, the app to put on your phone, a temporary password, and your code and link, already on.</p>
+      <p><a href="${esc(r.requestUrl)}">Download your signed and accepted request</a></p>
+      <p class="fine">Both links work until ${B(day.en)}. They're only for you, so don't send them to anyone.</p>`, "رابط دورتك · Your course link");
   }
 }
 
 /** Counts the email; false when this address, or all of them together, had enough. */
-export async function takePaperMailSlot(to: string, now: number): Promise<boolean> {
+export async function takePaperMailSlot(to: string, now: number, kind?: PaperMailKind): Promise<boolean> {
+  const codes = kind === "join_code", hourly = codes ? JOIN_CODES_PER_HOUR : PAPER_MAILS_PER_HOUR;
   const db = getFirestore(), col = db.collection("sales_rate");
-  const one = col.doc(`paper_${createHash("sha256").update(to).digest("hex").slice(0, 32)}_${Math.floor(now / 86_400_000)}`), all = col.doc(`papers_${Math.floor(now / 3_600_000)}`);
+  const one = col.doc(`paper_${createHash("sha256").update(to).digest("hex").slice(0, 32)}_${Math.floor(now / 86_400_000)}`), all = col.doc(`${codes ? "joins" : "papers"}_${Math.floor(now / 3_600_000)}`);
   return db.runTransaction(async (tx) => {
     const [a, b] = [await tx.get(one), await tx.get(all)];
     const n = Number(a.get("n") ?? 0), m = Number(b.get("n") ?? 0);
-    if (n >= PAPER_MAILS_PER_ADDRESS || m >= PAPER_MAILS_PER_HOUR) return false;
+    if (n >= PAPER_MAILS_PER_ADDRESS || m >= hourly) return false;
     tx.set(one, { n: n + 1, expiresAt: now + 2 * 86_400_000 });
     tx.set(all, { n: m + 1, expiresAt: now + 2 * 3_600_000 });
     return true;

@@ -69,6 +69,8 @@ function fakeDeps(over: Partial<SalesDeps> = {}) {
       return `L-DRAFT${drafts.length}`;
     },
     takePaperMailSlot: async () => true,
+    joinPass: async () => null,
+    joinStatus: async () => false,
     mailPaper: async () => true,
     ensureCode: async (agentId, name, now) => {
       const had = codes.get(agentId);

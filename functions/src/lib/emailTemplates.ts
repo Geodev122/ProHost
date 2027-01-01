@@ -127,7 +127,7 @@ export function layout(title: string, body: string, preheader = "", why = "You'r
 
       <hr class="div"/>
       <div class="ft">
-        <p>&copy; 2026 ProHost &nbsp;&middot;&nbsp; <a href="https://pro-host.tech">pro-host.tech</a> &nbsp;&middot;&nbsp; <a href="mailto:admin@pro-host.tech">Support</a></p>
+        <p>&copy; ${new Date().getFullYear()} ProHost &nbsp;&middot;&nbsp; <a href="https://pro-host.tech">pro-host.tech</a> &nbsp;&middot;&nbsp; <a href="mailto:admin@pro-host.tech">Support</a></p>
         <p>${why}</p>
       </div>
 

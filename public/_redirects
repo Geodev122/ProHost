@@ -45,6 +45,8 @@
 /partner /partner.html 200
 /privacy /privacy.html 200
 /redeem /redeem.html 200
+# joining the incentive program: the same page from the app, the site and any link in a post or an ad
+/refer /refer.html 200
 /coworking-space-rental /coworking-space-rental.html 200
 /terms /terms.html 200
 /therapy-room-rental /therapy-room-rental.html 200

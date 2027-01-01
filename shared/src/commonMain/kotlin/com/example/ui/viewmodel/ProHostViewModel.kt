@@ -326,17 +326,20 @@ class ProHostViewModel(
     fun refreshIncentiveProgram() {
         val uid = currentUser.value?.id ?: return
         viewModelScope.launch {
-            functionsClient.incentiveProgram(apply = false).onSuccess { if (currentUser.value?.id == uid) _incentiveProgram.value = it }
+            functionsClient.incentiveProgram(start = false).onSuccess { if (currentUser.value?.id == uid) _incentiveProgram.value = it }
         }
     }
 
-    /** Sends the request to join; [done] says whether ProHost has it. */
-    fun applyToIncentiveProgram(done: (sent: Boolean) -> Unit) {
+    /**
+     * The request is one page for everybody, from the app, the website or a shared link: [done] gets its address, with this account's
+     * details filled in. Null when it couldn't be asked; an account whose request is already with ProHost gets the card's new state instead.
+     */
+    fun startIncentiveRequest(done: (url: String?) -> Unit) {
         val uid = currentUser.value?.id
         viewModelScope.launch {
-            val reply = functionsClient.incentiveProgram(apply = true).getOrNull()
-            if (reply != null && currentUser.value?.id == uid) _incentiveProgram.value = reply
-            done(reply != null && reply.status != com.example.data.sales.IncentiveStatus.NONE)
+            val reply = functionsClient.incentiveProgram(start = true).getOrNull()?.takeIf { currentUser.value?.id == uid }
+            if (reply != null) _incentiveProgram.value = reply.copy(url = null)
+            done(reply?.url)
         }
     }
 

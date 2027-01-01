@@ -26,7 +26,8 @@ import {
 } from "./salesInvites";
 import { DISPLAY_CODES_COLLECTION } from "../lib/displayCode";
 import { CodeAsk, CodeRow, codeView, ensureAgentCode, setCodeActive } from "./agentCodes";
-import { mailPaper, PaperMailRequest, paperMailOf, takePaperMailSlot } from "./paperMail";
+import { JoinPerson, personOfPass, RequestStatus, setRequestStatus } from "./incentiveProgram";
+import { mailPaper, PaperMailKind, PaperMailRequest, paperMailOf, takePaperMailSlot } from "./paperMail";
 import { createDraft, DraftFields, draftFieldsOf, DRAFTS_PER_ACCOUNT_PER_DAY, PhotoKind, photosOf, recentDrafts, todayUtc } from "./salesDrafts";
 
 export const SALES_DOC = "sales_adapter";
@@ -119,17 +120,20 @@ export interface SalesDeps {
   ensureCode: (agentId: string, name: string, now: number, ask?: CodeAsk) => Promise<{ row: CodeRow; created: boolean }>;
   setCodeActive: (agentId: string, active: boolean, now: number) => Promise<CodeRow | null>;
   /** Agent papers (paperMail.ts): counts one email (false: enough for now), and queues it (false: it wasn't). */
-  takePaperMailSlot: (to: string, now: number) => Promise<boolean>;
+  takePaperMailSlot: (to: string, now: number, kind?: PaperMailKind) => Promise<boolean>;
   mailPaper: (r: PaperMailRequest) => Promise<boolean>;
+  /** Requests to join (incentiveProgram.ts): who pressed the app's button, by its pass; and where an account's request stands. */
+  joinPass: (pass: string, now: number) => Promise<JoinPerson | null>;
+  joinStatus: (r: { email: string; userCode: string; status: RequestStatus; number: string }, now: number) => Promise<boolean>;
   /** B5: links the account in one transaction (tagDecision) and returns the decision and the attribution that holds now. */
   tag: (req: TagRequest, reassign: boolean, now: number) => Promise<{ decision: TagDecision; holder: Attribution }>;
 }
 
 const obj = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
 
-export const OPS = ["version", "lookupUser", "getStatus", "tagAgent", "retagAgent", "inviteAccount", "resendInvite", "getInvites", "createDraftListing", "ensureAgentCode", "setAgentCode", "sendPaperMail"] as const;
+export const OPS = ["version", "lookupUser", "getStatus", "tagAgent", "retagAgent", "inviteAccount", "resendInvite", "getInvites", "createDraftListing", "ensureAgentCode", "setAgentCode", "sendPaperMail", "joinPass", "joinStatus"] as const;
 /** Ops about an agent rather than one lead: `lead_id` may be left out. */
-const LEAD_OPTIONAL = new Set<unknown>(["ensureAgentCode", "setAgentCode", "retagAgent", "sendPaperMail"]);
+const LEAD_OPTIONAL = new Set<unknown>(["ensureAgentCode", "setAgentCode", "retagAgent", "sendPaperMail", "joinPass", "joinStatus"]);
 
 /** Runs one operation (pure dispatch; unit-tested with fakes). Returns the result and the account codes it touched. */
 export async function runSalesOp(op: unknown, rawArgs: unknown, deps: SalesDeps, now: number): Promise<{ result: unknown; codes: string[]; ctx: CallContext | null }> {
@@ -273,9 +277,25 @@ export async function runSalesOp(op: unknown, rawArgs: unknown, deps: SalesDeps,
       if (!ctx.asAdmin) throw new SalesError(403, "admin_only", "sendPaperMail needs as_admin");
       let req: PaperMailRequest;
       try { req = paperMailOf(args, now); } catch (e) { throw new SalesError(400, "bad_request", (e as Error).message); }
-      if (!(await deps.takePaperMailSlot(req.to, now))) throw new SalesError(429, "rate_limited", "too many of these emails for now");
+      if (!(await deps.takePaperMailSlot(req.to, now, req.kind))) throw new SalesError(429, "rate_limited", "too many of these emails for now");
       if (!(await deps.mailPaper(req))) throw new SalesError(502, "mail_not_queued", "the email could not be queued");
       return { result: { queued: true }, codes: [], ctx };
+    }
+    // Requests to join, signed in the console's own system: the app's pass opens the form filled in, and the app's card shows the answer.
+    case "joinPass": {
+      if (!ctx.asAdmin) throw new SalesError(403, "admin_only", "joinPass needs as_admin");
+      if (!/^[A-Za-z0-9_-]{43}$/.test(str(args.pass))) throw new SalesError(400, "bad_request", "pass: 43 characters");
+      const person = await deps.joinPass(str(args.pass), now);
+      if (!person) throw new SalesError(404, "not_found", "this pass is over");
+      return { result: person, codes: [], ctx };
+    }
+    case "joinStatus": {
+      if (!ctx.asAdmin) throw new SalesError(403, "admin_only", "joinStatus needs as_admin");
+      const status = str(args.status), email = str(args.email).toLowerCase(), number = str(args.number);
+      if (!["pending", "accepted", "declined"].includes(status) || !email.includes("@") || !/^PH-[0-9]{4,8}$/.test(number)) throw new SalesError(400, "bad_request", "email, status (pending, accepted, declined) and number (PH-1001)");
+      const userCode = str(args.user_code).toUpperCase();
+      if (userCode && !/^U-[A-Z0-9]{4,12}$/.test(userCode)) throw new SalesError(400, "bad_request", "user_code: a code like U-AB12CD");
+      return { result: { in_app: await deps.joinStatus({ email, userCode, status: status as RequestStatus, number }, now) }, codes: userCode ? [userCode] : [], ctx };
     }
     default:
       throw new SalesError(400, "unknown_op");
@@ -369,6 +389,8 @@ export const LIVE_SALES_DEPS: SalesDeps = {
   ensureCode: (agentId, name, now, ask) => ensureAgentCode(agentId, name, now, getFirestore(), ask),
   takePaperMailSlot,
   mailPaper,
+  joinPass: personOfPass,
+  joinStatus: setRequestStatus,
   setCodeActive: (agentId, active, now) => setCodeActive(agentId, active, now),
   tag: async (req, reassign, now) => {
     const db = getFirestore();

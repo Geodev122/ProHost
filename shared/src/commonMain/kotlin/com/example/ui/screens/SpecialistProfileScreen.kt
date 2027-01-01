@@ -170,7 +170,15 @@ fun SpecialistProfileScreen(
     val incentiveState by viewModel.incentiveProgram.collectAsState()
     val incentiveProgram = incentiveState.takeIf { user.role != UserRole.ADMIN }
     var showIncentiveSheet by remember { mutableStateOf(false) }
-    LaunchedEffect(user.id) { if (user.role != UserRole.ADMIN) viewModel.refreshIncentiveProgram() }
+    // Again when the person comes back from the page where they signed the request.
+    val incentiveLifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(user.id, incentiveLifecycle) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME && user.role != UserRole.ADMIN) viewModel.refreshIncentiveProgram()
+        }
+        incentiveLifecycle.lifecycle.addObserver(observer)
+        onDispose { incentiveLifecycle.lifecycle.removeObserver(observer) }
+    }
 
     Box(
         modifier = Modifier
@@ -787,7 +795,12 @@ fun SpecialistProfileScreen(
 
         if (showIncentiveSheet) {
             com.example.ui.components.IncentiveProgramSheet(
-                onApply = { done -> viewModel.applyToIncentiveProgram(done) },
+                onApply = { done ->
+                    viewModel.startIncentiveRequest { url ->
+                        if (url != null) com.example.ui.util.PlatformActions.require().openUrl(url)
+                        done(url != null || viewModel.incentiveProgram.value?.status != com.example.data.sales.IncentiveStatus.NONE)
+                    }
+                },
                 onDismiss = { showIncentiveSheet = false }
             )
         }

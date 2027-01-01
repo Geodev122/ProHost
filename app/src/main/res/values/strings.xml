@@ -1410,7 +1410,7 @@
     <string name="incentive_pending_title">Your request is with ProHost</string>
     <string name="incentive_pending_body">We review every request to join the incentive program. You\'ll see the answer here.</string>
     <string name="incentive_accepted_title">Your request was accepted</string>
-    <string name="incentive_accepted_body">ProHost will contact you about the next steps to join the incentive program.</string>
+    <string name="incentive_accepted_body">Check your email: the link to the course is there. After you pass it, you get your account, code and link.</string>
     <string name="incentive_declined_title">Your request wasn\'t accepted</string>
     <string name="incentive_declined_body">We can\'t add you to the incentive program for now. If you have a question, contact support.</string>
     <string name="incentive_sheet_title">ProHost incentive program</string>
@@ -1426,9 +1426,9 @@
     <string name="incentive_point_honest_title">Honest sharing</string>
     <string name="incentive_point_honest_body">No fake accounts, and no payments or gifts for downloads, ratings or reviews.</string>
     <string name="incentive_point_next_title">What happens next</string>
-    <string name="incentive_point_next_body">ProHost reviews your request and can accept or decline it. Before you start, you read and sign the program\'s terms and take a short online course.</string>
-    <string name="incentive_data_note">Your name, email, phone number and city from your profile are sent to ProHost with the request.</string>
-    <string name="incentive_send">Send my request</string>
-    <string name="incentive_sending">Sending…</string>
-    <string name="incentive_try_again">Couldn\'t send your request. Please try again.</string>
+    <string name="incentive_point_next_body">You fill in and sign your request on ProHost\'s page. ProHost reviews it and can accept or decline it. If it\'s accepted, you take a short online course before you start.</string>
+    <string name="incentive_data_note">A secure page opens in your browser with your name, email, phone number and city already filled in. Your request goes to ProHost only when you sign it.</string>
+    <string name="incentive_send">Continue to my request</string>
+    <string name="incentive_sending">Opening…</string>
+    <string name="incentive_try_again">Couldn\'t open your request. Please try again.</string>
 </resources>

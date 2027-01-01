@@ -86,7 +86,7 @@ function footer(ar) {
     <div style="max-width:340px"><a class="brand" href="/"><img class="mark" src="/logo.png" alt="" width="34" height="34"><span>Pro<i>Host</i></span></a>
       <p style="margin-top:.8rem">${ar ? "احجز وأجّر العيادات وغرف العلاج والمكاتب ومساحات العمل المشتركة وقاعات التدريب والاجتماعات، بالساعة أو بالدوام أو باليوم أو بالشهر أو حسب عدد المشاركين." : "Rent and book clinics, therapy rooms, offices, coworking spaces, classrooms and meeting rooms, by the hour, shift, day, month or per attendee."}</p></div>
     <nav aria-label="Popular searches" class="fcol"><b>${ar ? "مساحات" : "Find a space"}</b>${links}<a href="/ar" lang="ar">العربية</a></nav>
-    <nav aria-label="Company" class="fcol"><b>ProHost</b><a href="/">Home</a><a href="/#premium">Premium</a><a href="/#contact">Contact</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Use</a><a href="/delete-account">Delete account</a></nav>
+    <nav aria-label="Company" class="fcol"><b>ProHost</b><a href="/">Home</a><a href="/#premium">Premium</a><a href="/refer?lang=${ar ? "ar" : "en"}&amp;utm_source=website">${ar ? "اكسب المال من إحالاتك" : "Make money by referring"}</a><a href="/#contact">Contact</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Use</a><a href="/delete-account">Delete account</a></nav>
   </div>
   <div class="copy"><span>© 2026 ProHost, operated by <span lang="ar" dir="rtl">جورج خليل النجار</span> (Georges Khalil El Najjar) · admin@pro-host.tech</span></div>
 </div></footer>`;
@@ -235,6 +235,16 @@ ${header(true)}
     <p class="muted">تظهر كل مساحة على خريطة مباشرة، فتبحث في منطقتك وتفلتر حسب نوع المساحة وطريقة التسعير، وترى الغرف المتاحة الآن.</p>
     <p class="fine" style="margin-top:.8rem">يتغيّر التوفّر يومياً. افتح الخريطة في التطبيق لترى المساحات المعروضة قربك الآن.</p></div>
 </div></section>
+
+<section id="refer" style="padding-block:2.5rem">
+  <div class="wrap">
+    <div style="background:#E3F4EA;color:#14532F;border:1px solid #BFE3CD;border-radius:24px;padding:clamp(1.3rem,4vw,2.4rem);display:flex;flex-wrap:wrap;gap:1.4rem;align-items:center;justify-content:space-between">
+      <div style="flex:1 1 20rem"><span class="eyebrow" style="color:#1E7A46">برنامج حوافز ProHost</span><h2 style="font-size:clamp(1.6rem,3vw,2.2rem);margin:.4rem 0;color:#14532F">اكسب المال من إحالاتك</h2><p>شارك كودك مع من قد يفيده ProHost. تكسب عندما يدفع ثمن اشتراك. لا دخل مضمون.</p></div>
+      <div style="flex:1 1 20rem"><ol style="display:flex;flex-wrap:wrap;gap:.6rem;list-style:none;margin:0 0 1rem;padding:0"><li style="background:#fff;border-radius:14px;padding:.7rem .4rem;font-weight:700;flex:1 1 5rem;text-align:center">شارك كودك</li><li style="background:#fff;border-radius:14px;padding:.7rem .4rem;font-weight:700;flex:1 1 5rem;text-align:center">يشتركون</li><li style="background:#fff;border-radius:14px;padding:.7rem .4rem;font-weight:700;flex:1 1 5rem;text-align:center">تكسب</li></ol>
+        <a class="btn" style="background:#1E7A46;color:#fff" href="/refer?lang=ar&amp;utm_source=website">قدّم طلب انضمام</a></div>
+    </div>
+  </div>
+</section>
 
 <section id="faq" class="white"><div class="wrap">
   <div class="sec-head center"><span class="eyebrow">أسئلة شائعة</span><h2>أسئلة وأجوبة</h2></div>

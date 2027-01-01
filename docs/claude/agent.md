@@ -170,5 +170,5 @@ History below: how the agent worked while it lived in ProHost (paths no longer e
   the event (`kind: "status"`, `statusPushBody` is the contract). Event ids hash ProHost ids with the agent and lead: never put a UID
   or listing document id in an event. Payment bodies carry `kind: "payment"`.
 - Agent codes (25 Dec 2026, built, not live; `sales/agentCodes.ts`): the server makes each agent's code (`ensureAgentCode`, admin
-  only); `incentiveProgram` takes an app user's request to join (it only marks a request, never opens an account); `claimAgentCode` links the account to the code's owner, before the first subscription only, first code stays. The decisions
+  only); `incentiveProgram` answers the app's card and opens pro-host.tech/refer with the account's details (the request itself lives in the sales console); `claimAgentCode` links the account to the code's owner, before the first subscription only, first code stays. The decisions
   are pure (`codeDecision`, `codeState`) and tested. Never let the app send an agent id, and never answer whose account it is.
