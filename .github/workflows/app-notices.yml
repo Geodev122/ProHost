@@ -22,7 +22,7 @@ jobs:
         run: |
           set -o pipefail
           cd tests/e2e
-          npm test 2>&1 | tee "$RUNNER_TEMP/e2e.log" | grep -E "^(✔|✖|ℹ|not ok)|Error|error|expected|actual|timed out" | head -150
+          npm test 2>&1 | tee "$RUNNER_TEMP/e2e.log" | grep -E "^(ok|not ok|# (pass|fail|tests))|AssertionError|expected:|actual:|timed out"
       - name: Rules
         run: cd tests/rules && npm ci && npm test 2>&1 | tail -40
   app:

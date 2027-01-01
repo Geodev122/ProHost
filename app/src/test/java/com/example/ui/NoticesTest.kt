@@ -152,7 +152,8 @@ class NoticesTest {
 
     private fun theList(to: String, role: UserRole, language: String) {
         val mine = words(language).filter { it.to == to }
-        show(language) { DrawerDialogsHandler("fcm_alerts", signedIn(role, mine.mapIndexed { i, w -> alert(w, i) }), onDismiss = {}) }
+        val vm = signedIn(role, mine.mapIndexed { i, w -> alert(w, i) })
+        show(language) { DrawerDialogsHandler("fcm_alerts", vm, onDismiss = {}) }
         assertTrue(mine.size > 1 && mine.take(2).all { isShown(it.title) })
         keep("list-$to-$language")
     }
@@ -163,7 +164,8 @@ class NoticesTest {
 
     private fun incentiveFromThePhone(language: String, role: UserRole) {
         val target = words(language).first { it.kind == "incentive_program" }.data["targetTab"]
-        show(language) { ProHostAppRoot(deepLinkTab = target, deepLinkNonce = 1L, slots = Slots, viewModel = signedIn(role)) }
+        val vm = signedIn(role)
+        show(language) { ProHostAppRoot(deepLinkTab = target, deepLinkNonce = 1L, slots = Slots, viewModel = vm) }
         assertTrue(isShown(UiText.get(R.string.incentive_sheet_title)))
         keep("opens-incentive-$language")
     }
@@ -172,13 +174,15 @@ class NoticesTest {
 
     @Test fun `who already asked to join sees the profile, not the page that asks`() {
         functions.incentiveReply = functions.incentiveReply!!.copy(status = com.example.data.sales.IncentiveStatus.PENDING)
-        show("en") { ProHostAppRoot(deepLinkTab = NoticePages.INCENTIVE_PROGRAM, deepLinkNonce = 1L, slots = Slots, viewModel = signedIn(UserRole.SPECIALIST)) }
+        val vm = signedIn(UserRole.SPECIALIST)
+        show("en") { ProHostAppRoot(deepLinkTab = NoticePages.INCENTIVE_PROGRAM, deepLinkNonce = 1L, slots = Slots, viewModel = vm) }
         assertFalse(isShown(UiText.get(R.string.incentive_sheet_title)))
     }
 
     private fun publishFromTheList(language: String) {
         val w = words(language).first { it.kind == "publish_place" }
-        show(language) { ProHostAppRoot(slots = Slots, viewModel = signedIn(UserRole.PRO_HOST, listOf(alert(w, 0)))) }
+        val vm = signedIn(UserRole.PRO_HOST, listOf(alert(w, 0)))
+        show(language) { ProHostAppRoot(deepLinkTab = "pro_profile", deepLinkNonce = 1L, slots = Slots, viewModel = vm) }
         openBell()
         assertTrue(isShown(w.title))
         pressOpen()
@@ -191,7 +195,8 @@ class NoticesTest {
 
     @Test fun `Open on a new place shows that place`() {
         val w = words("en").first { it.kind == "new_place" }
-        show("en") { ProHostAppRoot(slots = Slots, viewModel = signedIn(UserRole.SPECIALIST, listOf(alert(w, 0)))) }
+        val vm = signedIn(UserRole.SPECIALIST, listOf(alert(w, 0)))
+        show("en") { ProHostAppRoot(deepLinkTab = "pro_profile", deepLinkNonce = 1L, slots = Slots, viewModel = vm) }
         openBell()
         pressOpen()
         assertTrue(isShown("Cedar Clinic"))
@@ -199,7 +204,8 @@ class NoticesTest {
     }
 
     @Test fun `a professional can't be sent to the host's wizard, and an unknown page opens nothing`() {
-        show("en") { ProHostAppRoot(deepLinkTab = NoticePages.ADD_LISTING, deepLinkNonce = 1L, slots = Slots, viewModel = signedIn(UserRole.SPECIALIST)) }
+        val vm = signedIn(UserRole.SPECIALIST)
+        show("en") { ProHostAppRoot(deepLinkTab = NoticePages.ADD_LISTING, deepLinkNonce = 1L, slots = Slots, viewModel = vm) }
         assertFalse(isShown(UiText.get(R.string.create_listing)))
         assertEquals(null, NoticePages.tabOf("something_new"))
     }
