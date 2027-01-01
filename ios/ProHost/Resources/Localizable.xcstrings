@@ -9178,13 +9178,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "There is no salary and no promised amount. Some members may earn nothing."
+            "value": "No amount is promised. Some members may earn nothing."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا راتب ولا مبلغ موعود. وقد لا يكسب بعض المنتسبين شيئًا."
+            "value": "لا مبلغ موعود. وقد لا يكسب بعض المنتسبين شيئًا."
           }
         }
       }
@@ -9195,13 +9195,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No guaranteed income"
+            "value": "Results aren't guaranteed"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا دخل مضمون"
+            "value": "النتائج غير مضمونة"
           }
         }
       }
