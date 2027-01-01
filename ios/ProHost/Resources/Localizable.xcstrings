@@ -22886,6 +22886,23 @@
         }
       }
     },
+    "srv_price_changed_resend": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The price changed. Please send a new request."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغيّر السعر. أرسل طلبًا جديدًا من فضلك."
+          }
+        }
+      }
+    },
     "srv_price_not_confirmed": {
       "extractionState": "manual",
       "localizations": {

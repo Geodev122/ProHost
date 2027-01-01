@@ -24,6 +24,7 @@ object ServerTexts {
         "We couldn't confirm these dates. Please send the request again." to "srv_dates_not_confirmed",
         "The total doesn't match the chosen times. Please send a new request." to "srv_total_mismatch",
         "The price no longer matches this room's attendee pricing. Please send a new request." to "srv_attendee_price_changed",
+        "The price changed. Please send a new request." to "srv_price_changed_resend",
         "The number of attendees is outside this room's limits." to "srv_attendees_outside_limits",
         "Too many emails requested for this address. Please wait a while and try again." to "srv_email_rate",
         "We couldn't send the email right now. Please try again in a minute." to "srv_email_not_sent",

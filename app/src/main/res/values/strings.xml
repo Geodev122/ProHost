@@ -1537,4 +1537,5 @@
     <string name="cancelled_by_host_x">Cancelled by the host: %1$s</string>
     <string name="cancelled_by_prohost_x">Cancelled by ProHost: %1$s</string>
     <string name="plan_waits_in_store">Your plan is still open in the store, waiting for your payment or for you to resume it. Fix it there: a new plan here would be a second payment.</string>
+    <string name="srv_price_changed_resend">The price changed. Please send a new request.</string>
 </resources>
