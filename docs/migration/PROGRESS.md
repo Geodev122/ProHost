@@ -4,6 +4,13 @@ One entry per executed step, newest at the bottom. Every step names its evidence
 
 Gate tooling in place (8 Nov 2026): `Parity Gate` workflow (build + unit tests + R8 + 280-render diff vs `refs/design-shots/golden-v1047`, never deploys), `Migration Checks` (shared TS/Kotlin test vectors, parity-table check, diff-tool tests), `scripts/migration/{diff_shots,fetch_ref,compare_android_ios,export_vectors,gen_parity_table,web_smoke}`.
 
+### 1 Jan 2027 — Automatic notices and two announcements (owner, on a call; branch claude/app-notices, switched off, nothing sent)
+- Five reminders he picked: a request the host hasn't answered for a day, a booking that starts tomorrow (both sides), a monthly rental in its
+  last week, a place started and not published for three days, a new place in the professional's city (once a week at most). Two announcements:
+  the incentive program (everyone) and publishing a place (hosts with a plan and no published place).
+- A draft reaches the server 3 seconds after a name or an address is typed. A host who leaves before that is known by `listingStartedAt`.
+- The function needs `services.map` +1 (`sendnotices triggers`) and nothing else; no new index, no rules change (default deny covers both collections).
+
 ### 1 Jan 2027 — "Make money by referring": a request to join the incentive program (owner; on the branch, in neither store)
 - Profile page, professionals and hosts (not admins): `IncentiveProgramCard` + `IncentiveProgramSheet` (shared UI), state from the new
   callable `incentiveProgram` (`functions/src/sales/incentiveProgram.ts`, contract in `docs/SALES_API.md` "Requests to join"). The card

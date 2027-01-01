@@ -99,6 +99,10 @@ export async function cleanUpAccountData(uid: string, email: string): Promise<{ 
   // 4. Remove per-user auth/rate-limit records and the profile picture.
   await bestEffort("rate limits", () => db.collection("inquiry_rate_limits").doc(uid).delete());
   await bestEffort("incentive program request", () => db.collection("incentive_requests").doc(uid).delete());
+  await bestEffort("notices sent", async () => {
+    const sent = await db.collection("notice_log").where("uid", "==", uid).get();
+    await Promise.all(sent.docs.map((d) => d.ref.delete()));
+  });
   if (email) {
     const otpKey = email.replace(/[^a-z0-9@._-]/g, "_").slice(0, 200);
     await bestEffort("email otp", () => db.collection("email_otps").doc(otpKey).delete());

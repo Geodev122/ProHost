@@ -92,6 +92,7 @@ resolveschemasuggestion admin
 suggestschemaitem admin
 unblockuser admin
 expirestalebookingrequests triggers
+sendnotices triggers
 verifyappletransaction billing
 appleoffereligibility billing
 appstorenotifications billing

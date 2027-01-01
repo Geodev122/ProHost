@@ -38,6 +38,7 @@ export { recordClientAuditLog } from "./audit/recordClientAuditLog";
 
 export { onBookingRequestCreated, onBookingRequestStatusChanged, onBookingPaymentAcknowledged } from "./notifications/bookingNotifications";
 export { sendPaymentReminder } from "./notifications/sendPaymentReminder";
+export { sendNotices } from "./notifications/notices";
 
 export { onWorkspaceListingCreated, onWorkspaceListingDeleted, onWorkspaceListingStatusChanged } from "./listings/listingCountTracker";
 export { onWorkspaceListingPublishValidation } from "./listings/publishValidation";

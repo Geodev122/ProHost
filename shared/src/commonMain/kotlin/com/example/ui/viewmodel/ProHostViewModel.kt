@@ -460,6 +460,12 @@ class ProHostViewModel(
         appLanguage.value = if (languageTag.substringBefore('-').lowercase() == "ar") "ar" else "en"
     }
 
+    /** A host opened the wizard for a new place. Nothing is shown, and a failure changes nothing for the host. */
+    fun noteListingStarted() {
+        val user = currentUser.value?.takeIf { it.role == UserRole.PRO_HOST } ?: return
+        viewModelScope.launch { runCatching { repository.noteListingStarted(user.id) } }
+    }
+
     init {
         viewModelScope.launch {
             combine(currentUser, appLanguage) { user, language ->

@@ -143,7 +143,10 @@ fun SpecialistProfileScreen(
     onOpenLegal: (() -> Unit)? = null,
     onSignOut: (() -> Unit)? = null,
     // "View request" on a profile request card: opens My Rentals on that booking.
-    onViewRequest: (String) -> Unit = { onNavigateToTab("pro_rentals") }
+    onViewRequest: (String) -> Unit = { onNavigateToTab("pro_rentals") },
+    // A notification about the incentive program ("incentive_program"): its page opens once, when the card has nothing else to say.
+    openIncentiveProgram: Boolean = false,
+    onIncentiveProgramOpened: () -> Unit = {}
 ) {
     val needsEmailVerification by viewModel.needsEmailVerification.collectAsState()
     val coroutineScope = rememberCoroutineScope()
@@ -172,6 +175,12 @@ fun SpecialistProfileScreen(
     val incentiveProgram = incentiveState.takeIf { user.role != UserRole.ADMIN }
     var showIncentiveSheet by remember { mutableStateOf(false) }
     LaunchedEffect(user.id) { if (user.role != UserRole.ADMIN) viewModel.refreshIncentiveProgram() }
+    LaunchedEffect(openIncentiveProgram, incentiveProgram) {
+        if (openIncentiveProgram && incentiveProgram != null) {
+            showIncentiveSheet = incentiveProgram.open && incentiveProgram.status == com.example.data.sales.IncentiveStatus.NONE
+            onIncentiveProgramOpened()
+        }
+    }
 
     Box(
         modifier = Modifier

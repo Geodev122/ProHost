@@ -1876,6 +1876,30 @@ async function legalnotice(db, arg) {
   notice(`legalnotice: emails queued ${emails} of ${counts.withEmail}; push sent to ${pushes} of ${targets.length} accounts; a copy went to admin@`);
 }
 
+// Automatic notices (functions/src/notifications/notices.ts): code empty = what is switched on and how many people each notice would reach
+// now (counts only, sends nothing); "on <name>…" / "off <name>…" / "off all" switches them. Names: request_waiting, booking_tomorrow,
+// lease_ending, unfinished_listing, new_place, incentive_program, publish_place. "on" makes the hourly job send to real people:
+// only after the owner's yes for that notice, and only once the apps that open its page are in the stores.
+async function notices(db, arg) {
+  const [verb, ...names] = String(arg || "").trim().split(/[\s,]+/).filter(Boolean);
+  const { dueNotices, switchesOf } = require(`${LIB}/notifications/notices`);
+  const { REMINDERS, ANNOUNCEMENTS } = require(`${LIB}/notifications/noticeRules`);
+  const all = [...REMINDERS, ...ANNOUNCEMENTS];
+  const ref = db.collection("app_config").doc("notices");
+  const on = switchesOf((await ref.get()).data());
+  if (verb) {
+    const wanted = verb === "off" && names[0] === "all" ? all : names;
+    if ((verb !== "on" && verb !== "off") || !wanted.length || wanted.some((n) => !all.includes(n))) throw new Error(`code: empty, "on <name>…", "off <name>…" or "off all"; names: ${all.join(", ")}`);
+    for (const n of wanted) { if (verb === "off") delete on[n]; else on[n] = on[n] || Date.now(); }
+    await ref.set({ on });
+  }
+  notice(`notices: switched on: ${Object.keys(on).join(", ") || "none"}`);
+  const now = Date.now();
+  const counts = Object.fromEntries(all.map((n) => [n, 0]));
+  for (const n of await dueNotices(db, Object.fromEntries(all.map((k) => [k, on[k] || now])), now, true)) counts[n.kind]++;
+  notice(`notices: due at this moment if each were on: ${JSON.stringify(counts)}`);
+}
+
 // The Google Play offers behind the agent codes (docs/SALES_API.md): code "<single|unlimited> <monthly %> <yearly %> [apply]" creates
 // them, "<single|unlimited> off [apply]" switches them off. Dry run without apply.
 async function agentoffers(db, arg) {
@@ -3137,6 +3161,7 @@ async function listingoptions(db) {
   else if (task === "iamaudit") await iamaudit();
   else if (task === "iamtrim") await iamtrim(arg);
   else if (task === "legalnotice") await legalnotice(db, arg);
+  else if (task === "notices") await notices(db, arg);
   else if (task === "activityaudit") await activityaudit(arg);
   else if (task === "keysecurity") await keysecurity(arg);
   else if (task === "authorphans") await authorphans(db, auth);

@@ -88,7 +88,10 @@ fun OwnerHubScreen(
     viewModel: ProHostViewModel,
     onSelectSpace: (SpaceListing) -> Unit,
     onManageSpace: (SpaceListing) -> Unit = onSelectSpace,
-    onOpenSubscriptions: (() -> Unit)? = null
+    onOpenSubscriptions: (() -> Unit)? = null,
+    // A notification about adding a place ("add_listing"): the wizard opens once.
+    openNewListing: Boolean = false,
+    onNewListingOpened: () -> Unit = {}
 ) {
     val isLoading by viewModel.isRestoringSession.collectAsState()
     val currentUser by viewModel.currentUser.collectAsState()
@@ -113,6 +116,7 @@ fun OwnerHubScreen(
     // Which wizard is open survives Android rebuilding the screen (dark mode, font size, memory needed by the photo picker): the
     // wizard used to close and an edit was lost. Ids, so the listing is the one in the live list.
     var showCreateListingDialog by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(openNewListing) { if (openNewListing) { showCreateListingDialog = true; onNewListingOpened() } }
     var editingSpaceId by rememberSaveable { mutableStateOf<String?>(null) }
     val editingSpace = rememberListing(editingSpaceId, ownerSpaces)
     var deletingSpace by remember { mutableStateOf<SpaceListing?>(null) }

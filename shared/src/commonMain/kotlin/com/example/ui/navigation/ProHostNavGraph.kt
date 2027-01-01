@@ -38,6 +38,7 @@ import com.example.ui.components.drawer.SpecialistDrawerContent
 import com.example.ui.screens.*
 import com.example.ui.viewmodel.DiscoveryViewModel
 import com.example.ui.viewmodel.ProHostViewModel
+import com.example.util.NoticePages
 import com.example.util.UpdateState
 import kotlinx.coroutines.launch
 import com.example.shared.resources.Res
@@ -134,8 +135,9 @@ private fun allowedTabIdsForRole(role: UserRole): Set<String> {
     // Admin, or it becomes reachable only via a raw deep link with no way back.
     val shared = SHARED_FULLSCREEN_TABS.map { it.id }.toSet()
     return when (role) {
-        UserRole.SPECIALIST -> SPECIALIST_BOTTOM_TABS.map { it.id }.toSet() + AppNavTab.OwnerSubscriptions.id + shared
-        UserRole.PRO_HOST -> PRO_HOST_BOTTOM_TABS.map { it.id }.toSet() + PRO_HOST_FULLSCREEN_TABS.map { it.id }.toSet() + AppNavTab.SearchMap.id + shared
+        UserRole.SPECIALIST -> SPECIALIST_BOTTOM_TABS.map { it.id }.toSet() + AppNavTab.OwnerSubscriptions.id + shared + NoticePages.INCENTIVE_PROGRAM
+        UserRole.PRO_HOST -> PRO_HOST_BOTTOM_TABS.map { it.id }.toSet() + PRO_HOST_FULLSCREEN_TABS.map { it.id }.toSet() + AppNavTab.SearchMap.id + shared +
+            NoticePages.INCENTIVE_PROGRAM + NoticePages.ADD_LISTING
         UserRole.ADMIN -> ADMIN_FULLSCREEN_TABS.map { it.id }.toSet() +
             (PRO_HOST_FULLSCREEN_TABS.map { it.id }.toSet() - AppNavTab.OwnerSubscriptions.id) + AppNavTab.ManageListings.id + AppNavTab.OwnerRentingProgress.id +
             AppNavTab.SearchMap.id
@@ -267,19 +269,24 @@ private fun ProHostAppRootContent(
     //
     // KYC gate: if the user has no WhatsApp number and the target tab requires one,
     // show the KYC screen instead and remember where to route after completion.
-    fun navigateTo(targetTabId: String) {
+    //
+    // A page inside a tab ([NoticePages], from a notification): its tab, whose screen then opens the page once.
+    var openPage by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
+    fun navigateTo(targetId: String) {
         // Never route to a destination the current role can't use (e.g. a stale
         // notification target after a role change).
         val role = currentUser?.role
-        if (role != null && targetTabId !in allowedTabIdsForRole(role)) return
+        if (role != null && targetId !in allowedTabIdsForRole(role)) return
+        val targetTabId = NoticePages.tabOf(targetId) ?: targetId
         val needsKyc = targetTabId in kycRequiredTabIds &&
             currentUser?.role != UserRole.ADMIN &&
             currentUser?.hasWhatsAppNumber() != true
         if (needsKyc) {
-            kycReturnTab = targetTabId
+            kycReturnTab = targetId
             showKycGate = true
             return
         }
+        openPage = targetId.takeIf { it != targetTabId }
         val isBottomTab = when (currentUser?.role) {
             UserRole.SPECIALIST -> SPECIALIST_BOTTOM_TABS.any { it.id == targetTabId }
             UserRole.PRO_HOST -> PRO_HOST_BOTTOM_TABS.any { it.id == targetTabId }
@@ -368,14 +375,8 @@ private fun ProHostAppRootContent(
         detailedSpace = space
         navigateTo("search_map")
     }
-    LaunchedEffect(deepLinkSpaceId, deepLinkNonce, deepLinkSpaces, currentUser?.id) {
-        val id = deepLinkSpaceId
-        if (id.isNullOrBlank() || currentUser == null) return@LaunchedEffect
-        // Don't re-open a listing the user already dismissed — an auth state change
-        // (e.g. token refresh) re-fires this effect; guard prevents a back-navigation
-        // loop where the detail screen re-appears after the user pressed back.
-        if (openedSpaceNonce == deepLinkNonce) return@LaunchedEffect
-        deepLinkSpaces.find { it.id == id }?.let { openDeepLinked(it); return@LaunchedEffect }
+    suspend fun openListing(id: String) {
+        deepLinkSpaces.find { it.id == id }?.let { openDeepLinked(it); return }
         val fetched = viewModel.repository.fetchListing(id)
         val viewable = fetched != null && (fetched.ownerId == currentUser?.id ||
             (fetched.status == ListingStatus.ACTIVE && !fetched.isOwnerSuspended && !fetched.isOwnerPackageLapsed))
@@ -386,6 +387,15 @@ private fun ProHostAppRootContent(
             UiMessages.show(sharedText("listing_link_unavailable"))
             navigateTo("search_map")
         }
+    }
+    LaunchedEffect(deepLinkSpaceId, deepLinkNonce, deepLinkSpaces, currentUser?.id) {
+        val id = deepLinkSpaceId
+        if (id.isNullOrBlank() || currentUser == null) return@LaunchedEffect
+        // Don't re-open a listing the user already dismissed — an auth state change
+        // (e.g. token refresh) re-fires this effect; guard prevents a back-navigation
+        // loop where the detail screen re-appears after the user pressed back.
+        if (openedSpaceNonce == deepLinkNonce) return@LaunchedEffect
+        openListing(id)
     }
 
     // Routes a booking-id deep link (FCM notification tap) to the appropriate booking
@@ -839,7 +849,9 @@ private fun ProHostAppRootContent(
                                         viewModel = viewModel,
                                         onSelectSpace = { scope.launch { drawerState.close() }; openSpaceFrom("owner_hub", it) },
                                         onManageSpace = { managingSpace = it },
-                                        onOpenSubscriptions = { navigateTo(AppNavTab.OwnerSubscriptions.id) }
+                                        onOpenSubscriptions = { navigateTo(AppNavTab.OwnerSubscriptions.id) },
+                                        openNewListing = openPage == NoticePages.ADD_LISTING,
+                                        onNewListingOpened = { openPage = null }
                                     )
                                     AppNavTab.OwnerRentingProgress.id -> OwnerRentingProgressScreen(
                                         viewModel = viewModel,
@@ -869,7 +881,9 @@ private fun ProHostAppRootContent(
                                         onSignOut = {
                                             viewModel.logout()
                                             activeTabId = "auth"
-                                        }
+                                        },
+                                        openIncentiveProgram = openPage == NoticePages.INCENTIVE_PROGRAM,
+                                        onIncentiveProgramOpened = { openPage = null }
                                     )
                                     else -> DiscoveryScreen(
                                         viewModel = viewModel,
@@ -972,6 +986,8 @@ private fun ProHostAppRootContent(
             onOpenNotification = { alert, targetTab ->
                 navigateTo(targetTab)
                 if (targetTab == "pro_rentals" && alert.bookingId != null) rentalsHighlightBookingId = alert.bookingId
+                // "A new place in your city": the place itself, as from the phone's own notification.
+                if (targetTab == AppNavTab.SearchMap.id && !alert.spaceId.isNullOrBlank()) scope.launch { openListing(alert.spaceId) }
                 activeDrawerTabDialog = null
             },
             onDismiss = { activeDrawerTabDialog = null }

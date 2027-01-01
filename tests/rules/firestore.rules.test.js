@@ -179,6 +179,13 @@ describe("user_profiles", () => {
     await assertSucceeds(updateDoc(doc(specCtx(), "user_profiles", SPEC), { appLanguage: "en" }));
     await assertFails(updateDoc(doc(spec2Ctx(), "user_profiles", SPEC2), { appLanguage: "ar" }));
   });
+  test("what the automatic notices read is the owner's to save, and what they sent is the server's (owner, 1 Jan 2027)", async () => {
+    await assertSucceeds(updateDoc(doc(specCtx(), "user_profiles", SPEC), { appLanguage: "en", noticeLevel: 1 }));
+    await assertSucceeds(updateDoc(doc(specCtx(), "user_profiles", SPEC), { listingStartedAt: Date.now() }));
+    await assertFails(updateDoc(doc(spec2Ctx(), "user_profiles", SPEC), { listingStartedAt: 1 }));
+    await assertFails(getDoc(doc(specCtx(), "notice_log", "x")));
+    await assertFails(setDoc(doc(specCtx(), "notice_log", "x"), { uid: SPEC }));
+  });
   test("the WhatsApp contact number stays editable", async () => {
     await assertSucceeds(updateDoc(doc(specCtx(), "user_profiles", SPEC), { phone: "+96179999999" }));
   });
