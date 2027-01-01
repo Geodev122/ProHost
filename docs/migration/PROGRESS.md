@@ -13,6 +13,13 @@ Gate tooling in place (8 Nov 2026): `Parity Gate` workflow (build + unit tests +
 - `salesAdapter`: `joinPass`, `joinStatus`; `paperMail`: `join_code`, `join_received`, `join_accepted`, `join_declined`, and the account email's code and link.
 - Needs, in order, on the owner's yes: these functions, then the console's `salesJoin`, then the site, then the app release.
 
+### 1 Jan 2027 — Automatic notices and two announcements (owner, on a call; branch claude/app-notices, switched off, nothing sent)
+- Five reminders he picked: a request the host hasn't answered for a day, a booking that starts tomorrow (both sides), a monthly rental in its
+  last week, a place started and not published for three days, a new place in the professional's city (once a week at most). Two announcements:
+  the incentive program (everyone) and publishing a place (hosts with a plan and no published place).
+- A draft reaches the server 3 seconds after a name or an address is typed. A host who leaves before that is known by `listingStartedAt`.
+- The function needs `services.map` +1 (`sendnotices triggers`) and nothing else; no new index, no rules change (default deny covers both collections).
+
 ### 1 Jan 2027 — every function of the app checked, both sides (owner; branch `claude/feature-check`, in neither store)
 - About 280 functions traced from screen to rules; faults fixed with a test each (list in `docs/OPS_LOG.md`, same day). New tests that
   drive the real screens: `PublishFlowTest`, `PublishRefusalTest`, `BookingPageTest`, `HostPagesTest`, `TwoPhonesTest` (a host and a

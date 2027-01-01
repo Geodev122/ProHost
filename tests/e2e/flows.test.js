@@ -622,3 +622,96 @@ test("pushes follow the app language: a host whose app runs in Arabic gets the r
     await db.collection("user_profiles").doc(HOST).update({ appLanguage: "en" });
   }
 });
+
+// Owner, 1 Jan 2027: automatic notices. The job itself is not run by the emulator's clock: each run is given its hour here.
+test("automatic notices: off until switched on, each once, in the person's language, only where something still waits", async () => {
+  const { runNotices, dueNotices } = require("./lib/notifications/notices.js");
+  const H = "n-host", P = "n-pro", NEW = "n-new-host", OLD = "n-old-app", LEFT = "n-left", OFF = "n-news-off";
+  const DAY = 86400000, HOUR = 3600000;
+  // 12:00 in Beirut today: the hour of the unfinished places; the others get their own.
+  const day = iso(new Date());
+  const at = (h, plus = 0) => {
+    for (let u = 0; u < 24; u++) {
+      const t = Date.parse(`${day}T${String(u).padStart(2, "0")}:00:00Z`) + plus * DAY;
+      if (Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Beirut", hour: "2-digit", hourCycle: "h23" }).format(t)) === h) return t;
+    }
+    throw new Error("no such hour");
+  };
+  const noon = at(12);
+  const profile = (role, extra = {}) => ({ role, fullName: "N", email: "n@e2e.test", phone: "", createdAtMillis: 1, noticeLevel: 1, ...extra });
+  await Promise.all([
+    db.doc(`user_profiles/${H}`).set(profile("PRO_HOST", { appLanguage: "ar", ownerPackageId: "admin_forced", city: "Zahle" })),
+    db.doc(`user_profiles/${P}`).set(profile("SPECIALIST", { city: "Zahle" })),
+    db.doc(`user_profiles/${NEW}`).set(profile("PRO_HOST", { ownerPackageId: "admin_forced" })),
+    db.doc(`user_profiles/${OLD}`).set({ ...profile("SPECIALIST"), noticeLevel: 0 }),
+    db.doc(`user_profiles/${OFF}`).set(profile("PRO_HOST", { ownerPackageId: "admin_forced", announcementsOff: true })),
+    db.doc(`user_profiles/${LEFT}`).set(profile("PRO_HOST", { ownerPackageId: "admin_forced", listingStartedAt: noon - 3 * DAY - HOUR })),
+  ]);
+  const listing = (ownerId, status, extra = {}) => ({
+    ownerId, title: "Notice Clinic", status, city: "Zahle", isOwnerSuspended: false, isOwnerPackageLapsed: false, updatedAt: noon, ...extra,
+  });
+  await db.doc("workspace_listings/N-DRAFT").set(listing(H, "DRAFT", { updatedAt: noon - 3 * DAY - HOUR }));
+  const tomorrow = addDays(new Date(`${iso(new Date(noon))}T00:00:00Z`), 1);
+  const put = (id, extra) => db.doc(`booking_requests/${id}`).set({
+    id, spaceId: "N-GONE", spaceTitle: "Notice Clinic", ownerId: H, ownerName: "N", practitionerId: P, practitionerName: "Rana", subdivisionId: "R1",
+    durationMonths: 1, createdAt: noon - 25 * HOUR, ...extra,
+  });
+  // Accepted straight away in the store of the emulator: this test is about the notices, not about accepting.
+  await put("N-TOMORROW", { status: "ACCEPTED", bookedSlots: [{ date: tomorrow }], selectedCalendarDates: [tomorrow], startDate: tomorrow });
+  const mine = async (uid) => (await notifications(uid)).filter((n) => /^(ANNOUNCEMENT|LISTING_REMINDER|NEW_PLACE)$/.test(n.category) || /tomorrow|غدًا|waiting|ينتظر/.test(n.title));
+  const config = (on) => db.doc("app_config/notices").set({ on });
+
+  assert.deepEqual(await runNotices(db, noon), {}, "no config: nothing");
+  const since = noon - HOUR;
+  const ALL = { request_waiting: since, booking_tomorrow: since, lease_ending: since, unfinished_listing: since, new_place: since, incentive_program: since, publish_place: since };
+  await config(ALL);
+  assert.deepEqual(await runNotices(db, at(3)), {}, "nothing at night");
+  const planned = (await dueNotices(db, ALL, noon, true)).map((n) => n.key);
+  assert.ok(planned.includes("unfinished_listing_N-DRAFT"));
+  assert.equal((await mine(H)).length, 0, "a count sends nothing");
+
+  // Noon: the unfinished places (a draft, and one left before anything was saved) and the booking of tomorrow.
+  await runNotices(db, noon);
+  const host = await mine(H);
+  assert.ok(host.some((n) => n.title === "مكانك لم يُنشر بعد" && n.targetTab === "manage_listings"), "the host's draft, in Arabic");
+  assert.ok(host.some((n) => n.title === "حجز يبدأ غدًا"));
+  assert.ok((await mine(P)).some((n) => n.title === "Your booking is tomorrow" && n.bookingId === "N-TOMORROW"));
+  const left = await mine(LEFT);
+  assert.deepEqual(left.map((n) => n.targetTab), ["add_listing"], "left the wizard before a draft existed");
+  // Again, and two runs at the same moment: nothing twice.
+  await Promise.all([runNotices(db, noon), runNotices(db, noon + 60000)]);
+  assert.equal((await mine(H)).length, host.length);
+  assert.equal((await mine(LEFT)).length, 1);
+
+  // 11:00: the first look only takes note of the places that are public; one published after it is new, once.
+  await runNotices(db, at(11));
+  assert.ok(!(await mine(P)).some((n) => n.category === "NEW_PLACE"), "what was public already isn't new");
+  await db.doc("workspace_listings/N-NEW").set(listing(H, "ACTIVE", {
+    lat: 33.8, lng: 35.9, imageUrls: ["https://x.test/a.jpg"], title: "New Clinic",
+    pricing: { strategyType: "MONTHLY", monthly: { rateUsd: 300, isIndefinite: true } },
+  }));
+  await runNotices(db, at(11, 1));
+  await runNotices(db, at(11, 2));
+  const fresh = (await mine(P)).filter((n) => n.category === "NEW_PLACE");
+  assert.deepEqual(fresh.map((n) => [n.spaceId, n.targetTab]), [["N-NEW", "search_map"]]);
+  assert.ok(!(await mine(H)).some((n) => n.category === "NEW_PLACE"), "not its own host");
+
+  // The announcements: who already published isn't told to publish, who already asked isn't told to ask, an older app gets neither.
+  await db.doc(`incentive_requests/${P}`).set({ uid: P, status: "pending" });
+  await runNotices(db, at(13));
+  await runNotices(db, at(17));
+  const tabs = async (uid) => (await mine(uid)).filter((n) => n.category === "ANNOUNCEMENT").map((n) => n.targetTab).sort();
+  assert.deepEqual(await tabs(NEW), ["add_listing", "incentive_program"]);
+  assert.deepEqual(await tabs(H), ["incentive_program"]);
+  assert.deepEqual(await tabs(P), []);
+  assert.deepEqual(await tabs(OLD), []);
+  // Who turned the news off in the app gets none, behind the bell either; what is about their own bookings still arrives.
+  assert.deepEqual(await tabs(OFF), []);
+  const { sendPushToUser } = require("./lib/lib/push.js");
+  await sendPushToUser(OFF, "News", "News", { category: "ANNOUNCEMENT" }, { announcement: true });
+  await sendPushToUser(OFF, "Booking", "Booking", { category: "BOOKING_UPDATE" });
+  assert.deepEqual((await notifications(OFF)).map((n) => n.title), ["Booking"]);
+  assert.ok((await mine(H)).some((n) => n.body === "شارك ProHost مع معارفك بكودك الخاص، واستفد من كل مشترك جديد. قدّم طلبك من التطبيق."));
+  await config({});
+  assert.deepEqual(await runNotices(db, at(17)), {}, "switched off again");
+});

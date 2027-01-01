@@ -1203,7 +1203,11 @@ class ProHostRepository(
 
     suspend fun registerFcmToken(uid: String, token: String): Boolean = profilesRepo.registerFcmToken(uid = uid, token = token)
 
+    suspend fun noteListingStarted(uid: String) = profilesRepo.noteListingStarted(uid)
+
     suspend fun saveAppLanguage(uid: String, language: String): Boolean = profilesRepo.saveAppLanguage(uid = uid, language = language)
+
+    suspend fun setAnnouncements(on: Boolean): Boolean = profilesRepo.setAnnouncements(on)
 
     suspend fun updateAddress(country: String, city: String): Boolean = profilesRepo.updateAddress(country = country, city = city)
 

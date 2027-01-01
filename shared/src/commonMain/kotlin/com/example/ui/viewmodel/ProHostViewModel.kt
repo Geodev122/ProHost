@@ -463,6 +463,12 @@ class ProHostViewModel(
         appLanguage.value = if (languageTag.substringBefore('-').lowercase() == "ar") "ar" else "en"
     }
 
+    /** A host opened the wizard for a new place. Nothing is shown, and a failure changes nothing for the host. */
+    fun noteListingStarted() {
+        val user = currentUser.value?.takeIf { it.role == UserRole.PRO_HOST } ?: return
+        viewModelScope.launch { runCatching { repository.noteListingStarted(user.id) } }
+    }
+
     init {
         viewModelScope.launch {
             combine(currentUser, appLanguage) { user, language ->
@@ -897,6 +903,21 @@ class ProHostViewModel(
             com.example.analytics.AnalyticsTracker.profilePhotoUpload(false, "requirements")
             reportFailure(e, "the_photo_couldn_t_be_uploaded_please_try")
             sharedText("the_photo_couldn_t_be_uploaded_please_try")
+        }
+    }
+
+    /** Profile > Notifications: news about ProHost on or off. */
+    fun setAnnouncements(on: Boolean) {
+        viewModelScope.launch {
+            val saved = try {
+                savedOrQueued { repository.setAnnouncements(on) }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                reportFailure(e, "couldn_t_save_that_please_try_again")
+                false
+            }
+            if (!saved) UiMessages.show(sharedText("couldn_t_save_that_please_try_again"))
         }
     }
 
