@@ -44,8 +44,26 @@ object DateSlots {
         if (schedule.isSundayOperating && schedule.operatingDays.none { it.equals("Sun", ignoreCase = true) }) schedule.operatingDays + "Sun"
         else schedule.operatingDays
 
-    /** The slots the host offers on [date] (ignores bookings, closed dates and the window). Monthly rooms offer none here. */
+    /** The hours [start, end) the host blocked on weekday [day] ("Blocked times" of the schedule); a started hour counts whole. */
+    private fun blockedHours(schedule: SpaceOperatingSchedule, day: String): List<Pair<Int, Int>> = schedule.blackoutSlots.mapNotNull { b ->
+        if (!b.dayOfWeek.take(3).equals(day, ignoreCase = true)) return@mapNotNull null
+        val start = parseHour(b.startTime) ?: return@mapNotNull null
+        var end = parseHour(b.endTime) ?: return@mapNotNull null
+        if ((b.endTime.substringAfter(':', "0").trim().take(2).toIntOrNull() ?: 0) > 0) end += 1
+        start to (if (end <= start) 24 else end) // "22:00 to 06:00": blocked until the day ends
+    }
+
+    /**
+     * The slots the host offers on [date] (ignores bookings, closed dates and the window). Monthly rooms offer none here.
+     * Never one inside the host's blocked times, nor one that ends at or before its start (nobody can book across midnight).
+     */
     fun offeredSlots(pricing: RentalPricingConfig, schedule: SpaceOperatingSchedule, date: String): List<Slot> {
+        val blocked = blockedHours(schedule, weekdayOf(date))
+        return weeklySlots(pricing, schedule, date)
+            .filter { s -> s.startHour < s.endHour && blocked.none { it.first < s.endHour && s.startHour < it.second } }
+    }
+
+    private fun weeklySlots(pricing: RentalPricingConfig, schedule: SpaceOperatingSchedule, date: String): List<Slot> {
         val day = weekdayOf(date)
         if (day.isEmpty() || day !in operatingDays(schedule)) return emptyList()
         val open = parseHour(schedule.openingHour) ?: 0

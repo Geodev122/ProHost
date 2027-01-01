@@ -100,6 +100,7 @@ class BridgedFirestoreGateway(private val bridge: FirestoreBridge) : FirestoreGa
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
+        com.example.util.SaveFailures.note(e.message)
         false
     }
 
@@ -286,6 +287,16 @@ class BridgedFirestoreGateway(private val bridge: FirestoreBridge) : FirestoreGa
         }
     }
 
+    override suspend fun lookUpListing(spaceId: String): ListingLookup = try {
+        get("${c.WORKSPACE_LISTINGS}/$spaceId")?.takeIf { it.data["ownerId"] != null }
+            ?.let { ListingLookup.Found(SpaceListing.fromFirestoreMap(it.id, it.data)) } ?: ListingLookup.Gone
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        // The bridge passes the error's text: the rules' refusal is "Missing or insufficient permissions."
+        if (e.message?.contains("insufficient permissions", ignoreCase = true) == true) ListingLookup.Gone else ListingLookup.Unreachable
+    }
+
     override suspend fun getTopHashtags(limit: Long): List<String> = try {
         query(c.HASHTAG_USAGE, "count", true, limit.toInt()).mapNotNull { it.data["tag"] as? String }
     } catch (e: CancellationException) {
@@ -355,13 +366,8 @@ class BridgedFirestoreGateway(private val bridge: FirestoreBridge) : FirestoreGa
     }
 
     @Suppress("UNCHECKED_CAST")
-    override suspend fun getUserProfile(userId: String): Map<String, Any>? = try {
+    override suspend fun getUserProfile(userId: String): Map<String, Any>? =
         get("${c.USER_PROFILES}/$userId")?.data as Map<String, Any>?
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        null
-    }
 
     override suspend fun getPricingState(): AdminPricingState? = try {
         get("${AdminPricingState.COLLECTION_PATH}/${AdminPricingState.DOCUMENT_ID}")?.let { AdminPricingState.fromFirestoreMap(it.data) }
@@ -400,13 +406,8 @@ class BridgedFirestoreGateway(private val bridge: FirestoreBridge) : FirestoreGa
         return true
     }
 
-    override suspend fun getLatestLegalDocumentVersion(docId: String): LegalDocumentVersion? = try {
+    override suspend fun getLatestLegalDocumentVersion(docId: String): LegalDocumentVersion? =
         get("${LegalDocumentVersion.COLLECTION_PATH}/$docId")?.let { LegalDocumentVersion.fromFirestoreMap(it.data) }
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        null
-    }
 
     override suspend fun publishLegalDocumentVersion(docId: String, version: LegalDocumentVersion): Boolean = ok {
         write { bridge.setDocument("${LegalDocumentVersion.COLLECTION_PATH}/$docId", version.toFirestoreMap(), true, it) }

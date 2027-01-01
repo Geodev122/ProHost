@@ -9,6 +9,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 /** Sign-up is one screen since 10 Dec 2026: full name (2..100, as the server) and WhatsApp; no place, photo or profession. */
@@ -47,5 +48,29 @@ class RegistrationRulesTest {
         assertEquals("", user.city)
         assertTrue(user.hasWhatsAppNumber())
         assertFalse("photo, country and city come later", user.canHost())
+    }
+
+    @Test fun `Profile details refuses an emptied name or an unusable number, and leaves untouched fields alone`() {
+        fun error(name: String = "Rana Haddad", stored: String = "+96170123456", phone: String = stored) =
+            RegistrationRules.profileFormError("Rana Haddad", name, stored, phone)
+        assertNull(error())
+        assertNull(error(name = "Rana H", phone = "+96171123456"))
+        assertNull("no number yet and none typed", error(stored = "", phone = ""))
+        assertEquals("name_length_error", error(name = "  "))
+        assertEquals("please_enter_your_whatsapp_number_with_its", error(phone = "+961"))
+    }
+
+    @Test fun `days to a booking are calendar days, whatever the hour`() {
+        val today = kotlinx.datetime.LocalDate(2027, 1, 30)
+        assertEquals(0, IsoDate.daysFromToday("2027-01-30", today))
+        assertEquals(1, IsoDate.daysFromToday("2027-01-31", today))
+        assertEquals(3, IsoDate.daysFromToday("2027-02-02", today))
+        assertEquals(-1, IsoDate.daysFromToday("2027-01-29", today))
+        assertNull(IsoDate.daysFromToday("", today))
+    }
+
+    @Test fun `text size stops at the limit`() {
+        assertEquals(1.15f, com.example.ui.theme.limitedFontScale(2f), 0f)
+        assertEquals(0.9f, com.example.ui.theme.limitedFontScale(0.9f), 0f)
     }
 }

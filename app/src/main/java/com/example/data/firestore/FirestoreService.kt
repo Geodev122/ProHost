@@ -414,6 +414,7 @@ class FirestoreService(
             true
         } catch (e: Exception) {
             Log.e(TAG, "Error updating workspace listing fields: ${e.message}", e)
+            com.example.util.SaveFailures.note(e.message)
             false
         }
     }
@@ -507,6 +508,23 @@ class FirestoreService(
             if (e is kotlinx.coroutines.CancellationException) throw e
             Log.w(TAG, "fetchListing failed: ${e.message}")
             null
+        }
+    }
+
+    override suspend fun lookUpListing(spaceId: String): com.example.data.gateway.ListingLookup {
+        val db = firestore ?: return com.example.data.gateway.ListingLookup.Unreachable
+        return try {
+            val doc = db.collection(FirestoreSchema.Collections.WORKSPACE_LISTINGS).document(spaceId).get().await()
+            doc.data?.takeIf { it["ownerId"] != null }
+                ?.let { com.example.data.gateway.ListingLookup.Found(SpaceListing.fromFirestoreMap(doc.id, it)) }
+                ?: com.example.data.gateway.ListingLookup.Gone
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            Log.w(TAG, "lookUpListing failed: ${e.message}")
+            // Refused by the rules = paused, a draft again, or deleted. Any other failure says nothing about the listing.
+            val refused = (e as? com.google.firebase.firestore.FirebaseFirestoreException)?.code ==
+                com.google.firebase.firestore.FirebaseFirestoreException.Code.PERMISSION_DENIED
+            if (refused) com.example.data.gateway.ListingLookup.Gone else com.example.data.gateway.ListingLookup.Unreachable
         }
     }
 
@@ -686,15 +704,10 @@ class FirestoreService(
             .documents.map { it.id to it.getString("displayName").orEmpty() }
     }
 
+    // A failed read throws: taken for "no profile", it once sent registered members back to the sign-up form.
     override suspend fun getUserProfile(userId: String): Map<String, Any>? {
-        return try {
-            val db = firestore ?: return null
-            val doc = db.collection(FirestoreSchema.Collections.USER_PROFILES).document(userId).get().await()
-            doc.data
-        } catch (e: Exception) {
-            Log.e(TAG, "Error fetching user profile: ${e.message}", e)
-            null
-        }
+        val db = firestore ?: return null
+        return db.collection(FirestoreSchema.Collections.USER_PROFILES).document(userId).get().await().data
     }
 
     // ==========================================
@@ -813,15 +826,9 @@ class FirestoreService(
     /** One-shot read of the currently-published version of legal document [docId], or
      * null if nothing has ever been uploaded for it (or the read fails). */
     override suspend fun getLatestLegalDocumentVersion(docId: String): LegalDocumentVersion? {
-        return try {
-            val db = firestore ?: return null
-            val snap = db.collection(LegalDocumentVersion.COLLECTION_PATH).document(docId).get().await()
-            if (!snap.exists()) return null
-            snap.data?.let { LegalDocumentVersion.fromFirestoreMap(it) }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error reading legal document version for $docId: ${e.message}", e)
-            null
-        }
+        val db = firestore ?: return null
+        return db.collection(LegalDocumentVersion.COLLECTION_PATH).document(docId).get().await().data
+            ?.let { LegalDocumentVersion.fromFirestoreMap(it) }
     }
 
     /**

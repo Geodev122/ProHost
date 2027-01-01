@@ -1120,7 +1120,7 @@ fun WorkspaceCard(
             )
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
-                    text = "$${rateUsd.toInt()}",
+                    text = com.example.util.NumberFormats.usdAuto(rateUsd),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.ExtraBold,
                     color = MaterialTheme.colorScheme.primary

@@ -1766,3 +1766,15 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   unpriced hourly place borrowed its monthly figure. Live data read with `listingoptions` (run 53161051467): 1 live listing, 2 rooms,
   none states a capacity, so the People filter can't narrow them. Known limit, unchanged: with a day set, bookings are followed for 60
   listings at most (`MAX_OCCUPANCY_LISTINGS`).
+- 1 Jan 2027 — Every function of the app checked (owner, voice: both sides, one by one, before the one full update). Branch
+  `claude/feature-check`, on top of `claude/filters-check`; not merged, not released. Worst first:
+  (0) a host's first save of a new place put it twice in My Listings until the server's next update, and a list with a repeated
+  key closes the app (`putSpace`, `FirstSaveTest`); (1) a new place was never found by others in Explore (two fields missing since 10 Dec): server fills them, Maintenance `exploreflags`
+  for old ones; (2) a plan of the other store, or one on hold or paused, could be sold a second time; (3) a free booking could not be
+  accepted (first to last hour compared instead of the booked ones); (4) iPhone: bell and Legal opened nothing, raw dates, "%d";
+  (5) "1,300" typed as a price became $1.30, Arabic digits became 0; (6) without internet Send, Publish, Accept, Save and Sign out never
+  answered; (7) an unfinished sign-up was thrown back to Welcome, and Finish could empty a profile; (8) "Fully booked" on an empty
+  place, wrong room's price, Re-book on the wrong room; (9) a place nobody can book could be published, and a refused save said
+  nothing and was recorded nowhere; (10) a booked weekday or hour could be closed; blocked times blocked nothing; (11) reasons,
+  errors, names and dates in English inside the Arabic app; (12) host counts and revenue (finished rentals, hours, month).
+  Order on the go: functions and rules, `exploreflags apply` (after its dry run), then both stores with the console.

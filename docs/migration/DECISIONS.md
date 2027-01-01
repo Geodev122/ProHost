@@ -266,3 +266,12 @@ $4.49 / $44.99 → $8.99 a month / $89.99 a year in Google Play (24 Dec) and the
 for new subscribers only; anyone subscribed keeps the old price. Unlimited stays $17.99 / $159.99. Red December stays "first
 year free" and renews at the new yearly price. No app release: every price is read from the stores. The App Store screenshots
 show the old price until the next release.
+## Open owner choices from the function check (1 Jan 2027; default = as built)
+1. Booking without internet: kept on the phone and sent later (default), or refused?
+2. Two pending requests for two rooms of one place: refused with a reason (default), or allowed?
+3. Shifts that pass midnight: not offered (default), or built properly?
+4. A "Past / cancelled" list for the host (default: none; an unpaid finished rental keeps one line with "Mark as paid").
+5. "Mark as paid" has no undo and is one tick for the whole rental (default: as is).
+6. Booking and subscription e-mails and the legal texts are English only (default: as is; legal Arabic needs a lawyer's read).
+7. iPhone "Check update" says updates come from the App Store (default), or is hidden.
+8. Deleting a place with accepted renters: warned with the number of bookings it cancels (default), or refused?

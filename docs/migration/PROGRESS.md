@@ -13,6 +13,13 @@ Gate tooling in place (8 Nov 2026): `Parity Gate` workflow (build + unit tests +
 - `salesAdapter`: `joinPass`, `joinStatus`; `paperMail`: `join_code`, `join_received`, `join_accepted`, `join_declined`, and the account email's code and link.
 - Needs, in order, on the owner's yes: these functions, then the console's `salesJoin`, then the site, then the app release.
 
+### 1 Jan 2027 — every function of the app checked, both sides (owner; branch `claude/feature-check`, in neither store)
+- About 280 functions traced from screen to rules; faults fixed with a test each (list in `docs/OPS_LOG.md`, same day). New tests that
+  drive the real screens: `PublishFlowTest`, `PublishRefusalTest`, `BookingPageTest`, `HostPagesTest`, `TwoPhonesTest` (a host and a
+  professional over one database in memory, English and Arabic, every page opened); server: `tests/e2e/publish-payloads.test.js`.
+- Visible changes, all corrections: listing page availability and prices, reasons on My Rentals, hour and month pickers in the wizard,
+  counts on the host's pages, Arabic where English was left, iPhone dates, bell and Legal.
+
 ### 1 Jan 2027 — "Make money by referring": a request to join the incentive program (owner; on the branch, in neither store)
 - Profile page, professionals and hosts (not admins): `IncentiveProgramCard` + `IncentiveProgramSheet` (shared UI), state from the new
   callable `incentiveProgram` (`functions/src/sales/incentiveProgram.ts`, contract in `docs/SALES_API.md` "Requests to join"). The card

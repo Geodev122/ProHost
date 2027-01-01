@@ -41,6 +41,7 @@ import com.example.shared.resources.this_listing_published
 import com.example.shared.resources.upload_your_own_proof_of_ownership
 import com.example.ui.util.appString
 import com.example.ui.util.sharedText
+import com.example.util.confirmedOrNull
 
 /**
  * "Get Listing Verified" — optional, reachable from the listing card's Listing
@@ -175,9 +176,14 @@ fun ListingVerificationDialog(
                                                 isUploading = true
                                                 uploadError = null
                                                 val ext = newState.fileName?.substringAfterLast('.', "pdf") ?: "pdf"
-                                                uploadedUrl = storageService.uploadListingVerificationDocument(space.id, file, ext)
-                                                if (uploadedUrl == null) {
-                                                    uploadError = sharedText("couldn_t_upload_that_document_check_your_c")
+                                                val outcome = limitedUpload(DOCUMENT_UPLOAD_LIMIT_MS) {
+                                                    storageService.uploadListingVerificationDocument(space.id, file, ext)
+                                                }
+                                                uploadedUrl = outcome.url
+                                                if (outcome.url == null) {
+                                                    uploadError = sharedText(
+                                                        if (outcome.timedOut) "no_internet_try_again" else "couldn_t_upload_that_document_check_your_c"
+                                                    )
                                                 }
                                                 isUploading = false
                                             }
@@ -208,9 +214,14 @@ fun ListingVerificationDialog(
                                                 isUploading = true
                                                 uploadError = null
                                                 val ext = newState.fileName?.substringAfterLast('.', "pdf") ?: "pdf"
-                                                uploadedUrl = storageService.uploadListingVerificationDocument(space.id, file, ext)
-                                                if (uploadedUrl == null) {
-                                                    uploadError = sharedText("couldn_t_upload_that_document_check_your_c")
+                                                val outcome = limitedUpload(DOCUMENT_UPLOAD_LIMIT_MS) {
+                                                    storageService.uploadListingVerificationDocument(space.id, file, ext)
+                                                }
+                                                uploadedUrl = outcome.url
+                                                if (outcome.url == null) {
+                                                    uploadError = sharedText(
+                                                        if (outcome.timedOut) "no_internet_try_again" else "couldn_t_upload_that_document_check_your_c"
+                                                    )
                                                 }
                                                 isUploading = false
                                             }
@@ -247,8 +258,9 @@ fun ListingVerificationDialog(
                             isSubmitting = true
                             submitError = null
                             coroutineScope.launch {
-                                val success = viewModel.requestListingVerification(space.id, url, docType)
-                                if (success) {
+                                // Null = no answer: the document's address is queued on the phone, the request itself is not.
+                                val success = confirmedOrNull { viewModel.requestListingVerification(space.id, url, docType) }
+                                if (success == true) {
                                     onDismiss()
                                 } else {
                                     submitError = sharedText("couldn_t_reach_server_your_document_is_sav")

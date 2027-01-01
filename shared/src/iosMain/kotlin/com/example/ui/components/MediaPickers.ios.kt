@@ -5,6 +5,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import com.example.ios.IosPlatform
+import com.example.ui.util.UiMessages
+import com.example.ui.util.sharedPlural
 import com.example.util.PickedFile
 
 // iOS: PHPicker (images), UIDocumentPicker (documents), UIImagePickerController (camera) through IosPlatform.mediaPicker.
@@ -21,7 +23,7 @@ actual fun rememberImagesPicker(onPicked: (List<PickedFile>) -> Unit): () -> Uni
     return remember {
         {
             IosPlatform.mediaPicker?.pickPhotos(0) { urls ->
-                if (urls.isNotEmpty()) callback(urls.map { PickedFile(it) })
+                readablePhotos(urls).takeIf { it.isNotEmpty() }?.let { callback(it) }
             }
             Unit
         }
@@ -57,8 +59,16 @@ private fun rememberSinglePhoto(onPicked: (PickedFile) -> Unit): () -> Unit {
     val callback by rememberUpdatedState(onPicked)
     return remember {
         {
-            IosPlatform.mediaPicker?.pickPhotos(1) { urls -> urls.firstOrNull()?.let { callback(PickedFile(it)) } }
+            IosPlatform.mediaPicker?.pickPhotos(1) { urls -> readablePhotos(urls).firstOrNull()?.let { callback(it) } }
             Unit
         }
     }
+}
+
+/** The photos of a pick that could be read; the others come as "" (still in iCloud and no internet), and the person is told. */
+private fun readablePhotos(urls: List<String>): List<PickedFile> {
+    val photos = urls.filter { it.isNotBlank() }.map { PickedFile(it) }
+    val missing = urls.size - photos.size
+    if (missing > 0) UiMessages.show(sharedPlural("photos_not_read", missing, missing), long = true)
+    return photos
 }

@@ -27,7 +27,7 @@ interface BookingFormula {
   daysOfWeek?: string[];
 }
 
-interface BookingDoc {
+export interface BookingDoc {
   id?: string;
   spaceId?: string;
   subdivisionId?: string;
@@ -106,10 +106,11 @@ export function findConflict(
     // Terms: a finished booking never blocks, and bookings on different dates never clash.
     if (hasEnded(other, today)) return false;
     if (!termsOverlap(other, candidate)) return false;
-    if (other.formula?.type === "FULL_MONTH" || candidate.formula?.type === "FULL_MONTH") return true;
-    // Booking on real dates: when either side carries dated slots, compare the exact date and hours.
+    // Booking on real dates: when either side carries dated slots, compare the exact date and hours. Before the monthly rule: a
+    // month that lies between two booked days is free (a monthly booking holds the whole day, on the days of its term only).
     const dated = datedClash(candidate, other);
     if (dated !== null) return dated;
+    if (other.formula?.type === "FULL_MONTH" || candidate.formula?.type === "FULL_MONTH") return true;
     if (!hoursOverlap(other.formula?.startHour, other.formula?.endHour, candidate.formula?.startHour, candidate.formula?.endHour)) {
       return false;
     }

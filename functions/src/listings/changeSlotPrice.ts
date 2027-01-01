@@ -5,10 +5,11 @@ import { recordAuditLog } from "../lib/auditLog";
 import { sendPushToUser, tr } from "../lib/push";
 import { isPerAttendee } from "../lib/attendeePricing";
 import { pricingFromLegacyFormula } from "./legacyPricing";
+import { lowestPriceFor } from "./listingPrices";
 import { hasEnded, todayIso } from "../bookings/bookingTerms";
 import {
   PriceBookingDoc, PriceMode, PricingDoc, SlotKind, SlotRef, TierDoc,
-  bookingUses, priceOf, reprice, round2, withSlotPrice, withTierPrice,
+  bookingUses, priceOf, reprice, round2, slotKeyOf, withSlotPrice, withTierPrice,
 } from "../bookings/priceChange";
 import "../lib/admin";
 import { runAs } from "../lib/runtimeIdentity";
@@ -81,7 +82,7 @@ const DAY_NAMES_AR: Record<string, string> = {
   Mon: "الإثنين", Tue: "الثلاثاء", Wed: "الأربعاء", Thu: "الخميس", Fri: "الجمعة", Sat: "السبت", Sun: "الأحد",
 };
 const SHIFT_NAMES_AR: Record<string, string> = {
-  MORNING: "المناوبة الصباحية", AFTERNOON: "مناوبة بعد الظهر", EVENING: "المناوبة المسائية", NIGHT: "المناوبة الليلية",
+  MORNING: "المناوبة الصباحية", MID: "مناوبة منتصف اليوم", AFTERNOON: "مناوبة بعد الظهر", EVENING: "المناوبة المسائية", NIGHT: "المناوبة الليلية",
 };
 
 /** [slotLabel] in Arabic, for the push to a specialist whose app runs in Arabic (the app's own words, `LocalizedLabels.kt`). */
@@ -99,6 +100,36 @@ export function slotLabelAr(ref: SlotRef, tiers: TierDoc[] | undefined): string 
   case "TIER": return `${(tiers ?? []).find((t) => t.id === ref.key)?.name ?? "باقة الحضور"} (للشخص)`;
   }
   return "الفترة";
+}
+
+/** The rough monthly figure of one pricing config (mirror of ListingBuilder.monthlyEquivalent in the app). */
+function monthlyEquivalent(p: PricingDoc): number {
+  const avg = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;
+  switch (p.strategyType) {
+  case "HOURLY": {
+    const cells = Object.values(p.hourly?.cellPrices ?? {});
+    return (cells.length ? avg(cells) : 25) * 8 * 22;
+  }
+  case "SHIFT_BASED": return (p.shiftBased?.shifts?.find((s) => !s.isUnavailable)?.price ?? 60) * 20;
+  case "DAY_BASED": {
+    const days = Object.values(p.dayBased?.distribution ?? {});
+    const priced = days.map((d) => d?.price ?? 0).filter((v) => v > 0);
+    return (priced.length ? avg(priced) : 120) * (days.length || 4);
+  }
+  default: return p.monthly?.rateUsd ?? 0;
+  }
+}
+
+/**
+ * `baseMonthlyRateUsd` of a listing priced as [pricing] (whole place) or [subs] (divided): mirror of ListingBuilder.baseMonthlyOf in
+ * the app. Older screens read this figure as the place's price, so it has to follow every price change: after a raise the cards, the
+ * map and the WhatsApp text went on showing the old, lower price.
+ */
+export function baseMonthlyOf(pricing: PricingDoc, subs: SubDoc[]): number {
+  if (subs.length === 0) return round2(monthlyEquivalent(pricing));
+  const priced = subs.filter((s) => !isPerAttendee(s) && s.pricing && lowestPriceFor(s.pricing) !== null)
+    .map((s) => monthlyEquivalent(s.pricing as PricingDoc));
+  return priced.length ? round2(Math.min(...priced)) : 0;
 }
 
 export const changeSlotPrice = onCall<ChangeSlotPriceData>(runAs("billing"), async (request) => {
@@ -179,16 +210,17 @@ export const changeSlotPrice = onCall<ChangeSlotPriceData>(runAs("billing"), asy
           { ...s, attendeeTiers: withTierPrice(tiers, ref, price) } :
           { ...s, pricing: withSlotPrice(pricing, ref, price) };
       });
-      tx.update(listingRef, { subdivisions: nextSubs, updatedAt: Date.now() });
+      tx.update(listingRef, { subdivisions: nextSubs, baseMonthlyRateUsd: baseMonthlyOf({}, nextSubs), updatedAt: Date.now() });
     } else {
-      tx.update(listingRef, { pricing: withSlotPrice(pricing, ref, price), updatedAt: Date.now() });
+      const nextPricing = withSlotPrice(pricing, ref, price);
+      tx.update(listingRef, { pricing: nextPricing, baseMonthlyRateUsd: baseMonthlyOf(nextPricing, []), updatedAt: Date.now() });
     }
 
     // 2. Bookings that use this slot: the host's decision per booking (default KEEP).
     const applied: Applied[] = [];
     for (const doc of bookingsSnap.docs) {
       const b = doc.data() as PriceBookingDoc & {
-        practitionerId?: string; displayCode?: string; priceChanges?: unknown[];
+        practitionerId?: string; displayCode?: string;
       };
       if (hasEnded(b, today) || !bookingUses(b, spaceId, pricing, ref)) continue;
       const requested = decisions?.[doc.id];
@@ -198,6 +230,7 @@ export const changeSlotPrice = onCall<ChangeSlotPriceData>(runAs("billing"), asy
       const change = {
         at: Date.now(),
         slotLabel: label,
+        slotKey: slotKeyOf(ref),
         oldPrice: round2(oldPrice),
         newPrice: price,
         mode,

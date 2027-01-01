@@ -122,7 +122,8 @@ fun AuthStepScaffold(
     ) {
         Row(modifier = Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
             if (onBack != null) {
-                IconButton(onClick = onBack, modifier = Modifier.testTag("auth_back")) {
+                // Off while a request runs, like the system back: on the sign-up form it signed out in the middle of Finish.
+                IconButton(onClick = onBack, enabled = !isBusy, modifier = Modifier.testTag("auth_back")) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = appString(Res.string.back))
                 }
             }
@@ -442,11 +443,14 @@ fun ForgotStep(email: String, onEmailChange: (String) -> Unit, isBusy: Boolean, 
 }
 
 @Composable
-fun ResetSentStep(email: String, countdownSeconds: Int, isBusy: Boolean, onResend: () -> Unit, onBackToSignIn: () -> Unit) {
+fun ResetSentStep(
+    email: String, countdownSeconds: Int, isBusy: Boolean, onResend: () -> Unit, onBackToSignIn: () -> Unit, error: String? = null
+) {
     AuthStepScaffold(
         title = appString(Res.string.check_your_email),
         subtitle = appString(Res.string.reset_sent_body_x, email),
         isBusy = isBusy,
+        error = error,
         actions = {
             ProPrimaryButton(
                 text = appString(Res.string.back_to_sign_in),

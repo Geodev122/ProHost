@@ -34,6 +34,8 @@ import androidx.compose.ui.semantics.stateDescription
 import com.example.data.model.*
 import com.example.ui.theme.Spacing
 import com.example.ui.theme.proColors
+import com.example.ui.util.AttendeePricing
+import com.example.ui.util.Bookability
 import com.example.ui.util.FloorInfo
 import com.example.ui.util.IsoDate
 import com.example.ui.util.ListingBuilder
@@ -42,14 +44,19 @@ import com.example.shared.resources.uploading
 import com.example.ui.util.ListingDefaults
 import com.example.ui.util.ListingDivisions
 import com.example.ui.util.ListingForm
+import com.example.ui.util.OpenTimes
+import com.example.ui.util.PinAddress
+import com.example.ui.util.QuickPrice
 import com.example.ui.util.RentMode
 import com.example.ui.util.UiMessages
 import com.example.util.GeoPoint
 import com.example.util.GeoPointSaver
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import com.example.shared.resources.Res
 import com.example.shared.resources.about_the_space
 import com.example.shared.resources.add
@@ -85,6 +92,7 @@ import com.example.shared.resources.done
 import com.example.shared.resources.draft_auto_saved
 import com.example.shared.resources.edit_address
 import com.example.shared.resources.edit_listing_title
+import com.example.shared.resources.end_hour_after_start
 import com.example.shared.resources.facility_operating_hours_days
 import com.example.shared.resources.floor
 import com.example.shared.resources.floor_x
@@ -170,6 +178,12 @@ private val StringSetSaver = listSaver<Set<String>, String>(
     restore = { it.toSet() }
 )
 
+/** The cards as the maps a listing is stored with, in plain lists and maps (what Android can keep across a rebuilt screen). */
+private val DivisionsSaver = Saver<List<Subdivision>, Any>(
+    save = { ListingDivisions.toSavedState(it) },
+    restore = { ListingDivisions.fromSavedState(it) }
+)
+
 /** The card type the whole place gets (it matters only once the place is split into divisions). */
 private fun wholePlaceTypeFor(type: SpaceType): Level2Type = if (type == SpaceType.PRIVATE_OFFICE) Level2Type.OFFICE else Level2Type.ROOMS
 
@@ -191,16 +205,17 @@ private fun wholePlaceTypeFor(type: SpaceType): Level2Type = if (type == SpaceTy
 fun CreateListingDialog(
     currentUser: AppUser?,
     onDismiss: () -> Unit,
-    onListingCreated: (SpaceListing) -> Unit,
+    // Publish, Save draft and Save changes wait for these to return (the buttons are busy meanwhile, so a second tap does nothing).
+    onListingCreated: suspend (SpaceListing) -> Unit,
     existingDraft: SpaceListing? = null,
-    onSaveDraft: (SpaceListing) -> Unit = {},
+    onSaveDraft: suspend (SpaceListing) -> Unit = {},
     // Edit mode: set when an existing (non-draft) listing is edited. The primary button reads "Save changes" and calls
     // this instead of onListingCreated (a straight update, not a new publish: it must not re-run the create flow's
     // package-limit gate), "Save draft" is hidden (an edit never demotes a live listing to a draft) and the listing's
     // own status is kept.
-    onListingUpdated: ((SpaceListing) -> Unit)? = null,
-    // Silent, debounced auto-save while the wizard is open (never closes the dialog or shows a message).
-    onAutoSaveDraft: (SpaceListing) -> Unit = {},
+    onListingUpdated: (suspend (SpaceListing) -> Unit)? = null,
+    // Silent, debounced auto-save while the wizard is open (never closes the dialog or shows a message); true once it is saved.
+    onAutoSaveDraft: suspend (SpaceListing) -> Boolean = { false },
     // Top-used hashtags across the platform, fetched once by the caller (ProHostViewModel.topHashtags) and filtered here
     // by prefix as the host types, so there is no per-keystroke query.
     suggestedHashtags: List<String> = emptyList(),
@@ -262,11 +277,20 @@ fun CreateListingDialog(
     // Generated up front so photos upload to their final listings/{listingId}/ path as soon as they are picked. A draft
     // keeps its own id, so "Save draft" → "Continue" → "Publish" all write the same document. Internal key only: people see
     // the server-assigned L- display code.
-    val listingId = remember { existingDraft?.id ?: ("SPC-" + com.example.util.Ids.uuid().replace("-", "").take(10).uppercase()) }
+    // Saveable with the rest: a wizard restored by Android must go on writing the same document.
+    val listingId = rememberSaveable { existingDraft?.id ?: ("SPC-" + com.example.util.Ids.uuid().replace("-", "").take(10).uppercase()) }
     var hasUserTyped by rememberSaveable { mutableStateOf(existingDraft != null) }
     // Set when the host taps Publish / Save / Save draft: a draft auto-save started after that could land after the
     // publish and turn the new listing back into a Draft. The next change clears it (a failed publish keeps the wizard open).
     var isSubmitting by remember { mutableStateOf(false) }
+    // A Publish / Save / Save draft is on its way: shown on the button, and a second tap or Close waits for it.
+    var isSaving by remember { mutableStateOf(false) }
+    fun runSave(save: suspend () -> Unit) {
+        if (isSaving) return
+        isSaving = true
+        isSubmitting = true
+        coroutineScope.launch { try { save() } finally { isSaving = false } }
+    }
     val isEditing = onListingUpdated != null
     // Anything changed since the wizard opened (set by the snapshot watcher below): closing then keeps the work (a new
     // listing or draft is saved as a draft, an edit asks before discarding).
@@ -358,10 +382,10 @@ fun CreateListingDialog(
     var petsAllowed by rememberSaveable { mutableStateOf(existingDraft?.rules?.petsAllowed ?: false) }
     var offHoursAccess by rememberSaveable { mutableStateOf(existingDraft?.rules?.offHoursAccess ?: true) }
 
-    // How the place is rented, and its cards: one card for the whole place, or one per division (ListingDivisions). Not
-    // saveable (nested config); the 3 s draft auto-save covers a process death after that window.
+    // How the place is rented, and its cards: one card for the whole place, or one per division (ListingDivisions). Saved like the
+    // rest (as the maps a listing is stored with): a wizard restored without them would auto-save an empty price over the draft.
     var rentMode by rememberSaveable(stateSaver = RentModeSaver) { mutableStateOf(ListingDivisions.modeOf(existingDraft)) }
-    var divisions by remember {
+    var divisions by rememberSaveable(stateSaver = DivisionsSaver) {
         mutableStateOf(
             existingDraft?.let { ListingDivisions.openForEditing(it, wholePlaceTypeFor(it.spaceType)) }
                 ?: listOf(
@@ -399,6 +423,30 @@ fun CreateListingDialog(
         }
     }
 
+    // Save draft or Close while photos upload: the save waits for them, or they would be left out of it.
+    var saveAfterUpload by remember { mutableStateOf(false) }
+    LaunchedEffect(isUploadingPhoto) {
+        if (!isUploadingPhoto && saveAfterUpload) {
+            saveAfterUpload = false
+            val error = photoUploadError
+            // A photo that failed is the host's to know before the wizard closes; the next tap saves without it.
+            if (error == null) saveDraftAction[0]() else UiMessages.show(error, long = true)
+        }
+    }
+
+    // Days or hours that open now get the place's one price, in every division that follows the place's hours.
+    fun changeOpenTimes(days: Set<String> = operatingDays, opens: String = openingHour, closes: String = closingHour) {
+        val before = OpenTimes(operatingDays.toList(), openingHour, closingHour)
+        val after = OpenTimes(days.toList(), opens, closes)
+        divisions = divisions.map { d ->
+            if (d.scheduleOverride != null || AttendeePricing.isPerAttendee(d)) d
+            else d.copy(pricing = QuickPrice.followOpenTimes(d.pricing, before, after))
+        }
+        operatingDays = days
+        openingHour = opens
+        closingHour = closes
+    }
+
     fun applySwitchToWhole() {
         divisions = ListingDivisions.toWhole(divisions, title, wholePlaceTypeFor(selectedSpaceType))
         wholeCapacityInput = divisions.firstOrNull()?.capacity?.toString() ?: ""
@@ -407,6 +455,11 @@ fun CreateListingDialog(
     }
     fun selectRentMode(target: RentMode) {
         if (target == rentMode) return
+        if (isUploadingPhoto) {
+            // The photos land on the card they were picked for; switching now would drop the divisions or the photos.
+            UiMessages.show(sharedText("wait_for_photos"))
+            return
+        }
         when (target) {
             RentMode.DIVIDED -> if (wholePlaceBooked) {
                 // A booked whole place can't be split: its bookings are for the place.
@@ -434,12 +487,29 @@ fun CreateListingDialog(
 
     // The one thing still missing before Publish (and before an edit can be saved) — never a silently greyed-out button.
     val roomMissingCapacity = ListingDivisions.missingCapacity(divisions)
+    val isBooked = wholePlaceBooked || dividedBooked
+    val placeSchedule = SpaceOperatingSchedule(
+        openingHour = openingHour, closingHour = closingHour, operatingDays = operatingDays.toList(), closedDates = closedDates.toList()
+    )
+    // A price nobody can book (no open day, a shift that ends before it starts, months that are over) isn't ready to publish. A
+    // booked price is read-only here, so its months can't be a reason to refuse the rest of the edit.
+    val notBookable = remember(divisions, placeSchedule, isBooked) {
+        Bookability.listingProblem(divisions, placeSchedule, IsoDate.todayIso())
+            ?.takeIf { !isBooked || (it.second != Bookability.Problem.MONTHS_PAST && it.second != Bookability.Problem.MONTHS_REVERSED) }
+    }
+    val shiftEndsBeforeStart = rentMode == RentMode.WHOLE && !wholePlaceBooked &&
+        divisions.firstOrNull()?.let { Bookability.endsBeforeStart(it.pricing, placeSchedule) } == true
     val publishBlocker: String? = when {
         // A save while photos upload would leave them out (the upload finishes after the listing is written).
         isUploadingPhoto -> appString(Res.string.uploading)
         pickedLatLng == null -> appString(Res.string.publish_needs_pin)
         rentMode == RentMode.DIVIDED && divisions.isEmpty() -> appString(Res.string.publish_needs_division)
         !ListingDivisions.hasRealPricing(divisions) -> appString(Res.string.publish_needs_price)
+        shiftEndsBeforeStart -> appString(Res.string.end_hour_after_start)
+        notBookable != null -> {
+            val why = sharedText(notBookable.second.textKey)
+            if (rentMode == RentMode.DIVIDED && notBookable.first.name.isNotBlank()) "${notBookable.first.name}: $why" else why
+        }
         // Owner, 21 Dec 2026: every space that is not rented per attendee states its maximum capacity.
         roomMissingCapacity != null ->
             if (rentMode == RentMode.DIVIDED && roomMissingCapacity.name.isNotBlank()) appString(Res.string.publish_needs_capacity_of, roomMissingCapacity.name)
@@ -449,8 +519,10 @@ fun CreateListingDialog(
     }
     fun requestClose() {
         when {
+            isSaving -> Unit // the running save closes the wizard, or says why it couldn't
+            isEditing && (hasChanges || isUploadingPhoto) -> showDiscardDialog = true
+            isUploadingPhoto -> saveDraftAction[0]()
             !hasChanges -> onDismiss()
-            isEditing -> showDiscardDialog = true
             // A new listing with neither a name nor an address has nothing worth a draft (the auto-save's own rule).
             existingDraft == null && title.isBlank() && streetAddress.isBlank() -> onDismiss()
             else -> saveDraftAction[0]() // a new listing or draft keeps the work as a draft (saved, then closed)
@@ -520,12 +592,12 @@ fun CreateListingDialog(
                       }
                       if (isEditing) {
                           // Edits save from either step, as soon as the listing is still publishable.
-                          TextButton(onClick = { saveChangesAction[0]() }, enabled = publishBlocker == null) {
+                          TextButton(onClick = { saveChangesAction[0]() }, enabled = publishBlocker == null && !isSaving) {
                               Text(appString(Res.string.save), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                           }
                       } else {
                           // Save draft: no publish gate, on either step, so a host can stop and come back.
-                          TextButton(onClick = { saveDraftAction[0]() }) {
+                          TextButton(onClick = { saveDraftAction[0]() }, enabled = !isSaving) {
                               Text(appString(Res.string.save_draft_short), style = MaterialTheme.typography.labelLarge)
                           }
                       }
@@ -592,16 +664,14 @@ fun CreateListingDialog(
                                       lookupScope = coroutineScope,
                                       onLocationConfirmed = { address ->
                                           pickedLatLng = GeoPoint(address.lat, address.lng)
-                                          val streetLine = listOf(address.street, address.area).filter { it.isNotBlank() }.joinToString(", ")
-                                          if (streetLine.isNotBlank()) streetAddress = streetLine
-                                          // A resolved pin replaces the whole place (a city left from an earlier pin would be
-                                          // wrong); a failed lookup (no country) keeps what the host typed.
-                                          if (address.country.isNotBlank()) {
-                                              city = address.city
-                                              cityEn = address.cityEn
-                                              country = address.country
-                                          }
-                                          if (address.area.isNotBlank()) district = address.area
+                                          // A resolved pin replaces the whole place (a city or street left from an earlier pin
+                                          // would be wrong); a failed lookup keeps what the host typed.
+                                          val moved = PinAddress(streetAddress, district, city, cityEn, country).movedTo(address)
+                                          streetAddress = moved.street
+                                          district = moved.district
+                                          city = moved.city
+                                          cityEn = moved.cityEn
+                                          country = moved.country
                                           if (address.countryCode == "LB") derivedGovernorate = nearestGovernorate(address.lat, address.lng)
                                           hasUserTyped = true
                                       }
@@ -708,11 +778,11 @@ fun CreateListingDialog(
                                       WizardSectionLabel(appString(Res.string.facility_operating_hours_days))
                                       OperatingScheduleEditorSection(
                                           openingHour = openingHour,
-                                          onOpeningHourChange = { openingHour = it },
+                                          onOpeningHourChange = { changeOpenTimes(opens = it) },
                                           closingHour = closingHour,
-                                          onClosingHourChange = { closingHour = it },
+                                          onClosingHourChange = { changeOpenTimes(closes = it) },
                                           selectedDays = operatingDays,
-                                          onDaysChange = { operatingDays = it },
+                                          onDaysChange = { changeOpenTimes(days = it) },
                                           weekDayOptions = weekDayOptions
                                       )
 
@@ -753,8 +823,8 @@ fun CreateListingDialog(
                                       val firstFacility = selectedFacilities.firstOrNull()
                                       val facilitySummary = when {
                                           firstFacility == null -> sharedText("no_facilities_selected")
-                                          selectedFacilities.size > 1 -> sharedText("x_x_more_selected", firstFacility, selectedFacilities.size - 1)
-                                          else -> firstFacility
+                                          selectedFacilities.size > 1 -> sharedText("x_x_more_selected", localizedLabel(firstFacility), selectedFacilities.size - 1)
+                                          else -> localizedLabel(firstFacility)
                                       }
                                       Surface(
                                           color = MaterialTheme.colorScheme.surfaceVariant,
@@ -1010,7 +1080,9 @@ fun CreateListingDialog(
                       if (pickedLatLng != null) return null
                       if (streetAddress.isBlank()) return null
                       val fullAddress = listOf(streetAddress, city, country).filter { it.isNotBlank() }.joinToString(", ")
-                      return com.example.util.Geocoding.require().forward(fullAddress, "en")?.let { GeoPoint(it.latitude, it.longitude) }
+                      // Without internet some phones never answer: the save must not wait for it.
+                      return withTimeoutOrNull(6_000L) { com.example.util.Geocoding.require().forward(fullAddress, "en") }
+                          ?.let { GeoPoint(it.latitude, it.longitude) }
                   }
 
                   // Any change to what would be saved marks the wizard changed. drop(1) skips the first snapshot (reopening a
@@ -1021,17 +1093,18 @@ fun CreateListingDialog(
                           .collect { hasChanges = true; hasUserTyped = true; isSubmitting = false }
                   }
                   // Silent draft auto-save, 3 s after the last change, once there is something worth keeping.
-                  LaunchedEffect(Unit) {
+                  // An edit is never saved by itself, so it gets no caption either.
+                  if (!isEditing) LaunchedEffect(Unit) {
                       snapshotFlow { buildListing(ListingStatus.DRAFT) }
                           .drop(1)
                           .debounce(3000)
                           .distinctUntilChanged()
-                          .collect { draft ->
+                          .collectLatest { draft ->
                               // The host's own name or address, not the built title (that falls back to "<city> <category>",
                               // so a category tap alone used to save a junk draft).
-                              if (!isSubmitting && hasUserTyped && (title.isNotBlank() || streetAddress.isNotBlank())) {
-                                  onAutoSaveDraft(draft)
-                                  lastAutoSavedAtMillis = com.example.util.nowMillis()
+                              if (!isSubmitting && !isSaving && hasUserTyped && (title.isNotBlank() || streetAddress.isNotBlank())) {
+                                  // The caption says what the save answered, not that it was started.
+                                  lastAutoSavedAtMillis = if (onAutoSaveDraft(draft)) com.example.util.nowMillis() else null
                               }
                           }
                   }
@@ -1069,16 +1142,17 @@ fun CreateListingDialog(
 
                       // The header's "Save" (edit mode) runs this.
                       saveChangesAction[0] = {
-                          isSubmitting = true
-                          coroutineScope.launch {
+                          runSave {
                               val fallback = resolveFallbackGeocode()
                               onListingUpdated?.invoke(buildListing(existingDraft?.status ?: ListingStatus.ACTIVE, fallback))
                           }
                       }
                       // The header's "Save draft" runs this.
                       saveDraftAction[0] = {
-                          isSubmitting = true
-                          coroutineScope.launch {
+                          if (isUploadingPhoto) {
+                              saveAfterUpload = true
+                              UiMessages.show(sharedText("save_waits_for_photos"), long = true)
+                          } else runSave {
                               val fallback = resolveFallbackGeocode()
                               onSaveDraft(buildListing(ListingStatus.DRAFT, fallback))
                           }
@@ -1092,15 +1166,15 @@ fun CreateListingDialog(
                               } else if (onListingUpdated != null) {
                                   saveChangesAction[0]()
                               } else {
-                                  isSubmitting = true
-                                  coroutineScope.launch {
+                                  runSave {
                                       val fallback = resolveFallbackGeocode()
                                       onListingCreated(buildListing(ListingStatus.ACTIVE, fallback))
                                   }
                               }
                           },
                           modifier = Modifier.weight(1f),
-                          enabled = if (currentStep < totalSteps - 1) {
+                          isLoading = isSaving && currentStep == totalSteps - 1,
+                          enabled = if (isSaving) false else if (currentStep < totalSteps - 1) {
                               // The pin is needed before Divisions too: otherwise a host could price everything and only then
                               // find Publish blocked by step 1.
                               (title.isNotBlank() || streetAddress.isNotBlank()) && pickedLatLng != null
@@ -1281,7 +1355,8 @@ private fun FacilityPickerDialog(
     var newFacilityInput by remember { mutableStateOf("") }
 
     val filtered = remember(facilities, query) {
-        facilities.filter { it.contains(query, ignoreCase = true) }
+        // Shown in the app's language, so a host may search in either.
+        facilities.filter { it.contains(query, ignoreCase = true) || localizedLabel(it).contains(query, ignoreCase = true) }
     }
 
     Dialog(
@@ -1338,7 +1413,7 @@ private fun FacilityPickerDialog(
                                     }
                                 )
                                 Spacer(modifier = Modifier.width(Spacing.sm))
-                                Text(facility, style = MaterialTheme.typography.bodyMedium)
+                                Text(localizedLabel(facility), style = MaterialTheme.typography.bodyMedium)
                             }
                         }
                     }

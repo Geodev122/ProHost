@@ -46,6 +46,7 @@ final class AppleSignInBridgeImpl: NSObject, AppleSignInBridge, ASAuthorizationC
             let controller = ASAuthorizationController(authorizationRequests: [request])
             controller.delegate = self
             controller.presentationContextProvider = self
+            self.controller = controller
             controller.performRequests()
         }
     }
@@ -53,6 +54,7 @@ final class AppleSignInBridgeImpl: NSObject, AppleSignInBridge, ASAuthorizationC
     func authorizationController(controller: ASAuthorizationController, didCompleteWithAuthorization authorization: ASAuthorization) {
         if let done = revokeDone {
             revokeDone = nil
+            self.controller = nil
             guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential,
                   let data = credential.authorizationCode, let code = String(data: data, encoding: .utf8) else {
                 return done.finished(outcome: Self.failed)
@@ -75,6 +77,7 @@ final class AppleSignInBridgeImpl: NSObject, AppleSignInBridge, ASAuthorizationC
         let cancelled = (error as? ASAuthorizationError)?.code == .canceled
         if let done = revokeDone {
             revokeDone = nil
+            self.controller = nil
             return done.finished(outcome: cancelled ? Self.cancelled : Self.failed)
         }
         finish(AppleSignInReply(idToken: nil, givenName: nil, familyName: nil, cancelled: cancelled,

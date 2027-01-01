@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.data.auth.toUserMessage
 import com.example.data.model.*
 import com.example.ui.components.*
 import com.example.ui.theme.*
@@ -206,7 +207,7 @@ fun SpecialistProfileScreen(
         // =========================================================================
         // 7. COMPACT APP VERSION & UPDATE CHECK
         // =========================================================================
-        var updateState by remember { mutableStateOf(UpdateState.UP_TO_DATE) }
+        var updateState by remember { mutableStateOf(UpdateState.IDLE) }
         LaunchedEffect(inAppUpdateManager) {
             inAppUpdateManager?.updateState?.collect { updateState = it }
         }
@@ -239,20 +240,13 @@ fun SpecialistProfileScreen(
                     val fcmAlertsForWelcome by viewModel.fcmAlerts.collectAsState()
                     val bookingsForWelcome by viewModel.practitionerBookings.collectAsState()
 
-                    fun daysUntil(dateStr: String): Long? {
-                        if (dateStr.isBlank()) return null
-                        val target = com.example.ui.util.parseMillisDate(dateStr, "yyyy-MM-dd", "en-US") ?: return null
-                        val diffMs = target - com.example.util.nowMillis()
-                        return diffMs / (24 * 60 * 60 * 1000)
-                    }
-
                     val latestRelevantAlert = fcmAlertsForWelcome
                         .filter { !it.isRead && (it.category == "BOOKING_UPDATE" || it.category == "PAYMENT_REMINDER") }
                         .maxByOrNull { it.timestamp }
 
                     val nearestUpcomingBooking = bookingsForWelcome
                         .filter { it.status == BookingRequestStatus.ACCEPTED }
-                        .mapNotNull { booking -> daysUntil(booking.startDate)?.let { booking to it } }
+                        .mapNotNull { booking -> com.example.ui.util.IsoDate.daysFromToday(booking.startDate)?.let { booking to it } }
                         .filter { it.second >= 0 }
                         .minByOrNull { it.second }
 
@@ -263,9 +257,9 @@ fun SpecialistProfileScreen(
                         nearestUpcomingBooking != null -> {
                             val (booking, days) = nearestUpcomingBooking
                             when {
-                                days == 0L -> sharedText("your_booking_at_x_starts_today", booking.spaceTitle)
-                                days == 1L -> sharedText("your_booking_at_x_starts_tomorrow", booking.spaceTitle)
-                                else -> sharedText("your_booking_at_x_starts_in_x_days", booking.spaceTitle, days)
+                                days == 0 -> sharedText("your_booking_at_x_starts_today", booking.spaceTitle)
+                                days == 1 -> sharedText("your_booking_at_x_starts_tomorrow", booking.spaceTitle)
+                                else -> sharedPlural("booking_starts_in_n_days", days, booking.spaceTitle, days)
                             }
                         }
                         pendingCount > 0 -> sharedPlural("requests_awaiting_host", pendingCount, pendingCount)
@@ -390,7 +384,7 @@ fun SpecialistProfileScreen(
                                 trailingBelow = !user.isVerified,
                                 trailingContent = {
                                     if (user.isVerified) VerifiedMark(size = 24.dp)
-                                    else ProStatusBadge(ProBadgeType.CUSTOM_WARNING, customText = sharedText("pending_review"))
+                                    else ProStatusBadge(ProBadgeType.CUSTOM_WARNING, customText = sharedText("email_not_confirmed"))
                                 }
                             )
 
@@ -447,7 +441,7 @@ fun SpecialistProfileScreen(
                                     ) {
                                         ProMetricTile(
                                             title = appString(Res.string.active_listings),
-                                            value = "${ownerActiveListings.size}",
+                                            value = "${ownerActiveListings.count { it.status == ListingStatus.ACTIVE }}",
                                             subtitle = appString(Res.string.commercial_units_live),
                                             icon = Icons.Default.HomeWork,
                                             iconTint = MaterialTheme.colorScheme.secondary,
@@ -455,7 +449,7 @@ fun SpecialistProfileScreen(
                                         )
                                         ProMetricTile(
                                             title = appString(Res.string.tenant_inquiries),
-                                            value = "${ownerIncomingRequests.size}",
+                                            value = "${com.example.ui.util.HostStats.shownRequests(ownerIncomingRequests)}",
                                             subtitle = appString(Res.string.applications_received),
                                             icon = Icons.Default.Inbox,
                                             iconTint = MaterialTheme.colorScheme.primary,
@@ -615,14 +609,16 @@ fun SpecialistProfileScreen(
                                 tint = MaterialTheme.colorScheme.primary
                             )
                             Text(
-                                text = "v${com.example.util.AppInfo.versionName} • ${when (updateState) {
+                                text = listOfNotNull("v${com.example.util.AppInfo.versionName}", when (updateState) {
                                 UpdateState.CHECKING -> appString(Res.string.update_checking)
                                 UpdateState.UPDATE_AVAILABLE_FLEXIBLE, UpdateState.UPDATE_AVAILABLE_IMMEDIATE -> appString(Res.string.update_available_short)
                                 UpdateState.DOWNLOADING -> appString(Res.string.update_downloading)
                                 UpdateState.DOWNLOADED -> appString(Res.string.update_ready_to_install)
                                 UpdateState.FAILED -> appString(Res.string.update_check_failed)
-                                else -> appString(Res.string.prohost_up_to_date)
-                            }}",
+                                UpdateState.UP_TO_DATE -> appString(Res.string.prohost_up_to_date)
+                                // Not checked (iPhone: the App Store updates the app), so nothing is claimed.
+                                UpdateState.IDLE -> null
+                            }).joinToString(" • "),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -642,7 +638,7 @@ fun SpecialistProfileScreen(
                                         inAppUpdateManager.checkForAppUpdate(preferImmediate = false)
                                         UiMessages.show(sharedText("checking_google_play_for_updates"))
                                     } else {
-                                        UiMessages.show(sharedText("prohost_vx_is_up_to_date", com.example.util.AppInfo.versionName))
+                                        UiMessages.show(sharedText("version_x_updates_from_app_store", com.example.util.AppInfo.versionName))
                                     }
                                 },
                                 compact = true
@@ -815,15 +811,17 @@ fun SpecialistProfileScreen(
                             else appString(Res.string.your_profile_is_deleted_permanently),
                             style = MaterialTheme.typography.bodyMedium
                         )
-                        if (user.ownerPackageId != null) {
+                        val cancelStore = com.example.data.billing.StoreBrand.storeToCancelIn(user.entitlementSource, user.ownerPackageId, billingStatus = user.billingStatus)
+                        if (cancelStore != null) {
                             val activity = com.example.ui.components.rememberPurchaseHost()
                             Text(
-                                appString(Res.string.cancel_your_google_play_subscription_first),
+                                if (cancelStore == com.example.data.billing.AppStoreKind.APP_STORE) sharedText("cancel_your_app_store_subscription_first")
+                                else appString(Res.string.cancel_your_google_play_subscription_first),
                                 color = MaterialTheme.colorScheme.error,
                                 style = MaterialTheme.typography.bodySmall
                             )
                             if (activity != null) {
-                                TextButton(onClick = { viewModel.platformBilling.openManageSubscriptions(activity, user.ownerPackageId) }) {
+                                TextButton(onClick = { viewModel.platformBilling.openManageSubscriptions(activity, com.example.data.billing.PlayCatalog.productOf(com.example.data.billing.PlayCatalog.tierOf(user.ownerPackageId))) }) {
                                     Text(appString(Res.string.manage_subscription))
                                 }
                             }
@@ -840,11 +838,7 @@ fun SpecialistProfileScreen(
                                 isDeletingAccount = false
                                 showDeleteConfirmation = false
                                 result.exceptionOrNull()?.takeIf { it !is com.example.data.auth.AccountDeletionCancelled }?.let { error ->
-                                    UiMessages.show(com.example.util.friendlyErrorMessage(
-                                            error,
-                                            sharedText("couldn_t_delete_your_account_please_try_ag")
-                                        ),
-                                        long = true)
+                                    UiMessages.show(error.toUserMessage(sharedText("couldn_t_delete_your_account_please_try_ag")), long = true)
                                 }
                                 // On success the screen unmounts on its own: currentUser
                                 // becomes null once repository.logout() runs inside

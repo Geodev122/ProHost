@@ -34,7 +34,7 @@ export function lowestPriceFor(pricing: unknown): UnitPrice | null {
   let amount: number | null = null;
   switch (type) {
     case "HOURLY": amount = minOf(Object.values(obj(obj(p.hourly).cellPrices)).map(pos)); break;
-    case "SHIFT_BASED": amount = minOf((Array.isArray(obj(p.shiftBased).shifts) ? obj(p.shiftBased).shifts as unknown[] : []).map((s) => pos(obj(s).price))); break;
+    case "SHIFT_BASED": amount = minOf((Array.isArray(obj(p.shiftBased).shifts) ? obj(p.shiftBased).shifts as unknown[] : []).map((s) => (obj(s).isUnavailable === true ? null : pos(obj(s).price)))); break;
     case "DAY_BASED": amount = minOf(Object.values(obj(obj(p.dayBased).distribution)).map((d) => pos(obj(d).price))); break;
     default: amount = pos(obj(p.monthly).rateUsd);
   }

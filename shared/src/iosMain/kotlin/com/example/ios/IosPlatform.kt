@@ -33,8 +33,8 @@ object IosPlatform {
 
     /** StoreKit 2 for the Premium page: every ProHostViewModel gets an [IosAppBilling] over [bridge]. */
     fun installStoreKit(bridge: StoreKitBridge) {
-        com.example.ui.viewmodel.BillingDefaults.create = { scope, repository, currentUser, _ ->
-            IosAppBilling(bridge, scope, repository, currentUser)
+        com.example.ui.viewmodel.BillingDefaults.create = { scope, repository, currentUser, pendingDraft ->
+            IosAppBilling(bridge, scope, repository, currentUser, pendingDraft)
         }
     }
 
@@ -140,6 +140,9 @@ object IosPlatform {
     fun installGoogleSignIn(bridge: GoogleSignInBridge) {
         googleSignIn = bridge
     }
+
+    /** Swift `ConnectivityWatch`: true while the phone has no connection at all. */
+    fun connectionChanged(offline: Boolean) = com.example.util.Connectivity.report(offline)
 
     private var seamsInstalled = false
 

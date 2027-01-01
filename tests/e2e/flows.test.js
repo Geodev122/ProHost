@@ -319,6 +319,98 @@ test("a Pro Host creates a draft and publishes it through the rules; the server 
   assert.match(edited.displayCode || "", /^L-/, "server-owned fields the save did not send stay");
 });
 
+// The query the app's Explore runs (FirestoreService / IosSeams `exploreListings`), as another signed-in person, through the rules.
+async function exploreAs(token) {
+  const eq = (field, value) => ({ fieldFilter: { field: { fieldPath: field }, op: "EQUAL", value: firestoreValue(value) } });
+  const res = await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/v1/projects/${PROJECT}/databases/(default)/documents:runQuery`, {
+    method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ structuredQuery: {
+      from: [{ collectionId: "workspace_listings" }],
+      where: { compositeFilter: { op: "AND", filters: [eq("status", "ACTIVE"), eq("isOwnerSuspended", false), eq("isOwnerPackageLapsed", false)] } },
+      limit: 500,
+    } }),
+  });
+  const body = await res.json();
+  assert.equal(res.status, 200, JSON.stringify(body).slice(0, 300));
+  return body.filter((r) => r.document).map((r) => r.document.name.split("/").pop());
+}
+
+test("a newly published place is found in Explore by another professional (app 1.0.59+ sends no server flags)", async () => {
+  const OWNER = "e2e-explore-host";
+  await db.collection("user_profiles").doc(OWNER).set({ role: "PRO_HOST", fullName: "explore host", email: `${OWNER}@e2e.test`, phone: "", ownerPackageId: "pro-montly" });
+  const save = listingSaver(await idTokenFor(OWNER, "PRO_HOST"));
+  const seeker = await idTokenFor("e2e-explore-seeker", "SPECIALIST");
+  const vector = JSON.parse(readFileSync(new URL("../vectors/listing-owner-write.json", import.meta.url), "utf8"));
+  const draft = (ID) => ({ ...vector.ownerWrite, id: ID, ownerId: OWNER, updatedAt: Date.now() });
+  assert.equal(await save("E2E-EXPLORE-1", draft("E2E-EXPLORE-1")), 200, "draft");
+  assert.ok(!(await exploreAs(seeker)).includes("E2E-EXPLORE-1"), "a draft never shows");
+  assert.equal(await save("E2E-EXPLORE-1", { ...draft("E2E-EXPLORE-1"), status: "ACTIVE" }), 200, "Publish");
+  await waitFor("the new place in Explore", async () => (await exploreAs(seeker)).includes("E2E-EXPLORE-1"));
+
+  // A draft that existed before the server stamped the flags: publishing it makes it visible too.
+  const OLD = "E2E-EXPLORE-OLD";
+  assert.equal(await save(OLD, draft(OLD)), 200, "draft");
+  await waitFor("the creation trigger", async () => (await db.collection("workspace_listings").doc(OLD).get()).data()?.createdAtMillis);
+  await new Promise((r) => setTimeout(r, 1500));
+  const { FieldValue } = require("firebase-admin/firestore");
+  await db.collection("workspace_listings").doc(OLD).update({ isOwnerSuspended: FieldValue.delete(), isOwnerPackageLapsed: FieldValue.delete() });
+  assert.equal(await save(OLD, { ...draft(OLD), status: "ACTIVE" }), 200, "Publish");
+  await waitFor("the old draft in Explore", async () => (await exploreAs(seeker)).includes(OLD));
+});
+
+test("a host whose Premium was given by an admin publishes a place, and others find it in Explore", async () => {
+  const seeker = await idTokenFor("e2e-explore-seeker", "SPECIALIST");
+  const admin = await idTokenFor("e2e-grant-admin", "ADMIN");
+  const vector = JSON.parse(readFileSync(new URL("../vectors/listing-owner-write.json", import.meta.url), "utf8"));
+  for (const tier of ["unlimited", "single"]) {
+    const OWNER = `e2e-granted-${tier}`;
+    const ID = `E2E-GRANTED-${tier.toUpperCase()}`;
+    await db.collection("user_profiles").doc(OWNER).set({ role: "SPECIALIST", fullName: "granted host", email: `${OWNER}@e2e.test`, phone: "" });
+    await idTokenFor(OWNER, "SPECIALIST");
+    const granted = await callable("forceProHostUpgrade", admin, { targetUid: OWNER, tier, sendEmail: false });
+    assert.ok(granted.result, `grant ${tier}: ${JSON.stringify(granted)}`);
+    assert.equal((await auth.getUser(OWNER)).customClaims?.role, "PRO_HOST", "the account is a host");
+    const save = listingSaver(await idTokenFor(OWNER, "PRO_HOST"));
+    const draft = { ...vector.ownerWrite, id: ID, ownerId: OWNER, updatedAt: Date.now() };
+    assert.equal(await save(ID, draft), 200, `${tier}: draft`);
+    assert.equal(await save(ID, { ...draft, status: "ACTIVE", updatedAt: Date.now() }), 200, `${tier}: Publish`);
+    await waitFor(`${tier}: the place in Explore`, async () => (await exploreAs(seeker)).includes(ID));
+    await new Promise((r) => setTimeout(r, 2000));
+    const after = (await db.collection("workspace_listings").doc(ID).get()).data();
+    assert.equal(after.status, "ACTIVE", `${tier}: still live; reasons: ${JSON.stringify(after.publishBlockedReasons)}`);
+  }
+});
+
+test("a place nobody can book goes back to Drafts and the host is told why; a refused save reaches the admins once", async () => {
+  const OWNER = "e2e-refused-host";
+  const ADMIN = "e2e-refused-admin";
+  await db.collection("user_profiles").doc(OWNER).set({ role: "PRO_HOST", fullName: "refused host", email: `${OWNER}@e2e.test`, phone: "", ownerPackageId: "pro-montly" });
+  await db.collection("user_profiles").doc(ADMIN).set({ role: "ADMIN", fullName: "admin", email: `${ADMIN}@e2e.test`, phone: "" });
+  const token = await idTokenFor(OWNER, "PRO_HOST");
+  const save = listingSaver(token);
+  const vector = JSON.parse(readFileSync(new URL("../vectors/listing-owner-write.json", import.meta.url), "utf8"));
+  const ID = "E2E-NOT-BOOKABLE";
+  const over = { strategyType: "MONTHLY", monthly: { rateUsd: 300, fromMonth: 1, fromYear: 2025, isIndefinite: false, toMonth: 2, toYear: 2025, excludedRanges: [] } };
+  const draft = { ...vector.ownerWrite, id: ID, ownerId: OWNER, title: "Past months", updatedAt: Date.now() };
+  draft.subdivisions = draft.subdivisions.map((d) => ({ ...d, pricing: over }));
+  assert.equal(await save(ID, draft), 200);
+  assert.equal(await save(ID, { ...draft, status: "ACTIVE", updatedAt: Date.now() }), 200);
+  const back = await waitFor("back to Drafts", async () => {
+    const d = (await db.collection("workspace_listings").doc(ID).get()).data();
+    return d.status === "DRAFT" && (d.publishBlockedReasons || []).length && d;
+  });
+  assert.deepEqual(back.publishBlockedReasons, ["No time can be booked. Check the open days, hours and months."]);
+  const told = await waitFor("the host's notification", hasNotification(OWNER, "isn't published"));
+  assert.equal(told.targetTab, "manage_listings");
+  // The app reports a refused save; the admins get one push, however many times the wizard tries.
+  for (let i = 0; i < 3; i++) {
+    const r = await callable("recordClientAuditLog", token, { actionType: "LISTING_SAVE_FAILED", details: `step=publish code=PERMISSION_DENIED listing=${ID}`, severity: "WARN" });
+    assert.ok(r.result, JSON.stringify(r));
+  }
+  await waitFor("the admin's notification", hasNotification(ADMIN, "couldn't save a place"));
+  assert.equal((await notifications(ADMIN)).filter((n) => n.title.includes("couldn't save a place")).length, 1);
+});
+
 test("a sales agent's draft: the host publishes it as an ordinary save, and the server stamps the approval once", async () => {
   const OWNER = "e2e-agent-host";
   await db.collection("user_profiles").doc(OWNER).set({ role: "PRO_HOST", fullName: "agent host", email: `${OWNER}@e2e.test`, phone: "", ownerPackageId: "pro-montly" });
@@ -425,6 +517,30 @@ test("admin free grant: 1 listing limits publishing, Unlimited lifts it, the ema
   assert.equal(p.ownerPackageId, "admin_forced");
   assert.equal(p.ownerListingLimit, undefined, "Unlimited grant has no listing limit");
   assert.equal(r.emailQueued, false);
+});
+
+test("deleting a place: its renters are told once, the host isn't told that they withdrew, and saved rooms are cleaned", async () => {
+  const PLACE = "E2E-DELETED";
+  const OWNER = "e2e-delete-host";
+  const RENTER = "e2e-delete-renter";
+  const SAVER = "e2e-delete-saver";
+  for (const [uid, role, extra] of [[OWNER, "PRO_HOST", {}], [RENTER, "SPECIALIST", { appLanguage: "ar" }], [SAVER, "SPECIALIST", { savedSpaceIds: [`${PLACE}#SUB-1`, "OTHER#SUB-1"] }]]) {
+    await db.collection("user_profiles").doc(uid).set({ role, fullName: uid, email: `${uid}@e2e.test`, phone: "", ...extra });
+  }
+  await db.collection("workspace_listings").doc(PLACE).set({ ownerId: OWNER, title: "Gone clinic", status: "DRAFT", subdivisions: [{ id: "SUB-1", name: "Room A" }, { id: "SUB-2", name: "Room B" }] });
+  await db.collection("booking_requests").doc("E2E-DEL-1").set({ ...booking("E2E-DEL-1", RENTER), spaceId: PLACE, ownerId: OWNER, status: "PENDING" });
+  await waitFor("the request reached the host", async () => (await notifications(OWNER)).length > 0);
+  await db.collection("workspace_listings").doc(PLACE).delete();
+  const removed = await waitFor("the renter's notification", hasNotification(RENTER, "أُزيل الإعلان"));
+  assert.match(removed.body, /Gone clinic/);
+  await waitFor("saved rooms cleaned", async () => {
+    const left = (await db.collection("user_profiles").doc(SAVER).get()).data().savedSpaceIds;
+    return left.length === 1 && left[0] === "OTHER#SUB-1";
+  });
+  await new Promise((r) => setTimeout(r, 3000));
+  assert.equal((await db.collection("booking_requests").doc("E2E-DEL-1").get()).data().status, "CANCELLED");
+  assert.equal((await notifications(OWNER)).filter((n) => /withdrawn/i.test(n.title)).length, 0, "the host isn't told that the specialist withdrew");
+  assert.equal((await notifications(RENTER)).filter((n) => !/Accepted/.test(n.title)).length, 1, "one message for the renter");
 });
 
 test("blocking someone closes the pair's pending requests (neutral reason)", async () => {

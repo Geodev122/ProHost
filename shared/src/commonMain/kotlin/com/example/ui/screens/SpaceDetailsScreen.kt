@@ -43,8 +43,8 @@ import androidx.compose.ui.unit.sp
 import com.example.data.model.*
 import com.example.ui.components.*
 import com.example.ui.theme.*
-import com.example.ui.util.BookingRecurrence
 import com.example.ui.util.RentableSlot
+import com.example.ui.util.RentalsTab
 import com.example.ui.util.SpaceCalculationUtils
 import com.example.ui.viewmodel.ProHostViewModel
 import com.example.util.ShareLinks
@@ -67,7 +67,6 @@ import com.example.shared.resources.private_studio_office
 import com.example.shared.resources.remove_from_saved
 import com.example.shared.resources.rental_options
 import com.example.shared.resources.request_sent
-import com.example.shared.resources.residents
 import com.example.shared.resources.save
 import com.example.shared.resources.share
 import com.example.shared.resources.share_listing
@@ -79,7 +78,7 @@ import com.example.shared.resources.the_host_has_been_notified_you_ll_get_a_pu
 import com.example.shared.resources.this_host_is_on_verification_process_their
 import com.example.shared.resources.up_to_x
 import com.example.shared.resources.view_request
-import com.example.shared.resources.x_amenities_included
+import com.example.shared.resources.n_amenities_included
 import com.example.shared.resources.your_in_app_rental_request_x
 import com.example.ui.util.appPlural
 import com.example.ui.util.appString
@@ -135,27 +134,12 @@ fun SpaceDetailsScreen(
         }
     }
 
-    // Seeded from the real, live pricing config (SpaceCalculationUtils.buildAllSlotsForSpace)
-    // instead of the legacy rentalFormulas list — see SpaceDetailsScreenContent's
-    // "Renting Options" card, which drives this same selection with real slots.
-    var selectedFormula by remember(liveSpace.id) {
-        mutableStateOf<RentalFormula?>(
-            SpaceCalculationUtils.buildAllSlotsForSpace(liveSpace).firstOrNull()?.let { slot ->
-                // Every strategy prices under a single FLAT key now — Shift-Based
-                // (item 7b) and Day-Based (this session) both retired their 3-tier
-                // recurrence maps, so there's no "prefer weekly" choice left to make.
-                SpaceCalculationUtils.representativeFormula(listOf(slot), BookingRecurrence.FLAT)
-            }
-        )
-    }
     SpaceDetailsScreenContent(
         space = liveSpace,
         viewModel = viewModel,
         acceptedBookings = acceptedBookings,
         myRequestsForThisSpace = myRequestsForThisSpace,
-        selectedFormula = selectedFormula,
         currentUserRole = currentUser?.role,
-        onSelectFormula = { selectedFormula = it },
         onWhatsAppClick = {
             // General inquiry about the listing (not tied to one room or price).
             viewModel.launchWhatsAppInquiry(liveSpace)
@@ -194,9 +178,7 @@ fun SpaceDetailsScreenContent(
     viewModel: ProHostViewModel,
     acceptedBookings: List<RentalBookingRequest>,
     myRequestsForThisSpace: List<RentalBookingRequest>,
-    selectedFormula: RentalFormula?,
     currentUserRole: UserRole?,
-    onSelectFormula: (RentalFormula) -> Unit,
     onWhatsAppClick: () -> Unit,
     onShareClick: () -> Unit,
     onCopyLinkClick: () -> Unit = {},
@@ -245,6 +227,9 @@ fun SpaceDetailsScreenContent(
     val showSendConfirmState = remember { mutableStateOf(false) }
     var showSendConfirm by showSendConfirmState
     var isSendingSlotRequest by remember { mutableStateOf(false) }
+    // Why the last Send didn't go through. Shown inside the confirm window: the page's own snackbar is hidden behind the sheet.
+    var sendProblem by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(showSendConfirm) { sendProblem = null }
     // Photo + verified phone are checked in place (RequirementsSheet) when Request is tapped;
     // the selected slots stay put and the confirm step opens once both are done.
     var showRequirements by remember { mutableStateOf(false) }
@@ -265,12 +250,8 @@ fun SpaceDetailsScreenContent(
     // single source both the Renting Options cards and the Check Availability sheet
     // below read from, so they can never disagree.
     val availableSlots = remember(liveSpace) { SpaceCalculationUtils.buildAllSlotsForSpace(liveSpace) }
-    val strategyPreviewGroups = remember(availableSlots) {
-        availableSlots.mapNotNull { slot -> slot.strategyType?.let { type -> type to slot } }
-            .groupBy({ (type, _) -> type }, { (_, slot) -> slot })
-            .toList()
-            .sortedBy { (type, _) -> type.ordinal }
-    }
+    // "Full" and "occupied" now: only bookings that cover today. A monthly rental starting in June must not close the room in January.
+    val bookingsNow = remember(acceptedBookings) { com.example.ui.util.ListingAvailability.holdingToday(acceptedBookings) }
 
     // The single way to choose a room. The folder tabs (page and availability sheet),
     // the Explore deep link and the card buttons all come through here, so the page,
@@ -284,15 +265,6 @@ fun SpaceDetailsScreenContent(
             monthlyStart = null
             monthlyMonths = 1
         }
-        // Show the room's lowest per-slot price on the bottom strip, not the sum of every
-        // open slot — representativeFormula sums whatever it's given, so pass one slot.
-        val cheapestSlot = availableSlots
-            .filter { it.sourceFormulaId == sub.id }
-            .minByOrNull { it.pricesByRecurrence[BookingRecurrence.FLAT] ?: Double.MAX_VALUE }
-        val formula = cheapestSlot?.let {
-            SpaceCalculationUtils.representativeFormula(listOf(it), BookingRecurrence.FLAT)
-        }
-        if (formula != null) onSelectFormula(formula)
         if (selectedSubdivisionId != sub.id) com.example.analytics.AnalyticsTracker.selectRoom(liveSpace, sub)
         selectedSubdivisionId = sub.id
         if (panelState != null) availabilityPanelState = panelState
@@ -346,12 +318,20 @@ fun SpaceDetailsScreenContent(
         // No TopAppBar — back/save/share are overlaid on the fullscreen hero instead.
         bottomBar = {
             if (!showAvailabilityPanel) {
-                val stripSub = liveSpace.subdivisions.firstOrNull { it.id == selectedSubdivisionId }
-                val openSlotCount = availableSlots.count {
+                // A divided place always shows one room (the first until the choice below is made), never a mix.
+                val stripSub = liveSpace.subdivisions.firstOrNull { it.id == selectedSubdivisionId } ?: liveSpace.subdivisions.firstOrNull()
+                val stripPricing = stripSub?.pricing ?: liveSpace.pricing
+                val stripMonthly = stripPricing.strategyType == RentalStrategyType.MONTHLY
+                val openSlotCount = if (stripMonthly) {
+                    // A monthly room is rented whole: free or not today, never a count of its opening days.
+                    if (bookingsNow.any { com.example.ui.util.ListingAvailability.holds(it, liveSpace.id, stripSub?.id) }) 0 else 1
+                } else availableSlots.count {
                     (stripSub == null || it.sourceFormulaId == stripSub.id) &&
-                        !SpaceCalculationUtils.isSlotLocked(it, liveSpace.id, acceptedBookings)
+                        !SpaceCalculationUtils.isSlotLocked(it, liveSpace.id, bookingsNow)
                 }
-                val (fallbackPrice, fallbackUnit) = remember(liveSpace) { SpaceCalculationUtils.lowestPriceSummary(liveSpace) }
+                // The price of the room the bar names, read live (it used to keep the previous room's when this one had no slots this month).
+                val stripPrice = com.example.ui.util.ListingPrice.lowest(stripPricing)
+                    ?: SpaceCalculationUtils.findLowestConfiguredPrice(liveSpace).takeIf { stripSub == null }
                 // A per-attendee room's slot prices are availability markers; its real
                 // price is per person for the whole booking.
                 val stripAttendeeSub = stripSub?.takeIf { com.example.ui.util.AttendeePricing.isPerAttendee(it) }
@@ -361,16 +341,18 @@ fun SpaceDetailsScreenContent(
                 DetailsBookingBar(
                     roomName = stripSub?.name,
                     showAvailability = isSpecialistViewer,
-                    hasSchedule = availableSlots.any { stripSub == null || it.sourceFormulaId == stripSub.id },
+                    hasSchedule = if (stripMonthly) com.example.ui.util.ListingAvailability.monthlyOffered(stripPricing)
+                        else availableSlots.any { stripSub == null || it.sourceFormulaId == stripSub.id },
                     openSlotCount = openSlotCount,
-                    priceUsd = stripPerPerson ?: selectedFormula?.rateUsd ?: fallbackPrice,
+                    isMonthly = stripMonthly,
+                    priceUsd = if (stripAttendeeSub != null) stripPerPerson ?: 0.0 else stripPrice?.amount ?: 0.0,
                     pricePrefix = if (stripAttendeeSub != null) appString(Res.string.price_from_prefix) else "",
                     priceUnit = if (stripAttendeeSub != null) {
                         SpaceCalculationUtils.PER_PERSON_UNIT
                     } else {
-                        selectedFormula?.let { SpaceCalculationUtils.rateUnitLabel(it.type) } ?: fallbackUnit
+                        stripPrice?.unitLabel ?: SpaceCalculationUtils.strategyUnitLabel(stripPricing.strategyType)
                     },
-                    formulaName = selectedFormula?.type?.displayName?.let { localizedLabel(it) } ?: sharedText("full_month_2"),
+                    formulaName = localizedLabel(SpaceCalculationUtils.legacyFormulaType(stripPricing.strategyType).displayName),
                     isPreview = currentUserRole == UserRole.PRO_HOST || currentUserRole == UserRole.ADMIN,
                     onOpenAvailability = { availabilityPanelState = "full" }
                 )
@@ -458,14 +440,17 @@ fun SpaceDetailsScreenContent(
                                         modifier = Modifier.size(21.dp)
                                     )
                                 }
-                                Box(
-                                    Modifier
-                                        .width(1.dp)
-                                        .height(20.dp)
-                                        .background(MaterialTheme.colorScheme.outlineVariant)
-                                )
-                                IconButton(onClick = { showShareMenu = true }, modifier = Modifier.size(42.dp)) {
-                                    Icon(Icons.Outlined.Share, contentDescription = appString(Res.string.share), modifier = Modifier.size(20.dp))
+                                // A draft or paused place has no public page: its link would open "not available" for everyone else.
+                                if (liveSpace.status == ListingStatus.ACTIVE) {
+                                    Box(
+                                        Modifier
+                                            .width(1.dp)
+                                            .height(20.dp)
+                                            .background(MaterialTheme.colorScheme.outlineVariant)
+                                    )
+                                    IconButton(onClick = { showShareMenu = true }, modifier = Modifier.size(42.dp)) {
+                                        Icon(Icons.Outlined.Share, contentDescription = appString(Res.string.share), modifier = Modifier.size(20.dp))
+                                    }
                                 }
                                 // Report / Block: signed-in people looking at someone else's listing.
                                 if (canReportListing) {
@@ -519,7 +504,7 @@ fun SpaceDetailsScreenContent(
                             modifier = Modifier.weight(1f, fill = false)
                         ) {
                             Text(
-                                text = "${liveSpace.spaceCategoryName ?: localizedLabel(liveSpace.spaceType.displayName)} • " +
+                                text = "${localizedLabel(liveSpace.spaceCategoryName ?: liveSpace.spaceType.displayName)} • " +
                                     (if (liveSpace.isShared) appString(Res.string.shared_co_working_space) else appString(Res.string.private_studio_office)),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
@@ -594,9 +579,11 @@ fun SpaceDetailsScreenContent(
             ) {
                 // Owner, 23 Nov 2026: the viewer's earlier requests here are one line of counts that opens My Rentals.
                 if (myRequestsForThisSpace.isNotEmpty()) {
-                    val active = myRequestsForThisSpace.count { it.status == BookingRequestStatus.ACCEPTED }
-                    val pending = myRequestsForThisSpace.count { it.status == BookingRequestStatus.PENDING }
-                    val closed = myRequestsForThisSpace.count { it.status == BookingRequestStatus.CANCELLED || it.status == BookingRequestStatus.REJECTED }
+                    // The same tabs as My Rentals: a booking whose dates are over is closed, not active.
+                    val tabs = myRequestsForThisSpace.groupingBy { RentalsTab.of(it) }.eachCount()
+                    val active = tabs[RentalsTab.ACTIVE] ?: 0
+                    val pending = tabs[RentalsTab.PENDING] ?: 0
+                    val closed = tabs[RentalsTab.PAST] ?: 0
                     val newest = myRequestsForThisSpace.maxByOrNull { it.createdAt }
                     Surface(
                         onClick = { newest?.let { onViewRequest(it.id) } },
@@ -640,24 +627,11 @@ fun SpaceDetailsScreenContent(
                             // Whole-Space card
                             val wholeSpaceSlots = availableSlots
                             val allLocked = wholeSpaceSlots.isNotEmpty() &&
-                                wholeSpaceSlots.all { SpaceCalculationUtils.isSlotLocked(it, liveSpace.id, acceptedBookings) }
-                            val priceSummary = run {
-                                val st = strategyPreviewGroups.firstOrNull()?.first
-                                when (st) {
-                                    RentalStrategyType.MONTHLY -> "$${liveSpace.pricing.monthly?.rateUsd?.toInt() ?: liveSpace.baseMonthlyRateUsd.toInt()}${SpaceCalculationUtils.strategyUnitLabel(RentalStrategyType.MONTHLY)}"
-                                    RentalStrategyType.HOURLY -> sharedText("from_x_hr", liveSpace.pricing.hourly?.cellPrices?.values?.minOrNull()?.toInt() ?: 0)
-                                    RentalStrategyType.SHIFT_BASED -> {
-                                        val minPrice = liveSpace.pricing.shiftBased?.shifts
-                                            ?.filter { !it.isUnavailable }?.minOfOrNull { it.price }?.toInt() ?: 0
-                                        sharedText("from_x_shift", minPrice)
-                                    }
-                                    RentalStrategyType.DAY_BASED -> {
-                                        val minPrice = liveSpace.pricing.dayBased?.distribution?.values?.minOfOrNull { it.price }?.toInt() ?: 0
-                                        sharedText("from_x_day", minPrice)
-                                    }
-                                    null -> SpaceCalculationUtils.lowestPriceSummary(liveSpace).let { (p, u) -> "$${p.toInt()}$u" }
-                                }
-                            }
+                                wholeSpaceSlots.all { SpaceCalculationUtils.isSlotLocked(it, liveSpace.id, bookingsNow) }
+                            val priceSummary = com.example.ui.util.ListingPrice.label(liveSpace.pricing)
+                                ?: SpaceCalculationUtils.findLowestConfiguredPrice(liveSpace).takeIf { it.amount > 0.0 }
+                                    ?.let { com.example.util.NumberFormats.usdAuto(it.amount) + it.unitLabel }
+                                ?: localizedLabel(liveSpace.pricing.strategyType.displayName)
                             SubdivisionRentalCard(
                                 info = SubdivisionRentalCardInfo(
                                     name = liveSpace.title,
@@ -682,24 +656,21 @@ fun SpaceDetailsScreenContent(
                             val sub = rooms.firstOrNull { it.id == selectedSubdivisionId } ?: rooms.first()
                             val roomFull: (Subdivision) -> Boolean = { s ->
                                 val sl = availableSlots.filter { it.sourceFormulaId == s.id }
-                                sl.isNotEmpty() && sl.all { SpaceCalculationUtils.isSlotLocked(it, liveSpace.id, acceptedBookings) }
+                                sl.isNotEmpty() && sl.all { SpaceCalculationUtils.isSlotLocked(it, liveSpace.id, bookingsNow) }
                             }
-                            val roomPrice: (Subdivision) -> String = { s ->
+                            // Null when the room has no price at all: nothing is shown rather than "$0".
+                            val roomPrice: (Subdivision) -> String? = { s ->
                                 if (com.example.ui.util.AttendeePricing.isPerAttendee(s)) {
-                                    sharedText("from_x_person", com.example.ui.util.AttendeePricing.lowestPricePerPerson(s, architectureSchema.attendeePackages)?.toInt() ?: 0)
-                                } else when (s.pricing.strategyType) {
-                                    RentalStrategyType.MONTHLY -> "$${s.pricing.monthly?.rateUsd?.toInt() ?: 0}${SpaceCalculationUtils.strategyUnitLabel(RentalStrategyType.MONTHLY)}"
-                                    RentalStrategyType.HOURLY -> sharedText("from_x_hr", s.pricing.hourly?.cellPrices?.values?.minOrNull()?.toInt() ?: 0)
-                                    RentalStrategyType.SHIFT_BASED -> sharedText("from_x_shift", s.pricing.shiftBased?.shifts?.filter { !it.isUnavailable }?.minOfOrNull { it.price }?.toInt() ?: 0)
-                                    RentalStrategyType.DAY_BASED -> sharedText("from_x_day", s.pricing.dayBased?.distribution?.values?.minOfOrNull { it.price }?.toInt() ?: 0)
-                                }
+                                    com.example.ui.util.AttendeePricing.lowestPricePerPerson(s, architectureSchema.attendeePackages)
+                                        ?.let { sharedText("from_x_person", com.example.ui.util.ListingPrice.amountText(it)) }
+                                } else com.example.ui.util.ListingPrice.label(s.pricing)
                             }
                             // Many rooms stay readable: a two-column grid of compact tiles, the chosen room's full card below.
                             if (rooms.size > 1) {
                                 RoomPickerGrid(
                                     rooms = rooms,
                                     selectedId = sub.id,
-                                    priceOf = roomPrice,
+                                    priceOf = { roomPrice(it) ?: localizedLabel(it.pricing.strategyType.displayName) },
                                     isFull = roomFull,
                                     onSelect = { selectRoom(it) }
                                 )
@@ -707,24 +678,9 @@ fun SpaceDetailsScreenContent(
                             Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                                 val subSlots = availableSlots.filter { it.sourceFormulaId == sub.id }
                                 val isOccupied = subSlots.isNotEmpty() &&
-                                    subSlots.all { SpaceCalculationUtils.isSlotLocked(it, liveSpace.id, acceptedBookings) }
-                                val perAttendeeFrom = if (com.example.ui.util.AttendeePricing.isPerAttendee(sub)) {
-                                    com.example.ui.util.AttendeePricing.lowestPricePerPerson(sub, architectureSchema.attendeePackages)
-                                } else null
-                                val priceSummary = if (com.example.ui.util.AttendeePricing.isPerAttendee(sub)) {
-                                    sharedText("from_x_person", perAttendeeFrom?.toInt() ?: 0)
-                                } else when (sub.pricing.strategyType) {
-                                    RentalStrategyType.MONTHLY -> "$${sub.pricing.monthly?.rateUsd?.toInt() ?: 0}${SpaceCalculationUtils.strategyUnitLabel(RentalStrategyType.MONTHLY)}"
-                                    RentalStrategyType.HOURLY -> sharedText("from_x_hr", sub.pricing.hourly?.cellPrices?.values?.minOrNull()?.toInt() ?: 0)
-                                    RentalStrategyType.SHIFT_BASED -> {
-                                        val minPrice = sub.pricing.shiftBased?.shifts?.filter { !it.isUnavailable }?.minOfOrNull { it.price }?.toInt() ?: 0
-                                        sharedText("from_x_shift", minPrice)
-                                    }
-                                    RentalStrategyType.DAY_BASED -> {
-                                        val minPrice = sub.pricing.dayBased?.distribution?.values?.minOfOrNull { it.price }?.toInt() ?: 0
-                                        sharedText("from_x_day", minPrice)
-                                    }
-                                }
+                                    subSlots.all { SpaceCalculationUtils.isSlotLocked(it, liveSpace.id, bookingsNow) }
+                                val priceSummary = roomPrice(sub)
+                                val strategyName = localizedLabel(sub.pricing.strategyType.displayName)
                                 SubdivisionRentalCard(
                                     info = SubdivisionRentalCardInfo(
                                         name = sub.name,
@@ -732,9 +688,12 @@ fun SpaceDetailsScreenContent(
                                         imageUrls = sub.imageUrls,
                                         amenities = sub.amenities,
                                         hashtags = sub.hashtags,
-                                        priceSummary = if (com.example.ui.util.AttendeePricing.isPerAttendee(sub)) {
-                                            sharedText("per_attendee_x_slots_x", localizedLabel(sub.pricing.strategyType.displayName), priceSummary)
-                                        } else "${localizedLabel(sub.pricing.strategyType.displayName)} · $priceSummary",
+                                        priceSummary = when {
+                                            priceSummary == null -> strategyName
+                                            com.example.ui.util.AttendeePricing.isPerAttendee(sub) ->
+                                                sharedText("per_attendee_x_slots_x", strategyName, priceSummary)
+                                            else -> "$strategyName · $priceSummary"
+                                        },
                                         isOccupied = isOccupied,
                                         capacity = sub.capacity,
                                         hasCustomHours = sub.scheduleOverride != null,
@@ -791,7 +750,7 @@ fun SpaceDetailsScreenContent(
                     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                         ProSectionHeader(
                             title = appString(Res.string.facilities_utilities),
-                            subtitle = appString(Res.string.x_amenities_included, liveSpace.essentialFacilities.size),
+                            subtitle = appPlural(Res.plurals.n_amenities_included, liveSpace.essentialFacilities.size, liveSpace.essentialFacilities.size),
                             icon = Icons.Default.Business
                         )
 
@@ -832,51 +791,15 @@ fun SpaceDetailsScreenContent(
                     acceptedBookings = acceptedBookings
                 )
 
-                // Co-Working Synergy
-                // Residents are computed from real confirmed bookings' specialties
-                // (RentalBookingRequest.practitionerSpecialty), not liveSpace.
-                // residentPractitioners — that field used to default to whoever last
-                // saved the listing wizard ("Main Admin (...)"), never the actual
-                // specialists renting here.
-                val residentSpecialties = remember(acceptedBookings) {
-                    acceptedBookings.map { it.practitionerSpecialty }.distinct()
-                }
-                if (liveSpace.complementarySpecialties.isNotEmpty() || residentSpecialties.isNotEmpty()) {
+                // Co-Working Synergy: the disciplines the host is looking for. Who rents here is not shown: the public record of a
+                // booking carries no person and no profession, so a "resident" could only be invented.
+                if (liveSpace.complementarySpecialties.isNotEmpty()) {
                     ProSurfaceCard {
                         Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                             ProSectionHeader(
                                 title = appString(Res.string.co_working_synergy),
-                                subtitle = "${residentSpecialties.size} peer${if (residentSpecialties.size == 1) "" else "s"} on premises",
                                 icon = Icons.Default.Groups
                             )
-
-                            if (residentSpecialties.isNotEmpty()) {
-                                Text(
-                                    text = appString(Res.string.residents),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                LazyRow(
-                                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-                                    modifier = Modifier.padding(top = 4.dp)
-                                ) {
-                                    items(residentSpecialties) { spec ->
-                                        Surface(
-                                            color = MaterialTheme.colorScheme.primaryContainer,
-                                            shape = MaterialTheme.shapes.small
-                                        ) {
-                                            Text(
-                                                text = spec,
-                                                style = MaterialTheme.typography.labelSmall,
-                                                modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xs),
-                                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                                            )
-                                        }
-                                    }
-                                }
-                                Spacer(modifier = Modifier.height(Spacing.xs))
-                            }
 
                             Text(
                                 text = appString(Res.string.target_complementary_disciplines),
@@ -933,7 +856,7 @@ fun SpaceDetailsScreenContent(
         val isMonthly = pricing.strategyType == RentalStrategyType.MONTHLY
         val isAttendeeMode = com.example.ui.util.AttendeePricing.isPerAttendee(subdivision)
         if (isAttendeeMode && attendeeQuote == null) {
-            coroutineScope.launch { snackbarHostState.showSnackbar(sharedText("choose_a_valid_number_of_attendees_first")) }
+            sendProblem = sharedText("choose_a_valid_number_of_attendees_first")
             return
         }
         val today = com.example.ui.util.IsoDate.todayIso()
@@ -949,9 +872,10 @@ fun SpaceDetailsScreenContent(
             )
         }
         if (problem != null) {
-            coroutineScope.launch { snackbarHostState.showSnackbar(problem) }
+            sendProblem = com.example.data.auth.ServerTexts.shown(problem) ?: problem
             return
         }
+        sendProblem = null
         isSendingSlotRequest = true
         coroutineScope.launch {
             val monthlyRate = pricing.monthly?.rateUsd ?: 0.0
@@ -982,44 +906,57 @@ fun SpaceDetailsScreenContent(
                 if (isAttendeeMode && attendeeQuote != null) append(" | ${com.example.ui.util.AttendeePricing.describe(attendeeQuote)}")
             }
             val sendResult = try {
-                viewModel.repository.createBookingRequest(
-                    space = liveSpace,
-                    formula = formula,
-                    practitioner = user,
-                    startDate = if (isMonthly) monthlyStartDate.orEmpty() else slots.minOf { it.date },
-                    durationMonths = if (isMonthly) months else 1,
-                    notes = notes,
-                    selectedDays = if (isMonthly) emptyList() else weekdays,
-                    selectedCalendarDates = slots.map { it.date }.distinct().sorted(),
-                    selectedStartHour = startHour,
-                    selectedEndHour = endHour,
-                    selectedShift = shiftLabel,
-                    calculatedTotalUsd = price,
-                    subdivisionId = subdivision?.id,
-                    subdivisionName = subdivision?.name,
-                    attendeeCount = if (isAttendeeMode) attendeeQuote?.attendees ?: 0 else 0,
-                    selectedAttendeePackageId = if (isAttendeeMode) attendeeQuote?.tier?.id else null,
-                    attendeePackageName = if (isAttendeeMode) attendeeQuote?.tier?.name else null,
-                    attendeePackagePriceUsd = if (isAttendeeMode) attendeeQuote?.tier?.pricePerAttendeeUsd ?: 0.0 else 0.0,
-                    bookedSlots = slots,
-                    dateModel = 2
-                )
+                com.example.util.confirmedOrNull {
+                    viewModel.repository.createBookingRequest(
+                        space = liveSpace,
+                        formula = formula,
+                        practitioner = user,
+                        startDate = if (isMonthly) monthlyStartDate.orEmpty() else slots.minOf { it.date },
+                        durationMonths = if (isMonthly) months else 1,
+                        notes = notes,
+                        selectedDays = if (isMonthly) emptyList() else weekdays,
+                        selectedCalendarDates = slots.map { it.date }.distinct().sorted(),
+                        selectedStartHour = startHour,
+                        selectedEndHour = endHour,
+                        selectedShift = shiftLabel,
+                        calculatedTotalUsd = price,
+                        subdivisionId = subdivision?.id,
+                        subdivisionName = subdivision?.name,
+                        attendeeCount = if (isAttendeeMode) attendeeQuote?.attendees ?: 0 else 0,
+                        selectedAttendeePackageId = if (isAttendeeMode) attendeeQuote?.tier?.id else null,
+                        attendeePackageName = if (isAttendeeMode) attendeeQuote?.tier?.name else null,
+                        attendeePackagePriceUsd = if (isAttendeeMode) attendeeQuote?.tier?.pricePerAttendeeUsd ?: 0.0 else 0.0,
+                        bookedSlots = slots,
+                        dateModel = 2
+                    )
+                }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 isSendingSlotRequest = false
                 throw e
             } catch (e: Exception) {
                 isSendingSlotRequest = false
                 com.example.analytics.AnalyticsTracker.bookingRequestFailed(com.example.analytics.AnalyticsTracker.errorCode(e))
-                snackbarHostState.showSnackbar(
-                    e.message?.takeIf { (e is IllegalStateException || e is IllegalArgumentException) && it.isNotBlank() }
-                        ?: sharedText("couldn_t_send_your_request_check_your_conn")
-                )
+                sendProblem = e.message?.takeIf { (e is IllegalStateException || e is IllegalArgumentException) && it.isNotBlank() }
+                    ?: sharedText("couldn_t_send_your_request_check_your_conn")
+                return@launch
+            }
+            isSendingSlotRequest = false
+            if (sendResult == null) {
+                // No answer from the server (no internet): the request is queued on this phone and goes out by itself, so the
+                // person is let go and told that, never asked to send it again.
+                com.example.analytics.AnalyticsTracker.bookingRequestFailed("not_confirmed")
+                showSendConfirm = false
+                datedSelection = emptyMap()
+                monthlyStart = null
+                monthlyMonths = 1
+                availabilitySheetState.hide()
+                availabilityPanelState = "hidden"
+                snackbarHostState.showSnackbar(sharedText("saved_will_send_when_online"), duration = SnackbarDuration.Long)
                 return@launch
             }
             val (request, synced) = sendResult
-            isSendingSlotRequest = false
-            showSendConfirm = false
             if (synced) {
+                showSendConfirm = false
                 com.example.analytics.AnalyticsTracker.bookingRequest(
                     space = liveSpace,
                     sub = subdivision,
@@ -1036,7 +973,7 @@ fun SpaceDetailsScreenContent(
                 sentRequest = request
             } else {
                 com.example.analytics.AnalyticsTracker.bookingRequestFailed("not_synced")
-                snackbarHostState.showSnackbar(sharedText("couldn_t_send_your_request_check_your_conn"))
+                sendProblem = sharedText("couldn_t_send_your_request_check_your_conn")
             }
         }
     }
@@ -1057,6 +994,7 @@ fun SpaceDetailsScreenContent(
             selectedSubdivisionId = selectedSubdivisionId,
             availabilitySheetState = availabilitySheetState,
             isSendingSlotRequest = isSendingSlotRequest,
+            sendProblem = sendProblem,
             availabilityPanelStateHolder = availabilityPanelStateHolder,
             datedSelectionState = datedSelectionState,
             monthlyStartState = monthlyStartState,

@@ -69,7 +69,8 @@ class AuthViewModelTest {
         var profileComplete = false
         var registered: RegistrationDetails? = null
         var discarded = false
-        override suspend fun completeLogin(): AppUser { loginError?.let { throw it }; return user }
+        var logins = 0
+        override suspend fun completeLogin(): AppUser { loginError?.let { throw it }; logins++; return user }
         override suspend fun completeRegistration(details: RegistrationDetails): AppUser { registered = details; return user.copy(fullName = details.fullName) }
         override suspend fun uploadProfilePicture(file: com.example.util.PickedFile): String? = null
         override suspend fun existingProfileComplete() = profileComplete
@@ -284,5 +285,21 @@ class AuthViewModelTest {
         assertTrue(AuthViewModel.isPlausibleEmail("a.b+c@clinic.health"))
         assertFalse(AuthViewModel.isPlausibleEmail("a@b"))
         assertFalse(AuthViewModel.isPlausibleEmail("a b@c.com"))
+    }
+
+    @Test
+    fun `finishing again after the profile was written opens the app instead of staying on the form`() {
+        gateway.signedInUid = "uid-1"
+        session.profileComplete = true
+        var done = false
+        vm.completePendingRegistration(
+            AuthViewModel.PendingRegistration(
+                fullName = "Rana Haddad", email = "rana@example.com", phoneE164 = "+96170123456",
+                specialty = "", country = "", governorate = "", city = "", profilePicture = null, tosAccepted = true
+            )
+        ) { done = true }
+        assertTrue(done)
+        assertTrue("the session is opened", session.logins == 1)
+        assertNull(session.registered)
     }
 }

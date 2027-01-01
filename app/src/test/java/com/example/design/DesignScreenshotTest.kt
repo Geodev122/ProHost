@@ -373,8 +373,8 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
                 when (screen) {
                     "space_details" -> SpaceDetailsScreenContent(
                         space = mockSpace1, viewModel = vm, acceptedBookings = emptyList(),
-                        myRequestsForThisSpace = emptyList(), selectedFormula = mockFormula1,
-                        currentUserRole = UserRole.SPECIALIST, onSelectFormula = {}, onWhatsAppClick = {},
+                        myRequestsForThisSpace = emptyList(),
+                        currentUserRole = UserRole.SPECIALIST, onWhatsAppClick = {},
                         onShareClick = {}, onBack = {}
                     )
                     "renting_requests" -> OwnerRentalRequestsScreenContent(
@@ -432,8 +432,8 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
             "filters_2" -> ExploreWithFilters(filled = true)
             "availability_sheet" -> SpaceDetailsScreenContent(
                 space = mockSpace1, viewModel = vm, acceptedBookings = emptyList(),
-                myRequestsForThisSpace = emptyList(), selectedFormula = mockFormula1,
-                currentUserRole = UserRole.SPECIALIST, onSelectFormula = {}, onWhatsAppClick = {},
+                myRequestsForThisSpace = emptyList(),
+                currentUserRole = UserRole.SPECIALIST, onWhatsAppClick = {},
                 onShareClick = {}, openAvailability = true, onBack = {}
             )
             "request_sent" -> RequestSentSheet(hasWhatsApp = true, onDismiss = {}, onViewRequest = {}, onWhatsApp = {})
@@ -492,8 +492,8 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
             "delete_listing" -> OwnerHubScreen(viewModel = vm, onSelectSpace = {})
             "share_menu" -> SpaceDetailsScreenContent(
                 space = mockSpace1, viewModel = vm, acceptedBookings = emptyList(),
-                myRequestsForThisSpace = emptyList(), selectedFormula = mockFormula1,
-                currentUserRole = UserRole.SPECIALIST, onSelectFormula = {}, onWhatsAppClick = {},
+                myRequestsForThisSpace = emptyList(),
+                currentUserRole = UserRole.SPECIALIST, onWhatsAppClick = {},
                 onShareClick = {}, onBack = {}
             )
             "change_price_slots", "change_price_new" -> ChangePriceSheet(viewModel = vm, onDismiss = {}, initialSpaceId = mockSpace1.id)

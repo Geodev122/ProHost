@@ -68,6 +68,11 @@ class BillingController(
                     manager.productDetailsList.collect { products ->
                         playBillingProducts.value = products
                         playProducts.value = products.map { it.toPlayProduct() }
+                        // The plans are here: "couldn't be loaded" is no longer true.
+                        if (products.isNotEmpty() && plansLoadError != null) {
+                            if (_billingError.value == plansLoadError) _billingError.value = null
+                            plansLoadError = null
+                        }
                         // Retry a deferred billing launch once the target product is available
                         val retryPlan = _pendingRetryBasePlanId
                         val retryActivity = _pendingRetryActivity?.get()
@@ -95,16 +100,21 @@ class BillingController(
             scope.launch {
                 try {
                     manager.billingMessages.collect { message ->
+                        if (message.isPlansLoad) {
+                            // The app reads the plans at start: a failed read matters only once the Premium page asked for
+                            // them, and only while none of them are there.
+                            if (premiumOpened && manager.productDetailsList.value.isEmpty()) {
+                                plansLoadError = message.text
+                                _billingError.value = message.text
+                            }
+                            return@collect
+                        }
                         // Cancel, pending payment, already owned and errors all mean no paid
                         // purchase is being activated: never leave the "Activating" banner up.
                         dismissBillingActivationPending()
-                        if (message.isError) {
-                            _billingSuccess.value = null
-                            _billingError.value = message.text
-                        } else {
-                            _billingError.value = null
-                            _billingSuccess.value = message.text
-                        }
+                        _billingSuccess.value = null
+                        _billingError.value = message.text.takeIf { message.isError }
+                        _billingInfo.value = message.text.takeIf { !message.isError }
                     }
                 } catch (e: kotlinx.coroutines.CancellationException) {
                     throw e
@@ -180,6 +190,13 @@ class BillingController(
     private val _billingSuccess = MutableStateFlow<String?>(null)
     override val billingSuccess: StateFlow<String?> = _billingSuccess.asStateFlow()
 
+    private val _billingInfo = MutableStateFlow<String?>(null)
+    override val billingInfo: StateFlow<String?> = _billingInfo.asStateFlow()
+
+    // The Premium page was opened (it re-reads the plans each time), and the plans error it is showing, if any.
+    private var premiumOpened = false
+    private var plansLoadError: String? = null
+
     private val _billingActivationPending = MutableStateFlow(false)
     override val billingActivationPending: StateFlow<Boolean> = _billingActivationPending.asStateFlow()
     private var billingActivationTimeoutJob: kotlinx.coroutines.Job? = null
@@ -192,6 +209,7 @@ class BillingController(
     override fun clearBillingMessages() {
         _billingError.value = null
         _billingSuccess.value = null
+        _billingInfo.value = null
     }
 
     override fun dismissBillingActivationPending() {
@@ -224,6 +242,7 @@ class BillingController(
         awaitingServerActivation = false
         dismissBillingActivationPending()
         _billingError.value = null
+        _billingInfo.value = null
         _billingSuccess.value = message
         // Force-refresh the ID token so the new PRO_HOST claim takes effect immediately. A
         // failure here (offline) must not end the purchase/profile collectors that called us:
@@ -256,6 +275,18 @@ class BillingController(
             return
         }
         clearBillingMessages()
+        // A plan the App Store already bills: Google would sell a second subscription next to it (two payments).
+        if (currentUser.value.isBilledElsewhere()) {
+            _billingError.value = uiText(R.string.plan_billed_in_other_store)
+            return
+        }
+        // On hold or paused: still open in the store, so a new plan would be a second payment once the first is paid or resumed.
+        currentUser.value?.let { user ->
+            if (com.example.data.billing.StoreBrand.waitsInStore(user.ownerPackageId, user.entitlementSource, user.billingStatus)) {
+                _billingError.value = uiText(R.string.plan_waits_in_store)
+                return
+            }
+        }
         // Persist the pending draft ID before the billing sheet opens so the server can
         // auto-publish it when the subscription is confirmed.
         val draftId = pendingAutoPublishDraftId.value
@@ -308,15 +339,18 @@ class BillingController(
             // Between tiers: Unlimited → 1 listing waits for the renewal date (DEFERRED, nothing is lost mid-term);
             // 1 listing → Unlimited of the same period starts now with the unused time credited (WITH_TIME_PRORATION).
             val currentTier = com.example.data.billing.PlayCatalog.tierOf(currentPlan)
-            val targetYearly = com.example.data.billing.PlayOfferText.kindOf(product.toPlayProduct(), basePlanId) ==
-                com.example.data.billing.PlayCatalog.PlanKind.YEARLY
-            val replacementMode = when {
-                switching && targetTier == com.example.data.billing.PlayCatalog.PlanTier.SINGLE &&
-                    currentTier == com.example.data.billing.PlayCatalog.PlanTier.UNLIMITED -> com.android.billingclient.api.BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.DEFERRED
-                targetYearly -> com.android.billingclient.api.BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.CHARGE_FULL_PRICE
-                switching && targetTier == com.example.data.billing.PlayCatalog.PlanTier.UNLIMITED &&
-                    currentTier == com.example.data.billing.PlayCatalog.PlanTier.SINGLE -> com.android.billingclient.api.BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.WITH_TIME_PRORATION
-                else -> com.android.billingclient.api.BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.DEFERRED
+            val targetKind = com.example.data.billing.PlayOfferText.kindOf(product.toPlayProduct(), basePlanId)
+            // PlanSwitch holds these rules, because the Premium page words the terms from the same ones.
+            val replacementMode = when (
+                com.example.data.billing.PlanSwitch.timing(
+                    currentTier, com.example.data.billing.PlayCatalog.kindOf(currentPlan), targetTier, targetKind,
+                    com.example.data.billing.AppStoreKind.GOOGLE_PLAY
+                )
+            ) {
+                com.example.data.billing.PlanSwitchTiming.FULL_PRICE_NOW -> com.android.billingclient.api.BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.CHARGE_FULL_PRICE
+                com.example.data.billing.PlanSwitchTiming.TIME_CREDITED_NOW -> com.android.billingclient.api.BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.WITH_TIME_PRORATION
+                com.example.data.billing.PlanSwitchTiming.AT_RENEWAL, com.example.data.billing.PlanSwitchTiming.REFUNDED_NOW ->
+                    com.android.billingclient.api.BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.DEFERRED
             }
             manager.launchSubscriptionPurchase(
                 activity, product, userId = uid, basePlanId = basePlanId,
@@ -391,7 +425,7 @@ class BillingController(
             manager.queryActivePurchases()
             if (userInitiated) {
                 com.example.analytics.AnalyticsTracker.premiumRestoreResult("already_active")
-                _billingSuccess.value = uiText(R.string.your_plan_is_already_active_on_this_accoun)
+                _billingInfo.value = uiText(R.string.your_plan_is_already_active_on_this_accoun)
             }
             return
         }
@@ -462,6 +496,7 @@ class BillingController(
     }
 
     fun retryBillingQuery(context: android.content.Context) {
+        premiumOpened = true
         val manager = playBillingManager ?: run { initPlayBilling(context); playBillingManager } ?: return
         manager.querySubscriptionProducts()
     }
@@ -546,6 +581,11 @@ private fun com.android.billingclient.api.Purchase.isTaggedForAnotherUser(uid: S
     val tagged = accountIdentifiers?.obfuscatedAccountId
     return !tagged.isNullOrBlank() && uid != null && tagged != uid
 }
+
+/** See [com.example.data.billing.StoreBrand.billedElsewhere]: this account's live plan is the App Store's. */
+private fun AppUser?.isBilledElsewhere(): Boolean = this != null && com.example.data.billing.StoreBrand.billedElsewhere(
+    ownerPackageId, entitlementSource, ownerPackageExpiryMillis, System.currentTimeMillis(), com.example.data.billing.AppStoreKind.GOOGLE_PLAY
+)
 
 /** The plan that still grants today: an expired one (before the hourly sweep clears it) is no plan. */
 private fun AppUser.activePlanId(): String? {

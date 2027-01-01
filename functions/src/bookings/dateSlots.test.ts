@@ -20,6 +20,23 @@ const shifts = {
   },
 };
 const daily = { strategyType: "DAY_BASED", dayBased: { useFacilityHours: true, distribution: { Tue: { price: 75 }, Fri: { price: 0 } } } };
+// The host's blocked times: Thursdays 11:00 to 15:30 (the started hour counts whole), and every slot that would end before it starts.
+const blockedSchedule = {
+  openingHour: "08:00", closingHour: "20:00", operatingDays: ["Tue", "Thu"], isSundayOperating: false,
+  blackoutSlots: [{ id: "BLK-1", dayOfWeek: "Thursday", startTime: "11:00", endTime: "15:30", reason: "Closed" }],
+};
+const blockedHourly = { strategyType: "HOURLY", hourly: { cellPrices: { "Thu|10": 12, "Thu|11": 12, "Thu|15": 12, "Thu|16": 12, "Tue|11": 12 } } };
+const midnightShifts = {
+  strategyType: "SHIFT_BASED",
+  shiftBased: {
+    shifts: [
+      { name: "MORNING", startHour: 8, endHour: 12, isUnavailable: false, price: 40 },
+      { name: "MID", startHour: 16, endHour: 18, isUnavailable: false, price: 20 },
+      { name: "NIGHT", startHour: 20, endHour: 2, isUnavailable: false, price: 30 },
+    ],
+    distribution: { Tue: ["MORNING", "NIGHT"], Thu: ["MORNING", "MID", "NIGHT"] },
+  },
+};
 const monthly = { strategyType: "MONTHLY", monthly: { rateUsd: 450, fromMonth: 11, fromYear: 2026, isIndefinite: false, toMonth: 6, toYear: 2027, excludedRanges: [{ fromMonth: 4, fromYear: 2027, toMonth: 4, toYear: 2027 }] } };
 const TODAY = "2026-11-14"; // a Saturday
 
@@ -104,6 +121,13 @@ test("monthly: offered months, term and problems", () => {
   assert.equal(maxMonthlyMonths({ ...base, start: "2027-04-10" }), 0);
 });
 
+test("blocked times and shifts that run past midnight are never offered", () => {
+  assert.deepEqual(offeredSlots(blockedHourly, blockedSchedule, "2026-11-19").map((s) => s.key), ["10", "16"]);
+  assert.deepEqual(offeredSlots(blockedHourly, blockedSchedule, "2026-11-17").map((s) => s.key), ["11"]); // another weekday
+  assert.deepEqual(offeredSlots(midnightShifts, blockedSchedule, "2026-11-17").map((s) => s.key), ["MORNING"]);
+  assert.deepEqual(offeredSlots(midnightShifts, blockedSchedule, "2026-11-19").map((s) => s.key), ["MID"]); // the morning runs into the blocked hour
+});
+
 // The same cases the Kotlin engine runs (tests/vectors/date-slots.json): regenerated here when UPDATE_VECTORS=1, compared otherwise.
 test("shared vectors", () => {
   const file = path.resolve(__dirname, "../../../tests/vectors/date-slots.json");
@@ -116,6 +140,10 @@ test("shared vectors", () => {
   const dayCases = Object.entries(rooms).flatMap(([room, pricing]) => dates.map((date) => ({
     room, date, expected: dayView({ date, today: TODAY, pricing, schedule, closedDates: ["2026-11-24"], bookings }),
   })));
+  const blockedRooms: Record<string, unknown> = { blockedHourly, midnightShifts };
+  const blockedCases = Object.entries(blockedRooms).flatMap(([room, pricing]) => dates.map((date) => ({
+    room, date, expected: dayView({ date, today: TODAY, pricing, schedule: blockedSchedule, closedDates: [], bookings: [] }),
+  })));
   const monthlyBookings = [{ formula: { type: "FULL_MONTH" }, startDate: "2026-11-10", durationMonths: 1 }];
   const monthlyCases = [["2026-11-13", 1], ["2026-12-09", 1], ["2026-12-10", 1], ["2026-12-14", 2], ["2027-01-31", 1], ["2027-03-01", 1], ["2027-03-15", 1], ["2027-05-01", 2], ["2027-05-01", 3], ["2026-12-14", 13]]
     .map(([start, months]) => ({
@@ -126,7 +154,7 @@ test("shared vectors", () => {
     }));
   const doc = {
     description: "Booking on real dates: what each calendar date offers and when a monthly term may start. Generated from functions/src/bookings/dateSlots.ts (UPDATE_VECTORS=1 npm test); the Kotlin engine com.example.ui.util.DateSlots must produce the same.",
-    today: TODAY, schedule, rooms, monthly, closedDates: ["2026-11-24"], bookings, monthlyBookings, dayCases, monthlyCases,
+    today: TODAY, schedule, rooms, monthly, closedDates: ["2026-11-24"], bookings, monthlyBookings, dayCases, monthlyCases, blockedSchedule, blockedRooms, blockedCases,
   };
   if (process.env.UPDATE_VECTORS === "1" || !fs.existsSync(file)) fs.writeFileSync(file, JSON.stringify(doc, null, 1) + "\n");
   assert.deepEqual(JSON.parse(fs.readFileSync(file, "utf8")), JSON.parse(JSON.stringify(doc)));

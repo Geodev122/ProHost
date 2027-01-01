@@ -31,6 +31,22 @@ object ListingDivisions {
         val capacity: Int? = null
     )
 
+    /**
+     * [divisions] in the maps a listing is stored with, copied into plain `ArrayList` / `LinkedHashMap`s: what a screen can keep when
+     * Android rebuilds it. [fromSavedState] reads them back through the listing's own reader, so nothing is parsed twice here.
+     */
+    fun toSavedState(divisions: List<Subdivision>): Any =
+        plain(SpaceListing.fromFirestoreMap("", emptyMap()).copy(subdivisions = divisions).toFirestoreMap()["subdivisions"]) ?: ArrayList<Any?>()
+
+    fun fromSavedState(saved: Any): List<Subdivision> =
+        SpaceListing.fromFirestoreMap("", mapOf("subdivisions" to saved)).subdivisions
+
+    private fun plain(value: Any?): Any? = when (value) {
+        is Map<*, *> -> LinkedHashMap<String, Any?>().also { out -> value.forEach { (k, v) -> out[k.toString()] = plain(v) } }
+        is Collection<*> -> value.mapTo(ArrayList<Any?>()) { plain(it) }
+        else -> value
+    }
+
     /** How [listing] is rented today (a new listing starts as the whole place). */
     fun modeOf(listing: SpaceListing?): RentMode = if (listing?.subdivisions?.isNotEmpty() == true) RentMode.DIVIDED else RentMode.WHOLE
 
@@ -129,17 +145,34 @@ object ListingDivisions {
     /**
      * [updated] with the live prices of the divisions people have booked ([lockedIds]; [WHOLE_PLACE_ID] for a booked whole
      * place). The wizard shows those prices read-only and changes them only through Change price (`changeSlotPrice`), which
-     * writes the listing while the wizard is open: a save must not put the old prices back.
+     * writes the listing while the wizard is open: a save must not put the old prices back. Change price can also reach a division
+     * nobody booked: with [opened] (the listing when the wizard opened), prices the host did not touch in the wizard stay live too.
+     * Days and hours opened in this edit get the place's one price (QuickPrice.followOpenTimes).
      */
-    fun withLivePrices(updated: SpaceListing, live: SpaceListing, lockedIds: Set<String>): SpaceListing {
-        if (lockedIds.isEmpty()) return updated
-        if (updated.subdivisions.isEmpty()) {
-            return if (WHOLE_PLACE_ID in lockedIds && live.subdivisions.isEmpty()) updated.copy(pricing = live.pricing) else updated
+    fun withLivePrices(updated: SpaceListing, live: SpaceListing, lockedIds: Set<String>, opened: SpaceListing? = null): SpaceListing {
+        val result = if (updated.subdivisions.isEmpty()) {
+            val untouched = opened != null && opened.subdivisions.isEmpty() && updated.pricing == opened.pricing
+            if (live.subdivisions.isEmpty() && (WHOLE_PLACE_ID in lockedIds || untouched)) {
+                updated.copy(pricing = QuickPrice.followOpenTimes(live.pricing, OpenTimes.of(live.schedule), OpenTimes.of(updated.schedule)))
+            } else updated
+        } else {
+            val liveById = live.subdivisions.associateBy { it.id }
+            val openedById = opened?.subdivisions.orEmpty().associateBy { it.id }
+            updated.copy(subdivisions = updated.subdivisions.map { d ->
+                val l = liveById[d.id]
+                val o = openedById[d.id]
+                val untouched = o != null && d.pricing == o.pricing && d.attendeeTiers == o.attendeeTiers
+                if (l == null || (d.id !in lockedIds && !untouched)) d else {
+                    val pricing = if (AttendeePricing.isPerAttendee(l)) l.pricing else QuickPrice.followOpenTimes(
+                        l.pricing,
+                        OpenTimes.of(l.scheduleOverride ?: live.schedule),
+                        OpenTimes.of(d.scheduleOverride ?: updated.schedule)
+                    )
+                    d.copy(pricing = pricing, attendeeTiers = l.attendeeTiers)
+                }
+            })
         }
-        val liveById = live.subdivisions.associateBy { it.id }
-        return updated.copy(subdivisions = updated.subdivisions.map { d ->
-            val l = liveById[d.id]
-            if (d.id in lockedIds && l != null) d.copy(pricing = l.pricing, attendeeTiers = l.attendeeTiers) else d
-        })
+        // The figure kept for old readers follows the prices that are really saved.
+        return if (result == updated) updated else result.copy(baseMonthlyRateUsd = ListingBuilder.baseMonthlyOf(result))
     }
 }

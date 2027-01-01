@@ -42,14 +42,14 @@ import com.example.shared.resources.fully_booked
 import com.example.shared.resources.hidden
 import com.example.shared.resources.non_operating_owner_blackout_hours
 import com.example.shared.resources.operating_x_x
-import com.example.shared.resources.remaining
-import com.example.shared.resources.rented
 import com.example.shared.resources.rented_x_h
 import com.example.shared.resources.slots_over_the_next_7_days_x_in_total
+import com.example.shared.resources.slots_remaining_label
+import com.example.shared.resources.slots_rented_label
 import com.example.shared.resources.smart_availability
 import com.example.shared.resources.x_hrs_wk_open
 import com.example.shared.resources.x_rented
-import com.example.shared.resources.x_slots
+import com.example.ui.util.appPlural
 import com.example.ui.util.appString
 
 @Composable
@@ -60,29 +60,18 @@ fun SpaceAvailabilityCalendarView(
 ) {
     val schedule = space.schedule
 
-    // Calculate total operating hours
-    val openHourInt = schedule.openingHour.substringBefore(":").toIntOrNull() ?: 8
-    val closeHourInt = schedule.closingHour.substringBefore(":").toIntOrNull() ?: 20
-    val dailyOperatingHours = (closeHourInt - openHourInt).coerceAtLeast(1)
-    val totalOperatingDays = schedule.operatingDays.size
-    val totalWeeklyOperatingHours = dailyOperatingHours * totalOperatingDays
+    // The next 7 days over every room, read with the booking calendar's own rules. (It used to count every accepted booking, even
+    // an ended one, as 30 hours a week against one room's hours, and called nearly empty places "Fully Booked".)
+    val week = remember(space, acceptedBookings) { com.example.ui.util.ListingAvailability.week(space, acceptedBookings) }
 
-    // Calculate rented hours from ACCEPTED bookings
-    val totalRentedWeeklyHours = acceptedBookings
-        .filter { it.status == BookingRequestStatus.ACCEPTED }
-        .sumOf { it.formula.totalWeeklyHours }
-
-    // Calculate blackout hours
+    // Calculate blackout hours (never more than what is still free)
     val totalBlackoutHours = schedule.blackoutSlots.sumOf { slot ->
         val startH = slot.startTime.substringBefore(":").toIntOrNull() ?: 0
         val endH = slot.endTime.substringBefore(":").toIntOrNull() ?: 0
         (endH - startH).coerceAtLeast(1)
-    }
+    }.coerceAtMost(week.totalHours - week.rentedHours)
 
-    val remainingAvailableHours = (totalWeeklyOperatingHours - totalRentedWeeklyHours - totalBlackoutHours).coerceAtLeast(0)
-    val occupancyPercentage = if (totalWeeklyOperatingHours > 0) {
-        ((totalRentedWeeklyHours.toFloat() / totalWeeklyOperatingHours.toFloat()) * 100).toInt()
-    } else 0
+    val remainingAvailableHours = (week.totalHours - week.rentedHours - totalBlackoutHours).coerceAtLeast(0)
 
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -117,7 +106,8 @@ fun SpaceAvailabilityCalendarView(
                     )
                 }
 
-                Surface(
+                // Nothing offered in the next 7 days (a monthly room that starts later): neither "open" nor "full" is true.
+                if (week.totalSlots > 0) Surface(
                     color = if (remainingAvailableHours > 0) MaterialTheme.proColors.successContainer else MaterialTheme.colorScheme.errorContainer,
                     shape = MaterialTheme.shapes.small
                 ) {
@@ -162,7 +152,7 @@ fun SpaceAvailabilityCalendarView(
             }
 
             // Live Visual Capacity Breakdown Bar
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            if (week.totalSlots > 0) Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
@@ -174,7 +164,7 @@ fun SpaceAvailabilityCalendarView(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        appString(Res.string.x_rented, occupancyPercentage),
+                        appString(Res.string.x_rented, week.rentedPercent),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
@@ -189,13 +179,13 @@ fun SpaceAvailabilityCalendarView(
                         .clip(Radius.Xs)
                         .background(MaterialTheme.colorScheme.surfaceVariant)
                 ) {
-                    val rentedFraction = if (totalWeeklyOperatingHours > 0) {
-                        (totalRentedWeeklyHours.toFloat() / totalWeeklyOperatingHours.toFloat()).coerceIn(0f, 1f)
+                    val rentedFraction = if (week.totalHours > 0) {
+                        (week.rentedHours.toFloat() / week.totalHours.toFloat()).coerceIn(0f, 1f)
                     } else {
                         0f
                     }
-                    val blackoutFraction = if (totalWeeklyOperatingHours > 0) {
-                        (totalBlackoutHours.toFloat() / totalWeeklyOperatingHours.toFloat()).coerceIn(0f, 1f - rentedFraction)
+                    val blackoutFraction = if (week.totalHours > 0) {
+                        (totalBlackoutHours.toFloat() / week.totalHours.toFloat()).coerceIn(0f, 1f - rentedFraction)
                     } else {
                         0f
                     }
@@ -232,35 +222,32 @@ fun SpaceAvailabilityCalendarView(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(Spacing.md)
                 ) {
-                    LegendItem(color = MaterialTheme.colorScheme.primary, text = appString(Res.string.rented_x_h, totalRentedWeeklyHours))
+                    LegendItem(color = MaterialTheme.colorScheme.primary, text = appString(Res.string.rented_x_h, week.rentedHours))
                     LegendItem(color = MaterialTheme.colorScheme.outline, text = appString(Res.string.blackout_closed_x_h, totalBlackoutHours))
                     LegendItem(color = MaterialTheme.proColors.success, text = appString(Res.string.available_x_h, remainingAvailableHours))
                 }
             }
 
             // This week's slots: rented vs still open (no names or booking details are public).
-            val (bookedSlots, totalSlots) = remember(space, acceptedBookings) {
-                com.example.ui.util.SpaceCalculationUtils.weekOccupancy(space, acceptedBookings)
-            }
-            if (totalSlots > 0) {
+            if (week.totalSlots > 0) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     SlotCountTile(
-                        label = appString(Res.string.rented),
-                        count = bookedSlots,
+                        label = appPlural(Res.plurals.slots_rented_label, week.rentedSlots),
+                        count = week.rentedSlots,
                         container = MaterialTheme.colorScheme.errorContainer,
                         content = MaterialTheme.colorScheme.onErrorContainer,
                         modifier = Modifier.weight(1f)
                     )
                     SlotCountTile(
-                        label = appString(Res.string.remaining),
-                        count = totalSlots - bookedSlots,
+                        label = appPlural(Res.plurals.slots_remaining_label, week.totalSlots - week.rentedSlots),
+                        count = week.totalSlots - week.rentedSlots,
                         container = MaterialTheme.proColors.successContainer,
                         content = MaterialTheme.proColors.onSuccessContainer,
                         modifier = Modifier.weight(1f)
                     )
                 }
                 Text(
-                    appString(Res.string.slots_over_the_next_7_days_x_in_total, totalSlots),
+                    appString(Res.string.slots_over_the_next_7_days_x_in_total, week.totalSlots),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -344,7 +331,7 @@ private fun SlotCountTile(label: String, count: Int, container: Color, content: 
     Surface(color = container, shape = MaterialTheme.shapes.medium, modifier = modifier) {
         Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
             Text("$count", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = content)
-            Text(appString(Res.string.x_slots, label), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = content)
+            Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = content)
         }
     }
 }
