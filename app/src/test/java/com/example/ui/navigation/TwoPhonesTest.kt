@@ -141,6 +141,7 @@ class TwoPhonesTest {
             cloud.changed()
             return true
         }
+        override suspend fun setSavedSpace(uid: String, spaceId: String, saved: Boolean): Boolean = true
         override suspend fun deleteWorkspace(spaceId: String): Boolean { cloud.listings -= spaceId; cloud.changed(); return true }
     }
 
@@ -180,6 +181,7 @@ class TwoPhonesTest {
     @Before fun twoPhones() {
         RepositoryDefaults.firestore = { FirestoreService.localOnly() }
         RepositoryDefaults.functions = { FakeFunctionsClient() }
+        com.example.analytics.AnalyticsConsent.deny() // its first-run question has its own test
     }
 
     @After fun back() {
@@ -283,6 +285,7 @@ class TwoPhonesTest {
         assertEquals(40.0, (sent["totalAmountUsd"] as Number).toDouble(), 0.0)
         assertEquals("SUB-1", sent["subdivisionId"])
         take(pro, "pro_rentals")
+        press(sharedText("pending_x", 1))
         sees("عيادة الحمرا")
 
         take(host, "owner_requests")
@@ -296,7 +299,57 @@ class TwoPhonesTest {
         assertEquals(true, cloud.bookings.values.single()["paymentAcknowledgedByHost"])
 
         take(pro, "pro_rentals")
+        sees(sharedText("active_x", 1))
         sees("عيادة الحمرا")
+    }
+
+    private fun declined(language: String) {
+        start(language)
+        publish()
+        bookMorning()
+        take(host, "owner_requests")
+        press(sharedText("reject"))
+        press(sharedText("confirm_decline"))
+        assertEquals("REJECTED", cloud.bookings.values.single()["status"])
+        take(pro, "pro_rentals")
+        press(sharedText("past_x", 1))
+        sees("عيادة الحمرا")
+        sees(com.example.ui.util.localizedLabel("Declined by space owner"))
+    }
+
+    @Test fun `a declined request says why, English`() = declined("en")
+    @Test fun `a declined request says why, Arabic`() = declined("ar")
+
+    @Test fun `a withdrawn request leaves the host's list`() {
+        start("ar")
+        publish()
+        bookMorning()
+        take(pro, "pro_rentals")
+        press(sharedText("pending_x", 1))
+        press(sharedText("more_actions"))
+        press(sharedText("cancel_request"))
+        press(sharedText("cancel_request")) // are you sure
+        assertEquals("CANCELLED", cloud.bookings.values.single()["status"])
+        take(host, "owner_requests")
+        assertEquals(words().joinToString(), 0, words().count { "الأخصائية ريم" in it })
+    }
+
+    @Test fun `a saved room is in Saved, and a paused place leaves Explore`() {
+        start("en")
+        publish()
+        take(pro, "search_map")
+        press(sharedText("save_space"))
+        take(pro, "my_favorites")
+        sees("غرفة")
+        take(host, "manage_listings")
+        press(sharedText("pause_listing"))
+        assertEquals("PAUSED", cloud.listings.values.single()["status"])
+        take(pro, "search_map")
+        assertEquals(words().joinToString(), 0, words().count { "غرفة أولى" in it })
+        take(host, "manage_listings")
+        press(sharedText("resume_listing"))
+        take(pro, "search_map")
+        sees("غرفة أولى")
     }
 
     @Test fun `from a published place to a paid booking, both sides, English`() = journey("en")
@@ -304,7 +357,7 @@ class TwoPhonesTest {
 
     private val latin = Regex("[A-Za-z]{3,}")
     /** Brand names, and the units and codes that are written the same in both languages. */
-    private val allowed = setOf("ProHost", "Pro", "Host", "Premium", "WhatsApp", "Google", "Play", "Apple", "App", "Store", "Explore", "PDF", "USD", "GPS")
+    private val allowed = setOf("ProHost", "Pro", "Host", "Premium", "WhatsApp", "Google", "Play", "Apple", "App", "Store", "Explore", "PDF", "USD", "GPS", "Analytics", "English")
 
     /** Opens every page a person of each side can reach, in Arabic: none falls over, and no English word is left on any. */
     @Test fun `every page in Arabic has no English left`() {
@@ -313,11 +366,12 @@ class TwoPhonesTest {
         bookMorning()
         val english = linkedMapOf<String, Set<String>>()
         fun look(page: String) {
-            val found = words().flatMap { w -> latin.findAll(w).map { it.value }.filter { it !in allowed }.map { _ -> w } }.toSet()
+            val found = words().flatMap { w -> latin.findAll(w.replace(Regex("\\S+@\\S+"), "")).map { it.value }.filter { it !in allowed }.map { _ -> w } }.toSet()
             if (found.isNotEmpty()) english[page] = found
         }
         look("request sent")
         for (page in listOf("search_map", "pro_rentals", "pro_profile", "my_favorites", "owner_subscriptions")) { take(pro, page); look("pro $page") }
+        take(pro, "pro_rentals"); press(sharedText("pending_x", 1)); look("pro pending request")
         for (page in listOf("search_map", "manage_listings", "owner_requests", "owner_progress", "stats", "owner_subscriptions", "my_favorites")) { take(host, page); look("host $page") }
         take(pro, "search_map")
         press("غرفة ثانية"); look("place page")
