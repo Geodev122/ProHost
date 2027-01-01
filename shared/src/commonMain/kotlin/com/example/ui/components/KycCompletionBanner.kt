@@ -2,6 +2,7 @@ package com.example.ui.components
 
 import com.example.ui.theme.Elevation
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -52,69 +53,66 @@ fun KycCompletionBanner(
     }
     val next = steps.first { !it.done }
 
+    val look = com.example.ui.theme.PanelLook.option
+    val scheme = MaterialTheme.colorScheme
+    val onBand = MaterialTheme.proColors.onBrandHeader
+    val band = androidx.compose.ui.graphics.Brush.horizontalGradient(
+        listOf(MaterialTheme.proColors.brandHeaderStart, MaterialTheme.proColors.brandHeaderEnd)
+    )
+    val navyCard = look == 3
+    val strong = if (navyCard) onBand else scheme.onSurface
+    val soft = if (navyCard) onBand.copy(alpha = 0.88f) else scheme.onSurfaceVariant
+    val accent = if (navyCard) onBand else scheme.primary
+
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
-        color = com.example.ui.theme.panelContainer(dark = MaterialTheme.colorScheme.surfaceContainerHigh),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+        color = com.example.ui.theme.panelContainer(dark = scheme.surfaceContainerHigh),
+        border = if (navyCard) null else BorderStroke(1.dp, com.example.ui.theme.PanelLook.border)
     ) {
-        Column(
-            modifier = Modifier.padding(Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                Icon(Icons.Default.Shield, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+        Column(modifier = if (navyCard) Modifier.background(band) else Modifier) {
+            Row(
+                modifier = Modifier.fillMaxWidth()
+                    .then(if (look == 4) Modifier.background(band) else Modifier)
+                    .padding(start = Spacing.lg, end = Spacing.lg, top = if (look == 4) Spacing.md else Spacing.lg, bottom = if (look == 4) Spacing.md else 0.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+            ) {
+                Icon(Icons.Default.Shield, contentDescription = null, tint = if (look == 4) onBand else accent, modifier = Modifier.size(20.dp))
                 Text(
                     if (isHost) appString(Res.string.ready_to_host) else appString(Res.string.ready_to_book),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = if (look == 4) onBand else strong
                 )
             }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-                verticalAlignment = Alignment.CenterVertically
+            Column(
+                modifier = Modifier.padding(start = Spacing.lg, end = Spacing.lg, top = Spacing.md, bottom = Spacing.lg),
+                verticalArrangement = Arrangement.spacedBy(Spacing.md)
             ) {
-                steps.forEach { step ->
-                    val color = if (step.done) {
-                        MaterialTheme.proColors.onSuccessContainer
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    }
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
-                        Icon(
-                            imageVector = if (step.done) Icons.Default.CheckCircle else step.icon,
-                            contentDescription = if (step.done) appString(Res.string.x_done, step.label) else appString(Res.string.x_to_do, step.label),
-                            tint = color,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Text(step.label, style = MaterialTheme.typography.labelSmall, color = color, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalAlignment = Alignment.CenterVertically) {
+                    steps.forEach { step ->
+                        val color = if (step.done && !navyCard) MaterialTheme.proColors.onSuccessContainer else soft
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
+                            Icon(if (step.done) Icons.Default.CheckCircle else step.icon, contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
+                            Text(step.label, style = MaterialTheme.typography.labelSmall, color = color, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        }
                     }
                 }
-            }
-
-            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f))
-            Text(
-                appString(Res.string.next_x, next.label.lowercase()),
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Text(
-                if (isHost) appString(Res.string.needed_once_before_you_publish_listings) else appString(Res.string.needed_once_before_your_first_booking_requ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            OutlinedButton(
-                onClick = onComplete,
-                modifier = Modifier.fillMaxWidth(),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
-                shape = MaterialTheme.shapes.medium,
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary)
-            ) {
-                Text(appString(Res.string.complete_now), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                HorizontalDivider(color = if (navyCard) onBand.copy(alpha = 0.25f) else scheme.outline.copy(alpha = 0.15f))
+                Text(appString(Res.string.next_x, next.label.lowercase()), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = accent)
+                Text(
+                    if (isHost) appString(Res.string.needed_once_before_you_publish_listings) else appString(Res.string.needed_once_before_your_first_booking_requ),
+                    style = MaterialTheme.typography.bodySmall, color = soft
+                )
+                OutlinedButton(
+                    onClick = onComplete,
+                    modifier = Modifier.fillMaxWidth(),
+                    border = BorderStroke(1.dp, accent),
+                    shape = MaterialTheme.shapes.medium,
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = accent)
+                ) {
+                    Text(appString(Res.string.complete_now), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                }
             }
         }
     }

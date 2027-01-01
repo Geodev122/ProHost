@@ -105,7 +105,23 @@ val DarkProHostColors = ProHostColors(
  */
 @Composable
 @ReadOnlyComposable
-fun panelContainer(dark: Color): Color = if (LocalProHostColors.current.isDark) dark else PureWhite
+fun panelContainer(dark: Color): Color = if (LocalProHostColors.current.isDark) dark else when (PanelLook.option) {
+    2 -> Color(0xFFF2F3F4)
+    5 -> Color(0xFFF0F7F3)
+    else -> PureWhite
+}
+
+/** Pictures only: which of the five looks is drawn. */
+object PanelLook {
+    var option: Int = 1
+    val Navy = Color(0xFF1F3B60)
+    val border: Color get() = when (option) {
+        1 -> Navy
+        2 -> Color(0xFFD5D8DB)
+        5 -> Color(0xFFCFE2D7)
+        else -> Color(0xFFDDE1E6)
+    }
+}
 
 /** The mint green "Make money by referring" card (owner, 1 Jan 2027: design 3 of five). Every text pair is at least 4.5:1. */
 @Immutable

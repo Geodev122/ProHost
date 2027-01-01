@@ -73,7 +73,8 @@ import java.io.File
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w390dp-h844dp-xxhdpi", sdk = [34])
-open class DesignScreenshotTest(private val screen: String, private val variant: String) {
+open class DesignScreenshotTest(private val shot: String, private val variant: String) {
+    private val screen = shot.replace(Regex("^look\\d_"), "")
 
     @get:Rule val compose = androidx.compose.ui.test.junit4.createAndroidComposeRule<androidx.activity.ComponentActivity>()
 
@@ -106,14 +107,15 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
         Assume.assumeTrue(System.getProperty("roborazzi.test.record") == "true")
         // -PdesignOnly=a,b renders just those screens (quick checks); empty = everything.
         val only = System.getProperty("design.only").orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
-        Assume.assumeTrue(only.isEmpty() || only.any { screen.startsWith(it) })
+        Assume.assumeTrue(only.isEmpty() || only.any { shot.startsWith(it) })
         // -PdesignShard=i/n renders one slice (all variants of a screen stay together): CI runs the 280 renders as parallel jobs.
         System.getProperty("design.shard").orEmpty().takeIf { it.contains('/') }?.let { shard ->
             val (index, count) = shard.split('/').map { it.trim().toInt() }
             Assume.assumeTrue(Math.floorMod(screen.hashCode(), count) == index)
         }
         val out = File(OUT_DIR).apply { mkdirs() }
-        val name = "${screen}_$variant"
+        val name = "${shot}_$variant"
+        com.example.ui.theme.PanelLook.option = Regex("^look(\\d)_").find(shot)?.groupValues?.get(1)?.toInt() ?: 1
         File(out, "_last_${System.getProperty("design.shard").orEmpty().replace('/', 'o')}.txt").writeText(name) // the render a hung run was in
         useLocalPhotos()
         // The profile and Delete account print the app version: render the golden's, so a version bump is never a design change
@@ -662,6 +664,7 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
         fun params(): List<Array<Any>> =
             if (tabletRun) emptyList()
             else if (TutorialData.enabled) TutorialData.SCREENS.flatMap { s -> TutorialData.VARIANTS.map { v -> arrayOf<Any>(s, v) } }
-            else (SCREENS + OVERLAYS).flatMap { s -> VARIANTS.map { v -> arrayOf<Any>(s, v) } }
+            else (1..5).flatMap { n -> listOf("look${n}_profile", "look${n}_filters").flatMap { s -> listOf("light", "ar").map { v -> arrayOf<Any>(s, v) } } } +
+                (SCREENS + OVERLAYS).flatMap { s -> VARIANTS.map { v -> arrayOf<Any>(s, v) } }
     }
 }

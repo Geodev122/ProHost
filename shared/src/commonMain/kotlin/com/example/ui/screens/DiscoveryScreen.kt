@@ -2,6 +2,7 @@ package com.example.ui.screens
 
 import com.example.ui.util.locationLine
 import com.example.ui.util.localizedLabel
+import com.example.ui.theme.proColors
 import com.example.ui.theme.Radius
 import com.example.ui.theme.Elevation
 import androidx.compose.animation.AnimatedContent
@@ -896,16 +897,30 @@ private fun DiscoveryFilterSheet(
     ) {
         Column(modifier = Modifier.fillMaxWidth().fillMaxHeight(0.92f).navigationBarsPadding()) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(start = Spacing.lg, end = Spacing.sm, bottom = Spacing.sm),
+                modifier = Modifier.fillMaxWidth()
+                    .then(
+                        if (com.example.ui.theme.PanelLook.option == 4) Modifier.background(
+                            androidx.compose.ui.graphics.Brush.horizontalGradient(
+                                listOf(MaterialTheme.proColors.brandHeaderStart, MaterialTheme.proColors.brandHeaderEnd)
+                            )
+                        ) else Modifier
+                    )
+                    .padding(start = Spacing.lg, end = Spacing.sm, bottom = Spacing.sm),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                val head = when (com.example.ui.theme.PanelLook.option) {
+                    3 -> com.example.ui.theme.PanelLook.Navy
+                    4 -> MaterialTheme.proColors.onBrandHeader
+                    else -> MaterialTheme.colorScheme.onSurface
+                }
                 Text(
                     appString(Res.string.filters),
+                    color = head,
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.weight(1f).semantics { heading() }
                 )
                 IconButton(onClick = onDismiss) {
-                    Icon(Icons.Default.Close, contentDescription = appString(Res.string.close))
+                    Icon(Icons.Default.Close, contentDescription = appString(Res.string.close), tint = head)
                 }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -959,6 +974,7 @@ private fun FilterSection(title: String, hint: String? = null, content: @Composa
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             Text(
                 title,
+                color = if (com.example.ui.theme.PanelLook.option == 3) com.example.ui.theme.PanelLook.Navy else Color.Unspecified,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.semantics { heading() }
