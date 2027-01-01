@@ -7047,6 +7047,23 @@
         }
       }
     },
+    "err_cant_reach_server": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can't reach the server right now. Please check your connection and try again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر الوصول إلى الخادم الآن. يُرجى التحقّق من الاتصال والمحاولة مرة أخرى."
+          }
+        }
+      }
+    },
     "err_email_in_use": {
       "extractionState": "manual",
       "localizations": {
@@ -7077,6 +7094,91 @@
           "stringUnit": {
             "state": "translated",
             "value": "البريد الإلكتروني أو كلمة المرور غير صحيحة. كنت تسجّل الدخول برمز أو رابط عبر البريد؟ اضغط «نسيت كلمة المرور» لتعيين كلمة مرور."
+          }
+        }
+      }
+    },
+    "err_network": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Network error. Please check your connection and try again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خطأ في الشبكة. يُرجى التحقّق من الاتصال والمحاولة مرة أخرى."
+          }
+        }
+      }
+    },
+    "err_no_permission": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You don't have permission to do that."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليس لديك إذن للقيام بذلك."
+          }
+        }
+      }
+    },
+    "err_service_unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This service is temporarily unavailable. Please try again shortly."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذه الخدمة غير متاحة مؤقتًا. يُرجى المحاولة بعد قليل."
+          }
+        }
+      }
+    },
+    "err_session_unverified": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your session could not be verified. Please sign in again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر التحقّق من جلستك. يُرجى تسجيل الدخول من جديد."
+          }
+        }
+      }
+    },
+    "err_too_many_attempts": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too many attempts. Please wait a minute and try again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "محاولات كثيرة. يُرجى الانتظار دقيقة والمحاولة مرة أخرى."
           }
         }
       }
@@ -11989,6 +12091,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "لم تُختر ساعات بعد"
+          }
+        }
+      }
+    },
+    "no_internet_try_again": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No internet. Check your connection and try again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يوجد اتصال بالإنترنت. تحقّق من الاتصال وحاول مرة أخرى."
           }
         }
       }
@@ -18809,6 +18928,23 @@
         }
       }
     },
+    "saved_will_send_when_online": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No internet right now. It's saved on this phone and will be sent when you're back online."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يوجد اتصال بالإنترنت الآن. تم الحفظ على هذا الهاتف وسيُرسل عند عودة الاتصال."
+          }
+        }
+      }
+    },
     "saves_this_month_down": {
       "extractionState": "manual",
       "localizations": {
@@ -20445,6 +20581,278 @@
           "stringUnit": {
             "state": "translated",
             "value": "يختار الأخصائي مواعيد فعلية (مرة واحدة أو متكررة أسبوعيًا حتى "
+          }
+        }
+      }
+    },
+    "srv_account_gone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This account no longer exists."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا الحساب لم يعد موجودًا."
+          }
+        }
+      }
+    },
+    "srv_block_list_full": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your blocked list is full. Unblock someone first."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قائمة المحظورين ممتلئة. ألغِ حظر أحدهم أولًا."
+          }
+        }
+      }
+    },
+    "srv_email_not_sent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We couldn't send the email right now. Please try again in a minute."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر إرسال البريد الآن. يُرجى المحاولة بعد دقيقة."
+          }
+        }
+      }
+    },
+    "srv_email_rate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too many emails requested for this address. Please wait a while and try again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طُلبت رسائل كثيرة لهذا العنوان. يُرجى الانتظار قليلًا والمحاولة مرة أخرى."
+          }
+        }
+      }
+    },
+    "srv_integrity": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App integrity check failed. Please install ProHost from the Google Play Store."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فشل التحقّق من سلامة التطبيق. يُرجى تثبيت ProHost من متجر Google Play."
+          }
+        }
+      }
+    },
+    "srv_listing_gone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This listing no longer exists."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا الإعلان لم يعد موجودًا."
+          }
+        }
+      }
+    },
+    "srv_payment_processing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your payment is still being processed by Google Play. Your plan activates as soon as it completes."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما زالت دفعتك قيد المعالجة في Google Play. تُفعَّل خطتك فور اكتمالها."
+          }
+        }
+      }
+    },
+    "srv_price_above_zero": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a price above 0."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أدخل سعرًا أكبر من 0."
+          }
+        }
+      }
+    },
+    "srv_price_changed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This slot's pricing changed meanwhile. Reopen Change price."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغيّر سعر هذه الفترة في هذه الأثناء. افتح «تغيير السعر» من جديد."
+          }
+        }
+      }
+    },
+    "srv_purchase_other_account": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This App Store purchase belongs to another ProHost account."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عملية الشراء هذه من App Store تخصّ حساب ProHost آخر."
+          }
+        }
+      }
+    },
+    "srv_reports_limit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You've sent several reports today. Please try again tomorrow."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أرسلت عدة بلاغات اليوم. يُرجى المحاولة غدًا."
+          }
+        }
+      }
+    },
+    "srv_room_gone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That room no longer exists."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذه الغرفة لم تعد موجودة."
+          }
+        }
+      }
+    },
+    "srv_same_price": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That is already the current price."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا هو السعر الحالي أصلًا."
+          }
+        }
+      }
+    },
+    "srv_slot_gone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That slot is no longer offered."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذه الفترة لم تعد معروضة."
+          }
+        }
+      }
+    },
+    "srv_subscription_expired": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This subscription has already expired."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتهت صلاحية هذا الاشتراك."
+          }
+        }
+      }
+    },
+    "srv_suspended": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This account has been suspended. Contact support for help."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم إيقاف هذا الحساب. تواصل مع الدعم للمساعدة."
           }
         }
       }
