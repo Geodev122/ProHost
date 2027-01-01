@@ -22,6 +22,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -58,6 +59,7 @@ import com.example.ui.viewmodel.DiscoveryViewModel
 import com.example.ui.viewmodel.ProHostViewModel
 import com.example.util.GeoPoint
 import java.util.Locale
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -159,6 +161,7 @@ class TwoPhonesTest {
     }
 
     private val cloud = Cloud()
+    private val opened = mutableListOf<Session>()
     private val saved = Triple(RepositoryDefaults.firestore, RepositoryDefaults.functions, RepositoryDefaults.storage)
     private lateinit var host: Session
     private lateinit var pro: Session
@@ -175,7 +178,7 @@ class TwoPhonesTest {
         cloud.profiles[user.id] = user.toFirestoreMap() + mapOf("role" to user.role.name, "ownerPackageId" to user.ownerPackageId)
         val repository = ProHostRepository(Phone(cloud), FakeFunctionsClient())
         runBlocking { repository.login(uid = user.id, email = user.email, verifiedRole = user.role) }
-        return Session(user.fullName, repository)
+        return Session(user.fullName, repository).also { opened += it }
     }
 
     @Before fun twoPhones() {
@@ -185,6 +188,8 @@ class TwoPhonesTest {
     }
 
     @After fun back() {
+        // A view model left running would answer for the next test (PendingAgentCode is one per process).
+        opened.forEach { it.app.viewModelScope.cancel(); it.viewModelStore.clear() }
         RepositoryDefaults.firestore = saved.first
         RepositoryDefaults.functions = saved.second
         RepositoryDefaults.storage = saved.third

@@ -3,6 +3,7 @@ package com.example.ui.screens
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.lifecycle.viewModelScope
 import com.example.FakeFunctionsClient
 import com.example.data.firestore.FirestoreService
 import com.example.data.gateway.FirestoreGateway
@@ -20,7 +21,9 @@ import com.example.ui.util.ListingBuilder
 import com.example.ui.util.ListingForm
 import com.example.ui.util.UiText
 import com.example.ui.viewmodel.ProHostViewModel
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -59,11 +62,16 @@ class FirstSaveTest {
         }
     }
 
+    private var opened: ProHostViewModel? = null
+
+    /** A view model left running would answer for the next test. */
+    @After fun close() { opened?.viewModelScope?.cancel() }
+
     private fun firstSave(save: suspend ProHostRepository.(SpaceListing) -> Boolean) {
         UiText.init(compose.activity.resources)
         val repository = ProHostRepository(gateway, FakeFunctionsClient())
         runBlocking { repository.login(uid = "host", email = "host@example.com", verifiedRole = UserRole.PRO_HOST) }
-        val viewModel = ProHostViewModel(repository)
+        val viewModel = ProHostViewModel(repository).also { opened = it }
         compose.setContent { ProHostTheme { OwnerHubScreen(viewModel = viewModel, onSelectSpace = {}) } }
         compose.waitForIdle()
         val place = ListingBuilder.build(

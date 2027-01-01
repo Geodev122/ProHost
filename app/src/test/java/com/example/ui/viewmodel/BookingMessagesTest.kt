@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import android.os.Looper
 import androidx.activity.ComponentActivity
+import androidx.lifecycle.viewModelScope
 import com.example.FakeFunctionsClient
 import com.example.R
 import com.example.data.auth.ServerTexts
@@ -23,6 +24,7 @@ import com.example.ui.util.UiMessages
 import com.example.ui.util.UiText
 import java.time.Duration
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancel
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -67,8 +69,12 @@ class BookingMessagesTest {
         UiMessages.setToastFallback { text, _ -> shown += text.toString() }
     }
 
+    private val opened = mutableListOf<ProHostViewModel>()
+
     @After
     fun tearDown() {
+        // A view model left running would answer for the next test (PendingAgentCode is one per process).
+        opened.forEach { it.viewModelScope.cancel() }
         UiMessages.setToastFallback(null)
         AndroidPlatformActions.detach(activity)
     }
@@ -77,7 +83,7 @@ class BookingMessagesTest {
         val repository = ProHostRepository(gateway, FakeFunctionsClient())
         repository._currentUser.value = professional
         repository._bookingRequests.value = bookings.toList()
-        return ProHostViewModel(repository)
+        return ProHostViewModel(repository).also { opened += it }
     }
 
     private fun timesShown(id: Int, vararg args: Any): Int = activity.getString(id, *args).let { text -> shown.count { it == text } }
