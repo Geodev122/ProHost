@@ -3,7 +3,9 @@ package com.example.ui
 import android.content.res.Configuration
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -12,6 +14,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.unit.LayoutDirection
 import com.example.FakeFunctionsClient
 import com.example.R
 import com.example.data.firestore.FirestoreService
@@ -122,8 +125,15 @@ class NoticesTest {
             res.updateConfiguration(config, res.displayMetrics)
             UiText.init(res, res)
         } else UiText.init(compose.activity.resources)
-        compose.setContent { ProHostTheme { content() } }
+        // The phone mirrors the whole page for Arabic; here it has to be said.
+        val direction = if (language == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr
+        compose.setContent { CompositionLocalProvider(LocalLayoutDirection provides direction) { ProHostTheme { content() } } }
         settle()
+        // The phone's own questions (notifications, location) come first at every start.
+        repeat(2) {
+            val notNow = compose.onAllNodes(hasText(UiText.get(R.string.not_now)) and hasClickAction())
+            if (notNow.fetchSemanticsNodes().isNotEmpty()) { notNow.onLast().performSemanticsAction(SemanticsActions.OnClick); settle() }
+        }
     }
     private fun settle() { compose.waitForIdle(); Thread.sleep(300); compose.waitForIdle() }
 
@@ -150,6 +160,8 @@ class NoticesTest {
         settle()
     }
 
+    // Tall, so that the picture holds the whole list.
+    private companion object { const val TALL = "w390dp-h1400dp-xxhdpi" }
     private fun theList(to: String, role: UserRole, language: String) {
         val mine = words(language).filter { it.to == to }
         val vm = signedIn(role, mine.mapIndexed { i, w -> alert(w, i) })
@@ -157,10 +169,10 @@ class NoticesTest {
         assertTrue(mine.size > 1 && mine.take(2).all { isShown(it.title) })
         keep("list-$to-$language")
     }
-    @Test fun `the host's notices in the list, English`() = theList("host", UserRole.PRO_HOST, "en")
-    @Test fun `the host's notices in the list, Arabic`() = theList("host", UserRole.PRO_HOST, "ar")
-    @Test fun `the professional's notices in the list, English`() = theList("pro", UserRole.SPECIALIST, "en")
-    @Test fun `the professional's notices in the list, Arabic`() = theList("pro", UserRole.SPECIALIST, "ar")
+    @Config(qualifiers = TALL) @Test fun `the host's notices in the list, English`() = theList("host", UserRole.PRO_HOST, "en")
+    @Config(qualifiers = TALL) @Test fun `the host's notices in the list, Arabic`() = theList("host", UserRole.PRO_HOST, "ar")
+    @Config(qualifiers = TALL) @Test fun `the professional's notices in the list, English`() = theList("pro", UserRole.SPECIALIST, "en")
+    @Config(qualifiers = TALL) @Test fun `the professional's notices in the list, Arabic`() = theList("pro", UserRole.SPECIALIST, "ar")
 
     private fun incentiveFromThePhone(language: String, role: UserRole) {
         val target = words(language).first { it.kind == "incentive_program" }.data["targetTab"]
