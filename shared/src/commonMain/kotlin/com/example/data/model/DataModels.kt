@@ -1005,6 +1005,11 @@ data class SpaceListing(
     // A sales agent prepared this draft for the host (`preparedByAgent`, written only by salesAdapter B4) and the host has not
     // published it yet (`approvedByHostAt` absent). Read-only: never in toFirestoreMap, so a save can't send it (rules refuse it).
     val awaitsHostApproval: Boolean = false,
+    // When the host last asked for the Verified badge; the server sets it on a request and clears it on the admin's decision, so a
+    // declined listing (document still there) is not "pending" any more. Read-only, like awaitsHostApproval.
+    val verificationRequestedAt: Long? = null,
+    // ProHost hid this listing (`adminHidden`, set by an admin): the rules refuse the host's Resume. Read-only.
+    val isHiddenByAdmin: Boolean = false,
     val imageUrls: List<String> = emptyList(),
     val videoTourDurationSec: Int = 10,
     val baseMonthlyRateUsd: Double = 450.0,
@@ -1315,6 +1320,8 @@ data class SpaceListing(
                 isActiveSubscription = data["isActiveSubscription"] as? Boolean ?: true,
                 isOwnerSuspended = data["isOwnerSuspended"] as? Boolean ?: false,
                 awaitsHostApproval = data["preparedByAgent"] is Map<*, *> && data["approvedByHostAt"] == null,
+                verificationRequestedAt = (data["verificationRequestedAt"] as? Number)?.toLong(),
+                isHiddenByAdmin = data["adminHidden"] as? Boolean ?: false,
                 isOwnerPackageLapsed = data["isOwnerPackageLapsed"] as? Boolean ?: false,
                 imageUrls = (data["imageUrls"] as? List<*>)?.mapNotNull { it as? String } ?: emptyList(),
                 videoTourDurationSec = (data["videoTourDurationSec"] as? Number)?.toInt() ?: 10,

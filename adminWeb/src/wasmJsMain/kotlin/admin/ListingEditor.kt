@@ -177,7 +177,7 @@ fun ListingCreateDialog(gateway: AdminGateway, onDone: (String?) -> Unit) {
       }
     },
     // Silent, like the app: never closes the wizard or shows a message.
-    onAutoSaveDraft = { draft -> scope.launch { try { write(draft.copy(status = ListingStatus.DRAFT)) } catch (_: Throwable) {} } },
+    onAutoSaveDraft = { draft -> try { write(draft.copy(status = ListingStatus.DRAFT)); true } catch (_: Throwable) { false } },
     spaceCategories = s.spaceTypes,
     availableAmenities = s.amenities.filter { it.isEnabled },
     attendeeTemplates = s.attendeePackages.filter { it.isEnabled },

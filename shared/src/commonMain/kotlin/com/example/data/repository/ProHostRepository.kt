@@ -1209,6 +1209,8 @@ fun SpaceListing.keepingServerOwnedFields(current: SpaceListing?): SpaceListing 
         isActiveSubscription = current.isActiveSubscription,
         isOwnerSuspended = current.isOwnerSuspended,
         isOwnerPackageLapsed = current.isOwnerPackageLapsed,
+        verificationRequestedAt = current.verificationRequestedAt,
+        isHiddenByAdmin = current.isHiddenByAdmin,
         ownerProfilePictureUrl = current.ownerProfilePictureUrl,
         subdivisions = subdivisions.map { sub ->
             if (sub.displayCode.isNotBlank()) sub

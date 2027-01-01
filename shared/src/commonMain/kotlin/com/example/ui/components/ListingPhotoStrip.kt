@@ -33,6 +33,7 @@ import com.example.ui.theme.Spacing
 import com.example.ui.util.appString
 import com.example.ui.util.sharedText
 import com.example.util.PickedFile
+import com.example.util.confirmedOrNull
 
 /**
  * A row of photo thumbnails, each with a remove button, and an "Add" tile at the end (the division sheet and the wizard's
@@ -92,21 +93,41 @@ fun ListingPhotoStrip(
     }
 }
 
+/** One photo may take this long on a slow connection; the storage library itself keeps trying for about 10 minutes offline. */
+const val PHOTO_UPLOAD_LIMIT_MS = 60_000L
+
+/** A verification document (a scan can be several MB). */
+const val DOCUMENT_UPLOAD_LIMIT_MS = 120_000L
+
+/** What [limitedUpload] brought back: the address, or null, and whether it was given up because nothing answered in time. */
+data class UploadOutcome(val url: String?, val timedOut: Boolean = false)
+
+/** Runs one upload for at most [limitMs]: without internet it never answers, and the screen would spin for minutes. */
+suspend fun limitedUpload(limitMs: Long, upload: suspend () -> String?): UploadOutcome =
+    confirmedOrNull(limitMs) { UploadOutcome(upload()) } ?: UploadOutcome(null, timedOut = true)
+
 /**
  * Uploads [files] one by one with [upload] (which returns the download URL, or null on failure) and returns the URLs that
- * worked plus the message for the ones that did not (null when all worked).
+ * worked plus the message for the ones that did not (null when all worked). A photo that gets no answer within [limitMs] ends the
+ * round: the rest would only wait as long again.
  */
 suspend fun uploadPickedPhotos(
     files: List<PickedFile>,
     storage: StorageGateway,
+    limitMs: Long = PHOTO_UPLOAD_LIMIT_MS,
     upload: suspend (imageId: String, bytes: ByteArray) -> String?
 ): Pair<List<String>, String?> {
     val urls = mutableListOf<String>()
     var failureCount = 0
-    files.forEach { file ->
+    for (file in files) {
         val bytes = com.example.util.FileAccess.require().readBytes(file)
-        val url = if (bytes != null) upload(com.example.util.Ids.uuid().take(8), bytes) else null
-        if (url != null) urls += url else failureCount++
+        val outcome = if (bytes != null) limitedUpload(limitMs) { upload(com.example.util.Ids.uuid().take(8), bytes) } else UploadOutcome(null)
+        if (outcome.timedOut) {
+            val missing = files.size - urls.size
+            val noInternet = sharedText("no_internet_try_again")
+            return urls to if (urls.isEmpty()) noInternet else sharedText("x_of_x_photos_failed_to_upload_x", missing, files.size, noInternet)
+        }
+        if (outcome.url != null) urls += outcome.url else failureCount++
     }
     if (failureCount == 0) return urls to null
     val detail = storage.lastUploadFailure ?: sharedText("check_your_connection_and_try_again")
