@@ -218,7 +218,7 @@
     if (/^الاسم كما في الهوية/.test(first)) return h("table", {}, rows.map(function (r, i) { return h("tr", {}, h("td", { class: "k", text: r[0] }), h("td", {}, h("bdi", { text: d[KEYS[i]] }))); }));
     if (/^توقيع مقد/.test(first)) return h("table", {}, h("tr", {}, h("td", {}, h("b", { text: first }), h("span", { class: "later", id: "sign-here" }, signature())), h("td", {}, h("b", { text: rows[0][1] }), h("span", { class: "later", text: T.ar.dateLater }))));
     if (/^توقيع صاحب/.test(first)) return h("table", {}, h("tr", {}, rows[0].map(function (c, i) { return h("td", {}, h("b", { text: c }), i ? null : h("span", { class: "later", text: T.ar.owner })); })));
-    return h("table", {}, rows.map(function (r, i) { return h("tr", {}, r.map(function (c) { return h("td", i === 0 ? { class: "k", style: "width:auto" } : {}, c); })); }));
+    return h("table", { class: "plain" }, rows.map(function (r, i) { return h("tr", {}, r.map(function (c) { return h("td", i === 0 ? { class: "k", style: "width:auto" } : {}, c); })); }));
   }
   function signature() { return S.signature ? h("img", { src: S.signature.url, alt: w("sign") }) : T.ar.signed; }
 
