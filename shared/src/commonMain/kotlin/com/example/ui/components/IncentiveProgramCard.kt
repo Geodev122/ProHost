@@ -121,7 +121,7 @@ private fun RowScope.StepTile(icon: ImageVector, label: String, mint: MintCardCo
         Column(
             modifier = Modifier.padding(horizontal = Spacing.xs, vertical = Spacing.md),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.CenterVertically)
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm)
         ) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(26.dp))
             Text(sharedText(label), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
