@@ -280,6 +280,13 @@ class BillingController(
             _billingError.value = uiText(R.string.plan_billed_in_other_store)
             return
         }
+        // On hold or paused: still open in the store, so a new plan would be a second payment once the first is paid or resumed.
+        currentUser.value?.let { user ->
+            if (com.example.data.billing.StoreBrand.waitsInStore(user.ownerPackageId, user.entitlementSource, user.billingStatus)) {
+                _billingError.value = uiText(R.string.plan_waits_in_store)
+                return
+            }
+        }
         // Persist the pending draft ID before the billing sheet opens so the server can
         // auto-publish it when the subscription is confirmed.
         val draftId = pendingAutoPublishDraftId.value

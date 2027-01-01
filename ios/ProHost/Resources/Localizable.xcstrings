@@ -16062,6 +16062,23 @@
         }
       }
     },
+    "plan_waits_in_store": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your plan is still open in the store, waiting for your payment or for you to resume it. Fix it there: a new plan here would be a second payment."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خطتك ما زالت مفتوحة في المتجر، بانتظار الدفع أو استئنافها. أصلحها من هناك: أي خطة جديدة هنا ستكون دفعة ثانية."
+          }
+        }
+      }
+    },
     "plan_x": {
       "extractionState": "manual",
       "localizations": {

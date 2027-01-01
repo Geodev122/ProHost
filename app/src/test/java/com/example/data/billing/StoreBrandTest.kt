@@ -34,6 +34,21 @@ class StoreBrandTest {
         assertEquals(false, elsewhere(null, null, null, AppStoreKind.APP_STORE))
     }
 
+    /** Google keeps an unpaid plan for 30 days and a paused one for months: both are charged again when they come back. */
+    @Test
+    fun aPlanOnHoldOrPausedIsNotSoldNextTo() {
+        assertEquals(true, StoreBrand.waitsInStore(null, "google_play", "ON_HOLD"))
+        assertEquals(true, StoreBrand.waitsInStore(null, "app_store", "ON_HOLD"))
+        assertEquals(true, StoreBrand.waitsInStore(null, "google_play", "PAUSED"))
+        for (over in listOf("EXPIRED", "REVOKED", "REFUNDED", "CANCELED", null)) assertEquals(false, StoreBrand.waitsInStore(null, "google_play", over))
+        // Given by ProHost meanwhile, or never bought.
+        assertEquals(false, StoreBrand.waitsInStore("admin_forced", "admin_forced", "ON_HOLD"))
+        assertEquals(false, StoreBrand.waitsInStore(null, null, "ON_HOLD"))
+        // Deleting the account doesn't stop it either.
+        assertEquals(AppStoreKind.APP_STORE, StoreBrand.storeToCancelIn("app_store", null, AppStoreKind.GOOGLE_PLAY, "ON_HOLD"))
+        assertEquals(null, StoreBrand.storeToCancelIn("app_store", null, AppStoreKind.GOOGLE_PLAY, "EXPIRED"))
+    }
+
     @Test
     fun androidTextsAreUntouched() {
         val s = "Cancel in Google Play before 3 May and you won't be charged."

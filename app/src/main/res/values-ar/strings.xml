@@ -1537,4 +1537,5 @@
     <string name="slot_time_taken">حجز شخص آخر هذا الوقت في %1$s قبل قليل.</string>
     <string name="cancelled_by_host_x">ألغاه المضيف: %1$s</string>
     <string name="cancelled_by_prohost_x">ألغاه فريق ProHost: %1$s</string>
+    <string name="plan_waits_in_store">خطتك ما زالت مفتوحة في المتجر، بانتظار الدفع أو استئنافها. أصلحها من هناك: أي خطة جديدة هنا ستكون دفعة ثانية.</string>
 </resources>

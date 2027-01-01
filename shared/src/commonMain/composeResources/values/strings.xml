@@ -1534,6 +1534,7 @@
     <string name="slot_time_taken">That time on %1$s was just booked by someone else.</string>
     <string name="cancelled_by_host_x">Cancelled by the host: %1$s</string>
     <string name="cancelled_by_prohost_x">Cancelled by ProHost: %1$s</string>
+    <string name="plan_waits_in_store">Your plan is still open in the store, waiting for your payment or for you to resume it. Fix it there: a new plan here would be a second payment.</string>
     <plurals name="x_dates">
         <item quantity="one">%1$s • 1 date</item>
         <item quantity="other">%1$s • %2$d dates</item>

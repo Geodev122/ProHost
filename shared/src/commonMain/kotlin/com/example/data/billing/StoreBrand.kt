@@ -41,10 +41,21 @@ object StoreBrand {
     }
 
     /**
+     * True while the store keeps a plan that grants nothing today: its payment failed (on hold) or it was paused. The server takes the
+     * plan off the profile, but it comes back, and is charged again, once it is paid or resumed: a plan bought meanwhile would be a
+     * second payment.
+     */
+    fun waitsInStore(planId: String?, entitlementSource: String?, billingStatus: String?): Boolean =
+        planId == null && storeOf(entitlementSource) != null && billingStatus in setOf("ON_HOLD", "PAUSED")
+
+    /**
      * The store where a plan must be cancelled before the account is deleted (deleting doesn't stop its charges); null when there is
      * nothing to cancel: no plan, or Premium given for free. An older plan without a recorded source was bought on this [device].
      */
-    fun storeToCancelIn(entitlementSource: String?, ownerPackageId: String?, device: AppStoreKind = current): AppStoreKind? = when {
+    fun storeToCancelIn(
+        entitlementSource: String?, ownerPackageId: String?, device: AppStoreKind = current, billingStatus: String? = null
+    ): AppStoreKind? = when {
+        waitsInStore(ownerPackageId, entitlementSource, billingStatus) -> storeOf(entitlementSource)
         ownerPackageId == null || entitlementSource == PlayCatalog.ADMIN_FORCED_PLAN_ID || ownerPackageId.startsWith(PlayCatalog.ADMIN_FORCED_PLAN_ID) -> null
         else -> storeOf(entitlementSource) ?: device
     }
