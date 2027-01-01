@@ -734,7 +734,8 @@ private fun ProHostAppRootContent(
                                 ManageListingScreen(
                                     space = managingSpace!!,
                                     viewModel = viewModel,
-                                    onBack = { managingSpace = null }
+                                    onBack = { managingSpace = null },
+                                    onOpenSubscriptions = { managingSpace = null; navigateTo(AppNavTab.OwnerSubscriptions.id) }
                                 )
                             } else if (detailedSpace != null) {
                                 SpaceDetailsScreen(

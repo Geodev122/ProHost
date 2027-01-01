@@ -27,6 +27,7 @@ import androidx.compose.material3.*
 import com.example.ui.components.Button
 import com.example.ui.components.ProHostButtonDefaults
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
@@ -37,11 +38,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.example.data.auth.ServerTexts
 import com.example.data.model.*
 import com.example.ui.components.*
 import com.example.ui.theme.*
-import com.example.ui.viewmodel.ListingCreateResult
 import com.example.ui.viewmodel.ProHostViewModel
+import com.example.util.confirmedOrNull
 import kotlinx.coroutines.launch
 import com.example.shared.resources.Res
 import com.example.shared.resources.account_suspended_this_listing_is_hidden_f
@@ -91,13 +93,6 @@ fun OwnerHubScreen(
     val currentUser by viewModel.currentUser.collectAsState()
     val spaces by viewModel.spaces.collectAsState()
     val allBookingRequests by viewModel.bookingRequests.collectAsState()
-    val architectureSchema by viewModel.spaceArchitectureSchema.collectAsState()
-    val availableFacilities = remember(architectureSchema) {
-        // Falls back to the old hardcoded catalog only if Firestore hasn't delivered
-        // a real schema yet — never leaves the facility picker with zero options.
-        architectureSchema.facilities.filter { it.isEnabled }.map { it.name }
-            .ifEmpty { FacilityCatalog.standard }
-    }
 
     // ownerId is the sole, authoritative match — a substring "ownerName contains
     // fullName" fallback used to sit here too, which is a real cross-tenant
@@ -114,11 +109,15 @@ fun OwnerHubScreen(
         }
     }
 
-    var showCreateListingDialog by remember { mutableStateOf(false) }
-    var editingSpace by remember { mutableStateOf<SpaceListing?>(null) }
+    // Which wizard is open survives Android rebuilding the screen (dark mode, font size, memory needed by the photo picker): the
+    // wizard used to close and an edit was lost. Ids, so the listing is the one in the live list.
+    var showCreateListingDialog by rememberSaveable { mutableStateOf(false) }
+    var editingSpaceId by rememberSaveable { mutableStateOf<String?>(null) }
+    val editingSpace = rememberListing(editingSpaceId, ownerSpaces)
     var deletingSpace by remember { mutableStateOf<SpaceListing?>(null) }
     var verifyingSpace by remember { mutableStateOf<SpaceListing?>(null) }
-    var draftToEdit by remember { mutableStateOf<SpaceListing?>(null) }
+    var draftIdToEdit by rememberSaveable { mutableStateOf<String?>(null) }
+    val draftToEdit = rememberListing(draftIdToEdit, ownerSpaces)
     val coroutineScope = rememberCoroutineScope()
 
 
@@ -189,15 +188,12 @@ fun OwnerHubScreen(
                 onOpenSubscriptions?.invoke()
             }
         },
-        onOpenCreateListing = {
-            viewModel.refreshTopHashtags()
-            showCreateListingDialog = true
-        },
+        onOpenCreateListing = { showCreateListingDialog = true },
         onOpenPackageSelection = { onOpenSubscriptions?.invoke() },
-        onEditSpace = { space -> viewModel.refreshTopHashtags(); editingSpace = space },
+        onEditSpace = { space -> editingSpaceId = space.id },
         onDeleteSpace = { space -> deletingSpace = space },
         onOpenListingVerification = { space -> verifyingSpace = space },
-        onContinueDraft = { space -> viewModel.refreshTopHashtags(); draftToEdit = space },
+        onContinueDraft = { space -> draftIdToEdit = space.id },
         onToggleListingStatus = { space ->
             val next = if (space.status == ListingStatus.PAUSED) ListingStatus.ACTIVE else ListingStatus.PAUSED
             viewModel.setListingStatus(space.id, next)
@@ -214,84 +210,13 @@ fun OwnerHubScreen(
         )
     }
 
-    // Used by the package-limit rejection branch below: save exactly what the host
-    // built as a Draft (reusing the same listingId Publish would have used) instead
-    // of losing the whole wizard, then send them straight to whatever purchase
-    // unblocks it — entitlements.ts auto-publishes this same Draft the moment that
-    // payment settles (see ProHostViewModel.pendingAutoPublishDraftId).
-    // Only actually redirects/arms the correlation once the Draft save is confirmed
-    // persisted — a failed save here would otherwise point the correlation at a
-    // Draft that doesn't exist yet.
-    suspend fun redirectBlockedListingToPayment(newListing: SpaceListing, successMessage: String, failureMessage: String) {
-        val saved = viewModel.saveListingDraft(newListing.copy(status = ListingStatus.DRAFT))
-        showCreateListingDialog = false
-        draftToEdit = null
-        UiMessages.show(if (saved) successMessage else failureMessage, long = true)
-        if (saved) {
-            viewModel.setPendingAutoPublishDraft(newListing.id)
-            onOpenSubscriptions?.invoke()
-        }
-    }
-
-    // Create Granular Space Listing Dialog — also reused for "Continue Editing" a
-    // Draft (draftToEdit), since both are the same multi-step wizard pre-populated
-    // from an existing SpaceListing or not.
+    // The create wizard, also used to continue a draft: the same steps, filled from an existing listing or not.
     if (showCreateListingDialog || draftToEdit != null) {
-        val draft = draftToEdit
-        val topHashtags by viewModel.topHashtags.collectAsState()
-        CreateListingDialog(
-            currentUser = currentUser,
-            existingDraft = draft,
-            suggestedHashtags = topHashtags,
-            availableFacilities = availableFacilities,
-            spaceCategories = architectureSchema.spaceTypes,
-            availableAmenities = architectureSchema.amenities.filter { it.isEnabled },
-            attendeeTemplates = architectureSchema.attendeePackages.filter { it.isEnabled },
-            onAddCustomSchemaItem = { category, name, scopedToIds -> viewModel.addUserSuggestedSchemaItem(category, name, scopedToIds) },
-            onDismiss = { showCreateListingDialog = false; draftToEdit = null },
-            onSaveDraft = { updatedDraft ->
-                coroutineScope.launch {
-                    val success = viewModel.saveListingDraft(updatedDraft)
-                    showCreateListingDialog = false
-                    draftToEdit = null
-                    UiMessages.show(if (success) sharedText("draft_saved_continue_it_anytime_from_my_li") else sharedText("couldn_t_save_this_draft_please_try_again"),
-                        long = false)
-                }
-            },
-            // Silent — unlike onSaveDraft above, never closes the dialog or toasts;
-            // just persists progress in the background while the host keeps typing.
-            onAutoSaveDraft = { draft ->
-                coroutineScope.launch { viewModel.saveListingDraft(draft, autosave = true) }
-            },
-            onListingCreated = { newListing ->
-                coroutineScope.launch {
-                    when (viewModel.createNewSpaceListing(newListing)) {
-                        is ListingCreateResult.Success -> {
-                            showCreateListingDialog = false
-                            draftToEdit = null
-                            UiMessages.show(sharedText("workspace_listing_published_successfully"))
-                        }
-                        is ListingCreateResult.NoActivePackage -> {
-                            redirectBlockedListingToPayment(
-                                newListing,
-                                sharedText("saved_as_a_draft_you_need_an_active_subscr"),
-                                sharedText("couldn_t_save_this_as_a_draft_check_your_c")
-                            )
-                        }
-                        is ListingCreateResult.PlanLimitReached -> {
-                            redirectBlockedListingToPayment(
-                                newListing,
-                                sharedText("saved_as_draft_plan_publishes_one_listing"),
-                                sharedText("couldn_t_save_this_as_a_draft_check_your_c")
-                            )
-                        }
-                        is ListingCreateResult.Failed -> {
-                            UiMessages.show(sharedText("couldn_t_publish_this_listing_check_your_c"),
-                                long = true)
-                        }
-                    }
-                }
-            }
+        DraftListingDialog(
+            draft = draftToEdit,
+            viewModel = viewModel,
+            onDone = { showCreateListingDialog = false; draftIdToEdit = null },
+            onOpenSubscriptions = onOpenSubscriptions
         )
     }
 
@@ -304,7 +229,7 @@ fun OwnerHubScreen(
     // pricing strategies, photos, facilities, description, house rules, and equipment
     // were all simply unreachable on a host's own published listing.
     editingSpace?.let { space ->
-        EditListingDialog(space = space, viewModel = viewModel, onDone = { editingSpace = null })
+        EditListingDialog(space = space, viewModel = viewModel, onDone = { editingSpaceId = null }, onOpenSubscriptions = onOpenSubscriptions)
     }
 
     // Delete Listing Confirmation Dialog
@@ -313,15 +238,27 @@ fun OwnerHubScreen(
             listing = space,
             onDismiss = { deletingSpace = null },
             onConfirm = {
+                deletingSpace = null // closed at once: a second tap must not delete twice, and without internet no answer comes
                 coroutineScope.launch {
-                    val success = viewModel.deleteOwnerListing(space.id)
-                    deletingSpace = null
-                    UiMessages.show(if (success) sharedText("listing_removed") else sharedText("failed_to_remove_listing_please_try_again"),
-                        long = false)
+                    val message = when (confirmedOrNull { viewModel.deleteOwnerListing(space.id) }) {
+                        null -> "saved_will_send_when_online"
+                        true -> "listing_removed"
+                        false -> "failed_to_remove_listing_please_try_again"
+                    }
+                    UiMessages.show(sharedText(message))
                 }
             }
         )
     }
+}
+
+/** The live listing [id], or its last known copy while the list is being reloaded: an open wizard must not close because of that. */
+@Composable
+private fun rememberListing(id: String?, spaces: List<SpaceListing>): SpaceListing? {
+    val known = remember(id) { arrayOfNulls<SpaceListing>(1) }
+    val live = if (id == null) null else spaces.firstOrNull { it.id == id }
+    if (live != null) known[0] = live
+    return live ?: known[0]
 }
 
 @Composable
@@ -698,7 +635,9 @@ fun OwnerHubScreenContent(
                                         // this listing is saved.
                                         if (space.status == ListingStatus.DRAFT && space.publishBlockedReasons.isNotEmpty()) {
                                             Text(
-                                                text = appString(Res.string.reverted_from_active) + space.publishBlockedReasons.joinToString(" "),
+                                                // The server's English sentences; in Arabic an unknown one is left out.
+                                                text = appString(Res.string.reverted_from_active) +
+                                                    space.publishBlockedReasons.mapNotNull { ServerTexts.shown(it) }.joinToString(" "),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = MaterialTheme.colorScheme.error
                                             )
@@ -712,7 +651,9 @@ fun OwnerHubScreenContent(
                         // SpaceListing.isVerified's doc comment — so this is either a
                         // static confirmation or a tappable entry point, never a badge
                         // shown unconditionally.
-                        val verificationPending = !space.isVerified && !space.verificationDocUrl.isNullOrBlank()
+                        // Pending = a document and an open request: the admin's decision clears the request (declined: not pending).
+                        val verificationPending = !space.isVerified && !space.verificationDocUrl.isNullOrBlank() &&
+                            space.verificationRequestedAt != null
                         Surface(
                             color = when {
                                 space.isVerified -> MaterialTheme.proColors.successContainer

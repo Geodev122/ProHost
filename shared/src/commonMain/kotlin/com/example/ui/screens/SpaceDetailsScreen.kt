@@ -458,14 +458,17 @@ fun SpaceDetailsScreenContent(
                                         modifier = Modifier.size(21.dp)
                                     )
                                 }
-                                Box(
-                                    Modifier
-                                        .width(1.dp)
-                                        .height(20.dp)
-                                        .background(MaterialTheme.colorScheme.outlineVariant)
-                                )
-                                IconButton(onClick = { showShareMenu = true }, modifier = Modifier.size(42.dp)) {
-                                    Icon(Icons.Outlined.Share, contentDescription = appString(Res.string.share), modifier = Modifier.size(20.dp))
+                                // A draft or paused place has no public page: its link would open "not available" for everyone else.
+                                if (liveSpace.status == ListingStatus.ACTIVE) {
+                                    Box(
+                                        Modifier
+                                            .width(1.dp)
+                                            .height(20.dp)
+                                            .background(MaterialTheme.colorScheme.outlineVariant)
+                                    )
+                                    IconButton(onClick = { showShareMenu = true }, modifier = Modifier.size(42.dp)) {
+                                        Icon(Icons.Outlined.Share, contentDescription = appString(Res.string.share), modifier = Modifier.size(20.dp))
+                                    }
                                 }
                                 // Report / Block: signed-in people looking at someone else's listing.
                                 if (canReportListing) {
@@ -645,14 +648,14 @@ fun SpaceDetailsScreenContent(
                                 val st = strategyPreviewGroups.firstOrNull()?.first
                                 when (st) {
                                     RentalStrategyType.MONTHLY -> "$${liveSpace.pricing.monthly?.rateUsd?.toInt() ?: liveSpace.baseMonthlyRateUsd.toInt()}${SpaceCalculationUtils.strategyUnitLabel(RentalStrategyType.MONTHLY)}"
-                                    RentalStrategyType.HOURLY -> sharedText("from_x_hr", liveSpace.pricing.hourly?.cellPrices?.values?.minOrNull()?.toInt() ?: 0)
+                                    RentalStrategyType.HOURLY -> sharedText("from_x_hr", liveSpace.pricing.hourly?.cellPrices?.values?.filter { it > 0.0 }?.minOrNull()?.toInt() ?: 0)
                                     RentalStrategyType.SHIFT_BASED -> {
                                         val minPrice = liveSpace.pricing.shiftBased?.shifts
-                                            ?.filter { !it.isUnavailable }?.minOfOrNull { it.price }?.toInt() ?: 0
+                                            ?.filter { !it.isUnavailable && it.price > 0.0 }?.minOfOrNull { it.price }?.toInt() ?: 0
                                         sharedText("from_x_shift", minPrice)
                                     }
                                     RentalStrategyType.DAY_BASED -> {
-                                        val minPrice = liveSpace.pricing.dayBased?.distribution?.values?.minOfOrNull { it.price }?.toInt() ?: 0
+                                        val minPrice = liveSpace.pricing.dayBased?.distribution?.values?.filter { it.price > 0.0 }?.minOfOrNull { it.price }?.toInt() ?: 0
                                         sharedText("from_x_day", minPrice)
                                     }
                                     null -> SpaceCalculationUtils.lowestPriceSummary(liveSpace).let { (p, u) -> "$${p.toInt()}$u" }
@@ -689,9 +692,9 @@ fun SpaceDetailsScreenContent(
                                     sharedText("from_x_person", com.example.ui.util.AttendeePricing.lowestPricePerPerson(s, architectureSchema.attendeePackages)?.toInt() ?: 0)
                                 } else when (s.pricing.strategyType) {
                                     RentalStrategyType.MONTHLY -> "$${s.pricing.monthly?.rateUsd?.toInt() ?: 0}${SpaceCalculationUtils.strategyUnitLabel(RentalStrategyType.MONTHLY)}"
-                                    RentalStrategyType.HOURLY -> sharedText("from_x_hr", s.pricing.hourly?.cellPrices?.values?.minOrNull()?.toInt() ?: 0)
-                                    RentalStrategyType.SHIFT_BASED -> sharedText("from_x_shift", s.pricing.shiftBased?.shifts?.filter { !it.isUnavailable }?.minOfOrNull { it.price }?.toInt() ?: 0)
-                                    RentalStrategyType.DAY_BASED -> sharedText("from_x_day", s.pricing.dayBased?.distribution?.values?.minOfOrNull { it.price }?.toInt() ?: 0)
+                                    RentalStrategyType.HOURLY -> sharedText("from_x_hr", s.pricing.hourly?.cellPrices?.values?.filter { it > 0.0 }?.minOrNull()?.toInt() ?: 0)
+                                    RentalStrategyType.SHIFT_BASED -> sharedText("from_x_shift", s.pricing.shiftBased?.shifts?.filter { !it.isUnavailable && it.price > 0.0 }?.minOfOrNull { it.price }?.toInt() ?: 0)
+                                    RentalStrategyType.DAY_BASED -> sharedText("from_x_day", s.pricing.dayBased?.distribution?.values?.filter { it.price > 0.0 }?.minOfOrNull { it.price }?.toInt() ?: 0)
                                 }
                             }
                             // Many rooms stay readable: a two-column grid of compact tiles, the chosen room's full card below.
@@ -715,13 +718,13 @@ fun SpaceDetailsScreenContent(
                                     sharedText("from_x_person", perAttendeeFrom?.toInt() ?: 0)
                                 } else when (sub.pricing.strategyType) {
                                     RentalStrategyType.MONTHLY -> "$${sub.pricing.monthly?.rateUsd?.toInt() ?: 0}${SpaceCalculationUtils.strategyUnitLabel(RentalStrategyType.MONTHLY)}"
-                                    RentalStrategyType.HOURLY -> sharedText("from_x_hr", sub.pricing.hourly?.cellPrices?.values?.minOrNull()?.toInt() ?: 0)
+                                    RentalStrategyType.HOURLY -> sharedText("from_x_hr", sub.pricing.hourly?.cellPrices?.values?.filter { it > 0.0 }?.minOrNull()?.toInt() ?: 0)
                                     RentalStrategyType.SHIFT_BASED -> {
-                                        val minPrice = sub.pricing.shiftBased?.shifts?.filter { !it.isUnavailable }?.minOfOrNull { it.price }?.toInt() ?: 0
+                                        val minPrice = sub.pricing.shiftBased?.shifts?.filter { !it.isUnavailable && it.price > 0.0 }?.minOfOrNull { it.price }?.toInt() ?: 0
                                         sharedText("from_x_shift", minPrice)
                                     }
                                     RentalStrategyType.DAY_BASED -> {
-                                        val minPrice = sub.pricing.dayBased?.distribution?.values?.minOfOrNull { it.price }?.toInt() ?: 0
+                                        val minPrice = sub.pricing.dayBased?.distribution?.values?.filter { it.price > 0.0 }?.minOfOrNull { it.price }?.toInt() ?: 0
                                         sharedText("from_x_day", minPrice)
                                     }
                                 }
