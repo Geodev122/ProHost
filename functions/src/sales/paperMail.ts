@@ -169,7 +169,7 @@ export function paperMailTemplate(r: PaperMailRequest): { subject: string; html:
       <p>Keep the file. This link works until ${B(day.en)} and it's only for you. The same copy is in your files on ProHost Agents once your account is open.</p>`, "نسختك الموقّعة · Your signed copy");
     case "account": return mail("مبروك، نجحت: شهادتك وحسابك على ProHost Agents · You passed: your certificate and your account", `
       <h2>مبروك ${name}!</h2>
-      <p>أكملت دورة ProHost للمسوّقين المستقلين ونجحت. مع هذه الرسالة ملفّان: ${B("شهادتك")}، و${B("الدورة كاملة")} لترجع إليها متى احتجت.</p>
+      <p>أكملت دورة ProHost ونجحت. مع هذه الرسالة ملفّان: ${B("شهادتك")}، و${B("الدورة كاملة")} لترجع إليها متى احتجت.</p>
       <p>وفُتح حسابك على ProHost Agents.</p>
       <p>البريد: ${B(ltr(r.to))}<br/>كلمة المرور المؤقتة:</p>
       ${secret(r.password)}
@@ -179,7 +179,7 @@ export function paperMailTemplate(r: PaperMailRequest): { subject: string; html:
       <p>تعمل كلمة المرور المؤقتة حتى ${B(day.ar)}. بعد ذلك، اضغط "${ltr("Forgot your password?")}" في صفحة الدخول.</p>
       <p class="fine">لا ترسل هذه الرسالة إلى أحد. ولن يطلب منك ProHost كلمة مرورك أبدًا.</p>`, `
       <h2>Congratulations, ${name}!</h2>
-      <p>You finished ProHost's course for independent marketers and passed. Two files come with this email: ${B("your certificate")}, and ${B("the whole course")} to go back to whenever you need it.</p>
+      <p>You finished ProHost's course and passed. Two files come with this email: ${B("your certificate")}, and ${B("the whole course")} to go back to whenever you need it.</p>
       <p>Your ProHost Agents account is open too.</p>
       <p>Email: ${B(ltr(r.to))}<br/>Temporary password:</p>
       ${secret(r.password)}
