@@ -1,5 +1,5 @@
 /* The top of / and /ar while the incentive program is shown (scripts/website/incentive.js): the side menu, and bringing the 3D scene
-   (/incentive3d.js) in over its picture, after the page is ready and only where it runs well. */
+   (/3d/incentive.js) in over its picture at once, and only where it runs well (the check is in /home.js, which comes first). */
 (function () {
   "use strict";
   var doc = document, root = doc.documentElement, me = doc.currentScript, V = (me && /v=(\w+)/.exec(me.src) || [])[1] || "1";
@@ -17,20 +17,7 @@
   // ---- the scene ----
   var stage = doc.querySelector("[data-incentive3d]"), view = stage && stage.querySelector(".inc-view");
   if (!view) return;
-  var test = /[?&]inc=test\b/.test(location.search);
-  function fits() {
-    var net = navigator.connection || {}, few = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (few || net.saveData || /(^|-)[23]g$/.test(net.effectiveType || "")) return false;
-    if ((navigator.deviceMemory || 8) < 3 || (navigator.hardwareConcurrency || 8) < 4) return false;
-    if (!("noModule" in HTMLScriptElement.prototype) || !window.ResizeObserver || !window.IntersectionObserver) return false;
-    try {
-      var gl = doc.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true }); if (!gl) return false;
-      // No graphics chip: the browser would draw it on the processor and slow the whole page.
-      var d = gl.getExtension("WEBGL_debug_renderer_info"), name = String(gl.getParameter(d ? d.UNMASKED_RENDERER_WEBGL : gl.RENDERER)), x = gl.getExtension("WEBGL_lose_context");
-      if (x) x.loseContext();
-      return !/swiftshader|llvmpipe|software|basic render/i.test(name);
-    } catch (e) { return false; }
-  }
+  var page = window.prohost3d || {}, test = page.test, next = function () { var f = page.next; page.next = null; if (f) f(); };
   var steps = doc.querySelectorAll(".inc-steps li"), pause;
   function back() { stage.classList.remove("is-3d"); steps.forEach(function (s) { s.classList.remove("on"); }); if (pause) pause.remove(); }
   function pauseButton(scene) {
@@ -42,12 +29,12 @@
     paint(); stage.appendChild(b); return b;
   }
   function bring() {
-    if (!test && !fits()) return;
+    if (!test && !(page.fits && page.fits())) return next();
     window.INC_V = V;
-    import("/incentive3d.js?v=" + V).then(function (m) {
+    import("/3d/incentive.js?v=" + V).then(function (m) {
       return m.start(view, { lang: AR ? "ar" : "en", rtl: root.dir === "rtl", stage: stage, test: test, onGiveUp: back, onStep: function (i) { steps.forEach(function (s, k) { s.classList.toggle("on", k === i); }); } });
-    }).then(function (scene) { stage.classList.add("is-3d"); pause = pauseButton(scene); stage.inc3d = scene; }).catch(back);
+    }).then(function (scene) { stage.classList.add("is-3d"); pause = pauseButton(scene); stage.inc3d = scene; }).catch(back).then(next);
   }
-  function idle() { (window.requestIdleCallback || function (f) { setTimeout(f, 200); })(bring, { timeout: 2500 }); }
-  if (doc.readyState === "complete") idle(); else window.addEventListener("load", idle);
+  // At once: it is the first thing on the page. The words and its picture are already painted.
+  requestAnimationFrame(function () { setTimeout(bring, 0); });
 })();

@@ -8,7 +8,7 @@ html[dir="rtl"] .inc { background: radial-gradient(70% 120% at 28% 40%, #FFFFFF 
 .inc-act { grid-area: act; align-self: start; }
 .inc-see { grid-area: see; min-width: 0; }
 .inc .eyebrow { color: #C23A28; }
-.rtl .inc .eyebrow { text-transform: none; font-size: .9rem; }
+html[dir="rtl"] .inc .eyebrow { text-transform: none; font-size: .9rem; }
 /* the app's own section, right under it, comes up a little */
 .inc + .hero { padding-top: clamp(1.8rem, 4vw, 3rem); }
 .inc h2 { font-size: clamp(1.75rem, 3.5vw, 2.75rem); margin: .55rem 0 .6rem; color: #1C2A40; }
@@ -30,7 +30,7 @@ html[dir="rtl"] .inc { background: radial-gradient(70% 120% at 28% 40%, #FFFFFF 
 .inc-pause span { width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,.85); box-shadow: 0 2px 8px -2px rgba(16,32,60,.35); display: grid; place-items: center; }
 .inc-pause svg { width: 14px; height: 14px; fill: currentColor; }
 .inc-steps { position: relative; list-style: none; margin: 0 auto; padding: 0; width: 84.4%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); text-align: center; font: 700 1rem/1.3 var(--head); color: #1C2A40; z-index: 1; }
-.rtl .inc-steps { font-family: 'Cairo', var(--head); }
+html[dir="rtl"] .inc-steps { font-family: 'Cairo', var(--head); }
 .inc-steps li { padding: .2rem .15rem; transition: color .3s; }
 .inc-steps li.on { color: #C23A28; }
 
@@ -67,17 +67,17 @@ html[dir="rtl"] .menu[open] { animation-name: menu-in-rtl; }
 .menu .menu-btn { display: grid; }
 .menu .btn { background: #D2432F; }
 .menu nav a { display: flex; align-items: center; gap: .8rem; min-height: 48px; padding: .55rem .3rem; color: rgba(255,255,255,.9); text-decoration: none; font: 600 1.02rem/1.3 var(--head); border-bottom: 1px solid rgba(255,255,255,.1); }
-.rtl .menu nav a, .rtl .menu .btn { font-family: 'Cairo', var(--head); }
+html[dir="rtl"] .menu nav a, html[dir="rtl"] .menu .btn { font-family: 'Cairo', var(--head); }
 .menu nav a.menu-inc { gap: .5rem; background: #fff; color: #1C2A40; border: 0; border-radius: 1rem; padding: .55rem .5rem .55rem .85rem; margin-bottom: .5rem; font-weight: 800; }
-.rtl .menu nav a.menu-inc { padding: .55rem .85rem .55rem .5rem; }
+html[dir="rtl"] .menu nav a.menu-inc { padding: .55rem .85rem .55rem .5rem; }
 .menu-inc span { flex: 1; }
 .menu-inc small { display: block; font: 500 .8rem/1.35 Inter, system-ui, sans-serif; color: #55637A; margin-top: .15rem; }
-.rtl .menu-inc small { font-family: 'Cairo', Inter, sans-serif; }
+html[dir="rtl"] .menu-inc small { font-family: 'Cairo', Inter, sans-serif; }
 .menu-inc img { width: 104px; height: 65px; flex: none; }
 .menu .btn { width: 100%; margin-top: 1.1rem; }
 
-/* two things further down used to push the page sideways on a phone: the tilted phone's labels (/), a long button (/ar) */
+/* the phone further down may lean past the edge, never push the page */
 #pros { overflow-x: clip; }
-@media (max-width: 400px) { .rtl #hosts .btn { white-space: normal; line-height: 1.35; } }
+
 @media (prefers-reduced-motion: reduce) { .menu[open], .inc-view canvas { animation: none; } .inc-steps li { transition: none; } }
 @media print { .inc-pause, .menu-btn { display: none !important; } }

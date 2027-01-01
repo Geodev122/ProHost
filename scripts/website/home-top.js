@@ -5,15 +5,15 @@
 //   quickCharacter   the button that stays in the corner of a phone's screen. It shows ProHost's character, so it is on only when this names his
 //                    approved picture under public/, e.g. "/img/incentive/character.webp" (square, 192 px). It is off while it is "".
 // Switch:   node scripts/website/home-top.js incentive on        (or off; or: quickCharacter /img/incentive/character.webp, or: quickCharacter off)
-// It writes the setting, public/index.html (between the <!--top:…--> marks) and, through build-seo-pages.js, every generated page. While a part is
+// It writes the setting and, through build-seo-pages.js, every generated page (the home pages come from home.js). While a part is
 // off the pages hold nothing of it: no link, no file, no weight. Then run check-home-top.js and commit.
 const fs = require("fs");
 const path = require("path");
 
 const SETTINGS = path.join(__dirname, "home-top.json");
 const PUB = path.join(__dirname, "..", "..", "public");
-/** Bump with every change to incentive.css, incentive.js, incentive3d.js, quick.css, quick.js or anything in /img/incentive/. */
-const V = "1";
+/** Bump with every change to incentive.css, incentive.js, /3d/, quick.css, quick.js or anything in /img/incentive/. */
+const V = "2";
 const read = () => JSON.parse(fs.readFileSync(SETTINGS, "utf8"));
 const set = read();
 
@@ -41,7 +41,7 @@ function pieces(ar, links, getApp) {
   <div class="wrap inc-grid">
     <div class="inc-say"><span class="eyebrow">${w.eyebrow}</span><h2 id="inc-title">${w.title}</h2><p class="inc-lead">${w.lead}</p></div>
     <div class="inc-see">
-      <!-- /incentive.js brings the 3D scene in over this picture (its own first frame); without it the picture stays. -->
+      <!-- /incentive.js brings the 3D scene in over this picture (its own first frame) at once; without it the picture stays. -->
       <div class="inc-stage" data-incentive3d><div class="inc-view"><img src="${still(ar)}.webp?v=${V}" srcset="${still(ar)}-640.webp?v=${V} 640w, ${still(ar)}.webp?v=${V} 1280w" sizes="(max-width: 520px) 108vw, 628px" alt="" width="1280" height="800" fetchpriority="high" draggable="false"></div></div>
       <ol class="inc-steps">${w.steps.map((s) => `<li>${s}</li>`).join("")}</ol>
     </div>
@@ -63,20 +63,6 @@ function pieces(ar, links, getApp) {
   };
 }
 
-/** public/index.html is written by hand: its pieces go between <!--top:name--> and <!--/top--> marks. */
-function writeIndex() {
-  const file = path.join(PUB, "index.html");
-  let html = fs.readFileSync(file, "utf8");
-  const links = /<nav aria-label="Main">\s*([\s\S]*?)(?:<!--top:nav-->[\s\S]*?<!--\/top-->)?\s*<\/nav>/.exec(html)[1].replace(/<!--top:nav-->[\s\S]*?<!--\/top-->/, "").trim();
-  const p = pieces(false, links, "/get?utm_source=website&amp;utm_medium=menu&amp;utm_campaign=launch");
-  Object.keys(p).forEach((name) => {
-    const mark = new RegExp(`<!--top:${name}-->[\\s\\S]*?<!--/top-->`);
-    if (!mark.test(html)) throw new Error(`index.html: no <!--top:${name}--> mark`);
-    html = html.replace(mark, () => `<!--top:${name}-->${p[name]}<!--/top-->`);
-  });
-  fs.writeFileSync(file, html);
-}
-
 module.exports = { pieces };   // before the run below: build-seo-pages.js asks for it
 
 if (require.main === module) {
@@ -88,7 +74,6 @@ if (require.main === module) {
     else { console.error("node scripts/website/home-top.js incentive on|off\nnode scripts/website/home-top.js quickCharacter off|/path/of/his/approved/picture.webp (must exist under public/)"); process.exit(1); }
     fs.writeFileSync(SETTINGS, JSON.stringify(set, null, 2) + "\n");
   }
-  writeIndex();
   require("./build-seo-pages");
   console.log(`incentive program: ${set.incentive ? "ON" : "off"} · quick button: ${set.quickCharacter || "off"}`);
 }

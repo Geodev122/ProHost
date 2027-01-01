@@ -1,7 +1,7 @@
 {
-  "name": "prohost-incentive3d",
+  "name": "prohost-site3d",
   "private": true,
-  "description": "Builds public/incentive3d.js and the models it loads (see README.md). Nothing here runs on the site's host.",
+  "description": "Builds public/3d/ and the models it loads (see README.md). Nothing here runs on the site's host.",
   "scripts": { "models": "node pack.js", "build": "node build.js" },
   "devDependencies": {
     "@gltf-transform/core": "4.5.1",

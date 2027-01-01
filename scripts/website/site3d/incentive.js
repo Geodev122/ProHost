@@ -1,14 +1,12 @@
 // The incentive section's 3D scene (pro-host.tech/ and /ar): three numbered blocks with the phone and its code, the Premium card with the
 // ProHost tick, and gold coins. Real models (models.glb, made by models.py) lit by a small studio, drawn with three.js (MIT).
 // Loaded by /incentive.js after the page, only where the phone and the connection can take it; the picture stays otherwise, and the first
-// drawn frame is that same picture. Built into public/incentive3d.js by build.js: edit this file, never the built one.
+// drawn frame is that same picture. Built into public/3d/ by build.js: edit this file, never the built one.
 import {
-  BackSide, BoxGeometry, Color, DirectionalLight, Group, InstancedMesh, LinearFilter, LinearMipmapLinearFilter, MathUtils,
-  Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, NeutralToneMapping, Object3D, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator,
-  Raycaster, Scene, ShadowMaterial, SRGBColorSpace, TextureLoader, Vector2, WebGLRenderer,
+  Color, DirectionalLight, Group, InstancedMesh, LinearFilter, LinearMipmapLinearFilter, MathUtils, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial,
+  NeutralToneMapping, Object3D, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Raycaster, Scene, ShadowMaterial, SRGBColorSpace, TextureLoader, Vector2, WebGLRenderer,
 } from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { models, studio } from "./studio.js";
 
 const DIR = "/img/incentive/";
 const { clamp, degToRad: rad, lerp } = MathUtils;
@@ -27,31 +25,10 @@ const COINS = [
 ];
 const LANDED = [0.08, (2 * 8 + 1) * THICK * 0.5, -0.26];
 
-/** The studio the metal and the lacquer reflect: a soft room, one big window, two strips and two dark boards that give the gold its depth. */
-function studio(renderer) {
-  const s = new Scene(), box = new BoxGeometry();
-  const add = (x, y, z, w, h, d, v, tint) => {
-    const m = new Mesh(box, new MeshBasicMaterial({ color: new Color(tint || 0xffffff).multiplyScalar(v) }));
-    m.position.set(x, y, z); m.scale.set(w, h, d); s.add(m); return m;
-  };
-  add(0, 4, 0, 24, 14, 24, 0.5, 0xe6eeff).material.side = BackSide;
-  add(0, -2.9, 0, 23, 0.1, 23, 0.42, 0xfff6ea);
-  add(-4.5, 10.4, 3, 7, 0.1, 6, 17, 0xfff1de);
-  add(6, 10.4, -3, 4, 0.1, 5, 9, 0xffffff);
-  add(10.6, 4.5, 4, 0.1, 8, 1.6, 15, 0xfff6ec);
-  add(-11, 3.4, 3.4, 0.1, 7, 1.5, 13, 0xffffff);
-  add(-1, 5.2, 11.6, 7, 1.1, 0.1, 5, 0xffffff);
-  add(2, 6, -11, 10, 2.4, 0.1, 5, 0xdfeaff);
-  add(0, 2, 11.9, 12, 5, 0.1, 1.5, 0xffeed6); add(6.6, 2, 10.8, 1.6, 7, 0.1, 0.02); add(-7.2, 1, 10.6, 1.6, 7, 0.1, 0.02); add(1.2, 3.1, 11.6, 9, 0.5, 0.1, 0.1); add(11, 0.5, -3, 0.1, 6, 7, 0.04); add(-11.2, 0, -4, 0.1, 6, 6, 0.04);
-  const pmrem = new PMREMGenerator(renderer), env = pmrem.fromScene(s, 0.035).texture;
-  pmrem.dispose(); s.traverse((o) => o.material && o.material.dispose()); box.dispose();
-  return env;
-}
-
 const loadAll = (lang) => {
   const tl = new TextureLoader(), v = "?v=" + (globalThis.INC_V || "1");
   const pic = (f) => tl.loadAsync(DIR + f + ".webp" + v);
-  return Promise.all([new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(DIR + "models.glb" + v), pic("screen-" + lang), pic("card"), pic("tick"), pic("shade")]);
+  return Promise.all([models(DIR + "models.glb" + v), pic("screen-" + lang), pic("card"), pic("tick"), pic("shade")]);
 };
 
 /**

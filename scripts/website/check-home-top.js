@@ -13,7 +13,7 @@ function site(name, args) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "home-top-")), pub = path.join(dir, "public");
   fs.cpSync(path.join(ROOT, "public"), pub, { recursive: true });
   fs.mkdirSync(path.join(dir, "scripts", "website"), { recursive: true });
-  for (const f of ["home-top.js", "home-top.json", "build-seo-pages.js", "seo-pages.js"]) fs.copyFileSync(path.join(__dirname, f), path.join(dir, "scripts", "website", f));
+  for (const f of ["home-top.js", "home-top.json", "home.js", "home.css", "build-seo-pages.js", "seo-pages.js", "site3d/places.json"]) fs.cpSync(path.join(__dirname, f), path.join(dir, "scripts", "website", f));
   for (const a of args) execFileSync("node", [path.join(dir, "scripts", "website", "home-top.js"), ...a], { stdio: "pipe" });
   const file = (u) => { let f = path.join(pub, decodeURIComponent(u.split(/[?#]/)[0])); if (f.endsWith(path.sep)) f += "index.html"; if (!fs.existsSync(f) && fs.existsSync(f + ".html")) f += ".html"; return f.startsWith(pub) && fs.existsSync(f) && fs.statSync(f).isFile() ? f : null; };
   const server = http.createServer((q, r) => { const f = file(q.url); if (!f) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(r); });
@@ -57,7 +57,7 @@ async function on(browser, s, p) {
     const r = await page.evaluate((W) => {
       const R = (q) => document.querySelector(q).getBoundingClientRect(), shown = (q) => { const e = document.querySelector(q); return !!e && getComputedStyle(e).display !== "none"; };
       const cta = R(".inc-act .btn"), nav = document.querySelector("header.top .nav").getBoundingClientRect();
-      return { first: document.querySelector("main").firstElementChild.matches(".inc"), overflow: document.scrollingElement.scrollWidth - W, wide: [...document.querySelectorAll('body *')].filter((e) => { const b = e.getBoundingClientRect(); return b.width && (b.right > W + 1 || b.left < -1) && !e.closest('.inc-view, .b3, .menu'); }).slice(0, 4).map((e) => e.tagName + '.' + e.className), inc: Math.round(R(".inc").height), h1: Math.round(R("h1").top), cta: cta.bottom, ctaOnTop: !!document.elementFromPoint(cta.x + cta.width / 2, cta.y + cta.height / 2).closest(".inc-act .btn"),
+      return { first: document.querySelector("main").firstElementChild.matches(".inc"), overflow: document.scrollingElement.scrollWidth - W, wide: [...document.querySelectorAll('body *')].filter((e) => { const b = e.getBoundingClientRect(); return b.width && (b.right > W + 1 || b.left < -1) && !e.closest('.inc-view, .b3-view, .hp, .menu'); }).slice(0, 4).map((e) => e.tagName + '.' + e.className), inc: Math.round(R(".inc").height), h1: Math.round(R("h1").top), cta: cta.bottom, ctaOnTop: !!document.elementFromPoint(cta.x + cta.width / 2, cta.y + cta.height / 2).closest(".inc-act .btn"),
         steps: document.querySelectorAll(".inc-steps li").length, lines: [...document.querySelectorAll(".inc-steps li")].map((l) => Math.round(l.clientHeight)), nav: shown("header.top .nav nav"), button: shown("header.top .menu-btn"), navHeight: nav.height, img: document.querySelector(".inc-view img").naturalWidth };
     }, w);
     say(r.first && r.steps === 3 && r.img > 0, `${tag}: section not first, or its picture or steps are missing`);
@@ -81,7 +81,7 @@ async function on(browser, s, p) {
       }
     }
     if (w === 390) console.log(`${tag}: section ${r.inc}px, app headline at ${r.h1}px`); if (w === 1440) console.log(`${tag}: section ${r.inc}px, app headline at ${r.h1}px`);
-    say(!page.seen.some((u) => /incentive3d|models\.glb/.test(u)), `${tag}: with reduced motion the 3D must not load`);
+    say(!page.seen.some((u) => /3d\/incentive|models\.glb/.test(u)), `${tag}: with reduced motion the 3D must not load`);
     await done(page, tag);
   }
   // Every link of the new parts leads to a page that is there.
@@ -104,9 +104,9 @@ async function on(browser, s, p) {
   say(await page.evaluate(() => !document.querySelector(".inc-view canvas") && getComputedStyle(document.querySelector(".inc-view img")).opacity === "1"), `${tag}: after losing the graphics the picture does not come back`);
   page.errors = page.errors.filter((e) => !/Context Lost/i.test(e)); await done(page, tag);
   // Where it should stay a picture.
-  for (const [what, opt] of [["slow connection", { init: () => Object.defineProperty(navigator, "connection", { value: { effectiveType: "3g" } }) }], ["data saver", { init: () => Object.defineProperty(navigator, "connection", { value: { saveData: true } }) }], ["little memory", { init: () => Object.defineProperty(navigator, "deviceMemory", { value: 2 }) }], ["no 3D support", { init: () => { HTMLCanvasElement.prototype.getContext = () => null; } }], ["no scripts", { js: false }]]) {
+  for (const [what, opt] of [["very slow connection", { init: () => Object.defineProperty(navigator, "connection", { value: { effectiveType: "2g" } }) }], ["data saver", { init: () => Object.defineProperty(navigator, "connection", { value: { saveData: true } }) }], ["little memory", { init: () => Object.defineProperty(navigator, "deviceMemory", { value: 1 }) }], ["no 3D support", { init: () => { HTMLCanvasElement.prototype.getContext = () => null; } }], ["no scripts", { js: false }]]) {
     page = await open(browser, s, p, opt); await page.waitForTimeout(opt.js === false ? 0 : 2800); tag = `${what} ${p}`;
-    say(!page.seen.some((u) => /incentive3d|models\.glb/.test(u)), `${tag}: the 3D loads`);
+    say(!page.seen.some((u) => /3d\/incentive|models\.glb/.test(u)), `${tag}: the 3D loads`);
     const box = await page.locator(".inc-view img").boundingBox(); say(box && box.width > 200, `${tag}: no picture`); await done(page, tag);
   }
 }

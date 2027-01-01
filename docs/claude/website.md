@@ -14,12 +14,11 @@
   extension's `delivery.state` (`mailingAdminCampaign`, Retry failed). Template: `website/mailTemplates.ts`
   (unit-tested). `/unsubscribe` (→ `mailingUnsubscribe`) confirms on GET and unsubscribes on POST. Live check: Maintenance
   task `mailingsmoke` with the code. All four collections are server-only (rules + rules tests).
-- Exception (owner, 3 Dec 2026, M1): the existing hero picture and link-preview pictures keep their place names; do not replace
-  them unless the owner asks. New pages, texts and images still name no country or city.
+- Pictures, like texts, name no country or city. (The old hero and link-preview pictures did, an exception of 3 Dec 2026; replaced on 1 Jan 2027.)
 - SEO (pro-host.tech): ProHost is open to every market, so the website names **no country or city**: no "Lebanon"/"Beirut" in
   slugs, titles, copy, JSON-LD (`areaServed`, `addressCountry`) or the OG image. Search landing pages (`/clinic-room-rental`,
   `/therapy-room-rental`, `/meeting-room-rental`, `/training-room-rental`, `/coworking-space-rental`, `/office-space-by-the-hour`,
-  `/list-your-space`, Arabic `/ar`) are generated — edit `scripts/website/seo-pages.js` and run
+  `/list-your-space`) are generated — edit `scripts/website/seo-pages.js` and run
   `node scripts/website/build-seo-pages.js` (never hand-edit the HTML); shared CSS `public/landing.css`. The retired
   `-lebanon` / `-beirut` slugs (`LEGACY_SLUGS`) are 301-redirected in `firebase.json`; `sitemapXml.test.ts` fails if one
   comes back or a sitemap page has no file/canonical. Hosting uses `cleanUrls`. `/sitemap.xml` is the `siteSitemap`
@@ -32,24 +31,25 @@
   rooms, offices, coworking spaces (hot desks, shared offices), meeting rooms and training rooms. `/studio-rental` and
   `/studio-rental-beirut` 301 to `/coworking-space-rental` (`LEGACY_SLUGS`, `firebase.json`, `public/_redirects`). The app's own
   space type STUDIO keeps its name; the Play and App Store texts (`play/store-listing/`, `ios/store/metadata.json`) say coworking too.
-- 3D home page (owner, 10 Dec 2026): the hero of `/` and `/ar` is an interactive building in pure CSS 3D (`public/home3d.css`,
-  `public/home3d.js`, no library; `/ar` gets it from `build-seo-pages.js` via `extraHead` and `HOME3D_VERSION`). Never put
-  `opacity`, `filter` or `overflow` on a `preserve-3d` element (it flattens the 3D); fade a flat layer instead. The booking chips
-  are a flat layer (`.b3-chips`), not part of the turning world, in spots no label or the pin crosses during the sway, hover tilt or
-  tour lift. After changing the building, labels, chips or scene sizes run `node scripts/website/check-home3d.js` (text-only
-  Playwright: overlaps, clipping, clickability, taps, overflow, script errors, reduced motion, no-JS fallback; exits 1 on a
-  problem) and bump `?v=` in `index.html` and `HOME3D_VERSION` together.
+- Home page in two languages (owner, 1 Jan 2027): `/` and `/ar` are ONE page, `scripts/website/home.js`: every text is a pair `t("English", "العربية")` inside the one
+  layout, `home.css` writes sides as start and end, and `build-seo-pages.js` makes both files. Never edit `public/index.html` or `public/ar.html` by hand, and never
+  give one language a section, picture or link of its own; a text without its pair stops the build. Arabic uses the app's own words (بالمناوبة, لكل شخص, مضيف, إيجاراتي).
+- What the home page may say (checked against the code, 1 Jan 2027): booking is NOT advertised as free (owner: stopped); no "verified professionals" or "verified phone"
+  (renters add a photo and a WhatsApp number; only listings can be verified); slots lock on acceptance; dates are picked one by one, up to 31 a request (no weekly
+  repeat); the host's number is not printed on the listing (the WhatsApp button still opens it); no store price and no offer on the page. `check-home3d.js` (WORDS) refuses these.
+- 3D on the home page (owner, 10 Dec 2026; real models since 1 Jan 2027, "everything 3D modelled"): the building, the phone and the small models are Blender models drawn
+  with three.js by `/3d/site.js`, brought in over their own pictures by `/home.js` without a tap; the films play muted by themselves. How, and what to run after a change:
+  `scripts/website/site3d/README.md`. Check: `node scripts/website/check-home3d.js` (both languages the same, words, widths, names on the building, 3D, films).
 - Incentive program at the top of `/` and `/ar` (owner, voice, 1 Jan 2027), OFF until `/refer` takes requests: a 3D section (own models, three.js, a
   still picture first), its link in the menu and every footer, and a side menu on phones and tablets, all with ONE switch:
-  `node scripts/website/home-top.js incentive on|off` (`home-top.json`; off = nothing of it in the pages). `index.html` keeps the `<!--top:…-->` marks; never
-  edit between them. Same file, `quickCharacter`: the button that stays in the corner of phones with ProHost's character; off until the owner has approved
+  `node scripts/website/home-top.js incentive on|off` (`home-top.json`; off = nothing of it in the pages). Same file, `quickCharacter`: the button that stays in the corner of phones with ProHost's character; off until the owner has approved
   the character's picture. Do not revert a3acefe9 to open joining: the switch replaces that old band and its footer links. Words: member / منتسب, no
-  percentage, no amounts. Checks: `check-home-top.js` (every state) and `check-home3d.js`; the 3D itself: `scripts/website/incentive3d/README.md`.
+  percentage, no amounts. Checks: `check-home-top.js` (every state) and `check-home3d.js`; the 3D itself: `scripts/website/site3d/README.md`.
   Legal text (8 Nov 2026): `public/privacy.html`, `public/terms.html` and `public/delete-account.html` are the single source; the app's in-app Privacy/Terms
   (`shared/.../legal/LegalContent.kt`, between the GENERATED markers) are produced by `python3 scripts/legal/sync_legal_content.py` (CI runs `--check`), the function copy of the
   delete page is `functions/src/legal/deleteAccountPage.ts` (a test keeps it equal), and `EFFECTIVE_DATE` (Kotlin) must equal `CURRENT_CONSENT_VERSION`
   (`functions/src/roles/assignInitialRole.ts`). The operator's legal name/address go at the `<!--OPERATOR-->` markers. Apple/Play answers: `docs/APPLE_DECLARATIONS.md`, `docs/PLAY_DECLARATIONS.md`.
-  Share cards: `scripts/website/build-og-images.js` renders 1200x630 previews in the home-hero look (`public/img/og-hero.jpg` for `/`, `/ar` and policy pages, `public/img/og/<slug>.jpg` per landing page; commit the JPGs after changing a headline). Titles stay <= 60 chars, descriptions <= 160. The sitemap carries the en/ar hreflang pair.
+  Share cards: `scripts/website/build-og-images.js` renders 1200x630 previews with the building (`public/img/og-hero.jpg` for `/` and policy pages, `og-hero-ar.jpg` for `/ar`, `public/img/og/<slug>.jpg` per landing page; commit the JPGs after changing a headline). Titles stay <= 60 chars, descriptions <= 160. The sitemap carries the en/ar hreflang pair.
   `/refer` (1 Jan 2027): joining the incentive program, one page for the app, the site and every post or ad (`refer.html`, `refer.js`, `refer.css`, `idcheck.js`; Arabic and English in one file, `?lang=`; `docs/SALES_API.md` "Requests to join"). It sends the signed request to the sales console and nothing to ProHost. No analytics and no third-party script on it: it takes ID numbers and signatures. Bump `?v=` in `refer.html` with every change to its CSS or JS. Linked from `/`, `/ar` and the footers by the switch in `home-top.js` (below).
   `/partner` (generated by `partner()` in `build-seo-pages.js`, noindex, not in the sitemap) is the strategic-partner offer linked from the outreach email's closing line; its form posts `websiteContact` with `topic: "partner"` (tagged subject, X-ProHost headers, address-book tags; `docs/EMAIL.md`).
   Google site verification: `public/google74844ccf6165ffc0.html` (served at `prohost-f766f.web.app` and pro-host.tech) must never be removed or edited, even after verification succeeds (owner, 16 Nov 2026).
