@@ -1,0 +1,14 @@
+en warning THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+en {"frame":64,"calls":47,"triangles":276996,"points":0,"lines":0,"level":0,"ratio":2}
+ar warning THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+ar {"frame":64,"calls":47,"triangles":276996,"points":0,"lines":0,"level":0,"ratio":2}
+card.webp 8946
+models.glb 123244
+screen-ar.webp 17762
+screen-en.webp 19382
+shade.webp 4490
+still-ar-640.webp 23918
+still-ar.webp 53356
+still-en-640.webp 24284
+still-en.webp 55544
+tick.webp 13104
