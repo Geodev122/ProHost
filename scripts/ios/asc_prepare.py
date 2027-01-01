@@ -182,7 +182,7 @@ if "newversion" in ONLY:
         print("FAILED  newversion: metadata.json has no nextVersion.versionString"); failures.append("newversion")
     else:
         created = write("POST", "/v1/appStoreVersions", {"data": {"type": "appStoreVersions",
-                        "attributes": {"platform": "IOS", "versionString": vs, "releaseType": "AFTER_APPROVAL"},
+                        "attributes": {"platform": "IOS", "versionString": vs, "releaseType": nv.get("releaseType") or "AFTER_APPROVAL"},
                         "relationships": {"app": rel("apps", APP)}}}, f"create App Store version {vs}")
         if created and created.get("data"):
             vid = created["data"]["id"]
@@ -852,5 +852,16 @@ if _only("submit"):
                           "relationships": {"subscription": rel("subscriptions", s_["id"])}}}, f'submit {s_["attributes"]["productId"]} with the version')
             write("PATCH", f"/v1/reviewSubmissions/{sid}", {"data": {"type": "reviewSubmissions", "id": sid, "attributes": {"submitted": True}}},
                   "submit for App Review")
+
+# Section "release" (only when named): puts an approved version with releaseType MANUAL on the App Store, so that it comes out
+# with Android. It does nothing unless Apple has approved the version and it waits for the developer.
+if _only("release"):
+    held = [v for v in (get(f"/v1/apps/{APP}/appStoreVersions?limit=5") or {}).get("data", [])
+            if "PENDING_DEVELOPER_RELEASE" in (v["attributes"].get("appStoreState"), v["attributes"].get("appVersionState"))]
+    if not held:
+        print("FAILED  release: no approved version waits for release"); failures.append("release")
+    for v in held:
+        write("POST", "/v1/appStoreVersionReleaseRequests", {"data": {"type": "appStoreVersionReleaseRequests",
+              "relationships": {"appStoreVersion": rel("appStoreVersions", v["id"])}}}, f"release version {v['attributes'].get('versionString')} on the App Store")
 
 print("\nRESULT ", "plan only (nothing changed)" if not args.apply else ("applied with %d failure(s): %s" % (len(failures), ", ".join(failures)) if failures else "applied"))
