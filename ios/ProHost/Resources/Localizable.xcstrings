@@ -3494,6 +3494,40 @@
         }
       }
     },
+    "cancelled_by_host_x": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelled by the host: %1$@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ألغاه المضيف: %1$@"
+          }
+        }
+      }
+    },
+    "cancelled_by_prohost_x": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelled by ProHost: %1$@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ألغاه فريق ProHost: %1$@"
+          }
+        }
+      }
+    },
     "cancelled_unavailable": {
       "extractionState": "manual",
       "localizations": {
@@ -5966,6 +6000,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "حذف الحساب"
+          }
+        }
+      }
+    },
+    "delete_cancels_n_bookings": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "This also cancels %1$lld open booking, and its specialist is told."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "This also cancels %1$lld open bookings, and their specialists are told."
+                }
+              }
+            }
+          }
+        },
+        "ar": {
+          "variations": {
+            "plural": {
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "سيُلغى أيضًا %1$lld حجز مفتوح ويُبلَّغ أصحابه."
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "سيُلغى أيضًا حجز واحد مفتوح ويُبلَّغ صاحبه."
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "سيُلغى أيضًا حجزان مفتوحان ويُبلَّغ صاحباهما."
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "ستُلغى أيضًا %1$lld حجوزات مفتوحة ويُبلَّغ أصحابها."
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "سيُلغى أيضًا %1$lld حجزًا مفتوحًا ويُبلَّغ أصحابها."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "سيُلغى أيضًا %1$lld حجز مفتوح ويُبلَّغ أصحابها."
+                }
+              }
+            }
           }
         }
       }
@@ -11865,71 +11964,6 @@
         }
       }
     },
-    "n_people": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%1$@ person"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%1$@ people"
-                }
-              }
-            }
-          }
-        },
-        "ar": {
-          "variations": {
-            "plural": {
-              "zero": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%1$@ شخص"
-                }
-              },
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%1$@ شخص"
-                }
-              },
-              "two": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%1$@ شخص"
-                }
-              },
-              "few": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%1$@ أشخاص"
-                }
-              },
-              "many": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%1$@ شخصًا"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%1$@ شخص"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "n_shifts": {
       "extractionState": "manual",
       "localizations": {
@@ -15959,6 +15993,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "سنة"
+          }
+        }
+      }
+    },
+    "plan_waits_in_store": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your plan is still open in the store, waiting for your payment or for you to resume it. Fix it there: a new plan here would be a second payment."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خطتك ما زالت مفتوحة في المتجر، بانتظار الدفع أو استئنافها. أصلحها من هناك: أي خطة جديدة هنا ستكون دفعة ثانية."
           }
         }
       }
@@ -21912,136 +21963,6 @@
         }
       }
     },
-    "slots_remaining_label": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Remaining slot"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Remaining slots"
-                }
-              }
-            }
-          }
-        },
-        "ar": {
-          "variations": {
-            "plural": {
-              "zero": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "فترات متبقية"
-                }
-              },
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "فترة متبقية"
-                }
-              },
-              "two": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "فترتان متبقيتان"
-                }
-              },
-              "few": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "فترات متبقية"
-                }
-              },
-              "many": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "فترة متبقية"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "فترة متبقية"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "slots_rented_label": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Rented slot"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Rented slots"
-                }
-              }
-            }
-          }
-        },
-        "ar": {
-          "variations": {
-            "plural": {
-              "zero": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "فترات مؤجَّرة"
-                }
-              },
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "فترة مؤجَّرة"
-                }
-              },
-              "two": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "فترتان مؤجَّرتان"
-                }
-              },
-              "few": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "فترات مؤجَّرة"
-                }
-              },
-              "many": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "فترة مؤجَّرة"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "فترة مؤجَّرة"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "slots_this_week": {
       "extractionState": "manual",
       "localizations": {
@@ -22766,6 +22687,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "تغيّر سعر هذه الفترة في هذه الأثناء. افتح «تغيير السعر» من جديد."
+          }
+        }
+      }
+    },
+    "srv_price_changed_resend": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The price changed. Please send a new request."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغيّر السعر. أرسل طلبًا جديدًا من فضلك."
           }
         }
       }

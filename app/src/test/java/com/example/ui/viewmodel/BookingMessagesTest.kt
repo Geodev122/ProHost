@@ -172,6 +172,12 @@ class BookingMessagesTest {
         assertEquals(activity.getString(R.string.not_sent_x, gone), DeclineReason.line(unsent.copy(rejectionReason = gone)))
         val removed = declined.copy(status = BookingRequestStatus.CANCELLED, rejectionReason = "The listing this request was for has been deleted.")
         assertEquals(activity.getString(R.string.srv_booking_listing_deleted), DeclineReason.line(removed))
+        // An accepted booking the host ended: their reason and their own words; nothing for one the person ended.
+        val ended = mockBooking1.copy(status = BookingRequestStatus.CANCELLED, cancelledByRole = "PRO_HOST", cancellationReasonCode = "PROPERTY_CONDITION_ISSUE", cancellationNote = "No water")
+        assertEquals(activity.getString(R.string.cancelled_by_host_x, "Property Condition Issue: No water"), DeclineReason.line(ended))
+        assertEquals(activity.getString(R.string.cancelled_by_host_x, "No water"), DeclineReason.line(ended.copy(cancellationReasonCode = "OTHER")))
+        assertNull(DeclineReason.line(ended.copy(cancellationReasonCode = "OTHER", cancellationNote = null)))
+        assertNull(DeclineReason.line(ended.copy(cancelledByRole = "SPECIALIST")))
         assertEquals(activity.getString(R.string.not_sent_no_reason), DeclineReason.line(unsent.copy(rejectionReason = null)))
     }
 

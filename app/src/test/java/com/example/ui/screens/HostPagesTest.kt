@@ -127,6 +127,16 @@ class HostPagesTest {
         assertEquals(listOf<String?>(PlayCatalog.SINGLE_PRODUCT_ID), store.managed)
     }
 
+    @Test fun `a plan on hold is fixed in its store, never bought a second time`() {
+        val vm = signedIn("entitlementSource" to "google_play", "billingStatus" to "ON_HOLD")
+        show { OwnerSubscriptionsScreen(vm) }
+        assertTrue(isShown("would be a second payment"))
+        assertFalse(isShown("Subscribe ·"))
+        press("Manage subscription")
+        assertEquals(emptyList<String>(), store.launched)
+        assertEquals(1, store.managed.size)
+    }
+
     @Test fun `a host whose plan ended subscribes again`() {
         val vm = signedIn("entitlementSource" to "google_play", "billingStatus" to "EXPIRED")
         show { OwnerSubscriptionsScreen(vm) }

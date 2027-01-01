@@ -125,3 +125,19 @@
   edit keeps the wizard open. A room's D- code is kept by the sheet and filled from the stored room by id in
   `keepingServerOwnedFields` (a room saved without it got a new code minted every time). Old schedules with only
   `isSundayOperating` open with the Sun chip ticked (`SpaceOperatingSchedule.chipDays()`).
+- **Explore's query needs `isOwnerSuspended == false` and `isOwnerPackageLapsed == false`, and a missing field never matches** (1 Jan
+  2027). The app stopped sending them on 10 Dec, so every new place was invisible to others. The server fills them
+  (`listings/listingCountTracker.ts` on create, `listings/publishValidation.ts` on publish); Maintenance `exploreflags` (dry run · `apply`) fills old documents.
+- Publishing (1 Jan 2027): `listings/publishValidation.ts` is the server's word; `listings/bookability.ts` ↔ `ui/util/Bookability.kt`
+  refuse a place nobody can book, only when it **becomes** ACTIVE and has no bookings. A demotion tells the host by push. A save the
+  rules refuse is `ListingCreateResult.Refused` with its own words, recorded as `LISTING_SAVE_FAILED` (`SaveFailures.kt`,
+  `recordClientAuditLog`; one push to the admins per person each 6 h). `PublishFlowTest` walks the real wizard for all four ways to rent.
+- Times offered (`DateSlots.kt` ↔ `bookings/dateSlots.ts`, vectors `date-slots.json`): a division's blocked times and shifts that pass
+  midnight are never offered. A weekday or hour a booking uses can't be closed (`SlotUsage.kt` ↔ `slotUsage.ts`, `keepOpenTimes`).
+- Accepting: `SpaceCalculationUtils.findAcceptConflict` decides by the exact booked slots like `bookingConflictGuard.ts`, never by first
+  to last hour (vectors `accept-conflicts.json`).
+- Price change: a booking moves from what it really pays (`paidPrices`, `priceChanges[].slotKey`), so a "Keep" before an "Update now" is counted.
+- Writes without internet: Firestore answers only once the server has the write. Anything a person waits for goes through
+  `confirmedOrNull` (12 s) and says "saved, will be sent", never "try again" (it is already queued).
+- One rule per question: what a listing card says is free (`ListingAvailability.kt`), the price it shows (`ListingPrice.kt`), which tab a
+  booking is on (`RentalsTab.kt`), the host's counts (`HostStats.kt`), why a request ended (`DeclineReason.kt`, `reasonTexts.ts`).

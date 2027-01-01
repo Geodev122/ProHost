@@ -809,7 +809,7 @@ fun SpecialistProfileScreen(
                             else appString(Res.string.your_profile_is_deleted_permanently),
                             style = MaterialTheme.typography.bodyMedium
                         )
-                        val cancelStore = com.example.data.billing.StoreBrand.storeToCancelIn(user.entitlementSource, user.ownerPackageId)
+                        val cancelStore = com.example.data.billing.StoreBrand.storeToCancelIn(user.entitlementSource, user.ownerPackageId, billingStatus = user.billingStatus)
                         if (cancelStore != null) {
                             val activity = com.example.ui.components.rememberPurchaseHost()
                             Text(

@@ -226,6 +226,9 @@ fun OwnerSubscriptionsScreen(
     val isAutoRenewing = currentUser?.billingStatus != "CANCELED" && (currentPlayPurchase?.isAutoRenewing ?: true)
     // The plan was bought in the other store (the person changed phone type): this page sells nothing, it sends there.
     val billedElsewhere = StoreBrand.billedElsewhere(currentPlanId, currentUser?.entitlementSource, expiryMillis, now)
+    // On hold or paused: the plan is still open in the store, which may charge it again. Nothing is sold next to it.
+    val waitsInStore = StoreBrand.waitsInStore(currentPlanId, currentUser?.entitlementSource, currentUser?.billingStatus)
+    val managedInStore = billedElsewhere || waitsInStore
 
     // Tablets (owner, 19 Dec 2026): the list stays full width (it scrolls from anywhere); its items sit in a centred column.
     WithReadingGutter { gutter ->
@@ -498,7 +501,7 @@ fun OwnerSubscriptionsScreen(
                         else sharedText(if (targetTier == PlayCatalog.PlanTier.SINGLE) "tier_one_listing" else "tier_unlimited_listings") + " · " + selectedBadge
                     val actionLabel = when {
                         isForcedUpgrade -> sharedText("included_in_your_access")
-                        billedElsewhere -> sharedText("manage_subscription")
+                        managedInStore -> sharedText("manage_subscription")
                         isCurrent -> sharedText("your_current_plan")
                         hasLivePlaySubscription -> sharedText("switch_to_x", switchTarget)
                         isSubscriptionExpired -> sharedText("renew_x", selectedBadge)
@@ -506,11 +509,11 @@ fun OwnerSubscriptionsScreen(
                         selectedSummary?.discountPercent != null -> sharedText("get_x_off_x", selectedSummary.discountPercent, selectedBadge)
                         else -> sharedText("subscribe_x", selectedBadge)
                     }
-                    val enabled = !isForcedUpgrade && !isCurrent && !billedElsewhere
+                    val enabled = !isForcedUpgrade && !isCurrent && !managedInStore
                     Button(
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            if (billedElsewhere) {
+                            if (managedInStore) {
                                 purchaseHost?.let { viewModel.platformBilling.openManageSubscriptions(it, PlayCatalog.productOf(currentTier)) }
                             // KYC gate before Google Play (photo, verified phone, address).
                             } else if (currentUser?.canHost() == false) {
@@ -522,7 +525,7 @@ fun OwnerSubscriptionsScreen(
                                 UiMessages.show(sharedText("cannot_launch_google_play_on_this_device"))
                             }
                         },
-                        enabled = enabled || billedElsewhere,
+                        enabled = enabled || managedInStore,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                         shape = Radius.Md,
                         colors = ProHostButtonDefaults.buttonColors(
@@ -532,7 +535,7 @@ fun OwnerSubscriptionsScreen(
                     ) {
                         Icon(
                             when {
-                                billedElsewhere -> Icons.Default.Settings
+                                managedInStore -> Icons.Default.Settings
                                 enabled -> Icons.Default.WorkspacePremium
                                 else -> Icons.Default.Verified
                             },
@@ -551,6 +554,7 @@ fun OwnerSubscriptionsScreen(
                     val terms = PlanTerms.describe(PlayOfferText.phases(premiumProduct, selectedPlan, basePlanOnly = hasLivePlaySubscription).orEmpty())
                     val notes = buildList {
                         if (billedElsewhere) add(sharedText("plan_billed_in_other_store"))
+                        if (waitsInStore) add(sharedText("plan_waits_in_store"))
                         if (enabled && terms != null) add(sharedText("x_renews_automatically_until_you_cancel_vi", terms))
                         if (enabled && hasLivePlaySubscription) add(
                             when (switchTiming) {

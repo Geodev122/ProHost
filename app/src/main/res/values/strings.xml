@@ -1534,4 +1534,8 @@
     <string name="slot_host_closed">The host is closed on %1$s.</string>
     <string name="slot_time_gone">That time is no longer offered on %1$s.</string>
     <string name="slot_time_taken">That time on %1$s was just booked by someone else.</string>
+    <string name="cancelled_by_host_x">Cancelled by the host: %1$s</string>
+    <string name="cancelled_by_prohost_x">Cancelled by ProHost: %1$s</string>
+    <string name="plan_waits_in_store">Your plan is still open in the store, waiting for your payment or for you to resume it. Fix it there: a new plan here would be a second payment.</string>
+    <string name="srv_price_changed_resend">The price changed. Please send a new request.</string>
 </resources>

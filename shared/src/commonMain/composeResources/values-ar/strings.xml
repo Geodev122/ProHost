@@ -1531,6 +1531,10 @@
     <string name="slot_host_closed">المضيف مغلق في %1$s.</string>
     <string name="slot_time_gone">لم يعد هذا الوقت متاحًا في %1$s.</string>
     <string name="slot_time_taken">حجز شخص آخر هذا الوقت في %1$s قبل قليل.</string>
+    <string name="cancelled_by_host_x">ألغاه المضيف: %1$s</string>
+    <string name="cancelled_by_prohost_x">ألغاه فريق ProHost: %1$s</string>
+    <string name="plan_waits_in_store">خطتك ما زالت مفتوحة في المتجر، بانتظار الدفع أو استئنافها. أصلحها من هناك: أي خطة جديدة هنا ستكون دفعة ثانية.</string>
+    <string name="srv_price_changed_resend">تغيّر السعر. أرسل طلبًا جديدًا من فضلك.</string>
     <plurals name="x_dates">
         <item quantity="zero">%1$s • لا تواريخ</item>
         <item quantity="one">%1$s • تاريخ واحد</item>
@@ -1810,5 +1814,13 @@
         <item quantity="few">فترات متبقية</item>
         <item quantity="many">فترة متبقية</item>
         <item quantity="other">فترة متبقية</item>
+    </plurals>
+    <plurals name="delete_cancels_n_bookings">
+        <item quantity="zero">سيُلغى أيضًا %1$d حجز مفتوح ويُبلَّغ أصحابه.</item>
+        <item quantity="one">سيُلغى أيضًا حجز واحد مفتوح ويُبلَّغ صاحبه.</item>
+        <item quantity="two">سيُلغى أيضًا حجزان مفتوحان ويُبلَّغ صاحباهما.</item>
+        <item quantity="few">ستُلغى أيضًا %1$d حجوزات مفتوحة ويُبلَّغ أصحابها.</item>
+        <item quantity="many">سيُلغى أيضًا %1$d حجزًا مفتوحًا ويُبلَّغ أصحابها.</item>
+        <item quantity="other">سيُلغى أيضًا %1$d حجز مفتوح ويُبلَّغ أصحابها.</item>
     </plurals>
 </resources>

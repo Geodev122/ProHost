@@ -140,4 +140,8 @@
         <item quantity="one">Remaining slot</item>
         <item quantity="other">Remaining slots</item>
     </plurals>
+    <plurals name="delete_cancels_n_bookings">
+        <item quantity="one">This also cancels %1$d open booking, and its specialist is told.</item>
+        <item quantity="other">This also cancels %1$d open bookings, and their specialists are told.</item>
+    </plurals>
 </resources>

@@ -77,6 +77,8 @@ for (const file of files) {
     const live = await stored(id);
     assert.match(live.displayCode ?? "", /^L-/, "its public code");
     assert.equal(live.status, "ACTIVE", `still live; reasons: ${JSON.stringify(live.publishBlockedReasons)}`);
+    // The flags come from a function on the same write: give the first call of a cold emulator its time.
+    for (let i = 0; visible && i < 40 && !(await explore(seeker)).includes(id); i++) await pause(500);
     assert.equal((await explore(seeker)).includes(id), visible, "found by others in Explore");
     assert.equal(await save(bearer, id, { ...fields, title: "Edited", updatedAt: Date.now() }), 200, "an edit of the live place");
     // Published in one go, with no draft before it (the phone was offline until then).

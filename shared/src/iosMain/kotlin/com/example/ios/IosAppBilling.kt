@@ -131,6 +131,10 @@ class IosAppBilling(
             _error.value = sharedText("plan_billed_in_other_store")
             return
         }
+        if (user != null && StoreBrand.waitsInStore(user.ownerPackageId, user.entitlementSource, user.billingStatus)) {
+            _error.value = sharedText("plan_waits_in_store")
+            return
+        }
         parkPendingDraft(uid)
         val plan = PlayCatalog.planInterval(basePlanId) ?: basePlanId
         val regular = _products.value.flatMap { it.offers }.firstOrNull { it.basePlanId == basePlanId && it.offerId == null }
