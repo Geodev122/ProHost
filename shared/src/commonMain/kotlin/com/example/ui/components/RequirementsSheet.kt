@@ -107,10 +107,11 @@ fun RequirementsSheet(
     val requestPlaceLocation = rememberLocationAccess(onReady = {
         scope.launch {
             locatingPlace = true
+            addressError = null
             val place = com.example.ui.util.detectPlace()
             locatingPlace = false
             if (place == null) {
-                com.example.ui.util.UiMessages.show(sharedText("reg_location_failed"))
+                addressError = sharedText("reg_location_failed") // in the sheet: the message bar is behind it
             } else {
                 place.country?.let { addressCountry = it; countryChosen = true }
                 addressCity = place.city.ifBlank { place.area }

@@ -119,7 +119,7 @@ class InAppUpdateManager(private val activity: ComponentActivity) : AppUpdater {
             }
         }.addOnFailureListener { exception ->
             Log.w(tag, "Check for update failed: ${exception.message}")
-            _updateState.value = UpdateState.IDLE
+            _updateState.value = UpdateState.FAILED
         }
     }
 

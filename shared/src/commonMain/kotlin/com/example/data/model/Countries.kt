@@ -116,19 +116,33 @@ fun findCountryByName(name: String): Country =
 
 /**
  * Formats a raw user-entered phone number input into a clean E.164 phone string (e.g., "+96170123456").
- * Removes leading zeroes, international prefixes (00 or +), and handles pasting full dial codes.
+ * Removes leading zeroes, international prefixes (00 or +), and handles pasting full dial codes. Without "+" or "00" the dial code
+ * is taken off only when a whole number is left after it: local numbers that start with the same digits (India 91…, Italy 39…,
+ * Syria 963…, Kuwait 965…) keep them.
  */
 fun formatToE164(country: Country, input: String): String {
     val digitsOnly = input.filter { it.isDigit() }
     val dialCodeDigits = country.dialCode.filter { it.isDigit() }
+    val afterDialCode = digitsOnly.length - dialCodeDigits.length
 
     val numberWithoutDialCode = when {
         digitsOnly.startsWith("00$dialCodeDigits") -> digitsOnly.removePrefix("00$dialCodeDigits").removePrefix("0")
-        digitsOnly.startsWith(dialCodeDigits) && digitsOnly.length > dialCodeDigits.length + 4 -> digitsOnly.removePrefix(dialCodeDigits).removePrefix("0")
+        digitsOnly.startsWith(dialCodeDigits) && ('+' in input || afterDialCode >= shortestWholeNumber(country)) ->
+            digitsOnly.removePrefix(dialCodeDigits).removePrefix("0")
         else -> digitsOnly.removePrefix("0")
     }
 
     return "${country.dialCode}$numberWithoutDialCode"
+}
+
+/** Countries with a two-digit dial code whose own numbers have 8 digits; elsewhere such countries have 9 or more. */
+private val EIGHT_DIGIT_COUNTRIES = setOf("DK", "HU", "NO", "NZ", "SG")
+
+/** Fewer digits than this after the dial code can't be a whole number of [country], so those first digits belong to the local one. */
+private fun shortestWholeNumber(country: Country): Int = when (country.dialCode.count { it.isDigit() }) {
+    1 -> 10
+    2 -> if (country.isoCode in EIGHT_DIGIT_COUNTRIES) 8 else 9
+    else -> 7
 }
 
 /** A phone number in international form: "+" then 8–15 digits (spaces and dashes ignored). */

@@ -27,6 +27,15 @@ object StoreBrand {
         else -> null
     }
 
+    /**
+     * The store where a plan must be cancelled before the account is deleted (deleting doesn't stop its charges); null when there is
+     * nothing to cancel: no plan, or Premium given for free. An older plan without a recorded source was bought on this [device].
+     */
+    fun storeToCancelIn(entitlementSource: String?, ownerPackageId: String?, device: AppStoreKind = current): AppStoreKind? = when {
+        ownerPackageId == null || entitlementSource == PlayCatalog.ADMIN_FORCED_PLAN_ID || ownerPackageId.startsWith(PlayCatalog.ADMIN_FORCED_PLAN_ID) -> null
+        else -> storeOf(entitlementSource) ?: device
+    }
+
     /** Where "Manage subscription" goes for a plan from [entitlementSource] on a [device]. */
     fun manageRoute(entitlementSource: String?, device: AppStoreKind = current): ManageRoute {
         val store = storeOf(entitlementSource) ?: device

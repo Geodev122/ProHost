@@ -41,18 +41,24 @@ import com.example.data.model.COUNTRIES
 import com.example.ui.components.CountryDropdownField
 import com.example.ui.components.InputField
 import com.example.ui.components.PhoneNumberField
+import com.example.ui.components.ProHostAlertBanner
+import com.example.ui.components.ProHostAlertSeverity
 import com.example.ui.components.ProHostFullScreenTopAppBar
+import com.example.ui.components.ProHostSnackbarHost
 import com.example.ui.components.ProPrimaryButton
 import com.example.ui.components.ProSurfaceCard
 import com.example.ui.components.ProfilePicturePickerField
 import com.example.ui.components.TrackScreen
 import com.example.data.model.findCountryByName
+import com.example.data.model.Country
 import com.example.data.model.formatToE164
 import com.example.ui.theme.Spacing
 import com.example.ui.theme.proHostScreenBackground
+import com.example.ui.util.RegistrationRules
 import com.example.ui.util.UiMessages
 import com.example.ui.util.sharedText
 import com.example.ui.viewmodel.ProHostViewModel
+import com.example.util.uploadOrNull
 import kotlinx.coroutines.launch
 
 /**
@@ -82,6 +88,8 @@ fun ProfileDetailsPage(viewModel: ProHostViewModel, user: AppUser, onClose: () -
     var city by remember(user) { mutableStateOf(user.city) }
     var isSaving by remember { mutableStateOf(false) }
     var pictureError by remember { mutableStateOf<String?>(null) }
+    // Shown above Save: the message bar is behind this page.
+    var saveError by remember { mutableStateOf<String?>(null) }
     var pendingPicture by remember { mutableStateOf<com.example.util.PickedFile?>(null) }
 
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -142,9 +150,9 @@ fun ProfileDetailsPage(viewModel: ProHostViewModel, user: AppUser, onClose: () -
                             )
                             PhoneNumberField(
                                 country = phoneCountry,
-                                onCountryChange = { phoneCountry = it; phone = formatToE164(it, phoneLocal) },
+                                onCountryChange = { phoneCountry = it; phone = profilePhone(user.phone, it, phoneLocal) },
                                 number = phoneLocal,
-                                onNumberChange = { phoneLocal = it; phone = formatToE164(phoneCountry, it) },
+                                onNumberChange = { phoneLocal = it; phone = profilePhone(user.phone, phoneCountry, it) },
                                 label = sharedText("whatsapp_contact_number"),
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -158,6 +166,7 @@ fun ProfileDetailsPage(viewModel: ProHostViewModel, user: AppUser, onClose: () -
                                 leadingIcon = Icons.Default.LocationCity, modifier = Modifier.fillMaxWidth(), singleLine = true
                             )
                             Spacer(modifier = Modifier.height(Spacing.xs))
+                            saveError?.let { ProHostAlertBanner(message = it, severity = ProHostAlertSeverity.ERROR) }
                             ProPrimaryButton(
                                 text = if (isSaving) sharedText("saving_2") else sharedText("save_profile_changes"),
                                 enabled = !isSaving,
@@ -165,6 +174,9 @@ fun ProfileDetailsPage(viewModel: ProHostViewModel, user: AppUser, onClose: () -
                                 icon = Icons.Default.Save,
                                 modifier = Modifier.fillMaxWidth(),
                                 onClick = {
+                                    val formError = RegistrationRules.profileFormError(user.fullName, name, user.phone, phone)
+                                    saveError = formError?.let { sharedText(it) }
+                                    if (formError != null) return@ProPrimaryButton
                                     isSaving = true
                                     pictureError = null
                                     coroutineScope.launch {
@@ -172,28 +184,31 @@ fun ProfileDetailsPage(viewModel: ProHostViewModel, user: AppUser, onClose: () -
                                             var pictureUrl: String? = null
                                             var pictureFailed = false
                                             pendingPicture?.let { picked ->
-                                                pictureUrl = com.example.data.repository.RepositoryDefaults.storage().uploadProfilePicture(user.id, picked)
+                                                pictureUrl = uploadOrNull { com.example.data.repository.RepositoryDefaults.storage().uploadProfilePicture(user.id, picked) }
                                                 pictureFailed = pictureUrl == null
                                             }
                                             val success = viewModel.updateProfile(
-                                                name, specialty, phone, if (countryChosen) selectedCountry.name else user.country, governorateArea, city, pictureUrl
+                                                RegistrationRules.trimLikeServer(name), specialty, phone, if (countryChosen) selectedCountry.name else user.country, governorateArea, city, pictureUrl
                                             )
                                             isSaving = false
                                             when {
-                                                !success -> UiMessages.show(sharedText("failed_to_update_profile_please_try_again"))
+                                                success == false -> { saveError = sharedText("failed_to_update_profile_please_try_again") }
                                                 // The rest saved; only the photo didn't, so stay on the page and say so.
                                                 pictureFailed -> {
                                                     pictureError = sharedText("profile_saved_but_the_new_photo_couldn_t_b")
                                                     UiMessages.show(sharedText("profile_saved_photo_upload_failed_please_r"), long = true)
                                                 }
                                                 else -> {
-                                                    UiMessages.show(sharedText("profile_updated_successfully"))
+                                                    if (success == null) UiMessages.show(sharedText("saved_will_send_when_online"), long = true)
+                                                    else UiMessages.show(sharedText("profile_updated_successfully"))
                                                     onClose()
                                                 }
                                             }
+                                        } catch (e: kotlinx.coroutines.CancellationException) {
+                                            throw e
                                         } catch (e: Exception) {
                                             isSaving = false
-                                            UiMessages.show(sharedText("an_error_occurred_please_try_again"))
+                                            saveError = sharedText("an_error_occurred_please_try_again")
                                         }
                                     }
                                 }
@@ -201,7 +216,13 @@ fun ProfileDetailsPage(viewModel: ProHostViewModel, user: AppUser, onClose: () -
                         }
                     }
                 }
+                // Messages of the photo picker: the shell's bar is behind this page.
+                ProHostSnackbarHost()
             }
         }
     }
 }
+
+/** The number to save: still none when the member has none and typed none, else the international form of what was typed. */
+private fun profilePhone(stored: String, country: Country, local: String): String =
+    if (local.isBlank() && stored.isBlank()) "" else formatToE164(country, local)
