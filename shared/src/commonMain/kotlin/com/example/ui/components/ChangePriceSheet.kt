@@ -440,7 +440,7 @@ private fun ImpactRow(
 }
 
 /** " from 2027-02-01" in the app language; the date reads left to right inside Arabic. */
-private fun fromDateText(isoDate: String): String = sharedText("from_date_x", "\u2066$isoDate\u2069")
+private fun fromDateText(isoDate: String): String = " " + sharedText("from_date_x", "\u2066$isoDate\u2069")
 
 /** "Price updated" line for a booking whose host changed a slot price (host and specialist screens). */
 @Composable

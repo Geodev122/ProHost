@@ -8056,13 +8056,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": " from %1$@"
+            "value": "from %1$@"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": " ابتداءً من %1$@"
+            "value": "ابتداءً من %1$@"
           }
         }
       }

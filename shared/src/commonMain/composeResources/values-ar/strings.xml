@@ -1466,7 +1466,7 @@
     <string name="srv_attendee_price_changed">لم يعد السعر مطابقًا لسعر الشخص في هذه الغرفة. أرسل طلبًا جديدًا من فضلك.</string>
     <string name="srv_attendees_outside_limits">عدد الحضور خارج الحدّ المسموح في هذه الغرفة.</string>
     <string name="whatsapp_about_my_booking">أودّ التحدث بشأن حجزي.</string>
-    <string name="from_date_x">\u0020ابتداءً من %1$s</string>
+    <string name="from_date_x">ابتداءً من %1$s</string>
     <plurals name="x_dates">
         <item quantity="zero">%1$s • لا تواريخ</item>
         <item quantity="one">%1$s • تاريخ واحد</item>

@@ -1467,7 +1467,7 @@
     <string name="srv_attendee_price_changed">The price no longer matches this room's attendee pricing. Please send a new request.</string>
     <string name="srv_attendees_outside_limits">The number of attendees is outside this room's limits.</string>
     <string name="whatsapp_about_my_booking">I'd like to talk about my booking.</string>
-    <string name="from_date_x">\u0020from %1$s</string>
+    <string name="from_date_x">from %1$s</string>
     <plurals name="x_dates">
         <item quantity="one">%1$s • 1 date</item>
         <item quantity="other">%1$s • %2$d dates</item>
