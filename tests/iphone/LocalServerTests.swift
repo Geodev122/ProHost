@@ -10,7 +10,7 @@ final class LocalServerTests: XCTestCase {
     private var lang: String { env["PAGES_LANG"] ?? "" }
     private var outDir: URL { URL(fileURLWithPath: env["PAGES_DIR"] ?? NSTemporaryDirectory(), isDirectory: true) }
     private let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-    private let app = XCUIApplication()
+    private let app = XCUIApplication(bundleIdentifier: "app.geonajjar.prohost") // installed by the workflow
     private lazy var strings = StringsFile.read(env["STRINGS_DIR"] ?? "", lang)
     private var place: String { lang == "ar" ? "عيادة الحمرا" : "Hamra Clinic" }
     private var room: String { lang == "ar" ? "غرفة خضرا" : "Green room" }
@@ -66,8 +66,8 @@ final class LocalServerTests: XCTestCase {
         type("auth_email_input", "new-\(lang)@phone.test")
         tap(id: "auth_email_continue"); settle(2)
         tap(id: "forgot_password_button"); settle(2)
-        tap(id: "send_reset_button"); settle(6)
-        check(sees("check_your_email"), "the reset link was asked for"); shot("16_reset")
+        tap(id: "send_reset_button"); settle(8)
+        check(contains(word("check_your_email"), 20), "the reset link was asked for"); shot("16_reset")
     }
 
     /// A professional: a request from Explore, My Rentals, the bell, Legal, the version row, details, and the dark look.
@@ -132,6 +132,27 @@ final class LocalServerTests: XCTestCase {
         XCUIDevice.shared.appearance = .dark; settle(3); shot("48_places_dark")
         XCUIDevice.shared.appearance = .light
         check(app.state == .runningForeground, "the app still runs")
+    }
+
+    /// The map: where I am, a dragged map's "Search this area", the country's name, and the pin of a new place.
+    func test4Map() {
+        signIn("host-\(lang)@phone.test")
+        open("prohost://discovery")
+        for key in ["map_view", "map"] where strings[key] != nil && find(word(key), exact: true).exists { tap(key); settle(4); break }
+        shot("50_map")
+        tap("high_accuracy_gps_locate"); settle(6); shot("51_located")
+        let country = lang == "ar" ? "لبنان" : "Lebanon"
+        check(contains(country, 5), "the map names the country")
+        let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)), to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.3))
+        from.press(forDuration: 0.1, thenDragTo: to); settle(4); shot("52_dragged")
+        check(sees("search_this_area"), "a dragged map offers Search this area")
+        tap("search_this_area"); settle(3); shot("53_searched")
+        check(!sees("search_this_area"), "the area was searched")
+        open("prohost://owner_hub")
+        tap("add_listing"); settle(4)
+        tap("locate_me"); settle(8); shot("54_pin")
+        check(contains(country, 5), "the pin fills the country")
+        check(!sees("step1_needs_pin"), "the place has its pin")
     }
 
     // MARK: - steps

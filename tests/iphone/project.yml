@@ -1,0 +1,22 @@
+# The iPhone pages test on its own (XcodeGen): it drives the installed app, so it builds in a minute and the app needn't.
+name: ProHostPages
+options:
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  ProHostPages:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [LocalServerTests.swift]
+    settings:
+      base:
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: app.geonajjar.prohost.pages
+schemes:
+  ProHostPages:
+    build:
+      targets:
+        ProHostPages: [test]
+    test:
+      targets: [ProHostPages]

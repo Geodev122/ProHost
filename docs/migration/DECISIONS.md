@@ -275,3 +275,5 @@ show the old price until the next release.
 6. Booking and subscription e-mails and the legal texts are English only (default: as is; legal Arabic needs a lawyer's read).
 7. iPhone "Check update" says updates come from the App Store (default), or is hidden.
 8. Deleting a place with accepted renters: warned with the number of bookings it cancels (default), or refused?
+9. The house rules a host sets in the wizard (smoking, food, pets, after hours) are saved and shown to nobody: shown on the place's page, or left
+   as they are (default)? Only the rules file shared when accepting reaches the professional.

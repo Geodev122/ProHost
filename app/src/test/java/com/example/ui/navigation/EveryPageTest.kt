@@ -154,6 +154,7 @@ class EveryPageTest : PhonesHarness() {
 
     // --- legal ---
 
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
     @Test fun `the contract template is made on the phone and opened as a PDF`() {
         val before = com.example.legal.LegalPdfs.current
         com.example.legal.LegalPdfs.current = com.example.legal.AndroidLegalPdfs(compose.activity)
@@ -165,7 +166,8 @@ class EveryPageTest : PhonesHarness() {
             press(sharedText("i_m_re_renting_this_space"))
             press(sharedText("download_authorization_template"))
             press(sharedText("download_pdf_a5"))
-            settle()
+            var waits = 0
+            while (handed.files.isEmpty() && waits++ < 20) settle()
             val (_, type) = handed.files.single()
             assertEquals("application/pdf", type)
         } finally {

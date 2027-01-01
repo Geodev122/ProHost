@@ -6,6 +6,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
@@ -291,7 +294,11 @@ class PublishFlowTest {
         press("Room 1")
         press(sharedText("more_options"))
         fun tag(word: String) {
-            compose.onAllNodes(hasText("#", substring = true) and hasSetTextAction()).onLast().performTextReplacement(word)
+            // Its field has no label of its own, only the grey example.
+            val unnamed = SemanticsMatcher("an unnamed empty field") { n ->
+                n.config.getOrNull(SemanticsProperties.EditableText)?.text == "" && n.config.getOrNull(SemanticsProperties.Text).orEmpty().all { it.text.isBlank() || it.text == sharedText("e_g_dentalclinic") }
+            }
+            compose.onAllNodes(unnamed and hasSetTextAction()).onLast().performTextReplacement(word)
             compose.waitForIdle()
             tapIcon(sharedText("add_hashtag"))
         }
