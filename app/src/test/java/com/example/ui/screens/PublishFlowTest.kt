@@ -298,6 +298,9 @@ class PublishFlowTest {
             val unnamed = SemanticsMatcher("an unnamed empty field") { n ->
                 n.config.getOrNull(SemanticsProperties.EditableText)?.text == "" && n.config.getOrNull(SemanticsProperties.Text).orEmpty().all { it.text.isBlank() || it.text == sharedText("e_g_dentalclinic") }
             }
+            assertTrue("the hashtag field among " + compose.onAllNodes(SemanticsMatcher("any") { true }, useUnmergedTree = true).fetchSemanticsNodes().flatMap { n ->
+                n.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } + listOfNotNull(n.config.getOrNull(SemanticsProperties.EditableText)?.let { "[${it.text}]" })
+            }, compose.onAllNodes(unnamed and hasSetTextAction()).fetchSemanticsNodes().isNotEmpty())
             compose.onAllNodes(unnamed and hasSetTextAction()).onLast().performTextReplacement(word)
             compose.waitForIdle()
             tapIcon(sharedText("add_hashtag"))

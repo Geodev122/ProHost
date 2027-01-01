@@ -22,6 +22,7 @@ import com.example.ui.theme.Spacing
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.example.shared.resources.Res
+import com.example.shared.resources.an_error_occurred_please_try_again
 import com.example.shared.resources.close
 import com.example.shared.resources.download_pdf_a5
 import com.example.shared.resources.legal
@@ -59,6 +60,8 @@ fun LegalDocumentDialog(
     com.example.ui.components.TrackScreen("legal_" + document.id.lowercase().replace(Regex("[^a-z0-9]+"), "_"), "Dialog")
     val coroutineScope = rememberCoroutineScope()
     var isGeneratingPdf by remember { mutableStateOf(false) }
+    // The PDF couldn't be made or no app opens it: said on the page itself (the message bar is behind this window).
+    var pdfFailed by remember { mutableStateOf(false) }
 
     val isAdminManaged = document.id in LegalDocumentVersion.ADMIN_MANAGED_DOC_IDS
     val isRerentalTemplate = document.id == LegalDocumentVersion.RERENTAL_TEMPLATE_DOC_ID
@@ -111,6 +114,7 @@ fun LegalDocumentDialog(
                                     shape = MaterialTheme.shapes.medium,
                                     enabled = !isGeneratingPdf,
                                     onClick = {
+                                        pdfFailed = false
                                         val adminPdfUrl = rerentalPdfVersion?.url
                                         if (adminPdfUrl != null) {
                                             // A real admin-uploaded template exists — open it
@@ -119,7 +123,7 @@ fun LegalDocumentDialog(
                                             // of generating one from the hardcoded content.
                                             runCatching {
                                                 com.example.ui.util.PlatformActions.require().openUrl(adminPdfUrl)
-                                            }
+                                            }.onFailure { pdfFailed = true }
                                         } else {
                                             isGeneratingPdf = true
                                             coroutineScope.launch {
@@ -127,11 +131,9 @@ fun LegalDocumentDialog(
                                                     com.example.legal.LegalPdfs.require().generate(document)
                                                 }
                                                 isGeneratingPdf = false
-                                                if (file != null) {
-                                                    runCatching {
-                                                        com.example.ui.util.PlatformActions.require().openFile(file, "application/pdf")
-                                                    }
-                                                }
+                                                pdfFailed = file == null || runCatching {
+                                                    com.example.ui.util.PlatformActions.require().openFile(file, "application/pdf")
+                                                }.isFailure
                                             }
                                         }
                                     }
@@ -152,6 +154,10 @@ fun LegalDocumentDialog(
                     }
                 }
 
+                if (pdfFailed) ProHostAlertBanner(
+                    message = appString(Res.string.an_error_occurred_please_try_again), severity = ProHostAlertSeverity.ERROR,
+                    modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm)
+                )
                 when {
                     !isAdminManaged -> {
                         HtmlDocumentView(html = document.toHtml(), url = null, modifier = Modifier.fillMaxSize().readingWidth().padding(top = 4.dp))

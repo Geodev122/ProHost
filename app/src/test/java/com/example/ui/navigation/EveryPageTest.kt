@@ -154,10 +154,11 @@ class EveryPageTest : PhonesHarness() {
 
     // --- legal ---
 
-    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
-    @Test fun `the contract template is made on the phone and opened as a PDF`() {
+    @Test fun `the contract template opens as a PDF, and a PDF that can't be made is said on the page`() {
         val before = com.example.legal.LegalPdfs.current
-        com.example.legal.LegalPdfs.current = com.example.legal.AndroidLegalPdfs(compose.activity)
+        var made: PickedFile? = null
+        // Drawing the pages is the phone's own work (Android and iPhone each have theirs): here it answers, or fails.
+        com.example.legal.LegalPdfs.current = object : com.example.legal.LegalPdfs { override fun generate(document: com.example.legal.LegalDocument) = made }
         try {
             start("en")
             publish()
@@ -166,10 +167,12 @@ class EveryPageTest : PhonesHarness() {
             press(sharedText("i_m_re_renting_this_space"))
             press(sharedText("download_authorization_template"))
             press(sharedText("download_pdf_a5"))
-            var waits = 0
-            while (handed.files.isEmpty() && waits++ < 20) settle()
-            val (_, type) = handed.files.single()
-            assertEquals("application/pdf", type)
+            sees(sharedText("an_error_occurred_please_try_again"))
+            assertEquals(0, handed.files.size)
+            made = PickedFile("template.pdf")
+            press(sharedText("download_pdf_a5"))
+            assertEquals(listOf(PickedFile("template.pdf") to "application/pdf"), handed.files.toList())
+            assertTrue(!isShown(sharedText("an_error_occurred_please_try_again")))
         } finally {
             com.example.legal.LegalPdfs.current = before
         }

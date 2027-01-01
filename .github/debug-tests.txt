@@ -1,2 +1,3 @@
 com.example.ui.navigation.EveryPageTest
 com.example.ui.screens.PublishFlowTest
+com.example.ui.screens.HostPagesTest

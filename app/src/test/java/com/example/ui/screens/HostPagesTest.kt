@@ -5,10 +5,12 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.viewModelScope
 import com.example.FakeFunctionsClient
 import com.example.TEST_FORMULA
@@ -160,6 +162,20 @@ class HostPagesTest {
         press("Subscribe ·")
         assertTrue("the photo is asked for", isShown("Add a photo"))
         assertEquals(emptyList<String>(), store.launched)
+    }
+
+    @Test fun `the country and city are asked once, saved, and the store opens with the plan that was chosen`() {
+        val vm = signedIn("phone" to "+96170000001", "profilePictureUrl" to "https://example.com/p.jpg")
+        show { OwnerSubscriptionsScreen(vm) }
+        press("Subscribe ·")
+        assertTrue("the place is asked for", isShown(sharedText("country_and_city")))
+        assertFalse("the photo is there already", isShown("Add a photo"))
+        compose.onAllNodes(hasText("City") and hasSetTextAction()).onLast().performTextReplacement("Zahle")
+        press(sharedText("save_address"))
+        repeat(10) { Thread.sleep(40); compose.waitForIdle() }
+        assertEquals("Zahle", vm.currentUser.value?.city)
+        assertEquals("Lebanon", vm.currentUser.value?.country)
+        assertEquals(1, store.launched.size)
     }
 
     @Test fun `the terms open from under the buy button`() {
