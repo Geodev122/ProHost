@@ -22,6 +22,9 @@
       read: "اقرأ طلبك ووقّعه", number: "رقم طلبك", edit: "عدّل معلوماتك", pdf: "افتح الطلب كملف PDF", arabicOnly: "", page: "صفحة", of: "من", draft: "نسخة تجريبية للفحص: النص لم يُعتمد بعد.",
       ini: "ضع أحرفك الأولى على هذه الصفحة", iniTitle: "ارسم أحرفك الأولى", iniLead: "مرة واحدة فقط. بعدها تكفي كبسة على كل صفحة.", iniHint: "أحرفك الأولى هنا", use: "استعملها", redo: "امسح", redraw: "أعد رسم أحرفك الأولى",
       sign: "توقيعك", signHint: "وقّع هنا بإصبعك", signed: "يظهر توقيعك هنا", owner: "يُوقَّع عند قبول الطلب", dateLater: "تاريخ الإرسال",
+      ident: "صور هويتك", identWhy: "نطلبها لنتأكد أن الطلب باسمك. لا يراها سوى صاحب البرنامج، وإذا لم يُقبل طلبك تُحذف بعد 30 يومًا.", national: "الهوية", passport: "جواز السفر", side_front: "وجه الهوية", side_back: "ظهر الهوية", side_passport: "صفحة الصورة في الجواز",
+      camera: "صوّر", choose: "اختر صورة", retake: "صوّر من جديد", rechoose: "اختر غيرها", checking: "نفحص وضوح الصورة…", sending: "نرسل الصورة…", clear: "واضحة ووصلت", arrived: "وصلت", anyway: "كل الأحرف ظاهرة، أرسلها كما هي", identHint: "ضع الورقة وحدها على سطح داكن، واملأ بها الإطار، من دون فلاش.",
+      why_blurred: "الصورة غير واضحة. ثبّت الهاتف، انتظر لحظة، وصوّر من جديد.", why_dark: "الصورة معتمة. اقترب من الضوء وصوّر من جديد.", why_glare: "على الورقة لمعة ضوء. غيّر مكانها قليلًا وصوّر من جديد.", why_empty: "لا نرى كتابة واضحة في الصورة. املأ الإطار بالورقة وصوّر من جديد.", why_small: "الصورة صغيرة. قرّب الكاميرا وصوّر من جديد.", why_file: "لم نستطع فتح هذا الملف. اختر صورة JPG أو PNG.", leftId: "بقيت صورة:",
       where: "الموقع (اختياري)", whereLead: "يمكنك أن تضيف مكانك الآن إلى سجل التوقيع. يسألك هاتفك أولًا.", addWhere: "أضف موقعي", whereOk: "أُضيف موقعك، بدقة", meter: "مترًا", whereNo: "لم يسمح الجهاز بالموقع. يمكنك المتابعة من دونه.", dropWhere: "أزله", finding: "نحدّد موقعك…",
       submit: "وقّع وأرسل الطلب", submitting: "نرسل طلبك…", leftPages: "بقي أن تضع أحرفك الأولى على صفحة", leftSign: "بقي توقيعك", leftAgree: "بقيت موافقتك", leftNone: "كل شيء جاهز", nextBtn: "التالي",
       doneTitle: "وصل طلبك", doneLead: "أرسلنا إليك رسالة فيها رابط هذه الصفحة. لا تحتاج إلى شيء الآن.", acceptedTitle: "مبروك، قُبل طلبك!", acceptedLead: "رابط الدورة في بريدك. ابدأ متى شئت.", openTitle: "مبروك، حسابك مفتوح!", openLead: "وصلتك على بريدك رسالة فيها التطبيق وكلمة المرور وكودك ورابطك.", declinedTitle: "لم يُقبل طلبك", declinedLead: "لا يمكننا ضمّك إلى برنامج الحوافز في الوقت الحالي. إذا كان لديك سؤال، راسلنا على admin@pro-host.tech.",
@@ -44,6 +47,9 @@
       read: "Read and sign your request", number: "Your request number", edit: "Edit your details", pdf: "Open the request as a PDF", arabicOnly: "The request and its conditions are in Arabic, and the Arabic text is what you sign. If you don't read Arabic, have someone you trust read it with you first.", page: "Page", of: "of", draft: "Test copy: this text isn't approved yet.",
       ini: "Put your initials on this page", iniTitle: "Draw your initials", iniLead: "Only once. After that, one press on each page is enough.", iniHint: "Your initials here", use: "Use them", redo: "Clear", redraw: "Draw your initials again",
       sign: "Your signature", signHint: "Sign here with your finger", signed: "Your signature shows here", owner: "Signed when the request is accepted", dateLater: "The day you send it",
+      ident: "Pictures of your ID", identWhy: "We ask for them to make sure the request is in your name. Only the program's owner sees them, and if your request isn't accepted they're deleted after 30 days.", national: "National ID", passport: "Passport", side_front: "Front of the ID", side_back: "Back of the ID", side_passport: "The passport's photo page",
+      camera: "Take a picture", choose: "Choose a picture", retake: "Take it again", rechoose: "Choose another", checking: "Checking how clear it is…", sending: "Sending the picture…", clear: "Clear, and received", arrived: "Received", anyway: "I can read every letter, send it as it is", identHint: "Put the paper alone on a dark surface, fill the frame with it, no flash.",
+      why_blurred: "The picture is blurred. Hold the phone still for a moment and take it again.", why_dark: "The picture is too dark. Move closer to the light and take it again.", why_glare: "There's a bright reflection on the paper. Move it a little and take it again.", why_empty: "We can't see clear writing in the picture. Fill the frame with the paper and take it again.", why_small: "The picture is small. Move closer and take it again.", why_file: "We couldn't open this file. Choose a JPG or PNG picture.", leftId: "Still to do, a picture:",
       where: "Location (optional)", whereLead: "You can add where you are now to the signing record. Your phone asks you first.", addWhere: "Add my location", whereOk: "Your location is added, within", meter: "m", whereNo: "Your device didn't allow the location. You can go on without it.", dropWhere: "Remove it", finding: "Finding your location…",
       submit: "Sign and send the request", submitting: "Sending your request…", leftPages: "Still to do: your initials on page", leftSign: "Still to do: your signature", leftAgree: "Still to do: your agreement", leftNone: "Everything is ready", nextBtn: "Next",
       doneTitle: "We have your request", doneLead: "We emailed you the link to this page. There's nothing you need to do now.", acceptedTitle: "Congratulations, you're accepted!", acceptedLead: "The course's link is in your email. Start whenever you like.", openTitle: "Congratulations, your account is open!", openLead: "One email has the app, your password, your code and your link.", declinedTitle: "Your request wasn't accepted", declinedLead: "We can't add you to the incentive program for now. If you have a question, write to admin@pro-host.tech.",
@@ -53,6 +59,7 @@
     }
   };
   var ICON = {
+    front: '<rect x="2.5" y="5" width="19" height="14" rx="2.2"/><circle cx="8" cy="10.800" r="2"/><path d="M4.800 16.200c.5-1.700 1.700-2.500 3.200-2.500s2.700.8 3.200 2.500M14 9.500h5M14 12.500h5M14 15.500h3"/>', back: '<rect x="2.5" y="5" width="19" height="14" rx="2.2"/><path d="M5.500 9h13M5.500 12h9M5.500 15.800h13" />', pass: '<rect x="4.500" y="2.500" width="15" height="19" rx="2"/><circle cx="12" cy="9.500" r="3.200"/><path d="M8 16.500h8M8 18.700h5"/>', done: '<path d="M5 12.500l4.500 4.500L19 7.500"/>',
     share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4M8.6 13.4l6.8 4"/>', card: '<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/>', coin: '<circle cx="12" cy="12" r="9.2"/><path d="M14.8 8.6c-.6-.9-1.6-1.3-2.8-1.3-1.6 0-2.8.8-2.8 2.2 0 3.1 5.8 1.6 5.8 4.8 0 1.5-1.3 2.4-3 2.4-1.4 0-2.5-.5-3.1-1.5M12 5.6v12.8"/>',
     link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3A4.5 4.5 0 0 0 13 4.600l-1 1"/><path d="M14 10a4.500 4.500 0 0 0-6.400 0l-3 3A4.500 4.500 0 0 0 11 19.400l1-1"/>', info: '<circle cx="12" cy="12" r="9.2"/><path d="M12 11v5.500M12 7.500v.1"/>', person: '<circle cx="12" cy="8" r="3.800"/><path d="M4.500 20c.7-3.700 3.700-5.500 7.500-5.500s6.800 1.800 7.500 5.500"/>', thumb: '<path d="M7 10.500v9.500H3.500v-9.500zM7 11l4-7.500c1.600 0 2.500 1 2.200 2.700L12.600 9.500h5.600c1.500 0 2.500 1.300 2.100 2.700l-1.700 6c-.3 1.100-1.200 1.800-2.300 1.800H7"/>', school: '<path d="M2 9l10-4.500L22 9l-10 4.500zM6 11v5c3.500 2.700 8.500 2.700 12 0v-5M22 9v5.500"/>'
   };
@@ -65,7 +72,7 @@
   if (pass) { store.set("t", ""); store.set("pass", pass); } else pass = store.get("pass");
   if (isToken(hash)) store.set("t", hash);
   if (hash) history.replaceState(null, "", location.pathname + location.search);
-  var S = { lang: pick(hp.get("lang")) || pick(q.get("lang")) || pick(store.get("lang")) || (/^ar/i.test(navigator.language || "ar") ? "ar" : "en"), t: store.get("t"), view: null, draft: {}, screen: "", initials: null, pages: {}, signature: null, agree: false, where: null, busy: false };
+  var S = { lang: pick(hp.get("lang")) || pick(q.get("lang")) || pick(store.get("lang")) || (/^ar/i.test(navigator.language || "ar") ? "ar" : "en"), t: store.get("t"), view: null, draft: {}, screen: "", initials: null, pages: {}, signature: null, agree: false, where: null, busy: false, idKind: "", ids: {} };
   function pick(x) { return x === "ar" || x === "en" ? x : ""; }
   function w(k) { return T[S.lang][k]; }
 
@@ -230,6 +237,7 @@
     var send = h("button", { class: "btn", type: "button", id: "send", text: w("submit"), on: { click: submit } });
     show(2, [h("h1", { text: w("read") }), p.draft ? h("div", { class: "note", text: w("draft") }) : null, w("arabicOnly") ? h("div", { class: "note", text: w("arabicOnly") }) : null,
       h("div", { class: "card num" }, h("div", {}, h("span", { class: "fine", text: w("number") }), h("br"), h("b", { text: v.number })), h("div", {}, h("button", { class: "link", type: "button", id: "edit", text: w("edit"), on: { click: edit } }), h("br"), h("button", { class: "link", type: "button", id: "pdf", text: w("pdf"), on: { click: file } })))].concat(sheets, [
+      h("section", { class: "card", id: "ident" }, identBox()),
       h("section", { class: "card", id: "sign" }, h("div", { class: "row" }, h("h2", { text: w("sign") }), h("button", { class: "link", type: "button", text: w("redo"), on: { click: function () { p1.clear(); } } })), p1.el),
       h("section", { class: "card", id: "where" }, whereBox()),
       h("section", { class: "card", id: "agreebox" }, h("label", { class: "check", for: "agree" }, agree, h("span", { text: v.consent[S.lang] })), h("p", { class: "fine", text: v.record[S.lang] })), send]), true);
@@ -291,6 +299,66 @@
     return { url: cut.toDataURL("image/png"), strokes: strokes };
   }
 
+  // ---- The identity pictures: the passport, or the two sides of the ID. Checked on the phone (idcheck.js), made smaller, and sent once clear ------
+  var SIDES = { national: ["front", "back"], passport: ["passport"] }, TOUCH = window.matchMedia && matchMedia("(pointer: coarse)").matches;
+  function idKind() { return S.idKind || (S.view.ident && S.view.ident.kind) || ""; }
+  function arrived(side) { var i = S.view.ident; return !!i && i.kind === idKind() && i.sides.indexOf(side) >= 0; }
+  function identBox() {
+    var kind = idKind();
+    return [h("h2", { text: w("ident") }), h("p", { class: "lead", text: w("identWhy") }),
+      h("div", { class: "pick", role: "radiogroup", "aria-label": w("ident") }, ["national", "passport"].map(function (k) { return h("button", { type: "button", role: "radio", id: "kind-" + k, "aria-checked": String(k === kind), text: w(k), on: { click: function () { if (k !== idKind()) S.ids = {}; S.idKind = k; redrawIdent(); } } }); })),
+      kind ? h("p", { class: "fine", text: w("identHint") }) : null, kind ? h("div", { class: "slots" }, SIDES[kind].map(slot)) : null].filter(Boolean);
+  }
+  function redrawIdent() { var b = document.getElementById("ident"); if (b) { b.replaceChildren.apply(b, identBox()); left(); } }
+  function slot(side) {
+    var x = S.ids[side] || {}, ok = !x.doing && !x.why && arrived(side), again = !!x.url || ok;
+    var input = function (camera) { return h("input", { type: "file", accept: "image/*", capture: camera ? "environment" : null, tabindex: "-1", "aria-hidden": "true", on: { change: function (e) { var f = e.target.files[0]; e.target.value = ""; if (f) picked(side, f); } } }); };
+    var one = input(true), two = input(false);
+    var press = function (text, el, soft) { return h("button", { class: "btn" + (soft ? " soft" : ""), type: "button", disabled: !!x.doing, text: text, on: { click: function () { el.click(); } } }); };
+    return h("div", { class: "slot" + (ok ? " ok" : x.why || x.error ? " bad" : ""), id: "id-" + side, "aria-busy": String(!!x.doing) },
+      h("div", { class: "row" }, h("b", { text: w("side_" + side) }), ok ? h("span", { class: "tick", text: "✓ " + (x.clear ? w("clear") : w("arrived")) }) : null),
+      h("div", { class: "frame " + side }, x.url ? h("img", { src: x.url, alt: w("side_" + side) }) : icon(ok ? "done" : side === "passport" ? "pass" : side)),
+      x.doing ? h("p", { class: "fine", role: "status", text: w(x.doing) }) : x.why || x.error ? h("p", { class: "err", role: "alert", text: x.error || w("why_" + x.why) }) : null,
+      // A phone has two presses, its camera and its pictures; a computer only chooses.
+      TOUCH ? h("div", { class: "two" }, press(w(again ? "retake" : "camera"), one, ok), press(w(again ? "rechoose" : "choose"), two, true)) : press(w(again ? "rechoose" : "choose"), two, ok), one, two,
+      x.why && x.canvas && !x.doing && (x.tries > 1 || x.why === "glare") ? h("button", { class: "link", type: "button", text: w("anyway"), on: { click: function () { sendPicture(side, x.canvas, x.url, x.why, x.tries); } } }) : null);
+  }
+  function setSlot(side, x) { var old = (S.ids[side] || {}).url; if (old && old !== x.url) URL.revokeObjectURL(old); S.ids[side] = x; redrawIdent(); }
+  function picked(side, f) {
+    var tries = ((S.ids[side] || {}).tries || 0) + 1, url = URL.createObjectURL(f), img = new Image(), kind = idKind();
+    setSlot(side, { url: url, doing: "checking", tries: tries });
+    img.onerror = function () { setSlot(side, { why: "file", tries: tries - 1 }); };
+    img.onload = function () {
+      // Upright, as the phone says it was held, and no bigger than it needs to be. What the phone writes beside a picture (place, time) stays behind.
+      var W = img.naturalWidth, H = img.naturalHeight, k = Math.min(1, 2200 / Math.max(W, H)), c = document.createElement("canvas");
+      c.width = Math.round(W * k); c.height = Math.round(H * k);
+      var g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      setTimeout(function () {
+        if (kind !== idKind() || (S.ids[side] || {}).url !== url) return;
+        var why = Math.min(c.width, c.height) < 500 || Math.max(c.width, c.height) < 800 ? "small" : IdCheck.why(IdCheck.canvas(c));
+        if (why) setSlot(side, { url: url, why: why, tries: tries, canvas: why === "small" ? null : c }); else sendPicture(side, c, url, "", tries);
+      }, 30);
+    };
+    img.src = url;
+  }
+  function sendPicture(side, c, url, why, tries) {
+    var kind = idKind();
+    setSlot(side, { url: url, doing: "sending", tries: tries });
+    jpeg(c, .88).then(function (data) { return call("ident", { kind: kind, side: side, data: data, check: why || "clear" }); }).then(function (v) {
+      S.view.ident = v.ident;
+      if ((S.ids[side] || {}).url === url) setSlot(side, { url: url, clear: !why, tries: 0 });
+    }, function (e) { if ((S.ids[side] || {}).url === url) setSlot(side, { url: url, error: e.text || w("offline"), tries: tries }); });
+  }
+  function jpeg(c, quality) {
+    return new Promise(function (ok, no) {
+      c.toBlob(function (b) {
+        if (!b) return no({ text: w("why_file") });
+        if (b.size > 1900000 && quality > .4) return ok(jpeg(c, quality - .14));
+        var r = new FileReader(); r.onload = function () { ok(r.result.split(",")[1]); }; r.onerror = function () { no({ text: w("why_file") }); }; r.readAsDataURL(b);
+      }, "image/jpeg", quality);
+    });
+  }
+
   function whereBox(text) {
     var head = [h("h2", { text: w("where") })];
     if (S.where) return head.concat(h("p", { class: "fine", role: "status", text: w("whereOk") + " " + Math.round(S.where.accuracy) + " " + w("meter") }), h("button", { class: "link", type: "button", text: w("dropWhere"), on: { click: function () { S.where = null; redrawWhere(); } } }));
@@ -305,7 +373,8 @@
   /* What is still missing, always in sight, and one press that goes there. */
   function missing() {
     var n = S.view.paper.initials.filter(function (x) { return !S.pages[x]; })[0];
-    return n ? [w("leftPages") + " " + n, "ini-" + n] : !S.signature ? [w("leftSign"), "sign"] : !S.agree ? [w("leftAgree"), "agreebox"] : null;
+    var side = idKind() ? SIDES[idKind()].filter(function (x) { return !arrived(x) || (S.ids[x] || {}).doing; })[0] : null;
+    return n ? [w("leftPages") + " " + n, "ini-" + n] : !idKind() ? [w("leftId") + " " + w("national") + " / " + w("passport"), "ident"] : side ? [w("leftId") + " " + w("side_" + side), "id-" + side] : !S.signature ? [w("leftSign"), "sign"] : !S.agree ? [w("leftAgree"), "agreebox"] : null;
   }
   function left() {
     var m = missing();
@@ -325,7 +394,7 @@
     try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (x) { /* an old phone: the record says nothing about it */ }
     busy(e.target, w("submitting"), function () {
       return call("sign", { sha256: S.view.paper.sha256, details: S.view.details, signature: data(S.signature), initials: data(S.initials), agree: true, at: Date.now(), zone: zone, location: S.where,
-        pages: S.view.paper.initials.map(function (n) { return { page: n, at: S.pages[n] }; }) }).then(function (v) { S.signature = S.initials = S.where = null; S.pages = {}; opened(v); });
+        pages: S.view.paper.initials.map(function (n) { return { page: n, at: S.pages[n] }; }) }).then(function (v) { S.signature = S.initials = S.where = null; S.pages = {}; S.ids = {}; opened(v); });
     });
   }
   function edit() {
