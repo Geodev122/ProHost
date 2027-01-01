@@ -1,0 +1,281 @@
+import XCTest
+
+/// The iPhone app used as a member uses it, against a server on the same Mac (Firebase emulators with made-up accounts,
+/// `tests/iphone/seed.js`): never the live project (`TestServer.swift`). Runs only from `.github/workflows/ios-pages.yml`, which
+/// passes PAGES_LANG (en or ar), PAGES_DIR (where results, pictures and accessibility trees go) and STRINGS_DIR (Android's res
+/// folder: button texts are looked up by key, so the steps are the same in both languages). `tests/iphone/check.js` then reads
+/// what arrived on that server.
+final class LocalServerTests: XCTestCase {
+    private let env = ProcessInfo.processInfo.environment
+    private var lang: String { env["PAGES_LANG"] ?? "" }
+    private var outDir: URL { URL(fileURLWithPath: env["PAGES_DIR"] ?? NSTemporaryDirectory(), isDirectory: true) }
+    private let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+    private let app = XCUIApplication()
+    private lazy var strings = StringsFile.read(env["STRINGS_DIR"] ?? "", lang)
+    private var place: String { lang == "ar" ? "عيادة الحمرا" : "Hamra Clinic" }
+    private var room: String { lang == "ar" ? "غرفة خضرا" : "Green room" }
+    private var guest: String { lang == "ar" ? "ريما الضيفة" : "Rima Guest" }
+
+    override func setUpWithError() throws {
+        try XCTSkipIf(lang.isEmpty, "runs only from ios-pages.yml")
+        continueAfterFailure = true
+        try? FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
+        app.launchArguments += ["-AppleLanguages", "(\(lang))", "-AppleLocale", lang == "ar" ? "ar_LB" : "en_US"]
+        app.launchEnvironment["PROHOST_TEST_SERVER"] = "127.0.0.1"
+        app.launch()
+        settle(8)
+    }
+
+    /// Welcome, the legal texts, back and switch, a new account by email, and the first page after it.
+    func test1NewAccount() {
+        shot("10_welcome")
+        for key in ["terms_of_use", "privacy_policy"] {
+            tap(key); settle(4)
+            check(sees("close"), "welcome: \(key) opens"); shot("11_\(key)")
+            tap("close"); settle(1)
+        }
+        tap(id: "auth_create_button"); settle(2)
+        check(sees("have_an_account"), "providers: create an account")
+        tap(id: "switch_auth_mode_button"); settle(1)
+        check(sees("new_to_prohost"), "providers: switched to sign in")
+        tap(id: "switch_auth_mode_button"); settle(1)
+        shot("12_providers")
+        tap(id: "auth_back"); settle(1)
+        check(byId("auth_create_button", 4) != nil, "back from providers to welcome")
+        tap(id: "auth_create_button"); settle(1)
+        tap(id: "auth_email_provider"); settle(1)
+        type("auth_email_input", "new-\(lang)@phone.test")
+        tap(id: "auth_email_continue"); settle(2)
+        type("auth_password_input", "phone-test-1a")
+        shot("13_password")
+        tap(id: "submit_email_button"); settle(8)
+        check(byId("registration_full_name", 20) != nil, "sign-up reaches the name and WhatsApp page")
+        type("registration_full_name", "New Member")
+        type("registration_whatsapp", "70123456")
+        shot("14_registration")
+        for id in ["registration_primary_1", "registration_primary_0", "registration_primary_REG_PROFILE"] where byId(id, 1) != nil { tap(id: id); break }
+        if byId("registration_full_name", 1) != nil { tap("finish") }
+        settle(8)
+        check(byId("registration_full_name", 1) == nil, "registration finished")
+        check(contains(place, 20), "Explore lists the place"); shot("15_explore")
+        signOut()
+        check(byId("auth_signin_button", 15) != nil, "signed out to welcome")
+        // The reset page, from sign in.
+        tap(id: "auth_signin_button"); settle(2)
+        tap(id: "auth_email_provider"); settle(1)
+        type("auth_email_input", "new-\(lang)@phone.test")
+        tap(id: "auth_email_continue"); settle(2)
+        tap(id: "forgot_password_button"); settle(2)
+        tap(id: "send_reset_button"); settle(6)
+        check(sees("check_your_email"), "the reset link was asked for"); shot("16_reset")
+    }
+
+    /// A professional: a request from Explore, My Rentals, the bell, Legal, the version row, details, and the dark look.
+    func test2Professional() {
+        signIn("pro-\(lang)@phone.test")
+        check(contains(place, 20), "Explore lists the place"); shot("20_explore")
+        tapText(room); settle(4)
+        shot("21_place")
+        tap("check_availability"); settle(3)
+        tap("next_month"); settle(1); shot("22_calendar")
+        check(contains(monthName(1), 3), "the calendar names next month")
+        tapText("15", exact: true); settle(2)
+        tapText("08:00"); settle(1); shot("23_time")
+        tap("request_these_dates"); settle(3); shot("24_request")
+        tap("send"); settle(6); shot("25_sent")
+        open("prohost://my_bookings")
+        tapText(String(format: word("pending_x"), "2")); settle(2)
+        check(contains(place, 5), "My Rentals shows the request"); shot("26_rentals")
+        open("prohost://profile"); shot("27_profile")
+        tap(id: "top_bar_notifications_button"); settle(3)
+        check(sees("close") || sees("no_notifications_yet"), "the bell opens"); shot("28_bell")
+        tap("close"); settle(1)
+        reach("check_update"); tap("check_update"); settle(1); shot("29_version")
+        check(contains(String(word("version_x_updates_from_app_store").suffix(18)), 2), "the version row points to the App Store")
+        reach("profile_details"); tap("profile_details"); settle(3)
+        check(byId("profile_details_page", 4) != nil, "profile details opens"); shot("30_details")
+        tap("back"); settle(1)
+        reach("legal_privacy_terms_policies"); tap("legal_privacy_terms_policies"); settle(2); shot("31_legal")
+        for key in ["terms_of_use", "privacy_policy"] where contains(word(key), 2) {
+            tapText(word(key)); settle(4)
+            check(sees("close"), "legal: \(key) opens"); shot("32_\(key)")
+            tap("close"); settle(1)
+        }
+        if sees("close") { tap("close") }
+        open("prohost://owner_subscriptions"); settle(4); shot("33_premium")
+        check(contains("Premium", 4), "Premium opens")
+        XCUIDevice.shared.appearance = .dark; settle(3)
+        shot("34_premium_dark")
+        open("prohost://discovery"); shot("35_explore_dark")
+        check(app.state == .runningForeground, "the dark look keeps the app running")
+        XCUIDevice.shared.appearance = .light
+    }
+
+    /// A host: the bell, a request accepted, marked as paid, and every host page.
+    func test3Host() {
+        signIn("host-\(lang)@phone.test")
+        open("prohost://owner_hub")
+        check(contains(place, 10), "My places lists the place"); shot("40_places")
+        tap(id: "top_bar_notifications_button"); settle(3)
+        check(contains(guest, 5) || contains(place, 2), "the bell tells of the request"); shot("41_bell")
+        if sees("mark_all_read") { tap("mark_all_read"); settle(3); check(!sees("mark_all_read"), "the bell is marked read") }
+        tap("open"); settle(4)
+        check(contains(guest, 8), "the notification opens the request"); shot("42_requests")
+        tapText(guest); settle(2)
+        tap("accept"); settle(2); shot("43_accept")
+        tap("accept"); settle(5); shot("44_accepted")
+        drawer("renting_progress"); shot("45_progress")
+        check(contains(place, 8), "Renting progress shows the booking")
+        reach("mark_as_paid"); tap("mark_as_paid"); settle(5); shot("46_paid")
+        for key in ["financials", "prohost_premium"] { drawer(key); shot("47_\(key)") }
+        open("prohost://owner_hub"); settle(2)
+        XCUIDevice.shared.appearance = .dark; settle(3); shot("48_places_dark")
+        XCUIDevice.shared.appearance = .light
+        check(app.state == .runningForeground, "the app still runs")
+    }
+
+    // MARK: - steps
+
+    private func signIn(_ email: String) {
+        tap(id: "auth_signin_button"); settle(2)
+        tap(id: "auth_email_provider"); settle(1)
+        type("auth_email_input", email)
+        tap(id: "auth_email_continue"); settle(2)
+        type("auth_password_input", "phone-test-1a")
+        tap(id: "submit_email_button")
+        let form = app.descendants(matching: .any).matching(identifier: "login_auth_screen").firstMatch
+        for _ in 0..<20 where form.exists { sleep(2) }
+        check(!form.exists, "signed in as \(email.prefix(while: { $0 != "@" }))")
+        settle(6)
+    }
+
+    private func signOut() {
+        open("prohost://profile")
+        reach("sign_out"); tap("sign_out"); settle(4)
+    }
+
+    private func drawer(_ key: String) {
+        open("prohost://owner_hub")
+        tap(id: "hamburger_menu_button"); settle(2)
+        reach(key); tap(key); settle(5)
+    }
+
+    private func open(_ url: String) {
+        app.open(URL(string: url)!)
+        settle(5)
+    }
+
+    private func monthName(_ ahead: Int) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: lang == "ar" ? "ar_LB" : "en_US")
+        f.dateFormat = "LLLL"
+        return f.string(from: Calendar.current.date(byAdding: .month, value: ahead, to: Date())!)
+    }
+
+    // MARK: - helpers
+
+    private func word(_ key: String) -> String { strings[key] ?? "?\(key)?" }
+
+    /// Waits, then says "not now" to the system's and the app's own first-run questions.
+    private func settle(_ seconds: UInt32) {
+        sleep(seconds)
+        for _ in 0..<3 {
+            let alert = springboard.alerts.firstMatch
+            guard alert.exists else { break }
+            alert.buttons.element(boundBy: 0).tap()
+            sleep(1)
+        }
+        for key in ["permission_dont_allow", "not_now"] {
+            let b = find(word(key), exact: true)
+            if b.exists && b.isHittable { b.tap(); sleep(1) }
+        }
+    }
+
+    private func find(_ text: String, exact: Bool) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: exact ? "label ==[c] %@" : "label CONTAINS[c] %@", text)).firstMatch
+    }
+    /// The smallest hittable thing that says [text]: a button before the block it stands in.
+    private func target(_ text: String, exact: Bool) -> XCUIElement? {
+        for q in [app.buttons, app.descendants(matching: .any)] {
+            for how in exact ? ["label ==[c] %@"] : ["label ==[c] %@", "label CONTAINS[c] %@"] {
+                let found = q.matching(NSPredicate(format: how, text))
+                let n = min(found.count, 12)
+                let hit = (0..<n).map { found.element(boundBy: $0) }.filter { $0.isHittable }
+                if let e = hit.last { return e }
+            }
+        }
+        return nil
+    }
+    private func contains(_ text: String, _ timeout: TimeInterval) -> Bool { find(text, exact: false).waitForExistence(timeout: timeout) }
+    private func sees(_ key: String) -> Bool { contains(word(key), 3) }
+    private func byId(_ id: String, _ timeout: TimeInterval) -> XCUIElement? {
+        let e = app.descendants(matching: .any).matching(identifier: id).firstMatch
+        return e.waitForExistence(timeout: timeout) ? e : nil
+    }
+    private func tap(id: String) {
+        guard let e = byId(id, 6) else { return check(false, "no \(id) to press") }
+        e.tap()
+    }
+    private func tap(_ key: String) { tapText(word(key)) }
+    private func tapText(_ text: String, exact: Bool = false) {
+        _ = find(text, exact: exact).waitForExistence(timeout: 6)
+        guard let e = target(text, exact: exact) else { return check(false, "nothing to press that says \"\(text)\"") }
+        e.tap()
+    }
+    private func type(_ id: String, _ text: String) {
+        guard let e = byId(id, 8) else { return check(false, "no field \(id)") }
+        e.tap(); sleep(1); app.typeText(text); sleep(1)
+    }
+    /// Scrolls down until [key] can be pressed.
+    private func reach(_ key: String) {
+        for _ in 0..<12 {
+            let e = find(word(key), exact: false)
+            if e.exists && e.isHittable && e.frame.midY < app.frame.height * 0.85 { return }
+            let a = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)), b = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35))
+            a.press(forDuration: 0.05, thenDragTo: b); usleep(600_000)
+        }
+    }
+
+    private func check(_ ok: Bool, _ what: String) {
+        note("\(ok ? "OK  " : "FAIL") \(lang): \(what)")
+        if !ok { shot("fail_\(what.filter { $0.isLetter && $0.isASCII }.prefix(40))") }
+        XCTAssertTrue(ok, what)
+    }
+    private func note(_ line: String) {
+        let file = outDir.appendingPathComponent("results.txt")
+        let old = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
+        try? (old + line + "\n").write(to: file, atomically: true, encoding: .utf8)
+    }
+    private func shot(_ name: String) {
+        let image = XCUIScreen.main.screenshot().image
+        try? image.jpegData(compressionQuality: 0.5)?.write(to: outDir.appendingPathComponent("\(name).jpg"))
+        try? app.debugDescription.write(to: outDir.appendingPathComponent("\(name).txt"), atomically: true, encoding: .utf8)
+    }
+}
+
+/// Android's strings.xml of one language, by key (the iPhone's texts are made from it).
+private final class StringsFile: NSObject, XMLParserDelegate {
+    private var found: [String: String] = [:]
+    private var key: String?
+    private var text = ""
+
+    static func read(_ res: String, _ lang: String) -> [String: String] {
+        let reader = StringsFile()
+        for folder in ["values"] + (lang == "ar" ? ["values-ar"] : []) {
+            let parser = XMLParser(contentsOf: URL(fileURLWithPath: "\(res)/\(folder)/strings.xml"))
+            parser?.delegate = reader
+            parser?.parse()
+        }
+        return reader.found
+    }
+    func parser(_ parser: XMLParser, didStartElement name: String, namespaceURI: String?, qualifiedName: String?, attributes: [String: String]) {
+        if name == "string" { key = attributes["name"]; text = "" }
+    }
+    func parser(_ parser: XMLParser, foundCharacters string: String) { text += string }
+    func parser(_ parser: XMLParser, didEndElement name: String, namespaceURI: String?, qualifiedName: String?) {
+        guard name == "string", let key else { return }
+        found[key] = text.replacingOccurrences(of: "\\'", with: "'").replacingOccurrences(of: "\\\"", with: "\"")
+            .replacingOccurrences(of: "\\u0020", with: " ").replacingOccurrences(of: "\\n", with: "\n").replacingOccurrences(of: "%1$s", with: "%@")
+        self.key = nil
+    }
+}

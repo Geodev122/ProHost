@@ -16,11 +16,14 @@ final class ProHostAppDelegate: NSObject, UIApplicationDelegate {
     ) -> Bool {
         guard !AppInfo.isRunningUnitTests else { return true }
         #if DEBUG
-        AppCheck.setAppCheckProviderFactory(AppCheckDebugProviderFactory())
+        if !TestServer.configure() {
+            AppCheck.setAppCheckProviderFactory(AppCheckDebugProviderFactory())
+            FirebaseApp.configure()
+        }
         #else
         AppCheck.setAppCheckProviderFactory(ProHostAppCheckProviderFactory())
-        #endif
         FirebaseApp.configure()
+        #endif
         // Shared Kotlin gateways (C1): Cloud Functions, Auth, Firestore and Storage.
         IosPlatform.shared.installFunctions(transport: FirebaseCallableTransport())
         IosPlatform.shared.installAuth(bridge: FirebaseAuthBridge())

@@ -1,0 +1,36 @@
+import FirebaseAuth
+import FirebaseCore
+import FirebaseFirestore
+import FirebaseFunctions
+import FirebaseStorage
+import Foundation
+
+/// The app's storage bucket, and (debug builds only) the local test server: when a UI test launches the app with
+/// PROHOST_TEST_SERVER set, Firebase is set up for the made-up project "demo-prohost" on that machine's emulators, so the real
+/// project can't be reached at all. Release builds contain none of it (`.github/workflows/ios-pages.yml`, `tests/iphone`).
+enum TestServer {
+    static let liveBucket = "gs://prohost-f766f.firebasestorage.app"
+
+    #if DEBUG
+    private static let host = ProcessInfo.processInfo.environment["PROHOST_TEST_SERVER"].flatMap { $0.isEmpty ? nil : $0 }
+    static var bucket: String { host == nil ? liveBucket : "gs://demo-prohost.appspot.com" }
+
+    /// True = Firebase now talks to the local emulators only.
+    static func configure() -> Bool {
+        guard let host else { return false }
+        let options = FirebaseOptions(googleAppID: "1:100000000000:ios:0000000000000000000000", gcmSenderID: "100000000000")
+        options.apiKey = "A" + String(repeating: "x", count: 38)
+        options.projectID = "demo-prohost"
+        options.storageBucket = "demo-prohost.appspot.com"
+        options.bundleID = Bundle.main.bundleIdentifier ?? ""
+        FirebaseApp.configure(options: options)
+        Auth.auth().useEmulator(withHost: host, port: 9099)
+        Firestore.firestore().useEmulator(withHost: host, port: 8080)
+        Functions.functions(region: "europe-west1").useEmulator(withHost: host, port: 5001)
+        Storage.storage(url: bucket).useEmulator(withHost: host, port: 9199)
+        return true
+    }
+    #else
+    static var bucket: String { liveBucket }
+    #endif
+}

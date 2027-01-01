@@ -6,7 +6,7 @@ import UIKit
 /// Cloud Storage for the shared Kotlin `BridgedStorageGateway` (same bucket as Android). Paths, content types and what is
 /// returned (download URL or private gs:// reference) are decided in shared code.
 final class FirebaseStorageBridge: NSObject, IosStorageNative {
-    private let storage = Storage.storage(url: "gs://prohost-f766f.firebasestorage.app")
+    private let storage = Storage.storage(url: TestServer.bucket)
 
     func uploadData(path: String, data: Data, contentType: String?, progress: ProgressCallback, completion: UploadCallback) {
         let ref = storage.reference(withPath: path)
