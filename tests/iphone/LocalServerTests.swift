@@ -72,7 +72,7 @@ final class LocalServerTests: XCTestCase {
 
     /// A professional: a request from Explore, My Rentals, the bell, Legal, the version row, details, and the dark look.
     func test2Professional() {
-        signIn("pro-\(lang)@phone.test")
+        guard signIn("pro-\(lang)@phone.test") else { return }
         check(contains(place, 20), "Explore lists the place"); shot("20_explore")
         tapText(room); settle(4)
         shot("21_place")
@@ -113,7 +113,7 @@ final class LocalServerTests: XCTestCase {
 
     /// A host: the bell, a request accepted, marked as paid, and every host page.
     func test3Host() {
-        signIn("host-\(lang)@phone.test")
+        guard signIn("host-\(lang)@phone.test") else { return }
         open("prohost://owner_hub")
         check(contains(place, 10), "My places lists the place"); shot("40_places")
         tap(id: "top_bar_notifications_button"); settle(3)
@@ -136,7 +136,7 @@ final class LocalServerTests: XCTestCase {
 
     /// The map: where I am, a dragged map's "Search this area", the country's name, and the pin of a new place.
     func test4Map() {
-        signIn("host-\(lang)@phone.test")
+        guard signIn("host-\(lang)@phone.test") else { return }
         open("prohost://discovery")
         for key in ["map_view", "map"] where strings[key] != nil && find(word(key), exact: true).exists { tap(key); settle(4); break }
         shot("50_map")
@@ -157,7 +157,8 @@ final class LocalServerTests: XCTestCase {
 
     // MARK: - steps
 
-    private func signIn(_ email: String) {
+    /// False = still on the sign-in page: nothing after it can work, so the test ends there.
+    private func signIn(_ email: String) -> Bool {
         tap(id: "auth_signin_button"); settle(2)
         tap(id: "auth_email_provider"); settle(1)
         type("auth_email_input", email)
@@ -168,6 +169,8 @@ final class LocalServerTests: XCTestCase {
         for _ in 0..<20 where form.exists { sleep(2) }
         check(!form.exists, "signed in as \(email.prefix(while: { $0 != "@" }))")
         settle(6)
+        if form.exists { shot("09_not_signed_in") }
+        return !form.exists
     }
 
     private func signOut() {

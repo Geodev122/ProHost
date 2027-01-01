@@ -10,6 +10,9 @@ Gate tooling in place (8 Nov 2026): `Parity Gate` workflow (build + unit tests +
   professional over one database in memory, English and Arabic, every page opened); server: `tests/e2e/publish-payloads.test.js`.
 - Visible changes, all corrections: listing page availability and prices, reasons on My Rentals, hour and month pickers in the wizard,
   counts on the host's pages, Arabic where English was left, iPhone dates, bell and Legal.
+- Second round: `PhonesHarness` (two phones, one database) now also drives `EveryPageTest`; new `SignInPagesTest`. The iPhone app runs
+  against the local emulators (`tests/iphone`: made-up accounts, a UI test, and a check of what reached the server). The contract
+  template shows an error when its PDF can't be made or opened.
 
 ### 1 Jan 2027 — "Make money by referring": a request to join the incentive program (owner; on the branch, in neither store)
 - Profile page, professionals and hosts (not admins): `IncentiveProgramCard` + `IncentiveProgramSheet` (shared UI), state from the new

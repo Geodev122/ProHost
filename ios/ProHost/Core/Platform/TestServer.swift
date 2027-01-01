@@ -25,7 +25,12 @@ enum TestServer {
         options.bundleID = Bundle.main.bundleIdentifier ?? ""
         FirebaseApp.configure(options: options)
         Auth.auth().useEmulator(withHost: host, port: 9099)
-        Firestore.firestore().useEmulator(withHost: host, port: 8080)
+        // On iPhone the emulator's address alone isn't enough: the connection stays encrypted, and the emulator can't answer that.
+        let firestore = FirestoreSettings()
+        firestore.host = "\(host):8080"
+        firestore.isSSLEnabled = false
+        firestore.cacheSettings = MemoryCacheSettings()
+        Firestore.firestore().settings = firestore
         Functions.functions(region: "europe-west1").useEmulator(withHost: host, port: 5001)
         Storage.storage(url: bucket).useEmulator(withHost: host, port: 9199)
         return true

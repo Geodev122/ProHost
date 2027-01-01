@@ -1777,4 +1777,8 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   place, wrong room's price, Re-book on the wrong room; (9) a place nobody can book could be published, and a refused save said
   nothing and was recorded nowhere; (10) a booked weekday or hour could be closed; blocked times blocked nothing; (11) reasons,
   errors, names and dates in English inside the Arabic app; (12) host counts and revenue (finished rentals, hours, month).
+  Second round, same day: what had only been read in the code was run too, on the made-up database (`EveryPageTest`,
+  `SignInPagesTest`, `HostPagesTest`, `PublishFlowTest`) and on the iPhone simulator against the local emulators
+  (`.github/workflows/ios-pages.yml`, `tests/iphone`, English and Arabic; `TestServer.swift` is in debug builds only). Found: the
+  contract template said nothing when its PDF couldn't be made or opened (now said on the page).
   Order on the go: functions and rules, `exploreflags apply` (after its dry run), then both stores with the console.
