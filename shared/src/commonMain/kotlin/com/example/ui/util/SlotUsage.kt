@@ -15,7 +15,7 @@ import com.example.ui.util.PriceChange.SlotKind
 import com.example.ui.util.PriceChange.SlotRef
 
 /**
- * Owner rule (28 Nov 2026): a host may switch a slot of a published listing off (hour, shift, day, month, a closed date)
+ * Owner rule (28 Nov 2026): a host may switch a slot of a published listing off (hour, shift, day, month, a closed date, an opening day or hour)
  * only when no booking and no active request uses it. [keepUsedSlots] takes the listing as the host edited it and puts back
  * every slot that a pending or accepted booking whose term hasn't ended still uses; free slots stay off. The server applies the
  * same rule on every save (functions/src/listings/slotUsage.ts, shared vectors tests/vectors/slot-usage.json — keep identical).
@@ -44,6 +44,8 @@ object SlotUsage {
         val (pricing, pricingKept) = keepPricing(original.id, original.id, original.pricing, edited.pricing, wholeScope)
         kept += pricingKept
 
+        // Bookings that follow the place's own opening days and hours: of the whole place, or of a room without its own.
+        val byPlaceHours = wholeScope.map { Timed(it, original.schedule, original.pricing.strategyType == RentalStrategyType.HOURLY) }.toMutableList()
         val subs = edited.subdivisions.map { sub ->
             val before = original.subdivisions.firstOrNull { it.id == sub.id } ?: return@map sub
             val inRoom = active.filter { it.subdivisionId == sub.id }
@@ -53,13 +55,19 @@ object SlotUsage {
             val beforeClosed = before.scheduleOverride?.closedDates.orEmpty()
             val (sched, kc) = keepOpenDates(sub.scheduleOverride, beforeClosed, inRoom)
             kept += kc
-            sub.copy(pricing = p, scheduleOverride = sched)
+            val timed = inRoom.map { Timed(it, before.scheduleOverride ?: original.schedule, before.pricing.strategyType == RentalStrategyType.HOURLY) }
+            if (sub.scheduleOverride == null) byPlaceHours += timed
+            val (times, kt) = if (sched == null) null to emptyList() else keepOpenTimes(sched, timed, today)
+            kept += kt
+            sub.copy(pricing = p, scheduleOverride = times)
         }
 
         val (schedule, closedKept) = keepOpenDates(edited.schedule, original.schedule.closedDates, active)
         kept += closedKept
+        val (openTimes, timesKept) = keepOpenTimes(schedule ?: edited.schedule, byPlaceHours, today)
+        kept += timesKept
 
-        return Result(edited.copy(pricing = pricing, subdivisions = subs, schedule = schedule ?: edited.schedule), kept)
+        return Result(edited.copy(pricing = pricing, subdivisions = subs, schedule = openTimes), kept)
     }
 
     /** [new] with every slot of [old] that one of [bookings] used under [old] and no longer can under [new] put back. */
@@ -144,6 +152,49 @@ object SlotUsage {
         val dates = reopened.map { it.first }.toSet()
         return schedule.copy(closedDates = schedule.closedDates.filter { it !in dates }) to
             reopened.map { (date, b) -> "$date · ${b.publicCode}" }
+    }
+
+    /** A booking with the schedule its room had before the edit. */
+    private class Timed(val b: BookingRequest, val was: SpaceOperatingSchedule, val hourly: Boolean)
+
+    private val WEEK = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+    private fun hourOf(value: String, otherwise: Int): Int = value.substringBefore(':').trim().toIntOrNull()?.takeIf { it in 0..24 } ?: otherwise
+    private fun pad(h: Int) = h.toString().padStart(2, '0') + ":00"
+    private fun openDays(s: SpaceOperatingSchedule): List<String> =
+        if (s.isSundayOperating && "Sun" !in s.operatingDays) s.operatingDays + "Sun" else s.operatingDays
+
+    /** The weekdays booking [b] still takes place on, from [today]. A monthly one holds its room whatever the opening days. */
+    private fun neededDays(b: BookingRequest, today: String): List<String> {
+        if (b.formula.type == RentalFormulaType.FULL_MONTH) return emptyList()
+        val dates = b.bookedSlots.map { it.date }.ifEmpty { b.selectedCalendarDates }
+        if (dates.isNotEmpty()) return dates.filter { it >= today }.map { PriceChange.weekdayOf(it) }.distinct()
+        return b.selectedDays.ifEmpty { b.formula.daysOfWeek }
+    }
+
+    /**
+     * [after] with every opening day, and for hourly rooms every opening hour, that one of [bookings] needs and that was open before
+     * this edit.
+     */
+    private fun keepOpenTimes(after: SpaceOperatingSchedule, bookings: List<Timed>, today: String): Pair<SpaceOperatingSchedule, List<String>> {
+        var next = after
+        val kept = mutableListOf<String>()
+        for (t in bookings) {
+            val lost = neededDays(t.b, today).filter { it in openDays(t.was) && it !in openDays(next) }
+            if (lost.isNotEmpty()) {
+                val all = openDays(next) + lost
+                next = next.copy(operatingDays = WEEK.filter { it in all })
+                kept += lost.map { "${localizedLabel(it)} · ${t.b.publicCode}" }
+            }
+            if (!t.hourly) continue
+            val hours = t.b.bookedSlots.filter { it.date >= today }.mapNotNull { it.key.toIntOrNull() }
+                .filter { it >= hourOf(t.was.openingHour, 0) && it < hourOf(t.was.closingHour, 24) }
+            if (hours.isEmpty()) continue
+            val first = hours.min()
+            val last = hours.max() + 1
+            if (first < hourOf(next.openingHour, 0)) { next = next.copy(openingHour = pad(first)); kept += "${pad(first)} · ${t.b.publicCode}" }
+            if (last > hourOf(next.closingHour, 24)) { next = next.copy(closingHour = pad(last)); kept += "${pad(last)} · ${t.b.publicCode}" }
+        }
+        return next to kept
     }
 
     /** Whether booking [b] takes place on [date] (yyyy-MM-dd). */

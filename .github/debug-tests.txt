@@ -38,3 +38,4 @@ com.example.vectors.VectorsTest
 com.example.data.auth.ServerReasonTextsTest
 com.example.ui.util.PriceChangeTest
 com.example.ui.viewmodel.PublishRefusalTest
+com.example.vectors.SlotUsageVectorsTest

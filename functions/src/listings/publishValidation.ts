@@ -234,7 +234,7 @@ export const onWorkspaceListingPublishValidation = onDocumentWritten(
     // which then finds nothing left to restore.
     const prior = event.data?.before?.exists ? (event.data.before.data() as SlotListingDoc) : null;
     const slotsTouched = (d: SlotListingDoc | WorkspaceListingDoc) =>
-      JSON.stringify([(d as SlotListingDoc).pricing ?? null, (d as SlotListingDoc).subdivisions ?? null, (d as SlotListingDoc).schedule?.closedDates ?? null]);
+      JSON.stringify([(d as SlotListingDoc).pricing ?? null, (d as SlotListingDoc).subdivisions ?? null, (d as SlotListingDoc).schedule ?? null]);
     if (prior && slotsTouched(prior) !== slotsTouched(data)) {
       const snap = await getFirestore().collection("booking_requests")
         .where("spaceId", "==", event.params.spaceId).where("status", "in", ["PENDING", "ACCEPTED"]).get();
