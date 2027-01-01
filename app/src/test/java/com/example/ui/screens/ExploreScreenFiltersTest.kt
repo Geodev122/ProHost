@@ -104,7 +104,7 @@ class ExploreScreenFiltersTest {
 
     private fun rooms(): Set<String> {
         compose.waitForIdle()
-        val s = explore.uiState.value
+        val s = explore.uiState.value; println("STATE " + explore.filterState.value + " UI " + s.filterState)
         return s.filteredSpaces.flatMap { space ->
             if (space.subdivisions.isEmpty()) listOf(space.id)
             else space.subdivisions.filter { s.matchingSubdivisionIds[space.id]?.contains(it.id) ?: true }.map { "${space.id}/${it.id}" }
