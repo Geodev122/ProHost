@@ -519,6 +519,30 @@ test("admin free grant: 1 listing limits publishing, Unlimited lifts it, the ema
   assert.equal(r.emailQueued, false);
 });
 
+test("deleting a place: its renters are told once, the host isn't told that they withdrew, and saved rooms are cleaned", async () => {
+  const PLACE = "E2E-DELETED";
+  const OWNER = "e2e-delete-host";
+  const RENTER = "e2e-delete-renter";
+  const SAVER = "e2e-delete-saver";
+  for (const [uid, role, extra] of [[OWNER, "PRO_HOST", {}], [RENTER, "SPECIALIST", { appLanguage: "ar" }], [SAVER, "SPECIALIST", { savedSpaceIds: [`${PLACE}#SUB-1`, "OTHER#SUB-1"] }]]) {
+    await db.collection("user_profiles").doc(uid).set({ role, fullName: uid, email: `${uid}@e2e.test`, phone: "", ...extra });
+  }
+  await db.collection("workspace_listings").doc(PLACE).set({ ownerId: OWNER, title: "Gone clinic", status: "DRAFT", subdivisions: [{ id: "SUB-1", name: "Room A" }, { id: "SUB-2", name: "Room B" }] });
+  await db.collection("booking_requests").doc("E2E-DEL-1").set({ ...booking("E2E-DEL-1", RENTER), spaceId: PLACE, ownerId: OWNER, status: "PENDING" });
+  await waitFor("the request reached the host", async () => (await notifications(OWNER)).length > 0);
+  await db.collection("workspace_listings").doc(PLACE).delete();
+  const removed = await waitFor("the renter's notification", hasNotification(RENTER, "أُزيل الإعلان"));
+  assert.match(removed.body, /Gone clinic/);
+  await waitFor("saved rooms cleaned", async () => {
+    const left = (await db.collection("user_profiles").doc(SAVER).get()).data().savedSpaceIds;
+    return left.length === 1 && left[0] === "OTHER#SUB-1";
+  });
+  await new Promise((r) => setTimeout(r, 3000));
+  assert.equal((await db.collection("booking_requests").doc("E2E-DEL-1").get()).data().status, "CANCELLED");
+  assert.equal((await notifications(OWNER)).filter((n) => /withdrawn/i.test(n.title)).length, 0, "the host isn't told that the specialist withdrew");
+  assert.equal((await notifications(RENTER)).filter((n) => !/Accepted/.test(n.title)).length, 1, "one message for the renter");
+});
+
 test("blocking someone closes the pair's pending requests (neutral reason)", async () => {
   const SPEC3 = "e2e-spec3";
   await db.collection("user_profiles").doc(SPEC3).set({ role: "SPECIALIST", fullName: "spec3", email: "spec3@e2e.test", phone: "" });

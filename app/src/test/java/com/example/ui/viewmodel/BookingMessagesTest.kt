@@ -166,7 +166,12 @@ class BookingMessagesTest {
         assertNull("the badge already says it", DeclineReason.line(declined.copy(rejectionReason = "Declined by space owner")))
         assertNull(DeclineReason.line(mockBooking1))
         val unsent = declined.copy(rejectedBySystem = true, rejectionReason = "The requested dates have passed.")
-        assertEquals(activity.getString(R.string.not_sent_x, "The requested dates have passed."), DeclineReason.line(unsent))
+        // That one did reach the host, who never answered; any other never did.
+        assertEquals(activity.getString(R.string.srv_dates_passed), DeclineReason.line(unsent))
+        val gone = "This room is no longer available."
+        assertEquals(activity.getString(R.string.not_sent_x, gone), DeclineReason.line(unsent.copy(rejectionReason = gone)))
+        val removed = declined.copy(status = BookingRequestStatus.CANCELLED, rejectionReason = "The listing this request was for has been deleted.")
+        assertEquals(activity.getString(R.string.srv_booking_listing_deleted), DeclineReason.line(removed))
         assertEquals(activity.getString(R.string.not_sent_no_reason), DeclineReason.line(unsent.copy(rejectionReason = null)))
     }
 
@@ -174,7 +179,7 @@ class BookingMessagesTest {
     @Config(sdk = [34], qualifiers = "ar")
     fun inArabicTheServersReasonIsArabicAndAnUnknownOneIsNotShownInEnglish() {
         val unsent = mockBooking1.copy(status = BookingRequestStatus.REJECTED, rejectedBySystem = true, rejectionReason = "The requested dates have passed.")
-        assertEquals(activity.getString(R.string.not_sent_x, activity.getString(R.string.srv_dates_passed)), DeclineReason.line(unsent))
+        assertEquals(activity.getString(R.string.srv_dates_passed), DeclineReason.line(unsent))
         assertEquals(activity.getString(R.string.not_sent_no_reason), DeclineReason.line(unsent.copy(rejectionReason = "Something new from the server.")))
         assertNotEquals("The requested dates have passed.", ServerTexts.shown("The requested dates have passed."))
     }

@@ -1520,4 +1520,18 @@
     <string name="months_unit">months</string>
     <string name="no_times_next_7_days">No times offered in the next 7 days.</string>
     <string name="listing_save_refused">ProHost didn\'t accept this listing, so it wasn\'t saved. We have been told. Please try again, or write to support from your profile.</string>
+    <string name="srv_booking_listing_deleted">The host removed this place, so the booking was cancelled.</string>
+    <string name="slot_choose_a_date">Choose at least one date.</string>
+    <string name="slot_twice">The same slot was chosen twice.</string>
+    <string name="slot_start_from_today">Choose a start date from today onward.</string>
+    <string name="slot_not_monthly">This room isn\'t rented by the month.</string>
+    <string name="slot_month_not_offered">The host doesn\'t rent this room for part of that period.</string>
+    <string name="slot_period_booked">Part of that period is already booked.</string>
+    <string name="slot_too_many_dates">Choose at most %1$s dates in one request.</string>
+    <string name="slot_months_range">Choose between 1 and %1$s months.</string>
+    <string name="slot_date_passed">%1$s has already passed.</string>
+    <string name="slot_date_too_far">%1$s is too far ahead for this room.</string>
+    <string name="slot_host_closed">The host is closed on %1$s.</string>
+    <string name="slot_time_gone">That time is no longer offered on %1$s.</string>
+    <string name="slot_time_taken">That time on %1$s was just booked by someone else.</string>
 </resources>

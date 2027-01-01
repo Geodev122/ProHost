@@ -258,7 +258,7 @@ private fun BookingSlotSelectorDialog(
             com.example.ui.util.DateSlots.bookedSlotsProblem(pickedSlots, today, pricing, schedule, closedDates, roomBookings, checkPrices = !isAttendeeMode)
         }
         if (problem != null) {
-            problemText = problem
+            problemText = com.example.data.auth.ServerTexts.shown(problem) ?: problem
             return
         }
         val summary = if (isMonthly) com.example.ui.util.DateSlots.describeMonthly(start.orEmpty(), monthlyMonths) else com.example.ui.util.DateSlots.describe(pickedSlots)

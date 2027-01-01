@@ -6,14 +6,26 @@ import com.example.data.model.BookingRequestStatus
 
 /** Why a request ended, as its sender reads it in My Rentals (the push and the e-mail already say it). */
 object DeclineReason {
+    /** As listingDeleteCleanup.ts and expireStaleRequests.ts store them. */
+    private const val LISTING_DELETED = "The listing this request was for has been deleted."
+    private const val DATES_PASSED = "The requested dates have passed."
+
+    /** The host got this request and never answered before its dates: it expired, which is neither "declined" nor "not sent". */
+    fun expired(booking: BookingRequest): Boolean =
+        booking.status == BookingRequestStatus.REJECTED && booking.rejectedBySystem && booking.rejectionReason?.trim() == DATES_PASSED
+
     /**
      * One line, or null when there is nothing to add to the badge. A request the system closed never reached the host: it says so,
      * with the server's reason in the app language ([ServerTexts]), or without it when there is no translation. A host's own words
      * are shown as typed.
      */
     fun line(booking: BookingRequest): String? {
-        if (booking.status != BookingRequestStatus.REJECTED) return null
         val reason = booking.rejectionReason?.trim().orEmpty()
+        // The host deleted the place: the badge alone ("Cancelled") doesn't say so.
+        if (booking.status == BookingRequestStatus.CANCELLED && reason == LISTING_DELETED) return sharedText("srv_booking_listing_deleted")
+        if (booking.status != BookingRequestStatus.REJECTED) return null
+        // Closed by the 6-hourly job: this request did reach the host, who never answered.
+        if (expired(booking)) return ServerTexts.shown(reason)
         if (booking.rejectedBySystem) {
             return ServerTexts.shown(reason)?.let { sharedText("not_sent_x", it) } ?: sharedText("not_sent_no_reason")
         }

@@ -21558,6 +21558,74 @@
         }
       }
     },
+    "slot_choose_a_date": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose at least one date."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر تاريخًا واحدًا على الأقل."
+          }
+        }
+      }
+    },
+    "slot_date_passed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ has already passed."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مضى تاريخ %1$@."
+          }
+        }
+      }
+    },
+    "slot_date_too_far": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ is too far ahead for this room."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تاريخ %1$@ أبعد ممّا تسمح به هذه الغرفة."
+          }
+        }
+      }
+    },
+    "slot_host_closed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The host is closed on %1$@."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المضيف مغلق في %1$@."
+          }
+        }
+      }
+    },
     "slot_is_back_on_offer": {
       "extractionState": "manual",
       "localizations": {
@@ -21575,6 +21643,91 @@
         }
       }
     },
+    "slot_month_not_offered": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The host doesn't rent this room for part of that period."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يؤجّر المضيف هذه الغرفة في جزء من هذه المدة."
+          }
+        }
+      }
+    },
+    "slot_months_range": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose between 1 and %1$@ months."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر مدة بين شهر واحد و%1$@ شهرًا."
+          }
+        }
+      }
+    },
+    "slot_not_monthly": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This room isn't rented by the month."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا تُؤجَّر هذه الغرفة بالشهر."
+          }
+        }
+      }
+    },
+    "slot_period_booked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Part of that period is already booked."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جزء من هذه المدة محجوز."
+          }
+        }
+      }
+    },
+    "slot_start_from_today": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a start date from today onward."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر تاريخ بدء من اليوم فصاعدًا."
+          }
+        }
+      }
+    },
     "slot_taken": {
       "extractionState": "manual",
       "localizations": {
@@ -21588,6 +21741,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "محجوز"
+          }
+        }
+      }
+    },
+    "slot_time_gone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That time is no longer offered on %1$@."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يعد هذا الوقت متاحًا في %1$@."
+          }
+        }
+      }
+    },
+    "slot_time_taken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That time on %1$@ was just booked by someone else."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حجز شخص آخر هذا الوقت في %1$@ قبل قليل."
+          }
+        }
+      }
+    },
+    "slot_too_many_dates": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose at most %1$@ dates in one request."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر %1$@ تاريخًا على الأكثر في الطلب الواحد."
+          }
+        }
+      }
+    },
+    "slot_twice": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The same slot was chosen twice."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختير الموعد نفسه مرتين."
           }
         }
       }
@@ -22307,6 +22528,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "قائمة المحظورين ممتلئة. ألغِ حظر أحدهم أولًا."
+          }
+        }
+      }
+    },
+    "srv_booking_listing_deleted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The host removed this place, so the booking was cancelled."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أزال المضيف هذا المكان، لذا أُلغي الحجز."
           }
         }
       }

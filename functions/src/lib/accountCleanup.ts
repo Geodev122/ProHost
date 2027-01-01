@@ -1,3 +1,4 @@
+import { savedListingOf } from "../users/savedKeys";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { getStorage } from "firebase-admin/storage";
 import { logger } from "firebase-functions/v2";
@@ -78,12 +79,17 @@ export async function cleanUpAccountData(uid: string, email: string): Promise<{ 
   await bestEffort("favorites", async () => {
     const saved = (profile.savedSpaceIds as string[] | undefined) ?? [];
     const ownedIds = new Set(ownedListings.docs.map((d) => d.id));
-    const targets = saved.filter((id) => !ownedIds.has(id));
-    if (targets.length === 0) return;
+    // A save is per room ("<listing>#<room>", savedKeys.ts); the listing's counter counts each, as favoritesSync does.
+    const targets = new Map<string, number>();
+    for (const id of new Set(saved.filter((k) => typeof k === "string" && k))) {
+      const listing = savedListingOf(id);
+      if (listing && !ownedIds.has(listing)) targets.set(listing, (targets.get(listing) ?? 0) + 1);
+    }
+    if (targets.size === 0) return;
     // update() so a deleted listing is skipped instead of being recreated as a ghost doc.
-    await Promise.all(targets.map((id) =>
+    await Promise.all([...targets].map(([id, hearts]) =>
       db.collection("workspace_listings").doc(id)
-        .update({ favoriteCount: FieldValue.increment(-1) })
+        .update({ favoriteCount: FieldValue.increment(-hearts) })
         .catch((err: { code?: number | string }) => {
           if (err?.code !== 5 && err?.code !== "not-found") throw err;
         })

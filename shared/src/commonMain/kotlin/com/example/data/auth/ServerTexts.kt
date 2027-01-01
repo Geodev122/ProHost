@@ -1,6 +1,8 @@
 package com.example.data.auth
 
 import com.example.ui.util.AppLanguage
+import com.example.ui.util.DateLabels
+import com.example.ui.util.IsoDate
 import com.example.ui.util.sharedText
 
 /**
@@ -8,6 +10,8 @@ import com.example.ui.util.sharedText
  * through its string resource; an unknown one is not shown at all (null), so the caller falls back to its own translated text.
  */
 object ServerTexts {
+    private const val ISO = "\\d{4}-\\d{2}-\\d{2}"
+
     private val KEYS: Map<String, String> = mapOf(
         // Why a booking request never reached the host (`rejectionReason` with `rejectedBySystem`, shown in My Rentals).
         "The requested dates have passed." to "srv_dates_passed",
@@ -60,11 +64,30 @@ object ServerTexts {
         "No priced availability configured." to "draft_reason_price",
         "No division has priced availability configured." to "draft_reason_division_price",
         "Your plan publishes 1 listing. Upgrade to ProHost Premium (unlimited) to publish more." to "draft_reason_plan_limit",
-        "No time can be booked. Check the open days, hours and months." to "publish_nothing_offered"
+        "No time can be booked. Check the open days, hours and months." to "publish_nothing_offered",
+        "The listing this request was for has been deleted." to "srv_booking_listing_deleted",
+        // Why chosen times can't be booked: DateSlots says it on the phone, functions/src/bookings/dateSlots.ts on the server.
+        "Choose at least one date." to "slot_choose_a_date",
+        "The same slot was chosen twice." to "slot_twice",
+        "Choose a start date from today onward." to "slot_start_from_today",
+        "This room isn't rented by the month." to "slot_not_monthly",
+        "The host doesn't rent this room for part of that period." to "slot_month_not_offered",
+        "Part of that period is already booked." to "slot_period_booked"
+    )
+
+    /** The sentences that carry a date or a number: [Regex] with one group, and the string that takes it. */
+    private val PATTERNS: List<Pair<Regex, String>> = listOf(
+        Regex("^Choose at most (\\d+) dates in one request\\.$") to "slot_too_many_dates",
+        Regex("^Choose between 1 and (\\d+) months\\.$") to "slot_months_range",
+        Regex("^($ISO) has already passed\\.$") to "slot_date_passed",
+        Regex("^($ISO) is too far ahead for this room\\.$") to "slot_date_too_far",
+        Regex("^The host is closed on ($ISO)\\.$") to "slot_host_closed",
+        Regex("^That time is no longer offered on ($ISO)\\.$") to "slot_time_gone",
+        Regex("^That time on ($ISO) was just booked by someone else\\.$") to "slot_time_taken"
     )
 
     /** Every string resource this map points to (a test checks that each exists in both languages). */
-    val resourceNames: Set<String> get() = KEYS.values.toSet()
+    val resourceNames: Set<String> get() = KEYS.values.toSet() + PATTERNS.map { it.second }
 
     /** The English sentences this map knows, exactly as the server writes them. */
     val sentences: Set<String> get() = KEYS.keys
@@ -72,6 +95,12 @@ object ServerTexts {
     /** [message] as it may be shown: unchanged in English; in Arabic its translation, or null when there is none. */
     fun shown(message: String?): String? {
         if (message.isNullOrBlank()) return null
+        val dated = PATTERNS.firstNotNullOfOrNull { (pattern, key) -> pattern.find(message.trim())?.let { key to it.groupValues[1] } }
+        if (dated != null) {
+            // The date in the reader's words ("Tue 5 Jan"), in both languages.
+            val value = IsoDate.parse(dated.second)?.let { DateLabels.dayLabel(it) } ?: dated.second
+            return sharedText(dated.first, value)
+        }
         if (AppLanguage.current() != "ar") return message
         return KEYS[message.trim()]?.let { sharedText(it) }?.takeIf { it.isNotBlank() }
     }

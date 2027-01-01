@@ -612,8 +612,10 @@ fun BookingReservationCard(
                     BookingRequestStatus.CANCELLED -> ProStatusBadge(ProBadgeType.CUSTOM_INFO, customText = sharedText("cancelled"))
                     BookingRequestStatus.REJECTED -> ProStatusBadge(
                         ProBadgeType.CUSTOM_ERROR,
-                        // Closed by the system (price changed, time taken, dates passed): the host never saw it, so nobody declined it.
-                        customText = sharedText(if (booking.rejectedBySystem) "not_sent" else "declined")
+                        // Closed by the system (price changed, time taken): the host never saw it, so nobody declined it.
+                        customText = sharedText(
+                            if (com.example.ui.util.DeclineReason.expired(booking)) "expired" else if (booking.rejectedBySystem) "not_sent" else "declined"
+                        )
                     )
                 }
             }

@@ -872,7 +872,7 @@ fun SpaceDetailsScreenContent(
             )
         }
         if (problem != null) {
-            sendProblem = problem
+            sendProblem = com.example.data.auth.ServerTexts.shown(problem) ?: problem
             return
         }
         sendProblem = null

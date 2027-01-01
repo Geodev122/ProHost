@@ -64,7 +64,7 @@ class AcceptConflictVectorsTest {
                     ShiftDefinition(ShiftName.MORNING, startHour = 8, endHour = 12, price = 60.0),
                     ShiftDefinition(ShiftName.NIGHT, startHour = 20, endHour = 24, price = 5.0, isUnavailable = true)
                 ),
-                distribution = mapOf("Mon" to listOf(ShiftName.MORNING, ShiftName.NIGHT))
+                distribution = mapOf("Mon" to listOf("MORNING", "NIGHT"))
             )
         )
         assertEquals(60.0, SpaceCalculationUtils.lowestPriceFor(shifts)!!.amount, 0.0)
