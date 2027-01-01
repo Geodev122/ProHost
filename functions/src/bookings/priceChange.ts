@@ -56,6 +56,8 @@ export interface PriceBookingDoc {
   attendeeCount?: number;
   selectedAttendeePackageId?: string | null;
   formula?: { type?: string; startHour?: string; endHour?: string; daysOfWeek?: string[] };
+  /** What Change price did to this booking before, oldest first (written by changeSlotPrice only). */
+  priceChanges?: Array<{ slotKey?: string; oldPrice?: number; newPrice?: number; effectiveFrom?: string }>;
 }
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -276,7 +278,25 @@ export interface Reprice {
   units: number;
 }
 
-/** The new total for booking [b] when slot [ref] goes from [oldPrice] to [newPrice] under [mode]. */
+/** How a change of slot [ref] is filed in a booking's history. */
+export const slotKeyOf = (ref: SlotRef): string => `${ref.kind}|${ref.key}`;
+
+/**
+ * What booking [b] pays for slot [ref], from which date on, oldest first. Not always the listing's price: a booking that kept its old
+ * price through an earlier change still pays that one. Without a history it pays [listedPrice].
+ */
+export function paidPrices(b: PriceBookingDoc, ref: SlotRef, listedPrice: number): Array<{ from: string; price: number }> {
+  const history = (Array.isArray(b.priceChanges) ? b.priceChanges : []).filter((c) => c?.slotKey === slotKeyOf(ref));
+  const out = [{ from: "", price: history[0]?.oldPrice ?? listedPrice }];
+  for (const c of history) {
+    if (!c.effectiveFrom || typeof c.newPrice !== "number") continue; // kept, or nothing was left to re-price
+    while (out.length && out[out.length - 1].from >= c.effectiveFrom) out.pop();
+    out.push({ from: c.effectiveFrom, price: c.newPrice });
+  }
+  return out;
+}
+
+/** The new total for booking [b] when slot [ref] goes from the listing's [oldPrice] to [newPrice] under [mode]. */
 export function reprice(
   b: PriceBookingDoc, pricing: PricingDoc | null | undefined, ref: SlotRef,
   oldPrice: number, newPrice: number, mode: PriceMode, todayIso: string
@@ -298,5 +318,15 @@ export function reprice(
     units = 0;
   }
   if (units === 0) return { newTotal: round2(total), effectiveFrom: "", units: 0 };
-  return { newTotal: round2(Math.max(0, total + (newPrice - oldPrice) * units)), effectiveFrom: from, units };
+  // Each unit moves from what this booking pays for it to the new price, so a second change is exact after a "Keep".
+  const paid = paidPrices(b, ref, oldPrice);
+  let added = 0;
+  if (dated === null) added = (newPrice - paid[paid.length - 1].price) * units;
+  else paid.forEach((p, i) => {
+    const starts = p.from > from ? p.from : from;
+    const ends = paid[i + 1]?.from;
+    const inside = (unitsFrom(b, pricing, ref, starts) ?? 0) - (ends ? unitsFrom(b, pricing, ref, ends > starts ? ends : starts) ?? 0 : 0);
+    added += (newPrice - p.price) * inside;
+  });
+  return { newTotal: round2(Math.max(0, total + added)), effectiveFrom: from, units };
 }

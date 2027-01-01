@@ -1,5 +1,7 @@
 package com.example.ui.navigation
 
+import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.first
 import com.example.data.model.isProfileComplete
 import com.example.ui.theme.Spacing
 
@@ -215,6 +217,15 @@ private fun ProHostAppRootContent(
     // My Rentals scrolls to this booking (after "View request", or a booking push).
     var rentalsHighlightBookingId by remember { mutableStateOf<String?>(null) }
     var managingSpace by remember { mutableStateOf<SpaceListing?>(null) }
+    // The open Manage page comes back after the screen is rebuilt (theme, language, the phone freeing memory), with the edit in it.
+    var managingSpaceId by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) {
+        managingSpaceId?.let { id ->
+            val space = kotlinx.coroutines.withTimeoutOrNull(10_000L) { viewModel.ownerSpaces.mapNotNull { all -> all.firstOrNull { it.id == id } }.first() }
+            if (managingSpace == null) managingSpace = space
+        }
+        androidx.compose.runtime.snapshotFlow { managingSpace?.id }.collect { managingSpaceId = it }
+    }
     // Saveable: survives configuration changes the manifest doesn't handle (theme,
     // locale, fold) and process death, so the person isn't thrown back to Explore.
     var activeTabId by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("search_map") }

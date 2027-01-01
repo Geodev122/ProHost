@@ -211,6 +211,21 @@ object PriceChange {
         }
     }
 
+    /**
+     * What [b] pays for [ref], from which date on, oldest first (mirror of `paidPrices` in priceChange.ts). A booking that kept its
+     * old price through an earlier change still pays that one. Without a history it pays [listedPrice].
+     */
+    private fun paidPrices(b: BookingRequest, ref: SlotRef, listedPrice: Double): List<Pair<String, Double>> {
+        val history = b.priceChanges.filter { it.slotKey == "${ref.kind.name}|${ref.key}" }
+        val out = mutableListOf("" to (history.firstOrNull()?.oldPrice ?: listedPrice))
+        for (c in history) {
+            if (c.effectiveFrom.isBlank()) continue // kept, or nothing was left to re-price
+            while (out.isNotEmpty() && out.last().first >= c.effectiveFrom) out.removeAt(out.lastIndex)
+            out += c.effectiveFrom to c.newPrice
+        }
+        return out
+    }
+
     /** The new total for [b] when [ref] goes from [oldPrice] to [newPrice] under [mode]. */
     fun reprice(
         b: BookingRequest, pricing: RentalPricingConfig?, ref: SlotRef,
@@ -221,13 +236,23 @@ object PriceChange {
         val term = BookingTerms.bookingTerm(b)
         var from = if (mode == PriceChangeMode.NOW) todayIso else nextTermStart(ref, todayIso)
         if (term != null && term.first > from) from = term.first
-        val units = unitsFrom(b, pricing, ref, from) ?: when {
+        val dated = unitsFrom(b, pricing, ref, from)
+        val units = dated ?: when {
             mode != PriceChangeMode.NOW -> 0
             ref.kind == SlotKind.TIER -> b.attendeeCount.coerceAtLeast(0)
             else -> 1 // an hourly booking pays each booked cell once
         }
         if (units == 0) return Reprice(round2(total), "", 0)
-        return Reprice(round2(maxOf(0.0, total + (newPrice - oldPrice) * units)), from, units)
+        // Each unit moves from what this booking pays for it to the new price, so a second change is exact after a "Keep".
+        val paid = paidPrices(b, ref, oldPrice)
+        val added = if (dated == null) (newPrice - paid.last().second) * units
+        else paid.withIndex().sumOf { (i, p) ->
+            val starts = maxOf(p.first, from)
+            val ends = paid.getOrNull(i + 1)?.first
+            val inside = (unitsFrom(b, pricing, ref, starts) ?: 0) - (ends?.let { unitsFrom(b, pricing, ref, maxOf(it, starts)) } ?: 0)
+            (newPrice - p.second) * inside
+        }
+        return Reprice(round2(maxOf(0.0, total + added)), from, units)
     }
 
     /** Pricing a booking's slot lives in (the room's, or the space's when it has no rooms). */

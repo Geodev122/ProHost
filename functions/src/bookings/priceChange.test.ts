@@ -84,6 +84,25 @@ test("monthly: NOW re-prices from this month, NEXT_TERM from next month", () => 
   assert.deepEqual(reprice(ending, monthlyPricing, ref, 500, 600, "NEXT_TERM", TODAY), { newTotal: 500, effectiveFrom: "", units: 0 });
 });
 
+test("a second change after a Keep, a Now or a Next term moves the booking from what it really pays", () => {
+  const ref: SlotRef = { scopeId: "SP", kind: "MONTHLY", key: "" };
+  const change = (oldPrice: number, newPrice: number, effectiveFrom: string, slotKey = "MONTHLY|") => ({ slotKey, oldPrice, newPrice, effectiveFrom });
+  // Oct..Dec at $100; the place went to $150 and this tenant kept $100.
+  const b = { spaceId: "SP", formula: { type: "FULL_MONTH" }, startDate: "2026-10-01", durationMonths: 3, totalAmountUsd: 300 };
+  const kept = { ...b, priceChanges: [change(100, 150, "")] };
+  assert.equal(reprice(kept, monthlyPricing, ref, 150, 160, "NOW", TODAY).newTotal, 480);
+  assert.equal(reprice(kept, monthlyPricing, ref, 150, 160, "NEXT_TERM", TODAY).newTotal, 420); // Oct 100, Nov and Dec 160
+  // $150 from November (Oct 100 + 150 + 150 = 400), then $160 now: every month left pays 160.
+  const next = { ...b, totalAmountUsd: 400, priceChanges: [change(100, 150, "2026-11-01")] };
+  assert.equal(reprice(next, monthlyPricing, ref, 150, 160, "NOW", TODAY).newTotal, 480);
+  const now = { ...b, totalAmountUsd: 450, priceChanges: [change(100, 150, TODAY)] };
+  assert.equal(reprice(now, monthlyPricing, ref, 150, 160, "NOW", TODAY).newTotal, 480);
+  // Another slot's history says nothing about this one.
+  assert.equal(reprice({ ...b, priceChanges: [change(5, 9, "", "SHIFT|MORNING")] }, monthlyPricing, ref, 100, 110, "NOW", TODAY).newTotal, 330);
+  const t = { spaceId: "SP", subdivisionId: "R", selectedAttendeePackageId: "t1", attendeeCount: 4, totalAmountUsd: 40, priceChanges: [change(10, 12, "", "TIER|t1")] };
+  assert.equal(reprice(t, null, { scopeId: "R", kind: "TIER", key: "t1" }, 12, 15, "NOW", TODAY).newTotal, 60);
+});
+
 test("dated shifts: NOW counts remaining dates, NEXT_TERM from next Monday", () => {
   const ref: SlotRef = { scopeId: "SUB-1", kind: "SHIFT", key: "MORNING" };
   const b = {

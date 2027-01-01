@@ -1,5 +1,5 @@
 /**
- * Owner rule (28 Nov 2026): a host may switch a slot of a published listing off (hour, shift, day, month, a closed date) only
+ * Owner rule (28 Nov 2026): a host may switch a slot of a published listing off (hour, shift, day, month, a closed date, an opening day or hour) only
  * when no booking and no active request uses it. `keepUsedSlots` takes the listing as saved and puts back every slot that a
  * pending or accepted booking whose term hasn't ended still uses. Pure; mirror of shared/.../ui/util/SlotUsage.kt (shared
  * vectors tests/vectors/slot-usage.json — keep identical). Which booking uses which slot is `bookingUses` from
@@ -14,7 +14,9 @@ interface MonthlyDoc {
   toMonth?: number | null; toYear?: number | null; excludedRanges?: MonthYearRange[];
 }
 export type SlotPricingDoc = Omit<PricingDoc, "monthly"> & { monthly?: MonthlyDoc | null };
-interface ScheduleDoc { closedDates?: string[]; [k: string]: unknown }
+interface ScheduleDoc {
+  closedDates?: string[]; operatingDays?: string[]; isSundayOperating?: boolean; openingHour?: string; closingHour?: string; [k: string]: unknown;
+}
 interface SubdivisionDoc { id?: string; pricing?: SlotPricingDoc; scheduleOverride?: ScheduleDoc | null; [k: string]: unknown }
 export interface SlotListingDoc {
   pricing?: SlotPricingDoc;
@@ -168,6 +170,52 @@ function keepOpenDates(schedule: ScheduleDoc | null | undefined, closedBefore: s
   };
 }
 
+const WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const hourOf = (v: unknown, otherwise: number): number => {
+  const n = parseInt(String(v ?? "").split(":")[0], 10);
+  return Number.isInteger(n) && n >= 0 && n <= 24 ? n : otherwise;
+};
+const pad = (h: number) => `${String(h).padStart(2, "0")}:00`;
+function openDays(s: ScheduleDoc): string[] {
+  const list = s.operatingDays ?? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]; // the app model's default
+  return s.isSundayOperating === true && !list.includes("Sun") ? [...list, "Sun"] : list;
+}
+
+/** The weekdays booking [b] still takes place on, from [today]. A monthly one holds its room whatever the opening days. */
+function neededDays(b: SlotBookingDoc, today: string): string[] {
+  if (b.formula?.type === "FULL_MONTH") return [];
+  const dates = (b.bookedSlots ?? []).length ? (b.bookedSlots ?? []).map((s) => String(s.date ?? "")) : b.selectedCalendarDates ?? [];
+  if (dates.length) return [...new Set(dates.filter((d) => d >= today).map(weekdayOf))];
+  return (b.selectedDays ?? []).length ? b.selectedDays ?? [] : b.formula?.daysOfWeek ?? [];
+}
+
+/**
+ * [after] with every opening day, and for hourly rooms every opening hour, that one of [bookings] needs and that was open before this
+ * edit. [bookings] carry the schedule their room had before.
+ */
+function keepOpenTimes(after: ScheduleDoc | null | undefined, bookings: Array<{ b: SlotBookingDoc; was: ScheduleDoc; hourly: boolean }>, today: string) {
+  if (!after || bookings.length === 0) return { schedule: after, kept: [] as string[] };
+  let next = after;
+  const kept: string[] = [];
+  for (const { b, was, hourly } of bookings) {
+    const lost = neededDays(b, today).filter((d) => openDays(was).includes(d) && !openDays(next).includes(d));
+    if (lost.length) {
+      const all = [...openDays(next), ...lost];
+      next = { ...next, operatingDays: WEEK.filter((d) => all.includes(d)) };
+      kept.push(...lost.map((d) => `${d} · ${code(b)}`));
+    }
+    if (!hourly) continue;
+    const hours = (b.bookedSlots ?? []).filter((s) => String(s.date ?? "") >= today).map((s) => Number(s.key))
+      .filter((h) => h >= hourOf(was.openingHour, 0) && h < hourOf(was.closingHour, 24));
+    if (!hours.length) continue;
+    const first = Math.min(...hours);
+    const last = Math.max(...hours) + 1;
+    if (first < hourOf(next.openingHour, 0)) { next = { ...next, openingHour: pad(first) }; kept.push(`${pad(first)} · ${code(b)}`); }
+    if (last > hourOf(next.closingHour, 24)) { next = { ...next, closingHour: pad(last) }; kept.push(`${pad(last)} · ${code(b)}`); }
+  }
+  return { schedule: next, kept };
+}
+
 export function keepUsedSlots(
   spaceId: string, before: SlotListingDoc, after: SlotListingDoc, bookings: SlotBookingDoc[], today: string,
 ): KeepResult {
@@ -180,6 +228,8 @@ export function keepUsedSlots(
   const top = keepPricing(spaceId, spaceId, before.pricing, after.pricing, whole);
   if (top.kept.length) { patch.pricing = top.pricing; kept.push(...top.kept); }
 
+  // Bookings that follow the place's own opening days and hours: of the whole place, or of a room without its own.
+  const byPlaceHours = whole.map((b) => ({ b, was: before.schedule ?? {}, hourly: before.pricing?.strategyType === "HOURLY" }));
   let subsChanged = false;
   const subs = (after.subdivisions ?? []).map((sub) => {
     const prev = (before.subdivisions ?? []).find((s) => s.id === sub.id);
@@ -187,6 +237,12 @@ export function keepUsedSlots(
     if (!prev || inRoom.length === 0) return sub;
     const r = keepPricing(spaceId, String(sub.id), prev.pricing, sub.pricing, inRoom);
     const c = keepOpenDates(sub.scheduleOverride, prev.scheduleOverride?.closedDates ?? [], inRoom);
+    const was = prev.scheduleOverride ?? before.schedule ?? {};
+    const timed = inRoom.map((b) => ({ b, was, hourly: prev.pricing?.strategyType === "HOURLY" }));
+    if (!sub.scheduleOverride) byPlaceHours.push(...timed);
+    const t = keepOpenTimes(c.schedule, sub.scheduleOverride ? timed : [], today);
+    c.schedule = t.schedule;
+    c.kept.push(...t.kept);
     if (!r.kept.length && !c.kept.length) return sub;
     subsChanged = true;
     kept.push(...r.kept, ...c.kept);
@@ -195,6 +251,7 @@ export function keepUsedSlots(
   if (subsChanged) patch.subdivisions = subs;
 
   const top2 = keepOpenDates(after.schedule, before.schedule?.closedDates ?? [], active);
-  if (top2.kept.length) { patch.schedule = top2.schedule ?? undefined; kept.push(...top2.kept); }
+  const top3 = keepOpenTimes(top2.schedule, byPlaceHours, today);
+  if (top2.kept.length || top3.kept.length) { patch.schedule = top3.schedule ?? undefined; kept.push(...top2.kept, ...top3.kept); }
   return { patch, kept };
 }
