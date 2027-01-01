@@ -6,8 +6,6 @@ import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.hasAnyDescendant
-import androidx.compose.ui.test.hasAnySibling
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -95,8 +93,16 @@ class ExploreScreenFiltersTest {
     private fun tap(text: String) = press(hasText(text))
     private fun tapIcon(description: String) = press(hasContentDescription(description))
 
-    /** The country field: a clear layer over a read-only text field takes the tap. */
-    private fun openMenu(label: String) = press(hasAnySibling(hasText(label) or hasAnyDescendant(hasText(label))) and !hasText(label))
+    /** The country field: a clear layer over a read-only text field takes the tap, so press what lies over the field. */
+    private fun openMenu(label: String) {
+        val field = compose.onAllNodes(hasText(label)).onLast().fetchSemanticsNode()
+        val x = field.positionInRoot.x + field.size.width / 2
+        val y = field.positionInRoot.y + field.size.height / 2
+        press(!hasText(label) and SemanticsMatcher("lies over $label") { n ->
+            n.id != field.id && x >= n.positionInRoot.x && x <= n.positionInRoot.x + n.size.width &&
+                y >= n.positionInRoot.y && y <= n.positionInRoot.y + n.size.height && n.size.height <= field.size.height * 2
+        })
+    }
 
     private fun isShown(text: String): Boolean {
         compose.waitForIdle()
