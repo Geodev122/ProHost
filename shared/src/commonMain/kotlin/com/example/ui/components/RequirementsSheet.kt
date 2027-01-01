@@ -137,25 +137,24 @@ fun RequirementsSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ) {
+        ProHostSheetHeader(
+            title = appString(Res.string.almost_there),
+            subtitle = if (requireAddress) {
+                sharedText("needed_once_before_you_host_your_chosen_pl")
+            } else {
+                sharedText("hosts_need_these_once_before_your_first_re")
+            },
+            icon = Icons.Default.VerifiedUser
+        )
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
                 .padding(horizontal = Spacing.lg)
-                .padding(bottom = Spacing.xl),
+                .padding(top = Spacing.lg, bottom = Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
-            ProSectionHeader(
-                title = appString(Res.string.almost_there),
-                subtitle = if (requireAddress) {
-                    sharedText("needed_once_before_you_host_your_chosen_pl")
-                } else {
-                    sharedText("hosts_need_these_once_before_your_first_re")
-                },
-                icon = Icons.Default.VerifiedUser
-            )
-
             RequirementRow(
                 done = !needsPhoto,
                 title = appString(Res.string.profile_photo),

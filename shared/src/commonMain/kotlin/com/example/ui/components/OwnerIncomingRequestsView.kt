@@ -405,25 +405,9 @@ fun OwnerRequestDetailSheet(
         "${request.selectedStartHour}–${request.selectedEndHour}" else "${request.formula.startHour}–${request.formula.endHour}"
 
     ProHostBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = Spacing.lg)
-                .padding(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(Spacing.lg)
-        ) {
-            // Header
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = if (request.replacesBookingId.isNullOrBlank()) appString(Res.string.booking_request) else appString(Res.string.change_request),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f)
-                )
+        ProHostSheetHeader(
+            title = if (request.replacesBookingId.isNullOrBlank()) appString(Res.string.booking_request) else appString(Res.string.change_request),
+            trailing = {
                 if (viewModel != null && request.practitionerId.isNotBlank()) {
                     var showReportMenu by remember { mutableStateOf(false) }
                     Box {
@@ -445,7 +429,14 @@ fun OwnerRequestDetailSheet(
                     BookingRequestStatus.CANCELLED -> ProStatusBadge(ProBadgeType.CUSTOM_INFO, customText = sharedText("cancelled"))
                 }
             }
-
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Spacing.lg)
+                .padding(top = Spacing.lg, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(Spacing.lg)
+        ) {
             ProMemberAvatar(
                 name = request.practitionerName,
                 specialty = request.practitionerSpecialty,

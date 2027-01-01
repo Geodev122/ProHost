@@ -189,11 +189,10 @@ fun AvailabilitySheet(
         accentTint = true,
         // Pinned title; the rest scrolls. The standard sheet handle moves it half ↔ full.
         header = {
-            ProSectionHeader(
+            com.example.ui.components.ProHostSheetHeader(
                 title = appString(Res.string.check_availability),
                 subtitle = if (isMonthly) appString(Res.string.pick_start_date_and_length) else appString(Res.string.pick_dates_then_times),
-                icon = Icons.Default.EventAvailable,
-                modifier = Modifier.padding(horizontal = Spacing.lg).padding(bottom = Spacing.sm)
+                icon = Icons.Default.EventAvailable
             )
         }
     ) {
@@ -201,7 +200,7 @@ fun AvailabilitySheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = Spacing.lg)
-                .padding(bottom = Spacing.xl),
+                .padding(top = Spacing.lg, bottom = Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
             // Same folder tabs as the page: switching here switches the room the

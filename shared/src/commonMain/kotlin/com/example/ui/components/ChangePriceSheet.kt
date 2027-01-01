@@ -148,32 +148,28 @@ fun ChangePriceSheet(
         onDismissRequest = { if (!saving) onDismiss() },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ) {
+        ProHostSheetHeader(
+            title = appString(Res.string.change_price),
+            subtitle = when (step) {
+                PriceStep.LISTING -> sharedText("step_1_of_3_choose_a_listing")
+                PriceStep.DIVISION -> sharedText("step_2_of_3_choose_a_division")
+                PriceStep.SLOTS -> if (fromBooking) sharedText("slots_of_this_booking") else sharedText("step_3_of_3_choose_a_slot")
+                PriceStep.EDIT -> sharedText("new_price")
+                PriceStep.IMPACT -> sharedText("tenants_and_requests_on_this_slot")
+            },
+            leading = {
+                IconButton(onClick = { back() }, enabled = !saving) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = appString(Res.string.back))
+                }
+            },
+            trailing = { Icon(Icons.Default.LocalOffer, contentDescription = null, modifier = Modifier.padding(end = Spacing.sm)) }
+        )
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = Spacing.lg)
-                .padding(bottom = Spacing.xl)
+                .padding(top = Spacing.md, bottom = Spacing.xl)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { back() }, enabled = !saving) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = appString(Res.string.back))
-                }
-                Column(Modifier.weight(1f)) {
-                    Text(appString(Res.string.change_price), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Text(
-                        text = when (step) {
-                            PriceStep.LISTING -> sharedText("step_1_of_3_choose_a_listing")
-                            PriceStep.DIVISION -> sharedText("step_2_of_3_choose_a_division")
-                            PriceStep.SLOTS -> if (fromBooking) sharedText("slots_of_this_booking") else sharedText("step_3_of_3_choose_a_slot")
-                            PriceStep.EDIT -> sharedText("new_price")
-                            PriceStep.IMPACT -> sharedText("tenants_and_requests_on_this_slot")
-                        },
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Icon(Icons.Default.LocalOffer, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
-            }
             if (space != null && step != PriceStep.LISTING) {
                 Text(
                     text = listOfNotNull(space.title, division?.name?.takeIf { step != PriceStep.DIVISION }?.let { localizedLabel(it) }).joinToString(" · "),
@@ -181,11 +177,9 @@ fun ChangePriceSheet(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(start = Spacing.md, bottom = Spacing.sm)
+                    modifier = Modifier.padding(bottom = Spacing.sm)
                 )
             }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-            Spacer(Modifier.height(Spacing.md))
 
             Column(
                 modifier = Modifier

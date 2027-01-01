@@ -1111,19 +1111,19 @@ fun SpaceDetailsScreenContent(
 @OptIn(ExperimentalMaterial3Api::class)
 fun RequestSentSheet(hasWhatsApp: Boolean, onDismiss: () -> Unit, onViewRequest: () -> Unit, onWhatsApp: () -> Unit) {
     ProHostBottomSheet(onDismissRequest = onDismiss) {
+        com.example.ui.components.ProHostSheetHeader(
+            title = appString(Res.string.request_sent),
+            subtitle = appString(Res.string.the_host_has_been_notified_you_ll_get_a_pu),
+            icon = Icons.Default.CheckCircle
+        )
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
                 .padding(horizontal = Spacing.lg)
-                .padding(bottom = Spacing.xl),
+                .padding(top = Spacing.lg, bottom = Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
-            ProSectionHeader(
-                title = appString(Res.string.request_sent),
-                subtitle = appString(Res.string.the_host_has_been_notified_you_ll_get_a_pu),
-                icon = Icons.Default.CheckCircle
-            )
             ProPrimaryButton(
                 text = appString(Res.string.view_request),
                 onClick = onViewRequest,

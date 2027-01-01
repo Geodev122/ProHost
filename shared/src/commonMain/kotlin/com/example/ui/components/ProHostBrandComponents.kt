@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.liveRegion
 import com.example.ui.theme.Elevation
@@ -35,6 +36,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -164,7 +166,7 @@ fun ProHostDialog(
 // ---------------------------------------------------------------------------
 
 /**
- * Drop-in replacement for `ModalBottomSheet`: shared 24dp top corners, white ([com.example.ui.theme.panelContainer]; dark mode: theme surface),
+ * Drop-in replacement for `ModalBottomSheet`: shared 24dp top corners, a navy band with the handle and the title ([ProHostSheetHeader]), white ([com.example.ui.theme.panelContainer]; dark mode: theme surface),
  * a drag handle and a scrim derived from the theme's `scrim`. With [accentTint] the dark-mode sheet
  * takes a faint Special Blue wash (used by the booking flow so the trigger bar and the
  * sheet it opens read as one design); the wash and handle come from `primary`, so they
@@ -186,7 +188,6 @@ fun ProHostBottomSheet(
     val container = com.example.ui.theme.panelContainer(
         dark = if (accentTint) MaterialTheme.colorScheme.primary.copy(alpha = 0.06f).compositeOver(surface) else surface
     )
-    val handle = if (accentTint) MaterialTheme.colorScheme.primary.copy(alpha = 0.6f) else MaterialTheme.colorScheme.outlineVariant
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         modifier = modifier,
@@ -199,16 +200,68 @@ fun ProHostBottomSheet(
         scrimColor = scrimColor,
         contentWindowInsets = contentWindowInsets,
         dragHandle = {
-            Box(
-                modifier = Modifier
-                    .padding(vertical = Spacing.md)
-                    .size(width = 36.dp, height = 4.dp)
-                    .clip(CircleShape)
-                    .background(handle)
-            )
+            Box(modifier = Modifier.fillMaxWidth().background(brandBandBrush()), contentAlignment = Alignment.Center) {
+                Box(
+                    modifier = Modifier
+                        .padding(vertical = Spacing.md)
+                        .size(width = 36.dp, height = 4.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.proColors.onBrandHeader.copy(alpha = 0.6f))
+                )
+            }
         },
         content = content
     )
+}
+
+/** The navy of the profile card, left to right: behind the title of the Ready card and of every bottom sheet (owner, 1 Jan 2027: look 4). */
+@Composable
+fun brandBandBrush(): Brush =
+    Brush.horizontalGradient(listOf(MaterialTheme.proColors.brandHeaderStart, MaterialTheme.proColors.brandHeaderEnd))
+
+/**
+ * The title of a [ProHostBottomSheet], on the navy band that continues its drag handle. Put it first in the sheet, above the part that
+ * scrolls. [leading] and [trailing] (back, close, a menu, a status) take the band's white through the content colour.
+ */
+@Composable
+fun ProHostSheetHeader(
+    title: String,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    icon: ImageVector? = null,
+    leading: (@Composable () -> Unit)? = null,
+    trailing: (@Composable RowScope.() -> Unit)? = null
+) {
+    val onBand = MaterialTheme.proColors.onBrandHeader
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides onBand) {
+        Row(
+            modifier = modifier
+                .fillMaxWidth()
+                .background(brandBandBrush())
+                .padding(
+                    start = if (leading != null) Spacing.xs else Spacing.lg,
+                    end = if (trailing != null) Spacing.sm else Spacing.lg,
+                    bottom = Spacing.md
+                ),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            leading?.invoke()
+            if (icon != null) {
+                Box(
+                    modifier = Modifier.size(32.dp).background(onBand.copy(alpha = 0.18f), MaterialTheme.shapes.small),
+                    contentAlignment = Alignment.Center
+                ) { Icon(icon, contentDescription = null, tint = onBand, modifier = Modifier.size(18.dp)) }
+                Spacer(modifier = Modifier.width(Spacing.md))
+            }
+            Column(modifier = Modifier.weight(1f).semantics(mergeDescendants = true) { heading() }) {
+                Text(title, style = MaterialTheme.typography.titleLarge, color = onBand, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (!subtitle.isNullOrBlank()) {
+                    Text(subtitle, style = MaterialTheme.typography.bodySmall, color = onBand.copy(alpha = 0.9f))
+                }
+            }
+            trailing?.invoke(this)
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------

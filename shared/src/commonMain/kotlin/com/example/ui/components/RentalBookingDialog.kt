@@ -305,6 +305,15 @@ private fun BookingSlotSelectorDialog(
         contentWindowInsets = { WindowInsets(0) },
         accentTint = true
     ) {
+        ProHostSheetHeader(
+            title = copy.headerTitle,
+            subtitle = "${space.title} • ${space.locationLine()}",
+            trailing = {
+                IconButton(onClick = onDismiss, modifier = Modifier.size(40.dp)) {
+                    Icon(Icons.Default.Close, contentDescription = appString(Res.string.close))
+                }
+            }
+        )
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -313,33 +322,14 @@ private fun BookingSlotSelectorDialog(
                 .padding(horizontal = Spacing.lg)
                 .padding(bottom = 20.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                    Text(text = copy.headerTitle, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
-                    ProStatusBadge(type = ProBadgeType.CUSTOM_INFO, customText = copy.headerBadgeText)
-                    Text(
-                        text = "${space.title} • ${space.locationLine()}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                IconButton(onClick = onDismiss, modifier = Modifier.size(40.dp)) {
-                    Icon(Icons.Default.Close, contentDescription = appString(Res.string.close))
-                }
-            }
-
-            HorizontalDivider(modifier = Modifier.padding(vertical = Spacing.sm), color = MaterialTheme.colorScheme.outlineVariant)
-
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .verticalScroll(rememberScrollState()),
+                    .verticalScroll(rememberScrollState())
+                    .padding(top = Spacing.lg),
                 verticalArrangement = Arrangement.spacedBy(Spacing.lg)
             ) {
+                ProStatusBadge(type = ProBadgeType.CUSTOM_INFO, customText = copy.headerBadgeText)
                 if (hasSubdivisions) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                         space.subdivisions.forEach { room ->

@@ -140,20 +140,20 @@ fun IncentiveProgramSheet(onApply: (done: (sent: Boolean) -> Unit) -> Unit, onDi
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ) {
+        ProHostSheetHeader(
+            title = sharedText("incentive_sheet_title"),
+            subtitle = sharedText("incentive_sheet_subtitle"),
+            icon = Icons.Default.Groups
+        )
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
                 .padding(horizontal = Spacing.lg)
-                .padding(bottom = Spacing.xl),
+                .padding(top = Spacing.lg, bottom = Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
-            ProSectionHeader(
-                title = sharedText("incentive_sheet_title"),
-                subtitle = sharedText("incentive_sheet_subtitle"),
-                icon = Icons.Default.Groups
-            )
             ProgramPoint(Icons.Default.Link, "incentive_point_code_title", "incentive_point_code_body")
             ProgramPoint(Icons.Default.Payments, "incentive_point_paid_title", "incentive_point_paid_body")
             ProgramPoint(Icons.Default.Info, "incentive_point_amount_title", "incentive_point_amount_body")

@@ -55,21 +55,20 @@ internal fun AdminDossierSheet(
         onDismissRequest = { adminViewModel.closeDossier() },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ) {
+        com.example.ui.components.ProHostSheetHeader(
+            title = user.fullName.ifBlank { "Unnamed account" },
+            subtitle = "${user.publicCode} · ${user.role.name.replace("_", " ")}",
+            icon = Icons.Default.Badge
+        )
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
                 .padding(horizontal = Spacing.lg)
-                .padding(bottom = Spacing.xl),
+                .padding(top = Spacing.lg, bottom = Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
-            ProSectionHeader(
-                title = user.fullName.ifBlank { "Unnamed account" },
-                subtitle = "${user.publicCode} · ${user.role.name.replace("_", " ")}",
-                icon = Icons.Default.Badge
-            )
-
             SelectionContainer {
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                     Field("Display ID", user.publicCode)

@@ -894,21 +894,15 @@ private fun DiscoveryFilterSheet(
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         contentWindowInsets = { WindowInsets(0) }
     ) {
-        Column(modifier = Modifier.fillMaxWidth().fillMaxHeight(0.92f).navigationBarsPadding()) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(start = Spacing.lg, end = Spacing.sm, bottom = Spacing.sm),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    appString(Res.string.filters),
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.weight(1f).semantics { heading() }
-                )
+        com.example.ui.components.ProHostSheetHeader(
+            title = appString(Res.string.filters),
+            trailing = {
                 IconButton(onClick = onDismiss) {
                     Icon(Icons.Default.Close, contentDescription = appString(Res.string.close))
                 }
             }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        )
+        Column(modifier = Modifier.fillMaxWidth().fillMaxHeight(0.92f).navigationBarsPadding()) {
             Column(
                 modifier = Modifier
                     .weight(1f)

@@ -100,8 +100,8 @@ val DarkProHostColors = ProHostColors(
 )
 
 /**
- * Behind the "Ready to book / host" card and every bottom sheet (owner, 1 Jan 2027: not the grey-blue, not the cream). Plain white in
- * light mode until he picks one of the five looks; dark mode keeps [dark].
+ * Behind the "Ready to book / host" card and every bottom sheet (owner, 1 Jan 2027: not the grey-blue, not the cream): white
+ * in light mode, under the navy title band; dark mode keeps [dark].
  */
 @Composable
 @ReadOnlyComposable

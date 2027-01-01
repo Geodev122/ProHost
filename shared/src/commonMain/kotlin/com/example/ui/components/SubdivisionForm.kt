@@ -942,19 +942,15 @@ fun DivisionSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ) {
+        ProHostSheetHeader(title = if (initial != null) appString(Res.string.edit_division) else appString(Res.string.add_division))
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .imePadding()
                 .verticalScroll(androidx.compose.foundation.rememberScrollState())
-                .padding(start = Spacing.lg, end = Spacing.lg, bottom = Spacing.xl),
+                .padding(start = Spacing.lg, end = Spacing.lg, top = Spacing.lg, bottom = Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.lg)
         ) {
-            Text(
-                if (initial != null) appString(Res.string.edit_division) else appString(Res.string.add_division),
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.semantics { heading() }
-            )
             SubdivisionForm(
                 spaceId = spaceId,
                 initial = initial,

@@ -133,11 +133,11 @@ fun ReportBlockFlows(
         var alsoBlock by remember { mutableStateOf(false) }
         var sending by remember { mutableStateOf(false) }
         ProHostBottomSheet(onDismissRequest = { if (!sending) onReportClose() }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+            ProHostSheetHeader(title = appString(if (isListing) Res.string.report_this_listing else Res.string.report_this_person))
             Column(
-                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.lg).padding(bottom = 24.dp),
+                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.lg).padding(top = Spacing.lg, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(Spacing.md)
             ) {
-                Text(appString(if (isListing) Res.string.report_this_listing else Res.string.report_this_person), style = MaterialTheme.typography.titleLarge)
                 Text(appString(Res.string.report_why), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Column {
                     REPORT_REASONS.forEach { (key, label) ->
@@ -222,11 +222,11 @@ fun BlockedPeopleSheet(viewModel: ProHostViewModel, onDismiss: () -> Unit) {
     var people by remember { mutableStateOf<List<ProHostViewModel.BlockedPerson>?>(null) }
     LaunchedEffect(Unit) { people = viewModel.loadBlockedPeople() }
     ProHostBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        ProHostSheetHeader(title = appString(Res.string.blocked_people))
         Column(
-            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.lg).padding(bottom = 24.dp),
+            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.lg).padding(top = Spacing.lg, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
-            Text(appString(Res.string.blocked_people), style = MaterialTheme.typography.titleLarge)
             val list = people
             when {
                 list == null -> androidx.compose.material3.CircularProgressIndicator(modifier = Modifier.padding(Spacing.md))
