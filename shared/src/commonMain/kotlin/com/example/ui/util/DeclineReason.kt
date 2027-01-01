@@ -11,6 +11,9 @@ object DeclineReason {
     private const val LISTING_DELETED = "The listing this request was for has been deleted."
     private const val DATES_PASSED = "The requested dates have passed."
 
+    /** What `rejectBookingRequest` stores when the host gave no reason, in either app language. */
+    const val NONE_GIVEN = "Declined by space owner"
+
     /** The host got this request and never answered before its dates: it expired, which is neither "declined" nor "not sent". */
     fun expired(booking: BookingRequest): Boolean =
         booking.status == BookingRequestStatus.REJECTED && booking.rejectedBySystem && booking.rejectionReason?.trim() == DATES_PASSED
@@ -32,7 +35,7 @@ object DeclineReason {
             return ServerTexts.shown(reason)?.let { sharedText("not_sent_x", it) } ?: sharedText("not_sent_no_reason")
         }
         // "Declined by space owner" is what the app stores when the host gave no reason: the badge already says it.
-        val noReason = reason.isEmpty() || reason == sharedEnglish("declined_by_space_owner") || reason == sharedText("declined_by_space_owner")
+        val noReason = reason.isEmpty() || reason == NONE_GIVEN || reason == sharedText("declined_by_space_owner")
         return if (noReason) null else sharedText("declined_x", reason)
     }
 

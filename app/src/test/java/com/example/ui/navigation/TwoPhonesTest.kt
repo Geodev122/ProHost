@@ -309,7 +309,7 @@ class TwoPhonesTest {
         sees("عيادة الحمرا")
     }
 
-    private fun declined(language: String) {
+    private fun declined(language: String, note: String?) {
         start(language)
         publish()
         bookMorning()
@@ -318,17 +318,19 @@ class TwoPhonesTest {
         sees(sharedText("reject"))
         // The window that asks for an optional reason has a text field, which never goes idle under Robolectric: it is drawn in
         // DesignScreenshotTest (reject_request), and its button's action is called here.
-        compose.runOnUiThread { host.app.rejectBookingRequest(cloud.bookings.keys.single(), null) }
+        compose.runOnUiThread { host.app.rejectBookingRequest(cloud.bookings.keys.single(), note) }
         settle()
         assertEquals("REJECTED", cloud.bookings.values.single()["status"])
         take(pro, "pro_rentals")
         press(sharedText("past_x", 1))
         sees("عيادة الحمرا")
-        sees(com.example.ui.util.localizedLabel("Declined by space owner"))
+        // The host's own words; without any, the badge says it and the stored English default is never shown.
+        if (note != null) sees(sharedText("declined_x", note)) else assertTrue(words().joinToString(), words().none { "space owner" in it })
     }
 
-    @Test fun `a declined request says why, English`() = declined("en")
-    @Test fun `a declined request says why, Arabic`() = declined("ar")
+    @Test fun `a declined request says why, English`() = declined("en", "Closed for repairs")
+    @Test fun `a declined request says why, Arabic`() = declined("ar", "الغرفة مسكّرة للصيانة")
+    @Test fun `a request declined without a reason, Arabic`() = declined("ar", null)
 
     @Test fun `a withdrawn request leaves the host's list`() {
         start("ar")
