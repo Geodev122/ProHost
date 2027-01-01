@@ -40,3 +40,4 @@ com.example.ui.util.PriceChangeTest
 com.example.ui.viewmodel.PublishRefusalTest
 com.example.vectors.SlotUsageVectorsTest
 com.example.ui.navigation.TwoPhonesTest
+com.example.ui.screens.FirstSaveTest

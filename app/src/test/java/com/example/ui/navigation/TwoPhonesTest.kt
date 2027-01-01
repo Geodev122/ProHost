@@ -229,8 +229,9 @@ class TwoPhonesTest {
             listOfNotNull(n.config.getOrNull(SemanticsProperties.EditableText)?.text)
     }.filter { it.isNotBlank() }
 
-    private fun press(text: String) {
-        val control = (hasText(text, substring = true) or hasContentDescription(text)) and hasClickAction()
+    /** [whole]: the button that says just this, where another one has the word in its text ("Accept" beside "Accepted (0)"). */
+    private fun press(text: String, whole: Boolean = false) {
+        val control = (hasText(text, substring = !whole) or hasContentDescription(text)) and hasClickAction()
         assertTrue("no \"$text\" to press on: ${words().distinct()}", compose.onAllNodes(control).fetchSemanticsNodes().isNotEmpty())
         compose.onAllNodes(control).onLast().performSemanticsAction(SemanticsActions.OnClick)
         settle()
@@ -289,9 +290,9 @@ class TwoPhonesTest {
         sees("عيادة الحمرا")
 
         take(host, "owner_requests")
-        sees("الأخصائية ريم")
-        press(sharedText("accept"))
-        press(sharedText("accept")) // the window that offers to share the house rules
+        press("الأخصائية ريم") // the request's own page
+        press(sharedText("accept"), whole = true)
+        press(sharedText("accept"), whole = true) // the window that offers to share the house rules
         assertEquals("ACCEPTED", cloud.bookings.values.single()["status"])
         take(host, "owner_progress")
         sees("عيادة الحمرا")
@@ -308,7 +309,8 @@ class TwoPhonesTest {
         publish()
         bookMorning()
         take(host, "owner_requests")
-        press(sharedText("reject"))
+        press("الأخصائية ريم")
+        press(sharedText("reject"), whole = true)
         press(sharedText("confirm_decline"))
         assertEquals("REJECTED", cloud.bookings.values.single()["status"])
         take(pro, "pro_rentals")

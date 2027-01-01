@@ -64,8 +64,8 @@ jobs:
           set +e
           keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           mkdir -p app/src/test/java/com/example/ui/screens
-          cp ../new/app/src/test/java/com/example/ui/screens/PublishFlowTest.kt app/src/test/java/com/example/ui/screens/
-          gradle :app:testDebugUnitTest --tests com.example.ui.screens.PublishFlowTest --continue --no-daemon > g.log 2>&1; code=$?
+          cp ../new/app/src/test/java/com/example/ui/screens/PublishFlowTest.kt ../new/app/src/test/java/com/example/ui/screens/FirstSaveTest.kt app/src/test/java/com/example/ui/screens/
+          gradle :app:testDebugUnitTest --tests com.example.ui.screens.PublishFlowTest --tests com.example.ui.screens.FirstSaveTest --continue --no-daemon > g.log 2>&1; code=$?
           grep -E "^e: |error:|FAILED|BUILD|What went wrong" -A4 g.log | head -80 || true
           python3 - <<'P'
           import glob,xml.etree.ElementTree as E
