@@ -20,8 +20,10 @@ import com.example.shared.resources.a_chosen_date_at_booking_time
 import com.example.shared.resources.add_excluded_range
 import com.example.shared.resources.available_from
 import com.example.shared.resources.available_to
+import com.example.shared.resources.end_hour_after_start
 import com.example.shared.resources.excluded_ranges_x
 import com.example.shared.resources.fill_all_hours
+import com.example.shared.resources.from
 import com.example.shared.resources.from_hr
 import com.example.shared.resources.indefinite_no_end_date
 import com.example.shared.resources.per_day_a_single_price_leave_blank_to_mark
@@ -47,12 +49,16 @@ import com.example.shared.resources.t_1_shift_configuration
 import com.example.shared.resources.t_2_shifts_distribution
 import com.example.shared.resources.tap_an_hour_to_offer_it_on_that_day_untouc
 import com.example.shared.resources.tap_an_hour_to_toggle_it_on_off_for_that_d
+import com.example.shared.resources.to
 import com.example.shared.resources.to_hr
 import com.example.shared.resources.unavailable
 import com.example.shared.resources.usd_hr
 import com.example.shared.resources.use_facility_operating_hours_x_x
 import com.example.shared.resources.which_shifts_are_offered_on_which_day
+import com.example.ui.util.PriceInput
 import com.example.ui.util.appString
+import com.example.ui.util.monthName
+import com.example.ui.util.monthYear
 import com.example.ui.util.sharedText
 
 /**
@@ -192,8 +198,8 @@ private fun QuickPriceField(
     InputField(
         value = text,
         onValueChange = { raw ->
-            text = cleanPrice(raw)
-            text.toDoubleOrNull()?.takeIf { it > 0.0 }?.let { price ->
+            text = PriceInput.clean(raw)
+            PriceInput.parse(text)?.takeIf { it > 0.0 }?.let { price ->
                 onApply(
                     com.example.ui.util.QuickPrice.apply(
                         config, price, operatingDays, openingHour, closingHour, com.example.ui.util.IsoDate.todayDate()
@@ -220,13 +226,13 @@ fun MonthlyStrategyEditor(
 ) {
     val today = remember { com.example.ui.util.IsoDate.todayDate() }
     val currentYear = today.year
-    val monthNames = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+    val months = (1..12).toList()
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
         val rateText = rememberPriceText(config.rateUsd)
         InputField(
             value = rateText.value,
-            onValueChange = { val clean = cleanPrice(it); rateText.value = clean; onConfigChange(config.copy(rateUsd = clean.toDoubleOrNull() ?: 0.0)) },
+            onValueChange = { val clean = PriceInput.clean(it); rateText.value = clean; onConfigChange(config.copy(rateUsd = PriceInput.parse(clean) ?: 0.0)) },
             label = appString(Res.string.rate_usd_mo),
             modifier = Modifier.fillMaxWidth(),
             singleLine = true
@@ -235,12 +241,11 @@ fun MonthlyStrategyEditor(
         Text(appString(Res.string.available_from), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), modifier = Modifier.fillMaxWidth()) {
             LazyRow(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                items(monthNames) { m ->
-                    val idx = monthNames.indexOf(m) + 1
+                items(months) { idx ->
                     FilterChip(
                         selected = config.fromMonth == idx,
                         onClick = { onConfigChange(config.copy(fromMonth = idx)) },
-                        label = { Text(m, style = MaterialTheme.typography.labelSmall) }
+                        label = { Text(monthName(idx), style = MaterialTheme.typography.labelSmall) }
                     )
                 }
             }
@@ -279,12 +284,11 @@ fun MonthlyStrategyEditor(
             Text(appString(Res.string.available_to), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), modifier = Modifier.fillMaxWidth()) {
                 LazyRow(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                    items(monthNames) { m ->
-                        val idx = monthNames.indexOf(m) + 1
+                    items(months) { idx ->
                         FilterChip(
                             selected = config.toMonth == idx,
                             onClick = { onConfigChange(config.copy(toMonth = idx)) },
-                            label = { Text(m, style = MaterialTheme.typography.labelSmall) }
+                            label = { Text(monthName(idx), style = MaterialTheme.typography.labelSmall) }
                         )
                     }
                 }
@@ -310,11 +314,32 @@ fun MonthlyStrategyEditor(
                 )
             }) { Text(appString(Res.string.add_excluded_range)) }
         }
+        // Each excluded range is picked month by month (it used to be stuck on the month it was added in).
+        val firstMonth = currentYear * 12 + today.monthNumber - 1
         config.excludedRanges.forEachIndexed { idx, range ->
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    "${monthNames[range.fromMonth - 1]} ${range.fromYear} – ${monthNames[range.toMonth - 1]} ${range.toYear}",
-                    style = MaterialTheme.typography.labelSmall
+            val from = range.fromYear * 12 + range.fromMonth - 1
+            val to = range.toYear * 12 + range.toMonth - 1
+            fun setRange(newFrom: Int, newTo: Int) = onConfigChange(
+                config.copy(excludedRanges = config.excludedRanges.mapIndexed { i, r ->
+                    if (i == idx) MonthYearRange(newFrom % 12 + 1, newFrom / 12, newTo % 12 + 1, newTo / 12) else r
+                })
+            )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm), modifier = Modifier.fillMaxWidth()) {
+                SelectField(
+                    label = appString(Res.string.from),
+                    options = excludedMonthOptions(firstMonth, from),
+                    selected = from,
+                    optionLabel = { monthYear(it % 12 + 1, it / 12) },
+                    onSelect = { picked -> setRange(picked, maxOf(picked, to)) },
+                    modifier = Modifier.weight(1f)
+                )
+                SelectField(
+                    label = appString(Res.string.to),
+                    options = excludedMonthOptions(firstMonth, to).filter { it >= from },
+                    selected = to,
+                    optionLabel = { monthYear(it % 12 + 1, it / 12) },
+                    onSelect = { picked -> setRange(from, picked) },
+                    modifier = Modifier.weight(1f)
                 )
                 IconButton(onClick = { onConfigChange(config.copy(excludedRanges = config.excludedRanges.filterIndexed { i, _ -> i != idx })) }) {
                     Icon(Icons.Default.Delete, contentDescription = appString(Res.string.remove_excluded_range), tint = MaterialTheme.colorScheme.error)
@@ -323,6 +348,9 @@ fun MonthlyStrategyEditor(
         }
     }
 }
+
+/** The next two years of months (year × 12 + month − 1) from [first], plus a stored month outside them. */
+fun excludedMonthOptions(first: Int, stored: Int): List<Int> = ((first until first + 24).toList() + stored).distinct().sorted()
 
 private fun parseHourInt(value: String): Int = value.substringBefore(':').trim().toIntOrNull() ?: 0
 
@@ -341,6 +369,7 @@ fun HourlyStrategyEditor(
     val closeH = parseHourInt(closingHour).let { if (it <= openH) openH + 1 else it }
     val hours = (openH until closeH).toList()
     var bulkPriceByDay by remember { mutableStateOf(mapOf<String, String>()) }
+    fun typedPrice(day: String): Double? = bulkPriceByDay[day]?.let { PriceInput.parse(it) }?.takeIf { it > 0.0 }
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
         Text(
@@ -355,30 +384,33 @@ fun HourlyStrategyEditor(
                     Text(localizedLabel(day), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall, modifier = Modifier.width(64.dp))
                     if (!availabilityOnly) InputField(
      value = bulkPriceByDay[day] ?: "",
-     onValueChange = { bulkPriceByDay = bulkPriceByDay + (day to it) },
+     onValueChange = { bulkPriceByDay = bulkPriceByDay + (day to PriceInput.clean(it)) },
      label = appString(Res.string.usd_hr),
      modifier = Modifier.width(110.dp),
      singleLine = true
  )
                     TextButton(shape = MaterialTheme.shapes.medium, onClick = {
-                        val price = if (availabilityOnly) marker else bulkPriceByDay[day]?.toDoubleOrNull() ?: return@TextButton
+                        val typed = if (availabilityOnly) marker else typedPrice(day)
+                        if (typed == null) UiMessages.show(sharedText("hour_needs_price"))
+                        val price = typed ?: return@TextButton
                         onConfigChange(config.copy(cellPrices = config.cellPrices + hours.associate { "$day|$it" to price }))
                     }) { Text(appString(Res.string.fill_all_hours)) }
                 }
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                     items(hours) { hour ->
                         val key = "$day|$hour"
-                        val isOn = config.cellPrices.containsKey(key)
+                        // An hour stored at 0 is not offered, so it must not look switched on.
+                        val isOn = (config.cellPrices[key] ?: 0.0) > 0.0
                         FilterChip(
                             selected = isOn,
                             onClick = {
                                 val price = if (availabilityOnly) marker
-                                    else bulkPriceByDay[day]?.toDoubleOrNull() ?: config.cellPrices[key] ?: 0.0
-                                onConfigChange(
-                                    config.copy(
-                                        cellPrices = if (isOn) config.cellPrices - key else config.cellPrices + (key to price)
-                                    )
-                                )
+                                    else typedPrice(day) ?: com.example.ui.util.QuickPrice.priceToOffer(config.cellPrices, day, hour)
+                                when {
+                                    isOn -> onConfigChange(config.copy(cellPrices = config.cellPrices - key))
+                                    price != null -> onConfigChange(config.copy(cellPrices = config.cellPrices + (key to price)))
+                                    else -> UiMessages.show(sharedText("hour_needs_price"))
+                                }
                             },
                             label = { Text(com.example.util.formatTwoDigits(appString(Res.string.t_02d_00), hour), style = MaterialTheme.typography.labelSmall) }
                         )
@@ -418,36 +450,15 @@ fun ShiftStrategyEditor(
                 }
                 if (!shift.isUnavailable) {
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), modifier = Modifier.fillMaxWidth()) {
-                        InputField(
-                            value = shift.startHour.toString(),
-                            onValueChange = { v ->
-                                onConfigChange(
-                                    config.copy(
-                                        shifts = config.shifts.map {
-                                            if (it.name == shift.name) it.copy(startHour = v.toIntOrNull() ?: it.startHour) else it
-                                        }
-                                    )
-                                )
-                            },
-                            label = appString(Res.string.from_hr),
-                            modifier = Modifier.weight(1f),
-                            singleLine = true
-                        )
-                        InputField(
-                            value = shift.endHour.toString(),
-                            onValueChange = { v ->
-                                onConfigChange(
-                                    config.copy(
-                                        shifts = config.shifts.map {
-                                            if (it.name == shift.name) it.copy(endHour = v.toIntOrNull() ?: it.endHour) else it
-                                        }
-                                    )
-                                )
-                            },
-                            label = appString(Res.string.to_hr),
-                            modifier = Modifier.weight(1f),
-                            singleLine = true
-                        )
+                        HourSelect(appString(Res.string.from_hr), 0..23, shift.startHour, Modifier.weight(1f)) { h ->
+                            onConfigChange(config.copy(shifts = config.shifts.map { if (it.name == shift.name) it.copy(startHour = h) else it }))
+                        }
+                        HourSelect(appString(Res.string.to_hr), 1..24, shift.endHour, Modifier.weight(1f)) { h ->
+                            onConfigChange(config.copy(shifts = config.shifts.map { if (it.name == shift.name) it.copy(endHour = h) else it }))
+                        }
+                    }
+                    if (shift.endHour <= shift.startHour) {
+                        Text(appString(Res.string.end_hour_after_start), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error)
                     }
                     // Single flat price per shift (item 7b) — the specialist
                     // configures occurrences (which dates, how many) at booking
@@ -456,12 +467,12 @@ fun ShiftStrategyEditor(
                     if (!availabilityOnly) InputField(
      value = shiftPriceText.value,
      onValueChange = { raw ->
-                            val v = cleanPrice(raw)
+                            val v = PriceInput.clean(raw)
                             shiftPriceText.value = v
                             onConfigChange(
                                 config.copy(
                                     shifts = config.shifts.map {
-                                        if (it.name == shift.name) it.copy(price = v.toDoubleOrNull() ?: 0.0) else it
+                                        if (it.name == shift.name) it.copy(price = PriceInput.parse(v) ?: 0.0) else it
                                     }
                                 )
                             )
@@ -520,21 +531,14 @@ fun DayBasedStrategyEditor(
             Switch(checked = config.useFacilityHours, onCheckedChange = { onConfigChange(config.copy(useFacilityHours = it)) })
         }
         if (!config.useFacilityHours) {
+            val startHour = config.customStartHour ?: parseHourInt(openingHour)
+            val endHour = config.customEndHour ?: parseHourInt(closingHour)
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), modifier = Modifier.fillMaxWidth()) {
-                InputField(
-                    value = (config.customStartHour ?: parseHourInt(openingHour)).toString(),
-                    onValueChange = { v -> onConfigChange(config.copy(customStartHour = v.toIntOrNull())) },
-                    label = appString(Res.string.from_hr),
-                    modifier = Modifier.weight(1f),
-                    singleLine = true
-                )
-                InputField(
-                    value = (config.customEndHour ?: parseHourInt(closingHour)).toString(),
-                    onValueChange = { v -> onConfigChange(config.copy(customEndHour = v.toIntOrNull())) },
-                    label = appString(Res.string.to_hr),
-                    modifier = Modifier.weight(1f),
-                    singleLine = true
-                )
+                HourSelect(appString(Res.string.from_hr), 0..23, startHour, Modifier.weight(1f)) { onConfigChange(config.copy(customStartHour = it)) }
+                HourSelect(appString(Res.string.to_hr), 1..24, endHour, Modifier.weight(1f)) { onConfigChange(config.copy(customEndHour = it)) }
+            }
+            if (endHour <= startHour) {
+                Text(appString(Res.string.end_hour_after_start), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error)
             }
         }
 
@@ -578,9 +582,9 @@ fun DayBasedStrategyEditor(
                 InputField(
                     value = dayPriceText.value,
                     onValueChange = { raw ->
-                        val v = cleanPrice(raw)
+                        val v = PriceInput.clean(raw)
                         dayPriceText.value = v
-                        val updated = dp.copy(price = v.toDoubleOrNull() ?: 0.0)
+                        val updated = dp.copy(price = PriceInput.parse(v) ?: 0.0)
                         onConfigChange(config.copy(distribution = config.distribution + (day to updated)))
                     },
                     label = appString(Res.string.price_per_day_usd),
@@ -593,6 +597,20 @@ fun DayBasedStrategyEditor(
 }
 
 
+/** A whole hour stored as a number, picked from a list like the opening hours (typing "14" over an 8 gave 814). */
+@Composable
+private fun HourSelect(label: String, range: IntRange, hour: Int, modifier: Modifier, onSelect: (Int) -> Unit) {
+    SelectField(
+        label = label,
+        // A stored hour outside the list stays visible until another is picked.
+        options = (range.toList() + hour).distinct().sorted(),
+        selected = hour,
+        optionLabel = { com.example.util.formatTwoDigits("%02d:00", it) },
+        onSelect = onSelect,
+        modifier = modifier
+    )
+}
+
 /**
  * Text of a price field. Kept as text so decimals can be typed ("12.5"): deriving it from the number on every
  * change dropped the decimal point. Follows the number when it changes from outside.
@@ -600,15 +618,8 @@ fun DayBasedStrategyEditor(
 @Composable
 private fun rememberPriceText(value: Double, key: Any? = null): MutableState<String> {
     val state = remember(key) { mutableStateOf(if (value == 0.0) "" else com.example.util.NumberFormats.plainAmount(value)) }
-    if ((state.value.toDoubleOrNull() ?: 0.0) != value) {
+    if ((PriceInput.parse(state.value) ?: 0.0) != value) {
         state.value = if (value == 0.0) "" else com.example.util.NumberFormats.plainAmount(value)
     }
     return state
-}
-
-/** Digits and one decimal point, at most two decimals. */
-private fun cleanPrice(raw: String): String {
-    val filtered = raw.replace(',', '.').filter { it.isDigit() || it == '.' }
-    val dot = filtered.indexOf('.')
-    return if (dot < 0) filtered else filtered.substring(0, dot + 1) + filtered.substring(dot + 1).replace(".", "").take(2)
 }

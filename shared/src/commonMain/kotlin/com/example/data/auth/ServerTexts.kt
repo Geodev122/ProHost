@@ -25,7 +25,14 @@ object ServerTexts {
         "That is already the current price." to "srv_same_price",
         "Your payment is still being processed by Google Play. Your plan activates as soon as it completes." to "srv_payment_processing",
         "This subscription has already expired." to "srv_subscription_expired",
-        "This App Store purchase belongs to another ProHost account." to "srv_purchase_other_account"
+        "This App Store purchase belongs to another ProHost account." to "srv_purchase_other_account",
+        // Why the server moved a listing back to Draft (`publishBlockedReasons`, functions/src/listings/publishValidation.ts).
+        "Missing pinned map location." to "draft_reason_pin",
+        "Missing at least one listing photo." to "draft_reason_photo",
+        "No priced availability configured." to "draft_reason_price",
+        "No division has priced availability configured." to "draft_reason_division_price",
+        "Your plan publishes 1 listing. Upgrade to ProHost Premium (unlimited) to publish more." to "draft_reason_plan_limit",
+        "No time can be booked. Check the open days, hours and months." to "publish_nothing_offered"
     )
 
     /** Every string resource this map points to (a test checks that each exists in both languages). */

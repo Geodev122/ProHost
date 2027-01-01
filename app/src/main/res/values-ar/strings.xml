@@ -1456,4 +1456,23 @@
     <string name="srv_payment_processing">ما زالت دفعتك قيد المعالجة في Google Play. تُفعَّل خطتك فور اكتمالها.</string>
     <string name="srv_subscription_expired">انتهت صلاحية هذا الاشتراك.</string>
     <string name="srv_purchase_other_account">عملية الشراء هذه من App Store تخصّ حساب ProHost آخر.</string>
+    <string name="publish_needs_open_day">اختر يوم عمل واحدًا على الأقل.</string>
+    <string name="end_hour_after_start">يجب أن يكون وقت الانتهاء بعد وقت البدء. آخر وقت للانتهاء هو 24:00: لا يمكن أن تتجاوز المناوبة منتصف الليل.</string>
+    <string name="publish_months_past">انقضت الأشهر المتاحة. اختر شهرًا أخيرًا لاحقًا.</string>
+    <string name="publish_nothing_offered">لا يمكن لأحد الحجز بعد: لا يوجد وقت متاح. تحقّق من أيام العمل والساعات والأسعار وأيام الإغلاق.</string>
+    <string name="hour_needs_price">اكتب سعرًا لهذا اليوم أولًا.</string>
+    <string name="save_waits_for_photos">ما زال رفع الصور جاريًا. ستُحفظ مسودتك عند انتهائه.</string>
+    <string name="wait_for_photos">ما زال رفع الصور جاريًا. انتظر لحظة ثم حاول مجددًا.</string>
+    <string name="resume_plan_limit">خطتك تنشر إعلانًا واحدًا. أوقف الإعلان المنشور أولًا، أو انتقل إلى الخطة غير المحدودة.</string>
+    <string name="resume_needs_plan">تحتاج إلى خطة فعّالة لعرض هذا الإعلان من جديد.</string>
+    <string name="listing_hidden_by_prohost">أخفى ProHost هذا الإعلان. تواصل مع الدعم لعرضه من جديد.</string>
+    <string name="draft_reason_pin">ضع العلامة على الخريطة.</string>
+    <string name="draft_reason_photo">أضف صورة واحدة على الأقل.</string>
+    <string name="draft_reason_price">حدّد سعرًا والأوقات المتاحة.</string>
+    <string name="draft_reason_division_price">حدّد سعرًا وأوقاتًا لقسم واحد على الأقل.</string>
+    <string name="draft_reason_plan_limit">خطتك تنشر إعلانًا واحدًا. انتقل إلى ProHost Premium (غير محدود) لنشر المزيد.</string>
+    <string name="location_not_found">تعذّر تحديد موقعك. حرّك الخريطة إلى مكانك بدلًا من ذلك.</string>
+    <string name="from_date_x">ابتداءً من %1$s</string>
+    <string name="months_unit">أشهر</string>
+    <string name="no_times_next_7_days">لا توجد أوقات متاحة في الأيام السبعة القادمة.</string>
 </resources>
