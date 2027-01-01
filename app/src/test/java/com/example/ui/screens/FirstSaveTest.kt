@@ -79,8 +79,8 @@ class FirstSaveTest {
             null, repository.currentUser.value!!, ListingStatus.ACTIVE
         )
         assertTrue(runBlocking { repository.save(place) })
+        compose.waitForIdle() // the page draws: with the place twice it throws here
         assertEquals(listOf("NEW-1"), repository.spaces.value.map { it.id })
-        compose.waitForIdle()
         assertEquals(1, compose.onAllNodes(hasText("First place", substring = true), useUnmergedTree = true).fetchSemanticsNodes().size)
     }
 
