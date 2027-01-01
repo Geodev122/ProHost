@@ -27,6 +27,39 @@ object StoreBrand {
         else -> null
     }
 
+    /**
+     * True while a plan that still grants today is billed by another store than this [device]'s (the person changed phone type).
+     * Buying here would then be a second subscription next to the first, so nothing is sold: the page sends to the store that bills it.
+     */
+    fun billedElsewhere(
+        planId: String?, entitlementSource: String?, expiryMillis: Long?, nowMillis: Long, device: AppStoreKind = current
+    ): Boolean {
+        val store = storeOf(entitlementSource) ?: return false
+        if (planId == null || PlayCatalog.isForcedUpgrade(planId)) return false
+        val live = expiryMillis == null || expiryMillis == 0L || expiryMillis > nowMillis
+        return live && store != device
+    }
+
+    /**
+     * True while the store keeps a plan that grants nothing today: its payment failed (on hold) or it was paused. The server takes the
+     * plan off the profile, but it comes back, and is charged again, once it is paid or resumed: a plan bought meanwhile would be a
+     * second payment.
+     */
+    fun waitsInStore(planId: String?, entitlementSource: String?, billingStatus: String?): Boolean =
+        planId == null && storeOf(entitlementSource) != null && billingStatus in setOf("ON_HOLD", "PAUSED")
+
+    /**
+     * The store where a plan must be cancelled before the account is deleted (deleting doesn't stop its charges); null when there is
+     * nothing to cancel: no plan, or Premium given for free. An older plan without a recorded source was bought on this [device].
+     */
+    fun storeToCancelIn(
+        entitlementSource: String?, ownerPackageId: String?, device: AppStoreKind = current, billingStatus: String? = null
+    ): AppStoreKind? = when {
+        waitsInStore(ownerPackageId, entitlementSource, billingStatus) -> storeOf(entitlementSource)
+        ownerPackageId == null || entitlementSource == PlayCatalog.ADMIN_FORCED_PLAN_ID || ownerPackageId.startsWith(PlayCatalog.ADMIN_FORCED_PLAN_ID) -> null
+        else -> storeOf(entitlementSource) ?: device
+    }
+
     /** Where "Manage subscription" goes for a plan from [entitlementSource] on a [device]. */
     fun manageRoute(entitlementSource: String?, device: AppStoreKind = current): ManageRoute {
         val store = storeOf(entitlementSource) ?: device

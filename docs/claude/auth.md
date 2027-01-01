@@ -78,3 +78,6 @@
   app keeps the token (`PendingJoinLink`, routed by `DeepLinkRouter`, vectors in `tests/vectors/deep-links.json`) and hands it to the
   `claimJoinLink` callable (`sales/joinLink.ts`, run-auth) once the person is signed in with a complete profile; the claim writes
   `sales_attributions` (via `join`) in a transaction, never over an existing agent, and a used link is invalid for anyone else.
+- Sign-in facts (1 Jan 2027): `login()` sets `currentUser` only for a finished profile, else the name and WhatsApp form opens. A profile
+  read that fails is an error, never "not registered" (Finish would have emptied the profile; it now fills only missing fields). Opening
+  without internet enters with the phone's own copy and asks again every 30 s; signing out waits 4 s at most for the push address.

@@ -44,13 +44,12 @@ class DateSlotsVectorsTest {
     private val today = doc.getValue("today").jsonPrimitive.content
     private val schedule = SpaceOperatingSchedule.fromFirestoreMap(map(doc.getValue("schedule")))!!
 
-    @Test
-    fun `every date offers what the server says`() {
-        val rooms = doc.getValue("rooms").jsonObject.mapValues { RentalPricingConfig.fromFirestoreMap(map(it.value)) }
-        val closed = doc.getValue("closedDates").jsonArray.map { it.jsonPrimitive.content }
-        val held = bookings("bookings")
-        val cases = doc.getValue("dayCases").jsonArray
-        assertTrue(cases.size >= 30)
+    private fun checkDays(
+        roomsKey: String, casesKey: String, schedule: SpaceOperatingSchedule, closed: List<String>, held: List<BookingRequest>, atLeast: Int
+    ) {
+        val rooms = doc.getValue(roomsKey).jsonObject.mapValues { RentalPricingConfig.fromFirestoreMap(map(it.value)) }
+        val cases = doc.getValue(casesKey).jsonArray
+        assertTrue(cases.size >= atLeast)
         for (c in cases) {
             val case = c.jsonObject
             val room = case.getValue("room").jsonPrimitive.content
@@ -71,6 +70,16 @@ class DateSlotsVectorsTest {
             }
         }
     }
+
+    @Test
+    fun `every date offers what the server says`() = checkDays(
+        "rooms", "dayCases", schedule, doc.getValue("closedDates").jsonArray.map { it.jsonPrimitive.content }, bookings("bookings"), 30
+    )
+
+    @Test
+    fun `blocked times and shifts past midnight are never offered`() = checkDays(
+        "blockedRooms", "blockedCases", SpaceOperatingSchedule.fromFirestoreMap(map(doc.getValue("blockedSchedule")))!!, emptyList(), emptyList(), 20
+    )
 
     @Test
     fun `monthly terms and problems match the server`() {

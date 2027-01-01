@@ -45,6 +45,9 @@
   `node scripts/website/home-top.js incentive on|off` (`home-top.json`; off = nothing of it in the pages). Same file, `quickCharacter`: the button that stays in the corner of phones with ProHost's character; off until the owner has approved
   the character's picture. Do not revert a3acefe9 to open joining: the switch replaces that old band and its footer links. Words: member / منتسب, no
   percentage, no amounts. Checks: `check-home-top.js` (every state) and `check-home3d.js`; the 3D itself: `scripts/website/site3d/README.md`.
+  Privacy policy (Jan 2027, not live yet): `public/privacy-ar.html` is the Arabic version, line for line; change both together. Their `{{...}}`
+  dates are written by `scripts/legal/privacy_release.py dates`, and site-deploy refuses to publish without them. The app shows the file an admin
+  uploads (`docs/legal/privacy-for-the-app.html`), not `LegalContent.kt`. Steps: `docs/legal/legal-change-notice-2027-01.md`.
   Legal text (8 Nov 2026): `public/privacy.html`, `public/terms.html` and `public/delete-account.html` are the single source; the app's in-app Privacy/Terms
   (`shared/.../legal/LegalContent.kt`, between the GENERATED markers) are produced by `python3 scripts/legal/sync_legal_content.py` (CI runs `--check`), the function copy of the
   delete page is `functions/src/legal/deleteAccountPage.ts` (a test keeps it equal), and `EFFECTIVE_DATE` (Kotlin) must equal `CURRENT_CONSENT_VERSION`

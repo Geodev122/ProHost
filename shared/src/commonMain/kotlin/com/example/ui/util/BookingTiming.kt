@@ -3,6 +3,7 @@ package com.example.ui.util
 import com.example.data.model.BookedSlot
 import com.example.data.model.BookingRequest
 import com.example.data.model.RentalFormulaType
+import com.example.data.model.ShiftName
 import kotlinx.datetime.daysUntil
 
 /**
@@ -29,6 +30,9 @@ object BookingTiming {
         return out
     }
 
+    /** The stored shift key ("MORNING") as the word people know ("Morning"), which also has a translation. */
+    private fun shiftLabel(name: String): String = ShiftName.entries.firstOrNull { it.name == name }?.displayName ?: name
+
     private fun hh(hour: Int) = hour.toString().padStart(2, '0') + ":00"
 
     private fun dateLabel(iso: String): String = IsoDate.parse(iso)?.let { DateLabels.dayLabel(it) } ?: iso
@@ -44,7 +48,7 @@ object BookingTiming {
                 val time = timeRange(hh(r.start), hh(r.end), " – ")
                 val label = when {
                     b.formula.type == RentalFormulaType.DAY_PER_WEEK -> sharedText("whole_day_x_to_x", "\u2066${hh(r.start)}\u2069", "\u2066${hh(r.end)}\u2069")
-                    r.shift != null -> "${localizedLabel(r.shift)} ($time)"
+                    r.shift != null -> "${localizedLabel(shiftLabel(r.shift))} ($time)"
                     else -> time
                 }
                 "${dateLabel(r.date)} · $label"

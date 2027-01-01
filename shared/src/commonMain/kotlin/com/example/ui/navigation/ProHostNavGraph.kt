@@ -1,5 +1,7 @@
 package com.example.ui.navigation
 
+import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.first
 import com.example.data.model.isProfileComplete
 import com.example.ui.theme.Spacing
 
@@ -38,6 +40,7 @@ import com.example.ui.components.drawer.SpecialistDrawerContent
 import com.example.ui.screens.*
 import com.example.ui.viewmodel.DiscoveryViewModel
 import com.example.ui.viewmodel.ProHostViewModel
+import com.example.util.NoticePages
 import com.example.util.UpdateState
 import kotlinx.coroutines.launch
 import com.example.shared.resources.Res
@@ -45,6 +48,7 @@ import com.example.shared.resources.account_suspended
 import com.example.shared.resources.let_s_go
 import com.example.shared.resources.or_manage_listings_while_suspended_contact
 import com.example.shared.resources.requests_and_track_your_rentals_all_from_t
+import com.example.shared.resources.retry
 import com.example.shared.resources.sign_out
 import com.example.shared.resources.you_re_now_a_pro_host
 import com.example.shared.resources.your_account_has_been_suspended_by_prohost
@@ -133,8 +137,9 @@ private fun allowedTabIdsForRole(role: UserRole): Set<String> {
     // Admin, or it becomes reachable only via a raw deep link with no way back.
     val shared = SHARED_FULLSCREEN_TABS.map { it.id }.toSet()
     return when (role) {
-        UserRole.SPECIALIST -> SPECIALIST_BOTTOM_TABS.map { it.id }.toSet() + AppNavTab.OwnerSubscriptions.id + shared
-        UserRole.PRO_HOST -> PRO_HOST_BOTTOM_TABS.map { it.id }.toSet() + PRO_HOST_FULLSCREEN_TABS.map { it.id }.toSet() + AppNavTab.SearchMap.id + shared
+        UserRole.SPECIALIST -> SPECIALIST_BOTTOM_TABS.map { it.id }.toSet() + AppNavTab.OwnerSubscriptions.id + shared + NoticePages.INCENTIVE_PROGRAM
+        UserRole.PRO_HOST -> PRO_HOST_BOTTOM_TABS.map { it.id }.toSet() + PRO_HOST_FULLSCREEN_TABS.map { it.id }.toSet() + AppNavTab.SearchMap.id + shared +
+            NoticePages.INCENTIVE_PROGRAM + NoticePages.ADD_LISTING
         UserRole.ADMIN -> ADMIN_FULLSCREEN_TABS.map { it.id }.toSet() +
             (PRO_HOST_FULLSCREEN_TABS.map { it.id }.toSet() - AppNavTab.OwnerSubscriptions.id) + AppNavTab.ManageListings.id + AppNavTab.OwnerRentingProgress.id +
             AppNavTab.SearchMap.id
@@ -212,6 +217,15 @@ private fun ProHostAppRootContent(
     // My Rentals scrolls to this booking (after "View request", or a booking push).
     var rentalsHighlightBookingId by remember { mutableStateOf<String?>(null) }
     var managingSpace by remember { mutableStateOf<SpaceListing?>(null) }
+    // The open Manage page comes back after the screen is rebuilt (theme, language, the phone freeing memory), with the edit in it.
+    var managingSpaceId by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) {
+        managingSpaceId?.let { id ->
+            val space = kotlinx.coroutines.withTimeoutOrNull(10_000L) { viewModel.ownerSpaces.mapNotNull { all -> all.firstOrNull { it.id == id } }.first() }
+            if (managingSpace == null) managingSpace = space
+        }
+        androidx.compose.runtime.snapshotFlow { managingSpace?.id }.collect { managingSpaceId = it }
+    }
     // Saveable: survives configuration changes the manifest doesn't handle (theme,
     // locale, fold) and process death, so the person isn't thrown back to Explore.
     var activeTabId by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("search_map") }
@@ -266,19 +280,24 @@ private fun ProHostAppRootContent(
     //
     // KYC gate: if the user has no WhatsApp number and the target tab requires one,
     // show the KYC screen instead and remember where to route after completion.
-    fun navigateTo(targetTabId: String) {
+    //
+    // A page inside a tab ([NoticePages], from a notification): its tab, whose screen then opens the page once.
+    var openPage by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
+    fun navigateTo(targetId: String) {
         // Never route to a destination the current role can't use (e.g. a stale
         // notification target after a role change).
         val role = currentUser?.role
-        if (role != null && targetTabId !in allowedTabIdsForRole(role)) return
+        if (role != null && targetId !in allowedTabIdsForRole(role)) return
+        val targetTabId = NoticePages.tabOf(targetId) ?: targetId
         val needsKyc = targetTabId in kycRequiredTabIds &&
             currentUser?.role != UserRole.ADMIN &&
             currentUser?.hasWhatsAppNumber() != true
         if (needsKyc) {
-            kycReturnTab = targetTabId
+            kycReturnTab = targetId
             showKycGate = true
             return
         }
+        openPage = targetId.takeIf { it != targetTabId }
         val isBottomTab = when (currentUser?.role) {
             UserRole.SPECIALIST -> SPECIALIST_BOTTOM_TABS.any { it.id == targetTabId }
             UserRole.PRO_HOST -> PRO_HOST_BOTTOM_TABS.any { it.id == targetTabId }
@@ -290,6 +309,16 @@ private fun ProHostAppRootContent(
             fullScreenDrawerTab = null
             activeTabId = targetTabId
         }
+    }
+
+    /** A tapped notification or link opens its page: a listing, Manage page or step left open would cover it. */
+    fun closeOpenPages() {
+        detailedSpace = null
+        detailedSpaceSubdivisionId = null
+        managingSpace = null
+        activeDrawerTabDialog = null
+        showKycGate = false
+        kycReturnTab = null
     }
 
     // Synchronize initial tab based on user role or incoming deep link
@@ -305,6 +334,7 @@ private fun ProHostAppRootContent(
         val freshTap = deepLinkNonce != routedNonce
         if (freshTap && !deepLinkTab.isNullOrBlank() && role != null && deepLinkTab in allowedTabIdsForRole(role)) {
             routedNonce = deepLinkNonce
+            closeOpenPages()
             // The booking a push is about is highlighted where it opens, as from the in-app notification centre.
             if (!deepLinkBookingId.isNullOrBlank() && deepLinkTab == "pro_rentals") rentalsHighlightBookingId = deepLinkBookingId
             // MainActivity is an exported activity (required for the launcher intent
@@ -332,7 +362,7 @@ private fun ProHostAppRootContent(
 
     // Email verification deep link: prohost://verify-email/success — show a one-shot toast
     // once the user is signed in, so they know their address is now verified.
-    val emailVerifiedConsumed = remember { mutableStateOf(false) }
+    val emailVerifiedConsumed = androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(emailVerifiedDeepLink, currentUser?.id) {
         if (emailVerifiedDeepLink && !emailVerifiedConsumed.value && currentUser != null) {
             emailVerifiedConsumed.value = true
@@ -345,54 +375,54 @@ private fun ProHostAppRootContent(
     // the Instagram agent's buttons; see MainActivity and functions/src/listings/shareLanding.ts). Everything is behind
     // sign-in, so it waits for a user and re-runs after login or registration. A listing outside the loaded Explore page
     // is fetched on its own; one that is gone or unpublished says so and shows Explore.
-    var consumedDeepLinkSpaceId by remember { mutableStateOf<String?>(null) }
-    var fetchingDeepLinkSpaceId by remember { mutableStateOf<String?>(null) }
+    // Saved and counted per tap: the same link opens again on a second tap, but not after a theme change or going back.
+    var openedSpaceNonce by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(-1L) }
     fun openDeepLinked(space: SpaceListing) {
-        consumedDeepLinkSpaceId = space.id
+        openedSpaceNonce = deepLinkNonce
+        closeOpenPages()
         detailedSpaceSource = "deep_link"
         detailedSpaceOpenAvailability = false
         detailedSpaceSubdivisionId = deepLinkRoomId?.takeIf { room -> space.subdivisions.any { it.id == room } }
         detailedSpace = space
         navigateTo("search_map")
     }
-    LaunchedEffect(deepLinkSpaceId, deepLinkSpaces, currentUser?.id) {
-        val id = deepLinkSpaceId
-        if (id.isNullOrBlank() || currentUser == null) return@LaunchedEffect
-        if (consumedDeepLinkSpaceId == id) return@LaunchedEffect
-        // Don't re-open a listing the user already dismissed — an auth state change
-        // (e.g. token refresh) re-fires this effect; guard prevents a back-navigation
-        // loop where the detail screen re-appears after the user pressed back.
-        if (detailedSpace != null) return@LaunchedEffect
-        deepLinkSpaces.find { it.id == id }?.let { openDeepLinked(it); return@LaunchedEffect }
-        if (fetchingDeepLinkSpaceId == id) return@LaunchedEffect
-        fetchingDeepLinkSpaceId = id
+    suspend fun openListing(id: String) {
+        deepLinkSpaces.find { it.id == id }?.let { openDeepLinked(it); return }
         val fetched = viewModel.repository.fetchListing(id)
         val viewable = fetched != null && (fetched.ownerId == currentUser?.id ||
             (fetched.status == ListingStatus.ACTIVE && !fetched.isOwnerSuspended && !fetched.isOwnerPackageLapsed))
         if (fetched != null && viewable) {
             openDeepLinked(fetched)
         } else {
-            consumedDeepLinkSpaceId = id
+            openedSpaceNonce = deepLinkNonce
             UiMessages.show(sharedText("listing_link_unavailable"))
             navigateTo("search_map")
         }
+    }
+    LaunchedEffect(deepLinkSpaceId, deepLinkNonce, deepLinkSpaces, currentUser?.id) {
+        val id = deepLinkSpaceId
+        if (id.isNullOrBlank() || currentUser == null) return@LaunchedEffect
+        // Don't re-open a listing the user already dismissed — an auth state change
+        // (e.g. token refresh) re-fires this effect; guard prevents a back-navigation
+        // loop where the detail screen re-appears after the user pressed back.
+        if (openedSpaceNonce == deepLinkNonce) return@LaunchedEffect
+        openListing(id)
     }
 
     // Routes a booking-id deep link (FCM notification tap) to the appropriate booking
     // tab for this role. The destination tab shows all bookings; the ID is surfaced via
     // the existing search/filter fields on those screens rather than a separate detail
     // modal, since there is no standalone booking-detail route yet. (H4)
-    var consumedDeepLinkBookingId by remember { mutableStateOf<String?>(null) }
-    var consumedBookingNonce by remember { mutableStateOf(-1L) }
+    var consumedBookingNonce by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(-1L) }
     LaunchedEffect(deepLinkBookingId, currentUser?.id, deepLinkNonce) {
         if (deepLinkBookingId.isNullOrBlank() || currentUser == null) return@LaunchedEffect
-        if (consumedDeepLinkBookingId == deepLinkBookingId && consumedBookingNonce == deepLinkNonce) return@LaunchedEffect
-        consumedDeepLinkBookingId = deepLinkBookingId
+        if (consumedBookingNonce == deepLinkNonce) return@LaunchedEffect
         consumedBookingNonce = deepLinkNonce
         val role = currentUser?.role
         // A notification that names its own target tab (handled by the role-validated
         // deep-link effect above) wins; this is only the fallback for a bare booking id.
         if (role != null && !deepLinkTab.isNullOrBlank() && deepLinkTab in allowedTabIdsForRole(role)) return@LaunchedEffect
+        closeOpenPages()
         when (role) {
             UserRole.SPECIALIST -> {
                 rentalsHighlightBookingId = deepLinkBookingId
@@ -423,6 +453,7 @@ private fun ProHostAppRootContent(
         // Firebase Auth already has a valid verified session for this number.
         val pendingRegistrationPhone by viewModel.pendingRegistrationPhone.collectAsState()
         val sessionRestoreError by viewModel.sessionRestoreError.collectAsState()
+        val canRetrySessionRestore by viewModel.canRetrySessionRestore.collectAsState()
         Column {
             if (sessionRestoreError != null) {
                 Surface(
@@ -430,28 +461,34 @@ private fun ProHostAppRootContent(
                     color = MaterialTheme.colorScheme.errorContainer
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                        modifier = Modifier.statusBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                     ) {
                         Text(
-                            sessionRestoreError!!,
+                            sessionRestoreError.orEmpty(),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onErrorContainer,
                             modifier = Modifier.weight(1f)
                         )
+                        if (canRetrySessionRestore) {
+                            TextButton(onClick = { viewModel.retrySessionRestore() }) { Text(appString(Res.string.retry)) }
+                        }
                     }
                 }
             }
-            LoginAuthScreen(
-                resumeAtRegistration = pendingRegistrationPhone != null,
-                resumePhoneE164 = pendingRegistrationPhone?.ifBlank { null },
-                onCancelResume = { viewModel.clearPendingRegistrationPhone() },
-                onLoginSuccess = {
-                    viewModel.clearPendingRegistrationPhone()
-                    // Handled via LaunchedEffect
-                }
-            )
+            // The strip above already leaves room for the status bar.
+            Box(if (sessionRestoreError != null) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier) {
+                LoginAuthScreen(
+                    resumeAtRegistration = pendingRegistrationPhone != null,
+                    resumePhoneE164 = pendingRegistrationPhone?.ifBlank { null },
+                    onCancelResume = { viewModel.clearPendingRegistrationPhone() },
+                    onLoginSuccess = {
+                        viewModel.clearPendingRegistrationPhone()
+                        // Handled via LaunchedEffect
+                    }
+                )
+            }
         }
     } else if (currentUser?.isSuspended == true) {
         // Before this, nothing reacted to a mid-session suspension at all —
@@ -596,7 +633,6 @@ private fun ProHostAppRootContent(
                 val updateState by (inAppUpdateManager?.updateState?.collectAsState() ?: remember { mutableStateOf(UpdateState.IDLE) })
                 val downloadProgress by (inAppUpdateManager?.downloadProgress?.collectAsState() ?: remember { mutableStateOf(0f) })
                 val isOfflineMode by viewModel.isOfflineMode.collectAsState()
-                val syncStatusMessage by viewModel.syncStatusMessage.collectAsState()
 
                 // Admin has no bottom-nav "home" tab to fall back to (roleTabs is empty
                 // for that role, and AdminConsole itself only ever renders via the
@@ -687,8 +723,7 @@ private fun ProHostAppRootContent(
                             onCompleteUpdate = { inAppUpdateManager?.completeUpdate() }
                         )
                         OfflineStatusBanner(
-                            isOffline = isOfflineMode,
-                            syncStatusMessage = syncStatusMessage
+                            isOffline = isOfflineMode
                         )
                         // A sales agent's draft waiting for its owner (docs/SALES_API.md B4): one line on the main pages.
                         // Review opens the draft's Manage page (Edit, Publish) or, without a live plan, Premium first.
@@ -734,7 +769,8 @@ private fun ProHostAppRootContent(
                                 ManageListingScreen(
                                     space = managingSpace!!,
                                     viewModel = viewModel,
-                                    onBack = { managingSpace = null }
+                                    onBack = { managingSpace = null },
+                                    onOpenSubscriptions = { managingSpace = null; navigateTo(AppNavTab.OwnerSubscriptions.id) }
                                 )
                             } else if (detailedSpace != null) {
                                 SpaceDetailsScreen(
@@ -824,7 +860,9 @@ private fun ProHostAppRootContent(
                                         viewModel = viewModel,
                                         onSelectSpace = { scope.launch { drawerState.close() }; openSpaceFrom("owner_hub", it) },
                                         onManageSpace = { managingSpace = it },
-                                        onOpenSubscriptions = { navigateTo(AppNavTab.OwnerSubscriptions.id) }
+                                        onOpenSubscriptions = { navigateTo(AppNavTab.OwnerSubscriptions.id) },
+                                        openNewListing = openPage == NoticePages.ADD_LISTING,
+                                        onNewListingOpened = { openPage = null }
                                     )
                                     AppNavTab.OwnerRentingProgress.id -> OwnerRentingProgressScreen(
                                         viewModel = viewModel,
@@ -854,7 +892,9 @@ private fun ProHostAppRootContent(
                                         onSignOut = {
                                             viewModel.logout()
                                             activeTabId = "auth"
-                                        }
+                                        },
+                                        openIncentiveProgram = openPage == NoticePages.INCENTIVE_PROGRAM,
+                                        onIncentiveProgramOpened = { openPage = null }
                                     )
                                     else -> DiscoveryScreen(
                                         viewModel = viewModel,
@@ -957,6 +997,8 @@ private fun ProHostAppRootContent(
             onOpenNotification = { alert, targetTab ->
                 navigateTo(targetTab)
                 if (targetTab == "pro_rentals" && alert.bookingId != null) rentalsHighlightBookingId = alert.bookingId
+                // "A new place in your city": the place itself, as from the phone's own notification.
+                if (targetTab == AppNavTab.SearchMap.id && !alert.spaceId.isNullOrBlank()) scope.launch { openListing(alert.spaceId) }
                 activeDrawerTabDialog = null
             },
             onDismiss = { activeDrawerTabDialog = null }

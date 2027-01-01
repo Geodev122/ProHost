@@ -8,7 +8,7 @@ import android.content.res.Configuration
  * every screen fits small phones). Applied to the activity's base context, so dialogs and sheets get it too.
  */
 object FontScaleCap {
-    const val MAX_FONT_SCALE = 1.15f
+    const val MAX_FONT_SCALE = LARGEST_FONT_SCALE
 
     fun wrap(base: Context): Context {
         val current = base.resources.configuration

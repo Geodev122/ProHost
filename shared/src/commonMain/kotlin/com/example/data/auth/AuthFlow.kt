@@ -5,6 +5,8 @@ import com.example.util.PushTokens
 import com.example.data.model.AppUser
 import com.example.data.model.UserRole
 import com.example.data.repository.ProHostRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
 // AccountSuspendedException lives in :shared (data/auth/AccountSuspendedException.kt), shared with the iOS gateway.
 
@@ -24,19 +26,40 @@ suspend fun completeVerifiedLogin(
     val user = repository.login(
         uid = firebaseUser.uid,
         email = firebaseUser.email ?: "",
-        verifiedRole = role
+        verifiedRole = role,
+        openIncomplete = false
     )
     refreshFcmToken(repository, firebaseUser.uid)
     return user
 }
 
-/** Fetches the current FCM token and saves it to the user's profile. Silently no-ops on failure. */
-private suspend fun refreshFcmToken(repository: ProHostRepository, uid: String) {
-    try {
-        val token = PushTokens.current() ?: return
-        repository.registerFcmToken(uid, token)
-    } catch (e: Exception) {
-        AppLog.w("AuthFlow", "FCM token refresh failed: ${e.message}")
+/**
+ * Fetches the current FCM token and saves it to the user's profile, in the background: the write is answered only once the server
+ * has it, so without internet a sign-in that waited for it ended in "timed out". Silently no-ops on failure.
+ */
+private fun refreshFcmToken(repository: ProHostRepository, uid: String) {
+    repository.coroutineScope.launch {
+        try {
+            val token = PushTokens.current() ?: return@launch
+            repository.registerFcmToken(uid, token)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            AppLog.w("AuthFlow", "FCM token refresh failed: ${e.message}")
+        }
+    }
+}
+
+/**
+ * True when the server or Firebase refused the session itself (signed out elsewhere, disabled), as opposed to not being reachable:
+ * only then does a failed app start ask the person to sign in again.
+ */
+fun Throwable.isSessionRefused(): Boolean {
+    val code = CallableFailures.describe(this)?.code
+    if (code == "UNAUTHENTICATED" || code == "PERMISSION_DENIED") return true
+    return when (AuthDefaults.classify(this)) {
+        AuthError.USER_DISABLED, AuthError.INVALID_CREDENTIALS -> true
+        else -> false
     }
 }
 

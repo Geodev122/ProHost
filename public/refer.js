@@ -11,7 +11,7 @@
       other: "English", title: "اكسب المال من إحالاتك", lead: "هذا هو برنامج حوافز ProHost. اقرأ كيف يعمل، ثم قدّم طلبك.",
       s1: "شارك كودك", s2: "يشتركون", s3: "تكسب",
       points: [["كود ورابط خاصان بك", "إذا قُبل طلبك، تحصل على كود ورابط شخصيين تشاركهما مع من قد يفيده ProHost."], ["العمولة على الدفعات الفعلية فقط", "تكسب عندما يدفع من انضم بكودك أو رابطك ثمن اشتراك. التنزيل والتسجيل والفترات المجانية لا تُحتسب."],
-        ["لا دخل مضمون", "لا راتب ولا مبلغ موعود. وقد لا يكسب بعض المنتسبين شيئًا."], ["تبقى مستقلًا", "تنضم كمنتسب مستقل، لا كموظف لدى ProHost."], ["مشاركة صادقة", "لا حسابات وهمية، ولا مال أو هدايا مقابل التنزيل أو التقييم أو المراجعات."],
+        ["النتائج غير مضمونة", "لا مبلغ موعود. وقد لا يكسب بعض المنتسبين شيئًا."], ["تبقى مستقلًا", "تنضم كمنتسب مستقل، لا كموظف لدى ProHost."], ["مشاركة صادقة", "لا حسابات وهمية، ولا مال أو هدايا مقابل التنزيل أو التقييم أو المراجعات."],
         ["ماذا يحدث بعد ذلك", "تملأ طلبك وتوقّعه هنا. يراجعه ProHost، وله أن يقبله أو يرفضه. وإذا قبله، تتابع دورة قصيرة عبر الإنترنت قبل أن تبدأ."]],
       apply: "قدّم طلب انضمام", back: "هل بدأت طلبًا من قبل؟ اكتب البريد نفسه، فتعود إلى طلبك.",
       steps: ["معلوماتك", "بريدك", "اقرأ ووقّع", "الجواب"],
@@ -36,7 +36,7 @@
       other: "العربية", title: "Make money by referring", lead: "This is the ProHost incentive program. Read how it works, then apply.",
       s1: "Share your code", s2: "They subscribe", s3: "You earn",
       points: [["Your own code and link", "If you're accepted, you get a personal code and link to share with people who could use ProHost."], ["Paid on real payments only", "You earn when someone who joined with your code or link pays for a subscription. Downloads, sign-ups and free periods earn nothing."],
-        ["No guaranteed income", "There is no salary and no promised amount. Some members may earn nothing."], ["You stay independent", "You join as an independent member, not as an employee of ProHost."], ["Honest sharing", "No fake accounts, and no payments or gifts for downloads, ratings or reviews."],
+        ["Results aren't guaranteed", "No amount is promised. Some members may earn nothing."], ["You stay independent", "You join as an independent member, not as an employee of ProHost."], ["Honest sharing", "No fake accounts, and no payments or gifts for downloads, ratings or reviews."],
         ["What happens next", "You fill in and sign your request here. ProHost reviews it and can accept or decline it. If it's accepted, you take a short online course before you start."]],
       apply: "Apply to join", back: "Started a request before? Enter the same email to go back to it.",
       steps: ["Your details", "Your email", "Read and sign", "The answer"],
@@ -204,28 +204,36 @@
   }
 
   // ---- 4. The request itself: read, initials on each page of the conditions, signature ----------------------------------------------
-  var KEYS = ["name", "id_number", "address", "phone", "email"];
-  function segments(list) { return list.map(function (s) { return s[1] ? h("b", { text: s[0] }) : s[0]; }); }
+  // A price stays on one line with its dollar sign.
+  function segments(list) { return list.map(function (s) { var t = s[0].replace(/(\d) \$/g, "$1\u00a0$$"); return s[1] ? h("b", { text: t }) : t; }); }
   function block(b, d) {
     if (b.t === "table") return h("div", { class: "wide" }, table(b.rows, d));
     if (b.t === "h1" || b.t === "h2") return h(b.t, {}, segments(b.s).map(function (x) { return x.textContent || x; }));
     var m = /^(.{1,3}\))\s*$/.exec(b.s[0][0]);
     return m ? h("p", { class: "cl" }, h("span", { text: m[1] }), h("span", {}, segments(b.s.slice(1)))) : h("p", {}, segments(b.s));
   }
-  var tables = 0;
+  // The request's own three tables are known by their words, so a text may have others before or after them, and a row may hold two details.
+  var LABELS = { "الاسم كما في الهوية": "name", "رقم الهوية": "id_number", "العنوان": "address", "الهاتف": "phone", "البريد الإلكتروني": "email" };
+  function lines(text) { return text.split("\n").map(function (l) { var m = /^(صاحب البرنامج:)(.*)$/.exec(l); return m ? h("p", {}, h("b", { text: m[1] }), m[2]) : h("p", { text: l }); }); }
   function table(rows, d) {
-    var n = tables++;
-    if (n === 0) return h("table", {}, rows.map(function (r, i) { return h("tr", {}, h("td", { class: "k", text: r[0] }), h("td", {}, h("bdi", { text: d[KEYS[i]] }))); }));
-    if (n === 1) return h("table", {}, h("tr", {}, h("td", {}, h("b", { text: rows[0][0] }), h("span", { class: "later", id: "sign-here" }, signature())), h("td", {}, h("b", { text: rows[0][1] }), h("span", { class: "later", text: T.ar.dateLater }))));
-    if (n === 2) return h("table", {}, h("tr", {}, rows[0].map(function (c, i) { return h("td", {}, h("b", { text: c }), i ? null : h("span", { class: "later", text: T.ar.owner })); })));
-    return h("table", {}, rows.map(function (r, i) { return h("tr", {}, r.map(function (c) { return h("td", i === 0 ? { class: "k", style: "width:auto" } : {}, c); })); }));
+    var first = rows[0][0];
+    if (LABELS[first]) {
+      var pairs = [];
+      rows.forEach(function (r) { for (var i = 0; i < r.length; i += 2) pairs.push(r[i]); });
+      return h("table", {}, pairs.map(function (k) { return h("tr", {}, h("td", { class: "k", text: k }), h("td", {}, h("bdi", { text: d[LABELS[k]] }))); }));
+    }
+    if (/^توقيع مقد/.test(first)) return h("table", {}, h("tr", {}, h("td", {}, h("b", { text: first }), h("span", { class: "later", id: "sign-here" }, signature())), h("td", {}, h("b", { text: rows[0][1] }), h("span", { class: "later", text: T.ar.dateLater }))));
+    if (rows.some(function (r) { return /^توقيع صاحب/.test(r[0]); })) return h("table", rows.length > 1 ? { class: "owner" } : {}, rows.map(function (r, n) {
+      if (r.length === 1) return h("tr", {}, h("td", { colspan: "2", class: n ? "" : "head" }, lines(r[0])));
+      return h("tr", {}, r.map(function (c, i) { return h("td", {}, h("b", { text: c }), i ? null : h("span", { class: "later", text: T.ar.owner })); }));
+    }));
+    return h("table", { class: "plain" }, rows.map(function (r, i) { return h("tr", {}, r.map(function (c) { return h("td", i === 0 ? { class: "k", style: "width:auto" } : {}, c); })); }));
   }
   function signature() { return S.signature ? h("img", { src: S.signature.url, alt: w("sign") }) : T.ar.signed; }
 
   function request() {
     S.screen = "request";
     var v = S.view, p = v.paper, by = {};
-    tables = 0;
     p.text.forEach(function (b) { (by[b.p] = by[b.p] || []).push(b); });
     var sheets = Object.keys(by).map(function (n) {
       return h("section", { class: "sheet", lang: "ar", id: "page-" + n }, h("div", { class: "pg" }, h("span", { text: "رقم الطلب: " }, h("bdi", { text: v.number })), h("span", { text: "صفحة " + n + " من " + p.pages })),

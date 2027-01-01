@@ -35,6 +35,8 @@ const month = (start: string, n: number, status = "ACCEPTED"): SlotBookingDoc =>
 
 interface Case { name: string; before: SlotListingDoc; after: SlotListingDoc; bookings: SlotBookingDoc[] }
 const L = (pricing: SlotPricingDoc, closedDates: string[] = []): SlotListingDoc => ({ pricing, subdivisions: [], schedule: { closedDates } });
+const H = (pricing: SlotPricingDoc, operatingDays: string[], openingHour = "08:00", closingHour = "20:00"): SlotListingDoc =>
+  ({ pricing, subdivisions: [], schedule: { closedDates: [], operatingDays, openingHour, closingHour } });
 const without = (p: SlotPricingDoc, key: string): SlotPricingDoc => {
   const cells = { ...(p.hourly?.cellPrices ?? {}) };
   delete cells[key];
@@ -65,6 +67,12 @@ const CASES: Case[] = [
   { name: "closed date on a booked day reopens", before: L(hourly), after: L(hourly, ["2026-12-08"]), bookings: [datedHour("2026-12-08", 9)] },
   { name: "closed date on a free day stays closed", before: L(hourly), after: L(hourly, ["2026-12-09"]), bookings: [datedHour("2026-12-08", 9)] },
   { name: "closed date inside a monthly term reopens", before: L(monthly), after: L(monthly, ["2026-12-15"]), bookings: [month("2026-12-01", 1)] },
+  { name: "a booked weekday closed is put back, in the week's order", before: H(hourly, ["Mon", "Tue", "Wed"]), after: H(hourly, ["Mon", "Wed"]), bookings: [datedHour("2026-12-08", 9)] },
+  { name: "a free weekday closed stays closed", before: H(hourly, ["Mon", "Tue", "Wed"]), after: H(hourly, ["Mon", "Tue"]), bookings: [datedHour("2026-12-08", 9)] },
+  { name: "opening later than a booked hour goes back to it", before: H(hourly, ["Tue"]), after: H(hourly, ["Tue"], "11:00"), bookings: [datedHour("2026-12-08", 9)] },
+  { name: "closing before a booked hour ends goes back to its end", before: H(hourly, ["Tue"]), after: H(hourly, ["Tue"], "08:00", "10:00"), bookings: [datedHour("2026-12-08", 10)] },
+  { name: "a booked shift's weekday closed is put back", before: H(shifts, ["Wed", "Thu"]), after: H(shifts, ["Thu"]), bookings: [datedShift("2026-12-02", "MORNING")] },
+  { name: "a monthly booking doesn't hold the opening days", before: H(monthly, ["Mon", "Tue"]), after: H(monthly, ["Mon"]), bookings: [month("2026-12-01", 3)] },
   { name: "no bookings: everything the host did stays", before: L(hourly), after: L(without(hourly, "Tue|9"), ["2026-12-08"]), bookings: [] },
 ];
 
@@ -75,6 +83,8 @@ function run(c: Case) {
     offered: offeredSlots(SPACE, result.pricing).map((s) => `${s.kind}:${s.key}`).sort(),
     closedDates: [...(result.schedule?.closedDates ?? [])].sort(),
     monthlyIndefinite: result.pricing?.monthly?.isIndefinite ?? null,
+    openDays: result.schedule?.operatingDays ?? null,
+    hours: result.schedule?.openingHour ? `${result.schedule.openingHour}-${result.schedule.closingHour}` : null,
     kept: r.kept.length,
   };
 }
@@ -96,6 +106,23 @@ test("slot usage cases", () => {
   assert.deepEqual(byName["closed date on a free day stays closed"].closedDates, ["2026-12-09"]);
   assert.deepEqual(byName["closed date inside a monthly term reopens"].closedDates, []);
   assert.equal(byName["no bookings: everything the host did stays"].kept, 0);
+  assert.deepEqual(byName["a booked weekday closed is put back, in the week's order"].openDays, ["Mon", "Tue", "Wed"]);
+  assert.deepEqual(byName["a free weekday closed stays closed"].openDays, ["Mon", "Tue"]);
+  assert.equal(byName["opening later than a booked hour goes back to it"].hours, "09:00-20:00");
+  assert.equal(byName["closing before a booked hour ends goes back to its end"].hours, "08:00-11:00");
+  assert.deepEqual(byName["a booked shift's weekday closed is put back"].openDays, ["Wed", "Thu"]);
+  assert.deepEqual(byName["a monthly booking doesn't hold the opening days"].openDays, ["Mon"]);
+});
+
+test("a room's own hours hold its bookings, and the place's hours those of a room without its own", () => {
+  const inRoom = (b: SlotBookingDoc): SlotBookingDoc => ({ ...b, subdivisionId: "R" });
+  const own = { operatingDays: ["Tue", "Wed"], openingHour: "08:00", closingHour: "20:00", closedDates: [] };
+  const place = (override: object | null, schedule: object = own): SlotListingDoc => ({ subdivisions: [{ id: "R", pricing: hourly, scheduleOverride: override as never }], schedule: schedule as never });
+  const r = keepUsedSlots(SPACE, place(own), place({ ...own, operatingDays: ["Wed"] }), [inRoom(datedHour("2026-12-08", 9))], TODAY);
+  assert.deepEqual(r.patch.subdivisions?.[0].scheduleOverride?.operatingDays, ["Tue", "Wed"]);
+  assert.equal(r.patch.schedule, undefined);
+  const t = keepUsedSlots(SPACE, place(null), place(null, { ...own, operatingDays: ["Wed"] }), [inRoom(datedHour("2026-12-08", 9))], TODAY);
+  assert.deepEqual(t.patch.schedule?.operatingDays, ["Tue", "Wed"]);
 });
 
 // The same cases the Kotlin rule runs (tests/vectors/slot-usage.json): regenerated here when UPDATE_VECTORS=1, compared otherwise.

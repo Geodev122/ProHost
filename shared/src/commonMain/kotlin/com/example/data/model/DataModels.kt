@@ -635,7 +635,9 @@ data class BookingRequest(
     // Server-assigned public code ("B-XXXXXX"); read-only on the client, never written back.
     val displayCode: String = "",
     /** The host's latest "Change price" on a slot this booking uses — server-written, never sent back. */
-    val lastPriceChange: BookingPriceChange? = null
+    val lastPriceChange: BookingPriceChange? = null,
+    /** Every price change of this booking, oldest first. Read only: the server writes it (changeSlotPrice). */
+    val priceChanges: List<BookingPriceChange> = emptyList()
 ) {
     val isPending: Boolean get() = status == BookingRequestStatus.PENDING
     val isAccepted: Boolean get() = status == BookingRequestStatus.ACCEPTED
@@ -787,7 +789,8 @@ data class BookingRequest(
                 attendeePackageName = data["attendeePackageName"] as? String,
                 attendeePackagePriceUsd = (data["attendeePackagePriceUsd"] as? Number)?.toDouble() ?: 0.0,
                 isDemo = data["isDemo"] as? Boolean ?: (docId.startsWith("demo-") || docId.startsWith("DEMO-")),
-                lastPriceChange = (data["lastPriceChange"] as? Map<*, *>)?.let { BookingPriceChange.fromFirestoreMap(it) }
+                lastPriceChange = (data["lastPriceChange"] as? Map<*, *>)?.let { BookingPriceChange.fromFirestoreMap(it) },
+                priceChanges = (data["priceChanges"] as? List<*>).orEmpty().mapNotNull { c -> (c as? Map<*, *>)?.let { BookingPriceChange.fromFirestoreMap(it) } }
             )
         }
     }
@@ -845,7 +848,9 @@ data class BookingPriceChange(
     val oldTotal: Double = 0.0,
     val newTotal: Double = 0.0,
     /** ISO date the new price applies from; blank when this booking's current total didn't change. */
-    val effectiveFrom: String = ""
+    val effectiveFrom: String = "",
+    /** Which slot changed ("SHIFT|MORNING"); blank in records from before 2027. */
+    val slotKey: String = ""
 ) {
     val changedTotal: Boolean get() = mode != PriceChangeMode.KEEP && newTotal != oldTotal
 
@@ -858,7 +863,8 @@ data class BookingPriceChange(
             mode = runCatching { PriceChangeMode.valueOf(data["mode"] as? String ?: "") }.getOrDefault(PriceChangeMode.KEEP),
             oldTotal = (data["oldTotal"] as? Number)?.toDouble() ?: 0.0,
             newTotal = (data["newTotal"] as? Number)?.toDouble() ?: 0.0,
-            effectiveFrom = data["effectiveFrom"] as? String ?: ""
+            effectiveFrom = data["effectiveFrom"] as? String ?: "",
+            slotKey = data["slotKey"] as? String ?: ""
         )
     }
 }
@@ -1005,6 +1011,11 @@ data class SpaceListing(
     // A sales agent prepared this draft for the host (`preparedByAgent`, written only by salesAdapter B4) and the host has not
     // published it yet (`approvedByHostAt` absent). Read-only: never in toFirestoreMap, so a save can't send it (rules refuse it).
     val awaitsHostApproval: Boolean = false,
+    // When the host last asked for the Verified badge; the server sets it on a request and clears it on the admin's decision, so a
+    // declined listing (document still there) is not "pending" any more. Read-only, like awaitsHostApproval.
+    val verificationRequestedAt: Long? = null,
+    // ProHost hid this listing (`adminHidden`, set by an admin): the rules refuse the host's Resume. Read-only.
+    val isHiddenByAdmin: Boolean = false,
     val imageUrls: List<String> = emptyList(),
     val videoTourDurationSec: Int = 10,
     val baseMonthlyRateUsd: Double = 450.0,
@@ -1315,6 +1326,8 @@ data class SpaceListing(
                 isActiveSubscription = data["isActiveSubscription"] as? Boolean ?: true,
                 isOwnerSuspended = data["isOwnerSuspended"] as? Boolean ?: false,
                 awaitsHostApproval = data["preparedByAgent"] is Map<*, *> && data["approvedByHostAt"] == null,
+                verificationRequestedAt = (data["verificationRequestedAt"] as? Number)?.toLong(),
+                isHiddenByAdmin = data["adminHidden"] as? Boolean ?: false,
                 isOwnerPackageLapsed = data["isOwnerPackageLapsed"] as? Boolean ?: false,
                 imageUrls = (data["imageUrls"] as? List<*>)?.mapNotNull { it as? String } ?: emptyList(),
                 videoTourDurationSec = (data["videoTourDurationSec"] as? Number)?.toInt() ?: 10,
@@ -1488,6 +1501,8 @@ data class AppUser(
     val savedSpaceIds: List<String> = emptyList(),
     /** People this user blocked (server-written; read only here, never sent back). */
     val blockedUserIds: List<String> = emptyList(),
+    /** Profile > Notifications: no news about ProHost (server `push.ts`, `announcement`). Written on its own, so [toFirestoreMap] leaves it out. */
+    val announcementsOff: Boolean = false,
     // Server-only — set by Firebase Auth natively via email link; a client write would
     // let anyone claim email-verified status without clicking the link.
     val emailVerified: Boolean = false,
@@ -1573,6 +1588,7 @@ data class AppUser(
                 activeListingCount = (data["activeListingCount"] as? Number)?.toInt() ?: 0,
                 savedSpaceIds = (data["savedSpaceIds"] as? List<*>)?.filterIsInstance<String>() ?: emptyList(),
                 blockedUserIds = (data["blockedUserIds"] as? List<*>)?.filterIsInstance<String>() ?: emptyList(),
+                announcementsOff = data["announcementsOff"] == true,
                 emailVerified = data["emailVerified"] as? Boolean ?: false,
                 isDemo = data["isDemo"] as? Boolean ?: (docId.startsWith("demo-") || docId.startsWith("DEMO-") || (data["email"] as? String)?.startsWith("demo.") == true)
             )

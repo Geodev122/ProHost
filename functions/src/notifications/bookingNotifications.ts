@@ -1,3 +1,5 @@
+import { STALE_REASON } from "../bookings/expireStaleRequests";
+import { cancellationReason, systemReason } from "./reasonTexts";
 import { logger } from "firebase-functions/v2";
 import { onDocumentCreated, onDocumentUpdated } from "firebase-functions/v2/firestore";
 import { getFirestore } from "firebase-admin/firestore";
@@ -202,12 +204,18 @@ export const onBookingRequestStatusChanged = onDocumentUpdated(
         }
       } catch (_) { /* email is best-effort */ }
     } else if (after.status === "REJECTED") {
+      // Closed by expireStaleRequests: the host did get this request and never answered.
+      const stale = after.rejectedBySystem === true && after.rejectionReason === STALE_REASON;
       await sendPushToUser(
         after.practitionerId,
-        after.rejectedBySystem ? tr("Booking Request Not Sent", "لم يُرسَل طلب الحجز") : tr("Booking Request Declined", "رُفض طلب الحجز"),
+        stale ? tr("Booking Request Expired", "انتهت مهلة طلب الحجز")
+          : after.rejectedBySystem ? tr("Booking Request Not Sent", "لم يُرسَل طلب الحجز") : tr("Booking Request Declined", "رُفض طلب الحجز"),
         after.rejectedBySystem
-          ? tr(`Your request for "${after.spaceTitle ?? "the workspace"}" couldn't be sent: ${after.rejectionReason ?? "please try again."}`,
-            `تعذّر إرسال طلبك لحجز «${after.spaceTitle ?? "المساحة"}»: ${after.rejectionReason ?? "يرجى المحاولة مرة أخرى."}`)
+          ? stale
+            ? tr(`The dates you asked for at "${after.spaceTitle ?? "the workspace"}" passed without an answer from the host, so the request is closed.`,
+              `مضت التواريخ التي طلبتها في «${after.spaceTitle ?? "المساحة"}» من دون ردّ من المضيف، فأُغلق الطلب.`)
+            : tr(`Your request for "${after.spaceTitle ?? "the workspace"}" couldn't be sent: ${systemReason(after.rejectionReason, "en") ?? "please try again"}.`,
+              `تعذّر إرسال طلبك لحجز «${after.spaceTitle ?? "المساحة"}»: ${systemReason(after.rejectionReason, "ar") ?? "يرجى المحاولة مرة أخرى"}.`)
           : tr(`${after.ownerName ?? "The host"} declined your request for "${after.spaceTitle ?? "the workspace"}"${after.rejectionReason ? `: ${after.rejectionReason}` : "."}`,
             `رفض ${after.ownerName ?? "المضيف"} طلبك لحجز «${after.spaceTitle ?? "المساحة"}»${after.rejectionReason ? `: ${after.rejectionReason}` : "."}`),
         {
@@ -243,6 +251,9 @@ export const onBookingRequestStatusChanged = onDocumentUpdated(
     } else if (after.status === "CANCELLED" && after.supersededBy) {
       // Replaced by an accepted edit (bookingConflictGuard): the specialist just got the edit
       // confirmed and the host accepted it — nothing to announce.
+      return;
+    } else if (after.status === "CANCELLED" && after.listingDeleted === true) {
+      // The listing is gone (listingDeleteCleanup): that function tells the specialist, once; the host deleted it.
       return;
     } else if (after.status === "CANCELLED" && before.status === "PENDING") {
       // A request withdrawn before the host answered: the host's queue changes, tell them.
@@ -290,15 +301,15 @@ export const onBookingRequestStatusChanged = onDocumentUpdated(
       const initiatorLabel = cancelledByHost ? (after.ownerName ?? "The host") : (after.practitionerName ?? "The specialist");
       const initiatorLabelAr = cancelledByHost ? (after.ownerName ?? "المضيف") : (after.practitionerName ?? "الأخصائي");
       const targetTab = cancelledByHost ? "pro_rentals" : "owner_progress";
-      const reason = after.cancellationReasonCode ?
-        ` (${String(after.cancellationReasonCode).replace(/_/g, " ").toLowerCase()})` : "";
+      const reason = cancellationReason(after.cancellationReasonCode, after.cancellationNote, "en");
+      const reasonAr = cancellationReason(after.cancellationReasonCode, after.cancellationNote, "ar");
       if (after.cancelledByRole === "ADMIN") {
         // An admin ended it: both sides hear about it.
         for (const [uid, tab] of [[after.practitionerId, "pro_rentals"], [after.ownerId, "owner_progress"]] as const) {
           if (typeof uid === "string" && uid) {
             await sendPushToUser(uid, tr("Booking Cancelled", "أُلغي الحجز"),
               tr(`An administrator ended the accepted booking for "${after.spaceTitle ?? "the workspace"}"${reason}.`,
-                `أنهى أحد المشرفين الحجز المقبول لـ«${after.spaceTitle ?? "المساحة"}»${reason}.`),
+                `أنهى أحد المشرفين الحجز المقبول لـ«${after.spaceTitle ?? "المساحة"}»${reasonAr}.`),
               { category: "BOOKING_UPDATE", targetTab: tab, bookingId: event.params.bookingId });
           }
         }
@@ -308,7 +319,7 @@ export const onBookingRequestStatusChanged = onDocumentUpdated(
         recipientId,
         tr("Booking Cancelled", "أُلغي الحجز"),
         tr(`${initiatorLabel} ended the accepted booking for "${after.spaceTitle ?? "the workspace"}" early${reason}.`,
-          `أنهى ${initiatorLabelAr} الحجز المقبول لـ«${after.spaceTitle ?? "المساحة"}» قبل موعده${reason}.`),
+          `أنهى ${initiatorLabelAr} الحجز المقبول لـ«${after.spaceTitle ?? "المساحة"}» قبل موعده${reasonAr}.`),
         {
           category: "BOOKING_UPDATE",
           targetTab,

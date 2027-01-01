@@ -29,9 +29,11 @@ import com.example.ui.components.ChangePriceSheet
 import com.example.ui.components.EditListingDialog
 import com.example.ui.components.ProSectionHeader
 import com.example.ui.components.ProSurfaceCard
+import com.example.ui.components.formatUsd
 import com.example.ui.theme.*
-import com.example.ui.util.RentableSlot
+import com.example.ui.util.BookingTerms
 import com.example.ui.util.DateLabels
+import com.example.ui.util.DateSlots
 import com.example.ui.util.IsoDate
 import com.example.ui.util.SpaceCalculationUtils
 import com.example.ui.viewmodel.ProHostViewModel
@@ -49,6 +51,7 @@ import com.example.shared.resources.no_active_or_upcoming_term_configured
 import com.example.shared.resources.no_monthly_pricing_configured
 import com.example.shared.resources.no_slots_configured
 import com.example.shared.resources.no_slots_configured_yet
+import com.example.shared.resources.no_times_next_7_days
 import com.example.shared.resources.occupancy
 import com.example.shared.resources.pause_listing
 import com.example.shared.resources.resume_listing
@@ -59,6 +62,7 @@ import com.example.shared.resources.x_of_x_x_booked
 import com.example.shared.resources.x_rentable_divisions
 import com.example.shared.resources.yield_this_month
 import com.example.ui.util.appString
+import com.example.ui.util.monthYear
 import com.example.ui.util.sharedText
 
 private data class DivisionInfo(
@@ -89,7 +93,8 @@ private data class DivisionInfo(
 fun ManageListingScreen(
     space: SpaceListing,
     viewModel: ProHostViewModel,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onOpenSubscriptions: (() -> Unit)? = null
 ) {
     val isLoading by viewModel.isRestoringSession.collectAsState()
     val allSpaces by viewModel.spaces.collectAsState()
@@ -116,7 +121,7 @@ fun ManageListingScreen(
     // Edit opens the same wizard as My Listings › Edit, so both places change the listing the same way.
     var showEdit by remember { mutableStateOf(false) }
     if (showEdit) {
-        EditListingDialog(space = liveSpace, viewModel = viewModel, onDone = { showEdit = false })
+        EditListingDialog(space = liveSpace, viewModel = viewModel, onDone = { showEdit = false }, onOpenSubscriptions = onOpenSubscriptions)
     }
     if (showChangePrice) {
         ChangePriceSheet(viewModel = viewModel, onDismiss = { showChangePrice = false }, initialSpaceId = liveSpace.id)
@@ -260,11 +265,11 @@ private fun DivisionPerformanceCard(
     val cells = remember(division, acceptedBookings) { occupancyCells(division, spaceId, acceptedBookings) }
     val rentedCount = cells.count { it }
     val occupancyPct = if (cells.isEmpty()) 0 else (rentedCount * 100) / cells.size
-    val unitWord = if (division.pricing.strategyType == RentalStrategyType.MONTHLY) "months" else sharedText("slots_this_week")
+    val unitWord = if (division.pricing.strategyType == RentalStrategyType.MONTHLY) sharedText("months_unit") else sharedText("slots_this_week")
 
     // Real revenue booked this calendar month vs last, scoped to this exact
     // division — the only timestamp every strategy's ACCEPTED booking always
-    // carries is createdAt, so "this month's yield" means bookings closed this
+    // carries is its review time (HostStats.confirmedAt), so "this month's yield" means bookings closed this
     // month, not necessarily rental periods falling inside it (Monthly/Hourly
     // bookings have no calendar-date range at all to compare against instead).
     val divisionBookings = remember(acceptedBookings, division.id, isWholeSpace) {
@@ -272,9 +277,9 @@ private fun DivisionPerformanceCard(
     }
     val (thisMonthYield, lastMonthYield) = remember(divisionBookings) {
         val (startOfThisMonth, startOfLastMonth) = com.example.ui.util.MonthBoundaries.manage(com.example.util.nowMillis())
-        val thisMonth = divisionBookings.filter { it.createdAt >= startOfThisMonth }.sumOf { it.totalAmountUsd }
+        val thisMonth = divisionBookings.filter { com.example.ui.util.HostStats.confirmedAt(it) >= startOfThisMonth }.sumOf { it.totalAmountUsd }
         val lastMonth = divisionBookings.filter {
-            it.createdAt >= startOfLastMonth && it.createdAt < startOfThisMonth
+            com.example.ui.util.HostStats.confirmedAt(it) >= startOfLastMonth && com.example.ui.util.HostStats.confirmedAt(it) < startOfThisMonth
         }.sumOf { it.totalAmountUsd }
         thisMonth to lastMonth
     }
@@ -330,7 +335,12 @@ private fun DivisionPerformanceCard(
                             }
                         )
                         Text(
-                            if (cells.isEmpty()) appString(Res.string.no_slots_configured) else appString(Res.string.x_of_x_x_booked, rentedCount, cells.size, unitWord),
+                            when {
+                                cells.isNotEmpty() -> appString(Res.string.x_of_x_x_booked, rentedCount, cells.size, unitWord)
+                                division.pricing.strategyType != RentalStrategyType.MONTHLY && division.pricing.hasRealPrice() ->
+                                    appString(Res.string.no_times_next_7_days)
+                                else -> appString(Res.string.no_slots_configured)
+                            },
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -397,11 +407,8 @@ private fun DivisionAvailabilityTable(
     }
 }
 
-private data class MonthCell(val label: String, val isRented: Boolean, val priceUsd: Double)
-
-private val MONTH_NAMES = listOf(
-    "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
-)
+/** A month the host rents, booked or free. */
+data class MonthCell(val label: String, val isRented: Boolean, val priceUsd: Double)
 
 @Composable
 private fun MonthlyAvailabilityTable(
@@ -449,15 +456,15 @@ private fun MonthlyAvailabilityTable(
             ) {
                 Text(cell.label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold,
                     color = onOccupancyColor(cell.isRented), modifier = Modifier.weight(1f))
-                Text("$${cell.priceUsd.toInt()}${SpaceCalculationUtils.strategyUnitLabel(RentalStrategyType.MONTHLY)}",
+                Text("${formatUsd(cell.priceUsd)}${SpaceCalculationUtils.strategyUnitLabel(RentalStrategyType.MONTHLY)}",
                     style = MaterialTheme.typography.labelSmall, color = onOccupancyColor(cell.isRented))
             }
         }
     }
 }
 
-/** The monthly term's months (a rolling 12 for an open-ended term), each booked or free. */
-private fun monthlyCells(config: MonthlyConfig, divisionBookings: List<RentalBookingRequest>): List<MonthCell> {
+/** The months of the monthly term the host rents (a rolling 12 for an open-ended term), booked or free; excluded months are left out. */
+fun monthlyCells(config: MonthlyConfig, divisionBookings: List<RentalBookingRequest>): List<MonthCell> {
     val rows = mutableListOf<Pair<Int, Int>>()
     var m = config.fromMonth
     var y = config.fromYear
@@ -486,65 +493,43 @@ private fun monthlyCells(config: MonthlyConfig, divisionBookings: List<RentalBoo
             guard++
         }
     }
-    return rows.map { (mm, yy) ->
-        val isExcluded = config.excludedRanges.any { r ->
-            (yy > r.fromYear || (yy == r.fromYear && mm >= r.fromMonth)) &&
-                (yy < r.toYear || (yy == r.toYear && mm <= r.toMonth))
-        }
-        val isRented = !isExcluded && divisionBookings.any { b -> monthIsWithinBooking(b, mm, yy) }
+    return rows.filter { (mm, yy) -> DateSlots.monthOffered(config, yy, mm) }.map { (mm, yy) ->
         MonthCell(
-            label = "${MONTH_NAMES[mm - 1]} $yy",
-            isRented = isRented,
+            label = monthYear(mm, yy),
+            isRented = divisionBookings.any { b -> touchesMonth(b, mm, yy) },
             priceUsd = config.rateUsd
         )
     }
 }
 
-/** Whether calendar month [mm]/[yy] falls inside [booking]'s real term
- *  (its startDate through startDate + durationMonths, exclusive) — the only
- *  place a FULL_MONTH booking's occupied months are derived, since neither
- *  the booking nor the slot model tracks month occupancy directly. */
-private fun monthIsWithinBooking(booking: RentalBookingRequest, mm: Int, yy: Int): Boolean {
-    val parts = booking.startDate.trim().split("-").mapNotNull { it.toIntOrNull() }
-    if (parts.size < 2) return false
-    val startYear = parts[0]
-    val startMonth = parts[1]
-    val startIndex = startYear * 12 + (startMonth - 1)
-    val endIndexExclusive = startIndex + booking.durationMonths.coerceAtLeast(1)
-    val targetIndex = yy * 12 + (mm - 1)
-    return targetIndex in startIndex until endIndexExclusive
+/**
+ * Whether [booking]'s term has at least one day in the calendar month [mm]/[yy]: 15 Dec to 14 Jan takes December and January. A
+ * booking with no readable term counts as ongoing, like in the booking sheet (DateSlots.monthlyProblem).
+ */
+private fun touchesMonth(booking: RentalBookingRequest, mm: Int, yy: Int): Boolean {
+    val term = BookingTerms.bookingTerm(booking) ?: return true
+    val first = IsoDate.dateOrNull(yy, mm, 1) ?: return false
+    return term.first < IsoDate.firstOfNextMonth(first).toString() && term.second > first.toString()
 }
 
-/** One upcoming calendar day of a weekly-strategy division: its date, label and slots. */
-private data class DayRow(val isoDate: String, val label: String, val slots: List<RentableSlot>)
+/** One upcoming calendar day of a weekly-strategy division: its date, label and slots (each free or taken). */
+data class DayRow(val isoDate: String, val label: String, val slots: List<DateSlots.Slot>)
 
-/** The next 7 days (today first) with the division's slots for each weekday. */
-private fun upcomingDays(division: DivisionInfo): List<DayRow> {
-    val slotsByDay = SpaceCalculationUtils.buildBookableSlots(division.pricing, division.schedule, division.id, division.name)
-        .groupBy { it.day }
-    var date = IsoDate.todayDate()
-    return (0 until 7).map {
-        val row = DayRow(
-            isoDate = date.toString(),
-            label = DateLabels.dayLabel(date),
-            slots = slotsByDay[IsoDate.dayAbbreviation(date)].orEmpty().sortedBy { s -> s.startTime }
-        )
-        date = IsoDate.nextDay(date)
-        row
-    }.filter { it.slots.isNotEmpty() }
-}
+/** This division's own bookings (a whole place's name no division). */
+private fun bookingsOf(divisionId: String, spaceId: String, accepted: List<RentalBookingRequest>): List<RentalBookingRequest> =
+    accepted.filter { it.spaceId == spaceId && (it.subdivisionId?.takeIf { id -> id.isNotBlank() } ?: spaceId) == divisionId }
 
 /**
- * Whether [slot] is taken on [isoDate]: the shared per-date rule
- * (SpaceCalculationUtils.isCalendarDateLocked — specific dates, recurring weekdays, full
- * month) limited to bookings whose term covers that date, so past bookings stop counting.
+ * The next 7 days (today first) with the slots offered on each, by the booking sheet's own rules (DateSlots), so a closed date or an
+ * hour without a price never shows as free. Days that offer nothing are left out.
  */
-private fun isBookedOn(slot: RentableSlot, isoDate: String, spaceId: String, accepted: List<RentalBookingRequest>): Boolean =
-    SpaceCalculationUtils.isCalendarDateLocked(slot, isoDate, spaceId, accepted.filter { bookingCoversDate(it, isoDate) })
-
-/** The one rule for "does this booking's term cover that date" lives in SpaceCalculationUtils (it was duplicated here). */
-private fun bookingCoversDate(booking: RentalBookingRequest, isoDate: String): Boolean =
-    SpaceCalculationUtils.bookingCoversDate(booking, isoDate)
+fun upcomingDays(
+    pricing: RentalPricingConfig, schedule: SpaceOperatingSchedule, closedDates: List<String>,
+    bookings: List<RentalBookingRequest>, today: kotlinx.datetime.LocalDate = IsoDate.todayDate()
+): List<DayRow> = (0 until 7).map { IsoDate.plusDays(today, it) }.mapNotNull { date ->
+    val slots = DateSlots.dayView(date.toString(), today.toString(), pricing, schedule, closedDates, bookings).slots
+    if (slots.isEmpty()) null else DayRow(date.toString(), DateLabels.dayLabel(date), slots.sortedBy { it.startHour })
+}
 
 /** Booked/free for every cell the availability table shows (used by the performance card). */
 private fun occupancyCells(division: DivisionInfo, spaceId: String, accepted: List<RentalBookingRequest>): List<Boolean> =
@@ -554,7 +539,8 @@ private fun occupancyCells(division: DivisionInfo, spaceId: String, accepted: Li
             it.formula.type == RentalFormulaType.FULL_MONTH && (it.subdivisionId ?: spaceId) == division.id
         }).map { it.isRented }
     } else {
-        upcomingDays(division).flatMap { day -> day.slots.map { isBookedOn(it, day.isoDate, spaceId, accepted) } }
+        upcomingDays(division.pricing, division.schedule, division.closedDates, bookingsOf(division.id, spaceId, accepted))
+            .flatMap { day -> day.slots.map { it.taken } }
     }
 
 @Composable
@@ -584,10 +570,13 @@ private fun WeeklyAvailabilityTable(
     spaceId: String,
     acceptedBookings: List<RentalBookingRequest>
 ) {
-    val days = remember(division) { upcomingDays(division) }
+    val days = remember(division, spaceId, acceptedBookings) {
+        upcomingDays(division.pricing, division.schedule, division.closedDates, bookingsOf(division.id, spaceId, acceptedBookings))
+    }
 
     if (days.isEmpty()) {
-        Text(appString(Res.string.no_slots_configured_yet), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // Priced but nothing this week (a closed week): "no slots configured" would be wrong.
+        Text(appString(if (division.pricing.hasRealPrice()) Res.string.no_times_next_7_days else Res.string.no_slots_configured_yet), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         return
     }
 
@@ -616,12 +605,7 @@ private fun WeeklyAvailabilityTable(
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
                     day.slots.forEach { slot ->
-                        AvailabilitySlotCell(
-                            slot = slot,
-                            booked = remember(slot, day.isoDate, acceptedBookings) {
-                                isBookedOn(slot, day.isoDate, spaceId, acceptedBookings)
-                            }
-                        )
+                        AvailabilitySlotCell(slot = slot, strategy = division.pricing.strategyType)
                     }
                 }
             }
@@ -631,13 +615,16 @@ private fun WeeklyAvailabilityTable(
 
 /** A slot as one soft-filled cell: green when free, red when booked (no status words). */
 @Composable
-private fun AvailabilitySlotCell(slot: RentableSlot, booked: Boolean) {
-    val price = slot.pricesByRecurrence[com.example.ui.util.BookingRecurrence.FLAT] ?: 0.0
-    val timingLabel = when (slot.strategyType) {
-        RentalStrategyType.SHIFT_BASED -> slot.groupLabel.substringAfter("• ")
+private fun AvailabilitySlotCell(slot: DateSlots.Slot, strategy: RentalStrategyType) {
+    val booked = slot.taken
+    val price = slot.priceUsd
+    val timingLabel = when (strategy) {
+        RentalStrategyType.SHIFT_BASED ->
+            localizedLabel(ShiftName.entries.firstOrNull { it.name == slot.shiftName }?.displayName ?: slot.shiftName.orEmpty())
         RentalStrategyType.DAY_BASED -> sharedText("full_day")
-        else -> timeRange(slot.startTime, slot.endTime, "-")
+        else -> timeRange(hourLabel(slot.startHour), hourLabel(slot.endHour), "-")
     }
+    val stateText = sharedText(if (booked) "booked" else "available")
     // Per-attendee rooms carry a 1.0 availability marker, not a price.
     val showPrice = price > com.example.ui.util.AttendeePricing.AVAILABILITY_MARKER_PRICE
 
@@ -646,7 +633,7 @@ private fun AvailabilitySlotCell(slot: RentableSlot, booked: Boolean) {
         shape = MaterialTheme.shapes.small,
         modifier = Modifier
             .width(84.dp)
-            .semantics { contentDescription = "$timingLabel ${if (booked) "booked" else "available"}" }
+            .semantics { contentDescription = "$timingLabel $stateText" }
     ) {
         Column(
             modifier = Modifier.padding(vertical = 10.dp, horizontal = 6.dp),
@@ -655,8 +642,10 @@ private fun AvailabilitySlotCell(slot: RentableSlot, booked: Boolean) {
             Text(timingLabel, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold,
                 color = onOccupancyColor(booked), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             if (showPrice) {
-                Text("$${price.toInt()}", style = MaterialTheme.typography.labelSmall, color = onOccupancyColor(booked))
+                Text(formatUsd(price), style = MaterialTheme.typography.labelSmall, color = onOccupancyColor(booked))
             }
         }
     }
 }
+
+private fun hourLabel(hour: Int): String = hour.toString().padStart(2, '0') + ":00"

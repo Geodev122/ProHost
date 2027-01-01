@@ -146,6 +146,9 @@ the original `ig_*` collections and `app_config/instagram*`, plus an optional `i
   listings; publishing requires it), `adminHidden` + `adminHiddenPrevStatus` (server-only: admin Hide / Deactivate pauses the
   listing; Activate restores the previous status; the owner can't republish or clear it). Slots a pending or accepted booking
   uses are put back on any save (`listings/slotUsage.ts` ↔ `SlotUsage.kt`, `tests/vectors/slot-usage.json`).
+- `notice_log/{key}` (server-only): an automatic notice that was sent, `{ kind, uid, at }`; deleted with the account. `notice_places/{listingId}`
+  (server-only): when a place was first seen in Explore. `app_config/notices`: `{ on: { <name>: since millis } }`. On the profile, written by
+  the app: `listingStartedAt` (the host opened the empty wizard), `noticeLevel` (which pages a notice may open) and `announcementsOff` (no news about ProHost). See `docs/claude/data-backend.md`.
 - `booking_requests`: PENDING requests whose first day has passed are closed by `expireStaleBookingRequests` (every 6 h,
   `rejectedBySystem`); a block closes the pair's PENDING requests.
 - `schema_suggestions/{CATEGORY_slug}` (server-only): host taxonomy suggestions — `category`, `name`, `scopedToIds`, `amenityGroup`,

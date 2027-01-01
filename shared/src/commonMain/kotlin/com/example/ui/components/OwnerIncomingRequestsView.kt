@@ -42,7 +42,6 @@ import com.example.shared.resources.e_g_space_already_reserved_for_client_work
 import com.example.shared.resources.incoming_requests
 import com.example.shared.resources.message_on_whatsapp
 import com.example.shared.resources.more_options_menu
-import com.example.shared.resources.no_x_requests
 import com.example.shared.resources.optionally_share_your_space_rules_entry_in
 import com.example.shared.resources.pdf_jpg_or_png_the_specialist_can_view_thi
 import com.example.shared.resources.provide_a_note_or_scheduling_reason_for_th
@@ -55,6 +54,7 @@ import com.example.shared.resources.whatsapp
 import com.example.shared.resources.x_total
 import com.example.shared.resources.x_usd
 import com.example.shared.resources.you_can_skip_this_the_specialist_will_be_i
+import com.example.ui.util.HostStats
 import com.example.ui.util.appString
 import com.example.ui.util.sharedPlural
 import com.example.ui.util.sharedText
@@ -106,7 +106,7 @@ fun OwnerIncomingRequestsView(
                     if (pendingCount > 0) {
                         ProStatusBadge(type = ProBadgeType.CUSTOM_WARNING, customText = sharedText("x_action_needed", pendingCount))
                     } else {
-                        ProStatusBadge(type = ProBadgeType.CUSTOM_INFO, customText = sharedText("x_total_2", requests.size))
+                        ProStatusBadge(type = ProBadgeType.CUSTOM_INFO, customText = sharedText("x_total_2", HostStats.shownRequests(requests)))
                     }
                 }
             )
@@ -120,9 +120,9 @@ fun OwnerIncomingRequestsView(
             ) {
                 items(
                     listOf(
-                        "PENDING" to "Pending ($pendingCount)",
-                        "ACCEPTED" to "Accepted ($acceptedCount)",
-                        "REJECTED" to "Declined ($rejectedCount)"
+                        "PENDING" to sharedText("pending_x", pendingCount),
+                        "ACCEPTED" to sharedText("requests_accepted_x", acceptedCount),
+                        "REJECTED" to sharedText("requests_declined_x", rejectedCount)
                     )
                 ) { (filterKey, label) ->
                     val isSelected = selectedFilter == filterKey
@@ -173,7 +173,13 @@ fun OwnerIncomingRequestsView(
                 }
             } else if (filteredRequests.isEmpty()) {
                 ProEmptyState(
-                    title = appString(Res.string.no_x_requests, selectedFilter.lowercase().replaceFirstChar { it.uppercase() }),
+                    title = sharedText(
+                        when (selectedFilter) {
+                            "ACCEPTED" -> "no_accepted_requests"
+                            "REJECTED" -> "no_declined_requests"
+                            else -> "no_pending_requests"
+                        }
+                    ),
                     description = if (selectedFilter == "PENDING") {
                         sharedText("all_incoming_booking_requests_are_processe")
                     } else {
@@ -253,7 +259,7 @@ fun OwnerIncomingRequestsView(
                     onClick = {
                         val reqId = rejectingRequestId
                         if (reqId != null) {
-                            viewModel.rejectBookingRequest(reqId, rejectionReasonInput.ifBlank { sharedText("declined_by_space_owner") })
+                            viewModel.rejectBookingRequest(reqId, rejectionReasonInput.trim().ifBlank { null })
                         }
                         rejectingRequestId = null
                     },
@@ -357,7 +363,7 @@ fun OwnerBookingRequestCard(
                 )
                 val attendeeLine = com.example.ui.util.AttendeePricing.bookingSummary(request)
                 Text(
-                    text = if (attendeeLine != null) appString(Res.string.x_total, attendeeLine) else appString(Res.string.x_usd, request.totalAmountUsd.toInt()),
+                    text = if (attendeeLine != null) appString(Res.string.x_total, attendeeLine) else appString(Res.string.x_usd, com.example.util.NumberFormats.plainAmount(request.totalAmountUsd)),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold
@@ -397,7 +403,7 @@ fun OwnerRequestDetailSheet(
     // Report / Block the person who sent the request (three-dot menu in the header); null hides it.
     viewModel: ProHostViewModel? = null
 ) {
-    val formattedTime = remember(request.createdAt) { com.example.ui.util.IsoDate.usShortDateTime(request.createdAt) }
+    val formattedTime = remember(request.createdAt) { com.example.ui.util.AppDates.dateTime(request.createdAt) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val attendeeLine = com.example.ui.util.AttendeePricing.bookingSummary(request)
     val chosenDays = request.selectedDays.takeIf { it.isNotEmpty() } ?: request.formula.daysOfWeek
@@ -441,7 +447,7 @@ fun OwnerRequestDetailSheet(
             ProMemberAvatar(
                 name = request.practitionerName,
                 specialty = request.practitionerSpecialty,
-                isVerified = true,
+                isVerified = false, // the app checks nobody's identity, so it must not say it did
                 size = 44.dp
             )
             if (!request.replacesBookingId.isNullOrBlank() && request.status == BookingRequestStatus.PENDING) {
@@ -474,7 +480,7 @@ fun OwnerRequestDetailSheet(
                 ?: "${chosenDays.joinToString(", ") { localizedLabel(it) }} · \u2066$chosenHours\u2069${if (request.selectedShift.isNotBlank()) " · ${localizedLabel(request.selectedShift)}" else ""}")
             // Start and duration in the request's own unit (hours / shifts / days; months only for monthly rooms).
             DetailRow(Icons.Default.CalendarToday, sharedText("start_date"), "${com.example.ui.util.BookingTiming.start(request)} · ${com.example.ui.util.BookingTiming.duration(request)}")
-            DetailRow(Icons.Default.AttachMoney, sharedText("total"), "\u2066${formatUsd(request.totalAmountUsd)} USD\u2069${if (attendeeLine != null) " · $attendeeLine" else ""}")
+            DetailRow(Icons.Default.AttachMoney, sharedText("total"), "\u2066${formatUsd(request.totalAmountUsd)}\u2069${if (attendeeLine != null) " · $attendeeLine" else ""}")
             request.lastPriceChange?.let { PriceChangeNote(it, Modifier.fillMaxWidth()) }
             DetailRow(Icons.Default.Schedule, sharedText("submitted"), formattedTime)
             if (request.clinicalNotes.isNotBlank()) DetailRow(Icons.AutoMirrored.Filled.Notes, sharedText("notes"), request.clinicalNotes)
@@ -483,7 +489,7 @@ fun OwnerRequestDetailSheet(
             if (request.status == BookingRequestStatus.REJECTED && !rejectionReason.isNullOrBlank()) {
                 Surface(color = MaterialTheme.colorScheme.errorContainer, shape = MaterialTheme.shapes.small) {
                     Text(
-                        text = appString(Res.string.declined_x, rejectionReason),
+                        text = appString(Res.string.declined_x, localizedLabel(rejectionReason)),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.padding(8.dp)

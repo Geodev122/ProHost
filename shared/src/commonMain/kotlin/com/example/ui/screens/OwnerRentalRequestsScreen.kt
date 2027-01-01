@@ -19,8 +19,10 @@ import com.example.ui.theme.Spacing
 import com.example.ui.viewmodel.ProHostViewModel
 import com.example.shared.resources.Res
 import com.example.shared.resources.no_rental_requests
-import com.example.shared.resources.x_total_requests
+import com.example.shared.resources.total_requests_count
 import com.example.shared.resources.you_have_no_incoming_rental_requests_yet_p
+import com.example.ui.util.HostStats
+import com.example.ui.util.appPlural
 import com.example.ui.util.appString
 
 @Composable
@@ -98,7 +100,7 @@ fun OwnerRentalRequestsScreenContent(
                 ) {
                     Icon(Icons.Default.Inbox, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                     Text(
-                        text = appString(Res.string.x_total_requests, incomingRequests.size),
+                        text = HostStats.shownRequests(incomingRequests).let { appPlural(Res.plurals.total_requests_count, it, it) },
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onPrimaryContainer

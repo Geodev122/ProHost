@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { findConflict } from "./bookingConflictGuard";
+import * as fs from "node:fs";
+import * as path from "node:path";
+import { BookingDoc, findConflict } from "./bookingConflictGuard";
 import { occupancyFields } from "./occupancyProjection";
 
 const slot = (date: string, startHour: number, endHour: number) => ({ date, key: String(startHour), startHour, endHour, priceUsd: 12 });
@@ -37,4 +39,38 @@ test("the occupancy projection carries the dated slots without person or price",
   assert.deepEqual(f.bookedSlots, [{ date: "2026-11-17", key: "10", startHour: 10, endHour: 11 }]);
   assert.equal(JSON.stringify(f).includes("Omar"), false);
   assert.deepEqual(occupancyFields({ spaceId: "s1" }).bookedSlots, []);
+});
+
+// The same pairs the app's accept check runs (AcceptConflictVectorsTest.kt): a host must never be refused a booking the server takes,
+// nor offered one it refuses. Written here when UPDATE_VECTORS=1, compared otherwise. Far dates: nothing in it has ended.
+test("accepting a booking: shared pairs", () => {
+  const room = { spaceId: "s1", subdivisionId: "r1", status: "ACCEPTED", ownerId: "h", practitionerId: "p" };
+  const hours = (date: string, ...list: number[]) => ({
+    ...room, formula: { type: "HOURLY", startHour: `${String(list[0]).padStart(2, "0")}:00`, endHour: `${String(list[list.length - 1] + 1).padStart(2, "0")}:00` },
+    bookedSlots: list.map((h) => slot(date, h, h + 1)), selectedCalendarDates: [date], startDate: date, dateModel: 1,
+  });
+  const days = (...dates: string[]) => ({
+    ...room, formula: { type: "HOURLY", startHour: "09:00", endHour: "18:00" }, bookedSlots: dates.map((d) => slot(d, 9, 18)),
+    selectedCalendarDates: dates, startDate: dates[0], dateModel: 1,
+  });
+  const month = (start: string, months: number) => ({ ...room, formula: { type: "FULL_MONTH" }, startDate: start, durationMonths: months });
+  const pairs: Array<[string, Record<string, unknown>, Record<string, unknown>, boolean]> = [
+    ["an hour between two booked hours is free", hours("2096-11-20", 12), hours("2096-11-20", 9, 15), false],
+    ["the same hour clashes", hours("2096-11-20", 15), hours("2096-11-20", 9, 15), true],
+    ["a month between two booked days is free", month("2096-12-01", 1), days("2096-11-20", "2097-01-10"), false],
+    ["a month over a booked day clashes", month("2097-01-01", 1), days("2096-11-20", "2097-01-10"), true],
+    ["a day inside a rented month clashes", days("2096-12-10"), month("2096-12-01", 1), true],
+    ["a day after a rented month is free", days("2097-01-01"), month("2096-12-01", 1), false],
+    ["two months that touch are free", month("2097-01-01", 1), month("2096-12-01", 1), false],
+    ["two months that cross clash", month("2096-12-15", 1), month("2096-12-01", 1), true],
+    ["another room is free", { ...hours("2096-11-20", 9), subdivisionId: "r2" }, hours("2096-11-20", 9), false],
+  ];
+  const cases = pairs.map(([name, candidate, held, clash]) => {
+    assert.equal(findConflict("b", candidate as BookingDoc, [{ id: "a", data: held as BookingDoc }], TODAY)?.id === "a", clash, name);
+    return { name, candidate, held, clash };
+  });
+  const file = path.resolve(__dirname, "../../../tests/vectors/accept-conflicts.json");
+  const doc = { description: "Whether accepting `candidate` clashes with the accepted booking `held`. Generated from functions/src/bookings/bookingConflictGuard.ts (UPDATE_VECTORS=1 npm test); SpaceCalculationUtils.findAcceptConflict must say the same.", cases };
+  if (process.env.UPDATE_VECTORS === "1" || !fs.existsSync(file)) fs.writeFileSync(file, JSON.stringify(doc, null, 1) + "\n");
+  assert.deepEqual(JSON.parse(fs.readFileSync(file, "utf8")), JSON.parse(JSON.stringify(doc)));
 });

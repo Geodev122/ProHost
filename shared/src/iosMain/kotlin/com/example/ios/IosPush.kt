@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.example.data.auth.SessionAuth
 import com.example.data.repository.ProHostRepository
+import com.example.util.LinkTarget
 import com.example.util.PushTokens
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
@@ -17,23 +18,12 @@ interface PushTokenBridge {
     fun fcmToken(completion: (String?) -> Unit)
 }
 
-/** Where a notification tap or a link should land; the shell reads it like Android's intent extras. */
-data class PushTarget(
-    val tab: String?,
-    val bookingId: String?,
-    val spaceId: String?,
-    val roomId: String? = null,
-    val emailVerified: Boolean = false,
-    /** Grows on every tap / link so the shell routes a second tap to the same screen too. */
-    val nonce: Long = 0L
-)
-
 /** Push on iOS: the token hook for the shared session code, token refreshes, and notification taps. */
 object IosPush {
     private val scope = MainScope()
 
-    /** The last tapped notification's target (snapshot state, read by `ProHostIosApp`). */
-    var pendingTarget by mutableStateOf<PushTarget?>(null)
+    /** The last tapped notification's or link's target (snapshot state, read by `ProHostIosApp`). */
+    var pendingTarget by mutableStateOf(LinkTarget())
         private set
 
     fun install(bridge: PushTokenBridge) {
@@ -66,15 +56,8 @@ object IosPush {
         )
         com.example.data.sales.PendingJoinLink.offer(route.joinToken, com.example.util.nowMillis())
         com.example.data.sales.PendingAgentCode.offer(route.agentCode, com.example.util.nowMillis())
-        if (route.listing == null && route.tab == null && !route.emailVerified) return
-        val previous = pendingTarget
-        pendingTarget = PushTarget(
-            tab = route.tab ?: previous?.tab,
-            bookingId = previous?.bookingId,
-            spaceId = route.listing?.spaceId ?: previous?.spaceId,
-            roomId = route.listing?.roomId ?: previous?.roomId,
-            emailVerified = route.emailVerified || previous?.emailVerified == true,
-            nonce = (previous?.nonce ?: 0L) + 1
+        pendingTarget = pendingTarget.next(
+            tab = route.tab, spaceId = route.listing?.spaceId, roomId = route.listing?.roomId, emailVerified = route.emailVerified
         )
     }
 
@@ -84,11 +67,6 @@ object IosPush {
         notificationId?.takeIf { it.isNotBlank() }?.let {
             com.example.data.repository.ProHostRepository.getInstance().markAlertOpenedFromTray(it)
         }
-        pendingTarget = PushTarget(
-            tab = targetTab?.takeIf { it.isNotBlank() },
-            bookingId = bookingId?.takeIf { it.isNotBlank() },
-            spaceId = spaceId?.takeIf { it.isNotBlank() },
-            nonce = (pendingTarget?.nonce ?: 0L) + 1
-        )
+        pendingTarget = pendingTarget.next(tab = targetTab, bookingId = bookingId, spaceId = spaceId)
     }
 }

@@ -20,6 +20,7 @@ export const STATIC_PAGES: ReadonlyArray<[string, string, string]> = [
   ["/coworking-space-rental", "weekly", "0.8"],
   ["/office-space-by-the-hour", "weekly", "0.8"],
   ["/privacy", "yearly", "0.3"],
+  ["/privacy-ar", "yearly", "0.3"],
   ["/terms", "yearly", "0.3"],
   ["/delete-account", "yearly", "0.2"],
 ];
@@ -42,6 +43,8 @@ function isoDay(ms: unknown): string | null {
 const ALTERNATES: Record<string, Array<[string, string]>> = {
   "/": [["en", "/"], ["ar", "/ar"], ["x-default", "/"]],
   "/ar": [["en", "/"], ["ar", "/ar"], ["x-default", "/"]],
+  "/privacy": [["en", "/privacy"], ["ar", "/privacy-ar"]],
+  "/privacy-ar": [["en", "/privacy"], ["ar", "/privacy-ar"]],
 };
 
 export function buildSitemap(listings: Array<{ id: string; updatedAt?: unknown }>, today = new Date().toISOString().slice(0, 10)): string {

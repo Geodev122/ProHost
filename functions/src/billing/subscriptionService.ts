@@ -86,6 +86,13 @@ export async function syncSubscription(
 
   let result: SyncResult;
   if (status === "PENDING") {
+    // Shown on Premium ("payment processing") after the person leaves the page; only where no plan is held, so a plan that still
+    // runs keeps its own status. The next sync replaces it: granted, or ended (removeProHost writes the status there).
+    const profileRef = db.collection("user_profiles").doc(uid);
+    const profile = (await profileRef.get()).data();
+    if (profile && !profile.ownerPackageId && profile.billingStatus !== "PENDING") {
+      await profileRef.update({ billingStatus: "PENDING", updatedAt: now });
+    }
     result = { status, subscriptionId, hasAccess: false, removed: false };
   } else if (prev?.adminRevoked === true && grantsAccess(status, sub.expiryMillis, now)) {
     // An admin revoked Pro Host for this subscription: Play still bills it, but it doesn't grant.

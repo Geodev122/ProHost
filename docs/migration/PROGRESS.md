@@ -13,6 +13,20 @@ Gate tooling in place (8 Nov 2026): `Parity Gate` workflow (build + unit tests +
 - `salesAdapter`: `joinPass`, `joinStatus`; `paperMail`: `join_code`, `join_received`, `join_accepted`, `join_declined`, and the account email's code and link.
 - Needs, in order, on the owner's yes: these functions, then the console's `salesJoin`, then the site, then the app release.
 
+### 1 Jan 2027 — Automatic notices and two announcements (owner, on a call; branch claude/app-notices, switched off, nothing sent)
+- Five reminders he picked: a request the host hasn't answered for a day, a booking that starts tomorrow (both sides), a monthly rental in its
+  last week, a place started and not published for three days, a new place in the professional's city (once a week at most). Two announcements:
+  the incentive program (everyone) and publishing a place (hosts with a plan and no published place).
+- A draft reaches the server 3 seconds after a name or an address is typed. A host who leaves before that is known by `listingStartedAt`.
+- The function needs `services.map` +1 (`sendnotices triggers`) and nothing else; no new index, no rules change (default deny covers both collections).
+
+### 1 Jan 2027 — every function of the app checked, both sides (owner; branch `claude/feature-check`, in neither store)
+- About 280 functions traced from screen to rules; faults fixed with a test each (list in `docs/OPS_LOG.md`, same day). New tests that
+  drive the real screens: `PublishFlowTest`, `PublishRefusalTest`, `BookingPageTest`, `HostPagesTest`, `TwoPhonesTest` (a host and a
+  professional over one database in memory, English and Arabic, every page opened); server: `tests/e2e/publish-payloads.test.js`.
+- Visible changes, all corrections: listing page availability and prices, reasons on My Rentals, hour and month pickers in the wizard,
+  counts on the host's pages, Arabic where English was left, iPhone dates, bell and Legal.
+
 ### 1 Jan 2027 — "Make money by referring": a request to join the incentive program (owner; on the branch, in neither store)
 - Profile page, professionals and hosts (not admins): `IncentiveProgramCard` + `IncentiveProgramSheet` (shared UI), state from the new
   callable `incentiveProgram` (`functions/src/sales/incentiveProgram.ts`, contract in `docs/SALES_API.md` "Requests to join"). The card
@@ -23,6 +37,10 @@ Gate tooling in place (8 Nov 2026): `Parity Gate` workflow (build + unit tests +
 - Owner, same day: the Ready to book / Ready to host card and every bottom sheet are no longer grey-blue; he tried a cream and
   turned it down, then picked look 4 of five: white with a navy band behind the title (`brandBandBrush()`, `ProHostSheetHeader`), the pop-ups (`ProHostDialog`) and the plan choice (`PlanTierSwitch`) too;
   dark mode gets the same band over its own dark surfaces.
+- Verified is an icon, never words (`VerifiedMark`): listing cards, the listing page and its host card, My Spaces (beside the title), the host
+  performance card and the admin tabs. Screen readers still say "Verified". The filter "Verified only" and "Earn Verified Badge" keep their words: they are actions.
+- The listing page's bottom bar is white in light mode too (it still had the grey-blue tint). The host card shows verified once, as the tick on the photo.
+- An amount names its currency once: Arabic says "1800 دولار" or "$350/مناوبة", no longer both. An account with no name yet reads "ProHost member" on its card.
 - Joining ships closed: the card needs `app_config/incentive_program.open = true` (Maintenance `incentive`), and the website's links to `/refer` wait in
   their own commit, which is reverted on opening day.
 - Host performance card: its title is no longer cut (the badge stands under the subtitle, `ProSectionHeader(trailingBelow)`) and a long tile title

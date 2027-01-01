@@ -174,11 +174,9 @@ export const expirePackages = onSchedule({ ...runAs("billing"), ...ONE_INSTANCE,
               );
             }
           );
-          try {
-            await auth.revokeRefreshTokens(uid);
-          } catch (e) {
-            logger.warn(`expirePackages: revokeRefreshTokens failed: ${(e as Error).message}`);
-          }
+          // The sign-in is kept: a plan that ends is no reason to cut the session. Revoking it left the app looking signed in while
+          // every action failed, renewing the plan included. The new role reaches the token at its next refresh, and the rules
+          // read the live role meanwhile.
           demotedCount++;
           await notifyAdminsOfSubscriptionChange(uid, "EXPIRED", {
             planId: (doc.data()?.ownerPackageId as string | undefined) ?? null,

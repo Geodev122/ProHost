@@ -41,28 +41,28 @@
         <item quantity="other">%1$d month term</item>
     </plurals>
     <plurals name="n_dates">
-        <item quantity="one">%d date</item>
-        <item quantity="other">%d dates</item>
+        <item quantity="one">%1$d date</item>
+        <item quantity="other">%1$d dates</item>
     </plurals>
     <plurals name="n_times">
-        <item quantity="one">%d time</item>
-        <item quantity="other">%d times</item>
+        <item quantity="one">%1$d time</item>
+        <item quantity="other">%1$d times</item>
     </plurals>
     <plurals name="n_months">
-        <item quantity="one">%d month</item>
-        <item quantity="other">%d months</item>
+        <item quantity="one">%1$d month</item>
+        <item quantity="other">%1$d months</item>
     </plurals>
     <plurals name="n_hours">
-        <item quantity="one">%d hour</item>
-        <item quantity="other">%d hours</item>
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
     </plurals>
     <plurals name="n_shifts">
-        <item quantity="one">%d shift</item>
-        <item quantity="other">%d shifts</item>
+        <item quantity="one">%1$d shift</item>
+        <item quantity="other">%1$d shifts</item>
     </plurals>
     <plurals name="n_days">
-        <item quantity="one">%d day</item>
-        <item quantity="other">%d days</item>
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
     </plurals>
     <plurals name="plan_n_days">
         <item quantity="one">%1$d day</item>
@@ -79,5 +79,69 @@
     <plurals name="plan_n_years">
         <item quantity="one">%1$d year</item>
         <item quantity="other">%1$d years</item>
+    </plurals>
+    <plurals name="plan_x_renews_in_days">
+        <item quantity="one">%1$s — renews in %2$d day</item>
+        <item quantity="other">%1$s — renews in %2$d days</item>
+    </plurals>
+    <plurals name="plan_x_ends_in_days">
+        <item quantity="one">%1$s — ends in %2$d day</item>
+        <item quantity="other">%1$s — ends in %2$d days</item>
+    </plurals>
+    <plurals name="active_leases_count">
+        <item quantity="one">%1$d Active Lease</item>
+        <item quantity="other">%1$d Active Leases</item>
+    </plurals>
+    <plurals name="days_left_count">
+        <item quantity="one">%1$d Day Left</item>
+        <item quantity="other">%1$d Days Left</item>
+    </plurals>
+    <plurals name="total_requests_count">
+        <item quantity="one">%1$d Total Request</item>
+        <item quantity="other">%1$d Total Requests</item>
+    </plurals>
+    <plurals name="n_people">
+        <item quantity="one">%1$s person</item>
+        <item quantity="other">%1$s people</item>
+    </plurals>
+    <plurals name="n_amenities_included">
+        <item quantity="one">%1$d amenity included</item>
+        <item quantity="other">%1$d amenities included</item>
+    </plurals>
+    <plurals name="booking_starts_in_n_days">
+        <item quantity="one">Your booking at %1$s starts in %2$d day.</item>
+        <item quantity="other">Your booking at %1$s starts in %2$d days.</item>
+    </plurals>
+    <plurals name="plan_renews_in_n_days">
+        <item quantity="one">%1$s — renews in %2$d day</item>
+        <item quantity="other">%1$s — renews in %2$d days</item>
+    </plurals>
+    <plurals name="photos_not_read">
+        <item quantity="one">%1$d photo couldn\'t be read and wasn\'t added. If it is in iCloud, connect to the internet and try again.</item>
+        <item quantity="other">%1$d photos couldn\'t be read and weren\'t added. If they are in iCloud, connect to the internet and try again.</item>
+    </plurals>
+    <plurals name="n_slots_open">
+        <item quantity="one">%1$d slot open</item>
+        <item quantity="other">%1$d slots open</item>
+    </plurals>
+    <plurals name="n_attendees">
+        <item quantity="one">%1$d attendee</item>
+        <item quantity="other">%1$d attendees</item>
+    </plurals>
+    <plurals name="n_workspaces_here">
+        <item quantity="one">%1$d workspace here</item>
+        <item quantity="other">%1$d workspaces here</item>
+    </plurals>
+    <plurals name="slots_rented_label">
+        <item quantity="one">Rented slot</item>
+        <item quantity="other">Rented slots</item>
+    </plurals>
+    <plurals name="slots_remaining_label">
+        <item quantity="one">Remaining slot</item>
+        <item quantity="other">Remaining slots</item>
+    </plurals>
+    <plurals name="delete_cancels_n_bookings">
+        <item quantity="one">This also cancels %1$d open booking, and its specialist is told.</item>
+        <item quantity="other">This also cancels %1$d open bookings, and their specialists are told.</item>
     </plurals>
 </resources>

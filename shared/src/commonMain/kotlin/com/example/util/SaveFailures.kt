@@ -1,0 +1,33 @@
+package com.example.util
+
+import kotlin.concurrent.Volatile
+
+/**
+ * Why the last write to Firestore was refused. The gateways answer only true or false (every screen is written for that), so a save
+ * that the server refuses looked like a bad connection and left no trace anywhere. The gateways note the SDK's error here; a screen
+ * that needs the difference reads it right after a `false`.
+ */
+object SaveFailures {
+    const val REFUSED = "PERMISSION_DENIED"
+
+    @Volatile
+    private var last: String? = null
+
+    /** Called by the gateways with the SDK's message: Android "PERMISSION_DENIED: …", iPhone "Missing or insufficient permissions." */
+    fun note(message: String?) { last = codeOf(message) }
+
+    /** The last noted code, once: a later failure without a note must not inherit it. */
+    fun take(): String = (last ?: "UNKNOWN").also { last = null }
+
+    fun codeOf(message: String?): String {
+        val text = message.orEmpty()
+        return when {
+            text.contains("PERMISSION_DENIED") || text.contains("insufficient permissions", ignoreCase = true) -> REFUSED
+            text.contains("UNAUTHENTICATED") -> "UNAUTHENTICATED"
+            text.contains("UNAVAILABLE") || text.contains("offline", ignoreCase = true) -> "UNAVAILABLE"
+            text.contains("INVALID_ARGUMENT") || text.contains("maximum size", ignoreCase = true) || text.contains("too large", ignoreCase = true) -> "INVALID_ARGUMENT"
+            text.contains("RESOURCE_EXHAUSTED") || text.contains("quota", ignoreCase = true) -> "RESOURCE_EXHAUSTED"
+            else -> "UNKNOWN"
+        }
+    }
+}

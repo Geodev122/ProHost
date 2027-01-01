@@ -62,6 +62,12 @@ class SlotUsageVectorsTest {
             assertEquals("$name closed dates", expected.getValue("closedDates").jsonArray.map { it.jsonPrimitive.content },
                 result.listing.schedule.closedDates.sorted())
             assertEquals("$name kept", expected.getValue("kept").jsonPrimitive.int, result.kept.size)
+            (expected["openDays"] as? JsonArray)?.let { days ->
+                assertEquals("$name open days", days.map { it.jsonPrimitive.content }, result.listing.schedule.operatingDays)
+            }
+            (expected["hours"] as? JsonPrimitive)?.takeIf { it.isString }?.let {
+                assertEquals("$name hours", it.content, "${result.listing.schedule.openingHour}-${result.listing.schedule.closingHour}")
+            }
             val indefinite = expected.getValue("monthlyIndefinite")
             if (indefinite !is JsonNull) {
                 assertEquals("$name monthly window", indefinite.jsonPrimitive.booleanOrNull, result.listing.pricing.monthly?.isIndefinite)

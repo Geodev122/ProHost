@@ -6,6 +6,7 @@ import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.daysUntil
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.offsetAt
 import kotlinx.datetime.plus
@@ -54,6 +55,9 @@ object IsoDate {
     fun addDays(iso: String, days: Int): String? = parse(iso)?.plus(days, DateTimeUnit.DAY)?.toString()
 
     fun addMonths(iso: String, months: Int): String? = parse(iso)?.plus(months, DateTimeUnit.MONTH)?.toString()
+
+    /** Calendar days from [today] to [iso] (0 = today, 1 = tomorrow, negative = past); null when it isn't a date. */
+    fun daysFromToday(iso: String, today: LocalDate = todayDate()): Int? = parse(iso.take(10))?.let { today.daysUntil(it) }
 
     /** The device's local date today, as `yyyy-MM-dd`. */
     fun todayIso(): String = todayDate().toString()

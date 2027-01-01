@@ -307,7 +307,10 @@ object SpaceCalculationUtils {
             req.spaceId == spaceId &&
             bookingScope(req, spaceId) == slot.sourceFormulaId &&
             bookingCoversDate(req, isoDate) &&
-            (req.formula.type == RentalFormulaType.FULL_MONTH ||
+            if (req.bookedSlots.isNotEmpty()) {
+                // Only the hours really booked that day; a booking of 9:00 and 15:00 leaves the hours between free.
+                DateSlots.occupiedOn(req, isoDate).any { (start, end) -> hoursOverlap(hourText(start), hourText(end), slot.startTime, slot.endTime) }
+            } else (req.formula.type == RentalFormulaType.FULL_MONTH ||
                 (hoursOverlap(req.formula.startHour, req.formula.endHour, slot.startTime, slot.endTime) &&
                     if (req.selectedCalendarDates.isNotEmpty()) {
                         isoDate in req.selectedCalendarDates
@@ -326,6 +329,7 @@ object SpaceCalculationUtils {
      * the same weekday but disjoint dates are not a conflict. When only one side
      * (or neither) has real dates, falls back to the original weekday check —
      * conservative, so a legacy weekday-forever lock is never silently bypassed.
+     * Bookings on dated slots compare those exactly ([datedClash]).
      */
     fun findAcceptConflict(
         candidate: RentalBookingRequest,
@@ -338,15 +342,31 @@ object SpaceCalculationUtils {
             !hasEnded(other) &&
             termsOverlap(other, candidate) &&
             bookingScope(other, candidate.spaceId) == bookingScope(candidate, candidate.spaceId) &&
-            (other.formula.type == RentalFormulaType.FULL_MONTH ||
+            (datedClash(other, candidate) ?: (other.formula.type == RentalFormulaType.FULL_MONTH ||
                 candidate.formula.type == RentalFormulaType.FULL_MONTH ||
                 (hoursOverlap(other.formula.startHour, other.formula.endHour, candidate.formula.startHour, candidate.formula.endHour) &&
                     if (other.selectedCalendarDates.isNotEmpty() && candidate.selectedCalendarDates.isNotEmpty()) {
                         other.selectedCalendarDates.any { it in candidate.selectedCalendarDates }
                     } else {
                         bookingDays(other).any { it in bookingDays(candidate) }
-                    }))
+                    })))
     }
+
+    /**
+     * Whether two bookings of one room clash, decided on their exact dates and hours, when at least one carries dated slots; null
+     * when neither does. Same as the server's `datedClash` (bookingConflictGuard.ts): the first and last hour of a booking say
+     * nothing about the hours between, so comparing those refused free times.
+     */
+    private fun datedClash(a: RentalBookingRequest, b: RentalBookingRequest): Boolean? {
+        val (dated, other) = when {
+            a.bookedSlots.isNotEmpty() -> a to b
+            b.bookedSlots.isNotEmpty() -> b to a
+            else -> return null
+        }
+        return dated.bookedSlots.any { s -> DateSlots.occupiedOn(other, s.date).any { it.first < s.endHour && s.startHour < it.second } }
+    }
+
+    private fun hourText(hour: Int) = hour.toString().padStart(2, '0') + ":00"
 
     data class PriceDisplay(
         val amount: Double,
@@ -358,11 +378,8 @@ object SpaceCalculationUtils {
      * whole-space formulas and subdivision pricing configs for a given workspace listing.
      */
     fun findLowestConfiguredPrice(space: SpaceListing): PriceDisplay {
+        // baseMonthlyRateUsd is a copy kept for old listings: it may be older than the real prices, so it counts only without any.
         val candidates = mutableListOf<PriceDisplay>()
-
-        if (space.baseMonthlyRateUsd > 0.0) {
-            candidates.add(PriceDisplay(space.baseMonthlyRateUsd, localizedLabel("/mo")))
-        }
 
         // A whole-space listing (no rooms) prices from its own config.
         if (space.subdivisions.isEmpty()) lowestPriceFor(space.pricing)?.let { candidates.add(it) }
@@ -383,7 +400,7 @@ object SpaceCalculationUtils {
                     rates.minOrNull()?.let { candidates.add(PriceDisplay(it, localizedLabel("/hr"))) }
                 }
                 RentalStrategyType.SHIFT_BASED -> {
-                    val shiftRates = pricing.shiftBased?.shifts?.map { it.price }?.filter { it > 0.0 } ?: emptyList()
+                    val shiftRates = pricing.shiftBased?.shifts?.filter { !it.isUnavailable }?.map { it.price }?.filter { it > 0.0 } ?: emptyList()
                     shiftRates.minOrNull()?.let { candidates.add(PriceDisplay(it, localizedLabel("/shift"))) }
                 }
                 RentalStrategyType.DAY_BASED -> {
@@ -412,7 +429,7 @@ object SpaceCalculationUtils {
         val amount = when (pricing.strategyType) {
             RentalStrategyType.MONTHLY -> pricing.monthly?.rateUsd?.takeIf { it > 0.0 }
             RentalStrategyType.HOURLY -> pricing.hourly?.cellPrices?.values?.filter { it > 0.0 }?.minOrNull()
-            RentalStrategyType.SHIFT_BASED -> pricing.shiftBased?.shifts?.map { it.price }?.filter { it > 0.0 }?.minOrNull()
+            RentalStrategyType.SHIFT_BASED -> pricing.shiftBased?.shifts?.filter { !it.isUnavailable }?.map { it.price }?.filter { it > 0.0 }?.minOrNull()
             RentalStrategyType.DAY_BASED -> pricing.dayBased?.distribution?.values?.map { it.price }?.filter { it > 0.0 }?.minOrNull()
         }
         return amount?.let { PriceDisplay(it, unit) }

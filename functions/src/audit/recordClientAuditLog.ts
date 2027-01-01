@@ -1,6 +1,9 @@
 import { HttpsError } from "firebase-functions/v2/https";
 import { onCall } from "../lib/callable";
 import { recordAuditLog } from "../lib/auditLog";
+import { getFirestore } from "firebase-admin/firestore";
+import { logger } from "firebase-functions/v2";
+import { sendPushToAdmins } from "../lib/push";
 import "../lib/admin";
 import { runAs } from "../lib/runtimeIdentity";
 
@@ -35,6 +38,7 @@ const ALLOWED_CLIENT_ACTION_TYPES = new Set([
   "LISTING_UPDATED",
   "LISTING_DELETED",
   "LISTING_BLOCKED_NO_PACKAGE",
+  "LISTING_SAVE_FAILED",
   "USER_UPDATED",
   "USER_DELETED",
   "SCHEMA_ITEM_ADDED",
@@ -76,6 +80,30 @@ const ADMIN_CLIENT_ACTION_TYPES = new Set([
   "SCHEMA_ITEM_PRICING_UPDATED",
 ]);
 
+/** Server-only (no client rule matches it, so the default deny applies): when the admins were last told about this person's failed save. */
+const SAVE_FAILURES = "listing_save_failures";
+const TELL_AGAIN_MS = 6 * 60 * 60 * 1000;
+
+/**
+ * A host's place was refused. The function log keeps every case; the admins hear of it once per person in six hours (the app saves
+ * again and again while one types). The push names nobody: the audit log has who.
+ */
+async function listingSaveFailed(uid: string, details: string): Promise<void> {
+  logger.warn("listing_save_failed", { uid, details: details.slice(0, 300) });
+  const ref = getFirestore().collection(SAVE_FAILURES).doc(uid);
+  const now = Date.now();
+  const tell = await getFirestore().runTransaction(async (tx) => {
+    const last = (await tx.get(ref)).data()?.toldAt;
+    if (typeof last === "number" && now - last < TELL_AGAIN_MS) return false;
+    tx.set(ref, { toldAt: now });
+    return true;
+  });
+  if (!tell) return;
+  await sendPushToAdmins("A host couldn't save a place", "ProHost refused a host's listing. The audit log says which step and why (LISTING_SAVE_FAILED).", {
+    category: "ADMIN_LISTING", targetTab: "admin_console",
+  });
+}
+
 /**
  * The only remaining path for routine, non-admin audit log entries (booking
  * created/accepted, document removed, profile edited, etc.) now that
@@ -114,6 +142,10 @@ export const recordClientAuditLog = onCall<RecordClientAuditLogData>({ ...runAs(
     actorEmail: auth.token.email ?? auth.uid,
     severity: ALLOWED_SEVERITIES.includes(severity ?? "") ? (severity as "INFO" | "WARN" | "SECURE") : "INFO",
   });
+
+  if (actionType === "LISTING_SAVE_FAILED") {
+    await listingSaveFailed(auth.uid, details).catch((e) => logger.warn("listing_save_failed_alert", { message: String(e).slice(0, 200) }));
+  }
 
   return { ok: true };
 });

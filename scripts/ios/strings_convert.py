@@ -7,6 +7,8 @@ Rules (mirror what aapt/Android does when it reads strings.xml):
   * escapes \\' \\" \\n \\t \\@ \\? \\\\ and \\uXXXX are resolved (so a trailing \\u0020 survives, as on Android);
   * %1$s -> %1$@, %d -> %lld (Swift Int), %% and %02d / %.1f stay; positional order is preserved;
   * <plurals> become String Catalog plural variations (zero/one/two/few/many/other);
+  * <plurals> whose English never prints its number ("Rented slots", "5–10 people") are left out: Xcode refuses them as plural
+    variations, and the shared screens read them from composeResources;
   * translatable="false" strings are skipped. Inline markup (rare) is flattened to its text.
 """
 import argparse
@@ -92,6 +94,7 @@ def unit(value: str):
 def build(res_dir: Path):
     data = {lang: parse(res_dir, lang) for lang in LANGS}
     keys = sorted(set(data["en"][0]) | set(data["en"][1]) | set(data["ar"][0]) | set(data["ar"][1]))
+    keys = [k for k in keys if k not in data["en"][1] or any(re.search(r"%(\d+\$)?d", v) for v in data["en"][1][k].values())]
     catalog = {"sourceLanguage": "en", "strings": {}, "version": "1.0"}
     for key in keys:
         locs = {}

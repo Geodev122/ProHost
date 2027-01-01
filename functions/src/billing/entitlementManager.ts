@@ -19,7 +19,8 @@ import { logger } from "firebase-functions/v2";
 import { recordAuditLog } from "../lib/auditLog";
 import type { Localized } from "../lib/push";
 import { setClaimsThenFirestore } from "../lib/roles";
-import { PLAN_LIMIT_REASON, validateListingForPublish, WorkspaceListingDoc } from "../listings/publishValidation";
+import { PLAN_LIMIT_REASON, problemsBeforePublish, WorkspaceListingDoc } from "../listings/publishValidation";
+import { todayIso } from "../bookings/bookingTerms";
 import { isAdminGrantPlan, listingLimitFor, listingsOverLimit } from "./playCatalog";
 import { bestActiveSubscription, planIdOf, StoredSubscription } from "./bestSubscription";
 import {
@@ -188,6 +189,15 @@ export async function grantProHost(uid: string, p: GrantParams): Promise<void> {
     }
   }
 
+  // "Your plan publishes 1 listing" no longer holds on a plan without a limit: the host's drafts stop showing it.
+  if (listingLimit === null) {
+    for (const doc of allListings.docs) {
+      const reasons = doc.data().publishBlockedReasons;
+      if (!Array.isArray(reasons) || !reasons.includes(PLAN_LIMIT_REASON)) continue;
+      await doc.ref.update({ publishBlockedReasons: reasons.filter((r) => r !== PLAN_LIMIT_REASON) }).catch(() => undefined);
+    }
+  }
+
   // The client parks pendingPlayPublishDraftId before the Play sheet opens.
   const pendingDraftId = userData?.pendingPlayPublishDraftId as string | undefined;
   if (pendingDraftId) {
@@ -197,7 +207,7 @@ export async function grantProHost(uid: string, p: GrantParams): Promise<void> {
       if (draftSnap.exists) {
         const draftData = draftSnap.data() ?? {};
         if (draftData.ownerId === uid && draftData.status === "DRAFT") {
-          const problems = validateListingForPublish(draftData as WorkspaceListingDoc);
+          const problems = problemsBeforePublish(draftData as WorkspaceListingDoc, todayIso());
           if (problems.length > 0) {
             await draftRef.update({ publishBlockedReasons: problems, updatedAt: now });
             logger.warn(`grantProHost: draft ${pendingDraftId} NOT auto-published for uid=${uid} — missing: ${problems.join(", ")}`);
@@ -290,11 +300,7 @@ export async function removeProHost(uid: string, p: RemoveParams): Promise<boole
         await userRef.update({ role: "SPECIALIST", ...cleared });
       }
     );
-    try {
-      await auth.revokeRefreshTokens(uid);
-    } catch (e) {
-      logger.warn(`removeProHost: revokeRefreshTokens failed for ${uid}: ${(e as Error).message}`);
-    }
+    // The sign-in is kept (see expirePackages.ts): only an admin's revoke or suspension cuts a session.
     const ownedListings = await db.collection("workspace_listings").where("ownerId", "==", uid).get();
     if (!ownedListings.empty) {
       const bw = db.bulkWriter();

@@ -68,14 +68,17 @@ class ProfilesRepository(private val repo: ProHostRepository) {
             // of those). Filtering toFirestoreMap() by this list, rather than hand-listing the
             // "safe" fields, means a future field added to toFirestoreMap() is safe-by-default
             // unless it's also added here. Keep this in sync with firestore.rules' own list.
-            val safeFields = newUser.toFirestoreMap().filterKeys { it !in ProHostRepository.PROTECTED_UPDATE_FIELDS }
+            val stored = firestoreService.getUserProfile(uid).orEmpty()
+            val safeFields = registrationFields(newUser.toFirestoreMap(), stored).filterKeys { it !in ProHostRepository.PROTECTED_UPDATE_FIELDS }
             val saved = firestoreService.updateUserProfileFields(uid, safeFields)
             if (!saved) {
                 throw IllegalStateException("We couldn't save your profile. Please check your connection and try again.")
             }
+            val member = if (stored.isEmpty()) newUser
+            else AppUser.fromFirestoreMap(uid, stored + safeFields).copy(role = verifiedRole)
 
-            _users.value = _users.value.filterNot { it.id == uid } + newUser
-            _currentUser.value = newUser
+            _users.value = _users.value.filterNot { it.id == uid } + member
+            _currentUser.value = member
 
             addAuditLog(
                 actionType = "MEMBER_REGISTRATION",
@@ -84,7 +87,15 @@ class ProfilesRepository(private val repo: ProHostRepository) {
                 severity = "SECURE",
                 actorEmail = newUser.email
             )
-            return newUser
+            return member
+        }
+    }
+
+    /** Opens the app with the profile kept on this phone, when the server can't be reached at app start. */
+    fun openStoredSession(user: AppUser) {
+        with(repo) {
+            _users.value = _users.value.filterNot { it.id == user.id } + user
+            _currentUser.value = user
         }
     }
 
@@ -93,7 +104,11 @@ class ProfilesRepository(private val repo: ProHostRepository) {
         with(repo) { _users.value.find { it.id == uid }
             ?: firestoreService.getUserProfile(uid)?.let { AppUser.fromFirestoreMap(uid, it) } }
 
-    suspend fun login(uid: String, email: String, verifiedRole: UserRole): AppUser {
+    /**
+     * [openIncomplete] false (sign-in and app start): an account whose sign-up was never finished is returned but not made the
+     * signed-in member. Otherwise the app itself opened for a moment and the person landed on Welcome, never on the form.
+     */
+    suspend fun login(uid: String, email: String, verifiedRole: UserRole, openIncomplete: Boolean = true): AppUser {
         return with(repo) {
             val cleanEmail = email.trim().lowercase()
             val existing = _users.value.find { it.id == uid }
@@ -114,8 +129,10 @@ class ProfilesRepository(private val repo: ProHostRepository) {
                 isVerified = true
             )
 
-            _users.value = _users.value.filterNot { it.id == uid } + user
-            _currentUser.value = user
+            if (openIncomplete || user.isProfileComplete()) {
+                _users.value = _users.value.filterNot { it.id == uid } + user
+                _currentUser.value = user
+            }
             // assignInitialRole.ts already runs (Admin SDK, bypassing rules) before this
             // is ever called — see completeVerifiedLogin — and keeps role/isVerified/
             // createdAtMillis/lastSignInAtMillis correctly in sync server-side on every
@@ -158,7 +175,13 @@ class ProfilesRepository(private val repo: ProHostRepository) {
                     // Only clear the stored token when it is THIS device's — otherwise signing
                     // out here would silence push on the user's other, still-signed-in phone.
                     val deviceToken = runCatching { com.example.util.PushTokens.current() }.getOrNull()
-                    val storedToken = firestoreService.getUserProfile(loggedOutUser.id)?.get("fcmToken") as? String
+                    val storedToken = try {
+                        firestoreService.getUserProfile(loggedOutUser.id)?.get("fcmToken") as? String
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        null // couldn't be read: only this device's own entry is removed below
+                    }
                     val clearLatest = storedToken != null && (deviceToken == null || storedToken == deviceToken)
                     firestoreService.removeFcmToken(loggedOutUser.id, deviceToken, clearLatest)
                 } catch (e: Exception) {
@@ -316,6 +339,11 @@ class ProfilesRepository(private val repo: ProHostRepository) {
     suspend fun registerFcmToken(uid: String, token: String): Boolean =
         with(repo) { firestoreService.saveFcmToken(uid, token) }
 
+    /** `listingStartedAt`: when the host last opened the empty wizard (the server's "your place isn't published yet" notice). */
+    suspend fun noteListingStarted(uid: String) {
+        with(repo) { firestoreService.updateUserProfileDocument(uid, mapOf("listingStartedAt" to com.example.util.nowMillis())) }
+    }
+
     /** The last (uid, language) saved in this run, so the language is written once per run and again only when it changes. */
     private var savedAppLanguage: Pair<String, String>? = null
 
@@ -328,13 +356,23 @@ class ProfilesRepository(private val repo: ProHostRepository) {
         val lang = if (language == "ar") "ar" else "en"
         if (savedAppLanguage == (uid to lang)) return true
         return try {
-            with(repo) { firestoreService.updateUserProfileDocument(uid, mapOf("appLanguage" to lang)) }
+            with(repo) { firestoreService.updateUserProfileDocument(uid, mapOf("appLanguage" to lang, "noticeLevel" to com.example.util.NoticePages.LEVEL)) }
             savedAppLanguage = uid to lang
             true
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
             false
+        }
+    }
+
+    /** Profile > Notifications: news about ProHost on or off. Messages about the person's own bookings, places and plan always go. */
+    suspend fun setAnnouncements(on: Boolean): Boolean {
+        return with(repo) {
+            val current = _currentUser.value ?: return false
+            val success = firestoreService.updateUserProfileFields(current.id, mapOf("announcementsOff" to !on))
+            if (success) _currentUser.value = (_currentUser.value ?: current).copy(announcementsOff = !on)
+            return success
         }
     }
 
@@ -357,4 +395,15 @@ class ProfilesRepository(private val repo: ProHostRepository) {
             return success
         }
     }
+}
+
+/** What the sign-up form asks for; the other fields of [AppUser] only get their blank start value on a new profile. */
+private val REGISTRATION_FORM_FIELDS = setOf("fullName", "email", "phone", "updatedAt")
+
+/**
+ * The profile fields a finished sign-up writes: what the form collected ([registered], [AppUser.toFirestoreMap]), plus a start value
+ * for each field that [stored] doesn't have yet. A photo, job, place or saved list already on the profile is never emptied.
+ */
+fun registrationFields(registered: Map<String, Any?>, stored: Map<String, Any?>): Map<String, Any?> = registered.filter { (key, value) ->
+    key in REGISTRATION_FORM_FIELDS || stored[key] == null || (value is String && value.isNotBlank() && key != "id")
 }

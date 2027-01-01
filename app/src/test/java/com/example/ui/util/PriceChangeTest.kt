@@ -95,6 +95,20 @@ class PriceChangeTest {
     }
 
     @Test
+    fun `a second change moves the booking from what it really pays`() {
+        // The same figures as the server's test (priceChange.test.ts).
+        val ref = SlotRef("SP", SlotKind.MONTHLY, "")
+        val b = booking(RentalFormulaType.FULL_MONTH, startDate = "2026-10-01", months = 3, total = 300.0)
+        fun total(b: com.example.data.model.BookingRequest, mode: PriceChangeMode) = PriceChange.reprice(b, monthlyPricing, ref, 150.0, 160.0, mode, today).newTotal
+        fun change(from: String) = com.example.data.model.BookingPriceChange(oldPrice = 100.0, newPrice = 150.0, effectiveFrom = from, slotKey = "MONTHLY|")
+        val kept = b.copy(priceChanges = listOf(change("")))
+        assertEquals(480.0, total(kept, PriceChangeMode.NOW), 0.0)
+        assertEquals(420.0, total(kept, PriceChangeMode.NEXT_TERM), 0.0)
+        assertEquals(480.0, total(b.copy(totalAmountUsd = 400.0, priceChanges = listOf(change("2026-11-01"))), PriceChangeMode.NOW), 0.0)
+        assertEquals(480.0, total(b.copy(totalAmountUsd = 450.0, priceChanges = listOf(change(today))), PriceChangeMode.NOW), 0.0)
+    }
+
+    @Test
     fun `monthly - NOW re-prices from this month, NEXT_TERM from next month`() {
         val ref = SlotRef("SP", SlotKind.MONTHLY, "")
         val b = booking(RentalFormulaType.FULL_MONTH, startDate = "2026-09-01", months = 6, total = 3000.0)

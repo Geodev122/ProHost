@@ -5,9 +5,12 @@ import com.example.ui.util.locationLine
 import com.example.ui.util.UiMessages
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.data.auth.isSessionRefused
 import com.example.data.auth.toUserMessage
 import com.example.data.model.*
 import com.example.data.repository.ProHostRepository
+import com.example.util.confirmedOrNull
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import com.example.ui.util.sharedText
@@ -24,6 +27,21 @@ sealed class ListingCreateResult {
     // The 1 listing plan already has a published listing (ownerListingLimit on the profile, set by the server).
     object PlanLimitReached : ListingCreateResult()
     object Failed : ListingCreateResult()
+    /** The server refused the write (not the connection): recorded, and said as such. */
+    object Refused : ListingCreateResult()
+}
+
+/**
+ * Why [listingId] can't go live for [user] now, or null (an admin never has a plan). Resume asks what Publish asks: the server moves
+ * a second listing of the 1 listing plan back to Draft by itself, so without this a Resume said "live again" and was undone.
+ */
+fun publishRefusal(user: AppUser?, own: List<SpaceListing>, listingId: String, nowMillis: Long): ListingCreateResult? {
+    if (user == null) return ListingCreateResult.NoActivePackage
+    if (user.role == UserRole.ADMIN) return null
+    val expiry = user.ownerPackageExpiryMillis
+    if (user.ownerPackageId == null || (expiry != null && expiry <= nowMillis)) return ListingCreateResult.NoActivePackage
+    val limit = user.ownerListingLimit ?: return null
+    return if (own.count { it.id != listingId && it.status == ListingStatus.ACTIVE } >= limit) ListingCreateResult.PlanLimitReached else null
 }
 
 /**
@@ -33,6 +51,18 @@ sealed class ListingCreateResult {
  * own default timeout is up to 70s, which reads as "hung" on a splash screen).
  */
 private const val SESSION_RESTORE_TIMEOUT_MS = 15_000L
+
+/** How long the space rules picked at Accept may take to upload before the host is told there is no connection. */
+private const val AGREEMENT_UPLOAD_MS = 60_000L
+
+/** How long the phone's own copy of the profile may still take once the server didn't answer (Firestore gives up on the server first). */
+private const val STORED_PROFILE_TIMEOUT_MS = 5_000L
+
+/** Opened without internet: how often the server is asked again to confirm the session. */
+private const val SESSION_CONFIRM_RETRY_MS = 30_000L
+
+/** Sign out waits this long for the server to forget this phone's push address; without internet it would wait for ever. */
+private const val LOGOUT_WAIT_MS = 4_000L
 
 class ProHostViewModel(
     val repository: ProHostRepository = ProHostRepository.getInstance()
@@ -68,52 +98,133 @@ class ProHostViewModel(
         _pendingRegistrationPhone.value = null
     }
 
-    init {
-        val firebaseUser = com.example.data.auth.SessionAuth.currentUser()
-        if (firebaseUser != null) {
-            viewModelScope.launch {
-                try {
-                    // Force refresh ID token to instantly pick up any server-side custom claim changes (e.g. ADMIN role promotion)
-                    kotlinx.coroutines.withContext(com.example.util.ioDispatcher) {
-                        try {
-                            com.example.data.auth.SessionAuth.refreshIdToken()
-                        } catch (e: Exception) {
-                            // Non-fatal if offline
-                        }
-                    }
+    private val _canRetrySessionRestore = MutableStateFlow(false)
+    /** True when the session couldn't be opened for lack of internet: the sign-in page then offers Retry. */
+    val canRetrySessionRestore: StateFlow<Boolean> = _canRetrySessionRestore.asStateFlow()
 
-                    val user = kotlinx.coroutines.withTimeout(SESSION_RESTORE_TIMEOUT_MS) {
-                        com.example.data.auth.completeVerifiedLogin(repository, functionsClient, firebaseUser)
-                    }
-                    // Same completeness rule every sign-in path uses. Email/Google users have
-                    // no phone until KYC, so a phone check here used to sign them out on
-                    // every cold start.
-                    if (!user.isProfileComplete()) {
-                        repository.discardIncompleteSession()
-                        _pendingRegistrationPhone.value = firebaseUser.phoneNumber.orEmpty()
-                    } else {
-                        runCatching {
-                            com.example.util.PushTokens.current()?.let { token -> repository.registerFcmToken(user.id, token) }
-                        }
-                    }
-                } catch (e: com.example.data.auth.AccountSuspendedException) {
-                    // Same handling the explicit sign-in flow uses for this exception — the
-                    // account is server-confirmed suspended, so don't leave a locally-valid
-                    // Firebase session around for the next cold start to just retry.
-                    com.example.data.auth.SessionAuth.signOut()
-                } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
-                    // Session restore took >15s — most likely a slow connection with no
-                    // cached claim. currentUser stays null → ProHostNavGraph falls through
-                    // to LoginAuthScreen, but we surface a banner so the user knows why.
-                    _sessionRestoreError.value = sharedText("session_restore_timed_out_please_sign_in_a")
+    private var sessionRestoreJob: kotlinx.coroutines.Job? = null
+
+    init {
+        // A message about the last start ends with the sign-in: it used to stay and cover Requests and Saved.
+        viewModelScope.launch {
+            repository.currentUser.collect { if (it != null) showSessionRestoreError(null) }
+        }
+        com.example.data.auth.SessionAuth.currentUser()?.let { restoreSession(it) }
+    }
+
+    fun retrySessionRestore() {
+        com.example.data.auth.SessionAuth.currentUser()?.let { restoreSession(it) }
+    }
+
+    private fun showSessionRestoreError(text: String?, canRetry: Boolean = false) {
+        _sessionRestoreError.value = text
+        _canRetrySessionRestore.value = canRetry
+    }
+
+    private fun restoreSession(firebaseUser: com.example.data.auth.SignedInUser) {
+        showSessionRestoreError(null)
+        _isRestoringSession.value = true
+        sessionRestoreJob = viewModelScope.launch {
+            // Read beside the server's answer: without internet this is the copy kept on the phone.
+            val stored = async {
+                try {
+                    repository.getUserProfile(firebaseUser.uid)
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
                 } catch (e: Exception) {
-                    // Offline with no prior custom claim, or other transient failure.
-                    // repository.currentUser stays null — LoginAuthScreen handles it.
-                } finally {
-                    _isRestoringSession.value = false
+                    null
+                }
+            }
+            val openedOffline = try {
+                completeStoredLogin(firebaseUser)
+                false
+            } catch (e: com.example.data.auth.AccountSuspendedException) {
+                endSuspendedSession()
+                false
+            } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
+                openWithoutServer(firebaseUser, e, stored)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                openWithoutServer(firebaseUser, e, stored)
+            } finally {
+                stored.cancel()
+                _isRestoringSession.value = false
+            }
+            // Signed in with the phone's copy: the server still has to confirm the role and refresh the push token.
+            while (openedOffline) {
+                kotlinx.coroutines.delay(SESSION_CONFIRM_RETRY_MS)
+                if (repository.currentUser.value?.id != firebaseUser.uid) break
+                try {
+                    completeStoredLogin(firebaseUser)
+                    break
+                } catch (e: com.example.data.auth.AccountSuspendedException) {
+                    endSuspendedSession()
+                    break
+                } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
+                    continue
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    continue
                 }
             }
         }
+    }
+
+    /** The full sign-in of the session kept on the phone, as after a fresh sign-in; at most [SESSION_RESTORE_TIMEOUT_MS]. */
+    private suspend fun completeStoredLogin(firebaseUser: com.example.data.auth.SignedInUser) {
+        val user = kotlinx.coroutines.withTimeout(SESSION_RESTORE_TIMEOUT_MS) {
+            // Force refresh ID token to instantly pick up any server-side custom claim changes (e.g. ADMIN role promotion)
+            kotlinx.coroutines.withContext(com.example.util.ioDispatcher) {
+                try {
+                    com.example.data.auth.SessionAuth.refreshIdToken()
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // Non-fatal if offline
+                }
+            }
+            com.example.data.auth.completeVerifiedLogin(repository, functionsClient, firebaseUser)
+        }
+        // Same completeness rule every sign-in path uses. Email/Google users have
+        // no phone until KYC, so a phone check here used to sign them out on
+        // every cold start.
+        if (!user.isProfileComplete()) {
+            repository.discardIncompleteSession()
+            _pendingRegistrationPhone.value = firebaseUser.phoneNumber.orEmpty()
+        }
+    }
+
+    /**
+     * The server couldn't confirm the session ([cause]). A member whose profile is kept on the phone goes into the app, as without
+     * internet any day; only a refused session, or none kept here, leaves the sign-in page, with the reason. True when it opened.
+     */
+    private suspend fun openWithoutServer(
+        firebaseUser: com.example.data.auth.SignedInUser,
+        cause: Exception,
+        stored: kotlinx.coroutines.Deferred<AppUser?>
+    ): Boolean {
+        if (repository.currentUser.value != null) return false // the sign-in itself got through before the limit
+        val stillSignedIn = runCatching { com.example.data.auth.SessionAuth.currentUser()?.uid == firebaseUser.uid }.getOrDefault(false)
+        if (!stillSignedIn || cause.isSessionRefused()) {
+            showSessionRestoreError(sharedText("err_session_unverified"))
+            return false
+        }
+        val profile = kotlinx.coroutines.withTimeoutOrNull(STORED_PROFILE_TIMEOUT_MS) { stored.await() }
+        if (profile != null && profile.isProfileComplete()) {
+            repository.openStoredSession(profile)
+            return true
+        }
+        showSessionRestoreError(sharedText("no_internet_try_again"), canRetry = true)
+        return false
+    }
+
+    /** The server said the account is suspended: no session stays on the phone, and the sign-in page says why. */
+    private suspend fun endSuspendedSession() {
+        if (repository.currentUser.value != null) repository.logout(clearRemotePushToken = false)
+        com.example.data.auth.SessionAuth.signOut()
+        showSessionRestoreError(sharedText("srv_suspended"))
     }
 
     val pricingState: StateFlow<AdminPricingState> = repository.pricingState
@@ -352,6 +463,12 @@ class ProHostViewModel(
         appLanguage.value = if (languageTag.substringBefore('-').lowercase() == "ar") "ar" else "en"
     }
 
+    /** A host opened the wizard for a new place. Nothing is shown, and a failure changes nothing for the host. */
+    fun noteListingStarted() {
+        val user = currentUser.value?.takeIf { it.role == UserRole.PRO_HOST } ?: return
+        viewModelScope.launch { runCatching { repository.noteListingStarted(user.id) } }
+    }
+
     init {
         viewModelScope.launch {
             combine(currentUser, appLanguage) { user, language ->
@@ -431,6 +548,10 @@ class ProHostViewModel(
     /** Android: BillingController (the app reads it as `viewModel.billing`). */
     val platformBilling: AppBilling = BillingDefaults.create(viewModelScope, repository, currentUser, pendingAutoPublishDraftId)
 
+    // "A saved draft is waiting on a subscription" is over once the plan is active: the server publishes that draft.
+    init {
+        viewModelScope.launch { platformBilling.billingSuccess.collect { if (it != null) _pendingAutoPublishDraftId.value = null } }
+    }
 
     // payBookingViaWhish (booking rent settlement inside the app) is gone —
     // Specialist and Pro Host settle rent entirely outside the app now. Host
@@ -507,7 +628,7 @@ class ProHostViewModel(
         // The 1 listing plan: checked before publishing (the server would move a second one back to Draft anyway).
         val limit = user?.ownerListingLimit
         if (!isAdmin && listing.status == ListingStatus.ACTIVE && limit != null &&
-            ownerSpaces.value.count { it.id != listing.id && it.status == ListingStatus.ACTIVE } >= limit
+            myOwnSpaces().count { it.id != listing.id && it.status == ListingStatus.ACTIVE } >= limit
         ) {
             com.example.analytics.AnalyticsTracker.listingPublishBlocked("plan_limit")
             return ListingCreateResult.PlanLimitReached
@@ -522,8 +643,54 @@ class ProHostViewModel(
         } else {
             com.example.analytics.AnalyticsTracker.appError("listing_publish", "write_failed")
         }
-        return if (saved) ListingCreateResult.Success else ListingCreateResult.Failed
+        return when {
+            saved -> ListingCreateResult.Success
+            repository.lastListingSaveFailure == com.example.util.SaveFailures.REFUSED -> ListingCreateResult.Refused
+            else -> ListingCreateResult.Failed
+        }
     }
+
+    /**
+     * [createNewSpaceListing], waiting at most WRITE_CONFIRM_MS: null = no answer yet, the write is queued on the phone. The write
+     * itself goes on, so one that the server refuses later (the phone back online) is still recorded and said, never lost in silence.
+     */
+    suspend fun createListingConfirmed(listing: SpaceListing): ListingCreateResult? = confirmedOrLater(
+        write = { createNewSpaceListing(listing) },
+        onLate = { if (it == ListingCreateResult.Refused || it == ListingCreateResult.Failed) UiMessages.show(sharedText("listing_save_refused"), long = true) }
+    )
+
+    /** [saveListingDraft] and [updateOwnerListing] the same way: null = not confirmed yet, and a later refusal is said. */
+    suspend fun saveDraftConfirmed(listing: SpaceListing, autosave: Boolean = false): Boolean? = confirmedOrLater(
+        write = { saveListingDraft(listing, autosave) },
+        onLate = { ok -> if (!ok && !autosave) UiMessages.show(sharedText("listing_save_refused"), long = true) }
+    )
+
+    suspend fun updateListingConfirmed(updated: SpaceListing): Boolean? = confirmedOrLater(
+        write = { updateOwnerListing(updated) },
+        onLate = { ok -> if (!ok) UiMessages.show(sharedText("listing_save_refused"), long = true) }
+    )
+
+    /** The string that says why the last listing save failed: the server refused it, or the connection. */
+    fun listingSaveFailureKey(connectionKey: String): String =
+        if (repository.lastListingSaveFailure == com.example.util.SaveFailures.REFUSED) "listing_save_refused" else connectionKey
+
+    private suspend fun <T : Any> confirmedOrLater(write: suspend () -> T, onLate: (T) -> Unit): T? {
+        val job = viewModelScope.async { write() }
+        confirmedOrNull { job.await() }?.let { return it }
+        viewModelScope.launch {
+            try {
+                onLate(job.await())
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                com.example.util.AppLog.e("ProHostVM", "A queued listing save failed", e)
+            }
+        }
+        return null
+    }
+
+    /** The person's own listings read from the live list: `ownerSpaces.value` stays empty while no screen collects it. */
+    private fun myOwnSpaces(): List<SpaceListing> = spaces.value.filter { it.ownerId == currentUser.value?.id }
 
     private fun hasActivePackage(user: AppUser?): Boolean {
         if (user?.ownerPackageId == null) return false
@@ -637,12 +804,17 @@ class ProHostViewModel(
         // FCM-token-clear write *before* signOut() invalidates the auth context —
         // previously repository.logout() launched a fire-and-forget coroutine that
         // raced against signOut() and the write often arrived with no auth.
+        sessionRestoreJob?.cancel()
         viewModelScope.launch {
-            runCatching {
-                repository.logout()
-            }.onFailure { e ->
+            try {
+                confirmedOrNull(LOGOUT_WAIT_MS) { repository.logout() }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
                 com.example.util.AppLog.w("ProHostViewModel", "logout error: ${e.message}")
             }
+            // No answer in time (no internet): signed out here all the same, never left in the account.
+            if (repository.currentUser.value != null) repository.logout(clearRemotePushToken = false)
             com.example.data.auth.SessionAuth.signOut()
             com.example.data.auth.SessionAuth.clearCredentials()
         }
@@ -695,7 +867,7 @@ class ProHostViewModel(
      */
     /** Saves the WhatsApp number (the phone step of RequirementsSheet / KycScreen); null on success, else a message. */
     suspend fun saveWhatsAppNumber(e164Phone: String, source: String = "requirements"): String? = try {
-        if (repository.saveWhatsAppNumber(e164Phone)) {
+        if (savedOrQueued { repository.saveWhatsAppNumber(e164Phone) }) {
             com.example.analytics.AnalyticsTracker.kycComplete(source)
             null
         } else sharedText("the_number_couldn_t_be_saved_check_your_co")
@@ -707,13 +879,22 @@ class ProHostViewModel(
         e.toUserMessage(sharedText("the_number_couldn_t_be_saved_please_try_ag"))
     }
 
+    /**
+     * A profile write: false when the server refused it. Without internet it stays queued on the phone and goes out later: the screen
+     * goes on (the live profile already shows it) and the person is told.
+     */
+    private suspend fun savedOrQueued(write: suspend () -> Boolean): Boolean {
+        val saved = confirmedOrNull { write() }
+        if (saved == null) UiMessages.show(sharedText("saved_will_send_when_online"), long = true)
+        return saved != false
+    }
+
     suspend fun updateProfilePhoto(file: com.example.util.PickedFile): String? {
         val uid = currentUser.value?.id ?: return sharedText("your_session_expired_please_sign_in_again_2")
         return try {
-            val url = repository.storage
-                .uploadProfilePicture(uid, file)
+            val url = com.example.util.uploadOrNull { repository.storage.uploadProfilePicture(uid, file) }
                 ?: return sharedText("the_photo_couldn_t_be_uploaded_check_your")
-            val saved = repository.updateProfilePicture(url)
+            val saved = savedOrQueued { repository.updateProfilePicture(url) }
             com.example.analytics.AnalyticsTracker.profilePhotoUpload(saved, "requirements")
             if (saved) null else sharedText("the_photo_couldn_t_be_saved_please_try_aga")
         } catch (e: kotlinx.coroutines.CancellationException) {
@@ -725,9 +906,24 @@ class ProHostViewModel(
         }
     }
 
+    /** Profile > Notifications: news about ProHost on or off. */
+    fun setAnnouncements(on: Boolean) {
+        viewModelScope.launch {
+            val saved = try {
+                savedOrQueued { repository.setAnnouncements(on) }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                reportFailure(e, "couldn_t_save_that_please_try_again")
+                false
+            }
+            if (!saved) UiMessages.show(sharedText("couldn_t_save_that_please_try_again"))
+        }
+    }
+
     /** Saves country + city (RequirementsSheet hosting step); returns an error message or null. */
     suspend fun updateAddress(country: String, city: String): String? = try {
-        if (repository.updateAddress(country, city)) {
+        if (savedOrQueued { repository.updateAddress(country, city) }) {
             com.example.analytics.AnalyticsTracker.profileUpdate("address")
             null
         } else sharedText("your_address_couldn_t_be_saved_please_try")
@@ -738,6 +934,7 @@ class ProHostViewModel(
         sharedText("your_address_couldn_t_be_saved_please_try")
     }
 
+    /** Saves Profile details: false when refused, null when there is no internet (it stays queued on the phone and goes out later). */
     suspend fun updateProfile(
         name: String,
         specialty: String,
@@ -746,9 +943,9 @@ class ProHostViewModel(
         governorate: String,
         city: String,
         profilePictureUrl: String? = null
-    ): Boolean {
-        return repository.updateCurrentUserProfile(name, specialty, phone, country, governorate, city, profilePictureUrl)
-            .also { if (it) com.example.analytics.AnalyticsTracker.profileUpdate("profile") }
+    ): Boolean? {
+        return confirmedOrNull { repository.updateCurrentUserProfile(name, specialty, phone, country, governorate, city, profilePictureUrl) }
+            .also { if (it != false) com.example.analytics.AnalyticsTracker.profileUpdate("profile") }
     }
 
     // Fires exactly once per space-detail view (call from a LaunchedEffect(space.id),
@@ -767,6 +964,30 @@ class ProHostViewModel(
         selectedFormula: RentalFormula? = null,
         request: RentalBookingRequest? = null,
         subdivision: Subdivision? = null
+    ) = openHostWhatsApp(space, selectedFormula, request, subdivision, listingKnown = true)
+
+    /**
+     * WhatsApp to the host of [request] when its listing can't be read any more (the host paused it after renting, or it was
+     * removed): the booking itself holds the host's name and number, so the person can always reach their host.
+     */
+    fun launchWhatsAppAboutBooking(request: RentalBookingRequest) = openHostWhatsApp(
+        space = SpaceListing(
+            id = request.spaceId, title = request.spaceTitle, spaceType = SpaceType.PRIVATE_OFFICE,
+            governorate = request.governorate, district = request.spaceDistrict, streetAddress = "", floorInfo = "",
+            lat = 0.0, lng = 0.0, isShared = false, complementarySpecialties = emptyList(), residentPractitioners = emptyList(),
+            essentialFacilities = emptyList(), equipment = emptyList(), rules = PremisesRules(),
+            ownerId = request.ownerId, ownerName = request.ownerName, ownerPhone = request.ownerPhone, ownerEmail = ""
+        ),
+        selectedFormula = request.formula, request = request, subdivision = null, listingKnown = false
+    )
+
+    /** [listingKnown] false: [space] holds only what the booking knew, so its place, code and statistics are left out. */
+    private fun openHostWhatsApp(
+        space: SpaceListing,
+        selectedFormula: RentalFormula?,
+        request: RentalBookingRequest?,
+        subdivision: Subdivision?,
+        listingKnown: Boolean
     ) {
         val user = currentUser.value
         val professionalName = user?.fullName?.takeIf { it.isNotBlank() } ?: sharedText("a_prohost_specialist")
@@ -778,29 +999,33 @@ class ProHostViewModel(
         }
 
         val attendeeLine = request?.let { com.example.ui.util.AttendeePricing.bookingSummary(it) }
+        fun fromPrice(price: com.example.ui.util.SpaceCalculationUtils.PriceDisplay) =
+            sharedText("from_xx", com.example.ui.util.ListingPrice.amountText(price.amount), price.unitLabel)
         val priceLabel = when {
             attendeeLine != null -> sharedText("per_attendee_x", attendeeLine)
             subdivision != null -> {
                 val price = com.example.ui.util.SpaceCalculationUtils.findLowestPriceForSubdivision(subdivision)
-                if (price.amount > 0.0) sharedText("from_xx", price.amount.toInt(), price.unitLabel) else localizedLabel(subdivision.pricing.strategyType.displayName)
+                if (price.amount > 0.0) fromPrice(price) else localizedLabel(subdivision.pricing.strategyType.displayName)
             }
             selectedFormula != null -> {
                 val unit = com.example.ui.util.SpaceCalculationUtils.rateUnitLabel(selectedFormula.type)
-                "\$${selectedFormula.rateUsd.toInt()}$unit"
+                com.example.util.NumberFormats.usdAuto(selectedFormula.rateUsd) + unit
             }
             else -> {
-                val price = com.example.ui.util.SpaceCalculationUtils.findLowestConfiguredPrice(space)
-                sharedText("from_xx", price.amount.toInt(), price.unitLabel)
+                fromPrice(com.example.ui.util.SpaceCalculationUtils.findLowestConfiguredPrice(space))
             }
         }
-        val roomLabel = subdivision?.name ?: selectedFormula?.scheduleDescription?.takeIf { it.isNotBlank() }
+        // The booked room by its name. (The formula's description is the dates and times: they are in the booking details.)
+        val roomLabel = subdivision?.name
+            ?: if (request != null) request.subdivisionName?.takeIf { it.isNotBlank() }
+            else selectedFormula?.scheduleDescription?.takeIf { it.isNotBlank() }
 
         val bookingDetails = if (request != null) {
-            val daysStr = request.selectedDays.takeIf { it.isNotEmpty() }?.joinToString() ?: request.formula.daysOfWeek.joinToString()
+            val daysStr = request.selectedDays.ifEmpty { request.formula.daysOfWeek }.joinToString { localizedLabel(it) }
             val timesStr = if (request.selectedStartHour.isNotBlank() && request.selectedEndHour.isNotBlank())
                 "${request.selectedStartHour}–${request.selectedEndHour}"
             else "${request.formula.startHour}–${request.formula.endHour}"
-            val shiftStr = request.selectedShift.takeIf { it.isNotBlank() }?.let { " · $it" } ?: ""
+            val shiftStr = request.selectedShift.takeIf { it.isNotBlank() }?.let { " · ${localizedLabel(it)}" } ?: ""
             buildString {
                 appendLine()
                 appendLine()
@@ -815,7 +1040,7 @@ class ProHostViewModel(
                 // Duration in the booking's own unit (hours / shifts / days, months only for monthly).
                 appendLine(sharedText("start_xx", com.example.ui.util.BookingTiming.start(request), " · " + com.example.ui.util.BookingTiming.duration(request)))
                 if (attendeeLine != null) appendLine(sharedText("attendees_x", attendeeLine))
-                appendLine(sharedText("total_x_usd_2", request.totalAmountUsd.toInt()))
+                appendLine(sharedText("total_x_usd_2", com.example.ui.util.ListingPrice.amountText(request.totalAmountUsd)))
                 if (request.clinicalNotes.isNotBlank()) appendLine(sharedText("notes_x", request.clinicalNotes))
             }.trimEnd()
         } else ""
@@ -825,22 +1050,24 @@ class ProHostViewModel(
             appendLine()
             appendLine(sharedText("i_m_x_x_and_i_found_your_space_on_prohost", professionalName, specialty))
             appendLine()
-            appendLine("*Space:* ${space.title}")
-            appendLine(sharedText("location_x", space.locationLine()))
+            appendLine(sharedText("whatsapp_space_line", space.title))
+            if (listingKnown) appendLine(sharedText("location_x", space.locationLine()))
             if (roomLabel != null) appendLine(sharedText("room_area_x", roomLabel))
-            appendLine("*Price:* $priceLabel")
+            appendLine(sharedText("whatsapp_price_line", priceLabel))
             append(bookingDetails)
             appendLine()
             appendLine()
-            append(sharedText("i_d_love_to_discuss_availability_and_next", space.publicCode))
+            append(if (listingKnown) sharedText("i_d_love_to_discuss_availability_and_next", space.publicCode) else sharedText("whatsapp_about_my_booking"))
         }
 
         try {
             val encoded = com.example.util.formUrlEncode(rawMessage)
             val url = "https://wa.me/$cleanPhone?text=$encoded"
             com.example.ui.util.PlatformActions.require().openUrl(url)
-            com.example.analytics.AnalyticsTracker.generateLead(space, subdivision)
-            repository.incrementSpaceInquiryCount(space.id)
+            if (listingKnown) {
+                com.example.analytics.AnalyticsTracker.generateLead(space, subdivision)
+                repository.incrementSpaceInquiryCount(space.id)
+            }
             repository.addAuditLog(
                 actionType = "WHATSAPP_INQUIRY_SPECIALIST_TO_HOST",
                 details = "${professionalName} contacted host ${space.ownerName} via WhatsApp about listing '${space.title}' (${space.id})" +
@@ -985,29 +1212,38 @@ class ProHostViewModel(
 
         viewModelScope.launch {
             try {
-                val (request, synced) = repository.createBookingRequest(
-                    space = space,
-                    formula = formula,
-                    practitioner = user,
-                    startDate = startDate,
-                    durationMonths = durationMonths,
-                    notes = notes,
-                    selectedDays = selectedDays,
-                    selectedCalendarDates = selectedCalendarDates,
-                    selectedStartHour = selectedStartHour,
-                    selectedEndHour = selectedEndHour,
-                    selectedShift = selectedShift,
-                    calculatedTotalUsd = calculatedTotalUsd,
-                    subdivisionId = subdivisionId,
-                    subdivisionName = subdivisionName,
-                    replacesBookingId = replacesBookingId,
-                    attendeeCount = attendeeCount,
-                    selectedAttendeePackageId = selectedAttendeePackageId,
-                    attendeePackageName = attendeePackageName,
-                    attendeePackagePriceUsd = attendeePackagePriceUsd,
-                    bookedSlots = submission.bookedSlots,
-                    dateModel = submission.dateModel
-                )
+                val result = confirmedOrNull {
+                    repository.createBookingRequest(
+                        space = space,
+                        formula = formula,
+                        practitioner = user,
+                        startDate = startDate,
+                        durationMonths = durationMonths,
+                        notes = notes,
+                        selectedDays = selectedDays,
+                        selectedCalendarDates = selectedCalendarDates,
+                        selectedStartHour = selectedStartHour,
+                        selectedEndHour = selectedEndHour,
+                        selectedShift = selectedShift,
+                        calculatedTotalUsd = calculatedTotalUsd,
+                        subdivisionId = subdivisionId,
+                        subdivisionName = subdivisionName,
+                        replacesBookingId = replacesBookingId,
+                        attendeeCount = attendeeCount,
+                        selectedAttendeePackageId = selectedAttendeePackageId,
+                        attendeePackageName = attendeePackageName,
+                        attendeePackagePriceUsd = attendeePackagePriceUsd,
+                        bookedSlots = submission.bookedSlots,
+                        dateModel = submission.dateModel
+                    )
+                }
+                if (result == null) {
+                    // No answer (no internet): the request is queued on the phone and goes out by itself. Not "try again": that would be a second one.
+                    com.example.analytics.AnalyticsTracker.bookingRequestFailed("not_confirmed")
+                    UiMessages.show(sharedText("saved_will_send_when_online"), long = true)
+                    return@launch
+                }
+                val (request, synced) = result
                 if (synced) {
                     com.example.analytics.AnalyticsTracker.bookingRequest(
                         space = space,
@@ -1037,7 +1273,8 @@ class ProHostViewModel(
                     },
                     long = true)
 
-                if (alsoOpenWhatsApp) {
+                // Only about a request the host really has.
+                if (alsoOpenWhatsApp && synced) {
                     launchWhatsAppInquiry(space, formula, request)
                 }
             } catch (e: kotlinx.coroutines.CancellationException) {
@@ -1079,15 +1316,18 @@ class ProHostViewModel(
                 val agreementUrl = if (agreement != null) {
                     val storageService = repository.storage
                     val ext = com.example.util.FileAccess.require().extension(agreement, "pdf")
-                    storageService.uploadBookingAgreement(requestId, agreement, ext).also {
-                        if (it == null) {
-                            UiMessages.show(sharedText("could_not_upload_space_rules_please_try_ag"), long = true)
-                            return@launch
-                        }
+                    // An upload is not queued on the phone: without internet it would go on trying for minutes.
+                    val uploaded = confirmedOrNull(AGREEMENT_UPLOAD_MS) { storageService.uploadBookingAgreement(requestId, agreement, ext).orEmpty() }
+                    if (uploaded.isNullOrBlank()) {
+                        UiMessages.show(sharedText(if (uploaded == null) "no_internet_try_again" else "could_not_upload_space_rules_please_try_ag"), long = true)
+                        return@launch
                     }
+                    uploaded
                 } else null
-                val success = repository.acceptBookingRequest(requestId, agreementUrl)
-                if (success) {
+                val success = confirmedOrNull { repository.acceptBookingRequest(requestId, agreementUrl) }
+                if (success == null) {
+                    UiMessages.show(sharedText("saved_will_send_when_online"), long = true)
+                } else if (success) {
                     bookingRequests.value.firstOrNull { it.id == requestId }.let { b ->
                         com.example.analytics.AnalyticsTracker.bookingAccepted(
                             b?.totalAmountUsd, b?.formula?.type?.name, isEdit = !b?.replacesBookingId.isNullOrBlank()
@@ -1134,10 +1374,13 @@ class ProHostViewModel(
     fun rejectBookingRequest(requestId: String, note: String? = null) {
         viewModelScope.launch {
             try {
-                val success = repository.rejectBookingRequest(requestId, note)
-                if (success) {
-                    com.example.analytics.AnalyticsTracker.bookingRejected(bookingRequests.value.firstOrNull { it.id == requestId }?.formula?.type?.name)
-                    UiMessages.show(sharedText("booking_request_x_declined_space_hours_rem", requestId))
+                val request = bookingRequests.value.firstOrNull { it.id == requestId }
+                val success = confirmedOrNull { repository.rejectBookingRequest(requestId, note) }
+                if (success == null) {
+                    UiMessages.show(sharedText("saved_will_send_when_online"), long = true)
+                } else if (success) {
+                    com.example.analytics.AnalyticsTracker.bookingRejected(request?.formula?.type?.name)
+                    UiMessages.show(sharedText("booking_request_x_declined_space_hours_rem", request?.publicCode ?: publicCode("", requestId)))
                 } else {
                     UiMessages.show(sharedText("could_not_decline_the_request_check_your_c"), long = true)
                 }
@@ -1151,12 +1394,16 @@ class ProHostViewModel(
     }
 
     fun cancelBookingRequest(requestId: String) {
+        // The code people see (B-…), read before the request leaves the list.
+        val code = bookingRequests.value.firstOrNull { it.id == requestId }?.publicCode ?: publicCode("", requestId)
         viewModelScope.launch {
             try {
-                val success = repository.cancelBookingRequest(requestId)
-                if (success) {
+                val success = confirmedOrNull { repository.cancelBookingRequest(requestId) }
+                if (success == null) {
+                    UiMessages.show(sharedText("saved_will_send_when_online"), long = true)
+                } else if (success) {
                     com.example.analytics.AnalyticsTracker.bookingCancelled(by = "specialist", reasonCode = "pending_withdrawn")
-                    UiMessages.show(sharedText("booking_request_x_cancelled", requestId))
+                    UiMessages.show(sharedText("booking_request_x_cancelled", code))
                 } else {
                     UiMessages.show(sharedText("could_not_cancel_the_request_check_your_co"), long = true)
                 }
@@ -1183,13 +1430,19 @@ class ProHostViewModel(
         val user = currentUser.value ?: return
         viewModelScope.launch {
             try {
-                val success = repository.cancelAcceptedBooking(
-                    requestId = requestId,
-                    reasonCode = reasonCode,
-                    note = note,
-                    cancelledByUid = user.id,
-                    cancelledByRole = user.role.name
-                )
+                val success = confirmedOrNull {
+                    repository.cancelAcceptedBooking(
+                        requestId = requestId,
+                        reasonCode = reasonCode,
+                        note = note,
+                        cancelledByUid = user.id,
+                        cancelledByRole = user.role.name
+                    )
+                }
+                if (success == null) {
+                    UiMessages.show(sharedText("saved_will_send_when_online"), long = true)
+                    return@launch
+                }
                 // Which side of THIS booking cancelled (a Pro Host can be the renter of an old booking).
                 val cancelled = bookingRequests.value.firstOrNull { it.id == requestId }
                 if (success) com.example.analytics.AnalyticsTracker.bookingCancelled(
@@ -1215,7 +1468,11 @@ class ProHostViewModel(
     fun acknowledgePayment(requestId: String, asHost: Boolean) {
         viewModelScope.launch {
             try {
-                val success = repository.acknowledgePayment(requestId, asHost)
+                val success = confirmedOrNull { repository.acknowledgePayment(requestId, asHost) }
+                if (success == null) {
+                    UiMessages.show(sharedText("saved_will_send_when_online"), long = true)
+                    return@launch
+                }
                 if (success) {
                     val amount = bookingRequests.value.firstOrNull { it.id == requestId }?.totalAmountUsd
                     com.example.analytics.AnalyticsTracker.paymentAcknowledged(amount)
@@ -1277,10 +1534,28 @@ class ProHostViewModel(
 
     /** Pause/Resume a published listing, or publish a Draft — see setListingStatus's doc comment. */
     fun setListingStatus(spaceId: String, status: ListingStatus) {
-        val previous = spaces.value.firstOrNull { it.id == spaceId }?.status
+        val target = spaces.value.firstOrNull { it.id == spaceId }
+        val previous = target?.status
+        if (status == ListingStatus.ACTIVE) {
+            // Say why it can't go live instead of "please try again" (or "live again" for a listing the server then takes back).
+            val refusal = if (target?.isHiddenByAdmin == true && currentUser.value?.role != UserRole.ADMIN) "listing_hidden_by_prohost"
+            else when (publishRefusal(currentUser.value, myOwnSpaces(), spaceId, com.example.util.nowMillis())) {
+                ListingCreateResult.NoActivePackage -> "resume_needs_plan"
+                ListingCreateResult.PlanLimitReached -> "resume_plan_limit"
+                else -> null
+            }
+            if (refusal != null) {
+                UiMessages.show(sharedText(refusal), long = true)
+                return
+            }
+        }
         viewModelScope.launch {
             try {
-                val success = repository.setListingStatus(spaceId, status)
+                val success = confirmedOrNull { repository.setListingStatus(spaceId, status) }
+                if (success == null) {
+                    UiMessages.show(sharedText("saved_will_send_when_online"), long = true)
+                    return@launch
+                }
                 if (success) com.example.analytics.AnalyticsTracker.listingStatusChange(previous?.name, status.name)
                 // Pause and resume are reversible: say what happened and offer the way back.
                 if (success && previous != null && previous != ListingStatus.DRAFT && previous != status) {
@@ -1429,7 +1704,8 @@ class ProHostViewModel(
 
     data class BlockedPerson(val uid: String, val name: String)
 
-    fun sendReport(target: ReportTarget, reason: String, details: String, alsoBlock: Boolean, onDone: (Boolean) -> Unit) {
+    /** [onDone] gets null when the report was sent, else the message to show. */
+    fun sendReport(target: ReportTarget, reason: String, details: String, alsoBlock: Boolean, onDone: (error: String?) -> Unit) {
         viewModelScope.launch {
             val payload = mapOf(
                 "targetType" to if (target.listingId != null) "listing" else "user",
@@ -1437,8 +1713,8 @@ class ProHostViewModel(
                 "reason" to reason, "details" to details.trim(), "alsoBlock" to alsoBlock
             ).filterValues { it != null }
             val result = functionsClient.reportContent(payload)
-            result.exceptionOrNull()?.let { reportFailure((it as? Exception) ?: Exception(it), "couldn_t_send_report") }
-            onDone(result.isSuccess)
+            // Shown inside the sheet: the message bar is behind it.
+            onDone(result.exceptionOrNull()?.let { failureText((it as? Exception) ?: Exception(it), "couldn_t_send_report") })
         }
     }
 
@@ -1451,29 +1727,37 @@ class ProHostViewModel(
         }
     }
 
-    fun unblockPerson(uid: String, onDone: (Boolean) -> Unit = {}) {
+    fun unblockPerson(uid: String, onDone: (error: String?) -> Unit) {
         viewModelScope.launch {
             val result = functionsClient.unblockUser(uid)
-            result.exceptionOrNull()?.let { reportFailure((it as? Exception) ?: Exception(it), "couldn_t_unblock") }
-            onDone(result.isSuccess)
+            onDone(result.exceptionOrNull()?.let { failureText((it as? Exception) ?: Exception(it), "couldn_t_unblock") })
         }
     }
 
-    /** The signed-in user's blocked list with names (owner-readable subcollection written by the server). */
-    suspend fun loadBlockedPeople(): List<BlockedPerson> {
-        val uid = currentUser.value?.id ?: return emptyList()
+    /**
+     * The signed-in user's blocked list with names (owner-readable subcollection written by the server); null when it couldn't be
+     * read. Without internet Firestore answers with what the phone has, which may be nothing: the profile says whether that is true.
+     */
+    suspend fun loadBlockedPeople(): List<BlockedPerson>? {
+        val user = currentUser.value ?: return emptyList()
         return try {
-            repository.firestoreService.listBlockedPeople(uid).map { (id, name) -> BlockedPerson(id, name) }
+            repository.firestoreService.listBlockedPeople(user.id).map { (id, name) -> BlockedPerson(id, name) }
+                .takeUnless { it.isEmpty() && user.blockedUserIds.isNotEmpty() }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
-            reportFailure(e, "couldn_t_load_blocked")
-            emptyList()
+            failureText(e, "couldn_t_load_blocked")
+            null
         }
     }
 
-    private fun reportFailure(e: Exception, fallback: String) {
+    private fun reportFailure(e: Exception, fallback: String) = UiMessages.show(failureText(e, fallback), long = true)
+
+    /** Logs the failure and gives its message, for a sheet or page that shows it itself. */
+    private fun failureText(e: Exception, fallback: String): String {
         val english = com.example.ui.util.sharedEnglish(fallback)
         com.example.util.AppLog.e("ProHostVM", english, e)
         com.example.analytics.AnalyticsTracker.appError(com.example.analytics.AnalyticsTracker.areaKey(english), com.example.analytics.AnalyticsTracker.errorCode(e))
-        UiMessages.show(e.toUserMessage(com.example.ui.util.sharedText(fallback)), long = true)
+        return e.toUserMessage(com.example.ui.util.sharedText(fallback))
     }
 }

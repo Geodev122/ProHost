@@ -26,7 +26,11 @@ import com.example.data.model.SpaceListing
 import com.example.data.model.UserRole
 import com.example.data.model.publicCode
 import com.example.ui.theme.Spacing
+import com.example.ui.util.AppLanguage
+import com.example.ui.util.IsoDate
+import com.example.ui.util.LocaleDates
 import com.example.ui.util.PriceChange
+import com.example.ui.util.PriceInput
 import com.example.ui.util.SpaceCalculationUtils
 import com.example.ui.viewmodel.ProHostViewModel
 import com.example.shared.resources.Res
@@ -53,6 +57,7 @@ import com.example.shared.resources.you_have_no_listings_yet
 import com.example.shared.resources.you_ll_choose_how_the_change_applies_to_ea
 import com.example.ui.util.appPlural
 import com.example.ui.util.appString
+import com.example.ui.util.priceSlotText
 import com.example.ui.util.sharedText
 
 private enum class PriceStep { LISTING, DIVISION, SLOTS, EDIT, IMPACT }
@@ -106,7 +111,7 @@ fun ChangePriceSheet(
         else if (booking != null) PriceChange.slotsForBooking(space, division, booking).ifEmpty { PriceChange.slotsOf(division, space) }
         else PriceChange.slotsOf(division, space)
     }
-    val newPrice = priceText.replace(",", ".").toDoubleOrNull()
+    val newPrice = PriceInput.parse(priceText)
     val today = remember { PriceChange.todayIso() }
     val affected = remember(space, slot, allBookings) {
         val s = space
@@ -248,7 +253,7 @@ fun ChangePriceSheet(
                         }
                     }
                     PriceStep.EDIT -> slot?.let { s ->
-                        Text(s.label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                        Text(localizedLabel(s.label), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                         Text(
                             appString(Res.string.current_price_xx, formatUsd(s.price), s.unit),
                             style = MaterialTheme.typography.bodyMedium,
@@ -256,7 +261,7 @@ fun ChangePriceSheet(
                         )
                         InputField(
                             value = priceText,
-                            onValueChange = { v -> priceText = v.filter { it.isDigit() || it == '.' || it == ',' }.take(10) },
+                            onValueChange = { v -> priceText = PriceInput.clean(v).take(12) },
                             label = appString(Res.string.new_price_usdx, s.unit),
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -293,7 +298,7 @@ fun ChangePriceSheet(
                         val p = newPrice
                         if (s != null && p != null && space != null) {
                             Text(
-                                "${s.label}: ${formatUsd(s.price)} → ${formatUsd(p)}${s.unit}",
+                                "${localizedLabel(s.label)}: ${formatUsd(s.price)} → ${formatUsd(p)}${s.unit}",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -345,6 +350,10 @@ fun ChangePriceSheet(
         }
     }
 }
+
+/** "1 Feb 2027" in the app's language for a stored yyyy-MM-dd date. */
+private fun shownDate(iso: String): String =
+    IsoDate.parse(iso.take(10))?.let { LocaleDates.format(it, "d MMM yyyy", AppLanguage.current().ifBlank { "en" }) } ?: iso
 
 private fun PriceChangeMode.shortLabel(): String = when (this) {
     PriceChangeMode.KEEP -> sharedText("keep")
@@ -433,7 +442,7 @@ private fun ImpactRow(
             mode == PriceChangeMode.KEEP -> sharedText("keeps_x_old_price", formatUsd(old))
             newTotal == old -> sharedText("stays_x_for_now_the_new_price_applies_when", formatUsd(old))
             else -> sharedText("total_x_x", formatUsd(old), formatUsd(newTotal)) +
-                if (effectiveFrom.isNotBlank() && effectiveFrom > today) " from $effectiveFrom" else sharedText("from_today")
+                if (effectiveFrom.isNotBlank() && effectiveFrom > today) " " + sharedText("from_date_x", shownDate(effectiveFrom)) else sharedText("from_today")
         }
         Text(summary, style = MaterialTheme.typography.bodySmall)
     }
@@ -442,14 +451,15 @@ private fun ImpactRow(
 /** "Price updated" line for a booking whose host changed a slot price (host and specialist screens). */
 @Composable
 fun PriceChangeNote(change: com.example.data.model.BookingPriceChange, modifier: Modifier = Modifier) {
+    val slotName = priceSlotText(change.slotLabel)
     val text = when {
         change.mode == PriceChangeMode.KEEP ->
-            sharedText("host_changed_x_to_x_this_booking_keeps_x", change.slotLabel, formatUsd(change.newPrice), formatUsd(change.oldTotal))
+            sharedText("host_changed_x_to_x_this_booking_keeps_x", slotName, formatUsd(change.newPrice), formatUsd(change.oldTotal))
         change.newTotal == change.oldTotal ->
-            sharedText("host_changed_x_to_x_applies_when_this_book", change.slotLabel, formatUsd(change.newPrice))
+            sharedText("host_changed_x_to_x_applies_when_this_book", slotName, formatUsd(change.newPrice))
         else -> sharedText("price_updated_x_x", formatUsd(change.oldTotal), formatUsd(change.newTotal)) +
-            (if (change.effectiveFrom.isNotBlank()) " from ${change.effectiveFrom}" else "") +
-            " (${change.slotLabel} ${formatUsd(change.oldPrice)} → ${formatUsd(change.newPrice)})"
+            (if (change.effectiveFrom.isNotBlank()) " " + sharedText("from_date_x", shownDate(change.effectiveFrom)) else "") +
+            " ($slotName ${formatUsd(change.oldPrice)} → ${formatUsd(change.newPrice)})"
     }
     Surface(
         color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f),

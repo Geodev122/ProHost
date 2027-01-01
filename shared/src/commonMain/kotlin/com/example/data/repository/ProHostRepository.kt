@@ -48,8 +48,10 @@ class ProHostRepository(
     val _isCloudConnected = MutableStateFlow(false)
     val isCloudConnected: StateFlow<Boolean> = _isCloudConnected.asStateFlow()
 
+    // What the repositories guess from their own answers. The screens read the phone's real connection instead: a booking the
+    // server refused once showed "offline", and being offline hardly ever did.
     val _isOfflineMode = MutableStateFlow(false)
-    val isOfflineMode: StateFlow<Boolean> = _isOfflineMode.asStateFlow()
+    val isOfflineMode: StateFlow<Boolean> = com.example.util.Connectivity.offline
 
     val _syncStatusMessage = MutableStateFlow<String?>("Synced with Lebanese Cloud Network")
     val syncStatusMessage: StateFlow<String?> = _syncStatusMessage.asStateFlow()
@@ -251,7 +253,9 @@ class ProHostRepository(
                 onNotificationsUpdated = { onNotificationsSynced(it) },
                 onWorkspacesError = { error ->
                     if (_spaces.value.isEmpty()) {
-                        _spacesLoadError.value = error.toUserMessage("We couldn't load workspaces. Please try again.")
+                        _spacesLoadError.value = error.toUserMessage(
+                            com.example.ui.util.sharedText("workspaces_load_failed").ifBlank { "We couldn't load workspaces. Please try again." }
+                        )
                     }
                 },
                 publicListingsLimit = publicListingsLimit,
@@ -396,15 +400,7 @@ class ProHostRepository(
         val safeListing = listing.keepingServerOwnedFields(current)
         val success = firestoreService.updateWorkspaceListingFields(safeListing.id, safeListing.toOwnerWriteMap())
         if (success) {
-            // Upserts rather than always prepending — see the comment above on why
-            // this id may already be in local state from saveListingDraft;
-            // prepending unconditionally would leave two entries for the same
-            // document instead of one updated one.
-            _spaces.value = if (current != null) {
-                _spaces.value.map { if (it.id == safeListing.id) safeListing else it }
-            } else {
-                listOf(safeListing) + _spaces.value
-            }
+            putSpace(safeListing)
             addAuditLog(
                 actionType = "LISTING_CREATED",
                 details = "New space created: ${safeListing.title} (${safeListing.district}) by ${safeListing.ownerName}",
@@ -417,6 +413,8 @@ class ProHostRepository(
                     firestoreService.recordHashtagUsage(safeListing.complementarySpecialties, safeListing.governorate.name)
                 }
             }
+        } else {
+            recordListingSaveFailure("publish", safeListing)
         }
         return success
     }
@@ -438,21 +436,51 @@ class ProHostRepository(
      * same protected fields as addSpaceListing/updateSpaceListing — see their doc
      * comments — since a re-save is really an update of the existing draft document.
      */
+    /** The server's answer to the last refused listing save (SaveFailures code), for the screen's message. */
+    var lastListingSaveFailure: String? = null
+        private set
+    private val reportedSaveFailures = mutableSetOf<String>()
+
+    /**
+     * A listing the server wouldn't save leaves a record (audit log, function log, a push to the admins). It used to leave none: in
+     * December every new place was refused and nobody knew. Once per listing, step and reason, as the wizard saves while one types;
+     * ids, counts and the code only, nothing the host wrote.
+     */
+    private fun recordListingSaveFailure(stage: String, listing: SpaceListing) {
+        val code = com.example.util.SaveFailures.take()
+        lastListingSaveFailure = code
+        if (!reportedSaveFailures.add("$stage|${listing.id}|$code")) return
+        addAuditLog(
+            actionType = "LISTING_SAVE_FAILED",
+            details = "step=$stage code=$code listing=${listing.id} photos=${listing.imageUrls.size} " +
+                "divisions=${listing.subdivisions.size} app=${com.example.util.AppInfo.versionName}",
+            severity = "WARN"
+        )
+    }
+
+    /**
+     * Puts a saved listing in the local list, once. Looked up now and not before the write: Firestore shows a write to its own listener
+     * at once, so a new place is usually in the list by the time the server answers. Adding it again put the same id twice in My Listings
+     * and Explore, and a list with a repeated key closes the app.
+     */
+    private fun putSpace(listing: SpaceListing) {
+        val here = _spaces.value
+        _spaces.value = if (here.any { it.id == listing.id }) here.map { if (it.id == listing.id) listing else it } else listOf(listing) + here
+    }
+
     suspend fun saveListingDraft(listing: SpaceListing): Boolean {
         val current = _spaces.value.find { it.id == listing.id }
         val draft = listing.copy(status = ListingStatus.DRAFT).keepingServerOwnedFields(current)
         val success = firestoreService.updateWorkspaceListingFields(draft.id, draft.toOwnerWriteMap())
         if (success) {
-            _spaces.value = if (current != null) {
-                _spaces.value.map { if (it.id == draft.id) draft else it }
-            } else {
-                listOf(draft) + _spaces.value
-            }
+            putSpace(draft)
             addAuditLog(
                 actionType = "LISTING_DRAFT_SAVED",
                 details = "Draft saved: ${draft.title} (${draft.district}) by ${draft.ownerName}",
                 severity = "INFO"
             )
+        } else {
+            recordListingSaveFailure("draft", draft)
         }
         return success
     }
@@ -498,12 +526,17 @@ class ProHostRepository(
                 details = "Admin updated workspace listing #${safeUpdate.id} (${safeUpdate.title})",
                 severity = "INFO"
             )
+        } else {
+            recordListingSaveFailure("edit", safeUpdate)
         }
         return success
     }
 
     /** A listing by id, fetched when it isn't in the live lists (Explore loads 100 at a time). */
     suspend fun fetchListing(spaceId: String): SpaceListing? = firestoreService.fetchListing(spaceId)
+
+    /** Like [fetchListing], but tells a listing that is gone from one that couldn't be read. */
+    suspend fun lookUpListing(spaceId: String): com.example.data.gateway.ListingLookup = firestoreService.lookUpListing(spaceId)
 
     /**
      * This used to only mutate local state — the confirmation dialog claimed a
@@ -1145,7 +1178,10 @@ class ProHostRepository(
 
     suspend fun getUserProfile(uid: String): AppUser? = profilesRepo.getUserProfile(uid = uid)
 
-    suspend fun login(uid: String, email: String, verifiedRole: UserRole): AppUser = profilesRepo.login(uid = uid, email = email, verifiedRole = verifiedRole)
+    suspend fun login(uid: String, email: String, verifiedRole: UserRole, openIncomplete: Boolean = true): AppUser =
+        profilesRepo.login(uid = uid, email = email, verifiedRole = verifiedRole, openIncomplete = openIncomplete)
+
+    fun openStoredSession(user: AppUser) = profilesRepo.openStoredSession(user = user)
 
     suspend fun logout(clearRemotePushToken: Boolean = true) = profilesRepo.logout(clearRemotePushToken = clearRemotePushToken)
 
@@ -1167,7 +1203,11 @@ class ProHostRepository(
 
     suspend fun registerFcmToken(uid: String, token: String): Boolean = profilesRepo.registerFcmToken(uid = uid, token = token)
 
+    suspend fun noteListingStarted(uid: String) = profilesRepo.noteListingStarted(uid)
+
     suspend fun saveAppLanguage(uid: String, language: String): Boolean = profilesRepo.saveAppLanguage(uid = uid, language = language)
+
+    suspend fun setAnnouncements(on: Boolean): Boolean = profilesRepo.setAnnouncements(on)
 
     suspend fun updateAddress(country: String, city: String): Boolean = profilesRepo.updateAddress(country = country, city = city)
 
@@ -1209,6 +1249,8 @@ fun SpaceListing.keepingServerOwnedFields(current: SpaceListing?): SpaceListing 
         isActiveSubscription = current.isActiveSubscription,
         isOwnerSuspended = current.isOwnerSuspended,
         isOwnerPackageLapsed = current.isOwnerPackageLapsed,
+        verificationRequestedAt = current.verificationRequestedAt,
+        isHiddenByAdmin = current.isHiddenByAdmin,
         ownerProfilePictureUrl = current.ownerProfilePictureUrl,
         subdivisions = subdivisions.map { sub ->
             if (sub.displayCode.isNotBlank()) sub

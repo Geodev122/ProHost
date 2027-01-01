@@ -319,6 +319,98 @@ test("a Pro Host creates a draft and publishes it through the rules; the server 
   assert.match(edited.displayCode || "", /^L-/, "server-owned fields the save did not send stay");
 });
 
+// The query the app's Explore runs (FirestoreService / IosSeams `exploreListings`), as another signed-in person, through the rules.
+async function exploreAs(token) {
+  const eq = (field, value) => ({ fieldFilter: { field: { fieldPath: field }, op: "EQUAL", value: firestoreValue(value) } });
+  const res = await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/v1/projects/${PROJECT}/databases/(default)/documents:runQuery`, {
+    method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ structuredQuery: {
+      from: [{ collectionId: "workspace_listings" }],
+      where: { compositeFilter: { op: "AND", filters: [eq("status", "ACTIVE"), eq("isOwnerSuspended", false), eq("isOwnerPackageLapsed", false)] } },
+      limit: 500,
+    } }),
+  });
+  const body = await res.json();
+  assert.equal(res.status, 200, JSON.stringify(body).slice(0, 300));
+  return body.filter((r) => r.document).map((r) => r.document.name.split("/").pop());
+}
+
+test("a newly published place is found in Explore by another professional (app 1.0.59+ sends no server flags)", async () => {
+  const OWNER = "e2e-explore-host";
+  await db.collection("user_profiles").doc(OWNER).set({ role: "PRO_HOST", fullName: "explore host", email: `${OWNER}@e2e.test`, phone: "", ownerPackageId: "pro-montly" });
+  const save = listingSaver(await idTokenFor(OWNER, "PRO_HOST"));
+  const seeker = await idTokenFor("e2e-explore-seeker", "SPECIALIST");
+  const vector = JSON.parse(readFileSync(new URL("../vectors/listing-owner-write.json", import.meta.url), "utf8"));
+  const draft = (ID) => ({ ...vector.ownerWrite, id: ID, ownerId: OWNER, updatedAt: Date.now() });
+  assert.equal(await save("E2E-EXPLORE-1", draft("E2E-EXPLORE-1")), 200, "draft");
+  assert.ok(!(await exploreAs(seeker)).includes("E2E-EXPLORE-1"), "a draft never shows");
+  assert.equal(await save("E2E-EXPLORE-1", { ...draft("E2E-EXPLORE-1"), status: "ACTIVE" }), 200, "Publish");
+  await waitFor("the new place in Explore", async () => (await exploreAs(seeker)).includes("E2E-EXPLORE-1"));
+
+  // A draft that existed before the server stamped the flags: publishing it makes it visible too.
+  const OLD = "E2E-EXPLORE-OLD";
+  assert.equal(await save(OLD, draft(OLD)), 200, "draft");
+  await waitFor("the creation trigger", async () => (await db.collection("workspace_listings").doc(OLD).get()).data()?.createdAtMillis);
+  await new Promise((r) => setTimeout(r, 1500));
+  const { FieldValue } = require("firebase-admin/firestore");
+  await db.collection("workspace_listings").doc(OLD).update({ isOwnerSuspended: FieldValue.delete(), isOwnerPackageLapsed: FieldValue.delete() });
+  assert.equal(await save(OLD, { ...draft(OLD), status: "ACTIVE" }), 200, "Publish");
+  await waitFor("the old draft in Explore", async () => (await exploreAs(seeker)).includes(OLD));
+});
+
+test("a host whose Premium was given by an admin publishes a place, and others find it in Explore", async () => {
+  const seeker = await idTokenFor("e2e-explore-seeker", "SPECIALIST");
+  const admin = await idTokenFor("e2e-grant-admin", "ADMIN");
+  const vector = JSON.parse(readFileSync(new URL("../vectors/listing-owner-write.json", import.meta.url), "utf8"));
+  for (const tier of ["unlimited", "single"]) {
+    const OWNER = `e2e-granted-${tier}`;
+    const ID = `E2E-GRANTED-${tier.toUpperCase()}`;
+    await db.collection("user_profiles").doc(OWNER).set({ role: "SPECIALIST", fullName: "granted host", email: `${OWNER}@e2e.test`, phone: "" });
+    await idTokenFor(OWNER, "SPECIALIST");
+    const granted = await callable("forceProHostUpgrade", admin, { targetUid: OWNER, tier, sendEmail: false });
+    assert.ok(granted.result, `grant ${tier}: ${JSON.stringify(granted)}`);
+    assert.equal((await auth.getUser(OWNER)).customClaims?.role, "PRO_HOST", "the account is a host");
+    const save = listingSaver(await idTokenFor(OWNER, "PRO_HOST"));
+    const draft = { ...vector.ownerWrite, id: ID, ownerId: OWNER, updatedAt: Date.now() };
+    assert.equal(await save(ID, draft), 200, `${tier}: draft`);
+    assert.equal(await save(ID, { ...draft, status: "ACTIVE", updatedAt: Date.now() }), 200, `${tier}: Publish`);
+    await waitFor(`${tier}: the place in Explore`, async () => (await exploreAs(seeker)).includes(ID));
+    await new Promise((r) => setTimeout(r, 2000));
+    const after = (await db.collection("workspace_listings").doc(ID).get()).data();
+    assert.equal(after.status, "ACTIVE", `${tier}: still live; reasons: ${JSON.stringify(after.publishBlockedReasons)}`);
+  }
+});
+
+test("a place nobody can book goes back to Drafts and the host is told why; a refused save reaches the admins once", async () => {
+  const OWNER = "e2e-refused-host";
+  const ADMIN = "e2e-refused-admin";
+  await db.collection("user_profiles").doc(OWNER).set({ role: "PRO_HOST", fullName: "refused host", email: `${OWNER}@e2e.test`, phone: "", ownerPackageId: "pro-montly" });
+  await db.collection("user_profiles").doc(ADMIN).set({ role: "ADMIN", fullName: "admin", email: `${ADMIN}@e2e.test`, phone: "" });
+  const token = await idTokenFor(OWNER, "PRO_HOST");
+  const save = listingSaver(token);
+  const vector = JSON.parse(readFileSync(new URL("../vectors/listing-owner-write.json", import.meta.url), "utf8"));
+  const ID = "E2E-NOT-BOOKABLE";
+  const over = { strategyType: "MONTHLY", monthly: { rateUsd: 300, fromMonth: 1, fromYear: 2025, isIndefinite: false, toMonth: 2, toYear: 2025, excludedRanges: [] } };
+  const draft = { ...vector.ownerWrite, id: ID, ownerId: OWNER, title: "Past months", updatedAt: Date.now() };
+  draft.subdivisions = draft.subdivisions.map((d) => ({ ...d, pricing: over }));
+  assert.equal(await save(ID, draft), 200);
+  assert.equal(await save(ID, { ...draft, status: "ACTIVE", updatedAt: Date.now() }), 200);
+  const back = await waitFor("back to Drafts", async () => {
+    const d = (await db.collection("workspace_listings").doc(ID).get()).data();
+    return d.status === "DRAFT" && (d.publishBlockedReasons || []).length && d;
+  });
+  assert.deepEqual(back.publishBlockedReasons, ["No time can be booked. Check the open days, hours and months."]);
+  const told = await waitFor("the host's notification", hasNotification(OWNER, "isn't published"));
+  assert.equal(told.targetTab, "manage_listings");
+  // The app reports a refused save; the admins get one push, however many times the wizard tries.
+  for (let i = 0; i < 3; i++) {
+    const r = await callable("recordClientAuditLog", token, { actionType: "LISTING_SAVE_FAILED", details: `step=publish code=PERMISSION_DENIED listing=${ID}`, severity: "WARN" });
+    assert.ok(r.result, JSON.stringify(r));
+  }
+  await waitFor("the admin's notification", hasNotification(ADMIN, "couldn't save a place"));
+  assert.equal((await notifications(ADMIN)).filter((n) => n.title.includes("couldn't save a place")).length, 1);
+});
+
 test("a sales agent's draft: the host publishes it as an ordinary save, and the server stamps the approval once", async () => {
   const OWNER = "e2e-agent-host";
   await db.collection("user_profiles").doc(OWNER).set({ role: "PRO_HOST", fullName: "agent host", email: `${OWNER}@e2e.test`, phone: "", ownerPackageId: "pro-montly" });
@@ -427,6 +519,30 @@ test("admin free grant: 1 listing limits publishing, Unlimited lifts it, the ema
   assert.equal(r.emailQueued, false);
 });
 
+test("deleting a place: its renters are told once, the host isn't told that they withdrew, and saved rooms are cleaned", async () => {
+  const PLACE = "E2E-DELETED";
+  const OWNER = "e2e-delete-host";
+  const RENTER = "e2e-delete-renter";
+  const SAVER = "e2e-delete-saver";
+  for (const [uid, role, extra] of [[OWNER, "PRO_HOST", {}], [RENTER, "SPECIALIST", { appLanguage: "ar" }], [SAVER, "SPECIALIST", { savedSpaceIds: [`${PLACE}#SUB-1`, "OTHER#SUB-1"] }]]) {
+    await db.collection("user_profiles").doc(uid).set({ role, fullName: uid, email: `${uid}@e2e.test`, phone: "", ...extra });
+  }
+  await db.collection("workspace_listings").doc(PLACE).set({ ownerId: OWNER, title: "Gone clinic", status: "DRAFT", subdivisions: [{ id: "SUB-1", name: "Room A" }, { id: "SUB-2", name: "Room B" }] });
+  await db.collection("booking_requests").doc("E2E-DEL-1").set({ ...booking("E2E-DEL-1", RENTER), spaceId: PLACE, ownerId: OWNER, status: "PENDING" });
+  await waitFor("the request reached the host", async () => (await notifications(OWNER)).length > 0);
+  await db.collection("workspace_listings").doc(PLACE).delete();
+  const removed = await waitFor("the renter's notification", hasNotification(RENTER, "أُزيل الإعلان"));
+  assert.match(removed.body, /Gone clinic/);
+  await waitFor("saved rooms cleaned", async () => {
+    const left = (await db.collection("user_profiles").doc(SAVER).get()).data().savedSpaceIds;
+    return left.length === 1 && left[0] === "OTHER#SUB-1";
+  });
+  await new Promise((r) => setTimeout(r, 3000));
+  assert.equal((await db.collection("booking_requests").doc("E2E-DEL-1").get()).data().status, "CANCELLED");
+  assert.equal((await notifications(OWNER)).filter((n) => /withdrawn/i.test(n.title)).length, 0, "the host isn't told that the specialist withdrew");
+  assert.equal((await notifications(RENTER)).filter((n) => !/Accepted/.test(n.title)).length, 1, "one message for the renter");
+});
+
 test("blocking someone closes the pair's pending requests (neutral reason)", async () => {
   const SPEC3 = "e2e-spec3";
   await db.collection("user_profiles").doc(SPEC3).set({ role: "SPECIALIST", fullName: "spec3", email: "spec3@e2e.test", phone: "" });
@@ -505,4 +621,97 @@ test("pushes follow the app language: a host whose app runs in Arabic gets the r
   } finally {
     await db.collection("user_profiles").doc(HOST).update({ appLanguage: "en" });
   }
+});
+
+// Owner, 1 Jan 2027: automatic notices. The job itself is not run by the emulator's clock: each run is given its hour here.
+test("automatic notices: off until switched on, each once, in the person's language, only where something still waits", async () => {
+  const { runNotices, dueNotices } = require("./lib/notifications/notices.js");
+  const H = "n-host", P = "n-pro", NEW = "n-new-host", OLD = "n-old-app", LEFT = "n-left", OFF = "n-news-off";
+  const DAY = 86400000, HOUR = 3600000;
+  // 12:00 in Beirut today: the hour of the unfinished places; the others get their own.
+  const day = iso(new Date());
+  const at = (h, plus = 0) => {
+    for (let u = 0; u < 24; u++) {
+      const t = Date.parse(`${day}T${String(u).padStart(2, "0")}:00:00Z`) + plus * DAY;
+      if (Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Beirut", hour: "2-digit", hourCycle: "h23" }).format(t)) === h) return t;
+    }
+    throw new Error("no such hour");
+  };
+  const noon = at(12);
+  const profile = (role, extra = {}) => ({ role, fullName: "N", email: "n@e2e.test", phone: "", createdAtMillis: 1, noticeLevel: 1, ...extra });
+  await Promise.all([
+    db.doc(`user_profiles/${H}`).set(profile("PRO_HOST", { appLanguage: "ar", ownerPackageId: "admin_forced", city: "Zahle" })),
+    db.doc(`user_profiles/${P}`).set(profile("SPECIALIST", { city: "Zahle" })),
+    db.doc(`user_profiles/${NEW}`).set(profile("PRO_HOST", { ownerPackageId: "admin_forced" })),
+    db.doc(`user_profiles/${OLD}`).set({ ...profile("SPECIALIST"), noticeLevel: 0 }),
+    db.doc(`user_profiles/${OFF}`).set(profile("PRO_HOST", { ownerPackageId: "admin_forced", announcementsOff: true })),
+    db.doc(`user_profiles/${LEFT}`).set(profile("PRO_HOST", { ownerPackageId: "admin_forced", listingStartedAt: noon - 3 * DAY - HOUR })),
+  ]);
+  const listing = (ownerId, status, extra = {}) => ({
+    ownerId, title: "Notice Clinic", status, city: "Zahle", isOwnerSuspended: false, isOwnerPackageLapsed: false, updatedAt: noon, ...extra,
+  });
+  await db.doc("workspace_listings/N-DRAFT").set(listing(H, "DRAFT", { updatedAt: noon - 3 * DAY - HOUR }));
+  const tomorrow = addDays(new Date(`${iso(new Date(noon))}T00:00:00Z`), 1);
+  const put = (id, extra) => db.doc(`booking_requests/${id}`).set({
+    id, spaceId: "N-GONE", spaceTitle: "Notice Clinic", ownerId: H, ownerName: "N", practitionerId: P, practitionerName: "Rana", subdivisionId: "R1",
+    durationMonths: 1, createdAt: noon - 25 * HOUR, ...extra,
+  });
+  // Accepted straight away in the store of the emulator: this test is about the notices, not about accepting.
+  await put("N-TOMORROW", { status: "ACCEPTED", bookedSlots: [{ date: tomorrow }], selectedCalendarDates: [tomorrow], startDate: tomorrow });
+  const mine = async (uid) => (await notifications(uid)).filter((n) => /^(ANNOUNCEMENT|LISTING_REMINDER|NEW_PLACE)$/.test(n.category) || /tomorrow|غدًا|waiting|ينتظر/.test(n.title));
+  const config = (on) => db.doc("app_config/notices").set({ on });
+
+  assert.deepEqual(await runNotices(db, noon), {}, "no config: nothing");
+  const since = noon - HOUR;
+  const ALL = { request_waiting: since, booking_tomorrow: since, lease_ending: since, unfinished_listing: since, new_place: since, incentive_program: since, publish_place: since };
+  await config(ALL);
+  assert.deepEqual(await runNotices(db, at(3)), {}, "nothing at night");
+  const planned = (await dueNotices(db, ALL, noon, true)).map((n) => n.key);
+  assert.ok(planned.includes("unfinished_listing_N-DRAFT"));
+  assert.equal((await mine(H)).length, 0, "a count sends nothing");
+
+  // Noon: the unfinished places (a draft, and one left before anything was saved) and the booking of tomorrow.
+  await runNotices(db, noon);
+  const host = await mine(H);
+  assert.ok(host.some((n) => n.title === "مكانك لم يُنشر بعد" && n.targetTab === "manage_listings"), "the host's draft, in Arabic");
+  assert.ok(host.some((n) => n.title === "حجز يبدأ غدًا"));
+  assert.ok((await mine(P)).some((n) => n.title === "Your booking is tomorrow" && n.bookingId === "N-TOMORROW"));
+  const left = await mine(LEFT);
+  assert.deepEqual(left.map((n) => n.targetTab), ["add_listing"], "left the wizard before a draft existed");
+  // Again, and two runs at the same moment: nothing twice.
+  await Promise.all([runNotices(db, noon), runNotices(db, noon + 60000)]);
+  assert.equal((await mine(H)).length, host.length);
+  assert.equal((await mine(LEFT)).length, 1);
+
+  // 11:00: the first look only takes note of the places that are public; one published after it is new, once.
+  await runNotices(db, at(11));
+  assert.ok(!(await mine(P)).some((n) => n.category === "NEW_PLACE"), "what was public already isn't new");
+  await db.doc("workspace_listings/N-NEW").set(listing(H, "ACTIVE", {
+    lat: 33.8, lng: 35.9, imageUrls: ["https://x.test/a.jpg"], title: "New Clinic",
+    pricing: { strategyType: "MONTHLY", monthly: { rateUsd: 300, isIndefinite: true } },
+  }));
+  await runNotices(db, at(11, 1));
+  await runNotices(db, at(11, 2));
+  const fresh = (await mine(P)).filter((n) => n.category === "NEW_PLACE");
+  assert.deepEqual(fresh.map((n) => [n.spaceId, n.targetTab]), [["N-NEW", "search_map"]]);
+  assert.ok(!(await mine(H)).some((n) => n.category === "NEW_PLACE"), "not its own host");
+
+  // The announcements: who already published isn't told to publish, who already asked isn't told to ask, an older app gets neither.
+  await db.doc(`incentive_requests/${P}`).set({ uid: P, status: "pending" });
+  await runNotices(db, at(13));
+  await runNotices(db, at(17));
+  const tabs = async (uid) => (await mine(uid)).filter((n) => n.category === "ANNOUNCEMENT").map((n) => n.targetTab).sort();
+  assert.deepEqual(await tabs(NEW), ["add_listing", "incentive_program"]);
+  assert.deepEqual(await tabs(H), ["incentive_program"]);
+  assert.deepEqual(await tabs(P), []);
+  assert.deepEqual(await tabs(OLD), []);
+  // Who turned the news off in the app gets none, behind the bell either; what is about their own bookings still arrives.
+  assert.deepEqual(await tabs(OFF), []);
+  const { sendPushToUser } = require("./lib/lib/push.js");
+  await sendPushToUser(OFF, "News", "News", { category: "ANNOUNCEMENT" }, { announcement: true });
+  await sendPushToUser(OFF, "Booking", "Booking", { category: "BOOKING_UPDATE" });
+  assert.deepEqual((await notifications(OFF)).map((n) => n.title), ["Booking"]);
+  assert.ok((await mine(H)).some((n) => n.body === "شارك ProHost مع معارفك بكودك الخاص، واستفد من كل مشترك جديد. قدّم طلبك من التطبيق."));
+  await config({});
+  assert.deepEqual(await runNotices(db, at(17)), {}, "switched off again");
 });
