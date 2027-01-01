@@ -91,13 +91,11 @@ export function fcmMessage(
   const category = data.category || "GENERAL";
   // A push older than the in-app copy (48 h) is no longer worth showing; FCM and APNs drop it instead of delivering late.
   const ttlSeconds = Math.floor(NOTIFICATION_TTL_MS / 1000);
-  return {
-    token,
-    data: { title, body, ...data, ...(notificationId ? { notificationId } : {}) },
-    android: { priority: announcement ? "normal" as const : "high" as const, ttl: NOTIFICATION_TTL_MS },
-    // An announcement never appears on an iPhone's screen: App Store Review Guideline 4.5.4 wants an opt-in inside the app before
-    // a push that promotes something, and the app has none. Without an alert iOS shows nothing; the copy waits behind the bell.
-    apns: announcement ? { headers: { "apns-priority": "5" }, payload: { aps: { "content-available": 1 } } } : {
+  // An announcement never appears on an iPhone's screen: App Store Review Guideline 4.5.4 wants an opt-in inside the app before
+  // a push that promotes something, and the app has none. Without an alert iOS shows nothing; the copy waits behind the bell.
+  const apns: { headers: Record<string, string>; payload: { aps: Record<string, unknown> } } = announcement
+    ? { headers: { "apns-priority": "5" }, payload: { aps: { "content-available": 1 } } }
+    : {
       headers: {
         "apns-priority": "10",
         "apns-expiration": String(Math.floor(Date.now() / 1000) + ttlSeconds),
@@ -105,7 +103,12 @@ export function fcmMessage(
       },
       // thread-id groups alerts of one kind (bookings, billing…) in Notification Centre, like Android's channels.
       payload: { aps: { alert: { title, body }, sound: "default", "thread-id": category } },
-    },
+    };
+  return {
+    token,
+    data: { title, body, ...data, ...(notificationId ? { notificationId } : {}) },
+    android: { priority: announcement ? "normal" as const : "high" as const, ttl: NOTIFICATION_TTL_MS },
+    apns,
   };
 }
 
