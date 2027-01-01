@@ -44,7 +44,7 @@ async function checkWidth(browser, base, pagePath, name, viewport, touch, proble
   page.on("response", r => { if (r.url().startsWith(base) && r.status() >= 400) errors.push(r.status() + " " + r.url()); });
   await page.goto(base + pagePath, { waitUntil: "load" });
   await page.waitForTimeout(500);
-  await page.evaluate(() => { const s = document.querySelector(".b3"); if (s) s.scrollIntoView({ block: "center" }); });
+  await page.evaluate(() => { const s = document.querySelector(".b3"); if (s) s.scrollIntoView({ block: "center", behavior: "instant" }); });
   await page.waitForTimeout(300);
   const tag = `${pagePath} ${name}`;
   const res = await page.evaluate(() => {
@@ -85,7 +85,7 @@ async function checkWidth(browser, base, pagePath, name, viewport, touch, proble
   res.out.forEach(m => problems.push(`${tag}: ${m}`));
   // Tap a room twice: the card first, then its landing page.
   await page.reload({ waitUntil: "load" }); await page.waitForTimeout(500);
-  await page.evaluate(() => document.querySelector(".b3").scrollIntoView({ block: "center" })); await page.waitForTimeout(300);
+  await page.evaluate(() => document.querySelector(".b3").scrollIntoView({ block: "center", behavior: "instant" })); await page.waitForTimeout(300);
   const href = touch ? "/clinic-room-rental" : "/training-room-rental";
   const lb = page.locator(`.b3 .rm[href="${href}"] .lb`);
   await lb.click(); await page.waitForTimeout(200);

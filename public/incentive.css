@@ -1,0 +1,83 @@
+/* The incentive program at the top of / and /ar (scripts/website/incentive.js puts it in and takes it out), and the side menu that comes with
+   it. The words and the picture stand without any script; /incentive.js brings the 3D in over the picture. Logical sides only: one file, both
+   directions. */
+.inc { padding-block: 1.1rem 1.2rem; background: radial-gradient(70% 120% at 72% 40%, #FFFFFF 0%, rgba(255,255,255,0) 70%), linear-gradient(180deg, #F3F6FB, #E4EBF5); border-bottom: 1px solid #D5DFEC; overflow: hidden; overflow: clip; }
+html[dir="rtl"] .inc { background: radial-gradient(70% 120% at 28% 40%, #FFFFFF 0%, rgba(255,255,255,0) 70%), linear-gradient(180deg, #F3F6FB, #E4EBF5); }
+.inc-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 33rem); grid-template-areas: "say see" "act see"; grid-template-rows: auto auto; column-gap: 2.5rem; row-gap: 1.1rem; }
+.inc-say { grid-area: say; align-self: end; }
+.inc-act { grid-area: act; align-self: start; }
+.inc-see { grid-area: see; min-width: 0; }
+.inc .eyebrow { color: #C23A28; }
+.rtl .inc .eyebrow { text-transform: none; font-size: .9rem; }
+/* the app's own section, right under it, comes up a little */
+.inc + .hero { padding-top: clamp(1.8rem, 4vw, 3rem); }
+.inc h2 { font-size: clamp(1.75rem, 3.5vw, 2.75rem); margin: .55rem 0 .6rem; color: #1C2A40; }
+.inc-lead { font-size: 1.06rem; color: #4A586B; max-width: 31rem; }
+.inc .btn { background: #D2432F; color: #fff; box-shadow: 0 14px 30px -12px rgba(210,67,47,.55); min-height: 46px; }
+.inc .btn:hover { background: #B73624; }
+.inc-fine { font-size: .84rem; line-height: 1.5; color: #55637A; max-width: 30rem; min-height: 3em; margin-top: .8rem; text-wrap: balance; }
+
+/* the stage: its box keeps the page still while things load; the view is a little larger, so nothing that hops is cut */
+.inc-stage { position: relative; aspect-ratio: 1.8; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.inc-view { position: absolute; width: 112%; left: -6%; top: -13%; aspect-ratio: 1.6; pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.inc-view img, .inc-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; max-width: none; }
+.inc-view canvas { animation: inc-in .35s ease both; }
+.inc-stage.is-3d { cursor: grab; } .inc-stage.is-drag { cursor: grabbing; }
+.inc-stage.is-3d .inc-view img { opacity: 0; transition: opacity .01s .35s; }
+@keyframes inc-in { from { opacity: 0; } }
+.inc-pause { position: absolute; inset-inline-end: -8px; bottom: -40px; width: 44px; height: 44px; border: 0; background: none; display: grid; place-items: center; color: #4A586B; cursor: pointer; z-index: 2; }
+.inc-pause span { width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,.85); box-shadow: 0 2px 8px -2px rgba(16,32,60,.35); display: grid; place-items: center; }
+.inc-pause svg { width: 14px; height: 14px; fill: currentColor; }
+.inc-steps { position: relative; list-style: none; margin: 0 auto; padding: 0; width: 84.4%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); text-align: center; font: 700 1rem/1.3 var(--head); color: #1C2A40; z-index: 1; }
+.rtl .inc-steps { font-family: 'Cairo', var(--head); }
+.inc-steps li { padding: .2rem .15rem; transition: color .3s; }
+.inc-steps li.on { color: #C23A28; }
+
+@media (max-width: 960px) {
+  .inc { padding-block: .9rem 1rem; }
+  .inc-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "say" "see" "act"; grid-template-rows: none; row-gap: .2rem; justify-items: center; text-align: center; }
+  .inc-see { width: min(100%, 30rem); }
+  .inc h2 { font-size: clamp(1.2rem, 6.7vw, 2rem); white-space: nowrap; margin: .3rem 0 0; }
+  .inc-lead { display: none; }
+  .inc-steps { font-size: .84rem; line-height: 1.25; }
+  .inc-act { margin-top: .5rem; }
+  .inc-fine { font-size: .78rem; margin-top: .55rem; }
+  .inc .btn { padding-inline: 2.2rem; }
+}
+
+/* ---------- the side menu (phones and tablets had none) ---------- */
+.menu-btn { display: none; width: 44px; height: 44px; border: 0; border-radius: .8rem; background: rgba(255,255,255,.1); color: #fff; cursor: pointer; place-items: center; flex: none; }
+.menu-btn svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; fill: none; }
+@media (max-width: 1120px) {
+  .js-menu header.top .nav nav { display: none; }
+  .js-menu header.top .menu-btn.menu-btn { display: grid; }
+  .js-menu header.top .nav { gap: .6rem; }
+  .js-menu header.top .nav .btn { margin-inline-start: auto; }
+}
+@media (max-width: 360px) { .js-menu header.top .nav .btn { padding-inline: .75rem; font-size: .84rem; } .js-menu header.top .brand span { font-size: 1.15rem; } }
+.menu { position: fixed; inset-block: 0; inset-inline: auto 0; margin: 0; width: min(20rem, 86vw); max-width: none; height: 100%; max-height: none; border: 0; padding: .9rem 1.1rem calc(1.2rem + env(safe-area-inset-bottom)); background: #1C2A40; color: #fff; overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 0 60px rgba(5,10,20,.55); }
+.menu::backdrop { background: rgba(9,16,28,.55); }
+.menu[open] { animation: menu-in .28s cubic-bezier(.2,.7,.2,1); }
+@keyframes menu-in { from { transform: translateX(100%); } }
+html[dir="rtl"] .menu[open] { animation-name: menu-in-rtl; }
+@keyframes menu-in-rtl { from { transform: translateX(-100%); } }
+.menu-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: .6rem; }
+.menu-top b { font: 800 1.25rem/1 'Plus Jakarta Sans', sans-serif; } .menu-top b i { font-style: normal; color: #F25F4C; }
+.menu .menu-btn { display: grid; }
+.menu .btn { background: #D2432F; }
+.menu nav a { display: flex; align-items: center; gap: .8rem; min-height: 48px; padding: .55rem .3rem; color: rgba(255,255,255,.9); text-decoration: none; font: 600 1.02rem/1.3 var(--head); border-bottom: 1px solid rgba(255,255,255,.1); }
+.rtl .menu nav a, .rtl .menu .btn { font-family: 'Cairo', var(--head); }
+.menu nav a.menu-inc { gap: .5rem; background: #fff; color: #1C2A40; border: 0; border-radius: 1rem; padding: .55rem .5rem .55rem .85rem; margin-bottom: .5rem; font-weight: 800; }
+.rtl .menu nav a.menu-inc { padding: .55rem .85rem .55rem .5rem; }
+.menu-inc span { flex: 1; }
+.menu-inc small { display: block; font: 500 .8rem/1.35 Inter, system-ui, sans-serif; color: #55637A; margin-top: .15rem; }
+.rtl .menu-inc small { font-family: 'Cairo', Inter, sans-serif; }
+.menu-inc img { width: 104px; height: 65px; flex: none; }
+.menu .btn { width: 100%; margin-top: 1.1rem; }
+
+/* two things further down used to push the page sideways on a phone: the tilted phone's labels (/), a long button (/ar) */
+#pros { overflow-x: clip; }
+@media (max-width: 400px) { .rtl #hosts .btn { white-space: normal; line-height: 1.35; } }
+@media (prefers-reduced-motion: reduce) { .menu[open], .inc-view canvas { animation: none; } .inc-steps li { transition: none; } }
+@media print { .inc-pause, .menu-btn { display: none !important; } }

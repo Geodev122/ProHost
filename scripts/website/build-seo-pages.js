@@ -4,6 +4,7 @@
 const fs = require("fs");
 const path = require("path");
 const { PAGES, AR, LEGACY_SLUGS } = require("./seo-pages");
+const homeTop = require("./home-top");
 
 const SITE = "https://pro-host.tech";
 const PUB = path.join(__dirname, "..", "..", "public");
@@ -71,12 +72,15 @@ ${(alternates || []).map(([hl, href]) => `<link rel="alternate" hreflang="${hl}"
 </head>`;
 }
 
+const AR_LINKS = `<a href="#rooms">المساحات</a><a href="#how">كيف يعمل</a><a href="#hosts">لأصحاب المساحات</a><a href="#faq">أسئلة</a><a href="/" hreflang="en" lang="en">English</a>`;
+/** What home-top.json has on for /ar and for the footers (each piece is "" while it is off). */
+const TOP = { ar: homeTop.pieces(true, AR_LINKS, "/get?utm_source=website&amp;utm_medium=menu&amp;utm_campaign=seo_ar"), en: homeTop.pieces(false, "", "") };
 const header = (ar) => `<header class="top"><div class="wrap nav">
   <a class="brand" href="${ar ? "/ar" : "/"}" aria-label="ProHost"><img class="mark" src="/logo.png" alt="ProHost logo" width="34" height="34"><span>Pro<i>Host</i></span></a>
   <nav aria-label="${ar ? "القائمة" : "Main"}">${ar
-    ? `<a href="#rooms">المساحات</a><a href="#how">كيف يعمل</a><a href="#hosts">لأصحاب المساحات</a><a href="#faq">أسئلة</a><a href="/" hreflang="en" lang="en">English</a>`
+    ? AR_LINKS + TOP.ar.nav
     : `<a href="/clinic-room-rental">Clinics</a><a href="/therapy-room-rental">Therapy rooms</a><a href="/meeting-room-rental">Meeting rooms</a><a href="/list-your-space">List your space</a><a href="/ar" hreflang="ar" lang="ar">العربية</a>`}</nav>
-  <a class="btn btn-orange" href="/get?utm_source=website&amp;utm_medium=header&amp;utm_campaign=seo">${ar ? "حمّل التطبيق" : "Get the app"}</a>
+  <a class="btn btn-orange" href="/get?utm_source=website&amp;utm_medium=header&amp;utm_campaign=seo">${ar ? "حمّل التطبيق" : "Get the app"}</a>${ar ? TOP.ar.button : ""}
 </div></header>`;
 
 function footer(ar) {
@@ -86,7 +90,7 @@ function footer(ar) {
     <div style="max-width:340px"><a class="brand" href="/"><img class="mark" src="/logo.png" alt="" width="34" height="34"><span>Pro<i>Host</i></span></a>
       <p style="margin-top:.8rem">${ar ? "احجز وأجّر العيادات وغرف العلاج والمكاتب ومساحات العمل المشتركة وقاعات التدريب والاجتماعات، بالساعة أو بالدوام أو باليوم أو بالشهر أو حسب عدد المشاركين." : "Rent and book clinics, therapy rooms, offices, coworking spaces, classrooms and meeting rooms, by the hour, shift, day, month or per attendee."}</p></div>
     <nav aria-label="Popular searches" class="fcol"><b>${ar ? "مساحات" : "Find a space"}</b>${links}<a href="/ar" lang="ar">العربية</a></nav>
-    <nav aria-label="Company" class="fcol"><b>ProHost</b><a href="/">Home</a><a href="/#premium">Premium</a><a href="/#contact">Contact</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Use</a><a href="/delete-account">Delete account</a></nav>
+    <nav aria-label="Company" class="fcol"><b>ProHost</b><a href="/">Home</a><a href="/#premium">Premium</a>${ar ? TOP.ar.footer : TOP.en.footer}<a href="/#contact">Contact</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Use</a><a href="/delete-account">Delete account</a></nav>
   </div>
   <div class="copy"><span>© 2026 ProHost, operated by <span lang="ar" dir="rtl">جورج خليل النجار</span> (Georges Khalil El Najjar) · admin@pro-host.tech</span></div>
 </div></footer>`;
@@ -193,11 +197,11 @@ function arabic() {
     ["office", "مكاتب خاصة ومكاتب مشتركة", "للمستقلين والاستشاريين والفرق الصغيرة: مكتب باليوم أو مقعد بالشهر من دون عقد طويل."],
   ];
   const html = `${head({ lang: "ar", dir: "rtl", title: AR.title, description: AR.description, keywords: AR.keywords, canonical: url, image: `${SITE}/img/og-hero.jpg`, imageAlt: "ProHost: تأجير العيادات والمكاتب والقاعات بالساعة", ld,
-    alternates: [["ar", url], ["en", `${SITE}/`], ["x-default", `${SITE}/`]], extraHead: `\n<link rel="stylesheet" href="/home3d.css?v=${HOME3D_VERSION}">` })}
+    alternates: [["ar", url], ["en", `${SITE}/`], ["x-default", `${SITE}/`]], extraHead: `\n<link rel="stylesheet" href="/home3d.css?v=${HOME3D_VERSION}">${TOP.ar.head ? "\n" + TOP.ar.head : ""}` })}
 <body class="rtl">
 ${header(true)}
 <main>
-<section class="hero"><div class="wrap hero-grid">
+${TOP.ar.section ? TOP.ar.section + "\n" : ""}<section class="hero"><div class="wrap hero-grid">
   <div>
     <span class="eyebrow">للمهنيين ولأصحاب المساحات</span>
     <h1>عيادة أو مكتب أو قاعة… <em>بالساعة</em> أو بالدوام أو بالشهر</h1>
@@ -245,7 +249,7 @@ ${header(true)}
   <a class="btn btn-white" href="/get?utm_source=website&amp;utm_medium=final&amp;utm_campaign=seo_ar">حمّل التطبيق</a></div></div></section>
 </main>
 ${footer(true)}
-<script src="/home3d.js?v=${HOME3D_VERSION}" defer></script>
+<script src="/home3d.js?v=${HOME3D_VERSION}" defer></script>${TOP.ar.end ? "\n" + TOP.ar.end : ""}
 </body>
 </html>
 `;

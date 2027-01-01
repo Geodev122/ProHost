@@ -898,3 +898,5 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   unpriced hourly place borrowed its monthly figure. Live data read with `listingoptions` (run 53161051467): 1 live listing, 2 rooms,
   none states a capacity, so the People filter can't narrow them. Known limit, unchanged: with a day set, bookings are followed for 60
   listings at most (`MAX_OCCUPANCY_LISTINGS`).
+- 1 Jan 2027 — Website: the incentive program in 3D at the top of `/` and `/ar`, a side menu on phones, and the phones' quick button (owner, voice), all
+  OFF (`scripts/website/home-top.json`). Goes on with the owner's yes once `/refer` takes requests.
