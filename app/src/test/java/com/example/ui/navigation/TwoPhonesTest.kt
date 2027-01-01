@@ -225,7 +225,18 @@ class TwoPhonesTest {
 
     /** The repositories save on their own threads: give both time, then let the screen draw. */
     private fun settle() {
+        if (!compose.mainClock.autoAdvance) {
+            repeat(4) { Thread.sleep(40); compose.mainClock.advanceTimeBy(400); org.robolectric.shadows.ShadowLooper.idleMainLooper() }
+            return
+        }
         repeat(6) { Thread.sleep(40); org.robolectric.shadows.ShadowLooper.idleMainLooper(); compose.waitForIdle() }
+    }
+
+    /** A window with a text field never goes idle under Robolectric (DesignScreenshotTest.FIELD_DIALOGS): its clock is turned by hand. */
+    private fun withTextField(steps: () -> Unit) {
+        compose.mainClock.autoAdvance = false
+        steps()
+        compose.mainClock.autoAdvance = true
     }
 
     /** Every word on the screen, windows included, and what a screen reader says for the icons. */
@@ -315,8 +326,10 @@ class TwoPhonesTest {
         bookMorning()
         take(host, "owner_requests")
         press("الأخصائية ريم")
-        press(sharedText("reject"), whole = true)
-        press(sharedText("confirm_decline"))
+        withTextField {
+            press(sharedText("reject"), whole = true)
+            press(sharedText("confirm_decline"))
+        }
         assertEquals("REJECTED", cloud.bookings.values.single()["status"])
         take(pro, "pro_rentals")
         press(sharedText("past_x", 1))
