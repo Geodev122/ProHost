@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,12 +34,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.data.sales.IncentiveStatus
+import com.example.ui.theme.Elevation
 import com.example.ui.theme.Spacing
+import com.example.ui.theme.proColors
 import com.example.ui.util.sharedText
 
 /**
@@ -48,11 +54,19 @@ import com.example.ui.util.sharedText
  */
 @Composable
 fun IncentiveProgramCard(status: IncentiveStatus, onOpen: () -> Unit, modifier: Modifier = Modifier) {
-    val scheme = MaterialTheme.colorScheme
-    ProSurfaceCard(modifier = modifier.testTag("incentive_program_card")) {
-        Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+    val pro = MaterialTheme.proColors
+    // Dark blue like the identity card at the top of the page, not white (owner, 1 Jan 2027).
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .shadow(Elevation.level2, MaterialTheme.shapes.large)
+            .clip(MaterialTheme.shapes.large)
+            .background(Brush.linearGradient(listOf(pro.brandHeaderStart, pro.brandHeaderEnd)))
+            .testTag("incentive_program_card")
+    ) {
+        Column(modifier = Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md), verticalAlignment = Alignment.Top) {
-                Surface(shape = MaterialTheme.shapes.medium, color = scheme.secondaryContainer, contentColor = scheme.onSecondaryContainer) {
+                Surface(shape = MaterialTheme.shapes.medium, color = pro.onBrandHeader.copy(alpha = 0.14f), contentColor = pro.onBrandHeader) {
                     Box(modifier = Modifier.size(44.dp), contentAlignment = Alignment.Center) {
                         Icon(
                             when (status) {
@@ -75,7 +89,7 @@ fun IncentiveProgramCard(status: IncentiveStatus, onOpen: () -> Unit, modifier: 
                                 IncentiveStatus.DECLINED -> "incentive_declined_title"
                             }
                         ),
-                        style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = scheme.onSurface
+                        style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = pro.onBrandHeader
                     )
                     Text(
                         sharedText(
@@ -86,7 +100,7 @@ fun IncentiveProgramCard(status: IncentiveStatus, onOpen: () -> Unit, modifier: 
                                 IncentiveStatus.DECLINED -> "incentive_declined_body"
                             }
                         ),
-                        style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant
+                        style = MaterialTheme.typography.bodyMedium, color = pro.onBrandHeader.copy(alpha = 0.9f)
                     )
                 }
             }
