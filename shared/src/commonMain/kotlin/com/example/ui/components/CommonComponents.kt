@@ -515,20 +515,17 @@ fun ProMemberAvatar(
 
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    // The name gives way, so a long one never pushes the verified icon out.
                     Text(
                         text = name,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f, fill = false)
                     )
                     if (isVerified) {
                         Spacer(modifier = Modifier.width(Spacing.xs))
-                        Icon(
-                            Icons.Default.Verified,
-                            contentDescription = appString(Res.string.verified),
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(16.dp)
-                        )
+                        VerifiedMark(size = 18.dp)
                     }
                 }
                 Text(
