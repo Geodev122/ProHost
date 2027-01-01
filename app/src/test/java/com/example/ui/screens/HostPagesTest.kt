@@ -162,6 +162,13 @@ class HostPagesTest {
         assertEquals(emptyList<String>(), store.launched)
     }
 
+    @Test fun `the terms open from under the buy button`() {
+        val vm = signedIn("phone" to "+96170000001")
+        show { OwnerSubscriptionsScreen(vm) }
+        press(sharedText("terms_privacy"))
+        assertTrue(isShown(com.example.legal.LegalContent.termsOfUse.shortDescription))
+    }
+
     /** Google Play's own answer, through the app's billing code, when the person closes its payment sheet. */
     @Test fun `backing out of the payment is said calmly, never as a failure or a success`() {
         UiText.init(compose.activity.resources)

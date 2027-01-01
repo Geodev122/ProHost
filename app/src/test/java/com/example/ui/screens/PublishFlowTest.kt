@@ -291,7 +291,7 @@ class PublishFlowTest {
         press("Room 1")
         press(sharedText("more_options"))
         fun tag(word: String) {
-            compose.onAllNodes(hasText(sharedText("e_g_dentalclinic"), substring = true) and hasSetTextAction()).onLast().performTextReplacement(word)
+            compose.onAllNodes(hasText("#", substring = true) and hasSetTextAction()).onLast().performTextReplacement(word)
             compose.waitForIdle()
             tapIcon(sharedText("add_hashtag"))
         }

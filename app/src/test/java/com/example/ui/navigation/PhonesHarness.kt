@@ -210,7 +210,7 @@ abstract class PhonesHarness {
 
     @Before fun twoPhones() {
         RepositoryDefaults.firestore = { FirestoreService.localOnly() }
-        RepositoryDefaults.functions = { FakeFunctionsClient() }
+        RepositoryDefaults.functions = { server }
         com.example.analytics.AnalyticsConsent.deny() // its first-run question has its own test
         com.example.ui.util.PlatformActions.current = handed
     }

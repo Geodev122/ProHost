@@ -70,14 +70,14 @@ class EveryPageTest : PhonesHarness() {
         sees(sharedText("prohost_portal"))
     }
 
-    @Test fun `become a host opens Premium, which asks for what is missing before the store`() {
-        start("en", asPro = { it.copy(profilePictureUrl = null, country = "", city = "") })
+    @Test fun `become a host opens Premium, and the legal menu opens from the profile`() {
+        start("en")
         take(pro, "pro_profile")
         press(sharedText("become_a_pro_host"))
-        sees("Premium")
-        // The store's own page needs a real store: the sheet before it is opened from the same place a request opens it.
-        press(sharedText("terms_privacy"))
-        sees(sharedText("legal"))
+        sees(sharedText("choose_your_plan").uppercase())
+        take(pro, "pro_profile")
+        press(sharedText("legal_privacy_terms_policies"))
+        sees(com.example.legal.LegalContent.termsOfUse.shortDescription)
     }
 
     @Test fun `a first request asks for the photo that is missing, and sends nothing before it`() {
@@ -159,9 +159,11 @@ class EveryPageTest : PhonesHarness() {
         com.example.legal.LegalPdfs.current = com.example.legal.AndroidLegalPdfs(compose.activity)
         try {
             start("en")
-            take(pro, "pro_profile")
-            press(sharedText("legal_privacy_terms_policies"))
-            press(com.example.legal.LegalContent.rerentalAuthorizationTemplate.title)
+            publish()
+            take(host, "manage_listings")
+            press(sharedText("earn_verified_badge"))
+            press(sharedText("i_m_re_renting_this_space"))
+            press(sharedText("download_authorization_template"))
             press(sharedText("download_pdf_a5"))
             settle()
             val (_, type) = handed.files.single()
