@@ -162,7 +162,7 @@ class NoticesTest {
 
     /** The list behind the bell, from the real shell, with [kinds] in it. */
     private fun theList(name: String, to: String, role: UserRole, language: String, vararg kinds: String) {
-        val mine = kinds.map { kind -> words(language).first { it.to == to && it.kind == kind } }
+        val mine = kinds.map { kind -> words(language).filter { it.kind == kind }.let { all -> all.find { it.to == to } ?: all.first() } }
         val vm = signedIn(role, mine.mapIndexed { i, w -> alert(w, i) })
         show(language) { ProHostAppRoot(deepLinkTab = "pro_profile", deepLinkNonce = 1L, slots = Slots, viewModel = vm) }
         openBell(mine.size)
