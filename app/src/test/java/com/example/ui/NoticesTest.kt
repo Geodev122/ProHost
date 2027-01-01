@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.lifecycle.viewModelScope
 import com.example.FakeFunctionsClient
 import com.example.R
 import com.example.data.firestore.FirestoreService
@@ -36,6 +37,7 @@ import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import java.io.File
 import java.util.Locale
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
@@ -88,7 +90,11 @@ class NoticesTest {
         RepositoryDefaults.functions = { functions }
         runCatching { com.example.analytics.AnalyticsConsent.deny() } // or its first-run question covers the page
     }
-    @After fun tearDown() { RepositoryDefaults.functions = functionsBefore }
+    private val opened = mutableListOf<ProHostViewModel>()
+    @After fun tearDown() {
+        opened.forEach { it.viewModelScope.cancel() } // one left running would answer for the next test
+        RepositoryDefaults.functions = functionsBefore
+    }
 
     private data class Words(val kind: String, val to: String, val title: String, val body: String, val data: Map<String, String>)
 
@@ -114,7 +120,7 @@ class NoticesTest {
         repository.replaceSpacesForTest(demoSpaces().take(1).map { it.copy(id = "P1", title = "Cedar Clinic", status = ListingStatus.ACTIVE) })
         repository._hasLoadedBookingsOnce.value = true
         repository._fcmAlerts.value = alerts
-        return ProHostViewModel(repository)
+        return ProHostViewModel(repository).also { opened += it }
     }
 
     private fun show(language: String, content: @Composable () -> Unit) {
