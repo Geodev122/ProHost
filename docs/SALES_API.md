@@ -132,9 +132,13 @@ Every agent has one personal code and link. The server makes the code when the c
 One page takes every request to join the incentive program: **`https://pro-host.tech/refer`** (`public/refer.html`, `refer.js`, `refer.css`),
 whether the person comes from the app's card, the website or a link in a post or an ad. It names no amount and promises no income. The
 steps: short conditions (the app sheet's words) > a form with the five fields of the request's own table > a code proves the email > the
-request opens with its own number (`PH-1001`), filled in > initials, signature, electronic stamp > the owner accepts with one press > the
+request opens with its own number (`PH-1001`), filled in > initials, pictures of the passport or the national ID, signature, electronic stamp > the owner accepts with one press > the
 course > the account, code and link. The request, its text, its signing and its record live in the sales console (repo
 Geodev122/social-agent, `docs/JOIN_REQUESTS.md`); the page calls the console's `salesJoin` and keeps nothing but the tab's own token.
+- **Identity pictures:** the passport's photo page, or the ID's front and back, from the camera or a file. `public/idcheck.js` looks at each one on the
+  phone itself (dark, blurred, a reflection, no writing, too small) and asks for a new one; after two refusals the person can send it as it is. It says
+  nothing about whether the paper is real. Tried in a browser with made-up cards by the console's `scripts/join_shots.js`. Only the owner's console
+  reads the pictures; the rest is in its `docs/JOIN_REQUESTS.md`.
 - **Links for posts and ads:** the same address; tags (`?utm_source=instagram&utm_medium=ad`, or `?s=name`) show in the console's list.
   `?lang=ar|en` picks the language. Without tags the page names the app it was opened in, when it can tell.
 - **`incentiveProgram {start?}` (callable):** answers `{open, status}` (`none`, `pending`, `accepted`, `declined`) for the app's card; with
