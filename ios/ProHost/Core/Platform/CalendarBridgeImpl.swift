@@ -22,8 +22,15 @@ final class CalendarBridgeImpl: NSObject, CalendarBridge, EKEventEditViewDelegat
             event.startDate = start
             event.endDate = start
             if monthlyCount > 1 {
-                event.addRecurrenceRule(EKRecurrenceRule(
-                    recurrenceWith: .monthly, interval: 1, end: EKRecurrenceEnd(occurrenceCount: Int(monthlyCount))))
+                let end = EKRecurrenceEnd(occurrenceCount: Int(monthlyCount))
+                let dueDay = day.day ?? 1
+                // A month without the 29th, 30th or 31st would be skipped: take the last day the month has, up to the due day.
+                event.addRecurrenceRule(dueDay <= 28
+                    ? EKRecurrenceRule(recurrenceWith: .monthly, interval: 1, end: end)
+                    : EKRecurrenceRule(
+                        recurrenceWith: .monthly, interval: 1, daysOfTheWeek: nil,
+                        daysOfTheMonth: (28...dueDay).map { NSNumber(value: $0) },
+                        monthsOfTheYear: nil, weeksOfTheYear: nil, daysOfTheYear: nil, setPositions: [NSNumber(value: -1)], end: end))
             }
             let editor = EKEventEditViewController()
             editor.eventStore = self.store

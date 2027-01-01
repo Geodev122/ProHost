@@ -80,4 +80,28 @@
         <item quantity="one">%1$d year</item>
         <item quantity="other">%1$d years</item>
     </plurals>
+    <plurals name="n_slots_open">
+        <item quantity="one">%1$d slot open</item>
+        <item quantity="other">%1$d slots open</item>
+    </plurals>
+    <plurals name="n_attendees">
+        <item quantity="one">%1$d attendee</item>
+        <item quantity="other">%1$d attendees</item>
+    </plurals>
+    <plurals name="n_people">
+        <item quantity="one">%1$s person</item>
+        <item quantity="other">%1$s people</item>
+    </plurals>
+    <plurals name="n_workspaces_here">
+        <item quantity="one">%1$d workspace here</item>
+        <item quantity="other">%1$d workspaces here</item>
+    </plurals>
+    <plurals name="slots_rented_label">
+        <item quantity="one">Rented slot</item>
+        <item quantity="other">Rented slots</item>
+    </plurals>
+    <plurals name="slots_remaining_label">
+        <item quantity="one">Remaining slot</item>
+        <item quantity="other">Remaining slots</item>
+    </plurals>
 </resources>

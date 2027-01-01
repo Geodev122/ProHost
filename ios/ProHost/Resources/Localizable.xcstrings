@@ -7047,6 +7047,23 @@
         }
       }
     },
+    "err_cant_reach_server": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can't reach the server right now. Please check your connection and try again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر الوصول إلى الخادم الآن. يُرجى التحقّق من الاتصال والمحاولة مرة أخرى."
+          }
+        }
+      }
+    },
     "err_email_in_use": {
       "extractionState": "manual",
       "localizations": {
@@ -7077,6 +7094,91 @@
           "stringUnit": {
             "state": "translated",
             "value": "البريد الإلكتروني أو كلمة المرور غير صحيحة. كنت تسجّل الدخول برمز أو رابط عبر البريد؟ اضغط «نسيت كلمة المرور» لتعيين كلمة مرور."
+          }
+        }
+      }
+    },
+    "err_network": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Network error. Please check your connection and try again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خطأ في الشبكة. يُرجى التحقّق من الاتصال والمحاولة مرة أخرى."
+          }
+        }
+      }
+    },
+    "err_no_permission": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You don't have permission to do that."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليس لديك إذن للقيام بذلك."
+          }
+        }
+      }
+    },
+    "err_service_unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This service is temporarily unavailable. Please try again shortly."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذه الخدمة غير متاحة مؤقتًا. يُرجى المحاولة بعد قليل."
+          }
+        }
+      }
+    },
+    "err_session_unverified": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your session could not be verified. Please sign in again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر التحقّق من جلستك. يُرجى تسجيل الدخول من جديد."
+          }
+        }
+      }
+    },
+    "err_too_many_attempts": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too many attempts. Please wait a minute and try again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "محاولات كثيرة. يُرجى الانتظار دقيقة والمحاولة مرة أخرى."
           }
         }
       }
@@ -7948,6 +8050,23 @@
         }
       }
     },
+    "from_date_x": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " from %1$@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " ابتداءً من %1$@"
+          }
+        }
+      }
+    },
     "from_hh_mm": {
       "extractionState": "manual",
       "localizations": {
@@ -8142,23 +8261,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Full month"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "شهر كامل"
-          }
-        }
-      }
-    },
-    "full_month_2": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Full Month"
           }
         },
         "ar": {
@@ -8675,6 +8777,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "بيانات نشاط المضيف"
+          }
+        }
+      }
+    },
+    "host_cannot_book_own": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A host cannot book their own listing."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يمكن للمضيف حجز إعلانه."
           }
         }
       }
@@ -10940,6 +11059,71 @@
         }
       }
     },
+    "n_attendees": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld attendee"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld attendees"
+                }
+              }
+            }
+          }
+        },
+        "ar": {
+          "variations": {
+            "plural": {
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "لا حضور"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "شخص واحد"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "شخصان"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld أشخاص"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld شخصًا"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld شخص"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "n_dates": {
       "extractionState": "manual",
       "localizations": {
@@ -11200,6 +11384,71 @@
         }
       }
     },
+    "n_people": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$@ person"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$@ people"
+                }
+              }
+            }
+          }
+        },
+        "ar": {
+          "variations": {
+            "plural": {
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$@ شخص"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$@ شخص"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$@ شخص"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$@ أشخاص"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$@ شخصًا"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$@ شخص"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "n_shifts": {
       "extractionState": "manual",
       "localizations": {
@@ -11265,6 +11514,71 @@
         }
       }
     },
+    "n_slots_open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld slot open"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld slots open"
+                }
+              }
+            }
+          }
+        },
+        "ar": {
+          "variations": {
+            "plural": {
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "لا فترات متاحة"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "فترة واحدة متاحة"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "فترتان متاحتان"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld فترات متاحة"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld فترة متاحة"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld فترة متاحة"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "n_times": {
       "extractionState": "manual",
       "localizations": {
@@ -11323,6 +11637,71 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld وقت"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "n_workspaces_here": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld workspace here"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld workspaces here"
+                }
+              }
+            }
+          }
+        },
+        "ar": {
+          "variations": {
+            "plural": {
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "لا مساحات هنا"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "مساحة واحدة هنا"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "مساحتان هنا"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld مساحات هنا"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld مساحة هنا"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld مساحة هنا"
                 }
               }
             }
@@ -11993,6 +12372,23 @@
         }
       }
     },
+    "no_internet_try_again": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No internet. Check your connection and try again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يوجد اتصال بالإنترنت. تحقّق من الاتصال وحاول مرة أخرى."
+          }
+        }
+      }
+    },
     "no_limit": {
       "extractionState": "manual",
       "localizations": {
@@ -12567,6 +12963,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "ليس الآن"
+          }
+        }
+      }
+    },
+    "not_sent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not sent"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يُرسل"
+          }
+        }
+      }
+    },
+    "not_sent_no_reason": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This request did not reach the host. Please send a new one."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يصل هذا الطلب إلى المضيف. أرسل طلبًا جديدًا من فضلك."
+          }
+        }
+      }
+    },
+    "not_sent_x": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not sent to the host: %1$@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يُرسل إلى المضيف: %1$@"
           }
         }
       }
@@ -13625,6 +14072,23 @@
         }
       }
     },
+    "pending_request_here_already": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You already have a pending booking request for this space."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لديك بالفعل طلب حجز قيد الانتظار لهذه المساحة."
+          }
+        }
+      }
+    },
     "pending_requests": {
       "extractionState": "manual",
       "localizations": {
@@ -13944,23 +14408,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "$ / للشخص"
-          }
-        }
-      }
-    },
-    "person_2": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " / person"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " / للشخص"
           }
         }
       }
@@ -16724,23 +17171,6 @@
         }
       }
     },
-    "remaining": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Remaining"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "المتبقي"
-          }
-        }
-      }
-    },
     "remind_dues": {
       "extractionState": "manual",
       "localizations": {
@@ -17196,23 +17626,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "لهذا القسم حجوزات، لذا يبقى نوع التأجير كما هو. ما زال بإمكانك تغيير الأسعار والأوقات."
-          }
-        }
-      }
-    },
-    "rented": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rented"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "مؤجَّر"
           }
         }
       }
@@ -18061,23 +18474,6 @@
         }
       }
     },
-    "residents": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Residents:"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "المقيمون:"
-          }
-        }
-      }
-    },
     "restart": {
       "extractionState": "manual",
       "localizations": {
@@ -18805,6 +19201,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "تعذّر تحديث المساحات المحفوظة. تحقّق من اتصالك وحاول مجددًا."
+          }
+        }
+      }
+    },
+    "saved_will_send_when_online": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No internet right now. It's saved on this phone and will be sent when you're back online."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يوجد اتصال بالإنترنت الآن. تم الحفظ على هذا الهاتف وسيُرسل عند عودة الاتصال."
           }
         }
       }
@@ -20044,6 +20457,136 @@
         }
       }
     },
+    "slots_remaining_label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Remaining slot"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Remaining slots"
+                }
+              }
+            }
+          }
+        },
+        "ar": {
+          "variations": {
+            "plural": {
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "فترات متبقية"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "فترة متبقية"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "فترتان متبقيتان"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "فترات متبقية"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "فترة متبقية"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "فترة متبقية"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "slots_rented_label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Rented slot"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Rented slots"
+                }
+              }
+            }
+          }
+        },
+        "ar": {
+          "variations": {
+            "plural": {
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "فترات مؤجَّرة"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "فترة مؤجَّرة"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "فترتان مؤجَّرتان"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "فترات مؤجَّرة"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "فترة مؤجَّرة"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "فترة مؤجَّرة"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "slots_this_week": {
       "extractionState": "manual",
       "localizations": {
@@ -20449,6 +20992,448 @@
         }
       }
     },
+    "srv_account_gone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This account no longer exists."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا الحساب لم يعد موجودًا."
+          }
+        }
+      }
+    },
+    "srv_attendee_price_changed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The price no longer matches this room's attendee pricing. Please send a new request."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يعد السعر مطابقًا لسعر الشخص في هذه الغرفة. أرسل طلبًا جديدًا من فضلك."
+          }
+        }
+      }
+    },
+    "srv_attendees_outside_limits": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The number of attendees is outside this room's limits."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عدد الحضور خارج الحدّ المسموح في هذه الغرفة."
+          }
+        }
+      }
+    },
+    "srv_block_list_full": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your blocked list is full. Unblock someone first."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قائمة المحظورين ممتلئة. ألغِ حظر أحدهم أولًا."
+          }
+        }
+      }
+    },
+    "srv_dates_not_confirmed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We couldn't confirm these dates. Please send the request again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر علينا تأكيد هذه المواعيد. أرسل الطلب مرة أخرى من فضلك."
+          }
+        }
+      }
+    },
+    "srv_dates_passed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The requested dates have passed."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انقضت المواعيد المطلوبة."
+          }
+        }
+      }
+    },
+    "srv_email_not_sent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We couldn't send the email right now. Please try again in a minute."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر إرسال البريد الآن. يُرجى المحاولة بعد دقيقة."
+          }
+        }
+      }
+    },
+    "srv_email_rate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too many emails requested for this address. Please wait a while and try again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طُلبت رسائل كثيرة لهذا العنوان. يُرجى الانتظار قليلًا والمحاولة مرة أخرى."
+          }
+        }
+      }
+    },
+    "srv_integrity": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App integrity check failed. Please install ProHost from the Google Play Store."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فشل التحقّق من سلامة التطبيق. يُرجى تثبيت ProHost من متجر Google Play."
+          }
+        }
+      }
+    },
+    "srv_listing_gone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This listing no longer exists."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا الإعلان لم يعد موجودًا."
+          }
+        }
+      }
+    },
+    "srv_payment_processing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your payment is still being processed by Google Play. Your plan activates as soon as it completes."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما زالت دفعتك قيد المعالجة في Google Play. تُفعَّل خطتك فور اكتمالها."
+          }
+        }
+      }
+    },
+    "srv_price_above_zero": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a price above 0."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أدخل سعرًا أكبر من 0."
+          }
+        }
+      }
+    },
+    "srv_price_changed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This slot's pricing changed meanwhile. Reopen Change price."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغيّر سعر هذه الفترة في هذه الأثناء. افتح «تغيير السعر» من جديد."
+          }
+        }
+      }
+    },
+    "srv_price_not_confirmed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We couldn't confirm the price for this request. Please send it again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر علينا تأكيد سعر هذا الطلب. أرسله مرة أخرى من فضلك."
+          }
+        }
+      }
+    },
+    "srv_purchase_other_account": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This App Store purchase belongs to another ProHost account."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عملية الشراء هذه من App Store تخصّ حساب ProHost آخر."
+          }
+        }
+      }
+    },
+    "srv_reports_limit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You've sent several reports today. Please try again tomorrow."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أرسلت عدة بلاغات اليوم. يُرجى المحاولة غدًا."
+          }
+        }
+      }
+    },
+    "srv_room_gone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That room no longer exists."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذه الغرفة لم تعد موجودة."
+          }
+        }
+      }
+    },
+    "srv_room_unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This room is no longer available."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تعد هذه الغرفة متاحة."
+          }
+        }
+      }
+    },
+    "srv_same_price": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That is already the current price."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا هو السعر الحالي أصلًا."
+          }
+        }
+      }
+    },
+    "srv_slot_gone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That slot is no longer offered."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذه الفترة لم تعد معروضة."
+          }
+        }
+      }
+    },
+    "srv_space_not_for_you": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This space isn't available to you."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذه المساحة غير متاحة لك."
+          }
+        }
+      }
+    },
+    "srv_space_unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This space is no longer available."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تعد هذه المساحة متاحة."
+          }
+        }
+      }
+    },
+    "srv_subscription_expired": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This subscription has already expired."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتهت صلاحية هذا الاشتراك."
+          }
+        }
+      }
+    },
+    "srv_suspended": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This account has been suspended. Contact support for help."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم إيقاف هذا الحساب. تواصل مع الدعم للمساعدة."
+          }
+        }
+      }
+    },
+    "srv_total_mismatch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The total doesn't match the chosen times. Please send a new request."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المجموع لا يطابق الأوقات المختارة. أرسل طلبًا جديدًا من فضلك."
+          }
+        }
+      }
+    },
+    "srv_you_blocked_host": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You blocked this host. Unblock them in Profile › More › Blocked people to send a request."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لقد حظرت هذا المضيف. ألغِ حظره من حسابي › المزيد › الأشخاص المحظورون لإرسال طلب."
+          }
+        }
+      }
+    },
     "start_date": {
       "extractionState": "manual",
       "localizations": {
@@ -20700,6 +21685,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "الخطوة 3 من 3 · اختر فترة"
+          }
+        }
+      }
+    },
+    "step_access_active": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Access Active"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الدخول متاح"
+          }
+        }
+      }
+    },
+    "step_confirmed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmed"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مؤكَّد"
+          }
+        }
+      }
+    },
+    "step_host_review": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Host Review"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مراجعة المضيف"
+          }
+        }
+      }
+    },
+    "step_requested": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requested"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُرسل الطلب"
           }
         }
       }
@@ -23526,6 +24579,23 @@
         }
       }
     },
+    "whatsapp_about_my_booking": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I'd like to talk about my booking."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أودّ التحدث بشأن حجزي."
+          }
+        }
+      }
+    },
     "whatsapp_contact_number": {
       "extractionState": "manual",
       "localizations": {
@@ -23641,6 +24711,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "واتساب لطلبات الحجز"
+          }
+        }
+      }
+    },
+    "whatsapp_price_line": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "*Price:* %1$@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "*السعر:* %1$@"
+          }
+        }
+      }
+    },
+    "whatsapp_space_line": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "*Space:* %1$@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "*المساحة:* %1$@"
           }
         }
       }
@@ -23879,6 +24983,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "تم نشر إعلان المساحة بنجاح!"
+          }
+        }
+      }
+    },
+    "workspaces_load_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We couldn't load workspaces. Please try again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر تحميل المساحات. حاول مرة أخرى."
           }
         }
       }
@@ -24455,23 +25576,6 @@
         }
       }
     },
-    "x_people": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ people"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ أشخاص"
-          }
-        }
-      }
-    },
     "x_per_month_times_x": {
       "extractionState": "manual",
       "localizations": {
@@ -24638,23 +25742,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$lld محددة"
-          }
-        }
-      }
-    },
-    "x_slots": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ slots"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ فترات"
           }
         }
       }
@@ -24863,23 +25950,6 @@
         }
       }
     },
-    "x_workspaces_here": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ workspaces here"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ مساحات هنا"
-          }
-        }
-      }
-    },
     "x_x_more_selected": {
       "extractionState": "manual",
       "localizations": {
@@ -24893,23 +25963,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ (+%2$@ أخرى محددة)"
-          }
-        }
-      }
-    },
-    "x_x_people": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@–%2$@ people"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@–%2$@ أشخاص"
           }
         }
       }

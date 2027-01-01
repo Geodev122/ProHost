@@ -456,7 +456,6 @@
     <string name="recurring_every_week">Recurring, every week</string>
     <string name="regions">Regions</string>
     <string name="reject">Reject</string>
-    <string name="remaining">Remaining</string>
     <string name="remind_dues">Remind Dues</string>
     <string name="remove">Remove</string>
     <string name="remove_blocked_time">Remove blocked time</string>
@@ -470,7 +469,6 @@
     <string name="rental_duration_term">Rental Duration Term</string>
     <string name="rental_options">Rental Options</string>
     <string name="rental_request_sent_space_hours_remain_ope">Rental request sent! Space hours remain open until owner approval.</string>
-    <string name="rented">Rented</string>
     <string name="rented_x_h">Rented (%1$s h)</string>
     <string name="rented_xh">Rented: %1$sh</string>
     <string name="renting_progress">Renting Progress</string>
@@ -482,7 +480,6 @@
     <string name="requirements_notes">Requirements &amp; Notes</string>
     <string name="reset">Reset</string>
     <string name="reset_all_filters">Reset All Filters</string>
-    <string name="residents">Residents:</string>
     <string name="restart">Restart</string>
     <string name="resume_listing">Resume Listing</string>
     <string name="retry">Retry</string>
@@ -677,12 +674,10 @@
     <string name="x_more_slots">+ %1$s more slots</string>
     <string name="x_of_x_entries">%1$s of %2$s entries</string>
     <string name="x_of_x_x_booked">%1$s of %2$s %3$s booked</string>
-    <string name="x_people">%1$s people</string>
     <string name="x_person">$%1$s/person</string>
     <string name="x_rentable_divisions">%1$s rentable divisions</string>
     <string name="x_rented">%1$s%% Rented</string>
     <string name="x_saved">%1$s saved</string>
-    <string name="x_slots">%1$s slots</string>
     <string name="x_to_do">%1$s: to do</string>
     <string name="x_total">%1$s total</string>
     <string name="x_total_requests">%1$s Total Requests</string>
@@ -691,8 +686,6 @@
     <string name="x_usdx">$%1$s USD%2$s</string>
     <string name="x_view">%1$s view</string>
     <string name="x_views">%1$s Views</string>
-    <string name="x_workspaces_here">%1$s workspaces here</string>
-    <string name="x_x_people">%1$s–%2$s people</string>
     <string name="x_x_x_is_no_longer_offered">%1$s %2$s - %3$s is no longer offered</string>
     <string name="yield_this_month">Yield This Month</string>
     <string name="you_can_skip_this_the_specialist_will_be_i">You can skip this — the specialist will be informed if nothing is provided.</string>
@@ -792,7 +785,6 @@
     <string name="from_xx">From $%1$s%2$s</string>
     <string name="full_day">Full Day</string>
     <string name="full_month">Full month</string>
-    <string name="full_month_2">Full Month</string>
     <string name="full_month_indefinite">Full month, indefinite</string>
     <string name="fully_booked_2">Fully booked</string>
     <string name="give_at_least_one_tier_a_price_per_person">Give at least one tier a price per person above $0.</string>
@@ -882,7 +874,6 @@
     <string name="per_attendee_x">Per attendee · %1$s</string>
     <string name="per_attendee_x_slots_x">Per attendee · %1$s slots · %2$s</string>
     <string name="per_hour">Per-Hour</string>
-    <string name="person_2">\u0020/ person</string>
     <string name="pick_an_end_date">Pick an end date</string>
     <string name="pick_at_least_one_hour_shift_or_day_this_r">Pick at least one hour, shift or day this room is offered (offered times above).</string>
     <string name="please_enter_a_valid_email_address">Please enter a valid email address</string>
@@ -1455,4 +1446,28 @@
     <string name="srv_payment_processing">Your payment is still being processed by Google Play. Your plan activates as soon as it completes.</string>
     <string name="srv_subscription_expired">This subscription has already expired.</string>
     <string name="srv_purchase_other_account">This App Store purchase belongs to another ProHost account.</string>
+    <string name="step_requested">Requested</string>
+    <string name="step_host_review">Host Review</string>
+    <string name="step_confirmed">Confirmed</string>
+    <string name="step_access_active">Access Active</string>
+    <string name="whatsapp_space_line">*Space:* %1$s</string>
+    <string name="whatsapp_price_line">*Price:* %1$s</string>
+    <string name="not_sent">Not sent</string>
+    <string name="not_sent_x">Not sent to the host: %1$s</string>
+    <string name="not_sent_no_reason">This request did not reach the host. Please send a new one.</string>
+    <string name="pending_request_here_already">You already have a pending booking request for this space.</string>
+    <string name="host_cannot_book_own">A host cannot book their own listing.</string>
+    <string name="workspaces_load_failed">We couldn\'t load workspaces. Please try again.</string>
+    <string name="srv_dates_passed">The requested dates have passed.</string>
+    <string name="srv_space_unavailable">This space is no longer available.</string>
+    <string name="srv_room_unavailable">This room is no longer available.</string>
+    <string name="srv_space_not_for_you">This space isn\'t available to you.</string>
+    <string name="srv_you_blocked_host">You blocked this host. Unblock them in Profile › More › Blocked people to send a request.</string>
+    <string name="srv_price_not_confirmed">We couldn\'t confirm the price for this request. Please send it again.</string>
+    <string name="srv_dates_not_confirmed">We couldn\'t confirm these dates. Please send the request again.</string>
+    <string name="srv_total_mismatch">The total doesn\'t match the chosen times. Please send a new request.</string>
+    <string name="srv_attendee_price_changed">The price no longer matches this room\'s attendee pricing. Please send a new request.</string>
+    <string name="srv_attendees_outside_limits">The number of attendees is outside this room\'s limits.</string>
+    <string name="whatsapp_about_my_booking">I\'d like to talk about my booking.</string>
+    <string name="from_date_x">\u0020from %1$s</string>
 </resources>

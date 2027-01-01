@@ -457,7 +457,6 @@
     <string name="recurring_every_week">متكرر، كل أسبوع</string>
     <string name="regions">المناطق</string>
     <string name="reject">رفض</string>
-    <string name="remaining">المتبقي</string>
     <string name="remind_dues">تذكير بالمستحقات</string>
     <string name="remove">إزالة</string>
     <string name="remove_blocked_time">إزالة الوقت المحجوب</string>
@@ -471,7 +470,6 @@
     <string name="rental_duration_term">مدة الإيجار</string>
     <string name="rental_options">خيارات الإيجار</string>
     <string name="rental_request_sent_space_hours_remain_ope">أُرسل طلب الإيجار! تبقى ساعات المساحة متاحة حتى موافقة المالك.</string>
-    <string name="rented">مؤجَّر</string>
     <string name="rented_x_h">مؤجَّر (%1$s س)</string>
     <string name="rented_xh">مؤجَّر: %1$s س</string>
     <string name="renting_progress">تقدّم الإيجارات</string>
@@ -483,7 +481,6 @@
     <string name="requirements_notes">المتطلبات والملاحظات</string>
     <string name="reset">إعادة ضبط</string>
     <string name="reset_all_filters">إعادة ضبط كل الفلاتر</string>
-    <string name="residents">المقيمون:</string>
     <string name="restart">إعادة التشغيل</string>
     <string name="resume_listing">استئناف الإعلان</string>
     <string name="retry">إعادة المحاولة</string>
@@ -678,12 +675,10 @@
     <string name="x_more_slots">+ %1$s فترات أخرى</string>
     <string name="x_of_x_entries">%1$s من %2$s إدخالات</string>
     <string name="x_of_x_x_booked">%1$s من %2$s %3$s محجوزة</string>
-    <string name="x_people">%1$s أشخاص</string>
     <string name="x_person">%1$s$/للشخص</string>
     <string name="x_rentable_divisions">%1$s أقسام قابلة للتأجير</string>
     <string name="x_rented">مؤجَّر %1$s%%</string>
     <string name="x_saved">%1$s محفوظة</string>
-    <string name="x_slots">%1$s فترات</string>
     <string name="x_to_do">%1$s: للقيام به</string>
     <string name="x_total">%1$s إجمالًا</string>
     <string name="x_total_requests">%1$s طلبًا إجمالًا</string>
@@ -692,8 +687,6 @@
     <string name="x_usdx">%1$s$ دولار%2$s</string>
     <string name="x_view">%1$s مشاهدة</string>
     <string name="x_views">%1$s مشاهدات</string>
-    <string name="x_workspaces_here">%1$s مساحات هنا</string>
-    <string name="x_x_people">%1$s–%2$s أشخاص</string>
     <string name="x_x_x_is_no_longer_offered">%1$s \u2066%2$s - %3$s\u2069 لم تعد معروضة</string>
     <string name="yield_this_month">العائد هذا الشهر</string>
     <string name="you_can_skip_this_the_specialist_will_be_i">يمكنك تخطي هذا — سيُبلَّغ الأخصائي إذا لم يُقدَّم شيء.</string>
@@ -793,7 +786,6 @@
     <string name="from_xx">من %1$s$%2$s</string>
     <string name="full_day">يوم كامل</string>
     <string name="full_month">شهر كامل</string>
-    <string name="full_month_2">شهر كامل</string>
     <string name="full_month_indefinite">شهر كامل، بلا تاريخ انتهاء</string>
     <string name="fully_booked_2">محجوز بالكامل</string>
     <string name="give_at_least_one_tier_a_price_per_person">أعطِ فئة واحدة على الأقل سعرًا للشخص أعلى من 0$.</string>
@@ -883,7 +875,6 @@
     <string name="per_attendee_x">حسب الحضور · %1$s</string>
     <string name="per_attendee_x_slots_x">حسب الحضور · %1$s فترات · %2$s</string>
     <string name="per_hour">بالساعة</string>
-    <string name="person_2">\u0020/ للشخص</string>
     <string name="pick_an_end_date">اختر تاريخ انتهاء</string>
     <string name="pick_at_least_one_hour_shift_or_day_this_r">اختر ساعة أو مناوبة أو يومًا واحدًا على الأقل تُعرض فيه هذه الغرفة (الأوقات المعروضة أعلاه).</string>
     <string name="please_enter_a_valid_email_address">يرجى إدخال بريد إلكتروني صالح</string>
@@ -1456,4 +1447,28 @@
     <string name="srv_payment_processing">ما زالت دفعتك قيد المعالجة في Google Play. تُفعَّل خطتك فور اكتمالها.</string>
     <string name="srv_subscription_expired">انتهت صلاحية هذا الاشتراك.</string>
     <string name="srv_purchase_other_account">عملية الشراء هذه من App Store تخصّ حساب ProHost آخر.</string>
+    <string name="step_requested">أُرسل الطلب</string>
+    <string name="step_host_review">مراجعة المضيف</string>
+    <string name="step_confirmed">مؤكَّد</string>
+    <string name="step_access_active">الدخول متاح</string>
+    <string name="whatsapp_space_line">*المساحة:* %1$s</string>
+    <string name="whatsapp_price_line">*السعر:* %1$s</string>
+    <string name="not_sent">لم يُرسل</string>
+    <string name="not_sent_x">لم يُرسل إلى المضيف: %1$s</string>
+    <string name="not_sent_no_reason">لم يصل هذا الطلب إلى المضيف. أرسل طلبًا جديدًا من فضلك.</string>
+    <string name="pending_request_here_already">لديك بالفعل طلب حجز قيد الانتظار لهذه المساحة.</string>
+    <string name="host_cannot_book_own">لا يمكن للمضيف حجز إعلانه.</string>
+    <string name="workspaces_load_failed">تعذّر تحميل المساحات. حاول مرة أخرى.</string>
+    <string name="srv_dates_passed">انقضت المواعيد المطلوبة.</string>
+    <string name="srv_space_unavailable">لم تعد هذه المساحة متاحة.</string>
+    <string name="srv_room_unavailable">لم تعد هذه الغرفة متاحة.</string>
+    <string name="srv_space_not_for_you">هذه المساحة غير متاحة لك.</string>
+    <string name="srv_you_blocked_host">لقد حظرت هذا المضيف. ألغِ حظره من حسابي › المزيد › الأشخاص المحظورون لإرسال طلب.</string>
+    <string name="srv_price_not_confirmed">تعذّر علينا تأكيد سعر هذا الطلب. أرسله مرة أخرى من فضلك.</string>
+    <string name="srv_dates_not_confirmed">تعذّر علينا تأكيد هذه المواعيد. أرسل الطلب مرة أخرى من فضلك.</string>
+    <string name="srv_total_mismatch">المجموع لا يطابق الأوقات المختارة. أرسل طلبًا جديدًا من فضلك.</string>
+    <string name="srv_attendee_price_changed">لم يعد السعر مطابقًا لسعر الشخص في هذه الغرفة. أرسل طلبًا جديدًا من فضلك.</string>
+    <string name="srv_attendees_outside_limits">عدد الحضور خارج الحدّ المسموح في هذه الغرفة.</string>
+    <string name="whatsapp_about_my_booking">أودّ التحدث بشأن حجزي.</string>
+    <string name="from_date_x">\u0020ابتداءً من %1$s</string>
 </resources>

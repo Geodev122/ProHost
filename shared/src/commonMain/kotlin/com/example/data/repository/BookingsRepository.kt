@@ -5,6 +5,7 @@ import com.example.data.auth.RegistrationDetails
 import com.example.data.demo.DemoDataGenerator
 import com.example.data.firestore.FirestoreSchema
 import com.example.data.model.*
+import com.example.ui.util.sharedText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -61,7 +62,7 @@ class BookingsRepository(private val repo: ProHostRepository) {
     ): Pair<RentalBookingRequest, Boolean> {
         return with(repo) {
             if (practitioner.id == space.ownerId) {
-                throw IllegalArgumentException("A host cannot book their own listing.")
+                throw IllegalArgumentException(sharedText("host_cannot_book_own").ifBlank { "A host cannot book their own listing." })
             }
             // Guard against duplicate submissions: reject if a PENDING request from this
             // practitioner for this space already exists in the local cache (M7).
@@ -72,7 +73,10 @@ class BookingsRepository(private val repo: ProHostRepository) {
                 existing.id != replacesBookingId
             }
             if (hasPending) {
-                throw IllegalStateException("You already have a pending booking request for this space.")
+                // Shown to the person as it is, so in the app language (English until the platform has installed its texts).
+                throw IllegalStateException(
+                    sharedText("pending_request_here_already").ifBlank { "You already have a pending booking request for this space." }
+                )
             }
             // Was "REQ-LB-" + (1000..9999).random() — only ~9,000 distinct values,
             // no collision check, and saveBookingRequest below does a

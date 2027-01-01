@@ -251,7 +251,9 @@ class ProHostRepository(
                 onNotificationsUpdated = { onNotificationsSynced(it) },
                 onWorkspacesError = { error ->
                     if (_spaces.value.isEmpty()) {
-                        _spacesLoadError.value = error.toUserMessage("We couldn't load workspaces. Please try again.")
+                        _spacesLoadError.value = error.toUserMessage(
+                            com.example.ui.util.sharedText("workspaces_load_failed").ifBlank { "We couldn't load workspaces. Please try again." }
+                        )
                     }
                 },
                 publicListingsLimit = publicListingsLimit,
@@ -504,6 +506,9 @@ class ProHostRepository(
 
     /** A listing by id, fetched when it isn't in the live lists (Explore loads 100 at a time). */
     suspend fun fetchListing(spaceId: String): SpaceListing? = firestoreService.fetchListing(spaceId)
+
+    /** Like [fetchListing], but tells a listing that is gone from one that couldn't be read. */
+    suspend fun lookUpListing(spaceId: String): com.example.data.gateway.ListingLookup = firestoreService.lookUpListing(spaceId)
 
     /**
      * This used to only mutate local state — the confirmation dialog claimed a
