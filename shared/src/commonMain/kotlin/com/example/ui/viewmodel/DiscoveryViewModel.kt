@@ -1,6 +1,5 @@
 package com.example.ui.viewmodel
 
-import com.example.ui.util.localizedLabel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.analytics.AnalyticsTracker
@@ -10,6 +9,7 @@ import com.example.ui.state.DiscoveryFilterState
 import com.example.ui.state.DiscoveryUiState
 import com.example.ui.state.PricingFormulaFilter
 import com.example.ui.util.ExploreFilter
+import com.example.ui.util.ExploreText
 import com.example.ui.util.IsoDate
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -101,43 +101,24 @@ class DiscoveryViewModel(
         val liveSpaces = spaces.filter {
             it.status == ListingStatus.ACTIVE && !it.isOwnerSuspended && !it.isOwnerPackageLapsed && it.ownerId !in blocked
         }
-        val tokens = query.lowercase().split(Regex("\\s+")).filter { it.isNotBlank() }
-        // Room-level filters (division type, how it's rented, price, people, When): ui/util/ExploreFilter.kt.
-        val roomFilterActive = ExploreFilter.hasRoomFilter(filter)
-        val today = IsoDate.todayIso()
-        val nowHour = IsoDate.nowHour()
-
-        val matchingSubdivisionIds = mutableMapOf<String, Set<String>>()
-        val filtered = liveSpaces.filter { space ->
-            val matchesQuery = tokens.isEmpty() || searchText(space).let { text -> tokens.all { it in text } }
-            val matchesType = filter.selectedCategoryIds.isEmpty() ||
-                filter.selectedCategoryIds.any { space.matchesCategory(it) }
-            val matchesVerified = !filter.onlyVerified || space.isVerified
-            val matchesCountry = filter.selectedCountries.isEmpty() || effectiveCountry(space) in filter.selectedCountries
-            if (!(matchesQuery && matchesType && matchesVerified && matchesCountry)) return@filter false
-
-            val bookings = (occupancy[space.id] as? List<*>)?.filterIsInstance<BookingRequest>().orEmpty()
-            val matchingUnits = ExploreFilter.units(space).filter { unit ->
-                ExploreFilter.matches(unit, filter, today, nowHour, bookings)
-            }
-            if (roomFilterActive && space.subdivisions.isNotEmpty()) {
-                matchingSubdivisionIds[space.id] = matchingUnits.mapNotNull { it.subdivisionId }.toSet()
-            }
-            matchingUnits.isNotEmpty()
+        // Every filter and the search: ui/util/ExploreFilter.kt.
+        val result = ExploreFilter.search(liveSpaces, filter, query, IsoDate.todayIso(), IsoDate.nowHour()) { id ->
+            (occupancy[id] as? List<*>)?.filterIsInstance<BookingRequest>().orEmpty()
         }
+        val filtered = result.listings
 
         // Slider bounds per price unit, over every live listing (they stay put while other filters change).
         val priceBoundsByFormula = ExploreFilter.priceBounds(liveSpaces.flatMap { ExploreFilter.units(it) })
         val priceBounds = ExploreFilter.priceUnitOf(filter)?.let { priceBoundsByFormula[it] }
 
-        val searchActive = tokens.isNotEmpty() || filter.activeFilterCount > 0
+        val searchActive = query.isNotBlank() || filter.activeFilterCount > 0
         val searchingMore = shouldSearchMore(searchActive, hasMore, filtered.size, spaces.size)
 
         DiscoveryUiState(
             filteredSpaces = filtered,
-            matchingSubdivisionIds = matchingSubdivisionIds,
+            matchingSubdivisionIds = result.matchingSubdivisionIds,
             availableDivisionTypes = Level2Type.entries.toList(),
-            availableCountries = liveSpaces.map { effectiveCountry(it) }.distinct().sorted(),
+            availableCountries = liveSpaces.map { ExploreText.country(it.country) }.distinct().sorted(),
             priceBounds = priceBounds,
             priceBoundsByFormula = priceBoundsByFormula,
             filterState = filter,
@@ -230,28 +211,6 @@ class DiscoveryViewModel(
         super.onCleared()
     }
 
-    // Listings saved before the country field existed have it blank; they are all in
-    // Lebanon (governorate is the Lebanese enum), so they still match a country filter.
-    private fun effectiveCountry(space: SpaceListing): String = space.country.trim().ifBlank { DEFAULT_COUNTRY }
-
-    /** Everything a search token may match, lower-cased once per space. */
-    private fun searchText(space: SpaceListing): String = buildList {
-        add(space.title); add(space.description); add(space.district); add(space.city); add(space.cityEn)
-        add(space.streetAddress); add(space.governorate.displayName); add(space.spaceType.displayName)
-        // Arabic users can search by the Arabic names too.
-        add(localizedLabel(space.governorate.displayName)); add(localizedLabel(space.spaceType.displayName))
-        space.spaceCategoryName?.let { add(it) }
-        addAll(space.complementarySpecialties)
-        addAll(space.essentialFacilities)
-        space.equipment.forEach { add(it.name) }
-        space.subdivisions.forEach { sub ->
-            add(sub.name); add(localizedLabel(sub.type.displayName)); addAll(sub.hashtags); addAll(sub.amenities)
-            add(localizedLabel(sub.pricing.strategyType.displayName))
-            if (com.example.ui.util.AttendeePricing.isPerAttendee(sub)) add(com.example.ui.util.sharedText("per_attendee_per_person"))
-        }
-        add(localizedLabel(space.pricing.strategyType.displayName))
-    }.joinToString(" ").lowercase()
-
     fun updateSearchQuery(query: String) {
         // The query is applied on ✓ / IME Search (the settled term is logged as `search` below).
         if (query.isBlank() && _filterState.value.query.isNotBlank()) com.example.analytics.AnalyticsTracker.searchClear()
@@ -289,7 +248,9 @@ class DiscoveryViewModel(
     /** A range in the current price unit ([ExploreFilter.priceUnitOf]); without a unit there is nothing to read it in. */
     fun setPriceRange(range: ClosedFloatingPointRange<Float>?) {
         _filterState.update { state -> state.copy(priceRange = if (ExploreFilter.priceUnitOf(state) != null) range else null) }
-        com.example.analytics.AnalyticsTracker.filterApply("price", range?.let { "${it.start.toInt()}-${it.endInclusive.toInt()}" } ?: "any")
+        com.example.analytics.AnalyticsTracker.filterApply("price", range?.let {
+            "${it.start.toInt()}-${if (it.endInclusive == Float.MAX_VALUE) "any" else it.endInclusive.toInt().toString()}"
+        } ?: "any")
     }
 
     /** When: a day (ISO) or null for any day. Clearing the day clears its time too. */

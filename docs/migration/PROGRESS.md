@@ -877,3 +877,13 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
 - 27 Dec 2026 — E2 App Check: 20.7 % verified (mostly the iOS screenshot simulator's demo account); stays unenforced, next 17 Jan.
 - 28 Dec 2026 — Red December removed from the app on `claude/premium-without-red-december` (Android and iPhone); waits for the end of the offer and the owner's yes.
 - 1 Jan 2027 — L7: Red December ended in both stores, on the website and for the agent; agent-code discounts untouched.
+- 1 Jan 2027 — Explore filters checked (owner, voice: "make sure everything in the filters works and really brings what is asked").
+  Branch `claude/filters-check` (on top of `claude/premium-without-red-december`), not merged, not released. The live app and the update had
+  the same filter logic. Right already: space type, division type, how it's rented, verified, day / shift / hours, Clear, no results.
+  Wrong, now fixed with tests: (1) price read only a room's lowest price, so a $55 shift was not found at $50–60 and the slider stopped at
+  the lowest price; (2) price ignored the chosen day, shift or hours; (3) a slider stop at 15.7 showed $15 but hid a $15 room; (4) a
+  per-person room showed for group sizes no tier covers, and its price ignored the group size; (5) a listing whose country was typed "لبنان"
+  or "lebanon" was missing under Lebanon; (6) the search missed country names, English type names in the Arabic app and ة/ه spellings; (7) an
+  unpriced hourly place borrowed its monthly figure. Live data read with `listingoptions` (run 53161051467): 1 live listing, 2 rooms,
+  none states a capacity, so the People filter can't narrow them. Known limit, unchanged: with a day set, bookings are followed for 60
+  listings at most (`MAX_OCCUPANCY_LISTINGS`).

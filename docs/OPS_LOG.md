@@ -1756,3 +1756,13 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   and every rendered screen: nothing left on the release branch. Maintenance `campaignpush` (the one-off Red December push) is removed.
   Live store read the same morning: Play (run 53115101104) and App Store (run 53115382875): prices 8.99 / 89.99 and 17.99 / 159.99, only
   the agent-code offers active, `red-december`, REDDECEMBER and PROHOST2026 off.
+- 1 Jan 2027 — Explore filters checked (owner, voice: "make sure everything in the filters works and really brings what is asked").
+  Branch `claude/filters-check` (on top of `claude/premium-without-red-december`), not merged, not released. The live app and the update had
+  the same filter logic. Right already: space type, division type, how it's rented, verified, day / shift / hours, Clear, no results.
+  Wrong, now fixed with tests: (1) price read only a room's lowest price, so a $55 shift was not found at $50–60 and the slider stopped at
+  the lowest price; (2) price ignored the chosen day, shift or hours; (3) a slider stop at 15.7 showed $15 but hid a $15 room; (4) a
+  per-person room showed for group sizes no tier covers, and its price ignored the group size; (5) a listing whose country was typed "لبنان"
+  or "lebanon" was missing under Lebanon; (6) the search missed country names, English type names in the Arabic app and ة/ه spellings; (7) an
+  unpriced hourly place borrowed its monthly figure. Live data read with `listingoptions` (run 53161051467): 1 live listing, 2 rooms,
+  none states a capacity, so the People filter can't narrow them. Known limit, unchanged: with a day set, bookings are followed for 60
+  listings at most (`MAX_OCCUPANCY_LISTINGS`).

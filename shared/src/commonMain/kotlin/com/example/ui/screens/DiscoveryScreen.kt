@@ -1210,7 +1210,7 @@ private fun PriceFilterSection(
                 onValueChange = { picked ->
                     // The unit shown becomes the filter's unit the moment the range moves.
                     if (currentUnit != unit) onPriceUnitChange(unit)
-                    onPriceRangeChange(if (picked == bounds) null else picked)
+                    onPriceRangeChange(ExploreFilter.pickedRange(picked, bounds))
                 },
                 valueRange = bounds,
                 modifier = Modifier.fillMaxWidth()
@@ -1236,7 +1236,7 @@ private fun PlaceFilterSection(
         FilterChoices {
             categoryOptions.forEach { option ->
                 val selected = option.id in filterState.selectedCategoryIds
-                FilterChoice(option.name, selected, {
+                FilterChoice(localizedLabel(option.name), selected, {
                     onSelectCategories(if (selected) filterState.selectedCategoryIds - option.id else filterState.selectedCategoryIds + option.id)
                 })
             }
@@ -1256,7 +1256,7 @@ private fun PlaceFilterSection(
             label = appString(Res.string.country),
             options = (availableCountries + filterState.selectedCountries).distinct().sorted(),
             selected = filterState.selectedCountries,
-            optionLabel = { it },
+            optionLabel = com.example.ui.util.ListingLocation::countryLabel,
             onSelectionChange = onSelectCountries,
             modifier = Modifier.fillMaxWidth()
         )
