@@ -206,10 +206,12 @@ fun ProSectionHeader(
     subtitle: String? = null,
     icon: ImageVector? = null,
     trailingContent: (@Composable () -> Unit)? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** For a long title beside a wide badge: the badge goes under the subtitle at every text size, so the title is never cut. */
+    trailingBelow: Boolean = false
 ) {
     // With large text a trailing badge squeezes the title to one word per line: it moves under the subtitle.
-    val stackTrailing = trailingContent != null && androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.1f
+    val stackTrailing = trailingContent != null && (trailingBelow || androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.1f)
     Row(
         // Announced as a heading, so TalkBack users can jump between sections.
         modifier = modifier.fillMaxWidth().semantics(mergeDescendants = true) { heading() },
@@ -312,13 +314,15 @@ fun ProMetricTile(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                // The title takes what the icon leaves (two lines if it must), so a long one never squeezes the icon.
                 Text(
                     text = title,
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f)
                 )
                 Surface(
                     color = iconTint.copy(alpha = 0.12f),
