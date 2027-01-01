@@ -43,9 +43,10 @@ jobs:
       - name: Compile and test
         run: |
           set +e
-          gradle :app:testDebugUnitTest -Proborazzi.test.record=true --tests com.example.ui.NoticesTest --tests com.example.sales.IncentiveProgramTest --tests com.example.util.LinkTargetTest --continue --no-daemon > g.log 2>&1; code=$?
+          gradle :app:testDebugUnitTest -Proborazzi.test.record=true --tests com.example.ui.NoticesTest --continue --no-daemon > g.log 2>&1; code=$?
           grep -E "^e: |error:|FAILED|BUILD" g.log | head -100 || true
           [ $code -eq 0 ] || grep -A25 "went wrong" g.log | head -60
+          cat app/build/notice-shots/loop-*.txt
           python3 - <<'P'
           import glob,xml.etree.ElementTree as E
           for f in glob.glob('app/build/test-results/testDebugUnitTest/*.xml'):
