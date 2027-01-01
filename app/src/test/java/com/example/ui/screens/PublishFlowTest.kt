@@ -6,7 +6,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
@@ -19,10 +18,8 @@ import androidx.compose.ui.test.performTextReplacement
 import com.example.data.model.AppUser
 import com.example.data.model.AttendeePackage
 import com.example.data.model.Governorate
-import com.example.data.model.HourlyConfig
 import com.example.data.model.Level2Type
 import com.example.data.model.ListingStatus
-import com.example.data.model.RentalPricingConfig
 import com.example.data.model.RentalStrategyType
 import com.example.data.model.SpaceListing
 import com.example.data.model.Subdivision
@@ -37,7 +34,7 @@ import com.example.ui.util.QuickPrice
 import com.example.ui.util.IsoDate
 import com.example.ui.util.RentMode
 import com.example.ui.util.UiText
-import com.example.ui.util.localizedLabel
+import com.example.ui.util.ListingDefaults
 import com.example.ui.util.sharedText
 import com.example.util.GeoPoint
 import java.io.File
@@ -67,7 +64,7 @@ class PublishFlowTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val host = AppUser(
-        id = "e2e-publish-host", email = "publish@e2e.test", fullName = "Publish Host", phone = "+96170000002", role = UserRole.PRO_HOST
+        id = "e2e-publish-host", email = "publish@e2e.test", fullName = "Publish Host", role = UserRole.PRO_HOST, specialty = "", phone = "+96170000002"
     )
     private val photo = "https://example.com/a.jpg"
     private var published: SpaceListing? = null
@@ -138,15 +135,22 @@ class PublishFlowTest {
         File("build/publish-payloads/$name.json").writeText(json(listing.toOwnerWriteMap()).toString())
     }
 
+    private fun choice(strategy: RentalStrategyType) = when (strategy) {
+        RentalStrategyType.MONTHLY -> "strategy_monthly"
+        RentalStrategyType.HOURLY -> "strategy_hourly"
+        RentalStrategyType.SHIFT_BASED -> "strategy_shift"
+        RentalStrategyType.DAY_BASED -> "strategy_day"
+    }
+
     private fun publishWhole(strategy: RentalStrategyType, tag: String) {
         language(tag)
         wizard(draft(listOf(ListingDivisions.wholePlace("Flow office", Level2Type.OFFICE).copy(imageUrls = listOf(photo)))))
         press(sharedText("next"))
         assertTrue("step 2", shown(sharedText("max_capacity")))
-        press(localizedLabel(strategy.displayName))
+        press(sharedText(choice(strategy)))
         button(sharedText("publish_listing")).assertIsNotEnabled()
         assertTrue("says a price is missing", shown(sharedText("publish_needs_price")))
-        type(sharedText("same_price_everywhere"), "25")
+        type(sharedText(if (strategy == RentalStrategyType.MONTHLY) "rate_usd_mo" else "same_price_everywhere"), "25")
         type(sharedText("max_capacity"), "4")
         button(sharedText("publish_listing")).assertIsEnabled()
         press(sharedText("publish_listing"))
@@ -168,7 +172,7 @@ class PublishFlowTest {
     @Test fun `days, Arabic`() = publishWhole(RentalStrategyType.DAY_BASED, "ar")
 
     private fun priced(strategy: RentalStrategyType) = QuickPrice.apply(
-        QuickPrice.forStrategy(strategy), 30.0, listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat"), "08:00", "20:00", IsoDate.todayDate()
+        ListingDefaults.forStrategy(strategy, IsoDate.todayDate()), 30.0, listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat"), "08:00", "20:00", IsoDate.todayDate()
     )
 
     @Test fun `a place in divisions, with a room per person`() {
@@ -207,7 +211,7 @@ class PublishFlowTest {
         language("en")
         wizard(draft(listOf(ListingDivisions.wholePlace("Flow office", Level2Type.OFFICE).copy(imageUrls = listOf(photo)))))
         press(sharedText("next"))
-        press(localizedLabel(RentalStrategyType.HOURLY.displayName))
+        press(sharedText("strategy_hourly"))
         type(sharedText("same_price_everywhere"), "12.5")
         type(sharedText("max_capacity"), "3")
         press(sharedText("save_draft_short"))

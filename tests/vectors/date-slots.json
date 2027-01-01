@@ -566,5 +566,326 @@
    "problem": "Choose between 1 and 12 months.",
    "maxMonths": 3
   }
+ ],
+ "blockedSchedule": {
+  "openingHour": "08:00",
+  "closingHour": "20:00",
+  "operatingDays": [
+   "Tue",
+   "Thu"
+  ],
+  "isSundayOperating": false,
+  "blackoutSlots": [
+   {
+    "id": "BLK-1",
+    "dayOfWeek": "Thursday",
+    "startTime": "11:00",
+    "endTime": "15:30",
+    "reason": "Closed"
+   }
+  ]
+ },
+ "blockedRooms": {
+  "blockedHourly": {
+   "strategyType": "HOURLY",
+   "hourly": {
+    "cellPrices": {
+     "Thu|10": 12,
+     "Thu|11": 12,
+     "Thu|15": 12,
+     "Thu|16": 12,
+     "Tue|11": 12
+    }
+   }
+  },
+  "midnightShifts": {
+   "strategyType": "SHIFT_BASED",
+   "shiftBased": {
+    "shifts": [
+     {
+      "name": "MORNING",
+      "startHour": 8,
+      "endHour": 12,
+      "isUnavailable": false,
+      "price": 40
+     },
+     {
+      "name": "MID",
+      "startHour": 16,
+      "endHour": 18,
+      "isUnavailable": false,
+      "price": 20
+     },
+     {
+      "name": "NIGHT",
+      "startHour": 20,
+      "endHour": 2,
+      "isUnavailable": false,
+      "price": 30
+     }
+    ],
+    "distribution": {
+     "Tue": [
+      "MORNING",
+      "NIGHT"
+     ],
+     "Thu": [
+      "MORNING",
+      "MID",
+      "NIGHT"
+     ]
+    }
+   }
+  }
+ },
+ "blockedCases": [
+  {
+   "room": "blockedHourly",
+   "date": "2026-11-13",
+   "expected": {
+    "state": "past",
+    "slots": []
+   }
+  },
+  {
+   "room": "blockedHourly",
+   "date": "2026-11-14",
+   "expected": {
+    "state": "not_offered",
+    "slots": []
+   }
+  },
+  {
+   "room": "blockedHourly",
+   "date": "2026-11-17",
+   "expected": {
+    "state": "open",
+    "slots": [
+     {
+      "key": "11",
+      "startHour": 11,
+      "endHour": 12,
+      "shiftName": null,
+      "priceUsd": 12,
+      "taken": false
+     }
+    ]
+   }
+  },
+  {
+   "room": "blockedHourly",
+   "date": "2026-11-18",
+   "expected": {
+    "state": "not_offered",
+    "slots": []
+   }
+  },
+  {
+   "room": "blockedHourly",
+   "date": "2026-11-19",
+   "expected": {
+    "state": "open",
+    "slots": [
+     {
+      "key": "10",
+      "startHour": 10,
+      "endHour": 11,
+      "shiftName": null,
+      "priceUsd": 12,
+      "taken": false
+     },
+     {
+      "key": "16",
+      "startHour": 16,
+      "endHour": 17,
+      "shiftName": null,
+      "priceUsd": 12,
+      "taken": false
+     }
+    ]
+   }
+  },
+  {
+   "room": "blockedHourly",
+   "date": "2026-11-21",
+   "expected": {
+    "state": "not_offered",
+    "slots": []
+   }
+  },
+  {
+   "room": "blockedHourly",
+   "date": "2026-11-24",
+   "expected": {
+    "state": "open",
+    "slots": [
+     {
+      "key": "11",
+      "startHour": 11,
+      "endHour": 12,
+      "shiftName": null,
+      "priceUsd": 12,
+      "taken": false
+     }
+    ]
+   }
+  },
+  {
+   "room": "blockedHourly",
+   "date": "2026-12-03",
+   "expected": {
+    "state": "open",
+    "slots": [
+     {
+      "key": "10",
+      "startHour": 10,
+      "endHour": 11,
+      "shiftName": null,
+      "priceUsd": 12,
+      "taken": false
+     },
+     {
+      "key": "16",
+      "startHour": 16,
+      "endHour": 17,
+      "shiftName": null,
+      "priceUsd": 12,
+      "taken": false
+     }
+    ]
+   }
+  },
+  {
+   "room": "blockedHourly",
+   "date": "2027-02-14",
+   "expected": {
+    "state": "not_offered",
+    "slots": []
+   }
+  },
+  {
+   "room": "blockedHourly",
+   "date": "2027-02-16",
+   "expected": {
+    "state": "beyond",
+    "slots": []
+   }
+  },
+  {
+   "room": "midnightShifts",
+   "date": "2026-11-13",
+   "expected": {
+    "state": "past",
+    "slots": []
+   }
+  },
+  {
+   "room": "midnightShifts",
+   "date": "2026-11-14",
+   "expected": {
+    "state": "not_offered",
+    "slots": []
+   }
+  },
+  {
+   "room": "midnightShifts",
+   "date": "2026-11-17",
+   "expected": {
+    "state": "open",
+    "slots": [
+     {
+      "key": "MORNING",
+      "startHour": 8,
+      "endHour": 12,
+      "shiftName": "MORNING",
+      "priceUsd": 40,
+      "taken": false
+     }
+    ]
+   }
+  },
+  {
+   "room": "midnightShifts",
+   "date": "2026-11-18",
+   "expected": {
+    "state": "not_offered",
+    "slots": []
+   }
+  },
+  {
+   "room": "midnightShifts",
+   "date": "2026-11-19",
+   "expected": {
+    "state": "open",
+    "slots": [
+     {
+      "key": "MID",
+      "startHour": 16,
+      "endHour": 18,
+      "shiftName": "MID",
+      "priceUsd": 20,
+      "taken": false
+     }
+    ]
+   }
+  },
+  {
+   "room": "midnightShifts",
+   "date": "2026-11-21",
+   "expected": {
+    "state": "not_offered",
+    "slots": []
+   }
+  },
+  {
+   "room": "midnightShifts",
+   "date": "2026-11-24",
+   "expected": {
+    "state": "open",
+    "slots": [
+     {
+      "key": "MORNING",
+      "startHour": 8,
+      "endHour": 12,
+      "shiftName": "MORNING",
+      "priceUsd": 40,
+      "taken": false
+     }
+    ]
+   }
+  },
+  {
+   "room": "midnightShifts",
+   "date": "2026-12-03",
+   "expected": {
+    "state": "open",
+    "slots": [
+     {
+      "key": "MID",
+      "startHour": 16,
+      "endHour": 18,
+      "shiftName": "MID",
+      "priceUsd": 20,
+      "taken": false
+     }
+    ]
+   }
+  },
+  {
+   "room": "midnightShifts",
+   "date": "2027-02-14",
+   "expected": {
+    "state": "not_offered",
+    "slots": []
+   }
+  },
+  {
+   "room": "midnightShifts",
+   "date": "2027-02-16",
+   "expected": {
+    "state": "beyond",
+    "slots": []
+   }
+  }
  ]
 }

@@ -381,6 +381,36 @@ test("a host whose Premium was given by an admin publishes a place, and others f
   }
 });
 
+test("a place nobody can book goes back to Drafts and the host is told why; a refused save reaches the admins once", async () => {
+  const OWNER = "e2e-refused-host";
+  const ADMIN = "e2e-refused-admin";
+  await db.collection("user_profiles").doc(OWNER).set({ role: "PRO_HOST", fullName: "refused host", email: `${OWNER}@e2e.test`, phone: "", ownerPackageId: "pro-montly" });
+  await db.collection("user_profiles").doc(ADMIN).set({ role: "ADMIN", fullName: "admin", email: `${ADMIN}@e2e.test`, phone: "" });
+  const token = await idTokenFor(OWNER, "PRO_HOST");
+  const save = listingSaver(token);
+  const vector = JSON.parse(readFileSync(new URL("../vectors/listing-owner-write.json", import.meta.url), "utf8"));
+  const ID = "E2E-NOT-BOOKABLE";
+  const over = { strategyType: "MONTHLY", monthly: { rateUsd: 300, fromMonth: 1, fromYear: 2025, isIndefinite: false, toMonth: 2, toYear: 2025, excludedRanges: [] } };
+  const draft = { ...vector.ownerWrite, id: ID, ownerId: OWNER, title: "Past months", updatedAt: Date.now() };
+  draft.subdivisions = draft.subdivisions.map((d) => ({ ...d, pricing: over }));
+  assert.equal(await save(ID, draft), 200);
+  assert.equal(await save(ID, { ...draft, status: "ACTIVE", updatedAt: Date.now() }), 200);
+  const back = await waitFor("back to Drafts", async () => {
+    const d = (await db.collection("workspace_listings").doc(ID).get()).data();
+    return d.status === "DRAFT" && (d.publishBlockedReasons || []).length && d;
+  });
+  assert.deepEqual(back.publishBlockedReasons, ["No time can be booked. Check the open days, hours and months."]);
+  const told = await waitFor("the host's notification", hasNotification(OWNER, "isn't published"));
+  assert.equal(told.targetTab, "manage_listings");
+  // The app reports a refused save; the admins get one push, however many times the wizard tries.
+  for (let i = 0; i < 3; i++) {
+    const r = await callable("recordClientAuditLog", token, { actionType: "LISTING_SAVE_FAILED", details: `step=publish code=PERMISSION_DENIED listing=${ID}`, severity: "WARN" });
+    assert.ok(r.result, JSON.stringify(r));
+  }
+  await waitFor("the admin's notification", hasNotification(ADMIN, "couldn't save a place"));
+  assert.equal((await notifications(ADMIN)).filter((n) => n.title.includes("couldn't save a place")).length, 1);
+});
+
 test("a sales agent's draft: the host publishes it as an ordinary save, and the server stamps the approval once", async () => {
   const OWNER = "e2e-agent-host";
   await db.collection("user_profiles").doc(OWNER).set({ role: "PRO_HOST", fullName: "agent host", email: `${OWNER}@e2e.test`, phone: "", ownerPackageId: "pro-montly" });

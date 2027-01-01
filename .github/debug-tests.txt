@@ -31,3 +31,7 @@ com.example.ui.viewmodel.BookingMessagesTest
 com.example.ui.viewmodel.HostRequestActionsTest
 com.example.util.ConnectivityTest
 com.example.util.LinkTargetTest
+com.example.ui.screens.PublishFlowTest
+com.example.vectors.AcceptConflictVectorsTest
+com.example.vectors.DateSlotsVectorsTest
+com.example.vectors.VectorsTest

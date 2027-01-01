@@ -8,6 +8,8 @@ import { runAs } from "../lib/runtimeIdentity";
 import { exceedsListingLimit } from "../billing/playCatalog";
 import { keepUsedSlots, SlotBookingDoc, SlotListingDoc } from "./slotUsage";
 import { todayIso } from "../bookings/bookingTerms";
+import { nothingBookable, NOT_BOOKABLE_REASON } from "./bookability";
+import { sendPushToUser, tr } from "../lib/push";
 
 /** Minimal shape of the parts of a workspace_listings document this validates —
  * mirrors SpaceListing.toFirestoreMap()'s key names (DataModels.kt), not the
@@ -171,6 +173,38 @@ export function validateListingForPublish(listing: WorkspaceListingDoc): string[
 }
 
 /**
+ * What keeps a listing from **going** live: its own problems, or that nobody could book it. Only for a listing that becomes ACTIVE
+ * (a live place whose months have passed stays where it is).
+ */
+export function problemsBeforePublish(listing: WorkspaceListingDoc, today: string): string[] {
+  const problems = validateListingForPublish(listing);
+  if (problems.length === 0 && nothingBookable(listing, (c) => structuredConfigHasRealPrice(c as RentalPricingConfigDoc), today)) {
+    problems.push(NOT_BOOKABLE_REASON);
+  }
+  return problems;
+}
+
+/** Each reason a place went back to Draft, as the host's notification says it. */
+const REASON_TEXTS: Record<string, [string, string]> = {
+  "Missing pinned map location.": ["the pin on the map is missing", "الموقع على الخريطة ناقص"],
+  "Missing at least one listing photo.": ["a photo is missing", "تنقصه صورة"],
+  "No priced availability configured.": ["a price is missing", "ينقصه سعر"],
+  "No division has priced availability configured.": ["no division has a price", "لا سعر لأيّ قسم"],
+  [NOT_BOOKABLE_REASON]: ["no time can be booked", "لا وقت متاح للحجز"],
+  [PLAN_LIMIT_REASON]: ["your plan publishes one listing at a time", "خطتك تنشر إعلانًا واحدًا في الوقت نفسه"],
+};
+
+export function backToDraftText(title: string, problems: string[]) {
+  const why = problems.map((p) => REASON_TEXTS[p]).filter(Boolean);
+  const en = why.map((w) => w[0]).join(", ");
+  const ar = why.map((w) => w[1]).join("، ");
+  return tr(
+    `"${title || "Your place"}" went back to Drafts${en ? `: ${en}` : ""}. Open it, complete it and publish again.`,
+    `عاد «${title || "إعلانك"}» إلى المسودّات${ar ? `: ${ar}` : ""}. افتحه وأكمله ثم انشره من جديد.`,
+  );
+}
+
+/**
  * Whenever a write leaves a listing ACTIVE (missing status also reads as
  * ACTIVE — its own default, same convention as isActiveStatus in
  * listingCountTracker.ts), re-validate it and demote back to DRAFT
@@ -217,7 +251,7 @@ export const onWorkspaceListingPublishValidation = onDocumentWritten(
     if (data.status !== undefined && data.status !== "ACTIVE") {
       const stored = (data as { publishBlockedReasons?: string[] }).publishBlockedReasons ?? [];
       if (stored.length) {
-        const now = validateListingForPublish(data);
+        const now = problemsBeforePublish(data, todayIso());
         const kept = stored.filter((r) => r === PLAN_LIMIT_REASON || now.includes(r));
         if (kept.length !== stored.length) await after.ref.update({ publishBlockedReasons: kept });
       }
@@ -228,6 +262,13 @@ export const onWorkspaceListingPublishValidation = onDocumentWritten(
     // The single-listing plan (ownerListingLimit on the owner's profile) publishes one listing at a time.
     const beforeData = event.data?.before?.exists ? (event.data.before.data() as WorkspaceListingDoc) : null;
     const justPublished = !beforeData || (beforeData.status !== undefined && beforeData.status !== "ACTIVE");
+    // From a draft (or new) only: a paused place that returns was live before. A booked place keeps its booking's terms, which can't
+    // be edited, so they are no reason to refuse it (the wizard's own rule).
+    if (problems.length === 0 && (!beforeData || beforeData.status === "DRAFT") && problemsBeforePublish(data, todayIso()).length) {
+      const booked = await getFirestore().collection("booking_requests")
+        .where("spaceId", "==", event.params.spaceId).where("status", "in", ["PENDING", "ACCEPTED"]).limit(1).get();
+      if (booked.empty) problems.push(NOT_BOOKABLE_REASON);
+    }
     if (problems.length === 0 && justPublished && typeof data.ownerId === "string" && data.ownerId) {
       const db = getFirestore();
       const owner = await db.collection("user_profiles").doc(data.ownerId).get();
@@ -271,5 +312,12 @@ export const onWorkspaceListingPublishValidation = onDocumentWritten(
       actorEmail: "system@prohost.app",
       severity: "SECURE",
     });
+    // The host was told "published": say that it isn't, and why.
+    if (data.ownerId) {
+      await sendPushToUser(
+        data.ownerId, tr("Your place isn't published", "لم يُنشر إعلانك"), backToDraftText(String((data as { title?: unknown }).title ?? ""), problems),
+        { category: "LISTING_UPDATE", targetTab: "manage_listings", spaceId: event.params.spaceId },
+      ).catch((e) => logger.warn("listing_demoted_push_failed", { spaceId: event.params.spaceId, message: String(e).slice(0, 200) }));
+    }
   }
 );

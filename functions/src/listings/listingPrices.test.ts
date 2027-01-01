@@ -6,6 +6,8 @@ import { listingPricing, lowestPriceFor, roomPrice, unitOfStrategy } from "./lis
 test("lowest positive price per strategy, in that strategy's unit", () => {
   assert.deepEqual(lowestPriceFor({ strategyType: "HOURLY", hourly: { cellPrices: { "Mon|9": 25, "Mon|10": 0, "Tue|9": 20 } } }), { unit: "hour", amount: 20 });
   assert.deepEqual(lowestPriceFor({ strategyType: "SHIFT_BASED", shiftBased: { shifts: [{ name: "MORNING", price: 60 }, { name: "EVENING", price: 45 }, { price: 0 }] } }), { unit: "shift", amount: 45 });
+  // a shift the host switched off keeps its price but nobody can book it
+  assert.deepEqual(lowestPriceFor({ strategyType: "SHIFT_BASED", shiftBased: { shifts: [{ name: "MORNING", price: 60 }, { name: "NIGHT", price: 5, isUnavailable: true }] } }), { unit: "shift", amount: 60 });
   assert.deepEqual(lowestPriceFor({ strategyType: "DAY_BASED", dayBased: { distribution: { Mon: { price: 90 }, Tue: { price: 80 } } } }), { unit: "day", amount: 80 });
   assert.deepEqual(lowestPriceFor({ strategyType: "MONTHLY", monthly: { rateUsd: 400 } }), { unit: "month", amount: 400 });
   assert.equal(lowestPriceFor({ strategyType: "HOURLY", hourly: { cellPrices: {} } }), null);

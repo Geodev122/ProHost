@@ -1,0 +1,427 @@
+{
+ "description": "Whether accepting `candidate` clashes with the accepted booking `held`. Generated from functions/src/bookings/bookingConflictGuard.ts (UPDATE_VECTORS=1 npm test); SpaceCalculationUtils.findAcceptConflict must say the same.",
+ "cases": [
+  {
+   "name": "an hour between two booked hours is free",
+   "candidate": {
+    "spaceId": "s1",
+    "subdivisionId": "r1",
+    "status": "ACCEPTED",
+    "ownerId": "h",
+    "practitionerId": "p",
+    "formula": {
+     "type": "HOURLY",
+     "startHour": "12:00",
+     "endHour": "13:00"
+    },
+    "bookedSlots": [
+     {
+      "date": "2096-11-20",
+      "key": "12",
+      "startHour": 12,
+      "endHour": 13,
+      "priceUsd": 12
+     }
+    ],
+    "selectedCalendarDates": [
+     "2096-11-20"
+    ],
+    "startDate": "2096-11-20",
+    "dateModel": 1
+   },
+   "held": {
+    "spaceId": "s1",
+    "subdivisionId": "r1",
+    "status": "ACCEPTED",
+    "ownerId": "h",
+    "practitionerId": "p",
+    "formula": {
+     "type": "HOURLY",
+     "startHour": "09:00",
+     "endHour": "16:00"
+    },
+    "bookedSlots": [
+     {
+      "date": "2096-11-20",
+      "key": "9",
+      "startHour": 9,
+      "endHour": 10,
+      "priceUsd": 12
+     },
+     {
+      "date": "2096-11-20",
+      "key": "15",
+      "startHour": 15,
+      "endHour": 16,
+      "priceUsd": 12
+     }
+    ],
+    "selectedCalendarDates": [
+     "2096-11-20"
+    ],
+    "startDate": "2096-11-20",
+    "dateModel": 1
+   },
+   "clash": false
+  },
+  {
+   "name": "the same hour clashes",
+   "candidate": {
+    "spaceId": "s1",
+    "subdivisionId": "r1",
+    "status": "ACCEPTED",
+    "ownerId": "h",
+    "practitionerId": "p",
+    "formula": {
+     "type": "HOURLY",
+     "startHour": "15:00",
+     "endHour": "16:00"
+    },
+    "bookedSlots": [
+     {
+      "date": "2096-11-20",
+      "key": "15",
+      "startHour": 15,
+      "endHour": 16,
+      "priceUsd": 12
+     }
+    ],
+    "selectedCalendarDates": [
+     "2096-11-20"
+    ],
+    "startDate": "2096-11-20",
+    "dateModel": 1
+   },
+   "held": {
+    "spaceId": "s1",
+    "subdivisionId": "r1",
+    "status": "ACCEPTED",
+    "ownerId": "h",
+    "practitionerId": "p",
+    "formula": {
+     "type": "HOURLY",
+     "startHour": "09:00",
+     "endHour": "16:00"
+    },
+    "bookedSlots": [
+     {
+      "date": "2096-11-20",
+      "key": "9",
+      "startHour": 9,
+      "endHour": 10,
+      "priceUsd": 12
+     },
+     {
+      "date": "2096-11-20",
+      "key": "15",
+      "startHour": 15,
+      "endHour": 16,
+      "priceUsd": 12
+     }
+    ],
+    "selectedCalendarDates": [
+     "2096-11-20"
+    ],
+    "startDate": "2096-11-20",
+    "dateModel": 1
+   },
+   "clash": true
+  },
+  {
+   "name": "a month between two booked days is free",
+   "candidate": {
+    "spaceId": "s1",
+    "subdivisionId": "r1",
+    "status": "ACCEPTED",
+    "ownerId": "h",
+    "practitionerId": "p",
+    "formula": {
+     "type": "FULL_MONTH"
+    },
+    "startDate": "2096-12-01",
+    "durationMonths": 1
+   },
+   "held": {
+    "spaceId": "s1",
+    "subdivisionId": "r1",
+    "status": "ACCEPTED",
+    "ownerId": "h",
+    "practitionerId": "p",
+    "formula": {
+     "type": "HOURLY",
+     "startHour": "09:00",
+     "endHour": "18:00"
+    },
+    "bookedSlots": [
+     {
+      "date": "2096-11-20",
+      "key": "9",
+      "startHour": 9,
+      "endHour": 18,
+      "priceUsd": 12
+     },
+     {
+      "date": "2097-01-10",
+      "key": "9",
+      "startHour": 9,
+      "endHour": 18,
+      "priceUsd": 12
+     }
+    ],
+    "selectedCalendarDates": [
+     "2096-11-20",
+     "2097-01-10"
+    ],
+    "startDate": "2096-11-20",
+    "dateModel": 1
+   },
+   "clash": false
+  },
+  {
+   "name": "a month over a booked day clashes",
+   "candidate": {
+    "spaceId": "s1",
+    "subdivisionId": "r1",
+    "status": "ACCEPTED",
+    "ownerId": "h",
+    "practitionerId": "p",
+    "formula": {
+     "type": "FULL_MONTH"
+    },
+    "startDate": "2097-01-01",
+    "durationMonths": 1
+   },
+   "held": {
+    "spaceId": "s1",
+    "subdivisionId": "r1",
+    "status": "ACCEPTED",
+    "ownerId": "h",
+    "practitionerId": "p",
+    "formula": {
+     "type": "HOURLY",
+     "startHour": "09:00",
+     "endHour": "18:00"
+    },
+    "bookedSlots": [
+     {
+      "date": "2096-11-20",
+      "key": "9",
+      "startHour": 9,
+      "endHour": 18,
+      "priceUsd": 12
+     },
+     {
+      "date": "2097-01-10",
+      "key": "9",
+      "startHour": 9,
+      "endHour": 18,
+      "priceUsd": 12
+     }
+    ],
+    "selectedCalendarDates": [
+     "2096-11-20",
+     "2097-01-10"
+    ],
+    "startDate": "2096-11-20",
+    "dateModel": 1
+   },
+   "clash": true
+  },
+  {
+   "name": "a day inside a rented month clashes",
+   "candidate": {
+    "spaceId": "s1",
+    "subdivisionId": "r1",
+    "status": "ACCEPTED",
+    "ownerId": "h",
+    "practitionerId": "p",
+    "formula": {
+     "type": "HOURLY",
+     "startHour": "09:00",
+     "endHour": "18:00"
+    },
+    "bookedSlots": [
+     {
+      "date": "2096-12-10",
+      "key": "9",
+      "startHour": 9,
+      "endHour": 18,
+      "priceUsd": 12
+     }
+    ],
+    "selectedCalendarDates": [
+     "2096-12-10"
+    ],
+    "startDate": "2096-12-10",
+    "dateModel": 1
+   },
+   "held": {
+    "spaceId": "s1",
+    "subdivisionId": "r1",
+    "status": "ACCEPTED",
+    "ownerId": "h",
+    "practitionerId": "p",
+    "formula": {
+     "type": "FULL_MONTH"
+    },
+    "startDate": "2096-12-01",
+    "durationMonths": 1
+   },
+   "clash": true
+  },
+  {
+   "name": "a day after a rented month is free",
+   "candidate": {
+    "spaceId": "s1",
+    "subdivisionId": "r1",
+    "status": "ACCEPTED",
+    "ownerId": "h",
+    "practitionerId": "p",
+    "formula": {
+     "type": "HOURLY",
+     "startHour": "09:00",
+     "endHour": "18:00"
+    },
+    "bookedSlots": [
+     {
+      "date": "2097-01-01",
+      "key": "9",
+      "startHour": 9,
+      "endHour": 18,
+      "priceUsd": 12
+     }
+    ],
+    "selectedCalendarDates": [
+     "2097-01-01"
+    ],
+    "startDate": "2097-01-01",
+    "dateModel": 1
+   },
+   "held": {
+    "spaceId": "s1",
+    "subdivisionId": "r1",
+    "status": "ACCEPTED",
+    "ownerId": "h",
+    "practitionerId": "p",
+    "formula": {
+     "type": "FULL_MONTH"
+    },
+    "startDate": "2096-12-01",
+    "durationMonths": 1
+   },
+   "clash": false
+  },
+  {
+   "name": "two months that touch are free",
+   "candidate": {
+    "spaceId": "s1",
+    "subdivisionId": "r1",
+    "status": "ACCEPTED",
+    "ownerId": "h",
+    "practitionerId": "p",
+    "formula": {
+     "type": "FULL_MONTH"
+    },
+    "startDate": "2097-01-01",
+    "durationMonths": 1
+   },
+   "held": {
+    "spaceId": "s1",
+    "subdivisionId": "r1",
+    "status": "ACCEPTED",
+    "ownerId": "h",
+    "practitionerId": "p",
+    "formula": {
+     "type": "FULL_MONTH"
+    },
+    "startDate": "2096-12-01",
+    "durationMonths": 1
+   },
+   "clash": false
+  },
+  {
+   "name": "two months that cross clash",
+   "candidate": {
+    "spaceId": "s1",
+    "subdivisionId": "r1",
+    "status": "ACCEPTED",
+    "ownerId": "h",
+    "practitionerId": "p",
+    "formula": {
+     "type": "FULL_MONTH"
+    },
+    "startDate": "2096-12-15",
+    "durationMonths": 1
+   },
+   "held": {
+    "spaceId": "s1",
+    "subdivisionId": "r1",
+    "status": "ACCEPTED",
+    "ownerId": "h",
+    "practitionerId": "p",
+    "formula": {
+     "type": "FULL_MONTH"
+    },
+    "startDate": "2096-12-01",
+    "durationMonths": 1
+   },
+   "clash": true
+  },
+  {
+   "name": "another room is free",
+   "candidate": {
+    "spaceId": "s1",
+    "subdivisionId": "r2",
+    "status": "ACCEPTED",
+    "ownerId": "h",
+    "practitionerId": "p",
+    "formula": {
+     "type": "HOURLY",
+     "startHour": "09:00",
+     "endHour": "10:00"
+    },
+    "bookedSlots": [
+     {
+      "date": "2096-11-20",
+      "key": "9",
+      "startHour": 9,
+      "endHour": 10,
+      "priceUsd": 12
+     }
+    ],
+    "selectedCalendarDates": [
+     "2096-11-20"
+    ],
+    "startDate": "2096-11-20",
+    "dateModel": 1
+   },
+   "held": {
+    "spaceId": "s1",
+    "subdivisionId": "r1",
+    "status": "ACCEPTED",
+    "ownerId": "h",
+    "practitionerId": "p",
+    "formula": {
+     "type": "HOURLY",
+     "startHour": "09:00",
+     "endHour": "10:00"
+    },
+    "bookedSlots": [
+     {
+      "date": "2096-11-20",
+      "key": "9",
+      "startHour": 9,
+      "endHour": 10,
+      "priceUsd": 12
+     }
+    ],
+    "selectedCalendarDates": [
+     "2096-11-20"
+    ],
+    "startDate": "2096-11-20",
+    "dateModel": 1
+   },
+   "clash": false
+  }
+ ]
+}

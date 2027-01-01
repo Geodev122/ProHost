@@ -19,7 +19,8 @@ import { logger } from "firebase-functions/v2";
 import { recordAuditLog } from "../lib/auditLog";
 import type { Localized } from "../lib/push";
 import { setClaimsThenFirestore } from "../lib/roles";
-import { PLAN_LIMIT_REASON, validateListingForPublish, WorkspaceListingDoc } from "../listings/publishValidation";
+import { PLAN_LIMIT_REASON, problemsBeforePublish, WorkspaceListingDoc } from "../listings/publishValidation";
+import { todayIso } from "../bookings/bookingTerms";
 import { isAdminGrantPlan, listingLimitFor, listingsOverLimit } from "./playCatalog";
 import { bestActiveSubscription, planIdOf, StoredSubscription } from "./bestSubscription";
 import {
@@ -206,7 +207,7 @@ export async function grantProHost(uid: string, p: GrantParams): Promise<void> {
       if (draftSnap.exists) {
         const draftData = draftSnap.data() ?? {};
         if (draftData.ownerId === uid && draftData.status === "DRAFT") {
-          const problems = validateListingForPublish(draftData as WorkspaceListingDoc);
+          const problems = problemsBeforePublish(draftData as WorkspaceListingDoc, todayIso());
           if (problems.length > 0) {
             await draftRef.update({ publishBlockedReasons: problems, updatedAt: now });
             logger.warn(`grantProHost: draft ${pendingDraftId} NOT auto-published for uid=${uid} — missing: ${problems.join(", ")}`);
