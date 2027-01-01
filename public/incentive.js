@@ -35,6 +35,6 @@
       return m.start(view, { lang: AR ? "ar" : "en", rtl: root.dir === "rtl", stage: stage, test: test, onGiveUp: back, onStep: function (i) { steps.forEach(function (s, k) { s.classList.toggle("on", k === i); }); } });
     }).then(function (scene) { stage.classList.add("is-3d"); pause = pauseButton(scene); stage.inc3d = scene; }).catch(back).then(next);
   }
-  // At once: it is the first thing on the page. The words and its picture are already painted.
-  requestAnimationFrame(function () { setTimeout(bring, 0); });
+  // By itself, as soon as its picture is painted: it is the first thing on the page.
+  requestAnimationFrame(function () { if (page.after) page.after(stage.querySelector("img"), bring); else bring(); });
 })();

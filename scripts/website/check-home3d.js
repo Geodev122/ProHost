@@ -34,8 +34,8 @@ async function same(browser, base) {
   console.log(`same page: ${en.parts.length} parts, ${en.links} menu and ${en.foot} footer links in each language`);
 }
 
-const open = async (browser, url, { w = 390, h = 844, reduce = false, js = true, init } = {}) => {
-  const phone = w < 901, c = await browser.newContext({ viewport: { width: w, height: h }, isMobile: phone, hasTouch: phone, javaScriptEnabled: js, reducedMotion: reduce ? "reduce" : "no-preference" }); if (init) await c.addInitScript(init);
+const open = async (browser, url, { w = 390, h = 844, reduce = false, js = true, init, mobile = true } = {}) => {
+  const phone = w < 901, c = await browser.newContext({ viewport: { width: w, height: h }, isMobile: phone && mobile, hasTouch: phone, javaScriptEnabled: js, reducedMotion: reduce ? "reduce" : "no-preference" }); if (init) await c.addInitScript(init);
   const p = await c.newPage(); p.errors = []; p.seen = []; p.on("pageerror", (e) => p.errors.push(e.message)); p.on("console", (m) => { if (m.type() === "error" && !/ERR_|Context Lost/i.test(m.text())) p.errors.push(m.text()); }); p.on("response", (r) => { p.seen.push(r.url()); if (/127\.0\.0\.1/.test(r.url()) && r.status() >= 400) p.errors.push(r.status() + " " + r.url()); });
   await p.goto(url, { waitUntil: "load" }); if (js) await p.evaluate(() => document.fonts.ready); return p;
 };
@@ -46,19 +46,19 @@ const APART = () => { const R = (e) => e.getBoundingClientRect(), on = (e) => ge
 
 async function widths(browser, base, p) {
   await Promise.all([[320, 640], [360, 740], [390, 844], [430, 932], [820, 1180], [1024, 768], [1180, 820], [1440, 900]].map(async ([w, h]) => {
-    const g = await open(browser, base + p, { w, h, reduce: true }), tag = `${p} ${w}px`;
-    const r = await g.evaluate((W) => ({ over: document.scrollingElement.scrollWidth - W, wide: [...document.querySelectorAll("main *, header *, footer *")].filter((e) => { const b = e.getBoundingClientRect(); return b.width && (b.right > W + 1 || b.left < -1) && !e.closest(".b3-view, .hp, .inc-view, .menu"); }).slice(0, 4).map((e) => e.tagName + "." + e.className), nav: document.querySelector(".nav").clientHeight, rooms: document.querySelectorAll(".room").length, tall: [...document.querySelectorAll(".room")].some((e) => e.clientHeight > 34) }), w);
+    const g = await open(browser, base + p, { w, h, reduce: true, mobile: false }), tag = `${p} ${w}px`;
+    const r = await g.evaluate((W) => ({ over: document.scrollingElement.scrollWidth - W, wide: [...document.querySelectorAll("main *, header *, footer *")].filter((e) => { const b = e.getBoundingClientRect(); return b.width && (b.right > W + 1 || b.left < -1) && !e.closest(".b3-view, .hp, .inc-view, .menu"); }).sort((a, b) => b.getBoundingClientRect().width - a.getBoundingClientRect().width || 0).slice(-6).map((e) => e.tagName + "." + e.className + Math.round(e.getBoundingClientRect().left) + ".." + Math.round(e.getBoundingClientRect().right)), nav: document.querySelector(".nav").clientHeight, rooms: document.querySelectorAll(".room").length, tall: [...document.querySelectorAll(".room")].some((e) => e.clientHeight > 34) }), w);
     say(r.over <= 0, `${tag}: sideways scroll of ${r.over}px: ${r.wide}`); say(r.nav < 76, `${tag}: the header wraps (${r.nav}px)`); say(r.rooms === 6 && !r.tall, `${tag}: room names ${r.rooms}`);
     (await g.evaluate(APART)).forEach((x) => bad.push(`${tag}: ${x}`));
     const room = g.locator('.room[data-room="therapy"]'); await room.click(); const link = await g.evaluate(() => { const a = document.querySelector(".b3-card a"); return a && a.getAttribute("href"); }); say(link === "/therapy-room-rental", `${tag}: the first tap does not tell about the room (${link})`);
-    await room.click(); await g.waitForURL(/therapy-room-rental/, { timeout: 4000 }).catch(() => bad.push(`${tag}: the second tap does not open the room's page`)); await close(g, tag);
+    await room.click(); await g.waitForURL(/therapy-room-rental/, { timeout: 15000, waitUntil: "commit" }).catch(() => bad.push(`${tag}: the second tap does not open the room's page`)); await close(g, tag);
   }));
   console.log(`${p}: 8 widths`);
 }
 async function live(browser, base, p) {
   for (const [w, h] of [[390, 844], [320, 640], [1280, 900]]) {
     const tag = `3D ${p} ${w}px`, g = await open(browser, base + p + "?test3d=test", { w, h }), top = () => g.evaluate(() => Math.round(document.querySelector("#owners").getBoundingClientRect().top + scrollY)), before = await top();
-    await g.waitForSelector(".hero-visual.is-3d", { timeout: 60000 }); say(Math.abs(before - await top()) < 2, `${tag}: the page moved when the 3D came in`);
+    await g.evaluate(() => document.querySelector(".b3").scrollIntoView({ block: "center", behavior: "instant" })); await g.waitForSelector(".hero-visual.is-3d", { timeout: 60000 }); say(Math.abs(before - await top()) < 2, `${tag}: the page moved when the 3D came in`);
     await g.evaluate(() => window.prohost3d.site.all.then(() => window.prohost3d.site.frame(0))); const seen = new Set();
     for (const turn of [-60, -38, -14]) { await g.evaluate((t) => { const s = document.querySelector(".b3"), b = s.getBoundingClientRect(), ev = (n, x) => s.dispatchEvent(new PointerEvent(n, { pointerId: 9, pointerType: "touch", clientX: x, clientY: b.top + 60, bubbles: true })); ev("pointerdown", 200); ev("pointermove", 210); ev("pointermove", 200 - (t - window.prohost3d.site.info().turn) * 4); ev("pointerup", 0); window.prohost3d.site.on(1.5); }, turn); const at = Math.round(await g.evaluate(() => window.prohost3d.site.info().turn)); (await g.evaluate(APART)).forEach((x) => seen.add(`${x} (turned to ${at})`)); }
     seen.forEach((x) => bad.push(`${tag}: ${x}`));

@@ -52,7 +52,7 @@ async function off(browser, s) {
 }
 
 async function on(browser, s, p) {
-  for (const [w, h] of [[320, 640], [360, 740], [390, 844], [820, 1180], [1024, 768], [1180, 820], [1440, 900]]) {
+  for (const [w, h] of [[320, 640], [360, 740], [390, 844], [820, 1180], [1024, 768], [1180, 820], [1220, 820], [1440, 900]]) {
     const page = await open(browser, s, p, { w, h, reduce: true }), tag = `on ${p} ${w}px`;
     const r = await page.evaluate((W) => {
       const R = (q) => document.querySelector(q).getBoundingClientRect(), shown = (q) => { const e = document.querySelector(q); return !!e && getComputedStyle(e).display !== "none"; };

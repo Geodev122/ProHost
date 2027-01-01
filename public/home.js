@@ -23,7 +23,9 @@
     } catch (e) { can = false; }
     return can;
   }
-  window.prohost3d = { fits: fits, test: test };
+  /** The models are big: they are asked for once the picture they replace is there, so a slow line paints the page first (4 s at most). */
+  function after(img, f) { var done = false, go = function () { if (!done) { done = true; f(); } }; if (!img || img.complete) return go(); img.addEventListener("load", go); img.addEventListener("error", go); setTimeout(go, 4000); }
+  window.prohost3d = { fits: fits, test: test, after: after };
 
   // ---- the building's card ----
   var host = $("[data-building]"), card = host && $(".b3-card", host), rooms = host ? $$(".room", host) : [], floors = card ? card.dataset.floors.split("|") : [], LEVEL = { meeting: 0, training: 0, office: 1, cowork: 1, clinic: 2, therapy: 2 };
@@ -45,9 +47,9 @@
     }).then(function (s) { live = !!s; window.prohost3d.site = s; }).catch(function () { live = false; });
   }
   // The incentive scene is first on the page when it is on: it goes first, the building right after it.
-  if ($("[data-incentive3d]")) window.prohost3d.next = bring; else requestAnimationFrame(function () { setTimeout(bring, 0); });
+  if ($("[data-incentive3d]")) window.prohost3d.next = bring; else requestAnimationFrame(function () { after($(".b3-view img"), bring); });
 
-  // ---- films: no sound, no tap. The page asks for it in the tag; this starts a film again when it comes into view, rests it out of view,
+  // ---- films: no sound, no tap. Read a screen or more before they come into view (not with the page: they are its biggest files), started in view, rested out of view,
   //      and, where the phone refuses (battery saver), starts it with the first touch anywhere. Motion off: the picture stays, with its controls. ----
   var films = $$("video");
   films.forEach(function (v) { v.muted = v.defaultMuted = true; if (still) { v.removeAttribute("autoplay"); v.preload = "none"; v.pause(); v.load(); } });
@@ -60,7 +62,8 @@
     films.forEach(function (v) { v.addEventListener("pause", function () { if (seen.indexOf(v) >= 0 && !doc.hidden && !v.ended) v.dataset.rest = "1"; }); v.addEventListener("play", function () { delete v.dataset.rest; }); });
     if ("IntersectionObserver" in window) {
       var io = new IntersectionObserver(function (es) { es.forEach(function (e) { var v = e.target, i = seen.indexOf(v); if (e.isIntersecting) { if (i < 0) seen.push(v); go(v); } else { if (i >= 0) seen.splice(i, 1); v.pause(); } }); }, { threshold: 0.15 });
-      films.forEach(function (v) { io.observe(v); });
+      var near = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.preload = "auto"; near.unobserve(e.target); } }); }, { rootMargin: "1400px 0px" });
+      films.forEach(function (v) { near.observe(v); io.observe(v); });
     } else films.forEach(function (v) { seen.push(v); go(v); });
     doc.addEventListener("visibilitychange", function () { if (!doc.hidden) seen.forEach(go); });
   }

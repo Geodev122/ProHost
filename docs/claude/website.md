@@ -38,7 +38,7 @@
   (renters add a photo and a WhatsApp number; only listings can be verified); slots lock on acceptance; dates are picked one by one, up to 31 a request (no weekly
   repeat); the host's number is not printed on the listing (the WhatsApp button still opens it); no store price and no offer on the page. `check-home3d.js` (WORDS) refuses these.
 - 3D on the home page (owner, 10 Dec 2026; real models since 1 Jan 2027, "everything 3D modelled"): the building, the phone and the small models are Blender models drawn
-  with three.js by `/3d/site.js`, brought in over their own pictures by `/home.js` without a tap; the films play muted by themselves. How, and what to run after a change:
+  with three.js by `/3d/site.js`, brought in over their own pictures by `/home.js` without a tap; the films play muted by themselves (read only when the visitor nears them: with the page they slowed it by 2 s on a slow phone line). How, and what to run after a change:
   `scripts/website/site3d/README.md`. Check: `node scripts/website/check-home3d.js` (both languages the same, words, widths, names on the building, 3D, films).
 - Incentive program at the top of `/` and `/ar` (owner, voice, 1 Jan 2027), OFF until `/refer` takes requests: a 3D section (own models, three.js, a
   still picture first), its link in the menu and every footer, and a side menu on phones and tablets, all with ONE switch:

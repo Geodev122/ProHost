@@ -79,7 +79,7 @@ function home(ar, kit, homeTop) {
   const head = (eyebrow, h2, text, center) => `<div class="sec-head${center ? " center" : ""}"><span class="eyebrow">${eyebrow}</span><h2>${h2}</h2>${text ? `<p>${text}</p>` : ""}</div>`;
   const li = (...items) => items.map((x) => `<li>${x}</li>`).join("");
   const note = (cls, model, b, small) => `<span class="note ${cls}"><img src="/img/3d/${model}.webp?v=${V}" alt="" width="44" height="44">${`<span><b>${b}</b><small>${small}</small></span>`}</span>`;
-  const film = (name, label) => `<video src="/media/${name}-${ar ? "ar" : "en"}.mp4?v=${V}" poster="/media/${name}-${ar ? "ar" : "en"}.webp?v=${V}" width="720" height="900" autoplay muted loop playsinline preload="metadata" controls controlslist="nodownload noplaybackrate noremoteplayback" disablepictureinpicture aria-label="${label}"></video>`;
+  const film = (name, label) => `<video src="/media/${name}-${ar ? "ar" : "en"}.mp4?v=${V}" poster="/media/${name}-${ar ? "ar" : "en"}.webp?v=${V}" width="720" height="900" muted loop playsinline preload="none" controls controlslist="nodownload noplaybackrate noremoteplayback" disablepictureinpicture aria-label="${label}"></video>`;
   const kase = (img, tag, href, h3, q, b) => `<article class="case" style="background-image:url('/img/${img}.jpg')"><span class="tag">${tag}</span><h3><a href="${href}">${h3}</a></h3><p>${q} <b>${b}</b></p></article>`;
   const feat = (model, h3, text) => `<div class="feat">${ico(model)}<div><h3>${h3}</h3><p>${text}</p></div></div>`;
   const opt = (value, text) => `<option value="${esc(value)}">${text}</option>`;

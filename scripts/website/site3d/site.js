@@ -62,7 +62,7 @@ export function building(A) {
     world.rotation.y = rad(-B.turn); const e = rad(B.tilt); camera.position.set(0, B.aim + Math.sin(e) * B.dist, Math.cos(e) * B.dist); camera.lookAt(0, B.aim, 0); camera.updateMatrixWorld(); world.updateMatrixWorld(true);
   };
   /** Where a room's name stands, in % of the picture. */
-  B.place = (id) => { const [f, s] = ROOMS[id]; at.set(s ? 1.06 : -1.06, f * FH + floors[f].g.position.y - 0.055, 1.1).applyMatrix4(world.matrixWorld).project(camera); return [(at.x + 1) * 50, (1 - at.y) * 50]; };
+  B.place = (id) => { const [f, s] = ROOMS[id]; at.set(s ? 1.06 : -1.06, f * FH + floors[f].g.position.y - (!s ? 0.055 : f ? 0.1 : 0.25), 1.1).applyMatrix4(world.matrixWorld).project(camera); return [(at.x + 1) * 50, (1 - at.y) * 50]; };
   return B;
 }
 
@@ -173,11 +173,12 @@ export async function start(o) {
   const listen = (e) => { const v = views.find((q) => q.el === e); on(e.closest(".feat, .step, .card") || e, "pointerenter", () => { if (!v.hop || T - v.hop > 1.2) v.hop = T; }); };
 
   // Drag to turn (vertical swipes still scroll). A room's name: the first tap shows the room, the next opens its page; the keyboard shows it at once.
+  const ends = () => (stage.clientWidth < 480 ? [-42, -29] : [-46, -24]); // beyond these the names would meet
   if (B) {
     let eat = false;
     on(stage, "pointerdown", (e) => { if (e.button) return; eat = false; drag = { id: e.pointerId, x: e.clientX, y: e.clientY, turn, tilt, moved: false }; });
     on(stage, "pointermove", (e) => {
-      if (drag && e.pointerId === drag.id) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.moved && Math.abs(dx) + Math.abs(dy) > 6) { drag.moved = true; stage.classList.add("is-drag"); try { stage.setPointerCapture(e.pointerId); } catch { /* already let go */ } } if (drag.moved) { turn = clamp(drag.turn - dx * 0.25, -52, -24); tilt = clamp(drag.tilt + dy * 0.06, 25, 37); touched = T; } }
+      if (drag && e.pointerId === drag.id) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.moved && Math.abs(dx) + Math.abs(dy) > 6) { drag.moved = true; stage.classList.add("is-drag"); try { stage.setPointerCapture(e.pointerId); } catch { /* already let go */ } } if (drag.moved) { turn = clamp(drag.turn - dx * 0.25, ...ends()); tilt = clamp(drag.tilt + dy * 0.06, 25, 37); touched = T; } }
       else if (e.pointerType === "mouse") { const b = stage.getBoundingClientRect(); hoverT = -((e.clientX - b.left) / b.width - 0.5) * 9; hoverE = ((e.clientY - b.top) / b.height - 0.5) * 4; }
     });
     const end = () => { if (drag && drag.moved) eat = true; drag = null; stage.classList.remove("is-drag"); };
@@ -185,7 +186,7 @@ export async function start(o) {
     on(stage, "click", (e) => { if (eat) { eat = false; e.preventDefault(); e.stopPropagation(); } }, { capture: true, passive: false });
     on(stage, "dragstart", (e) => e.preventDefault(), { passive: false });
     rooms.forEach((a) => { on(a, "click", (e) => { if (chosen !== a.dataset.room) { e.preventDefault(); room(a.dataset.room, true); } }, { passive: false }); on(a, "focus", () => { if (a.matches(":focus-visible")) room(a.dataset.room, true); }); });
-    on(stage, "keydown", (e) => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { turn = clamp(turn + (e.key === "ArrowRight" ? -8 : 8), -52, -24); touched = T; } });
+    on(stage, "keydown", (e) => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { turn = clamp(turn + (e.key === "ArrowRight" ? -8 : 8), ...ends()); touched = T; } });
     paintBusy();
   }
 
