@@ -171,16 +171,16 @@ export async function runSalesOp(op: unknown, rawArgs: unknown, deps: SalesDeps,
       }));
       return { result: { users: results }, codes, ctx };
     }
-    // B5: link an account to the calling agent (one agent per account; the same agent again is a no-op).
+    // B5, admin only: link an account by its code. An agent's people come by their own code or link, never by a typed account code.
     case "tagAgent":
     // Admin only: move an account to another agent, with a reason (logged).
     case "retagAgent": {
       const code = userCodeOf(args.user_id);
       if (!code) throw new SalesError(400, "bad_user_id", "user_id must be an account code like U-7K3Q9P");
       const reassign = op === "retagAgent";
+      if (!ctx.asAdmin) throw new SalesError(403, "admin_only", `${String(op)} needs as_admin`);
       let toAgent = ctx.agentId, toLead = ctx.leadId, reason: string | null = null;
       if (reassign) {
-        if (!ctx.asAdmin) throw new SalesError(403, "admin_only", "retagAgent needs as_admin");
         toAgent = str(args.to_agent_id); toLead = str(args.to_lead_id); reason = str(args.reason).slice(0, 200);
         // An account that came with a code has no lead: it may move without one.
         if (!ID.test(toAgent) || (toLead !== "" && !ID.test(toLead))) throw new SalesError(400, "bad_target", "to_agent_id required, to_lead_id optional (1-80 of A-Z a-z 0-9 . _ : -)");

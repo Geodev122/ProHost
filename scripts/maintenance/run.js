@@ -2503,6 +2503,11 @@ async function salesadapter(db, arg) {
   const failing = pending ? (await outbox.where("state", "==", "pending").limit(200).get()).docs.map((d) => d.data()).filter((e) => e.firstFailAt) : [];
   const errors = [...new Set(failing.map((e) => String(e.lastError || "?").slice(0, 40)))].slice(0, 3).join(", ");
   notice(`salesadapter: push queue pending ${pending} (failing ${failing.length}${errors ? `: ${errors}` : ""}) · sent ${sent} · given up ${expired} · test pushes ${cur.pushTest === true ? "on" : "off"}`);
+  // How each linked account came to its agent: counts only (read-only). Since 1 Jan 2027 nobody is linked by hand ("tag").
+  const ways = ["code", "join", "invite_email", "admin_reassign", "tag"];
+  const links = db.collection("sales_attributions");
+  const [all, ...by] = (await Promise.all([links, ...ways.map((w) => links.where("via", "==", w))].map((q) => q.count().get()))).map((c) => c.data().count);
+  notice(`salesadapter: linked accounts ${all} · ${ways.map((w, i) => `${w} ${by[i]}`).join(" · ")}`);
   if (!verb) return;
   const next = {};
   if (uri && cur.audience !== uri) next.audience = uri;

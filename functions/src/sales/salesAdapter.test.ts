@@ -183,16 +183,18 @@ test("masking helpers", () => {
   assert.equal(emailHint("no-at"), null);
 });
 
-test("B5 tagAgent: one agent per account; same agent is a no-op; another agent is a conflict that never names them", async () => {
+test("B5 tagAgent: admin only; one agent per account; same agent is a no-op; another agent is a conflict that never names them", async () => {
   const { deps, attrs } = fakeDeps();
-  const first = (await runSalesOp("tagAgent", { ...CTX, user_id: "U-BBBBBB" }, deps, NOW)).result as Record<string, unknown>;
+  await assert.rejects(runSalesOp("tagAgent", { ...CTX, user_id: "U-BBBBBB" }, deps, NOW), (e: SalesError) => e.status === 403 && e.code === "admin_only");
+  assert.equal(attrs.has("uid-b"), false, "an agent links nobody by typing their code");
+  const first = (await runSalesOp("tagAgent", { ...CTX, as_admin: true, user_id: "U-BBBBBB" }, deps, NOW)).result as Record<string, unknown>;
   assert.deepEqual(first, { user_id: "U-BBBBBB", tagged: true, agent_id: "agent-1", lead_id: "lead-1", already: false, reassigned: false });
   assert.deepEqual(attrs.get("uid-b"), { agentId: "agent-1", leadId: "lead-1" });
-  const again = (await runSalesOp("tagAgent", { agent_id: "agent-1", lead_id: "lead-2", user_id: "U-BBBBBB" }, deps, NOW)).result as Record<string, unknown>;
+  const again = (await runSalesOp("tagAgent", { agent_id: "agent-1", lead_id: "lead-2", as_admin: true, user_id: "U-BBBBBB" }, deps, NOW)).result as Record<string, unknown>;
   assert.equal(again.already, true);
   assert.equal(again.lead_id, "lead-1", "the first lead stays");
-  await assert.rejects(runSalesOp("tagAgent", { ...CTX, user_id: "U-CCCCCC" }, deps, NOW), (e: SalesError) => e.status === 409 && e.code === "conflict" && !e.message.includes("agent-2"));
-  await assert.rejects(runSalesOp("tagAgent", { ...CTX, user_id: "U-ZZZZZZ" }, deps, NOW), (e: SalesError) => e.status === 404);
+  await assert.rejects(runSalesOp("tagAgent", { ...CTX, as_admin: true, user_id: "U-CCCCCC" }, deps, NOW), (e: SalesError) => e.status === 409 && e.code === "conflict" && !e.message.includes("agent-2"));
+  await assert.rejects(runSalesOp("tagAgent", { ...CTX, as_admin: true, user_id: "U-ZZZZZZ" }, deps, NOW), (e: SalesError) => e.status === 404);
   // once tagged, getStatus answers for it
   const st = (await runSalesOp("getStatus", { ...CTX, user_ids: ["U-BBBBBB"] }, deps, NOW)).result as { users: Array<{ status: string }> };
   assert.equal(st.users[0].status, "ok");
