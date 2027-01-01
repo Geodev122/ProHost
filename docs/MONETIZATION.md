@@ -140,6 +140,11 @@ means verification is failing.
 
 ## 2b. Offers (discounts, trials) — why a Play Console change may not show in the app
 
+**Status 1 Jan 2027: no public promotion is live.** Red December (1-listing yearly, first year free, 1–31 Dec 2026) ended:
+Play offer `red-december` INACTIVE, App Store offer code REDDECEMBER off; people who redeemed it keep their free year. The only
+discounts on sale are the agent codes' first-period offers (Play `agent-first-month` / `agent-first-year`, App Store introductory
+offers on `prohost.single.*`), shown only to an account with an agent code (`docs/SALES_API.md`).
+
 The Premium screen shows whatever offer Google Play returns **for the signed-in Google account**, through the
 Billing SDK, re-queried on every visit. The plan cards show the price paid now, the regular price struck through,
 the % off, how long it lasts and what it renews at; "How your offer works" shows the date the regular price starts.
