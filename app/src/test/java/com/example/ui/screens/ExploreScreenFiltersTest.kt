@@ -6,13 +6,14 @@ import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasAnySibling
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import com.example.FakeFunctionsClient
 import com.example.data.firestore.FirestoreService
@@ -82,20 +83,20 @@ class ExploreScreenFiltersTest {
         compose.waitForIdle()
     }
 
-    private fun tap(text: String) {
-        // The last one: the filter window sits over the list, whose cards print the same words ("Per-Hour", "Office").
-        val node = compose.onAllNodes(hasText(text), useUnmergedTree = true).onLast()
-        runCatching { node.performScrollTo() } // a control of the scrolling part; the footer doesn't scroll
-        node.performClick()
+    /**
+     * Presses a control by its own click action: Robolectric doesn't deliver touches to a bottom sheet's window. The last match:
+     * the filter window sits over the list, whose cards print the same words ("Per-Hour", "Office").
+     */
+    private fun press(control: SemanticsMatcher) {
+        compose.onAllNodes(control and hasClickAction()).onLast().performSemanticsAction(SemanticsActions.OnClick)
         compose.waitForIdle()
     }
 
-    private fun tapIcon(description: String) {
-        val node = compose.onAllNodes(hasContentDescription(description)).onFirst()
-        runCatching { node.performScrollTo() }
-        node.performClick()
-        compose.waitForIdle()
-    }
+    private fun tap(text: String) = press(hasText(text))
+    private fun tapIcon(description: String) = press(hasContentDescription(description))
+
+    /** The country field: a clear layer over a read-only text field takes the tap. */
+    private fun openMenu(label: String) = press(hasAnySibling(hasText(label) or hasAnyDescendant(hasText(label))) and !hasText(label))
 
     private fun isShown(text: String): Boolean {
         compose.waitForIdle()
@@ -104,7 +105,7 @@ class ExploreScreenFiltersTest {
 
     private fun rooms(): Set<String> {
         compose.waitForIdle()
-        val s = explore.uiState.value; println("STATE " + explore.filterState.value + " UI " + s.filterState)
+        val s = explore.uiState.value; println("STATE " + explore.filterState.value)
         return s.filteredSpaces.flatMap { space ->
             if (space.subdivisions.isEmpty()) listOf(space.id)
             else space.subdivisions.filter { s.matchingSubdivisionIds[space.id]?.contains(it.id) ?: true }.map { "${space.id}/${it.id}" }
@@ -128,7 +129,6 @@ class ExploreScreenFiltersTest {
         val thumbs = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress))
         val range = thumbs.fetchSemanticsNodes().first().config[SemanticsProperties.ProgressBarRangeInfo]
         assertEquals(ProgressBarRangeInfo(6f, 6f..25f), range)
-        thumbs.onFirst().performScrollTo()
         thumbs.onFirst().performSemanticsAction(SemanticsActions.SetProgress) { it(14.6f) }
         assertEquals(setOf("clinic/room"), rooms())
         assertEquals(15f..Float.MAX_VALUE, explore.filterState.value.priceRange)
@@ -147,7 +147,7 @@ class ExploreScreenFiltersTest {
         assertEquals(true, isShown("Show 6 results"))
 
         // Country: one entry for Lebanon, and it brings the place typed "لبنان" and the one with no country.
-        tap("Country")
+        openMenu("Country")
         tap("Lebanon")
         assertEquals(all - "amman/desk", rooms())
     }
@@ -195,7 +195,7 @@ class ExploreScreenFiltersTest {
         assertEquals(true, isShown("عرض نتيجتين"))
         tap("بالساعة")
         assertEquals(all, rooms())
-        tap("البلد")
+        openMenu("البلد")
         tap("الأردن")
         assertEquals(setOf("amman/desk"), rooms())
         assertEquals(true, isShown("عرض نتيجة واحدة"))
