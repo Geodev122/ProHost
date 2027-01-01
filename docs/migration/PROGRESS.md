@@ -11,7 +11,6 @@ Gate tooling in place (8 Nov 2026): `Parity Gate` workflow (build + unit tests +
 - Wording checked against App Review Guidelines 3.2.2(x), 5.6, 5.6.3 and Google Play's ratings, reviews and installs policy: no amount,
   no promised income, nothing earned for downloads, sign-ups, ratings or reviews.
 - New server-only collection `incentive_requests` (rules + rules test), in account deletion and the data export; `services.map` +3.
-- Owner, same day: the card is the brand's dark blue (`brandHeader*`, as the identity card), not white, in every state.
 - Renders: `profile_host`, `profile_incentive`, `profile_incentive_host`, `incentive_sheet`, `incentive_sheet_2` (new).
 
 ### 16 Dec 2026 — sales API step 4: status events to the sales console (backend only, no app change; live 16 Dec, see below)
