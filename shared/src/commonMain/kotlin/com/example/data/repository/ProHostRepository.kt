@@ -400,15 +400,7 @@ class ProHostRepository(
         val safeListing = listing.keepingServerOwnedFields(current)
         val success = firestoreService.updateWorkspaceListingFields(safeListing.id, safeListing.toOwnerWriteMap())
         if (success) {
-            // Upserts rather than always prepending — see the comment above on why
-            // this id may already be in local state from saveListingDraft;
-            // prepending unconditionally would leave two entries for the same
-            // document instead of one updated one.
-            _spaces.value = if (current != null) {
-                _spaces.value.map { if (it.id == safeListing.id) safeListing else it }
-            } else {
-                listOf(safeListing) + _spaces.value
-            }
+            putSpace(safeListing)
             addAuditLog(
                 actionType = "LISTING_CREATED",
                 details = "New space created: ${safeListing.title} (${safeListing.district}) by ${safeListing.ownerName}",
@@ -466,16 +458,22 @@ class ProHostRepository(
         )
     }
 
+    /**
+     * Puts a saved listing in the local list, once. Looked up now and not before the write: Firestore shows a write to its own listener
+     * at once, so a new place is usually in the list by the time the server answers. Adding it again put the same id twice in My Listings
+     * and Explore, and a list with a repeated key closes the app.
+     */
+    private fun putSpace(listing: SpaceListing) {
+        val here = _spaces.value
+        _spaces.value = if (here.any { it.id == listing.id }) here.map { if (it.id == listing.id) listing else it } else listOf(listing) + here
+    }
+
     suspend fun saveListingDraft(listing: SpaceListing): Boolean {
         val current = _spaces.value.find { it.id == listing.id }
         val draft = listing.copy(status = ListingStatus.DRAFT).keepingServerOwnedFields(current)
         val success = firestoreService.updateWorkspaceListingFields(draft.id, draft.toOwnerWriteMap())
         if (success) {
-            _spaces.value = if (current != null) {
-                _spaces.value.map { if (it.id == draft.id) draft else it }
-            } else {
-                listOf(draft) + _spaces.value
-            }
+            putSpace(draft)
             addAuditLog(
                 actionType = "LISTING_DRAFT_SAVED",
                 details = "Draft saved: ${draft.title} (${draft.district}) by ${draft.ownerName}",

@@ -9,6 +9,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.lifecycle.viewModelScope
 import com.example.FakeFunctionsClient
 import com.example.TEST_FORMULA
 import com.example.data.billing.OfferChoice
@@ -42,6 +43,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.util.Locale
+import kotlinx.coroutines.cancel
 
 /** The host's Premium, Requests and Progress pages as they read: who can buy, what a switch says, the tabs in Arabic, finished rentals. */
 @RunWith(RobolectricTestRunner::class)
@@ -81,7 +83,11 @@ class HostPagesTest {
         RepositoryDefaults.functions = { FakeFunctionsClient() }
     }
 
+    private val opened = mutableListOf<ProHostViewModel>()
+
     @After fun tearDown() {
+        // A view model left running would answer for the next test (PendingAgentCode is one per process).
+        opened.forEach { it.viewModelScope.cancel() }
         BillingDefaults.create = billingBefore
         RepositoryDefaults.functions = functionsBefore
     }
@@ -90,7 +96,7 @@ class HostPagesTest {
         profile = mapOf("fullName" to "Host", "email" to "host@example.com") + fields
         val repository = ProHostRepository(gateway, FakeFunctionsClient())
         runBlocking { repository.login(uid = "host", email = "host@example.com", verifiedRole = UserRole.PRO_HOST) }
-        return ProHostViewModel(repository)
+        return ProHostViewModel(repository).also { opened += it }
     }
 
     private fun show(language: String = "en", content: @Composable () -> Unit) {

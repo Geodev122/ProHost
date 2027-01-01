@@ -22,6 +22,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -58,6 +59,7 @@ import com.example.ui.viewmodel.DiscoveryViewModel
 import com.example.ui.viewmodel.ProHostViewModel
 import com.example.util.GeoPoint
 import java.util.Locale
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -141,6 +143,7 @@ class TwoPhonesTest {
             cloud.changed()
             return true
         }
+        override suspend fun setSavedSpace(uid: String, spaceId: String, saved: Boolean): Boolean = true
         override suspend fun deleteWorkspace(spaceId: String): Boolean { cloud.listings -= spaceId; cloud.changed(); return true }
     }
 
@@ -158,6 +161,7 @@ class TwoPhonesTest {
     }
 
     private val cloud = Cloud()
+    private val opened = mutableListOf<Session>()
     private val saved = Triple(RepositoryDefaults.firestore, RepositoryDefaults.functions, RepositoryDefaults.storage)
     private lateinit var host: Session
     private lateinit var pro: Session
@@ -174,15 +178,18 @@ class TwoPhonesTest {
         cloud.profiles[user.id] = user.toFirestoreMap() + mapOf("role" to user.role.name, "ownerPackageId" to user.ownerPackageId)
         val repository = ProHostRepository(Phone(cloud), FakeFunctionsClient())
         runBlocking { repository.login(uid = user.id, email = user.email, verifiedRole = user.role) }
-        return Session(user.fullName, repository)
+        return Session(user.fullName, repository).also { opened += it }
     }
 
     @Before fun twoPhones() {
         RepositoryDefaults.firestore = { FirestoreService.localOnly() }
         RepositoryDefaults.functions = { FakeFunctionsClient() }
+        com.example.analytics.AnalyticsConsent.deny() // its first-run question has its own test
     }
 
     @After fun back() {
+        // A view model left running would answer for the next test (PendingAgentCode is one per process).
+        opened.forEach { it.app.viewModelScope.cancel(); it.viewModelStore.clear() }
         RepositoryDefaults.firestore = saved.first
         RepositoryDefaults.functions = saved.second
         RepositoryDefaults.storage = saved.third
@@ -218,7 +225,18 @@ class TwoPhonesTest {
 
     /** The repositories save on their own threads: give both time, then let the screen draw. */
     private fun settle() {
+        if (!compose.mainClock.autoAdvance) {
+            repeat(4) { Thread.sleep(40); compose.mainClock.advanceTimeBy(400); org.robolectric.shadows.ShadowLooper.idleMainLooper() }
+            return
+        }
         repeat(6) { Thread.sleep(40); org.robolectric.shadows.ShadowLooper.idleMainLooper(); compose.waitForIdle() }
+    }
+
+    /** A window with a text field never goes idle under Robolectric (DesignScreenshotTest.FIELD_DIALOGS): its clock is turned by hand. */
+    private fun withTextField(steps: () -> Unit) {
+        compose.mainClock.autoAdvance = false
+        steps()
+        compose.mainClock.autoAdvance = true
     }
 
     /** Every word on the screen, windows included, and what a screen reader says for the icons. */
@@ -227,8 +245,9 @@ class TwoPhonesTest {
             listOfNotNull(n.config.getOrNull(SemanticsProperties.EditableText)?.text)
     }.filter { it.isNotBlank() }
 
-    private fun press(text: String) {
-        val control = (hasText(text, substring = true) or hasContentDescription(text)) and hasClickAction()
+    /** [whole]: the button that says just this, where another one has the word in its text ("Accept" beside "Accepted (0)"). */
+    private fun press(text: String, whole: Boolean = false) {
+        val control = (hasText(text, substring = !whole) or hasContentDescription(text)) and hasClickAction()
         assertTrue("no \"$text\" to press on: ${words().distinct()}", compose.onAllNodes(control).fetchSemanticsNodes().isNotEmpty())
         compose.onAllNodes(control).onLast().performSemanticsAction(SemanticsActions.OnClick)
         settle()
@@ -283,12 +302,13 @@ class TwoPhonesTest {
         assertEquals(40.0, (sent["totalAmountUsd"] as Number).toDouble(), 0.0)
         assertEquals("SUB-1", sent["subdivisionId"])
         take(pro, "pro_rentals")
+        press(sharedText("pending_x", 1))
         sees("عيادة الحمرا")
 
         take(host, "owner_requests")
-        sees("الأخصائية ريم")
-        press(sharedText("accept"))
-        press(sharedText("accept")) // the window that offers to share the house rules
+        press("الأخصائية ريم") // the request's own page
+        press(sharedText("accept"), whole = true)
+        press(sharedText("accept"), whole = true) // the window that offers to share the house rules
         assertEquals("ACCEPTED", cloud.bookings.values.single()["status"])
         take(host, "owner_progress")
         sees("عيادة الحمرا")
@@ -296,7 +316,60 @@ class TwoPhonesTest {
         assertEquals(true, cloud.bookings.values.single()["paymentAcknowledgedByHost"])
 
         take(pro, "pro_rentals")
+        sees(sharedText("active_x", 1))
         sees("عيادة الحمرا")
+    }
+
+    private fun declined(language: String) {
+        start(language)
+        publish()
+        bookMorning()
+        take(host, "owner_requests")
+        press("الأخصائية ريم")
+        withTextField {
+            press(sharedText("reject"), whole = true)
+            press(sharedText("confirm_decline"))
+        }
+        assertEquals("REJECTED", cloud.bookings.values.single()["status"])
+        take(pro, "pro_rentals")
+        press(sharedText("past_x", 1))
+        sees("عيادة الحمرا")
+        sees(com.example.ui.util.localizedLabel("Declined by space owner"))
+    }
+
+    @Test fun `a declined request says why, English`() = declined("en")
+    @Test fun `a declined request says why, Arabic`() = declined("ar")
+
+    @Test fun `a withdrawn request leaves the host's list`() {
+        start("ar")
+        publish()
+        bookMorning()
+        take(pro, "pro_rentals")
+        press(sharedText("pending_x", 1))
+        press(sharedText("more_actions"))
+        press(sharedText("cancel_request"))
+        press(sharedText("cancel_request")) // are you sure
+        assertEquals("CANCELLED", cloud.bookings.values.single()["status"])
+        take(host, "owner_requests")
+        assertEquals(words().joinToString(), 0, words().count { "الأخصائية ريم" in it })
+    }
+
+    @Test fun `a saved room is in Saved, and a paused place leaves Explore`() {
+        start("en")
+        publish()
+        take(pro, "search_map")
+        press(sharedText("save_space"))
+        take(pro, "my_favorites")
+        sees("غرفة")
+        take(host, "manage_listings")
+        press(sharedText("pause_listing"))
+        assertEquals("PAUSED", cloud.listings.values.single()["status"])
+        take(pro, "search_map")
+        assertEquals(words().joinToString(), 0, words().count { "غرفة أولى" in it })
+        take(host, "manage_listings")
+        press(sharedText("resume_listing"))
+        take(pro, "search_map")
+        sees("غرفة أولى")
     }
 
     @Test fun `from a published place to a paid booking, both sides, English`() = journey("en")
@@ -304,7 +377,7 @@ class TwoPhonesTest {
 
     private val latin = Regex("[A-Za-z]{3,}")
     /** Brand names, and the units and codes that are written the same in both languages. */
-    private val allowed = setOf("ProHost", "Pro", "Host", "Premium", "WhatsApp", "Google", "Play", "Apple", "App", "Store", "Explore", "PDF", "USD", "GPS")
+    private val allowed = setOf("ProHost", "Pro", "Host", "Premium", "WhatsApp", "Google", "Play", "Apple", "App", "Store", "Explore", "PDF", "USD", "GPS", "Analytics", "English")
 
     /** Opens every page a person of each side can reach, in Arabic: none falls over, and no English word is left on any. */
     @Test fun `every page in Arabic has no English left`() {
@@ -313,11 +386,12 @@ class TwoPhonesTest {
         bookMorning()
         val english = linkedMapOf<String, Set<String>>()
         fun look(page: String) {
-            val found = words().flatMap { w -> latin.findAll(w).map { it.value }.filter { it !in allowed }.map { _ -> w } }.toSet()
+            val found = words().flatMap { w -> latin.findAll(w.replace(Regex("\\S+@\\S+"), "")).map { it.value }.filter { it !in allowed }.map { _ -> w } }.toSet()
             if (found.isNotEmpty()) english[page] = found
         }
         look("request sent")
         for (page in listOf("search_map", "pro_rentals", "pro_profile", "my_favorites", "owner_subscriptions")) { take(pro, page); look("pro $page") }
+        take(pro, "pro_rentals"); press(sharedText("pending_x", 1)); look("pro pending request")
         for (page in listOf("search_map", "manage_listings", "owner_requests", "owner_progress", "stats", "owner_subscriptions", "my_favorites")) { take(host, page); look("host $page") }
         take(pro, "search_map")
         press("غرفة ثانية"); look("place page")
