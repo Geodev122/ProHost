@@ -64,6 +64,7 @@ test("the words: both languages, the links, the last day, names escaped, and no 
   for (const m of [SIGN, CODE, COURSE, ACCOUNT, COPY, JCODE, RECEIVED, DECLINED, ACCEPTED, WITH_CODE] as { kind: string; url?: string; code?: string; password?: string }[]) {
     const { subject, html } = paperMailTemplate(paperMailOf({ ...m }, NOW));
     if (m.url) assert.equal(html.split(`href="${m.url}"`).length - 1, 2);
+    assert.ok(html.includes(`&copy; ${new Date().getFullYear()} ProHost`)); // the foot carries the year it is sent in
     if (m.kind !== "code" && m.kind !== "join_code") {
       assert.ok(html.includes("4 January 2027") && html.includes("4 كانون الثاني 2027"));
       assert.ok(html.includes("Rami &lt;b&gt;Test") && !html.includes("<b>Test"));
