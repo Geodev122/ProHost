@@ -626,7 +626,7 @@ test("pushes follow the app language: a host whose app runs in Arabic gets the r
 // Owner, 1 Jan 2027: automatic notices. The job itself is not run by the emulator's clock: each run is given its hour here.
 test("automatic notices: off until switched on, each once, in the person's language, only where something still waits", async () => {
   const { runNotices, dueNotices } = require("./lib/notifications/notices.js");
-  const H = "n-host", P = "n-pro", NEW = "n-new-host", OLD = "n-old-app", LEFT = "n-left";
+  const H = "n-host", P = "n-pro", NEW = "n-new-host", OLD = "n-old-app", LEFT = "n-left", OFF = "n-news-off";
   const DAY = 86400000, HOUR = 3600000;
   // 12:00 in Beirut today: the hour of the unfinished places; the others get their own.
   const day = iso(new Date());
@@ -644,6 +644,7 @@ test("automatic notices: off until switched on, each once, in the person's langu
     db.doc(`user_profiles/${P}`).set(profile("SPECIALIST", { city: "Zahle" })),
     db.doc(`user_profiles/${NEW}`).set(profile("PRO_HOST", { ownerPackageId: "admin_forced" })),
     db.doc(`user_profiles/${OLD}`).set({ ...profile("SPECIALIST"), noticeLevel: 0 }),
+    db.doc(`user_profiles/${OFF}`).set(profile("PRO_HOST", { ownerPackageId: "admin_forced", announcementsOff: true })),
     db.doc(`user_profiles/${LEFT}`).set(profile("PRO_HOST", { ownerPackageId: "admin_forced", listingStartedAt: noon - 3 * DAY - HOUR })),
   ]);
   const listing = (ownerId, status, extra = {}) => ({
@@ -704,6 +705,12 @@ test("automatic notices: off until switched on, each once, in the person's langu
   assert.deepEqual(await tabs(H), ["incentive_program"]);
   assert.deepEqual(await tabs(P), []);
   assert.deepEqual(await tabs(OLD), []);
+  // Who turned the news off in the app gets none, behind the bell either; what is about their own bookings still arrives.
+  assert.deepEqual(await tabs(OFF), []);
+  const { sendPushToUser } = require("./lib/lib/push.js");
+  await sendPushToUser(OFF, "News", "News", { category: "ANNOUNCEMENT" }, { announcement: true });
+  await sendPushToUser(OFF, "Booking", "Booking", { category: "BOOKING_UPDATE" });
+  assert.deepEqual((await notifications(OFF)).map((n) => n.title), ["Booking"]);
   assert.ok((await mine(H)).some((n) => n.body === "شارك ProHost مع معارفك بكودك الخاص، واستفد من كل مشترك جديد. قدّم طلبك من التطبيق."));
   await config({});
   assert.deepEqual(await runNotices(db, at(17)), {}, "switched off again");

@@ -110,6 +110,8 @@ test("a new place in the person's city, once a week at most", () => {
   assert.equal(newPlace([place({ seenAt: NOW - 8 * DAY })], all, () => NOW - 8 * DAY, NOW).length, 0, "had this one");
   assert.equal(newPlace([place()], people({ ...host, blockedUserIds: ["pro"] }, pro), () => 0, NOW).length, 0);
   assert.equal(newPlace([place()], people(host, { ...pro, blockedUserIds: ["host"] }), () => 0, NOW).length, 0);
+  assert.equal(newPlace([place()], people(host, { ...pro, announcementsOff: true }), () => 0, NOW).length, 0, "turned the news off");
+  assert.equal(newPlace([place()], people(host, { ...pro, noticeLevel: undefined }), () => 0, NOW).length, 0, "an app without that switch");
   const two = newPlace([place(), place({ id: "P2" })], all, () => 0, NOW);
   assert.deepEqual([two.length, two[0].data.spaceId], [1, undefined]);
 });
@@ -124,6 +126,7 @@ test("announcements: once, to who can open them, never to who already did it", (
   assert.equal(announcements("incentive_program", since, one, () => true, NOW, never).length, 0, "already asked to join");
   assert.equal(announcements("incentive_program", since, one, never, NOW, (k) => k === "incentive_program_pro").length, 0, "once");
   assert.equal(announcements("incentive_program", since, people({ ...pro, noticeLevel: undefined }), never, NOW, never).length, 0, "an older app");
+  assert.equal(announcements("incentive_program", since, people({ ...pro, announcementsOff: true }), never, NOW, never).length, 0, "turned the news off");
   assert.equal(announcements("incentive_program", since, people({ ...pro, createdAtMillis: NOW }), never, NOW, never).length, 0, "joined after it");
   assert.equal(announcements("incentive_program", since, people({ ...pro, isSuspended: true }), never, NOW, never).length, 0);
   assert.equal(announcements("incentive_program", NOW - 61 * DAY, one, never, NOW, never).length, 0, "60 days");

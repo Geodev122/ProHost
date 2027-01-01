@@ -148,6 +148,8 @@ export async function sendPushToUser(
     const profileRef = db.collection("user_profiles").doc(uid);
     const profileSnap = await profileRef.get();
     if (!profileSnap.exists) return; // a deleted account: no inbox, no push
+    // Turned off in the app (Profile > Notifications): no push and no copy behind the bell. Only for news, never for their own bookings or plan.
+    if (options.announcement && profileSnap.data()?.announcementsOff === true) return;
     // The in-app copy and the device push are in the person's app language.
     const lang = pushLanguage(profileSnap.data());
     const title = pushText(titleText, lang);

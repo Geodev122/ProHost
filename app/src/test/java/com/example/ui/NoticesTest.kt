@@ -7,12 +7,17 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.viewModelScope
@@ -70,6 +75,7 @@ class NoticesTest {
     private val saved = mutableListOf<Map<String, Any?>>()
     private val gateway = object : FirestoreGateway by FirestoreService.localOnly() {
         override suspend fun updateUserProfileDocument(uid: String, fields: Map<String, Any?>) { saved += fields }
+        override suspend fun updateUserProfileFields(uid: String, fields: Map<String, Any?>): Boolean { saved += fields; return true }
     }
     private val functions = FakeFunctionsClient()
     private lateinit var repository: ProHostRepository
@@ -234,6 +240,25 @@ class NoticesTest {
         assertFalse(isShown(UiText.get(R.string.create_listing)))
         assertEquals(null, NoticePages.tabOf("something_new"))
     }
+
+    private fun newsSwitch(language: String) {
+        val vm = signedIn(UserRole.SPECIALIST)
+        show(language) { ProHostAppRoot(deepLinkTab = "pro_profile", deepLinkNonce = 1L, slots = Slots, viewModel = vm) }
+        val row = hasText(UiText.get(R.string.prohost_news)) and isToggleable()
+        compose.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(row)
+        settle()
+        compose.onNode(row).assertIsOn()
+        keep("news-switch-on-$language")
+        for (off in listOf(true, false)) {
+            compose.onNode(row).performSemanticsAction(SemanticsActions.OnClick)
+            settle()
+            if (off) compose.onNode(row).assertIsOff() else compose.onNode(row).assertIsOn()
+            assertEquals(off, saved.last { "announcementsOff" in it }["announcementsOff"])
+            if (off) keep("news-switch-off-$language")
+        }
+    }
+    @Test fun `news about ProHost can be turned off on the profile, English`() = newsSwitch("en")
+    @Test fun `news about ProHost can be turned off on the profile, Arabic`() = newsSwitch("ar")
 
     @Test fun `the app tells the server that it knows these pages`() {
         val vm = signedIn(UserRole.PRO_HOST)

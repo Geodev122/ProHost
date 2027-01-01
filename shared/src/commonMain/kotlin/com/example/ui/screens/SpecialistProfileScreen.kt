@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.example.ui.components.drawer.DrawerIdentityCard
 import androidx.compose.foundation.verticalScroll
@@ -35,6 +36,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -63,6 +65,7 @@ import com.example.shared.resources.cancel_this_request
 import com.example.shared.resources.cancel_your_google_play_subscription_first
 import com.example.shared.resources.check_update
 import com.example.shared.resources.choose_what_usage_data_you_share
+import com.example.shared.resources.choose_what_you_hear_from_us
 import com.example.shared.resources.city
 import com.example.shared.resources.commercial_units_live
 import com.example.shared.resources.confirmed_workspace_slots
@@ -93,9 +96,12 @@ import com.example.shared.resources.monthly_listing_value_hint
 import com.example.shared.resources.more
 import com.example.shared.resources.no_active_workspace_leases
 import com.example.shared.resources.not_signed_in
+import com.example.shared.resources.notifications
 import com.example.shared.resources.pending_requests
 import com.example.shared.resources.privacy
 import com.example.shared.resources.profile_picture_2
+import com.example.shared.resources.prohost_news
+import com.example.shared.resources.prohost_news_hint
 import com.example.shared.resources.prohost_premium
 import com.example.shared.resources.prohost_up_to_date
 import com.example.shared.resources.published
@@ -684,6 +690,26 @@ fun SpecialistProfileScreen(
                                 )
                             }
                         }
+                    }
+                }
+            }
+            // News about ProHost can be turned off here (the phone's own setting would take the bookings with it). Admins get none.
+            if (user.role != UserRole.ADMIN) item {
+                ProSurfaceCard {
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                        ProSectionHeader(
+                            title = appString(Res.string.notifications),
+                            subtitle = appString(Res.string.choose_what_you_hear_from_us),
+                            icon = Icons.Default.Notifications
+                        )
+                        ListItem(
+                            modifier = Modifier.toggleable(
+                                value = !user.announcementsOff, role = Role.Switch, onValueChange = { viewModel.setAnnouncements(it) }
+                            ),
+                            headlineContent = { Text(appString(Res.string.prohost_news)) },
+                            supportingContent = { Text(appString(Res.string.prohost_news_hint)) },
+                            trailingContent = { Switch(checked = !user.announcementsOff, onCheckedChange = null) }
+                        )
                     }
                 }
             }

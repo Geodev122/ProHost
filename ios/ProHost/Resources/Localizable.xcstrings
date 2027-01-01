@@ -4038,6 +4038,23 @@
         }
       }
     },
+    "choose_what_you_hear_from_us": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose what you hear from us"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر ما يصلك منّا"
+          }
+        }
+      }
+    },
     "choose_your_country": {
       "extractionState": "manual",
       "localizations": {
@@ -17432,6 +17449,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "عضو ProHost"
+          }
+        }
+      }
+    },
+    "prohost_news": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ProHost news"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أخبار ProHost"
+          }
+        }
+      }
+    },
+    "prohost_news_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "News about ProHost and new places in your city. Notifications about your bookings and your account don't change."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أخبار عن ProHost وأماكن جديدة في مدينتك. إشعارات حجوزاتك وحسابك لا تتغيّر."
           }
         }
       }

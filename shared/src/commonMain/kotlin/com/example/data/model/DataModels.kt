@@ -1501,6 +1501,8 @@ data class AppUser(
     val savedSpaceIds: List<String> = emptyList(),
     /** People this user blocked (server-written; read only here, never sent back). */
     val blockedUserIds: List<String> = emptyList(),
+    /** Profile > Notifications: no news about ProHost (server `push.ts`, `announcement`). Written on its own, so [toFirestoreMap] leaves it out. */
+    val announcementsOff: Boolean = false,
     // Server-only — set by Firebase Auth natively via email link; a client write would
     // let anyone claim email-verified status without clicking the link.
     val emailVerified: Boolean = false,
@@ -1586,6 +1588,7 @@ data class AppUser(
                 activeListingCount = (data["activeListingCount"] as? Number)?.toInt() ?: 0,
                 savedSpaceIds = (data["savedSpaceIds"] as? List<*>)?.filterIsInstance<String>() ?: emptyList(),
                 blockedUserIds = (data["blockedUserIds"] as? List<*>)?.filterIsInstance<String>() ?: emptyList(),
+                announcementsOff = data["announcementsOff"] == true,
                 emailVerified = data["emailVerified"] as? Boolean ?: false,
                 isDemo = data["isDemo"] as? Boolean ?: (docId.startsWith("demo-") || docId.startsWith("DEMO-") || (data["email"] as? String)?.startsWith("demo.") == true)
             )

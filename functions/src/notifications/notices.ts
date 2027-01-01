@@ -40,7 +40,7 @@ export function switchesOf(config: { on?: unknown } | undefined): Switches {
 }
 
 const PROFILE_FIELDS = ["role", "isSuspended", "city", "blockedUserIds", "createdAtMillis", "ownerPackageId", "ownerPackageExpiryMillis",
-  "listingStartedAt", "noticeLevel"];
+  "listingStartedAt", "noticeLevel", "announcementsOff"];
 
 /**
  * The notices due at [now] for what [on] switches on. Reads only, except the record of which public places it has seen, which a run that

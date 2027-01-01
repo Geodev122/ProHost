@@ -366,6 +366,16 @@ class ProfilesRepository(private val repo: ProHostRepository) {
         }
     }
 
+    /** Profile > Notifications: news about ProHost on or off. Messages about the person's own bookings, places and plan always go. */
+    suspend fun setAnnouncements(on: Boolean): Boolean {
+        return with(repo) {
+            val current = _currentUser.value ?: return false
+            val success = firestoreService.updateUserProfileFields(current.id, mapOf("announcementsOff" to !on))
+            if (success) _currentUser.value = (_currentUser.value ?: current).copy(announcementsOff = !on)
+            return success
+        }
+    }
+
     /** Address-only profile update (RequirementsSheet's hosting step). */
     suspend fun updateAddress(country: String, city: String): Boolean {
         return with(repo) {

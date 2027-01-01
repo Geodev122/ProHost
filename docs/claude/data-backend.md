@@ -83,7 +83,8 @@
   (`sendNotices`, hourly, 9:00-19:59 in Beirut). Everything is off until `app_config/notices.on.<name>` is set (Maintenance `notices`; the
   owner's yes for each). Once only: `notice_log/{key}` is created before the send. The words people read are in `tests/vectors/notices.json`
   (checked by the server test, shown by `NoticesTest`). News about ProHost is sent with `{ announcement: true }`: on an iPhone it waits
-  behind the bell and never shows as an alert (App Store Review Guideline 4.5.4 asks for an opt-in, which the app does not have).
+  behind the bell and never shows as an alert (App Store Review Guideline 4.5.4 asks for an opt-in; the app has only an opt-out). Profile >
+  Notifications > ProHost news turns these off (`announcementsOff` on the profile): neither push nor bell copy. Everything else always goes.
 - A notification can open a page inside a tab: `NoticePages` (shared) names it. Older apps ignore an unknown name, so send it only to
   profiles whose `noticeLevel` (written by the app) is high enough.
 - Push language (owner, 19 Dec 2026): every push to a person passes both languages, `tr(en, ar)` from `lib/push.ts`, and

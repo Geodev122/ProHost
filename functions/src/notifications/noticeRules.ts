@@ -66,6 +66,8 @@ export interface Profile {
   ownerPackageExpiryMillis?: number | null;
   listingStartedAt?: number;
   noticeLevel?: number;
+  /** Profile > Notifications in the app: no news about ProHost. */
+  announcementsOff?: boolean;
 }
 export interface Notice {
   /** Names the send: the same key is never sent twice. */
@@ -212,6 +214,13 @@ const sameCity = (a: string | undefined, b: string | undefined): boolean => {
 };
 
 /**
+ * An app that knows the pages the announcements open, and has the switch that turns them off (`noticeLevel`, written by the app since
+ * Android 1.0.64 / iPhone 1.0.8).
+ */
+export const NOTICE_LEVEL = 1;
+const takesNews = (p: Profile): boolean => p.isSuspended !== true && p.announcementsOff !== true && (p.noticeLevel ?? 0) >= NOTICE_LEVEL;
+
+/**
  * 5. Places that are new in Explore in a professional's city, once a week at most. [places]: public listings first seen in the last
  * 7 days, with the time; [last]: when this person last got this notice. Never their own place, nor one of a host either side blocked.
  */
@@ -220,7 +229,7 @@ export function newPlace(
 ): Notice[] {
   const out: Notice[] = [];
   for (const p of profiles.values()) {
-    if (p.role !== "SPECIALIST" || p.isSuspended === true || !p.city || now - last(p.id) < 7 * DAY) continue;
+    if (p.role !== "SPECIALIST" || !takesNews(p) || !p.city || now - last(p.id) < 7 * DAY) continue;
     const mine = places.filter((l) => l.seenAt > last(p.id) && l.ownerId !== p.id && (sameCity(l.city, p.city) || sameCity(l.cityEn, p.city)) &&
       !(p.blockedUserIds ?? []).includes(l.ownerId ?? "") && !(profiles.get(l.ownerId ?? "")?.blockedUserIds ?? []).includes(p.id));
     if (mine.length === 0) continue;
@@ -236,8 +245,6 @@ export function newPlace(
   return out;
 }
 
-/** An app that knows the pages the announcements open (`noticeLevel`, written by the app since Android 1.0.64 / iPhone 1.0.8). */
-export const NOTICE_LEVEL = 1;
 export const ANNOUNCEMENT_DAYS = 60;
 
 /**
@@ -252,7 +259,7 @@ export function announcements(
   if (!(since > 0) || now < since || now - since > ANNOUNCEMENT_DAYS * DAY) return [];
   const out: Notice[] = [];
   for (const p of profiles.values()) {
-    if ((p.role !== "SPECIALIST" && p.role !== "PRO_HOST") || p.isSuspended === true || (p.noticeLevel ?? 0) < NOTICE_LEVEL) continue;
+    if ((p.role !== "SPECIALIST" && p.role !== "PRO_HOST") || !takesNews(p)) continue;
     if ((p.createdAtMillis ?? 0) > since || sent(`${kind}_${p.id}`) || skip(p.id)) continue;
     const base = { key: `${kind}_${p.id}`, kind, uid: p.id, announcement: true };
     if (kind === "incentive_program") {

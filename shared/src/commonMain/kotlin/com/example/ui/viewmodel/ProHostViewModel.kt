@@ -903,6 +903,21 @@ class ProHostViewModel(
         }
     }
 
+    /** Profile > Notifications: news about ProHost on or off. */
+    fun setAnnouncements(on: Boolean) {
+        viewModelScope.launch {
+            val saved = try {
+                savedOrQueued { repository.setAnnouncements(on) }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                reportFailure(e, "couldn_t_save_that_please_try_again")
+                false
+            }
+            if (!saved) UiMessages.show(sharedText("couldn_t_save_that_please_try_again"))
+        }
+    }
+
     /** Saves country + city (RequirementsSheet hosting step); returns an error message or null. */
     suspend fun updateAddress(country: String, city: String): String? = try {
         if (savedOrQueued { repository.updateAddress(country, city) }) {

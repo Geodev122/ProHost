@@ -148,7 +148,7 @@ the original `ig_*` collections and `app_config/instagram*`, plus an optional `i
   uses are put back on any save (`listings/slotUsage.ts` ↔ `SlotUsage.kt`, `tests/vectors/slot-usage.json`).
 - `notice_log/{key}` (server-only): an automatic notice that was sent, `{ kind, uid, at }`; deleted with the account. `notice_places/{listingId}`
   (server-only): when a place was first seen in Explore. `app_config/notices`: `{ on: { <name>: since millis } }`. On the profile, written by
-  the app: `listingStartedAt` (the host opened the empty wizard) and `noticeLevel` (which pages a notice may open). See `docs/claude/data-backend.md`.
+  the app: `listingStartedAt` (the host opened the empty wizard), `noticeLevel` (which pages a notice may open) and `announcementsOff` (no news about ProHost). See `docs/claude/data-backend.md`.
 - `booking_requests`: PENDING requests whose first day has passed are closed by `expireStaleBookingRequests` (every 6 h,
   `rejectedBySystem`); a block closes the pair's PENDING requests.
 - `schema_suggestions/{CATEGORY_slug}` (server-only): host taxonomy suggestions — `category`, `name`, `scopedToIds`, `amenityGroup`,

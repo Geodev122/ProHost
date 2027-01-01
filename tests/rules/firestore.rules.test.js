@@ -183,6 +183,8 @@ describe("user_profiles", () => {
     await assertSucceeds(updateDoc(doc(specCtx(), "user_profiles", SPEC), { appLanguage: "en", noticeLevel: 1 }));
     await assertSucceeds(updateDoc(doc(specCtx(), "user_profiles", SPEC), { listingStartedAt: Date.now() }));
     await assertFails(updateDoc(doc(spec2Ctx(), "user_profiles", SPEC), { listingStartedAt: 1 }));
+    await assertSucceeds(setDoc(doc(specCtx(), "user_profiles", SPEC), { announcementsOff: true, updatedAt: 1 }, { merge: true }));
+    await assertFails(setDoc(doc(spec2Ctx(), "user_profiles", SPEC), { announcementsOff: false, updatedAt: 1 }, { merge: true }));
     await assertFails(getDoc(doc(specCtx(), "notice_log", "x")));
     await assertFails(setDoc(doc(specCtx(), "notice_log", "x"), { uid: SPEC }));
   });
