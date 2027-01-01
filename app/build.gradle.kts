@@ -158,7 +158,13 @@ android {
     abortOnError = false
     disable.add("InvalidFragmentVersionForActivityResult")
   }
-  testOptions { unitTests { isIncludeAndroidResources = true } }
+  testOptions {
+    unitTests {
+      isIncludeAndroidResources = true
+      // The whole-app tests (ui/navigation) keep two phones in memory; Gradle's 512 MB ran out on the last classes.
+      all { it.maxHeapSize = "2g" }
+    }
+  }
   dependenciesInfo {
     includeInApk = false
     includeInBundle = true
