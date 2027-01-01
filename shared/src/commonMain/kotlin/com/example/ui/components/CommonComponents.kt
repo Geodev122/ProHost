@@ -514,20 +514,13 @@ fun ProMemberAvatar(
             ProAvatar(initials = initials, isVerified = isVerified, size = size, imageUrl = imageUrl, modifier = Modifier)
 
             Column {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    // The name gives way, so a long one never pushes the verified icon out.
-                    Text(
-                        text = name,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.weight(1f, fill = false)
-                    )
-                    if (isVerified) {
-                        Spacer(modifier = Modifier.width(Spacing.xs))
-                        VerifiedMark(size = 18.dp)
-                    }
-                }
+                // No second mark beside the name: the tick on the photo already says verified.
+                Text(
+                    text = name,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
                 Text(
                     text = specialty,
                     style = MaterialTheme.typography.bodySmall,

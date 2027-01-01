@@ -25,7 +25,7 @@ Gate tooling in place (8 Nov 2026): `Parity Gate` workflow (build + unit tests +
   dark mode gets the same band over its own dark surfaces.
 - Verified is an icon, never words (`VerifiedMark`): listing cards, the listing page and its host card, My Spaces (beside the title), the host
   performance card and the admin tabs. Screen readers still say "Verified". The filter "Verified only" and "Earn Verified Badge" keep their words: they are actions.
-- The listing page's bottom bar is white in light mode too (it still had the grey-blue tint), and a long host name no longer pushes the verified icon out.
+- The listing page's bottom bar is white in light mode too (it still had the grey-blue tint). The host card shows verified once, as the tick on the photo.
 - Joining ships closed: the card needs `app_config/incentive_program.open = true` (Maintenance `incentive`), and the website's links to `/refer` wait in
   their own commit, which is reverted on opening day.
 - Host performance card: its title is no longer cut (the badge stands under the subtitle, `ProSectionHeader(trailingBelow)`) and a long tile title
