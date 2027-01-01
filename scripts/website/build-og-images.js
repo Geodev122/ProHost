@@ -8,6 +8,7 @@
  * Needs Playwright (global or local) and Chromium. The font files come from the @fontsource/plus-jakarta-sans npm
  * package (package/files/). Without OG_FONT_DIR the system sans-serif is used. Re-run after changing a page headline in
  * scripts/website/seo-pages.js, then commit the images. The Arabic page reuses og-hero.jpg (the Latin font has no Arabic).
+ * OG_ONLY=img/og-hero.jpg (comma-separated) renders only those files.
  */
 const fs = require("fs");
 const path = require("path");
@@ -67,13 +68,16 @@ ${lead ? `<p class="lead">${esc(lead)}</p>` : ""}
 </body></html>`;
 }
 
-const jobs = [{ out: "img/og-hero.jpg", pill: "<b>RED DECEMBER</b> First year of Premium free · code REDDECEMBER", h1: "Turn empty rooms<br>into <em>steady income.</em>",
+const jobs = [{ out: "img/og-hero.jpg", pill: "<b>FREE TO BOOK</b> Space owners list with ProHost Premium", h1: "Turn empty rooms<br>into <em>steady income.</em>",
   lead: "List your clinic, therapy room, office, coworking space or meeting room and rent it to verified professionals.", photo: "hotel" }];
 jobs.push({ out: "img/og/partner.jpg", pill: "Strategic partnership", h1: "Become ProHost's<br><em>strategic partner</em>", lead: "One partner. A share of app revenue and your logo in the app.", photo: "meeting" });
 for (const p of PAGES) {
   const first = String(p.lead).split(/(?<=[.!?])\s/)[0];
   jobs.push({ out: `img/og/${p.slug}.jpg`, pill: esc(p.eyebrow), h1: twoLines(p.h1), lead: first.length > 90 ? "" : first, photo: p.img });
 }
+
+const only = (process.env.OG_ONLY || "").split(",").map((x) => x.trim()).filter(Boolean);
+if (only.length) jobs.splice(0, jobs.length, ...jobs.filter((j) => only.includes(j.out)));
 
 (async () => {
   const browser = await chromium.launch({ args: ["--allow-file-access-from-files"], ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}) });

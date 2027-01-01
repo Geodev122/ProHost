@@ -1740,3 +1740,12 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
 - 28 Dec 2026 — Release of the app without Red December: owner's yes on a call (20:30), for after the month ends: Android 1.0.64 (64), iOS 1.0.8,
   not before 1 Jan 2027 Beirut time. Texts and numbers are on `claude/premium-without-red-december`. Before it: look at the new App Store
   pictures (iPhone and iPad), merge main, all checks green again.
+- 1 Jan 2027 — L7 Red December ended (scheduled task; the campaign ran 1–31 Dec by the owner's plan). Only the campaign was
+  touched; the agent codes' discounts stay on. Play: new Maintenance `reddecember end` (switches off only `red-december`, lists the
+  others): dry run 53107771348, apply 53107915765 → red-december INACTIVE, agent-first-month / agent-first-year ACTIVE, lint clean.
+  App Store: REDDECEMBER was still on (custom code had expired 31 Dec); asc_prepare `offercode` after 31 Dec only switches it off:
+  plan 53106242928, apply 53106375381 → active=False, introductory offers (agent codes) unchanged. Website (034a0df5, site
+  53106237229 and backend 53106237224 green): no Red December line (home, /ar, /list-your-space, FAQ + JSON-LD, admin email template),
+  /reddecember, /red-december, /rd 302 to /get, reddecember.html removed, home link-preview image re-rendered without the code strip.
+  Agent: `campaignPromos` already skips it (ends tag, and now INACTIVE). App: `RedDecember.isLive` false after 31 Dec (card and
+  banner gone, unit-tested, no release). People who took the free year keep it.

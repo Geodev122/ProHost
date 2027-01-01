@@ -98,8 +98,8 @@ Authentication, but it stays off.
 6. ✅ **L4 Instagram (12 Dec): done.** The ads run on Meta (Arabic reel, L9). Your Christmas banner (sample 12, torn wrapping paper)
    is the top row of @prohost.app; the 1 Dec posts were already gone. Two steps left for you: archive or delete the first Red December
    row (now row 2: Dg0dlVAiVSp, Dg0dY2Co9qW, Dg0dOX_CYXD) in the app, all three; and Instagram app › Edit profile › Links ›
-   set `https://pro-host.tech/reddecember?utm_source=instagram&utm_medium=post&utm_campaign=red_december&utm_content=grid_row`
-   (the captions say "Link in bio"; the API can't change the bio). Pin nothing above the row.
+   set `https://pro-host.tech/get?utm_source=instagram&utm_medium=bio&utm_campaign=launch` (Red December ended 31 Dec 2026; the
+   old /reddecember link still works, it now goes to /get; the API can't change the bio). Pin nothing above the row.
 7. **D7** walk the 70 console items at pro-host.tech/console — waiting for you: you could not log in to the console from the web yet
    (5 Dec); tell Claude what the login screen shows and Claude helps.
 8. **J9 Calendar tasks, once per page (5 Dec):** on ProHost on LinkedIn and ProHost on Instagram tap **Update my Calendar tasks**

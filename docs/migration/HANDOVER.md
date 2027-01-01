@@ -33,14 +33,14 @@ Detailed history: `PROGRESS.md` (newest at the bottom), operations: `docs/OPS_LO
   admins keep editing booked divisions, the location text stays, no phone-only accounts exist. The unused Firebase phone sign-in
   provider is off since 19 Dec (owner's OK; Maintenance `authconfig retirephone`, run 50509567028).
 - J6 done 12 Dec: the Instagram token renews itself again (social-agent 3abc77a), expires about 10 Feb 2027, studio copy
-  handed over. Scheduled: E2 App Check 17 Jan (27 Dec: 20.7 %, mostly the iOS screenshot simulator; stays unenforced); L7 end Red December 1 Jan; B14 4 Jan.
+  handed over. Scheduled: E2 App Check 17 Jan (27 Dec: 20.7 %, mostly the iOS screenshot simulator; stays unenforced); B14 4 Jan. L7 done 1 Jan (Red December ended).
 
 ## Where things stood (2 Dec 2026)
 - Android 1.0.57 live at 100 % (2 Dec, Android 17 location button); `published.txt` = 1.0.57. 1.0.58 (Download my data, Baseline Profile) released to production 3 Dec, in Google review; a check at 22:13 UTC bumps `published.txt` when the public page shows it.
 - iOS 1.0.1 approved and live with the 4 subscriptions (1 Dec; the daily App Review watch was deleted). iOS 1.0.2 (build 29) approved and
   live 2 Dec (tracker B12). A non-first version can be submitted through the API (`ios-inspect` `newversion,build,submit`).
-- Red December (only promotion, `offerClaims.ts` RED_DECEMBER, Kotlin `RedDecember`): Play offer + Apple code live, push sent once;
-  end it after 31 Dec (tracker L7). Instagram: the Red December grid row (English set) was posted through `igpublish` on 11 Dec with the owner's OK in chat; the owner boosts the ads on Meta (Arabic reel); the kit-december plan was cancelled (10 Dec); the API cannot delete media or change the bio.
+- Red December ENDED 31 Dec 2026 (L7 done 1 Jan 2027): Play offer INACTIVE, Apple code off, website without it, /reddecember → /get.
+  No public promotion is live; the agent codes' discounts stay on. Instagram: the Red December grid row (English set) was posted through `igpublish` on 11 Dec with the owner's OK in chat; the owner boosts the ads on Meta (Arabic reel); the kit-december plan was cancelled (10 Dec); the API cannot delete media or change the bio.
 - AI agent: runs in its own project social-agent-999 since 1 Dec (repo geodev122/social-agent); G4 clean-up here on 8 Dec (scheduled).
 - Tracker rows added 2 Dec: B12-B14, C10-C12, D10, E8-E13, F3-F4, H3, J6-J8, K7, L7-L8, M1-M5 (area M = owner decisions).
 - Scheduled in this session: G4 clean-up 8 Dec 07:17 UTC; App Check re-measure 13 Dec 10:07 UTC.

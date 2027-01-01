@@ -48,11 +48,15 @@ App uses **Billing Client v9.1.0** (`gradle/libs.versions.toml` → `billing`; P
   eligibility: Play returns "new customers" offers only to accounts that never had the subscription — check the live
   catalog with Maintenance task `playcatalog` or Admin › Packages › Billing health (offers listed per base plan).
   Only the selected plan card is orange (ribbon, price); the other card and the explainer use steel.
-  **The app without Red December** (owner, 28 Dec 2026; branch `claude/premium-without-red-december`, released only after 31 Dec on his yes):
+  **The app without Red December** (owner, 28 Dec 2026; branch `claude/premium-without-red-december`, released after 31 Dec on his yes):
   banner, gift card, countdown, Redeem code button and sheet, `RedDecember`, `PendingPromoCode`, `launchPromoCheckout` and the iPhone code
   sheet are gone. `prohost://redeem` links still open Premium. Offers tagged `promo` stay hidden from the plan cards and checkout, so a
-  Play offer left ACTIVE is never sold by the app; agent offers (`AgentOffer`) are untouched. Until that release the text below holds.
-  **Red December (owner, 1 Dec 2026) is the only promotion**: offerClaims.ts `RED_DECEMBER` (mirrored by Kotlin `RedDecember`) is the
+  Play offer left ACTIVE is never sold by the app; agent offers (`AgentOffer`) are untouched.
+  **Red December ENDED 31 Dec 2026 (L7, 1 Jan 2027): no public promotion is live.** Play `red-december` INACTIVE (Maintenance
+  `reddecember end apply`, which switches off only that offer), App Store code REDDECEMBER off (asc_prepare `offercode` after
+  31 Dec only switches it off), /reddecember and /rd 302 to /get, no page states it (offerClaims.test `ENDED_CLAIMS`). People who
+  took the free year keep it. Only the agent codes' discounts stay on (seen only with an agent code). History:
+  **Red December (owner, 1 Dec 2026) was the only promotion**: offerClaims.ts `RED_DECEMBER` (mirrored by Kotlin `RedDecember`) is the
   single statement of it. Play: offer `red-december` on `package_single_mrr`/`single-yearly`, 1 year free, new customers, tags
   `promo code-reddecember ends-20261231` (Maintenance `reddecember`, which also deactivates every other offer). Play promo codes can't
   do it (3-90 days, backwards-compatible plan only), so REDDECEMBER is the app's own code: typed in Redeem code it opens the promo

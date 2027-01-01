@@ -16,7 +16,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
 | Admin console (web) | live at pro-host.tech/console: all tabs, Bookings, Diagnostics, Change price, header, free Premium grants; listing-wizard web map live 3 Dec, blank until 👤 the key `MAPS_WEB_API_KEY` is added; every admin rules path tested | 👤 walk-through (D7) → fixes (D8, D10) → Android admin removal (D9) |
 | Backend | live (main, deployed 10 Dec, strict prodcheck passes; listing saves replace sent fields with `mergeFields`); Red December offers in both stores; deploy retries quota and IAM-invoker failures; cold starts ~0.3 s (3 Dec); uptime checks on (E10, 5 Dec) | App Check re-measure (E2, 27 Dec; 13 Dec 60.7 %); 👤 security clean-up (E8); cost and resilience backlog (E12) |
 | AI agent | own project social-agent-999 since 1 Dec (1-hour check clean); console app is the main console | G4 clean-up done 10 Dec (agent code out of ProHost, temporary access ended); LinkedIn connected 13 Dec, posts P1, P2 and P4 live (J3; 👤 build the Page from the kit); 👤 try the redesigned console (K7) |
-| Marketing | Red December live everywhere (website, agent, push sent 1 Dec); boost ad live on Meta (owner, Arabic reel) and the 3-tile grid row posted 11 Dec (L4 ✅); December kit plan cancelled | 👤 set the bio link; end the campaign after 31 Dec (L7) |
+| Marketing | Red December ended 31 Dec (L7 done 1 Jan: stores, website, agent); no public promotion live; boost ad live on Meta (owner, Arabic reel) and the 3-tile grid row posted 11 Dec (L4 ✅); December kit plan cancelled | 👤 set the bio link to /get |
 
 ---
 
@@ -128,7 +128,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
   number connected, quality green, messaging available ("send limited" only because calling over SIP is not set up).
 - ◐ **K9** Practice calendar synced with Google Calendar (4 Dec, live): free times offered as a list, holds you confirm (console or "OK A12"), Google event + confirmation, 24 h reminders, two-way sync. 👤 share a "Practice" calendar and your main calendar (free/busy) with run-agent@social-agent-999.iam.gserviceaccount.com, paste both IDs, add places and hours.
 
-### L. Red December (owner, 1 Dec) — the only promotion
+### L. Red December (owner, 1 Dec) — ended 31 Dec 2026
 - ✅ **L1** Live in both stores: Play offer `red-december` (1-listing yearly, 1 year free, new customers) and App Store offer code
   REDDECEMBER (1 year free, new + lapsed, until 31 Dec); one link pro-host.tech/reddecember (/rd).
 - ✅ **L2** Every other promo off (Play offers, Apple intro offers, PROHOST2026; website and email texts). ✅ **L3** Both stores
@@ -142,7 +142,9 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
   (done: app ProHost, App ID 2128164094482376), ad account authorised, app Live) and saves a token in the environment settings
   (never in chat) or builds the campaigns by hand; Claude otherwise creates 2 campaigns PAUSED with
   `marketing/meta-ads/create.js` (Android installs EN + AR; iPhone traffic to the code page, since iPhone install ads need the Meta SDK).
-- ⏳ **L7** (scheduled 1 Jan 07:13 UTC) **Leave the agent codes' offers ON** (Play `agent-first-month` / `agent-first-year`, tag `agent-code`;
+- ✅ **L7** (1 Jan 2027) Ended: Play `red-december` INACTIVE (53107915765, agent offers untouched, lint clean), Apple REDDECEMBER off
+  (53106375381), website without it and /reddecember → /get (034a0df5, site + backend deploys green), agent and app stop by date.
+  Was: **Leave the agent codes' offers ON** (Play `agent-first-month` / `agent-first-year`, tag `agent-code`;
   App Store introductory offers of `prohost.single.*`): they are not Red December. End the campaign after 31 Dec (Play offer `red-december` only, Apple code, /reddecember page, website texts, agent; the app card/banner stop by themselves).
 - ✅ **L8** Older videos and voiceovers in `marketing/` (folders 01-06, old voiceovers) marked RETIRED (README + RETIRED.txt); post from `kit-december/`.
 
@@ -168,7 +170,7 @@ knows only the statuses `done · running · partial · todo · blocked` (anythin
   calendar schedule to shared code; `docs/IOS_PLAN.md` rewritten as state + runbook; KMP checks in NIGHTHAWK.
 
 ## Critical path
-1. **Dated:** E2 App Check 17 Jan · J6 Instagram token ~29 Dec · L7 end Red December 1 Jan · C10 Android 17 button before 27 Jan 2027 · B14 iOS 27 SDK before April 2027.
+1. **Dated:** E2 App Check 17 Jan · J6 Instagram token ~29 Dec · C10 Android 17 button before 27 Jan 2027 · B14 iOS 27 SDK before April 2027.
 2. **Now (owner):** 👤 Instagram bio link for the Red December grid row · 👤 B2 iPhone test purchase · 👤 D7 console walk-through · 👤 C8 · 👤 E8 security clean-up · 👤 M1–M5.
 3. **Now (Claude):** D10, E12, E13, H3 as capacity allows (nothing user-visible without your OK).
 4. **After D7:** D8 → D9 (next Android release without admin).

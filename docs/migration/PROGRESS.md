@@ -861,3 +861,4 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   sales console behind their sign-in (owner, 16:28 and 17:21). `public/_redirects` and `firebase.json` say the same. Nothing else changes.
 - 27 Dec 2026 — E2 App Check: 20.7 % verified (mostly the iOS screenshot simulator's demo account); stays unenforced, next 17 Jan.
 - 28 Dec 2026 — Red December removed from the app on `claude/premium-without-red-december` (Android and iPhone); waits for the end of the offer and the owner's yes.
+- 1 Jan 2027 — L7: Red December ended in both stores, on the website and for the agent; agent-code discounts untouched.

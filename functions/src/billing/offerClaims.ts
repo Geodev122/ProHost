@@ -7,6 +7,10 @@
  * Google Play stops matching this object, the App Store readiness report checks the offer code, and
  * `offerClaims.test.ts` fails CI when a page stops stating the campaign or still states a retired claim.
  * Change the offer in the stores, then this file, then the pages — never only one of them.
+ *
+ * Ended 31 Dec 2026 (L7): the Play offer and the App Store code are off (Maintenance `reddecember end`, asc_prepare
+ * `offercode`), /reddecember and /rd send people to /get, and no page states it any more (ENDED_CLAIMS). The object stays
+ * so the old app versions' card, the lints and the agent keep recognising (and skipping) the ended offer.
  */
 export const RED_DECEMBER = {
   name: "Red December",
@@ -32,11 +36,8 @@ export const RED_DECEMBER_TAGS = ["promo", `code-${RED_DECEMBER.code.toLowerCase
 export const APPLE_REDEEM_URL =
   `https://apps.apple.com/redeem?ctx=offercodes&id=${RED_DECEMBER.appleAppId}&code=${RED_DECEMBER.code}`;
 
-/** Every page (and the admin email template) must state the campaign, in its own language. */
-export const CLAIM_PHRASES = {
-  en: [/Red December/i, /REDDECEMBER/, /(?:first|1) year (?:of [^.<]{0,60})?free/i],
-  ar: [/REDDECEMBER/, /سنة (?:أولى )?(?:[^.<]{0,40} )?مجان/],
-} as const;
+/** After 31 Dec 2026 no website page, generator or the admin email template may still state Red December or link to it. */
+export const ENDED_CLAIMS: RegExp[] = [/Red\s*December/i, /REDDECEMBER/i, /\/rd\b(?!\w)/, /(?:first|1) year (?:of [^.<]{0,60})?free/i, /سنة (?:أولى )?(?:[^.<]{0,40} )?مجان/];
 
 /** Claims that were true once and are not any more (`&nbsp;` and plain spaces both caught). */
 const S = "(?:\\s|&nbsp;|\\u00a0)+";

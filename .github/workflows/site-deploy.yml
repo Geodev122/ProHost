@@ -176,6 +176,8 @@ jobs:
           check /terms 200 "Apple App Store"
           check /delete-account 200
           check /get 200
+          check /reddecember 302   # Red December ended 31 Dec 2026: its links go to /get
+          check /rd 302
           check /clinic-room-rental 200
           check /.well-known/assetlinks.json 200 "android_app"
           check /robots.txt 200

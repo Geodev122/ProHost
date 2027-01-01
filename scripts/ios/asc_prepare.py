@@ -741,7 +741,21 @@ if version and want("phased"):
 # plan, first year free, for new and lapsed subscribers, custom code valid until 31 Dec 2026. Every other offer code
 # (PROHOST2026) is switched off; codes people already redeemed keep working for them.
 RD_NAME, RD_PRODUCT, RD_END = "REDDECEMBER", "prohost.single.yearly", "2026-12-31"
-if want("offercode"):
+# After RD_END (L7): this section only switches REDDECEMBER off and reports the other codes; it creates and switches on nothing.
+# The agent codes' discounts are introductory offers (section agentoffers), not offer codes, so they are never touched here.
+RD_ENDED = time.strftime("%Y-%m-%d", time.gmtime()) > RD_END
+if want("offercode") and RD_ENDED:
+    group = next((g for g in get_all(f"/v1/apps/{APP}/subscriptionGroups?limit=20") if g["attributes"].get("referenceName") == META["subscriptions"]["groupReferenceName"]), None)
+    subs = {x["attributes"]["productId"]: x for x in (get_all(f'/v1/subscriptionGroups/{group["id"]}/subscriptions?limit=50') if group else [])}
+    for product, s in sorted(subs.items()):
+        for c in get_all(f'/v1/subscriptions/{s["id"]}/offerCodes?limit=50'):
+            name, active = c["attributes"].get("name"), c["attributes"].get("active")
+            if name == RD_NAME and product == RD_PRODUCT and active:
+                write("PATCH", f'/v1/subscriptionOfferCodes/{c["id"]}', {"data": {"type": "subscriptionOfferCodes", "id": c["id"], "attributes": {"active": False}}},
+                      f"offer code {name} on {product} switched off (Red December ended {RD_END}; people who redeemed it keep their free year)")
+            else:
+                same(f"offer code {name} on {product} is {'on' if active else 'off'} (left as it is)")
+elif want("offercode"):
     group = next((g for g in get_all(f"/v1/apps/{APP}/subscriptionGroups?limit=20") if g["attributes"].get("referenceName") == META["subscriptions"]["groupReferenceName"]), None)
     subs = {x["attributes"]["productId"]: x for x in (get_all(f'/v1/subscriptionGroups/{group["id"]}/subscriptions?limit=50') if group else [])}
     rd = None
