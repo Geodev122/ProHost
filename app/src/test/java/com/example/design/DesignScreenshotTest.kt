@@ -220,11 +220,12 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
             is Tap.Desc -> androidx.compose.ui.test.hasContentDescription(com.example.ui.util.UiText.get(target.id))
             is Tap.Exact -> hasText(com.example.ui.util.UiText.get(target.id), substring = false)
             is Tap.Scroll -> hasText(com.example.ui.util.UiText.get(target.id), substring = true)
+            is Tap.Tag -> androidx.compose.ui.test.hasTestTag(target.tag)
             is Tap.Type -> androidx.compose.ui.test.hasSetTextAction()
         }
         runCatching { compose.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(matcher) }.onFailure {
             // A scroll-only step may sit in a later scroller (a sheet's form below a photo strip): try the others in turn.
-            if (target is Tap.Scroll) {
+            if (target is Tap.Scroll || target is Tap.Tag) {
                 val scrollers = compose.onAllNodes(hasScrollToNodeAction())
                 val count = runCatching { scrollers.fetchSemanticsNodes().size }.getOrDefault(0)
                 val listed = (1 until count).any { i -> runCatching { scrollers[i].performScrollToNode(matcher) }.isSuccess }
@@ -260,6 +261,8 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
         data class Exact(val id: Int) : Tap
         /** Only scrolls the control into view (a lower section of a long screen); no click. */
         data class Scroll(val id: Int) : Tap
+        /** Taps the node with this test tag (a chip whose text carries a count). */
+        data class Tag(val tag: String) : Tap
         /** Types into the first text field on screen (a price in a sheet). */
         data class Type(val text: String) : Tap
     }
@@ -491,6 +494,9 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
                 onAllow = {}, onDeny = {}
             )
             "delete_listing" -> OwnerHubScreen(viewModel = vm, onSelectSpace = {})
+            "past_bookings" -> OwnerRentalRequestsScreenContent(
+                incomingRequests = pastBookings(), spaces = listOf(mockSpace1, mockSpace2), viewModel = vm
+            )
             "house_rules", "share_menu" -> SpaceDetailsScreenContent(
                 space = mockSpace1, viewModel = vm, acceptedBookings = emptyList(),
                 myRequestsForThisSpace = emptyList(),
@@ -568,6 +574,27 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
         }
     }
 
+    /** A host's history around the renders' date (8 Nov 2026): finished, unpaid and cancelled, in two places. */
+    private fun pastBookings(): List<com.example.data.model.BookingRequest> {
+        fun past(n: Int, name: String, usd: Double, paid: Boolean, cancelled: Boolean, second: Boolean, vararg slots: com.example.data.model.BookedSlot) =
+            (if (second) mockBooking2 else mockBooking1).copy(
+                id = "PAST-$n", practitionerName = name, totalAmountUsd = usd, paymentAcknowledgedByHost = paid, subdivisionName = null,
+                status = if (cancelled) com.example.data.model.BookingRequestStatus.CANCELLED else com.example.data.model.BookingRequestStatus.ACCEPTED,
+                cancelledByRole = if (cancelled) "SPECIALIST" else null, dateModel = 2, bookedSlots = slots.toList(),
+                formula = mockBooking1.formula.copy(type = com.example.data.model.RentalFormulaType.SHIFT),
+                selectedCalendarDates = slots.map { it.date }, startDate = slots.first().date
+            )
+        fun slot(date: String, key: String, from: Int, to: Int) = com.example.data.model.BookedSlot(date, key, from, to, key, 50.0)
+        return listOf(
+            mockBooking2, mockBooking1,
+            past(1, "Dr. Layla Karam", 150.0, true, false, false, slot("2026-11-03", "MORNING", 8, 12), slot("2026-11-05", "MORNING", 8, 12), slot("2026-11-06", "MORNING", 8, 12)),
+            past(2, "Dr. Tariq Mansour", 50.0, false, false, true, slot("2026-11-04", "NIGHT", 20, 26)),
+            past(3, "Nour Haddad", 50.0, false, true, false, slot("2026-11-02", "EVENING", 16, 20)),
+            past(4, "Dr. Layla Karam", 100.0, true, false, false, slot("2026-10-20", "MORNING", 8, 12), slot("2026-10-22", "MORNING", 8, 12)),
+            past(5, "Rami Saade", 600.0, true, false, true, slot("2026-10-12", "EVENING", 16, 20))
+        )
+    }
+
     companion object {
         const val OUT_DIR = "build/design-shots"
         /** The app version the golden baseline (golden-v1058p) was rendered at. */
@@ -581,7 +608,7 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
         val OVERLAYS = listOf(
             "splash", "auth_welcome", "auth_providers_signin", "auth_providers_create", "auth_email", "auth_password_signin",
             "auth_password_create", "auth_forgot", "auth_reset_sent", "registration", "registration_2", "registration_3",
-            "profile_verify_email", "profile_details", "filters", "filters_2", "availability_sheet", "house_rules", "request_sent", "requirements",
+            "profile_verify_email", "profile_details", "filters", "filters_2", "availability_sheet", "house_rules", "past_bookings", "request_sent", "requirements",
             "requirements_host", "rebook", "edit_booking", "cancel_booking", "country_picker", "legal_documents", "notifications",
             "analytics_consent", "delete_account", "reject_request", "request_detail", "change_price",
             "listing_wizard_1", "listing_wizard_2", "listing_wizard_3", "listing_wizard_3_empty", "listing_division_sheet",
@@ -606,6 +633,8 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
             "delete_listing" to listOf(Tap.Desc(R.string.delete_listing_2)),
             "share_menu" to listOf(Tap.Desc(R.string.share)),
             // The host's rules, one line under the rooms (owner, 2 Jan 2027).
+            // The host's finished and cancelled bookings (owner, 2 Jan 2027).
+            "past_bookings" to listOf(Tap.Tag("requests_filter_PAST")),
             "house_rules" to listOf(Tap.Scroll(R.string.rule_smoking_no)),
             "change_price_slots" to listOf(Tap.Literal(mockSpace1.title)),
             "change_price_new" to listOf(Tap.Literal(mockSpace1.title), Tap.Label("Morning")),
@@ -616,11 +645,13 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
             "incentive_sheet_2" to listOf(Tap.Scroll(R.string.incentive_send))
         )
         val HOST_SCREENS = setOf(
-            "renting_requests", "owner_analytics", "manage_listing", "requirements_host", "reject_request",
+            "past_bookings", "renting_requests", "owner_analytics", "manage_listing", "requirements_host", "reject_request",
             "request_detail", "change_price", "listing_wizard_1", "listing_wizard_2", "listing_wizard_3", "listing_wizard_3_empty",
             "listing_division_sheet", "listing_division_sheet_2", "listing_edit", "listing_edit_2", "listing_verification",
             "delete_listing", "change_price_slots", "change_price_new", "profile_host", "profile_ready_host", "profile_incentive_host"
         )
+        /** Also rendered in Arabic in the dark look. */
+        val TWO_LANGUAGES_DARK = setOf("house_rules", "past_bookings")
         /** Smallest common phone (360 dp wide) at the largest text the app allows. */
         const val SMALL = "small"
         const val SMALL_WIDTH_DP = 360
@@ -674,6 +705,6 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
         fun params(): List<Array<Any>> =
             if (tabletRun) emptyList()
             else if (TutorialData.enabled) TutorialData.SCREENS.flatMap { s -> TutorialData.VARIANTS.map { v -> arrayOf<Any>(s, v) } }
-            else (SCREENS + OVERLAYS).flatMap { s -> (if (s == "house_rules") VARIANTS + "dark_ar" else VARIANTS).map { v -> arrayOf<Any>(s, v) } }
+            else (SCREENS + OVERLAYS).flatMap { s -> (if (s in TWO_LANGUAGES_DARK) VARIANTS + "dark_ar" else VARIANTS).map { v -> arrayOf<Any>(s, v) } }
     }
 }

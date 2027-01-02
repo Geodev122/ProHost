@@ -1543,6 +1543,17 @@
     <string name="rule_after_hours_yes">متاح بعد الدوام</string>
     <string name="rule_after_hours_no">غير متاح بعد الدوام</string>
     <string name="shift_ends_next_day">تنتهي في اليوم التالي عند %1$s</string>
+    <string name="past_bookings_x">السابقة (%1$d)</string>
+    <string name="past_filter_all">الكل</string>
+    <string name="past_filter_finished">المنتهية</string>
+    <string name="past_filter_unpaid">غير المدفوعة</string>
+    <string name="past_filter_cancelled">الملغاة</string>
+    <string name="past_all_places">كل الأماكن</string>
+    <string name="past_none_title">لا شيء هنا بعد</string>
+    <string name="past_none_text">الحجوزات المنتهية والملغاة تُحفظ هنا.</string>
+    <string name="past_paid">مدفوع</string>
+    <string name="past_not_paid">غير مدفوع</string>
+    <string name="past_show_more">عرض المزيد</string>
     <plurals name="x_dates">
         <item quantity="zero">%1$s • لا تواريخ</item>
         <item quantity="one">%1$s • تاريخ واحد</item>

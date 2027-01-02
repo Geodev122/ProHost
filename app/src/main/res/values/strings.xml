@@ -1546,4 +1546,15 @@
     <string name="rule_after_hours_yes">Open after hours</string>
     <string name="rule_after_hours_no">Not after hours</string>
     <string name="shift_ends_next_day">Ends the next day at %1$s</string>
+    <string name="past_bookings_x">Past (%1$d)</string>
+    <string name="past_filter_all">All</string>
+    <string name="past_filter_finished">Finished</string>
+    <string name="past_filter_unpaid">Not paid</string>
+    <string name="past_filter_cancelled">Cancelled</string>
+    <string name="past_all_places">All places</string>
+    <string name="past_none_title">Nothing here yet</string>
+    <string name="past_none_text">Finished and cancelled bookings are kept here.</string>
+    <string name="past_paid">Paid</string>
+    <string name="past_not_paid">Not paid</string>
+    <string name="past_show_more">Show more</string>
 </resources>
