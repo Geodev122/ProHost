@@ -25,7 +25,16 @@
   }
   function now() { return new DOMMatrixReadOnly(getComputedStyle(q).transform); }
   function soon() { if (!due) due = requestAnimationFrame(place); clearTimeout(late); late = setTimeout(place, 400); }
-  function begin() { q.classList.add("in"); document.body.classList.add("has-quick"); addEventListener("scroll", soon, { passive: true }); addEventListener("resize", soon); document.addEventListener("transitionend", function (e) { if (!q.contains(e.target) && !due) due = requestAnimationFrame(place); }); setTimeout(soon, 600); live(); }
+  // The host's own small badge ("Powered by Netlify") comes into the same corner some time after the page: he stands above it, never under it.
+  var foot = 0, shape = window.ResizeObserver && new ResizeObserver(badge), known = null;
+  function badge() {
+    var e = document.getElementById("nl-badge-frame"), r = e && getComputedStyle(e).visibility !== "hidden" && e.getBoundingClientRect(), m = b.getBoundingClientRect(), x = now().m41;
+    if (e && e !== known && shape) { known = e; shape.observe(e); }
+    var want = r && r.width && r.height && r.top > innerHeight / 2 && r.left < m.right - x + 6 && r.right > m.left - x - 6 ? Math.max(0, innerHeight - r.top - 4) : 0;
+    if (Math.abs(want - foot) > 1) { foot = want; q.style.setProperty("--foot", foot.toFixed(0)); soon(); }
+  }
+  function corner() { badge(); if (window.MutationObserver) new MutationObserver(badge).observe(document.body, { childList: true }); addEventListener("resize", badge); [1, 3, 6, 12].forEach(function (s) { setTimeout(badge, s * 1000); }); }
+  function begin() { q.classList.add("in"); document.body.classList.add("has-quick"); addEventListener("scroll", soon, { passive: true }); addEventListener("resize", soon); document.addEventListener("transitionend", function (e) { if (!q.contains(e.target) && !due) due = requestAnimationFrame(place); }); setTimeout(soon, 600); corner(); live(); }
   // ---- he moves every little while. Each act is one picture with all its frames (230 x 280, 6 in a row), read only when its turn comes near and
   //      long after the page; never with motion off or data saver, and only while he is on the screen and his list is closed. ----
   var me = document.currentScript, v = (me && /v=(\w+)/.exec(me.src) || [])[1] || "1", net = navigator.connection || {}, mm = function (x) { return window.matchMedia && matchMedia(x).matches; };
