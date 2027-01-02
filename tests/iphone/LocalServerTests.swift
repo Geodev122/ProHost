@@ -161,11 +161,11 @@ final class LocalServerTests: XCTestCase {
         let clinic = lang == "ar" ? "غرفة استشارات" : "Consultation room"
         guard signIn("pro-\(lang)@phone.test") else { return }
         open("prohost://discovery"); settle(6)
-        for key in ["list_view", "list"] where strings[key] != nil && find(word(key), exact: true).exists { tap(key); settle(4); break }
+        view(lang == "ar" ? "قائمة مشاهدة" : "List view"); settle(4)
         picture("01_explore")
-        for key in ["map_view", "map"] where strings[key] != nil && find(word(key), exact: true).exists { tap(key); settle(10); break }
+        view(lang == "ar" ? "خريطة مشاهدة" : "Map view"); settle(10)
         picture("02_explore_map")
-        for key in ["list_view", "list"] where strings[key] != nil && find(word(key), exact: true).exists { tap(key); settle(4); break }
+        view(lang == "ar" ? "قائمة مشاهدة" : "List view"); settle(4)
         tapText(clinic); settle(6)
         picture("03_listing")
         tap("check_availability"); settle(3)
@@ -187,6 +187,8 @@ final class LocalServerTests: XCTestCase {
         settle(5)
         picture("08_requests")
     }
+
+    private func view(_ name: String) { if find(name, exact: true).waitForExistence(timeout: 5) { tapText(name, exact: true) } }
 
     /// Full quality, and the page's text beside it.
     private func picture(_ name: String) {
