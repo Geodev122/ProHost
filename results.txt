@@ -1,0 +1,5 @@
+OK   en: signed in as host-en
+OK   en: a dragged map offers Search this area
+OK   en: the area was searched
+OK   en: the map names the country
+OK   en: the place has its pin
