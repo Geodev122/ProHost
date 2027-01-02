@@ -14,7 +14,7 @@ const path = require("path");
 const SETTINGS = path.join(__dirname, "home-top.json");
 const PUB = path.join(__dirname, "..", "..", "public");
 /** Bump with every change to incentive.css, incentive.js, /3d/, quick.css, quick.js or anything in /img/incentive/. */
-const V = "3";
+const V = "4";
 const read = () => JSON.parse(fs.readFileSync(SETTINGS, "utf8"));
 const set = read();
 
@@ -57,7 +57,7 @@ function pieces(ar, links, getApp) {
 </dialog>
 <script src="/incentive.js?v=${V}" defer></script>`,
     quick && `<div class="quick">
-  <button class="quick-btn" type="button" aria-expanded="false" aria-controls="quick-list" aria-label="${w.quick}"><img src="${set.quickCharacter}?v=${V}" alt="" width="74" height="80" loading="lazy"><span class="x">${CROSS}</span></button>
+  <button class="quick-btn" type="button" aria-expanded="false" aria-controls="quick-list" aria-label="${w.quick}"><img src="${set.quickCharacter}?v=${V}" alt="" width="92" height="112" loading="lazy"><span class="x">${CROSS}</span></button>
   <ul class="quick-list" id="quick-list" hidden>${inc ? `<li><a href="${refer(ar, "quick")}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.600 10.600l6.800-4M8.600 13.400l6.800 4"/></svg></i>${w.nav}</a></li>` : ""}<li><a href="/get?utm_source=website&amp;utm_medium=quick&amp;utm_campaign=launch"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></i>${w.download}</a></li></ul>
 </div>
 <script src="/quick.js?v=${V}" defer></script>`].filter(Boolean).join("\n"),

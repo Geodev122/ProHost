@@ -44,7 +44,8 @@
   still picture first), its link in the menu and every footer, and a side menu on phones and tablets, all with ONE switch:
   `node scripts/website/home-top.js incentive on|off` (`home-top.json`; off = nothing of it in the pages). Same file, `quickCharacter`: the button that
   stays in the corner of phones with ProHost's character (robot 10, face approved by the owner on 2 Jan 2027; picture: `quick-character.py`), ON since that day on this branch. It opens the program and the
-  app's download; while the program is off, the download alone. Do not revert a3acefe9 to open joining: the switch replaces that old band and its footer links. Words: member / منتسب, no
+  app's download; while the program is off, the download alone. Every 5 s he comes
+  up and folds his arms, looks around or waves (owner, 2 Jan 2027): one picture of frames an act, about 100 KB, read by `/quick.js` after the page and only then; never with motion off or data saver. Do not revert a3acefe9 to open joining: the switch replaces that old band and its footer links. Words: member / منتسب, no
   percentage, no amounts. Checks: `check-home-top.js` (every state) and `check-home3d.js`; the 3D itself: `scripts/website/site3d/README.md`.
   Privacy policy (Jan 2027, not live yet): `public/privacy-ar.html` is the Arabic version, line for line; change both together. Its and the
   Terms' `{{...}}` date (one day for everyone) is written by `scripts/legal/privacy_release.py date <day>`, and site-deploy refuses to publish without it.
