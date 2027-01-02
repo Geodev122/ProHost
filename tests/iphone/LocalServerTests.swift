@@ -170,7 +170,9 @@ final class LocalServerTests: XCTestCase {
         picture("03_listing")
         tap("check_availability"); settle(3)
         tap("next_month"); settle(2)
-        tapText("15", exact: true); settle(2)
+        tapText("16", exact: true); settle(2)
+        reachText(lang == "ar" ? "صباحية ·" : "Morning ·"); tapText(lang == "ar" ? "صباحية ·" : "Morning ·"); settle(1)
+        reach("request_these_dates"); settle(1)
         picture("04_availability")
         open("prohost://my_bookings"); settle(5)
         picture("06_rentals")
@@ -200,14 +202,18 @@ final class LocalServerTests: XCTestCase {
 
     /// False = still on the sign-in page: nothing after it can work, so the test ends there.
     private func signIn(_ email: String) -> Bool {
-        tap(id: "auth_signin_button"); settle(2)
+        settle(6) // a first-run question can come late on a slow machine
+        for _ in 0..<4 where byId("auth_email_provider", 2) == nil {
+            settle(4)
+            if let b = byId("auth_signin_button", 10), b.isHittable { b.tap() }
+        }
         tap(id: "auth_email_provider"); settle(1)
         type("auth_email_input", email)
         tap(id: "auth_email_continue"); settle(2)
         type("auth_password_input", "phone-test-1a")
         tap(id: "submit_email_button")
         let form = app.descendants(matching: .any).matching(identifier: "login_auth_screen").firstMatch
-        for _ in 0..<20 where form.exists { sleep(2) }
+        for _ in 0..<100 where form.exists { sleep(2) }
         check(!form.exists, "signed in as \(email.prefix(while: { $0 != "@" }))")
         settle(6)
         if form.exists { shot("09_not_signed_in") }
@@ -292,9 +298,10 @@ final class LocalServerTests: XCTestCase {
         e.tap(); sleep(1); app.typeText(text); sleep(1)
     }
     /// Scrolls down until [key] can be pressed.
-    private func reach(_ key: String) {
+    private func reach(_ key: String) { reachText(word(key)) }
+    private func reachText(_ text: String) {
         for _ in 0..<12 {
-            let e = find(word(key), exact: false)
+            let e = find(text, exact: false)
             if e.exists && e.isHittable && e.frame.midY < app.frame.height * 0.85 { return }
             let a = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)), b = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35))
             a.press(forDuration: 0.05, thenDragTo: b); usleep(600_000)

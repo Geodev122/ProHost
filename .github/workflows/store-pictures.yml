@@ -108,6 +108,10 @@ jobs:
           print(next(x["udid"] for rt,devs in sorted(d.items(), reverse=True) if "iOS" in rt for x in devs if os.environ["WANT"] in x["name"]))'); echo "SIM=$SIM" >> "$GITHUB_ENV"
           xcrun simctl boot "$SIM" || true
           xcrun simctl bootstatus "$SIM" -b
+          # the store's own words (a plan's name and line) follow the phone's language, not the app's
+          xcrun simctl spawn "$SIM" defaults write -g AppleLanguages -array "$([ "$L" = ar ] && echo ar-LB || echo en-US)"
+          xcrun simctl spawn "$SIM" defaults write -g AppleLocale "$([ "$L" = ar ] && echo ar_LB || echo en_US)"
+          xcrun simctl shutdown "$SIM"; xcrun simctl boot "$SIM"; xcrun simctl bootstatus "$SIM" -b
           xcodebuild build-for-testing -project ProHostPages.xcodeproj -scheme ProHostPages -destination "id=$SIM" -derivedDataPath build/dd \
             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= 2>&1 | grep -E "error:|BUILD" | tail -30
 
@@ -115,7 +119,7 @@ jobs:
         working-directory: tests/iphone
         run: |
           xcrun simctl status_bar "$SIM" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 \
-            --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
+            --cellularMode active --cellularBars 4 --batteryState discharging --batteryLevel 100
           xcrun simctl install "$SIM" ../../ios-app/ProHost.app
           TEST_RUNNER_STORE_PICTURES=1 TEST_RUNNER_PAGES_LANG="$L" TEST_RUNNER_PAGES_DIR="$PAGES" TEST_RUNNER_STRINGS_DIR="$GITHUB_WORKSPACE/app/src/main/res" \
             xcodebuild test-without-building -project ProHostPages.xcodeproj -scheme ProHostPages -destination "id=$SIM" -derivedDataPath build/dd \
