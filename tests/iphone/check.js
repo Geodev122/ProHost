@@ -1,4 +1,5 @@
 // After the iPhone pages test: what the phone did must be on the (local) server. node tests/iphone/check.js en|ar [the test that ran]
+// Also after tests/android/records.py, with PLATFORM=android.
 const path = require("path");
 const fns = path.join(__dirname, "../../functions");
 const { initializeApp } = require(path.join(fns, "node_modules/firebase-admin/lib/app"));
@@ -7,6 +8,7 @@ process.env.FIRESTORE_EMULATOR_HOST ||= "127.0.0.1:8080";
 initializeApp({ projectId: "demo-prohost" });
 const db = getFirestore();
 const lang = process.argv[2], part = process.argv[3];
+const platform = process.env.PLATFORM || "ios";
 const ran = (test) => !part || part === test;
 (async () => {
   let bad = 0;
@@ -26,14 +28,14 @@ const ran = (test) => !part || part === test;
   });
   const page = (await reply.json()).result ?? { functions: [], failures: [], issues: [] };
   if (process.env.PAGES) require("fs").writeFileSync(path.join(process.env.PAGES, "health-page.json"), JSON.stringify(page, null, 1));
-  const phone = page.failures.filter((f) => f.platform === "ios");
-  for (const f of phone) console.log(`     ${lang}: recorded ${f.op} ${f.code} ${f.detail} (${f.screen}) x${f.n}, ${f.device}, iOS ${f.os}, ${f.app}, ${f.lang}`);
+  const phone = page.failures.filter((f) => f.platform === platform);
+  for (const f of phone) console.log(`     ${lang}: recorded ${f.op} ${f.code} ${f.detail} (${f.screen}) x${f.n}, ${f.device}, ${platform} ${f.os}, ${f.app}, ${f.lang}`);
   console.log(`     ${lang}: recorded as worked: ${page.functions.filter((f) => f.ok).map((f) => `${f.op} ${f.ok}`).join(", ") || "nothing"}`);
   if (ran("test7Records")) {
     const has = (op, code) => phone.some((f) => f.op === op && f.code === code);
     say(has("booking_accept", "PERMISSION_DENIED"), "the accept that the server refused is in the record");
     say(phone.some((f) => f.op === "crash" && f.code === "ILLEGALSTATEEXCEPTION"), "the crash in the shared code is in the record, by its kind");
-    say(has("crash", "APP_CRASH"), "a crash outside it is in the record too");
+    say(has("crash", platform === "ios" ? "APP_CRASH" : "NATIVE_CRASH"), "a crash outside it is in the record too");
     const crashes = phone.filter((f) => f.op === "crash").reduce((n, f) => n + f.n, 0);
     say(crashes === 2, `each crash is counted once (${crashes} for 2)`);
     const signIn = page.functions.find((f) => f.op === "sign_in") ?? {};

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only with -PwithTestServer (app/build.gradle.kts): the debug app for the local test server. See TestServerProvider. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Before Firebase's own provider (initOrder 100), which would set up the live project. -->
+        <provider
+            android:name="com.example.testserver.TestServerProvider"
+            android:authorities="${applicationId}.testserver"
+            android:exported="false"
+            android:initOrder="200" />
+    </application>
+</manifest>

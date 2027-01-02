@@ -132,6 +132,14 @@ android {
       buildConfigField("String", "APP_CHECK_DEBUG_TOKEN", "\"$appCheckDebugToken\"")
     }
   }
+  // The debug app for the local test server only (workflow android-records.yml); every other build is untouched.
+  if (providers.gradleProperty("withTestServer").isPresent) {
+    sourceSets.getByName("debug") {
+      manifest.srcFile("src/testServer/AndroidManifest.xml")
+      java.srcDir("src/testServer/java")
+      res.srcDir("src/testServer/res")
+    }
+  }
   compileOptions {
     sourceCompatibility = JavaVersion.VERSION_11
     targetCompatibility = JavaVersion.VERSION_11
