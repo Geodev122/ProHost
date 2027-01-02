@@ -57,7 +57,7 @@ async function person(uid, role, name, w, more = {}) {
       id: `WAIT-${lang}`, spaceId: id, spaceTitle: w.place, ownerId: `host-${lang}`, ownerName: w.host, practitionerId: `pro-${lang}`, practitionerName: w.pro,
       subdivisionId: "SUB-1", subdivisionName: w.rooms[0], formula: { type: "SHIFT", rateUsd: 40, startHour: "12:00", endHour: "16:00", daysOfWeek: [] },
       selectedDays: [], selectedCalendarDates: [day], selectedDateTimeRange: `${day} 12:00 - 16:00`, dateModel: 2, startDate: day, durationMonths: 1, totalAmountUsd: 40,
-      bookedSlots: [{ date: day, key: "AFTERNOON", startHour: 12, endHour: 16, shiftName: "AFTERNOON", priceUsd: 40 }], status: "PENDING", createdAt: Date.now(),
+      bookedSlots: [{ date: day, key: "MID", startHour: 12, endHour: 16, shiftName: "MID", priceUsd: 40 }], status: "PENDING", createdAt: Date.now(),
     });
   }
   console.log("seeded");

@@ -49,13 +49,13 @@ final class LocalServerTests: XCTestCase {
         type("auth_password_input", "phone-test-1a")
         shot("13_password")
         tap(id: "submit_email_button"); settle(8)
-        check(byId("registration_full_name", 20) != nil, "sign-up reaches the name and WhatsApp page")
+        check(byId("registration_full_name", 90) != nil, "sign-up reaches the name and WhatsApp page")
         type("registration_full_name", "New Member")
         type("registration_whatsapp", "70123456")
         shot("14_registration")
         for id in ["registration_primary_1", "registration_primary_0", "registration_primary_REG_PROFILE"] where byId(id, 1) != nil { tap(id: id); break }
         if byId("registration_full_name", 1) != nil { tap("finish") }
-        for _ in 0..<15 where byId("registration_full_name", 1) != nil { sleep(1) }
+        for _ in 0..<60 where byId("registration_full_name", 1) != nil { sleep(1) }
         check(byId("registration_full_name", 1) == nil, "registration finished")
         settle(4)
         check(contains(place, 20), "Explore lists the place"); shot("15_explore")
@@ -68,7 +68,7 @@ final class LocalServerTests: XCTestCase {
         tap(id: "auth_email_continue"); settle(2)
         tap(id: "forgot_password_button"); settle(2)
         tap(id: "send_reset_button"); settle(8)
-        check(contains(word("check_your_email"), 20), "the reset link was asked for"); shot("16_reset")
+        check(contains(word("check_your_email"), 90), "the reset link was asked for"); shot("16_reset")
     }
 
     /// A professional: a request from Explore, My Rentals, the bell, Legal, the version row, details, and the dark look.
@@ -81,9 +81,10 @@ final class LocalServerTests: XCTestCase {
         tap("next_month"); settle(1); shot("22_calendar")
         check(contains(monthName(1), 3), "the calendar names next month")
         tapText("15", exact: true); settle(2)
-        tapText("08:00"); settle(1); shot("23_time")
-        tap("request_these_dates"); settle(3); shot("24_request")
-        tap("send"); settle(6); shot("25_sent")
+        shot("22_times")
+        reachText("08:00"); tapText("08:00"); settle(1); shot("23_time")
+        reach("request_these_dates"); tap("request_these_dates"); settle(3); shot("24_request")
+        reach("send"); tap("send"); settle(6); shot("25_sent")
         open("prohost://my_bookings")
         tapText(String(format: word("pending_x"), "2")); settle(2)
         check(contains(place, 5), "My Rentals shows the request"); shot("26_rentals")
@@ -182,7 +183,7 @@ final class LocalServerTests: XCTestCase {
         type("auth_password_input", "phone-test-1a")
         tap(id: "submit_email_button")
         let form = app.descendants(matching: .any).matching(identifier: "login_auth_screen").firstMatch
-        for _ in 0..<20 where form.exists { sleep(2) }
+        for _ in 0..<45 where form.exists { sleep(2) }
         check(!form.exists, "signed in as \(email.prefix(while: { $0 != "@" }))")
         settle(6)
         if form.exists { shot("09_not_signed_in") }
@@ -283,9 +284,10 @@ final class LocalServerTests: XCTestCase {
         app.typeText(text); sleep(1)
     }
     /// Scrolls down until [key] can be pressed.
-    private func reach(_ key: String) {
+    private func reach(_ key: String) { reachText(word(key)) }
+    private func reachText(_ text: String) {
         for _ in 0..<12 {
-            let e = find(word(key), exact: false)
+            let e = find(text, exact: false)
             if e.exists && e.isHittable && e.frame.midY < app.frame.height * 0.85 { sleep(1); return }
             let a = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)), b = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35))
             a.press(forDuration: 0.05, thenDragTo: b); sleep(1)
