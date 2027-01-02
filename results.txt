@@ -1,0 +1,7 @@
+OK   en: Welcome is dark
+OK   en: signed in as host-en
+OK   en: owner_hub is dark
+OK   en: discovery is dark
+OK   en: profile is dark
+OK   en: owner_subscriptions is dark
+OK   en: Renting progress is dark
