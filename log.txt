@@ -1,0 +1,19 @@
+same page: 356 parts, 7 menu and 13 footer links in each language
+films / phone: film 1 playing 799 ms after it is in view
+films /ar phone: film 1 playing 509 ms after it is in view
+films / phone: film 2 playing 103 ms after it is in view
+films /ar phone: film 2 playing 122 ms after it is in view
+films / computer: film 1 playing 344 ms after it is in view
+films / computer: film 2 playing 103 ms after it is in view
+films /ar computer: film 1 playing 387 ms after it is in view
+films /ar computer: film 2 playing 104 ms after it is in view
+films / refused at first: film 1 playing 223 ms after it is in view
+films / refused at first: film 2 playing 104 ms after it is in view
+films /ar refused at first: film 1 playing 213 ms after it is in view
+films /ar refused at first: film 2 playing 104 ms after it is in view
+/: 8 widths
+/ar: 8 widths
+/: live 3D and its pictures
+/ar: live 3D and its pictures
+
+home page: OK
