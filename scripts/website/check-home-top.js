@@ -121,6 +121,13 @@ async function quick(browser, s, p, withProgram) {
   await page.mouse.click(195, 300); say(!(await state()).open, `${tag}: a tap outside does not close it`);
   await page.focus(q); await page.keyboard.press("Enter"); say((await state()).open, `${tag}: Enter does not open it`); await page.keyboard.press("Tab"); say(await page.evaluate(() => document.activeElement.closest(".quick-list") !== null), `${tag}: Tab does not reach the list`);
   await page.keyboard.press("Escape"); say(!(await state()).open && await page.evaluate(() => document.activeElement.matches(".quick-btn")), `${tag}: Escape does not close it`);
+  // He moves: each act comes by itself, draws him, and gives the still picture back; nothing of it is read with motion off or data saver.
+  const moves = await page.evaluate(async () => { const r = document.querySelector(".quick").robot, out = []; if (!r) return ["he never moves"]; r.held = true; const btn = document.querySelector(".quick-btn");
+    for (const want of ["fold", "look", "wave"]) { let n = 0; while (!r.act && n++ < 400) { r.tick(0.1); await new Promise((d) => setTimeout(d, 15)); } if (r.act !== want) { out.push(`act "${r.act}" in place of "${want}"`); continue; } const box = btn.getBoundingClientRect().height;
+      const c = () => { const x = btn.querySelector("canvas"); const d = x.getContext("2d").getImageData(0, 0, x.width, x.height).data; let k = 0, s = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 200) { k++; s = (s * 31 + d[i - 3]) | 0; } return [k / (d.length / 4), s]; }; const seen = new Set(); let low = 1;
+      for (n = 0; r.act && n < 200; n++) { r.tick(0.05); if (r.act && btn.classList.contains("moves")) { const [k, s] = c(); low = Math.min(low, k); seen.add(s); } } if (r.act || btn.classList.contains("moves")) out.push(`"${want}" never ends`); if (low < 0.4 || seen.size < 12) out.push(`"${want}" draws ${seen.size} pictures, ${low.toFixed(2)} full`); if (Math.abs(btn.getBoundingClientRect().height - box) > 1) out.push(`"${want}" moves the button`); }
+    return out; }); moves.forEach((x) => bad.push(`${tag}: ${x}`));
+  for (const [what, o] of [["motion off", { reduce: true }], ["data saver", { init: () => Object.defineProperty(navigator, "connection", { value: { saveData: true } }) }]]) { const g = await open(browser, s, p, { query: "", ...o }); await g.waitForSelector(".quick.in"); await g.waitForTimeout(3600); say(!g.seen.some((u) => /quick-(fold|look|wave)/.test(u)), `${tag}: he moves with ${what}`); await done(g, tag); }
   // Down the whole page: it stays on the screen and never sits on a button or a field that it could step over.
   const covered = new Set(); const H = await page.evaluate(() => document.documentElement.scrollHeight);
   for (let y = 0; y < H + 130; y += 130) {
@@ -136,7 +143,7 @@ async function quick(browser, s, p, withProgram) {
 (async () => {
   // One browser per page under test, so that none waits for another's drawing.
   const own = async (f, ...a) => { const b = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] }); try { return await f(b, ...a); } finally { await b.close(); } };
-  const face = ["quickCharacter", "/logo.png"];   // any picture will do for the check
+  const face = ["quickCharacter", "/img/quick-character.webp"];
   const sites = await Promise.all([site("off", [["incentive", "off"], ["quickCharacter", "off"]]), site("on", [["incentive", "on"], ["quickCharacter", "off"]]), site("both", [["incentive", "on"], face]), site("quick", [["incentive", "off"], face])]);
   sites[1].was = await own(off, sites[0]);
   await Promise.all([own(on, sites[1], "/"), own(on, sites[1], "/ar")]);
