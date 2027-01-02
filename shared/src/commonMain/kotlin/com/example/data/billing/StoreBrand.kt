@@ -88,7 +88,7 @@ object StoreBrand {
 
     private val SENTENCE_POSSESSIVE = Regex("""(^|[.!?]\s+|\n)Google Play's""")
     private val SENTENCE_START = Regex("""(^|[.!?]\s+|\n)Google Play\b""")
-    private val AFTER_PREPOSITION = Regex("""\b(in|In|via|through|from|to|on|with|by|of|at|reach) Google Play\b""")
+    private val AFTER_PREPOSITION = Regex("""\b(in|In|Checking|via|through|from|to|on|with|by|of|at|reach) Google Play\b""")
 }
 
 enum class ManageRoute {

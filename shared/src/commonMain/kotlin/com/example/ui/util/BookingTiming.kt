@@ -33,7 +33,7 @@ object BookingTiming {
     /** The stored shift key ("MORNING") as the word people know ("Morning"), which also has a translation. */
     private fun shiftLabel(name: String): String = ShiftName.entries.firstOrNull { it.name == name }?.displayName ?: name
 
-    private fun hh(hour: Int) = hour.toString().padStart(2, '0') + ":00"
+    private fun hh(hour: Int) = DateSlots.clock(hour)
 
     private fun dateLabel(iso: String): String = IsoDate.parse(iso)?.let { DateLabels.dayLabel(it) } ?: iso
 

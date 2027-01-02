@@ -25,6 +25,7 @@
       ident: "صور هويتك", identWhy: "نطلبها لنتأكد أن الطلب باسمك. لا يراها سوى صاحب البرنامج، وإذا لم يُقبل طلبك تُحذف بعد 30 يومًا.", national: "الهوية", passport: "جواز السفر", side_front: "وجه الهوية", side_back: "ظهر الهوية", side_passport: "صفحة الصورة في الجواز",
       camera: "صوّر", choose: "اختر صورة", retake: "صوّر من جديد", rechoose: "اختر غيرها", checking: "نفحص وضوح الصورة…", sending: "نرسل الصورة…", clear: "واضحة ووصلت", arrived: "وصلت", anyway: "كل الأحرف ظاهرة، أرسلها كما هي", identHint: "ضع الورقة وحدها على سطح داكن، واملأ بها الإطار، من دون فلاش.",
       why_blurred: "الصورة غير واضحة. ثبّت الهاتف، انتظر لحظة، وصوّر من جديد.", why_dark: "الصورة معتمة. اقترب من الضوء وصوّر من جديد.", why_glare: "على الورقة لمعة ضوء. غيّر مكانها قليلًا وصوّر من جديد.", why_empty: "لا نرى كتابة واضحة في الصورة. املأ الإطار بالورقة وصوّر من جديد.", why_small: "الصورة صغيرة. قرّب الكاميرا وصوّر من جديد.", why_file: "لم نستطع فتح هذا الملف. اختر صورة JPG أو PNG.", leftId: "بقيت صورة:",
+      policyOpen: "افتح سياسة الخصوصية", policyDay: "آخر تحديث:", policyGone: "لا يمكن فتح سياسة الخصوصية الآن. حدّث الصفحة بعد قليل.", policyFirst: "ضع علامة الموافقة على سياسة الخصوصية أولًا، ثم أضف صورك.", leftPolicy: "بقيت موافقتك على سياسة الخصوصية",
       where: "الموقع (اختياري)", whereLead: "يمكنك أن تضيف مكانك الآن إلى سجل التوقيع. يسألك هاتفك أولًا.", addWhere: "أضف موقعي", whereOk: "أُضيف موقعك، بدقة", meter: "مترًا", whereNo: "لم يسمح الجهاز بالموقع. يمكنك المتابعة من دونه.", dropWhere: "أزله", finding: "نحدّد موقعك…",
       submit: "وقّع وأرسل الطلب", submitting: "نرسل طلبك…", leftPages: "بقي أن تضع أحرفك الأولى على صفحة", leftSign: "بقي توقيعك", leftAgree: "بقيت موافقتك", leftNone: "كل شيء جاهز", nextBtn: "التالي",
       doneTitle: "وصل طلبك", doneLead: "أرسلنا إليك رسالة فيها رابط هذه الصفحة. لا تحتاج إلى شيء الآن.", acceptedTitle: "مبروك، قُبل طلبك!", acceptedLead: "رابط الدورة في بريدك. ابدأ متى شئت.", openTitle: "مبروك، حسابك مفتوح!", openLead: "وصلتك على بريدك رسالة فيها التطبيق وكلمة المرور وكودك ورابطك.", declinedTitle: "لم يُقبل طلبك", declinedLead: "لا يمكننا ضمّك إلى برنامج الحوافز في الوقت الحالي. إذا كان لديك سؤال، راسلنا على admin@pro-host.tech.",
@@ -50,6 +51,7 @@
       ident: "Pictures of your ID", identWhy: "We ask for them to make sure the request is in your name. Only the program's owner sees them, and if your request isn't accepted they're deleted after 30 days.", national: "National ID", passport: "Passport", side_front: "Front of the ID", side_back: "Back of the ID", side_passport: "The passport's photo page",
       camera: "Take a picture", choose: "Choose a picture", retake: "Retake", rechoose: "Another one", checking: "Checking how clear it is…", sending: "Sending the picture…", clear: "Clear, and received", arrived: "Received", anyway: "I can read every letter, send it as it is", identHint: "Put the paper alone on a dark surface, fill the frame with it, no flash.",
       why_blurred: "The picture is blurred. Hold the phone still for a moment and take it again.", why_dark: "The picture is too dark. Move closer to the light and take it again.", why_glare: "There's a bright reflection on the paper. Move it a little and take it again.", why_empty: "We can't see clear writing in the picture. Fill the frame with the paper and take it again.", why_small: "The picture is small. Move closer and take it again.", why_file: "We couldn't open this file. Choose a JPG or PNG picture.", leftId: "Still to do, a picture:",
+      policyOpen: "Open the Privacy Policy", policyDay: "Last updated:", policyGone: "The Privacy Policy can't be opened right now. Refresh the page in a while.", policyFirst: "Tick the box for the Privacy Policy first, then add your pictures.", leftPolicy: "Still to do: agree to the Privacy Policy",
       where: "Location (optional)", whereLead: "You can add where you are now to the signing record. Your phone asks you first.", addWhere: "Add my location", whereOk: "Your location is added, within", meter: "m", whereNo: "Your device didn't allow the location. You can go on without it.", dropWhere: "Remove it", finding: "Finding your location…",
       submit: "Sign and send the request", submitting: "Sending your request…", leftPages: "Still to do: your initials on page", leftSign: "Still to do: your signature", leftAgree: "Still to do: your agreement", leftNone: "Everything is ready", nextBtn: "Next",
       doneTitle: "We have your request", doneLead: "We emailed you the link to this page. There's nothing you need to do now.", acceptedTitle: "Congratulations, you're accepted!", acceptedLead: "The course's link is in your email. Start whenever you like.", openTitle: "Congratulations, your account is open!", openLead: "One email has the app, your password, your code and your link.", declinedTitle: "Your request wasn't accepted", declinedLead: "We can't add you to the incentive program for now. If you have a question, write to admin@pro-host.tech.",
@@ -178,7 +180,7 @@
         return call("start", { details: d, website: robot.value, lang: S.lang, source: source(), via: pass ? "app" : "web", pass: pass || null }).then(opened);
       });
     } } }, fields(S.draft), h("div", { class: "hp" }, robot), h("button", { class: "btn", type: "submit", text: w("go") }),
-      h("p", { class: "fine" }, w("keep") + " ", h("a", { href: "/privacy", target: "_blank", rel: "noopener", text: w("privacy") })));
+      h("p", { class: "fine" }, w("keep") + " ", h("a", { href: POLICY(), target: "_blank", rel: "noopener", text: w("privacy") })));
     show(0, [h("h1", { text: w("form") }), h("p", { class: "lead", text: w("formLead") }), pass && S.fromApp ? h("div", { class: "note", text: w("fromApp") }) : null, f]);
   }
   function opened(v) {
@@ -245,6 +247,7 @@
     var send = h("button", { class: "btn", type: "button", id: "send", text: w("submit"), on: { click: submit } });
     show(2, [h("h1", { text: w("read") }), p.draft ? h("div", { class: "note", text: w("draft") }) : null, w("arabicOnly") ? h("div", { class: "note", text: w("arabicOnly") }) : null,
       h("div", { class: "card num" }, h("div", {}, h("span", { class: "fine", text: w("number") }), h("br"), h("b", { text: v.number })), h("div", {}, h("button", { class: "link", type: "button", id: "edit", text: w("edit"), on: { click: edit } }), h("br"), h("button", { class: "link", type: "button", id: "pdf", text: w("pdf"), on: { click: file } })))].concat(sheets, [
+      h("section", { class: "card", id: "privacy" }, policyBox()),
       h("section", { class: "card", id: "ident" }, identBox()),
       h("section", { class: "card", id: "sign" }, h("div", { class: "row" }, h("h2", { text: w("sign") }), h("button", { class: "link", type: "button", text: w("redo"), on: { click: function () { p1.clear(); } } })), p1.el),
       h("section", { class: "card", id: "where" }, whereBox()),
@@ -307,15 +310,31 @@
     return { url: cut.toDataURL("image/png"), strokes: strokes };
   }
 
+  // ---- The Privacy Policy: agreed to before any picture of an ID; the box starts empty, and the server keeps the time and the policy's date --------
+  function POLICY() { return S.lang === "ar" ? "/privacy-ar" : "/privacy"; }
+  function agreedPolicy() { return S.view.privacy.agreed; }
+  function policyBox(err) {
+    var p = S.view.privacy, sent = !!(S.view.ident && S.view.ident.sides.length);
+    var day = p.version ? (S.lang === "ar" ? p.day : new Date(p.version + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })) : "";
+    var box = h("input", { type: "checkbox", id: "policy", checked: p.agreed, disabled: !p.version || (p.agreed && sent), on: { change: function (e) {
+      var on = e.target.checked;
+      e.target.disabled = true;
+      call("privacy", { agree: on, version: p.version, lang: S.lang }).then(function (v) { S.view = v; redrawPolicy(); }, function (x) { redrawPolicy(x.text); });
+    } } });
+    return [h("h2", { text: w("privacy") }), h("p", { class: "lead" }, h("a", { href: POLICY(), target: "_blank", rel: "noopener", id: "policy-link", text: w("policyOpen") }), day ? h("span", { class: "fine", text: " · " + w("policyDay") + " " + day }) : null),
+      h("label", { class: "check", for: "policy" }, box, h("span", { text: p.sentence[S.lang] })), err || !p.version ? h("p", { class: "err", role: "alert", text: err || w("policyGone") }) : null].filter(Boolean);
+  }
+  function redrawPolicy(err) { var b = document.getElementById("privacy"); if (b) { b.replaceChildren.apply(b, policyBox(err)); redrawIdent(); } }
+
   // ---- The identity pictures: the passport, or the two sides of the ID. Checked on the phone (idcheck.js), made smaller, and sent once clear ------
   var SIDES = { national: ["front", "back"], passport: ["passport"] }, TOUCH = window.matchMedia && matchMedia("(pointer: coarse)").matches;
   function idKind() { return S.idKind || (S.view.ident && S.view.ident.kind) || ""; }
   function arrived(side) { var i = S.view.ident; return !!i && i.kind === idKind() && i.sides.indexOf(side) >= 0; }
   function identBox() {
-    var kind = idKind();
+    var kind = agreedPolicy() ? idKind() : "";
     return [h("h2", { text: w("ident") }), h("p", { class: "lead", text: w("identWhy") }),
-      h("div", { class: "pick", role: "radiogroup", "aria-label": w("ident") }, ["national", "passport"].map(function (k) { return h("button", { type: "button", role: "radio", id: "kind-" + k, "aria-checked": String(k === kind), text: w(k), on: { click: function () { if (k !== idKind()) S.ids = {}; S.idKind = k; redrawIdent(); } } }); })),
-      kind ? h("p", { class: "fine", text: w("identHint") }) : null, kind ? h("div", { class: "slots" }, SIDES[kind].map(slot)) : null].filter(Boolean);
+      h("div", { class: "pick", role: "radiogroup", "aria-label": w("ident") }, ["national", "passport"].map(function (k) { return h("button", { type: "button", role: "radio", id: "kind-" + k, "aria-checked": String(k === kind), disabled: !agreedPolicy(), text: w(k), on: { click: function () { if (k !== idKind()) S.ids = {}; S.idKind = k; redrawIdent(); } } }); })),
+      agreedPolicy() ? null : h("p", { class: "fine", text: w("policyFirst") }), kind ? h("p", { class: "fine", text: w("identHint") }) : null, kind ? h("div", { class: "slots" }, SIDES[kind].map(slot)) : null].filter(Boolean);
   }
   function redrawIdent() { var b = document.getElementById("ident"); if (b) { b.replaceChildren.apply(b, identBox()); left(); } }
   function slot(side) {
@@ -354,6 +373,7 @@
     setSlot(side, { url: url, doing: "sending", tries: tries });
     jpeg(c, .88).then(function (data) { return call("ident", { kind: kind, side: side, data: data, check: why || "clear" }); }).then(function (v) {
       S.view.ident = v.ident;
+      var tick = document.getElementById("policy"); if (tick) tick.disabled = true; // a picture arrived on that agreement
       if ((S.ids[side] || {}).url === url) setSlot(side, { url: url, clear: !why, tries: 0 });
     }, function (e) { if ((S.ids[side] || {}).url === url) setSlot(side, { url: url, error: e.text || w("offline"), tries: tries }); });
   }
@@ -382,7 +402,7 @@
   function missing() {
     var n = S.view.paper.initials.filter(function (x) { return !S.pages[x]; })[0];
     var side = idKind() ? SIDES[idKind()].filter(function (x) { return !arrived(x) || (S.ids[x] || {}).doing; })[0] : null;
-    return n ? [w("leftPages") + " " + n, "ini-" + n] : !idKind() ? [w("leftId") + " " + w("national") + " / " + w("passport"), "ident"] : side ? [w("leftId") + " " + w("side_" + side), "id-" + side] : !S.signature ? [w("leftSign"), "sign"] : !S.agree ? [w("leftAgree"), "agreebox"] : null;
+    return n ? [w("leftPages") + " " + n, "ini-" + n] : !agreedPolicy() ? [w("leftPolicy"), "privacy"] : !idKind() ? [w("leftId") + " " + w("national") + " / " + w("passport"), "ident"] : side ? [w("leftId") + " " + w("side_" + side), "id-" + side] : !S.signature ? [w("leftSign"), "sign"] : !S.agree ? [w("leftAgree"), "agreebox"] : null;
   }
   function left() {
     var m = missing();

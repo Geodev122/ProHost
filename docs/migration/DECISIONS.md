@@ -266,15 +266,16 @@ $4.49 / $44.99 → $8.99 a month / $89.99 a year in Google Play (24 Dec) and the
 for new subscribers only; anyone subscribed keeps the old price. Unlimited stays $17.99 / $159.99. Red December stays "first
 year free" and renews at the new yearly price. No app release: every price is read from the stores. The App Store screenshots
 show the old price until the next release.
-## Open owner choices from the function check (1 Jan 2027; default = as built)
-1. Booking without internet: kept on the phone and sent later (default), or refused?
-2. Two pending requests for two rooms of one place: refused with a reason (default), or allowed?
-3. Shifts that pass midnight: not offered (default), or built properly?
-4. A "Past / cancelled" list for the host (default: none; an unpaid finished rental keeps one line with "Mark as paid").
-5. "Mark as paid" has no undo and is one tick for the whole rental (default: as is).
-6. Booking and subscription e-mails and the legal texts are English only (default: as is; legal Arabic needs a lawyer's read).
-7. iPhone "Check update" says updates come from the App Store (default), or is hidden.
-8. Deleting a place with accepted renters: warned with the number of bookings it cancels (default), or refused?
-9. The house rules a host sets in the wizard (smoking, food, pets, after hours) are saved and shown to nobody: shown on the place's page, or left
-   as they are (default)? Only the rules file shared when accepting reaches the professional.
-10. Month names in Arabic: فبراير (default, both phones) or the Lebanese شباط.
+## The ten choices from the function check, answered (owner, voice, 2 Jan 2027; built on `claude/feature-check`, not live)
+1. A booking without internet: as is (kept on the phone and sent later).
+2. Two waiting requests for two rooms of one place: allowed; still one request at a time for the same room.
+3. Shifts that pass midnight: offered and bookable, stored as hours after the start day's midnight (20 to 26).
+4. A "Past" list for the host: added, short, by month, with filters (all, finished, not paid, cancelled; one place).
+5. "Received" and "Paid": Undo beside each; the other side is told that the mark was removed.
+6. E-mails and the Terms of Use: both languages, following the app's. The Arabic legal text still needs a lawyer's read; the English governs.
+   The Revocation Policy's text and the contract template stay in English (their names are translated).
+7. Update: no ribbon in the page. A window over the whole app that only updating leaves: Google Play's own screen on Android, Apple's own alert
+   on iPhone, which opens the App Store page. Only when that store really has a newer version the phone can run (iPhone: 24 hours after Apple's release date); works from this version on.
+8. Deleting a place with accepted renters: as is (warned with the number of bookings it cancels).
+9. House rules: one short line on the place's page before a request (picture approved 10:13).
+10. Month names in Arabic stay as they are (فبراير).

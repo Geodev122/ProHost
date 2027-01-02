@@ -262,7 +262,7 @@ private fun BookingSlotSelectorDialog(
             return
         }
         val summary = if (isMonthly) com.example.ui.util.DateSlots.describeMonthly(start.orEmpty(), monthlyMonths) else com.example.ui.util.DateSlots.describe(pickedSlots)
-        val hh = { hour: Int -> hour.toString().padStart(2, '0') + ":00" }
+        val hh = { hour: Int -> com.example.ui.util.DateSlots.clock(hour) }
         val startHour = if (isMonthly) schedule.openingHour else hh(pickedSlots.minOf { it.startHour })
         val endHour = if (isMonthly) schedule.closingHour else hh(pickedSlots.maxOf { it.endHour })
         val weekdays = pickedSlots.map { com.example.ui.util.DateSlots.weekdayOf(it.date) }.distinct()

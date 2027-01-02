@@ -121,3 +121,14 @@ line(d is not None and bool(attr((d or {}).get("data"), "contactEmail")), "TestF
 d, s = get(f"/v1/apps/{app_id}/betaAppLocalizations?limit=10")
 line(bool((d or {}).get("data")), "TestFlight test information (what to test, feedback email)")
 print("NOTE    Not readable by this API (check by hand): Agreements, Tax and Banking; App Privacy answers; trader status.")
+
+# What the public App Store lists right now, in Lebanon and the US: a release can take up to a day to appear after Apple says it's ready.
+import json  # noqa: E402
+import urllib.request  # noqa: E402
+for country in ("lb", "us"):
+    try:
+        with urllib.request.urlopen(f"https://itunes.apple.com/lookup?bundleId={BUNDLE}&country={country}", timeout=20) as r:
+            found = (json.load(r).get("results") or [{}])[0]
+        info(f"public App Store ({country})", f'{found.get("version", "not listed")} since {found.get("currentVersionReleaseDate", "?")}')
+    except Exception as e:  # the report is read-only: an unreadable store page is a line, never a failure
+        info(f"public App Store ({country})", f"not readable ({type(e).__name__})")

@@ -20,6 +20,11 @@ Gate tooling in place (8 Nov 2026): `Parity Gate` workflow (build + unit tests +
 - A draft reaches the server 3 seconds after a name or an address is typed. A host who leaves before that is known by `listingStartedAt`.
 - The function needs `services.map` +1 (`sendnotices triggers`) and nothing else; no new index, no rules change (default deny covers both collections).
 
+### 2 Jan 2027 — the owner's answers to the ten choices (branch `claude/feature-check`, in neither store)
+- Shared UI: `PastBookings` + `PastBookingsList`, `HouseRulesLine`, `UpdateWindow` (`InAppUpdateBanner` is gone), Undo on the paid marks, overnight
+  shifts through `DateSlots` ↔ `dateSlots.ts`. iPhone only: `IosAppUpdater` (Apple's alert, Apple's public lookup). Legal pages open at the app's
+  language (`legalUrlInLanguage`). Tests beside each; on the simulator `test6UpdateWindow` and the paid mark taken back in `test3Host`.
+
 ### 1 Jan 2027 — every function of the app checked, both sides (owner; branch `claude/feature-check`, in neither store)
 - About 280 functions traced from screen to rules; faults fixed with a test each (list in `docs/OPS_LOG.md`, same day). New tests that
   drive the real screens: `PublishFlowTest`, `PublishRefusalTest`, `BookingPageTest`, `HostPagesTest`, `TwoPhonesTest` (a host and a

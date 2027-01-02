@@ -17,7 +17,8 @@ test("hours, shifts and days", () => {
   assert.equal(canBeBooked(hourly, { ...week, openingHour: "20:00", closingHour: "08:00" }, [], TODAY), false);
   const shift = (startHour: number, endHour: number) => ({ strategyType: "SHIFT_BASED", shiftBased: { shifts: [{ name: "NIGHT", startHour, endHour, price: 30 }], distribution: { Mon: ["NIGHT"] } } });
   assert.equal(canBeBooked(shift(20, 24), week, [], TODAY), true);
-  assert.equal(canBeBooked(shift(20, 2), week, [], TODAY), false);
+  assert.equal(canBeBooked(shift(20, 2), week, [], TODAY), true); // past midnight (owner, 2 Jan 2027)
+  assert.equal(canBeBooked(shift(8, 8), week, [], TODAY), false); // no hours in it
   const day = { strategyType: "DAY_BASED", dayBased: { useFacilityHours: true, distribution: { Mon: { price: 80 } } } };
   assert.equal(canBeBooked(day, week, [], TODAY), true);
   const mondays = ["2027-01-04", "2027-01-11", "2027-01-18", "2027-01-25", "2027-02-01", "2027-02-08", "2027-02-15", "2027-02-22", "2027-03-01", "2027-03-08", "2027-03-15", "2027-03-22", "2027-03-29"];

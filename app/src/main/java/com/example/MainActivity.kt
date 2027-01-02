@@ -45,7 +45,7 @@ class MainActivity : ComponentActivity() {
         // Initialize Google Play In-App Updates safely
         try {
             val manager = InAppUpdateManager(this)
-            manager.checkForAppUpdate(preferImmediate = false)
+            manager.checkForAppUpdate()
             inAppUpdateManager = manager
         } catch (e: Exception) {
             android.util.Log.w("MainActivity", "InAppUpdateManager initialization failed: ${e.message}")
@@ -101,11 +101,11 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         com.example.ui.util.AndroidPlatformActions.detach(this)
-        try {
-            inAppUpdateManager?.onDestroy()
-        } catch (e: Exception) {
-            android.util.Log.w("MainActivity", "InAppUpdateManager.onDestroy warning: ${e.message}")
-        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        inAppUpdateManager?.onStop()
     }
 
     override fun onNewIntent(intent: Intent) {

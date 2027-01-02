@@ -3,8 +3,9 @@
 //   incentive        the incentive program: its 3D section at the top, the link in the menus and in every footer, and the side menu on phones.
 //                    Turn it on only once /refer takes requests (docs/SALES_API.md "Requests to join").
 //   quickCharacter   the button that stays in the corner of a phone's screen. It shows ProHost's character, so it is on only when this names his
-//                    approved picture under public/, e.g. "/img/incentive/character.webp" (square, 192 px). It is off while it is "".
-// Switch:   node scripts/website/home-top.js incentive on        (or off; or: quickCharacter /img/incentive/character.webp, or: quickCharacter off)
+//                    approved picture under public/: "/img/quick-character.webp" (robot 10 with the face approved on 2 Jan 2027;
+//                    made by quick-character.py). It is off while it is "". Without the program its list holds the download alone.
+// Switch:   node scripts/website/home-top.js incentive on        (or off; or: quickCharacter /img/quick-character.webp, or: quickCharacter off)
 // It writes the setting and, through build-seo-pages.js, every generated page (the home pages come from home.js). While a part is
 // off the pages hold nothing of it: no link, no file, no weight. Then run check-home-top.js and commit.
 const fs = require("fs");
@@ -13,7 +14,7 @@ const path = require("path");
 const SETTINGS = path.join(__dirname, "home-top.json");
 const PUB = path.join(__dirname, "..", "..", "public");
 /** Bump with every change to incentive.css, incentive.js, /3d/, quick.css, quick.js or anything in /img/incentive/. */
-const V = "2";
+const V = "5";
 const read = () => JSON.parse(fs.readFileSync(SETTINGS, "utf8"));
 const set = read();
 
@@ -56,7 +57,7 @@ function pieces(ar, links, getApp) {
 </dialog>
 <script src="/incentive.js?v=${V}" defer></script>`,
     quick && `<div class="quick">
-  <button class="quick-btn" type="button" aria-expanded="false" aria-controls="quick-list" aria-label="${w.quick}"><img src="${set.quickCharacter}?v=${V}" alt="" width="64" height="64" loading="lazy"><span class="x">${CROSS}</span></button>
+  <button class="quick-btn" type="button" aria-expanded="false" aria-controls="quick-list" aria-label="${w.quick}"><img src="${set.quickCharacter}?v=${V}" alt="" width="92" height="112" loading="lazy"><span class="x">${CROSS}</span></button>
   <ul class="quick-list" id="quick-list" hidden>${inc ? `<li><a href="${refer(ar, "quick")}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.600 10.600l6.800-4M8.600 13.400l6.800 4"/></svg></i>${w.nav}</a></li>` : ""}<li><a href="/get?utm_source=website&amp;utm_medium=quick&amp;utm_campaign=launch"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></i>${w.download}</a></li></ul>
 </div>
 <script src="/quick.js?v=${V}" defer></script>`].filter(Boolean).join("\n"),

@@ -5,7 +5,7 @@ import { getFirestore } from "firebase-admin/firestore";
 import { createHmac } from "crypto";
 import * as logger from "firebase-functions/logger";
 import { sendEmail } from "../lib/email";
-import { emailVerificationTemplate, esc, UserContext } from "../lib/emailTemplates";
+import { emailLanguage, emailVerificationTemplate, esc, UserContext } from "../lib/emailTemplates";
 import "../lib/admin";
 import { runAs } from "../lib/runtimeIdentity";
 
@@ -57,6 +57,7 @@ export async function sendEmailVerificationInternal(uid: string): Promise<void> 
       fullName: (profileData.fullName as string | undefined)?.trim() || "there",
       email: profileData.email,
       role: (profileData.role ?? "SPECIALIST") as UserContext["role"],
+      lang: emailLanguage(profileData),
     };
     const tpl = emailVerificationTemplate(userCtx, link);
     await sendEmail({ to: profileData.email, ...tpl });

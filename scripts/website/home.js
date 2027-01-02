@@ -7,7 +7,7 @@ const path = require("path");
 const zlib = require("zlib");
 
 /** Cache-busting version of /home.js and everything under /3d/ and /img/3d/; bump it with every change to them. */
-const V = "20270102";
+const V = "20270103";
 const CSS = fs.readFileSync(path.join(__dirname, "home.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s*\n\s*/g, "").replace(/\s{2,}/g, " ");
 /** Where each room's name stands over the still picture of the building, in % of its box: written by site3d/still.js. */
 const PLACES = JSON.parse(fs.readFileSync(path.join(__dirname, "site3d", "places.json"), "utf8"));
@@ -328,7 +328,7 @@ ${top.section ? top.section + "\n" : ""}<section class="hero">
       <nav aria-label="${t("Footer", "روابط أسفل الصفحة")}">
         <a href="${get("footer")}">${t("Get the app", "حمّل التطبيق")}</a><a href="#premium">Premium</a>${top.footer}<a href="#contact">${t("Contact", "تواصل معنا")}</a>
         ${[["/clinic-room-rental", "Clinic rooms", "عيادات"], ["/therapy-room-rental", "Therapy rooms", "غرف علاج"], ["/meeting-room-rental", "Meeting rooms", "قاعات اجتماعات"], ["/office-space-by-the-hour", "Offices", "مكاتب"], ["/list-your-space", "List your space", "اعرض مساحتك"]].map(([href, en, arabic]) => `<a href="${href}"${ar ? ` hreflang="en"` : ""}>${t(en, arabic)}</a>`).join("")}${ar ? `<a href="/" lang="en">English</a>` : `<a href="/ar" lang="ar">العربية</a>`}
-        <a href="${privacy}>${t("Privacy Policy", "سياسة الخصوصية")}</a>${[["/terms", "Terms of Use", "شروط الاستخدام"], ["/terms#premium", "Subscription &amp; cancellation", "الاشتراك والإلغاء"], ["/delete-account", "Delete account", "حذف الحساب"]].map(([href, en, arabic]) => `<a href="${href}"${ar ? ` hreflang="en"` : ""}>${t(en, arabic)}</a>`).join("")}
+        <a href="${privacy}>${t("Privacy Policy", "سياسة الخصوصية")}</a>${[[ar ? "/terms-ar" : "/terms", "Terms of Use", "شروط الاستخدام"], [ar ? "/terms-ar#premium" : "/terms#premium", "Subscription &amp; cancellation", "الاشتراك والإلغاء"], ["/delete-account", "Delete account", "حذف الحساب"]].map(([href, en, arabic]) => `<a href="${href}"${ar && !href.startsWith("/terms-ar") ? ` hreflang="en"` : ""}>${t(en, arabic)}</a>`).join("")}
       </nav>
     </div>
     <div class="copy"><span>© <span id="yr">2027</span> ${t(`ProHost, operated by <span lang="ar" dir="rtl">جورج خليل النجار</span> (Georges Khalil El Najjar)`, `ProHost، يديره جورج خليل النجار`)} · <a href="mailto:admin@pro-host.tech" dir="ltr">admin@pro-host.tech</a></span><span><a href="/academy" rel="nofollow">${t("Academy", "الأكاديمية")}</a> · <a href="/admin" rel="nofollow">${t("Admin", "الإدارة")}</a></span></div>

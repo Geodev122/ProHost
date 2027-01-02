@@ -4,6 +4,8 @@
  * Templates are role- and tier-aware: a UserContext enriches every render.
  */
 
+import { arabicDays } from "./push";
+
 export interface UserContext {
   fullName: string;
   email: string;
@@ -11,7 +13,31 @@ export interface UserContext {
   activeListingCount?: number;
   packageName?: string;        // e.g. "Growth", "Pro", "Enterprise"
   joinedDays?: number;         // days since createdAtMillis
+  /** The app's language of the person who reads it (`emailLanguage`); unknown = the email says it in both languages. */
+  lang?: EmailLanguage;
 }
+
+/**
+ * The language of an email (owner, 2 Jan 2027: both languages, following the app's): the app saves `user_profiles/{uid}.appLanguage`.
+ * Without it (an older app, or nobody signed in yet) the email is written in English and then in Arabic.
+ */
+export type EmailLanguage = "en" | "ar";
+export function emailLanguage(profile: { appLanguage?: unknown } | null | undefined): EmailLanguage | undefined {
+  return profile?.appLanguage === "ar" || profile?.appLanguage === "en" ? profile.appLanguage : undefined;
+}
+
+interface Written { subject: string; body: string; preheader: string }
+
+/** One email from its English and its Arabic text: the reader's language alone, or both when it isn't known. */
+function write(lang: EmailLanguage | undefined, en: Written, ar: Written): { subject: string; html: string } {
+  if (lang === "ar") return { subject: ar.subject, html: layout(ar.subject, ar.body, ar.preheader, undefined, "ar") };
+  if (lang === "en") return { subject: en.subject, html: layout(en.subject, en.body, en.preheader) };
+  const subject = `${en.subject} · ${ar.subject}`;
+  return { subject, html: layout(subject, en.body + rtl(ar.body), en.preheader) };
+}
+
+/** Dates and amounts keep their order inside an Arabic line. */
+const ltr = (text: string): string => `<span dir="ltr">${text}</span>`;
 
 // ─── Base layout ────────────────────────────────────────────────────────────
 
@@ -32,7 +58,9 @@ export function esc(value: unknown): string {
  *                 before the email is opened (50–90 chars ideal).
  * @param why       The footer's line on why this person gets it.
  */
-export function layout(title: string, body: string, preheader = "", why = "You're receiving this because you have a ProHost account."): string {
+export function layout(title: string, body: string, preheader = "", why?: string, lang: EmailLanguage = "en"): string {
+  const ar = lang === "ar";
+  const reason = why ?? (ar ? "تصلك هذه الرسالة لأن لديك حسابًا على ProHost." : "You're receiving this because you have a ProHost account.");
   // Pad preheader with zero-width non-breaking spaces so email clients
   // don't pull in the next visible text into the preview snippet.
   const preheaderHtml = preheader
@@ -41,7 +69,7 @@ export function layout(title: string, body: string, preheader = "", why = "You'r
     : "";
 
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${lang}"${ar ? ' dir="rtl"' : ""}>
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
@@ -92,7 +120,10 @@ export function layout(title: string, body: string, preheader = "", why = "You'r
     .ft p { margin:0 0 4px; font-size:12px; color:#B0A59E; line-height:1.7; }
     .ft a { color:#FF6635; text-decoration:none; }
 
-    /* ── Mobile ── */
+${ar ? `    /* ── Arabic ── */
+    .bd, .card, .notice { direction:rtl; text-align:right; }
+    .notice { border-left:none; border-right:3px solid #FF6635; border-radius:9px 0 0 9px; }
+` : ""}    /* ── Mobile ── */
     @media only screen and (max-width:600px) {
       .outer { padding:0 0 32px; }
       .wrap  { border-radius:0; box-shadow:none; }
@@ -111,24 +142,24 @@ export function layout(title: string, body: string, preheader = "", why = "You'r
       <div class="hd">
         <table role="presentation" cellpadding="0" cellspacing="0" border="0">
           <tr>
-            <td style="vertical-align:middle;padding-right:13px">
+            <td style="vertical-align:middle;padding-${ar ? "left" : "right"}:13px">
               <img src="${LOGO_URL}" alt="ProHost" width="44" height="44"
                    style="display:block;border:0;border-radius:10px"/>
             </td>
             <td style="vertical-align:middle">
               <span class="hd-wordmark">ProHost</span>
-              <div class="hd-sub">Workspace Hosting Platform</div>
+              <div class="hd-sub">${ar ? "منصة لتأجير مساحات العمل" : "Workspace Hosting Platform"}</div>
             </td>
           </tr>
         </table>
       </div>
 
-      <div class="bd">${body}</div>
+      <div class="bd"${ar ? ' dir="rtl" style="text-align:right"' : ""}>${body}</div>
 
       <hr class="div"/>
       <div class="ft">
-        <p>&copy; ${new Date().getFullYear()} ProHost &nbsp;&middot;&nbsp; <a href="https://pro-host.tech">pro-host.tech</a> &nbsp;&middot;&nbsp; <a href="mailto:admin@pro-host.tech">Support</a></p>
-        <p>${why}</p>
+        <p>&copy; ${new Date().getFullYear()} ProHost &nbsp;&middot;&nbsp; <a href="https://pro-host.tech">pro-host.tech</a> &nbsp;&middot;&nbsp; <a href="mailto:admin@pro-host.tech">${ar ? "الدعم" : "Support"}</a></p>
+        <p>${reason}</p>
       </div>
 
     </div>
@@ -140,14 +171,17 @@ export function layout(title: string, body: string, preheader = "", why = "You'r
 // ─── OTP sign-in (legacy 6-digit code flow) ──────────────────────────────────
 
 export function otpSignInTemplate(email: string, code: string, clickUrl: string) {
-  const subject = "Your ProHost sign-in code";
-  const html = layout(subject, `
+  const digits = `<div style="text-align:center;margin:28px 0">
+      <span dir="ltr" style="display:inline-block;font-size:36px;font-weight:800;letter-spacing:10px;color:#111;background:#F5F0EC;padding:16px 28px;border-radius:12px">${code}</span>
+    </div>`;
+  return write(undefined, {
+    subject: "Your ProHost sign-in code",
+    preheader: `Your ProHost sign-in code is ${code}`,
+    body: `
     <h2>Your sign-in code</h2>
     <p>Use the code below to sign in as <strong style="color:#1A1A1A">${esc(email)}</strong>.
        It expires in <strong style="color:#1A1A1A">10 minutes</strong>.</p>
-    <div style="text-align:center;margin:28px 0">
-      <span style="display:inline-block;font-size:36px;font-weight:800;letter-spacing:10px;color:#111;background:#F5F0EC;padding:16px 28px;border-radius:12px">${code}</span>
-    </div>
+    ${digits}
     <div class="cta">
       <a class="btn" href="${clickUrl}">Sign in automatically</a>
     </div>
@@ -155,15 +189,26 @@ export function otpSignInTemplate(email: string, code: string, clickUrl: string)
       <p><strong>Security:</strong> Never share this code. ProHost will never ask for it.</p>
     </div>
     <p class="fine">If you didn't request this, ignore this email. Your account is secure.</p>
-  `, `Your ProHost sign-in code is ${code}`);
-  return { subject, html };
+  `,
+  }, {
+    subject: "رمز تسجيل الدخول إلى ProHost",
+    preheader: `رمز تسجيل الدخول إلى ProHost هو ${code}`,
+    body: `
+    <h2>رمز تسجيل الدخول</h2>
+    <p>استخدم الرمز أعلاه لتسجيل الدخول بالحساب <strong>${esc(email)}</strong>. تنتهي صلاحيته خلال 10 دقائق.
+       لا تشارك هذا الرمز مع أحد؛ لن يطلبه منك ProHost أبدًا.</p>
+    <p class="fine">إذا لم تطلب ذلك فتجاهل هذه الرسالة؛ حسابك بأمان.</p>
+  `,
+  });
 }
 
 // ─── Sign-in link (magic link) ────────────────────────────────────────────────
 
 export function signInLinkTemplate(email: string, link: string) {
-  const subject = "Sign in to ProHost";
-  const html = layout(subject, `
+  return write(undefined, {
+    subject: "Sign in to ProHost",
+    preheader: "Your ProHost sign-in link — tap to open the app",
+    body: `
     <h2>Your sign-in link</h2>
     <p>Tap the button below to sign in as <strong style="color:#1A1A1A">${esc(email)}</strong>.
        This link expires in <strong style="color:#1A1A1A">60 minutes</strong> and works only once.</p>
@@ -175,8 +220,18 @@ export function signInLinkTemplate(email: string, link: string) {
          ProHost will never ask you to forward it.</p>
     </div>
     <p class="fine">If you didn't request this, ignore this email. Your account hasn't been touched.</p>
-  `, "Your ProHost sign-in link — tap to open the app");
-  return { subject, html };
+  `,
+  }, {
+    subject: "تسجيل الدخول إلى ProHost",
+    preheader: "رابط تسجيل الدخول إلى ProHost",
+    body: `
+    <h2>رابط تسجيل الدخول</h2>
+    <p>اضغط الزر لتسجيل الدخول بالحساب <strong>${esc(email)}</strong>. يعمل الرابط مرة واحدة وتنتهي صلاحيته خلال 60 دقيقة.
+       لا تشاركه مع أحد: فهو يفتح حسابك مباشرة.</p>
+    <div class="cta"><a class="btn" href="${link}">سجّل الدخول إلى ProHost</a></div>
+    <p class="fine">إذا لم تطلب ذلك فتجاهل هذه الرسالة؛ لم يتغير شيء في حسابك.</p>
+  `,
+  });
 }
 
 // ─── Password reset / first password (email + password sign-in) ───────────────
@@ -257,29 +312,52 @@ export function salesInviteTemplate(name: string, email: string, link: string) {
 // ─── Email Verification ──────────────────────────────────────────────────────
 
 export function emailVerificationTemplate(ctx: UserContext, verifyUrl: string) {
-  const subject = "Verify your ProHost email address";
-  const html = layout(subject, `
+  const named = ctx.fullName && ctx.fullName !== "there" && ctx.fullName !== "Member";
+  return write(ctx.lang, {
+    subject: "Verify your ProHost email address",
+    preheader: "Confirm your email to activate your ProHost account",
+    body: `
     <h2>Welcome to ProHost, ${esc(ctx.fullName)}!</h2>
     <p>You're almost set. Please confirm your email address to activate your account and start discovering workspaces.</p>
     <div class="cta">
       <a class="btn" href="${verifyUrl}">Verify Email Address</a>
     </div>
     <p class="fine">This link expires in 24 hours. If you didn't create a ProHost account, you can safely ignore this email.</p>
-  `, "Confirm your email to activate your ProHost account");
-  return { subject, html };
+  `,
+  }, {
+    subject: "أكّد بريدك الإلكتروني في ProHost",
+    preheader: "أكّد بريدك لتفعيل حسابك على ProHost",
+    body: `
+    <h2>أهلًا بك في ProHost${named ? `، ${esc(ctx.fullName)}` : ""}!</h2>
+    <p>بقيت خطوة واحدة: أكّد بريدك الإلكتروني لتفعيل حسابك والبدء باستكشاف المساحات.</p>
+    <div class="cta"><a class="btn" href="${verifyUrl}">أكّد البريد الإلكتروني</a></div>
+    <p class="fine">تنتهي صلاحية هذا الرابط خلال 24 ساعة. إذا لم تنشئ حسابًا على ProHost فتجاهل هذه الرسالة.</p>
+  `,
+  });
 }
 
 export function emailVerificationResendTemplate(ctx: UserContext, verifyUrl: string) {
-  const subject = "New verification link — ProHost";
-  const html = layout(subject, `
+  return write(ctx.lang, {
+    subject: "New verification link — ProHost",
+    preheader: "New verification link for your ProHost account",
+    body: `
     <h2>Here's your new verification link</h2>
     <p>Hi ${esc(ctx.fullName)}, your previous link has been invalidated. Use the button below to verify your email address.</p>
     <div class="cta">
       <a class="btn" href="${verifyUrl}">Verify Email Address</a>
     </div>
     <p class="fine">This link expires in 24 hours.</p>
-  `, "New verification link for your ProHost account");
-  return { subject, html };
+  `,
+  }, {
+    subject: "رابط تأكيد جديد من ProHost",
+    preheader: "رابط جديد لتأكيد بريدك على ProHost",
+    body: `
+    <h2>رابط التأكيد الجديد</h2>
+    <p>لم يعد الرابط السابق صالحًا. اضغط الزر لتأكيد بريدك الإلكتروني.</p>
+    <div class="cta"><a class="btn" href="${verifyUrl}">أكّد البريد الإلكتروني</a></div>
+    <p class="fine">تنتهي صلاحية هذا الرابط خلال 24 ساعة.</p>
+  `,
+  });
 }
 
 // ─── Booking Events ──────────────────────────────────────────────────────────
@@ -293,54 +371,83 @@ export interface BookingContext {
   totalUsd: number;
   /** "20 attendees × $8/person (Standard)" for per-attendee bookings. */
   attendeeSummary?: string | null;
+  /** The same in Arabic ("20 مشاركًا × $8 للشخص (Standard)"). */
+  attendeeSummaryAr?: string | null;
   rejectionReason?: string | null;
+  /** The reason as an Arabic reader gets it: a system sentence translated, a person's own words as written. */
+  rejectionReasonAr?: string | null;
 }
 
-function attendeeLine(booking: BookingContext): string {
-  return booking.attendeeSummary ? `<p><strong>Attendees:</strong> ${esc(booking.attendeeSummary)}</p>` : "";
+/** The booking's own lines: place, dates, attendees, amount and, for the host, who asked. */
+function bookingCard(b: BookingContext, lang: EmailLanguage, amount: string, from?: string): string {
+  const ar = lang === "ar";
+  const attendees = ar ? b.attendeeSummaryAr ?? b.attendeeSummary : b.attendeeSummary;
+  const line = (label: string, value: string) => `<p><strong>${label}:</strong> ${value}</p>`;
+  return `<div class="card">
+      ${line(ar ? "المكان" : "Listing", esc(b.listingTitle))}
+      ${line(ar ? "المواعيد" : "Dates", ar ? ltr(esc(b.dateRange)) : esc(b.dateRange))}
+      ${attendees ? line(ar ? "المشاركون" : "Attendees", esc(attendees)) : ""}
+      ${line(amount, ar ? ltr(`$${b.totalUsd.toFixed(2)}`) : `$${b.totalUsd.toFixed(2)}`)}
+      ${from ? line(ar ? "من" : "From", esc(from)) : ""}
+    </div>`;
 }
 
 export function newBookingRequestTemplate(owner: UserContext, booking: BookingContext) {
-  const subject = `New booking request — ${booking.listingTitle}`;
-  const html = layout(subject, `
+  return write(owner.lang, {
+    subject: `New booking request — ${booking.listingTitle}`,
+    preheader: `${esc(booking.specialistName)} wants to book ${esc(booking.listingTitle)}`,
+    body: `
     <h2>New booking request</h2>
     <p><strong>${esc(booking.specialistName)}</strong> has requested to book your space. Review the details and respond in the app.</p>
-    <div class="card">
-      <p><strong>Listing:</strong> ${esc(booking.listingTitle)}</p>
-      <p><strong>Dates:</strong> ${esc(booking.dateRange)}</p>
-      ${attendeeLine(booking)}
-      <p><strong>Quoted amount:</strong> $${booking.totalUsd.toFixed(2)}</p>
-      <p><strong>From:</strong> ${esc(booking.specialistName)}</p>
-    </div>
+    ${bookingCard(booking, "en", "Quoted amount", booking.specialistName)}
     <div class="cta">
       <a class="btn" href="prohost://owner_hub">Review Request</a>
     </div>
-  `, `${esc(booking.specialistName)} wants to book ${esc(booking.listingTitle)}`);
-  return { subject, html };
+  `,
+  }, {
+    subject: `طلب حجز جديد: ${booking.listingTitle}`,
+    preheader: `طلب حجز جديد من ${esc(booking.specialistName)} لمكان ${esc(booking.listingTitle)}`,
+    body: `
+    <h2>طلب حجز جديد</h2>
+    <p>وصلك طلب حجز من <strong>${esc(booking.specialistName)}</strong>. راجع التفاصيل وأجب من التطبيق.</p>
+    ${bookingCard(booking, "ar", "المبلغ المعروض", booking.specialistName)}
+    <div class="cta"><a class="btn" href="prohost://owner_hub">راجع الطلب</a></div>
+  `,
+  });
 }
 
 export function bookingAcceptedTemplate(specialist: UserContext, booking: BookingContext) {
-  const subject = `Booking confirmed — ${booking.listingTitle}`;
-  const html = layout(subject, `
+  return write(specialist.lang, {
+    subject: `Booking confirmed — ${booking.listingTitle}`,
+    preheader: `Your booking at ${esc(booking.listingTitle)} is confirmed`,
+    body: `
     <h2>Your booking is confirmed!</h2>
     <p><strong>${esc(booking.ownerName)}</strong> has accepted your request. See you there.</p>
-    <div class="card">
-      <p><strong>Listing:</strong> ${esc(booking.listingTitle)}</p>
-      <p><strong>Dates:</strong> ${esc(booking.dateRange)}</p>
-      ${attendeeLine(booking)}
-      <p><strong>Total:</strong> $${booking.totalUsd.toFixed(2)}</p>
-    </div>
+    ${bookingCard(booking, "en", "Total")}
     <p>Payment is settled directly with the space owner on arrival.</p>
     <div class="cta">
       <a class="btn" href="prohost://my_bookings">View Booking</a>
     </div>
-  `, `Your booking at ${esc(booking.listingTitle)} is confirmed`);
-  return { subject, html };
+  `,
+  }, {
+    subject: `تأكّد حجزك: ${booking.listingTitle}`,
+    preheader: `تأكّد حجزك في ${esc(booking.listingTitle)}`,
+    body: `
+    <h2>تأكّد حجزك!</h2>
+    <p>وافق <strong>${esc(booking.ownerName)}</strong> على طلبك. نراك هناك.</p>
+    ${bookingCard(booking, "ar", "المجموع")}
+    <p>يُدفع المبلغ مباشرة لصاحب المكان عند الوصول.</p>
+    <div class="cta"><a class="btn" href="prohost://my_bookings">اعرض الحجز</a></div>
+  `,
+  });
 }
 
 export function bookingRejectedTemplate(specialist: UserContext, booking: BookingContext) {
-  const subject = `Booking not available — ${booking.listingTitle}`;
-  const html = layout(subject, `
+  const reasonAr = booking.rejectionReasonAr ?? booking.rejectionReason;
+  return write(specialist.lang, {
+    subject: `Booking not available — ${booking.listingTitle}`,
+    preheader: `Your booking request for ${esc(booking.listingTitle)} wasn't accepted`,
+    body: `
     <h2>Hi ${esc(specialist.fullName)},</h2>
     <p>Unfortunately your booking request for <strong>${esc(booking.listingTitle)}</strong> (${esc(booking.dateRange)}) wasn't accepted this time.</p>
     ${booking.rejectionReason ? `<p><strong>Reason:</strong> ${esc(booking.rejectionReason)}</p>` : ""}
@@ -348,77 +455,156 @@ export function bookingRejectedTemplate(specialist: UserContext, booking: Bookin
     <div class="cta">
       <a class="btn" href="prohost://discovery">Browse More Spaces</a>
     </div>
-  `, `Your booking request for ${esc(booking.listingTitle)} wasn't accepted`);
-  return { subject, html };
+  `,
+  }, {
+    subject: `لم يُقبل طلب الحجز: ${booking.listingTitle}`,
+    preheader: `لم يُقبل طلب حجزك في ${esc(booking.listingTitle)}`,
+    body: `
+    <h2>مرحبًا ${esc(specialist.fullName)}،</h2>
+    <p>نأسف، لم يُقبل هذه المرة طلب حجزك في <strong>${esc(booking.listingTitle)}</strong> (${ltr(esc(booking.dateRange))}).</p>
+    ${reasonAr ? `<p><strong>السبب:</strong> ${esc(reasonAr)}</p>` : ""}
+    <p>في ProHost أماكن أخرى كثيرة قد تناسبك.</p>
+    <div class="cta"><a class="btn" href="prohost://discovery">تصفّح أماكن أخرى</a></div>
+  `,
+  });
 }
 
 export function bookingCancelledTemplate(recipient: UserContext, booking: BookingContext, cancelledByRole: string) {
-  const subject = `Booking cancelled — ${booking.listingTitle}`;
-  const cancellerLabel = cancelledByRole === "owner" ? "the host" : "the specialist";
-  const html = layout(subject, `
+  const byOwner = cancelledByRole === "owner";
+  return write(recipient.lang, {
+    subject: `Booking cancelled — ${booking.listingTitle}`,
+    preheader: `Your ProHost booking for ${esc(booking.listingTitle)} has been cancelled`,
+    body: `
     <h2>Booking cancelled</h2>
-    <p>Your booking for <strong>${esc(booking.listingTitle)}</strong> (${esc(booking.dateRange)}) has been cancelled by ${esc(cancellerLabel)}.</p>
+    <p>Your booking for <strong>${esc(booking.listingTitle)}</strong> (${esc(booking.dateRange)}) has been cancelled by ${byOwner ? "the host" : "the specialist"}.</p>
     <div class="cta">
       <a class="btn" href="prohost://my_bookings">View My Bookings</a>
     </div>
-  `, `Your ProHost booking for ${esc(booking.listingTitle)} has been cancelled`);
-  return { subject, html };
+  `,
+  }, {
+    subject: `أُلغي الحجز: ${booking.listingTitle}`,
+    preheader: `أُلغي حجزك في ${esc(booking.listingTitle)}`,
+    body: `
+    <h2>أُلغي الحجز</h2>
+    <p>ألغى ${byOwner ? "المضيف" : "الأخصائي"} الحجز في <strong>${esc(booking.listingTitle)}</strong> (${ltr(esc(booking.dateRange))}).</p>
+    <div class="cta"><a class="btn" href="prohost://my_bookings">اعرض حجوزاتي</a></div>
+  `,
+  });
 }
 
 // ─── Subscription Events ─────────────────────────────────────────────────────
 
+/** The plan's name (`planLabel`) for an Arabic reader: "Pro Host Yearly (1 listing)" reads "الخطة السنوية (إعلان واحد)". */
+export function planNameAr(planName: string): string {
+  const one = /1 listing/.test(planName) ? " (إعلان واحد)" : "";
+  if (/Monthly/.test(planName)) return `الخطة الشهرية${one}`;
+  if (/Yearly/.test(planName)) return `الخطة السنوية${one}`;
+  return `خطة المضيف${one}`;
+}
+
+/** "إعلان واحد", "إعلانان", "3 إعلانات", "12 إعلانًا". */
+function arabicListings(n: number): string {
+  if (n === 1) return "إعلان واحد ظاهر";
+  if (n === 2) return "إعلانان ظاهران";
+  return n <= 10 ? `${n} إعلانات ظاهرة` : `${n} إعلانًا ظاهرًا`;
+}
+
 export function subscriptionActivatedTemplate(ctx: UserContext, planName: string) {
-  const subject = `Welcome to Pro Host — ${planName} plan activated!`;
-  const listingWord = (ctx.activeListingCount ?? 0) > 0 ? "your listings are live" : "publish your first listing";
-  const html = layout(subject, `
+  const live = (ctx.activeListingCount ?? 0) > 0;
+  return write(ctx.lang, {
+    subject: `Welcome to Pro Host — ${planName} plan activated!`,
+    preheader: `Your ProHost ${esc(planName)} plan is now active`,
+    body: `
     <h2>You're a Pro Host now, ${esc(ctx.fullName)}!</h2>
-    <p>Your <strong>${esc(planName)}</strong> subscription is active. Head to your Owner Hub to ${listingWord}.</p>
+    <p>Your <strong>${esc(planName)}</strong> subscription is active. ${live ? "Your listings are live: head to your Owner Hub to manage them." : "Head to your Owner Hub to publish your first listing."}</p>
     <div class="card">
       <p>As a Pro Host you can create workspace listings, manage bookings, and build your hosting profile.</p>
     </div>
     <div class="cta">
       <a class="btn" href="prohost://owner_hub">Go to Owner Hub</a>
     </div>
-  `, `Your ProHost ${esc(planName)} plan is now active`);
-  return { subject, html };
+  `,
+  }, {
+    subject: "أهلًا بك مضيفًا محترفًا، خطتك فعّالة!",
+    preheader: `${esc(planNameAr(planName))} فعّالة الآن على ProHost`,
+    body: `
+    <h2>أصبحت مضيفًا محترفًا، ${esc(ctx.fullName)}!</h2>
+    <p>اشتراكك في <strong>${esc(planNameAr(planName))}</strong> فعّال. ${live ? "إعلاناتك ظاهرة: افتح صفحة المضيف لإدارتها." : "افتح صفحة المضيف وانشر إعلانك الأول."}</p>
+    <div class="card"><p>كمضيف محترف يمكنك إنشاء الإعلانات وإدارة الحجوزات وبناء ملفك.</p></div>
+    <div class="cta"><a class="btn" href="prohost://owner_hub">افتح صفحة المضيف</a></div>
+  `,
+  });
 }
 
-export function subscriptionRenewedTemplate(ctx: UserContext, planName: string, expiryDate: string) {
-  const subject = `Subscription renewed — ${planName}`;
-  const html = layout(subject, `
+export function subscriptionRenewedTemplate(ctx: UserContext, planName: string, expiry: { en: string; ar: string }) {
+  return write(ctx.lang, {
+    subject: `Subscription renewed — ${planName}`,
+    preheader: `Your ProHost ${esc(planName)} plan has been renewed`,
+    body: `
     <h2>Renewed and ready, ${esc(ctx.fullName)}</h2>
-    <p>Your <strong>${esc(planName)}</strong> subscription has automatically renewed. Your Pro Host access continues through <strong>${expiryDate}</strong>.</p>
-  `, `Your ProHost ${esc(planName)} plan has been renewed`);
-  return { subject, html };
+    <p>Your <strong>${esc(planName)}</strong> subscription has automatically renewed. Your Pro Host access continues through <strong>${expiry.en}</strong>.</p>
+  `,
+  }, {
+    subject: `تجدّد اشتراكك: ${planNameAr(planName)}`,
+    preheader: `تجدّد اشتراكك في ProHost`,
+    body: `
+    <h2>تجدّد اشتراكك، ${esc(ctx.fullName)}</h2>
+    <p>تجدّد اشتراكك في <strong>${esc(planNameAr(planName))}</strong> تلقائيًا. تستمر صلاحياتك كمضيف محترف حتى <strong>${expiry.ar}</strong>.</p>
+  `,
+  });
 }
 
-export function subscriptionExpiringTemplate(ctx: UserContext, planName: string, daysLeft: number, expiryDate: string) {
-  const subject = `Your Pro Host subscription expires in ${daysLeft} day${daysLeft !== 1 ? "s" : ""}`;
-  const html = layout(subject, `
+export function subscriptionExpiringTemplate(ctx: UserContext, planName: string, daysLeft: number, expiry: { en: string; ar: string }) {
+  const days = `${daysLeft} day${daysLeft !== 1 ? "s" : ""}`;
+  const daysAr = arabicDays(daysLeft);
+  const n = ctx.activeListingCount ?? 0;
+  return write(ctx.lang, {
+    subject: `Your Pro Host subscription expires in ${days}`,
+    preheader: `Your ProHost ${esc(planName)} plan expires in ${days}`,
+    body: `
     <h2>Subscription expiring soon</h2>
-    <p>Hi ${esc(ctx.fullName)}, your <strong>${esc(planName)}</strong> plan expires on <strong>${expiryDate}</strong> — ${daysLeft} day${daysLeft !== 1 ? "s" : ""} from now.</p>
+    <p>Hi ${esc(ctx.fullName)}, your <strong>${esc(planName)}</strong> plan expires on <strong>${expiry.en}</strong> — ${days} from now.</p>
     <p>Renew now to keep your listings live and avoid interrupting active bookings.</p>
     <div class="cta">
       <a class="btn" href="prohost://owner_subscriptions">Renew Subscription</a>
     </div>
-    ${(ctx.activeListingCount ?? 0) > 0
-      ? `<p class="fine">You have ${ctx.activeListingCount} active listing${ctx.activeListingCount !== 1 ? "s" : ""}. They'll be hidden if your subscription lapses.</p>`
-      : ""}
-  `, `Your ProHost ${esc(planName)} plan expires in ${daysLeft} day${daysLeft !== 1 ? "s" : ""}`);
-  return { subject, html };
+    ${n > 0 ? `<p class="fine">You have ${n} active listing${n !== 1 ? "s" : ""}. They'll be hidden if your subscription lapses.</p>` : ""}
+  `,
+  }, {
+    subject: `ينتهي اشتراكك كمضيف محترف خلال ${daysAr}`,
+    preheader: `ينتهي اشتراكك في ProHost خلال ${daysAr}`,
+    body: `
+    <h2>اشتراكك ينتهي قريبًا</h2>
+    <p>مرحبًا ${esc(ctx.fullName)}، ينتهي اشتراكك في <strong>${esc(planNameAr(planName))}</strong> في <strong>${expiry.ar}</strong>، أي خلال ${daysAr}.</p>
+    <p>جدّد الآن لتبقى إعلاناتك ظاهرة ولا تتوقف حجوزاتك.</p>
+    <div class="cta"><a class="btn" href="prohost://owner_subscriptions">جدّد الاشتراك</a></div>
+    ${n > 0 ? `<p class="fine">لديك ${arabicListings(n)}. تُخفى إعلاناتك إذا انتهى الاشتراك.</p>` : ""}
+  `,
+  });
 }
 
 export function subscriptionExpiredTemplate(ctx: UserContext) {
-  const subject = "Your Pro Host subscription has ended";
-  const html = layout(subject, `
+  return write(ctx.lang, {
+    subject: "Your Pro Host subscription has ended",
+    preheader: "Renew your ProHost subscription to restore your listings",
+    body: `
     <h2>Subscription ended</h2>
     <p>Hi ${esc(ctx.fullName)}, your Pro Host subscription has expired. Your listings are now hidden from Discovery.</p>
     <p>Renew at any time to restore your listings and Pro Host access instantly.</p>
     <div class="cta">
       <a class="btn" href="prohost://owner_subscriptions">Renew Now</a>
     </div>
-  `, "Renew your ProHost subscription to restore your listings");
-  return { subject, html };
+  `,
+  }, {
+    subject: "انتهى اشتراكك كمضيف محترف",
+    preheader: "جدّد اشتراكك في ProHost لتعود إعلاناتك",
+    body: `
+    <h2>انتهى الاشتراك</h2>
+    <p>مرحبًا ${esc(ctx.fullName)}، انتهى اشتراكك كمضيف محترف، ولم تعد إعلاناتك ظاهرة في البحث.</p>
+    <p>جدّد متى شئت لتعود إعلاناتك وصلاحياتك فورًا.</p>
+    <div class="cta"><a class="btn" href="prohost://owner_subscriptions">جدّد الآن</a></div>
+  `,
+  });
 }
 
 // ─── Inquiry ─────────────────────────────────────────────────────────────────

@@ -19,7 +19,8 @@ import kotlin.math.abs
  * Pure: no clock (callers pass `today`), no platform types.
  *
  * Slot keys: hourly = the start hour ("9"); shift = the shift name ("MORNING"); day = "DAY". A booked slot occupies
- * [startHour, endHour) on its date; two bookings clash when the ranges intersect on one date.
+ * [startHour, endHour) on its date; two bookings clash when the ranges intersect on one date. A shift that ends the next day
+ * (owner, 2 Jan 2027: "20:00 to 02:00") keeps its own date and runs past 24: [20, 26).
  */
 object DateSlots {
     const val MAX_MONTHLY_MONTHS = 12
@@ -55,13 +56,20 @@ object DateSlots {
 
     /**
      * The slots the host offers on [date] (ignores bookings, closed dates and the window). Monthly rooms offer none here.
-     * Never one inside the host's blocked times, nor one that ends at or before its start (nobody can book across midnight).
+     * Never one inside the host's blocked times (the next day's too, for a shift that runs past midnight), nor one with no length.
      */
     fun offeredSlots(pricing: RentalPricingConfig, schedule: SpaceOperatingSchedule, date: String): List<Slot> {
-        val blocked = blockedHours(schedule, weekdayOf(date))
+        val nextDay = IsoDate.addDays(date, 1)?.let(::weekdayOf).orEmpty()
+        val blocked = blockedHours(schedule, weekdayOf(date)) + blockedHours(schedule, nextDay).map { it.first + 24 to it.second + 24 }
         return weeklySlots(pricing, schedule, date)
             .filter { s -> s.startHour < s.endHour && blocked.none { it.first < s.endHour && s.startHour < it.second } }
     }
+
+    /** The end of a shift as an hour of its own date: 20 to 2 ends at 26, two in the morning of the next day. */
+    fun shiftEnd(startHour: Int, endHour: Int): Int = if (endHour < startHour) endHour + 24 else endHour
+
+    /** An hour as a clock shows it: "02:00" for 26 (the next day); "24:00" stays the end of its own day. */
+    fun clock(hour: Int): String = (if (hour > 24) hour - 24 else hour).toString().padStart(2, '0') + ":00"
 
     private fun weeklySlots(pricing: RentalPricingConfig, schedule: SpaceOperatingSchedule, date: String): List<Slot> {
         val day = weekdayOf(date)
@@ -81,7 +89,7 @@ object DateSlots {
                 (sb.distribution[day] ?: emptyList()).mapNotNull { name ->
                     val shift = byName[name] ?: return@mapNotNull null
                     if (shift.isUnavailable || shift.price <= 0.0) return@mapNotNull null
-                    Slot(name, shift.startHour, shift.endHour, name, shift.price)
+                    Slot(name, shift.startHour, shiftEnd(shift.startHour, shift.endHour), name, shift.price)
                 }
             }
             RentalStrategyType.DAY_BASED -> {
@@ -128,6 +136,11 @@ object DateSlots {
         return if (days.isEmpty() || weekdayOf(date).lowercase() in days) listOf(start to end) else emptyList()
     }
 
+    /** The hours a booking holds around [date], in [date]'s own hours: what runs over from the day before is below 0, the next day is 24 and up. */
+    fun heldAround(booking: BookingRequest, date: String): List<Pair<Int, Int>> = (-1..1).flatMap { days ->
+        IsoDate.addDays(date, days)?.let { occupiedOn(booking, it) }.orEmpty().map { it.first + 24 * days to it.second + 24 * days }
+    }
+
     /** Last bookable date for an hourly / shift / day room. */
     fun horizonEnd(today: String, pricing: RentalPricingConfig): String {
         val months = pricing.bookingHorizonMonths?.takeIf { it in 1..24 } ?: DEFAULT_BOOKING_HORIZON_MONTHS
@@ -144,7 +157,7 @@ object DateSlots {
         if (date in closedDates) return DayView(DayState.CLOSED)
         val offered = offeredSlots(pricing, schedule, date)
         if (offered.isEmpty()) return DayView(DayState.NOT_OFFERED)
-        val busy = bookings.flatMap { occupiedOn(it, date) }
+        val busy = bookings.flatMap { heldAround(it, date) }
         return DayView(DayState.OPEN, offered.map { s -> s.copy(taken = busy.any { it.first < s.endHour && s.startHour < it.second }) })
     }
 
@@ -173,8 +186,6 @@ object DateSlots {
         return null
     }
 
-    private fun hh(hour: Int) = hour.toString().padStart(2, '0') + ":00"
-
     /** Consecutive slots of one date merged into ranges: [(date, startHour, endHour)], in date and time order. */
     fun ranges(slots: List<BookedSlot>): List<Triple<String, Int, Int>> {
         val out = ArrayList<Triple<String, Int, Int>>()
@@ -187,7 +198,7 @@ object DateSlots {
     }
 
     /** Stored, language-neutral summary of a dated booking: "2026-11-17 10:00-12:00; 2026-11-19 15:00-16:00". Screens print their own localized form. */
-    fun describe(slots: List<BookedSlot>): String = ranges(slots).joinToString("; ") { (date, start, end) -> "$date ${hh(start)}-${hh(end)}" }
+    fun describe(slots: List<BookedSlot>): String = ranges(slots).joinToString("; ") { (date, start, end) -> "$date ${clock(start)}-${clock(end)}" }
 
     /** A monthly term as text: first day → last day (inclusive), e.g. "2026-12-14 → 2027-01-13". */
     fun describeMonthly(start: String, months: Int): String {
@@ -225,7 +236,8 @@ object DateSlots {
         for (b in bookings) {
             val booked = "Part of that period is already booked."
             if (b.bookedSlots.isNotEmpty()) {
-                if (b.bookedSlots.any { term.first <= it.date && it.date < term.second }) return booked
+                val inTerm = { d: String -> term.first <= d && d < term.second }
+                if (b.bookedSlots.any { inTerm(it.date) || (it.endHour > 24 && inTerm(IsoDate.addDays(it.date, 1).orEmpty())) }) return booked
                 continue
             }
             val dates = b.selectedCalendarDates.filter { ISO_DAY.matches(it) }

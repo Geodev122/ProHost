@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terms of Use - ProHost</title>
+<style>
+    :root {
+      --oxford: #1E293B; --navy: #152EA0; --accent: #E8440A;
+      --bg: #F8F9FA; --card: #FFFFFF; --border: #E2E4E8;
+      --ink: #1E293B; --muted: #5B6472;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0F172A; --card: #1E293B; --border: #334155;
+        --ink: #E2E8F0; --muted: #94A3B8; color-scheme: dark;
+      }
+    }
+    :root[data-theme="dark"] { --bg: #0F172A; --card: #1E293B; --border: #334155; --ink: #E2E8F0; --muted: #94A3B8; color-scheme: dark; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', -apple-system, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.75; -webkit-font-smoothing: antialiased; }
+    h1, h2, h3 { font-family: 'Manrope', sans-serif; letter-spacing: -0.015em; color: var(--oxford); }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) h1,:root:not([data-theme="light"]) h2,:root:not([data-theme="light"]) h3 { color: var(--ink); } }
+    :root[data-theme="dark"] h1, :root[data-theme="dark"] h2, :root[data-theme="dark"] h3 { color: var(--ink); }
+    a { color: var(--navy); text-decoration: underline; }
+    nav.topbar { position: sticky; top: 0; z-index: 100; background: var(--card); border-bottom: 1px solid var(--border); padding: 0.85rem 1.5rem; display: flex; align-items: center; gap: 1rem; }
+    nav.topbar a.home { display: flex; align-items: center; gap: 0.4rem; font-family: 'Manrope', sans-serif; font-weight: 700; text-decoration: none; color: var(--ink); font-size: 0.92rem; }
+    nav.topbar img { height: 28px; width: auto; }
+    nav.topbar span.sep { color: var(--border); font-size: 1.2rem; }
+    nav.topbar span.title { font-size: 0.92rem; color: var(--muted); }
+    .wrap { max-width: 780px; margin: 0 auto; padding: 3.5rem 1.5rem 5rem; }
+    .doc-head { margin-bottom: 2.5rem; padding-bottom: 1.75rem; border-bottom: 1px solid var(--border); }
+    .doc-head h1 { font-size: clamp(1.7rem, 3vw, 2.2rem); margin-bottom: 0.5rem; }
+    .meta { font-size: 0.86rem; color: var(--muted); }
+    h2 { font-size: 1.2rem; font-weight: 700; margin: 2.25rem 0 0.75rem; padding-top: 0.5rem; border-top: 1px solid var(--border); }
+    h3 { font-size: 1rem; font-weight: 700; margin: 1.4rem 0 0.4rem; }
+    p { margin-bottom: 0.9rem; font-size: 0.97rem; }
+    ul { margin: 0.5rem 0 0.9rem 1.5rem; }
+    li { font-size: 0.97rem; margin-bottom: 0.4rem; }
+    .callout { background: var(--card); border: 1px solid var(--border); border-left: 3px solid var(--navy); border-radius: 0.6rem; padding: 1.1rem 1.2rem; margin: 1.2rem 0; }
+    .callout.warn { border-left-color: var(--accent); }
+    .callout p { margin: 0; font-size: 0.93rem; }
+    .caps { font-size: 0.93rem; font-weight: 600; }
+    .contact-box { margin-top: 2rem; background: var(--card); border: 1px solid var(--border); border-radius: 0.9rem; padding: 1.4rem 1.5rem; }
+    .contact-box h3 { margin-top: 0; border-top: none; }
+  </style>
+<style>#arabic { display: none; } #arabic:target { display: block; } #arabic:target ~ #english { display: none; } #arabic ul { margin: 0.5rem 1.5rem 0.9rem 0; } #arabic .callout { border-left: 1px solid var(--border); border-right: 3px solid var(--navy); } #arabic .callout.warn { border-right-color: var(--accent); } #arabic h1, #arabic h2, #arabic h3 { letter-spacing: 0; }</style>
+</head>
+<body>
+<div id="arabic" lang="ar" dir="rtl">
+<div class="wrap">
+    <div class="doc-head">
+      <h1>شـــروط الاستخـــدام</h1>
+      <p class="meta">سارية منذ 1 كانون الثاني 2025 · آخر تحديث: {{PUBLISHED_DATE_AR}} · تشمل تطبيقَي ProHost على أندرويد وiOS وموقع pro-host.tech</p>
+      <p class="meta"><a href="#english" lang="en" hreflang="en" dir="ltr">Read in English</a></p>
+    </div>
+
+    <div class="callout">
+      <p><strong>الرجاء قراءة هذه الشروط بعناية، ومنها الأقسام 11 و12 و13 و17.</strong> بإنشائك حسابًا أو استعمالك أي ميزة في ProHost، توافق على هذه الشروط. وإذا لم توافق، فلا تستعمل المنصة. تسري هذه الشروط على المستخدمين في جميع أنحاء العالم، ويشرح القسم 17 علاقتها بقوانين حماية المستهلك الإلزامية في بلد إقامتك.</p>
+    </div>
+
+    <div class="callout warn">
+      <p><strong>ما الذي تغيّر في {{PUBLISHED_DATE_AR}}:</strong> طريقة إبلاغك بالتغييرات فقط. يتلقى المستخدمون المسجّلون إشعارًا عند إجراء تغيير مهم، بدلًا من إشعار قبله بـ14 يومًا (القسم 18). ويسري ذلك على الجميع ابتداءً من ذلك التاريخ.</p>
+      <p><strong>ما الذي تغيّر في 8 تشرين الثاني 2026:</strong> صار الدخول بالبريد الإلكتروني وكلمة المرور، أو بحساب Google، أو (على iOS) بخدمة Sign in with Apple، بدلًا من رموز SMS؛ وصار بالإمكان شراء Premium من Google Play ومن App Store (القسم 7)؛ وأضفنا قواعد المحتوى والإبلاغ والإشراف (القسم 9)، والمعلومات المطلوبة لمستخدمي الاتحاد الأوروبي (القسم 9.4)، ومساعدنا الآلي (القسم 1.2)، وشروط خرائط Google وشروط Apple (القسم 15)، وقواعد أوضح للحساب وإنهائه. وتسري هذه التغييرات على المستخدمين الحاليين منذ 17 كانون الأول 2026. ولم يتغيّر القسم 17 (القانون الساري وحلّ النزاعات).</p>
+    </div>
+
+    <h2>1. عـــن ProHost</h2>
+    <p>ProHost منصة إلكترونية تتيح للمهنيين المستقلين («الأخصائيين») العثور على مساحات عمل يعرضها أصحاب العقارات ومشغّلوها («المضيفون») وطلب حجزها. يوفّر ProHost التقنية التي تربط الطرفين، من خلال تطبيق أندرويد وتطبيق iOS وموقع pro-host.tech.</p>
+
+    <div class="callout warn">
+      <p><strong>ProHost منصة وسيطة، وليس طرفًا في أي اتفاق إيجار.</strong> يُعقد أي اتفاق إيجار أو ترخيص أو خدمات بين الأخصائي والمضيف وحدهما. لا يملك ProHost أي مساحة معروضة ولا يديرها ولا يشغّلها ولا يتحكم بها، وليس مسؤولًا عن أفعال أي مستخدم أو تقصيره.</p>
+    </div>
+
+    <h3>1.1 مـــن يقـــدّم الخدمـــة</h3>
+    <!--OPERATOR-->
+    <p>يقدّم خدمة ProHost <strong>جورج النجار (Georges El Najjar)</strong>، المعلقة الشمالية، زحلة، البقاع الأوسط، لبنان، ويُشار إليه في هذه الشروط بـ«ProHost» أو «نحن».</p>
+    <p>للأسئلة والإشعارات والشكاوى: <a href="mailto:admin@pro-host.tech">admin@pro-host.tech</a>.</p>
+
+    <h3>1.2 مساعدنـــا الآلـــي</h3>
+    <p>يستعمل ProHost مساعدًا آليًا يعمل بالذكاء الاصطناعي للإجابة عن الأسئلة على حساب ProHost في إنستغرام ورقمه على واتساب وفي التعليقات على منشوراتنا. يخبرك المساعد بأنه مساعد آلي، وقد يخطئ، ولا يقدّم نصيحة قانونية أو طبية أو ضريبية أو مالية، ولا يقدّم عروضًا ملزمة: الأسعار والعروض والأوقات المتاحة المعتمدة هي التي تظهر في التطبيق أو في متجري التطبيقات. يمكنك كتابة STOP في أي وقت لإيقاف الرسائل، أو طلب التحدث مع شخص. الرجاء عدم إرسال بيانات شخصية حساسة في هذه المحادثات. وتشرح <a href="https://pro-host.tech/privacy-ar">سياسة الخصوصية</a> كيف نعالج هذه المحادثات.</p>
+
+    <h2>2. شـــروط الأهليـــة</h2>
+    <ul>
+      <li>يجب أن يكون عمرك 18 عامًا على الأقل، أو سن الرشد القانونية في بلد إقامتك إذا كانت أعلى، لاستعمال ProHost.</li>
+      <li>يجب أن تكون لك الأهلية القانونية لإبرام عقود ملزمة بموجب القانون الساري.</li>
+      <li>يجب أن تقدّم في ملفك الشخصي بيانات صحيحة ورقم واتساب تملكه وتتحكم به، وأن تبقيها محدّثة.</li>
+      <li>يجوز للجهات (الشركات والعيادات والمراكز) أن تسجّل من خلال ممثل مفوّض يقبل هذه الشروط باسم الجهة ويؤكد أن له صلاحية ذلك.</li>
+      <li>يجب ألا تكون موجودًا أو مقيمًا في أي بلد أو منطقة تخضع لحظر تجاري شامل من الأمم المتحدة أو الولايات المتحدة أو الاتحاد الأوروبي أو لبنان، وألا يكون اسمك مدرجًا على أي قائمة سارية للأطراف المقيّدة أو الخاضعة للعقوبات (راجع القسم 14).</li>
+    </ul>
+
+    <h2>3. تسجيـــل الحســـاب</h2>
+    <p>يمكنك إنشاء حساب ببريدك الإلكتروني وكلمة مرور، أو بحسابك على Google، أو على iOS بخدمة Sign in with Apple. لا نرسل رموز SMS ولا نطلبها. تُدخل رقم الواتساب بنفسك ولا يجري التحقق منه برسالة SMS. وتحتاج بعض الخطوات إلى معلومات أكثر في ملفك: طلب الحجز يحتاج إلى صورة شخصية ورقم واتساب، ونشر الإعلان يحتاج أيضًا إلى بلدك ومدينتك.</p>
+    <p>أنت مسؤول عن كل نشاط يجري من حسابك. اختر كلمة مرور قوية وأبقها سرية، ولا تشارك بيانات الدخول، ولا تدع غيرك يستعمل حسابك، ولا تنشئ حسابات باسم آخرين من دون تفويض. وإذا ظننت أن شخصًا آخر يستطيع الدخول إلى حسابك، فأخبرنا من دون تأخير على <a href="mailto:admin@pro-host.tech">admin@pro-host.tech</a>.</p>
+    <p>يمكنك حذف حسابك في أي وقت من داخل التطبيق (الملف الشخصي › حذف الحساب) أو من <a href="https://pro-host.tech/delete-account" dir="ltr">pro-host.tech/delete-account</a>. ولا يؤدي حذف الحساب إلى إلغاء اشتراك اشتريته من Google Play أو App Store (راجع القسم 7.1).</p>
+    <p>يحتفظ ProHost بحق تعليق أو إنهاء الحسابات التي تخالف هذه الشروط، أو التي يُبلَّغ عن سوء سلوك أصحابها، أو التي تظهر عليها علامات احتيال، بحسب تقديرنا وحدنا.</p>
+
+    <h2>4. التزامـــات المضيـــف</h2>
+    <ul>
+      <li>يجب أن تكون كل معلومات الإعلان (العنوان والصور والتجهيزات والأسعار والأوقات المتاحة) صحيحة ومحدّثة.</li>
+      <li>يجب أن يملك المضيف كل التصاريح والتراخيص والتأمينات التي يطلبها قانون مكان المساحة لتأجيرها للاستعمالات المهنية المعلنة.</li>
+      <li>المضيف وحده مسؤول عن التزام المساحة بأنظمة الصحة والسلامة والبناء والتنظيم المدني وسهولة الوصول السارية في مكان وجودها.</li>
+      <li>يجب أن يلتزم المضيف بالحجوزات المؤكدة، أو أن يبلغ الأخصائي من دون تأخير وبمهلة كافية إذا كان الإلغاء لا مفرّ منه.</li>
+      <li>يجب ألا يميّز المضيف ضد الأخصائيين على أساس أي صفة يحميها القانون الساري في مكان وجود المساحة.</li>
+    </ul>
+
+    <h2>5. التزامـــات الأخصائـــي</h2>
+    <ul>
+      <li>يجب أن يستعمل الأخصائي المساحات المستأجرة لأغراض مهنية مشروعة فقط، وبحسب القواعد التي يبلغه إياها المضيف.</li>
+      <li>الأخصائي وحده مسؤول عن حيازة كل التراخيص المهنية والتصاريح والتأمينات والموافقات التنظيمية اللازمة لممارسة مهنته في المكان المستأجر، بموجب قانون ذلك المكان.</li>
+      <li>يجب أن يغادر الأخصائي المكان في وقت الانتهاء المتفق عليه، وأن يتركه بالحالة التي تسلّمه بها، وأن يبلغ عن أي ضرر من دون تأخير.</li>
+      <li>أي خطأ مهني أو إهمال أو مسؤولية تنشأ من نشاط الأخصائي المهني تقع على الأخصائي وحده.</li>
+    </ul>
+
+    <h2>6. اتفاقـــات الإيجـــار</h2>
+    <p>لا ينشئ طلب الحجز على ProHost اتفاق إيجار ملزمًا قانونًا إلى أن يؤكد المضيف الحجز صراحةً داخل المنصة. ويحدّد الطرفان وحدهما أحكام الإيجار ومدته وسعره وقواعده وشروطه، بموجب القانون الساري على هذا النوع من الإيجار في ذلك المكان. وليس ProHost مسؤولًا عن تنفيذ أي اتفاق إيجار أو تفسيره أو الفصل فيه أو في أي نزاع ينشأ منه.</p>
+    <p><strong>الإلغاء.</strong> يجوز للأخصائي سحب طلب الحجز الذي لم يُقبل بعد في أي وقت قبل أن يجيب المضيف. ويجوز لأي من الطرفين إلغاء حجز مقبول من داخل التطبيق باختيار سبب (مثل تعارض في المواعيد، أو العثور على مساحة أخرى، أو الانتقال أو الإقفال، أو مشكلة في حالة المكان، أو اتفاق الطرفين) مع إضافة ملاحظة إذا أراد، ويصل إشعار إلى الطرف الآخر فورًا. والإلغاء في التطبيق ينهي حالة الحجز على المنصة، ولا يقرّر بذاته أي استرداد أو غرامة أو مهلة إشعار بينكما: هذه يحددها ما اتفقت عليه مع الطرف الآخر والقانون الساري على ذلك الاتفاق. ولا يتخذ ProHost أي موقف، وليس له أي دور، في تحديد من يدين لمن وبماذا بعد الإلغاء.</p>
+
+    <h2>7. الرســـوم والمدفوعـــات</h2>
+    <p>لا يتقاضى ProHost حاليًا رسومًا على المعاملات ولا يعالج المدفوعات بين المستخدمين. ويتفق الأخصائي والمضيف مباشرةً خارج المنصة على أي ترتيبات مالية (الإيجار والتأمين والأضرار) ويسوّيانها بينهما. ولا يقدّم ProHost أي تأكيد بشأن الأسعار، وأي سعر معروض يحدده المضيف وحده. وحيث يتقاضى ProHost من المضيف رسم اشتراك أو إعلان مقابل استعمال المنصة نفسها (من خلال Google Play أو App Store)، يكون هذا الرسم منفصلًا عن أي إيجار يُدفع بين المستخدمين ولا علاقة له به، ويخضع لشروط المتجر ولأي سياسة استرداد معلنة وقت الشراء، إضافةً إلى أي حق استرداد للمستهلك لا يمكن التنازل عنه بموجب قانون بلد إقامتك.</p>
+
+    <h3>7.1 اشتـــراك ProHost Premium</h3>
+    <p>تصفّح مساحات العمل وحفظها وطلبها مجاني. أما نشر الإعلانات كمضيف فيحتاج إلى <strong>ProHost Premium</strong>، وهو اشتراك يتجدّد تلقائيًا بخطة شهرية وخطة سنوية، ويُباع فقط من خلال Google Play (أندرويد) وApp Store من Apple ‏(iOS). والمتجر الذي تشتري منه هو البائع المسجّل لعملية الدفع.</p>
+    <ul>
+      <li><strong>السعر والفوترة.</strong> يظهر السعر ومدة الفوترة وأي فترة مجانية أو عرض تمهيدي على شاشة الشراء في المتجر وعلى شاشة ProHost Premium قبل أن تؤكد. ويُخصم المبلغ من حسابك على Google Play أو من حساب Apple ID عند تأكيد الشراء.</li>
+      <li><strong>التجديد التلقائي.</strong> يتجدّد الاشتراك تلقائيًا في نهاية كل مدة بالسعر الساري حينها، ما لم تُلغِه قبل 24 ساعة على الأقل من نهاية المدة الحالية؛ ويخصم المتجر مبلغ التجديد خلال الساعات الـ24 التي تسبق نهاية المدة. وتتحول الفترة المجانية أو فترة الرمز الترويجي إلى اشتراك مدفوع عند انتهائها ما لم تُلغِها قبل ذلك، ويسقط أي جزء لم تستعمله من الفترة المجانية عندما تشتري اشتراكًا. ويبلغك المتجران قبل أي زيادة في السعر بحسب قواعدهما.</li>
+      <li><strong>تغيير الخطة.</strong> يطبّق المتجر قواعده الخاصة بالتغيير. على Google Play، يسري الانتقال من الشهري إلى السنوي فورًا مع احتساب الوقت غير المستعمل، ويسري الانتقال من السنوي إلى الشهري في تاريخ التجديد التالي؛ وعلى App Store تسري قواعد الترقية والتخفيض الخاصة بمجموعة الاشتراك.</li>
+      <li><strong>الإلغاء.</strong> ألغِ في أي وقت من المتجر الذي اشتريت منه: Google Play › الدفعات والاشتراكات › الاشتراكات، أو على iPhone وiPad من الإعدادات › اسمك › الاشتراكات (أو من تطبيق App Store › حسابك › الاشتراكات). ويفتح رابط «إدارة الاشتراك» في التطبيق الصفحة المناسبة. يبقى لك Premium حتى نهاية المدة التي دفعت عنها، ولا نعيد جزءًا من المبلغ عن الوقت غير المستعمل إلا حيث يفرض القانون ذلك. ولا يؤدي حذف حسابك في ProHost إلى إلغاء الاشتراك.</li>
+      <li><strong>الاسترداد.</strong> يتولى المتجر الذي اشتريت منه طلبات الاسترداد بحسب سياسته (Google Play، أو Apple على reportaproblem.apple.com)، إضافةً إلى أي حق استرداد للمستهلك لا يمكن التنازل عنه بموجب قانون بلد إقامتك. ولا يستطيع ProHost نفسه إعادة مبالغ المشتريات من المتجر.</li>
+      <li><strong>اشتراك واحد، متجر واحد.</strong> يُدار الاشتراك فقط في المتجر الذي اشتريته منه. وتعود حالة Premium إلى حسابك في ProHost وتسري على أي جهاز تدخل منه؛ فالرجاء عدم شراء Premium مرتين.</li>
+      <li><strong>عند انتهاء Premium.</strong> إذا انتهى الاشتراك، أو أُلغي وانقضت مدته، أو استُردّ مبلغه، أو عُلّق أو أُوقف بسبب مشكلة في الدفع، يعود حسابك حساب أخصائي مجانيًا وتُخفى إعلاناتك من البحث إلى أن يصبح Premium فعّالًا من جديد. ولا تُحذف إعلاناتك.</li>
+      <li><strong>الخطط التي لم تعد معروضة.</strong> وحده اشتراك ProHost Premium الحالي يمنح صلاحيات المضيف. وأي شراء لخطة أوقفناها يراجعه فريقنا، فإما يفعّله وإما يترك المتجر يعيد المبلغ.</li>
+    </ul>
+
+    <h2>8. السلـــوك الممنـــوع</h2>
+    <p>يُمنع عليك:</p>
+    <ul>
+      <li>نشر إعلانات أو ملفات شخصية كاذبة أو مضلّلة أو احتيالية.</li>
+      <li>استعمال المنصة لأي غرض غير مشروع أو لتسهيل نشاط غير مشروع، بما في ذلك أي نشاط تمنعه قوانين العقوبات وضبط الصادرات المذكورة في القسم 14.</li>
+      <li>مضايقة المستخدمين الآخرين أو تهديدهم أو الإساءة إليهم.</li>
+      <li>محاولة الالتفاف على المنصة (مثل نقل الحجوزات إلى خارجها بعد التواصل الأول لتفادي رسوم مستقبلية).</li>
+      <li>جمع محتوى المنصة آليًا، أو الهندسة العكسية لأنظمتها أو تفكيكها أو مهاجمتها، أو محاولة الوصول من دون تفويض إلى أي حساب أو بيانات.</li>
+      <li>انتحال صفة أي شخص أو جهة، أو تقديم علاقتك بأي شخص أو جهة على غير حقيقتها.</li>
+      <li>رفع محتوى ينتهك حقوق الملكية الفكرية أو الخصوصية أو غيرها من الحقوق القانونية لطرف ثالث.</li>
+      <li>نشر أو إرسال محتوى غير مشروع أو يحض على الكراهية أو تمييزي أو جنسي صريح أو عنيف بلا مبرر أو مسيء للسمعة أو يكشف معلومات خاصة بشخص آخر (راجع القسم 9.2).</li>
+      <li>إساءة استعمال المساعد الآلي، مثل استخراج معلومات أشخاص آخرين أو إرسال رسائل مزعجة أو مهاجمة الخدمة.</li>
+    </ul>
+
+    <h2>9. المحتـــوى والملكيـــة الفكريـــة وإشعـــارات الانتهـــاك</h2>
+    <p>تحتفظ بملكية المحتوى الذي ترفعه (الصور والأوصاف). وبرفعه تمنح ProHost ترخيصًا عالميًا غير حصري ومن دون مقابل لحفظ هذا المحتوى وعرضه وتوزيعه داخل المنصة لأغراض تشغيلها. وتقرّ بأنك تملك كل المحتوى الذي ترفعه أو لديك إذن باستعماله.</p>
+    <p>ProHost وشعاره وهويته التجارية ملكية فكرية لـProHost، ولا يجوز استعمالها من دون إذن خطي.</p>
+    <h3>9.1 الإبـــلاغ عـــن محتـــوى ينتهـــك الحقـــوق</h3>
+    <p>إذا رأيت أن محتوى على ProHost ينتهك حقك في التأليف أو علامتك التجارية أو أي حق ملكية فكرية آخر، فأرسل إشعارًا خطيًا إلى <a href="mailto:admin@pro-host.tech">admin@pro-host.tech</a> يحدد: (أ) المحتوى المعني ومكانه في التطبيق؛ (ب) معلومات التواصل معك؛ (ج) بيانًا بأنك تعتقد بحسن نية أن الاستعمال غير مأذون به؛ (د) بيانًا، تحت طائلة عقوبة شهادة الزور، بأن الإشعار صحيح وبأنك صاحب الحق أو مفوّض بالتصرف باسمه. نراجع الإشعارات الصحيحة، ويجوز لنا إزالة المحتوى المُبلَّغ عنه أو حجبه، وإنهاء حساب المستخدم الذي يتبيّن لنا أنه يكرر الانتهاك. ويجوز للمستخدم الذي أُزيل محتواه إرسال إشعار مضاد إلى العنوان نفسه؛ فنحيله إلى صاحب الشكوى الأصلية، ويجوز لنا إعادة المحتوى إذا لم تُرفع دعوى خلال مدة معقولة.</p>
+    <h3>9.2 معاييـــر المحتـــوى</h3>
+    <p>كل ما تنشره أو ترسله من خلال ProHost (الإعلانات والصور والأوصاف والأسماء والصور الشخصية والرسائل إلينا أو إلى مساعدنا) يجب أن يكون مشروعًا وصادقًا ومحترمًا. ويجب ألا يكون كاذبًا أو مضللًا، أو غير مشروع، أو يحض على الكراهية أو التمييز، أو فيه مضايقة أو تهديد، أو جنسيًا صريحًا، أو عنيفًا بلا مبرر، أو مسيئًا للسمعة، أو احتياليًا، أو مزعجًا، أو متضمنًا معلومات خاصة بشخص آخر من دون إذنه، وألا ينتهك حقوق أحد. ويجب أن تُظهر الإعلانات المساحة الحقيقية والأسعار الحقيقية وحقك الفعلي في تأجيرها. نراجع الإعلانات والبلاغات بمزيج من الفحص الآلي والمراجعة البشرية.</p>
+    <h3>9.3 الإبـــلاغ والحظـــر والإشـــراف</h3>
+    <ul>
+      <li><strong>الإبلاغ.</strong> أخبرنا عن أي إعلان أو ملف شخصي أو سلوك في الحجز أو محتوى يخالف هذه الشروط أو القانون بمراسلة <a href="mailto:admin@pro-host.tech">admin@pro-host.tech</a>، مع رمز ProHost (مثل L-… أو U-…) أو رابط، وما المشكلة؛ ويمكنك أيضًا استعمال خيار الإبلاغ في التطبيق حيث يكون متاحًا. ويمكن تقديم البلاغ من دون حساب.</li>
+      <li><strong>استجابتنا.</strong> نؤكد استلام البلاغات خلال 24 ساعة ونتصرف من دون تأخير غير مبرر: قد نطلب معلومات إضافية، أو ننبّه المستخدم، أو نزيل المحتوى أو نخفيه، أو نحدّ من بعض الميزات، أو نعلّق الحساب أو ننهيه. وفي المخاطر العاجلة على السلامة نتصرف أولًا. والمخالفات المتكررة أو الجسيمة تؤدي إلى إنهاء الحساب.</li>
+      <li><strong>الحظر.</strong> إذا كان مستخدم يزعجك، فاستعمل خيار الحظر حيث يتيحه التطبيق، أو راسلنا فنمنع هذا المستخدم من التواصل معك.</li>
+      <li><strong>الأسباب والاعتراض.</strong> عندما نزيل محتوى أو نقيّد حسابًا بسبب بلاغ أو بعد مراجعتنا، نخبر المستخدم المعني بما قررناه وسببه وكيف يعترض عليه. يمكنك الاعتراض على القرار خلال ستة (6) أشهر بالرد على رسالتنا أو بمراسلة admin@pro-host.tech؛ ويراجعه شخص لم يشارك في القرار الأول.</li>
+    </ul>
+    <h3>9.4 معلومـــات لمستخدمـــي الاتحـــاد الأوروبـــي (قانـــون الخدمـــات الرقميـــة)</h3>
+    <p>بقدر ما تسري اللائحة (EU) 2022/2065 (قانون الخدمات الرقمية) على ProHost: (أ) نقطة الاتصال الوحيدة للمستخدمين ولسلطات الدول الأعضاء في الاتحاد الأوروبي وللمفوضية الأوروبية هي <a href="mailto:admin@pro-host.tech">admin@pro-host.tech</a>، ويمكنك مراسلتنا بالإنكليزية أو العربية؛ (ب) يمكنك إبلاغنا بالبريد عن محتوى تعتبره غير قانوني، مع شرح كافٍ لسبب عدم قانونيته، ومكان المحتوى بدقة (رمزه أو رابطه)، واسمك وبريدك الإلكتروني، وبيان بأنك تعتقد أن البلاغ صحيح وكامل؛ (ج) نرسل إلى مقدّم البلاغ تأكيدًا وقرارنا، ونخبر المستخدمين المعنيين بأسباب أي تقييد؛ (د) يجوز لك اللجوء إلى أي هيئة معتمدة لتسوية النزاعات خارج المحكمة متاحة في الدولة العضو التي تقيم فيها، إضافةً إلى القسم 9.3 وإلى حقك في اللجوء إلى القضاء؛ (هـ) على المضيفين الذين يعرضون مساحات على مستهلكين في الاتحاد الأوروبي بصفتهم تجارًا أن يعطونا اسمهم وعنوانهم وبيانات التواصل معهم ورقم سجلهم التجاري إن وُجد، لنتمكن من عرضها على المستهلكين حيث يفرض القانون ذلك.</p>
+
+    <h2>10. إخـــلاء المسؤوليـــة عـــن الضمانـــات</h2>
+    <div class="callout warn">
+      <p class="caps"><strong>تُقدَّم منصة ProHost «كما هي» و«بحسب توافرها»، من دون أي ضمانات من أي نوع، صريحة كانت أم ضمنية، بما في ذلك على سبيل المثال لا الحصر ضمانات القابلية للتسويق، والملاءمة لغرض معين، وعدم الانتهاك، والدقة، والموثوقية، والتوافر المستمر. ولا يضمن ProHost أن تكون المنصة خالية من الأخطاء أو آمنة أو من دون انقطاع، ولا أن يكون أي إعلان صحيحًا أو آمنًا أو مناسبًا لأي استعمال مهني.</strong></p>
+    </div>
+    <p>لا يستبعد أي نص في هذا القسم ولا يقيّد أي ضمان أو كفالة أو حق لا يجوز قانونًا استبعاده أو تقييده بموجب قانون بلد إقامتك، بما في ذلك أي ضمان قانوني للجودة المقبولة أو الملاءمة للغرض متاح للمستهلكين هناك.</p>
+
+    <h2>11. حـــدود المسؤوليـــة</h2>
+    <div class="callout warn">
+      <p class="caps"><strong>إلى أقصى حد يسمح به القانون الساري، لا يكون ProHost ولا مسؤولوه ولا موظفوه ولا الجهات التابعة له مسؤولين عن أي أضرار غير مباشرة أو عرضية أو خاصة أو تبعية أو عقابية أو تحذيرية تنشأ من استعمالك المنصة أو تتصل به، بما في ذلك من دون حصر: خسارة الإيرادات أو الأرباح، وفقدان البيانات، والإصابات الجسدية، وأضرار الممتلكات، ومطالبات الأخطاء المهنية، والضرر الناشئ من اتفاق إيجار أو نزاع، وتوقف الأعمال، حتى إذا أُبلغوا باحتمال وقوع هذه الأضرار.</strong></p>
+    </div>
+    <p>في البلدان التي لا تسمح باستبعاد المسؤولية كليًا، لا تتجاوز مسؤولية ProHost الإجمالية تجاهك عن كل المطالبات الناشئة من المنصة أو المتصلة بها الأكبر من: (أ) مجموع الرسوم، إن وُجدت، التي دفعتها إلى ProHost خلال الاثني عشر (12) شهرًا السابقة للحدث الذي نشأت منه المطالبة؛ أو (ب) 100 دولار أميركي.</p>
+    <p>لا يحدّ أي نص في هذه الشروط من المسؤولية عن: (1) الوفاة أو الإصابة الجسدية الناجمة عن إهمال جسيم من ProHost؛ (2) الاحتيال أو التضليل الاحتيالي؛ (3) أي مسؤولية لا يجوز استبعادها بموجب القانون الساري؛ (4) أي حق لك كمستهلك بموجب القانون الإلزامي في بلد إقامتك لا يجوز التنازل عنه بعقد (راجع القسم 17.3).</p>
+
+    <h2>12. التعويـــض</h2>
+    <p>توافق على تعويض ProHost ومسؤوليه ومديريه وموظفيه ووكلائه والجهات التابعة له («<strong>أطراف ProHost</strong>») والدفاع عنهم وإبراء ذمتهم من أي مطالبات ودعاوى وطلبات والتزامات وأضرار وخسائر وتكاليف ونفقات (بما في ذلك أتعاب المحاماة المعقولة وتكاليف التحقيق) تنشأ من الآتي أو تتصل به:</p>
+    <ul>
+      <li>استعمالك المنصة أو وصولك إليها؛</li>
+      <li>أي محتوى ترفعه أو ترسله؛</li>
+      <li>مخالفتك هذه الشروط؛</li>
+      <li>أي اتفاق إيجار أو معاملة بينك وبين مستخدم آخر؛</li>
+      <li>أي نشاط مهني يُمارس في مساحة محجوزة، بما في ذلك الأخطاء المهنية والمخالفات التنظيمية والإصابات؛</li>
+      <li>مخالفتك أي قانون أو نظام ساري المفعول، بما في ذلك التزامات العقوبات وضبط الصادرات في القسم 14؛</li>
+      <li>أي ادعاء بأن محتواك أو استعمالك المنصة ينتهك حقوق طرف ثالث أو يستولي عليها.</li>
+    </ul>
+    <p><strong>الإجراءات.</strong> يرسل إليك ProHost من دون تأخير إشعارًا خطيًا بأي مطالبة مشمولة بهذا التعويض، ويقدّم على نفقتك ما هو معقول من التعاون والمعلومات للمساعدة في الدفاع عنها. ويجوز لـProHost، على نفقته، أن يختار تولي الدفاع عن المطالبة وتسويتها بمحامٍ يختاره، وتوافق على التعاون في هذا الدفاع؛ ولا يجوز لك تسوية أي مطالبة بطريقة تقرّ بخطأ على أي من أطراف ProHost أو تفرض عليه التزامًا من دون موافقة خطية مسبقة من ProHost. ويبقى التزام التعويض هذا قائمًا بعد إنهاء حسابك وهذه الشروط، ويسري أينما كنت أو كانت المطالبة، ولا يحدّه إلا ما لا يجوز قانونًا استبعاده بموجب القانون الإلزامي في بلد إقامتك.</p>
+
+    <h2>13. القـــوة القاهـــرة</h2>
+    <p>ليس ProHost مسؤولًا عن أي إخفاق أو تأخير في التنفيذ ينتج من أسباب خارجة عن سيطرته المعقولة، بما في ذلك القضاء والقدر، والكوارث الطبيعية، والحرب، والنزاع المسلح، والاضطرابات الأهلية، والإرهاب، والأوبئة، والقرارات أو العقوبات الحكومية، واضطراب العملة أو النظام المصرفي، وانقطاع الكهرباء أو الاتصالات أو الإنترنت، وتعطّل مزوّد بنية تحتية خارجي (ومنهم Google Firebase وGoogle Play وApp Store من Apple وNetlify وMeta/WhatsApp)، والنزاعات العمالية. ولا يعفيك هذا القسم من التزامات الدفع المترتبة عليك لمستخدم آخر أو لـProHost والمستحقة قبل وقوع الحدث.</p>
+
+    <h2>14. الامتثـــال لضبـــط الصـــادرات والعقوبـــات</h2>
+    <p>تقرّ بأنك لست (أ) موجودًا في بلد أو منطقة تخضع لحظر شامل بموجب قوانين ضبط التجارة أو العقوبات لدى الأمم المتحدة أو الولايات المتحدة أو الاتحاد الأوروبي أو المملكة المتحدة أو لبنان، ولا (ب) مدرجًا على أي قائمة للأطراف المرفوضة أو المقيّدة أو الخاضعة للعقوبات لدى تلك السلطات. وتوافق على عدم استعمال المنصة بما يخالف أي قانون ساري المفعول لضبط الصادرات أو العقوبات. ويجوز لـProHost تعليق حسابك أو إنهاؤه من دون إشعار إذا رأينا لأسباب معقولة أن استعمالك المنصة يخالف هذا القسم.</p>
+
+    <h2>15. خدمـــات الأطـــراف الثالثـــة</h2>
+    <h3>15.1 خدمـــات البنيـــة التحتيـــة والتواصـــل والدفـــع</h3>
+    <p>يستعمل ProHost بنية Google Firebase ‏(Authentication وFirestore وStorage وCloud Functions وCloud Messaging) لتشغيل المنصة، ومزوّد استضافة للموقع. ويخضع استعمالك المنصة أيضًا لـ<a href="https://firebase.google.com/terms" target="_blank" rel="noopener">شروط خدمة Google Firebase</a> و<a href="https://policies.google.com/terms" target="_blank" rel="noopener">شروط خدمة Google</a>. وليس ProHost مسؤولًا عن أي انقطاع أو فقدان بيانات أو حادث أمني يعود إلى بنية هؤلاء المزوّدين.</p>
+    <p>يخضع التواصل عبر واتساب وإنستغرام لشروط Meta وسياسة خصوصيتها. ولا يصل ProHost إلى محتوى محادثاتك على واتساب مع المستخدمين الآخرين ولا يتحكم به. وتخضع المشتريات من Google Play أو App Store لشروط المتجر وسياسة الاسترداد لديه.</p>
+    <h3>15.2 الخرائـــط</h3>
+    <p>تقدّم Google Maps الخرائط في التطبيق. وباستعمالها توافق أيضًا على <a href="https://maps.google.com/help/terms_maps/" target="_blank" rel="noopener">شروط الخدمة الإضافية لخرائط Google وGoogle Earth</a>، وتسري <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">سياسة خصوصية Google</a> على البيانات التي تتلقاها Google. والمواقع والمسافات المعروضة تقريبية فقط.</p>
+    <h3>15.3 مستخدمـــو App Store مـــن Apple ‏(iOS)</h3>
+    <p>إذا نزّلت تطبيق ProHost على iOS، فهذه الشروط هي اتفاقية ترخيص المستخدم النهائي للتطبيق، ويسري الآتي إضافةً إلى باقي الشروط. وهذه الشروط بينك وبين ProHost فقط، وليست مع Apple:</p>
+    <ul>
+      <li><strong>الإقرار.</strong> تقرّ أنت وProHost بأن هذه الاتفاقية معقودة بينك وبين ProHost فقط، وليس مع شركة Apple Inc. («Apple»)؛ وبأن ProHost وحده، لا Apple، مسؤول عن التطبيق ومحتواه.</li>
+      <li><strong>نطاق الترخيص.</strong> يمنحك ProHost ترخيصًا محدودًا غير قابل للتحويل لاستعمال التطبيق على منتجات تحمل علامة Apple تملكها أو تتحكم بها، وبحسب ما تسمح به قواعد الاستعمال في شروط وأحكام خدمات Apple الإعلامية، مع جواز وصول حسابات أخرى مرتبطة بك إلى التطبيق واستعماله من خلال «المشاركة العائلية» أو الشراء بالجملة.</li>
+      <li><strong>الصيانة والدعم.</strong> ProHost وحده، لا Apple، مسؤول عن صيانة التطبيق ودعمه (admin@pro-host.tech). وليس على Apple أي التزام بتقديم خدمات صيانة أو دعم للتطبيق.</li>
+      <li><strong>الضمان.</strong> ProHost وحده مسؤول عن أي ضمانات للمنتج، صريحة كانت أم ضمنية بحكم القانون، بقدر ما لم تُستبعد بشكل صحيح. وإذا لم يستوفِ التطبيق ضمانًا ساريًا، يجوز لك إبلاغ Apple، فتعيد إليك ثمن شراء التطبيق (إن وُجد)؛ وإلى أقصى حد يسمح به القانون، ليس على Apple أي التزام ضمان آخر بشأن التطبيق، ويتحمل ProHost وحده أي مطالبات أو خسائر أو التزامات أو أضرار أو تكاليف أو نفقات أخرى تعود إلى عدم استيفاء أي ضمان.</li>
+      <li><strong>مطالبات المنتج.</strong> ProHost، لا Apple، مسؤول عن معالجة أي مطالبات منك أو من أي طرف ثالث بشأن التطبيق أو حيازتك له أو استعمالك إياه، بما في ذلك مطالبات المسؤولية عن المنتج، وأي ادعاء بأن التطبيق لا يستوفي متطلبًا قانونيًا أو تنظيميًا، والمطالبات بموجب قوانين حماية المستهلك أو الخصوصية أو ما يماثلها.</li>
+      <li><strong>مطالبات الملكية الفكرية.</strong> إذا ادعى طرف ثالث أن التطبيق أو حيازتك له واستعمالك إياه ينتهك حقوق ملكيته الفكرية، يكون ProHost وحده، لا Apple، مسؤولًا عن التحقيق في الادعاء والدفاع عنه وتسويته وإنهائه.</li>
+      <li><strong>الامتثال القانوني.</strong> تقرّ وتضمن أنك لست موجودًا في بلد يخضع لحظر من حكومة الولايات المتحدة أو صنّفته حكومة الولايات المتحدة بلدًا «داعمًا للإرهاب»، وأنك لست مدرجًا على أي قائمة للأطراف المحظورة أو المقيّدة لدى حكومة الولايات المتحدة.</li>
+      <li><strong>التواصل مع المطوّر.</strong> يمكن إرسال الأسئلة أو الشكاوى أو المطالبات بشأن التطبيق إلى ProHost على <a href="mailto:admin@pro-host.tech">admin@pro-host.tech</a><!--OPERATOR-APPLE-->، أو إلى جورج النجار (Georges El Najjar)، المعلقة الشمالية، زحلة، البقاع الأوسط، لبنان، هاتف <span dir="ltr">+961 78 885 080</span>.</li>
+      <li><strong>شروط الأطراف الثالثة.</strong> يجب أن تلتزم باتفاقيات الأطراف الثالثة السارية عند استعمال التطبيق، مثل اتفاقية خدمة البيانات اللاسلكية وشروط خدمات Apple الإعلامية.</li>
+      <li><strong>الطرف الثالث المستفيد.</strong> Apple وشركاتها التابعة أطراف ثالثة مستفيدة من هذه الاتفاقية، وبقبولك إياها يكون لـApple الحق (وتُعدّ قد قبلت هذا الحق) في إنفاذها تجاهك بصفتها طرفًا ثالثًا مستفيدًا.</li>
+    </ul>
+    <p>حيث تتعارض شروط Apple للتطبيقات المرخّصة مع هذه الشروط في المسائل المذكورة أعلاه، تسود شروط Apple في تلك المسائل.</p>
+
+    <h2>16. الإنهـــاء</h2>
+    <p>يجوز لك حذف حسابك في أي وقت من داخل التطبيق (الملف الشخصي › حذف الحساب) أو بمراسلتنا. ويجوز لـProHost تعليق حسابك أو إنهاؤه نهائيًا في أي وقت، بإشعار أو من دونه، بسبب مخالفة هذه الشروط أو عدم النشاط أو لأي سبب بحسب تقديرنا، مع مراعاة أي مهلة إشعار يفرضها القانون الإلزامي في بلدك. وعند الإنهاء يتوقف وصولك إلى المنصة فورًا. ويُلغى الاشتراك من المتجر الذي اشتريته منه (القسم 7.1). وتبقى الأقسام 9.1 (بشأن المحتوى المرفوع سابقًا) و10 و11 و12 و14 و17 سارية بعد الإنهاء.</p>
+
+    <h2>17. القانـــون الســـاري وحقوقـــك المحليـــة وحـــلّ النزاعـــات</h2>
+    <h3>17.1 القانـــون الســـاري</h3>
+    <p>تخضع هذه الشروط، وأي نزاع أو مطالبة تنشأ منها أو من موضوعها أو تتصل بهما، لقوانين الجمهورية اللبنانية، من دون اعتبار لقواعد تنازع القوانين فيها.</p>
+    <h3>17.2 الحـــلّ الـــودّي والتحكيـــم</h3>
+    <p>قبل تقديم أي مطالبة، توافق على التواصل معنا أولًا على <a href="mailto:admin@pro-host.tech">admin@pro-host.tech</a> ومحاولة حل النزاع وديًا وبحسن نية لمدة ثلاثين (30) يومًا على الأقل. وإذا لم يُحلّ، يُفصل في أي نزاع نهائيًا وحصريًا بتحكيم ملزم على أساس فردي، لا أمام المحاكم، باستثناء أنه يجوز لأي من الطرفين رفع دعوى فردية أمام محكمة مختصة بالمطالبات الصغيرة، ويجوز لأي منهما طلب تدبير عاجل أو إنصاف آخر من محكمة مختصة لمنع انتهاك فعلي أو مهدِّد لحقوق الملكية الفكرية أو السرية لأحد الطرفين أو الاستيلاء عليها أو مخالفتها. وما لم تتفق أنت وProHost على غير ذلك، يجري التحكيم في بيروت، لبنان، باللغة الإنكليزية، أمام محكّم منفرد، بموجب قواعد هيئة تحكيم دولية معترف بها سارية حينها. ويتحمل كل طرف تكاليفه في التحكيم، ما لم يقرر المحكّم غير ذلك. <strong>تتنازل أنت وProHost كلٌّ عن أي حق في المحاكمة أمام هيئة محلفين وفي المشاركة في دعوى جماعية أو موحّدة أو تمثيلية.</strong></p>
+    <h3>17.3 حقوقـــك الإلزاميـــة المحليـــة لا تتأثـــر</h3>
+    <p>يعمل ProHost في جميع أنحاء العالم، ولا يُقصد بالقسمين 17.1 و17.2 حرمانك، ولا يحرمانك، من أي حماية لا يجوز لك قانونًا التنازل عنها بموجب القانون الإلزامي في بلد أو ولاية إقامتك المعتادة، بما في ذلك من دون حصر: حقك كمستهلك في الاتحاد الأوروبي أو المملكة المتحدة في الاستناد إلى أحكام حماية المستهلك الإلزامية في بلد إقامتك ورفع الدعاوى أمام محاكم ذلك البلد بموجب اللائحة (EU) رقم 1215/2012 أو الأحكام البريطانية المماثلة؛ وحقوقك كمستهلك في أستراليا بموجب قانون المستهلك الأسترالي؛ وحقوقك كمستهلك في كاليفورنيا أو ولاية أميركية أخرى بموجب قانون حماية المستهلك أو التحكيم الساري فيها. وحيث يجعل القانون الإلزامي التحكيم أو التنازل عن الدعوى الجماعية في القسم 17.2 غير قابل للإنفاذ تجاهك، لا يسري ذلك النص عليك، ويُنظر في النزاع أمام المحاكم المختصة التي يحددها ذلك القانون، وإلا فأمام محاكم بيروت، لبنان، بموجب القسم 17.1.</p>
+    <h3>17.4 التدابيـــر العاجلـــة</h3>
+    <p>لا يمنع أي نص في هذا القسم أيًا من الطرفين من طلب تدبير عاجل أو إنصاف آخر من محكمة مختصة.</p>
+
+    <h2>18. تعديـــل هـــذه الشـــروط</h2>
+    <p>يجوز لنا تعديل هذه الشروط في أي وقت. عند إجراء تغيير مهم، نبلغ المستخدمين المسجّلين بإشعار داخل التطبيق أو بالبريد وقت إجراء التغيير. ويظهر تاريخ آخر تعديل في أعلى هذه الصفحة، وتسري الشروط المعدّلة ابتداءً من ذلك التاريخ. وحيث يطلب القانون أكثر، نلتزم به: إذا كان التغيير يحتاج إلى موافقتك الصريحة، فلا يسري عليك إلا بعد أن توافق؛ وإذا كان قانون بلدك يفرض مهلة إشعار أطول، فستحصل عليها. وفي ما عدا ذلك، يُعدّ استمرارك في استعمال المنصة بعد ذلك التاريخ قبولًا بالشروط المعدّلة؛ وإذا لم توافق على تغيير، يمكنك التوقف عن استعمال المنصة وحذف حسابك في أي وقت. تسري التغييرات المؤرّخة في {{PUBLISHED_DATE_AR}} على جميع المستخدمين ابتداءً من ذلك التاريخ.</p>
+
+    <h2>19. أحكـــام عامـــة</h2>
+    <ul>
+      <li><strong>كامل الاتفاق:</strong> تشكّل هذه الشروط مع سياسة الخصوصية كامل الاتفاق بينك وبين ProHost بشأن المنصة.</li>
+      <li><strong>استقلال الأحكام:</strong> إذا تبيّن أن أي حكم غير قابل للإنفاذ في بلدك، يُفصل بالنسبة إلى ذلك البلد فقط وبأدنى قدر لازم، وتبقى باقي الأحكام سارية بالكامل.</li>
+      <li><strong>عدم التنازل:</strong> عدم إنفاذ ProHost أي حكم لا يُعدّ تنازلًا عن إنفاذه مستقبلًا.</li>
+      <li><strong>منع التحويل:</strong> لا يجوز لك تحويل حقوقك أو التزاماتك بموجب هذه الشروط من دون موافقة خطية من ProHost؛ ويجوز لـProHost تحويل هذه الشروط في إطار اندماج أو استحواذ أو بيع أصول، أو بحكم القانون، من دون أن يقيّد ذلك أي حق لك بموجب القانون الإلزامي.</li>
+      <li><strong>اللغة:</strong> تُقدَّم هذه الشروط باللغة الإنكليزية. وأي ترجمة، ومنها هذه الصفحة، هي للتسهيل فقط؛ وتسود النسخة <a href="#english" hreflang="en">الإنكليزية</a> عند التعارض، إلا حيث يفرض القانون المحلي الإلزامي أن تسود النسخة باللغة المحلية.</li>
+    </ul>
+
+    <div class="contact-box">
+      <h3>للتواصـــل</h3>
+      <p>للأسئلة عن هذه الشروط:</p>
+      <ul>
+        <li>البريد: <a href="mailto:admin@pro-host.tech">admin@pro-host.tech</a></li>
+        <li>الموقع: <a href="https://pro-host.tech" dir="ltr">pro-host.tech</a></li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+<div id="english">
+<div class="wrap">
+    <div class="doc-head">
+      <h1>Terms of Use</h1>
+      <p class="meta">Effective date: 1 January 2025 · Last updated: {{PUBLISHED_DATE}} · Applies to the ProHost apps for Android and iOS and to pro-host.tech</p>
+      <p class="meta"><a href="#arabic" lang="ar" hreflang="ar">اقرأها بالعربية</a></p>
+    </div>
+
+    <div class="callout">
+      <p><strong>Please read carefully, including Sections 11, 12, 13 and 17.</strong> By creating an account or using any feature of ProHost, you agree to these Terms. If you do not agree, do not use the platform. These Terms apply to users worldwide; Section 17 explains how they interact with the mandatory consumer-protection laws of your own country of residence.</p>
+    </div>
+
+    <div class="callout warn">
+      <p><strong>What changed on {{PUBLISHED_DATE}}:</strong> only how we tell you about changes. Registered users get a notice when an important change is made, in place of 14 days before it (Section 18). This applies to everyone from that date.</p>
+      <p><strong>What changed on 8 November 2026:</strong> sign-in now uses email and password, Google or (on iOS) Sign in with Apple, instead of SMS codes; Premium can be bought on Google Play and on the Apple App Store (Section 7); we added content rules, reporting and moderation (Section 9), information required for EU users (Section 9.4), our automated assistant (Section 1.2), Google Maps and Apple terms (Section 15) and clearer account and termination rules. These changes have applied to existing users since 17 December 2026. Section 17 (governing law and dispute resolution) is unchanged.</p>
+    </div>
+
+    <h2>1. About ProHost</h2>
+    <p>ProHost is an online marketplace platform that enables independent professionals ("Specialists") to discover and request workspace subdivisions listed by property owners and operators ("Pro Hosts"). ProHost provides the technology connecting both sides of the market, through our Android app, our iOS app and the website pro-host.tech.</p>
+
+    <div class="callout warn">
+      <p><strong>ProHost is a platform intermediary, not a party to any rental agreement.</strong> Any rental, licence or services arrangement is entered into solely between the Specialist and the Pro Host. ProHost does not own, manage, operate or control any listed space, and is not responsible for acts or omissions of any user.</p>
+    </div>
+
+    <h3>1.1 Who provides the service</h3>
+    <!--OPERATOR-->
+    <p>The ProHost service is provided by <strong>Georges El Najjar</strong>, Maalaka North, Zahle, Central Bekaa, Lebanon (المعلقة الشمالية، زحلة، البقاع الأوسط، لبنان), referred to in these Terms as "ProHost", "we" or "us".</p>
+    <p>Contact for questions, notices and complaints: <a href="mailto:admin@pro-host.tech">admin@pro-host.tech</a>.</p>
+
+    <h3>1.2 Our automated assistant</h3>
+    <p>ProHost uses an automated AI assistant to answer questions on ProHost's Instagram account and WhatsApp number and in comments on our posts. The assistant tells you that it is an AI assistant, can make mistakes, does not give legal, medical, tax or financial advice, and does not make binding offers: prices, offers and availability shown in the app or by the app stores are the ones that apply. You can type STOP at any time to stop messages, or ask for a person. Please do not send sensitive personal data in these chats. How we process these conversations is described in the <a href="https://pro-host.tech/privacy">Privacy Policy</a>.</p>
+
+    <h2>2. Eligibility</h2>
+    <ul>
+      <li>You must be at least 18 years of age, or the age of legal majority in your country of residence if higher, to use ProHost.</li>
+      <li>You must have the legal capacity to enter into binding contracts under applicable law.</li>
+      <li>You must give accurate profile details and a WhatsApp number that you own and control, and keep them up to date.</li>
+      <li>Entities (companies, clinics, practices) may register through an authorised representative who accepts these Terms on behalf of the entity and confirms they have authority to do so.</li>
+      <li>You must not be located in, or a resident of, any country or region subject to a comprehensive trade embargo by the United Nations, the United States, the European Union or Lebanon, and must not be listed on any applicable restricted-party or sanctions list (see Section 14).</li>
+    </ul>
+
+    <h2>3. Account Registration</h2>
+    <p>You can create an account with your email address and a password, with your Google account or, on iOS, with Sign in with Apple. We do not send or require SMS codes. Your WhatsApp number is entered by you and is not verified by SMS. Some actions need more of your profile: requesting a booking needs a profile photo and a WhatsApp number; publishing a listing also needs your country and city.</p>
+    <p>You are responsible for all activity that occurs under your account. Choose a strong password, keep it confidential, and do not share your account credentials, let others use your account, or create accounts on behalf of others without authorisation. Tell us promptly at <a href="mailto:admin@pro-host.tech">admin@pro-host.tech</a> if you think someone else has access to your account.</p>
+    <p>You can delete your account at any time in the app (Profile › Delete Account) or on <a href="https://pro-host.tech/delete-account">pro-host.tech/delete-account</a>. Deleting your account does not cancel a subscription you bought from Google Play or the App Store (see Section 7.1).</p>
+    <p>ProHost reserves the right to suspend or terminate accounts that violate these Terms, that are reported for misconduct, or that show signs of fraud, at our sole discretion.</p>
+
+    <h2>4. Pro Host Obligations</h2>
+    <ul>
+      <li>All listing information (address, photos, amenities, pricing, availability) must be accurate and kept up to date.</li>
+      <li>Pro Hosts must hold all necessary permits, licences and insurance required under the law of the space's location to rent the listed premises for the advertised professional uses.</li>
+      <li>Pro Hosts are solely responsible for ensuring the workspace complies with applicable health, safety, building, zoning, and accessibility regulations in the jurisdiction where the space is located.</li>
+      <li>Pro Hosts must honour confirmed bookings or notify the Specialist promptly with adequate notice if cancellation is unavoidable.</li>
+      <li>Pro Hosts must not discriminate against Specialists on the basis of any characteristic protected under applicable law in the jurisdiction where the space is located.</li>
+    </ul>
+
+    <h2>5. Specialist Obligations</h2>
+    <ul>
+      <li>Specialists must use rented spaces only for lawful professional purposes and in accordance with any rules communicated by the Pro Host.</li>
+      <li>Specialists are solely responsible for holding all professional licences, permits, insurance and regulatory approvals required to practise their profession at the rented location, under the law of that location.</li>
+      <li>Specialists must vacate the premises at the agreed end time, leave them in the condition received, and report damage promptly.</li>
+      <li>Any professional malpractice, negligence or liability arising from a Specialist's professional activities is the Specialist's sole responsibility.</li>
+    </ul>
+
+    <h2>6. Rental Agreements</h2>
+    <p>A booking request on ProHost does not create a legally binding rental agreement until the Pro Host expressly confirms the booking within the platform. The terms, duration, price, rules and conditions of the rental are determined solely by the parties, under the law applicable to a rental of that kind at that location. ProHost is not responsible for enforcing, interpreting or adjudicating any rental agreement or dispute arising from one.</p>
+    <p><strong>Cancelling.</strong> A booking request that has not yet been accepted may be withdrawn by the Specialist at any time before the Pro Host responds. Either party may cancel a booking that has already been accepted in the app by choosing a reason (for example schedule conflict, an alternative space found, relocation or closure, a property condition issue, or mutual agreement) and, optionally, adding a note; the other party is notified immediately. Cancelling in the app ends the booking's status on the platform. It does not by itself decide any refund, penalty or notice period between you, which depend on what you agreed with the other party and the law that applies to that arrangement; ProHost takes no position on, and has no role in deciding, who owes what to whom after a cancellation.</p>
+
+    <h2>7. Fees and Payments</h2>
+    <p>ProHost currently does not charge transaction fees or process payments between users. Any financial arrangements (rent, deposits, damages) are negotiated and settled directly between the Specialist and the Pro Host outside the platform. ProHost makes no representation about pricing, and any price shown is set unilaterally by the Pro Host. Where ProHost charges a Pro Host a subscription or listing fee for use of the platform itself (through Google Play or the Apple App Store), that fee is separate from, and unrelated to, any rent paid between users, and is subject to the store's own terms and any refund policy stated at the time of purchase, together with any non-waivable consumer refund right under the law of your country of residence.</p>
+
+    <h3 id="premium">7.1 ProHost Premium subscription</h3>
+    <p>Browsing, saving and requesting workspaces is free. Publishing workspace listings as a Pro Host requires <strong>ProHost Premium</strong>, an auto-renewing subscription with a monthly and a yearly plan, sold only through Google Play (Android) and the Apple App Store (iOS). The store you buy from is your seller of record for the payment.</p>
+    <ul>
+      <li><strong>Price and billing.</strong> The price, billing period and any free trial or introductory offer are shown on the store's purchase screen and on the ProHost Premium screen before you confirm. Payment is charged to your Google Play account or your Apple ID account at confirmation of purchase.</li>
+      <li><strong>Automatic renewal.</strong> The subscription renews automatically at the end of each period at the then-current price unless you cancel at least 24 hours before the end of the current period; the store charges the renewal within 24 hours before the period ends. A free trial or promo-code period converts to a paid subscription at its end unless you cancel before it ends, and any unused part of a free trial is forfeited when you buy a subscription. The stores notify you before any price increase as they require.</li>
+      <li><strong>Switching plans.</strong> The store applies its own switching rules. On Google Play, moving from monthly to yearly takes effect immediately with credit for unused time and moving from yearly to monthly takes effect at your next renewal date; on the App Store the upgrade and downgrade rules of the subscription group apply.</li>
+      <li><strong>Cancelling.</strong> Cancel at any time in the store where you bought it: Google Play › Payments &amp; subscriptions › Subscriptions, or on iPhone/iPad Settings › your name › Subscriptions (or in the App Store app › your account › Subscriptions). The "Manage subscription" link in the app opens the right page. You keep Premium until the end of the period you have paid for; we do not provide partial refunds for unused time except where required by law. Deleting your ProHost account does not cancel the subscription.</li>
+      <li><strong>Refunds.</strong> Refunds are handled by the store you bought from under its refund policy (Google Play, or Apple at reportaproblem.apple.com), together with any non-waivable consumer refund right under the law of your country of residence. ProHost cannot refund store purchases itself.</li>
+      <li><strong>One subscription, one store.</strong> A subscription is managed only in the store where you bought it. Premium status belongs to your ProHost account and applies on any device where you sign in; please do not buy Premium twice.</li>
+      <li><strong>When Premium ends.</strong> If the subscription expires, is cancelled and runs out, is refunded, or is on hold or paused because of a payment problem, your account returns to a free Specialist account and your listings are hidden from search until Premium is active again. Your listings are not deleted.</li>
+      <li><strong>Plans no longer offered.</strong> Only the current ProHost Premium subscription grants Pro Host access. A purchase of a plan we have retired is reviewed by our team, which either activates it or lets the store refund it.</li>
+    </ul>
+
+    <h2>8. Prohibited Conduct</h2>
+    <p>You must not:</p>
+    <ul>
+      <li>Post false, misleading, or fraudulent listings or profiles.</li>
+      <li>Use the platform for any unlawful purpose or to facilitate unlawful activity, including any activity prohibited by the sanctions and export-control laws described in Section 14.</li>
+      <li>Harass, threaten or abuse other users.</li>
+      <li>Attempt to circumvent the platform (e.g. taking bookings off-platform after initial contact to avoid future fees).</li>
+      <li>Scrape, reverse-engineer, decompile, or attack the platform's systems, or attempt to gain unauthorised access to any account or data.</li>
+      <li>Impersonate any person or entity, or misrepresent your affiliation with any person or entity.</li>
+      <li>Upload content that infringes a third party's intellectual property, privacy, or other legal rights.</li>
+      <li>Post or send content that is unlawful, hateful, discriminatory, sexually explicit, gratuitously violent, defamatory or that exposes another person's private information (see Section 9.2).</li>
+      <li>Misuse the automated assistant, for example to extract other people's information, to send spam, or to attack the service.</li>
+    </ul>
+
+    <h2>9. Content, Intellectual Property, and Infringement Notices</h2>
+    <p>You retain ownership of content (photos, descriptions) you upload. By uploading content, you grant ProHost a worldwide, royalty-free, non-exclusive licence to store, display and distribute that content within the platform for operational purposes. You represent that you own or have permission to use all content you upload.</p>
+    <p>ProHost, its logo and branding are the intellectual property of ProHost and may not be used without written permission.</p>
+    <h3>9.1 Reporting Infringing Content</h3>
+    <p>If you believe content on ProHost infringes your copyright, trademark, or other intellectual property right, send a written notice to <a href="mailto:admin@pro-host.tech">admin@pro-host.tech</a> identifying: (a) the specific content and its location in the app; (b) your contact information; (c) a statement that you have a good-faith belief the use is unauthorised; and (d) a statement, under penalty of perjury, that the notice is accurate and that you are the rights holder or authorised to act on their behalf. We will review valid notices and may remove or disable access to the reported content, and may terminate the account of a user we determine to be a repeat infringer. A user whose content is removed may submit a counter-notice to the same address; we will forward it to the original complainant and may reinstate the content if no legal action is filed within a reasonable time.</p>
+    <h3>9.2 Content Standards</h3>
+    <p>Everything you publish or send through ProHost (listings, photos, descriptions, names, profile pictures and messages to us or our assistant) must be lawful, truthful and respectful. It must not be false or misleading, unlawful, hateful or discriminatory, harassing or threatening, sexually explicit, gratuitously violent, defamatory, fraudulent, spam, or contain another person's private information without permission, and it must not infringe anyone's rights. Listings must show the real space, real prices and your real right to rent it out. We check listings and reports using a mix of automated checks and human review.</p>
+    <h3>9.3 Reporting, Blocking and Moderation</h3>
+    <ul>
+      <li><strong>Report.</strong> Tell us about any listing, profile, booking behaviour or content that breaks these Terms or the law by emailing <a href="mailto:admin@pro-host.tech">admin@pro-host.tech</a> with the ProHost code (for example L-… or U-…) or a link, and what is wrong; you can also use the report option in the app where it is offered. Reports can be made without an account.</li>
+      <li><strong>Our response.</strong> We acknowledge reports within 24 hours and act without undue delay: we may ask for more information, warn the user, remove or hide content, limit features, or suspend or terminate an account. For urgent risks to safety we act first. Repeat or serious violations lead to termination.</li>
+      <li><strong>Blocking.</strong> If a user is bothering you, use the Block option where the app offers it, or ask us by email and we will prevent that user from contacting you.</li>
+      <li><strong>Reasons and appeals.</strong> When we remove content or restrict an account because of a report or our own review, we tell the affected user what we decided and why, and how to contest it. You may contest a decision within six (6) months by replying to our message or writing to admin@pro-host.tech; a person who was not involved in the first decision reviews it.</li>
+    </ul>
+    <h3>9.4 Information for Users in the European Union (Digital Services Act)</h3>
+    <p>To the extent Regulation (EU) 2022/2065 (the Digital Services Act) applies to ProHost: (a) our single point of contact for users and for authorities of EU Member States and the European Commission is <a href="mailto:admin@pro-host.tech">admin@pro-host.tech</a>, and you may write to us in English or Arabic; (b) you can notify us of content you consider illegal by email with a sufficiently substantiated explanation of why it is illegal, the exact location of the content (its code or link), your name and email address, and a statement that you believe the notice is accurate and complete; (c) we send the notifier a confirmation and our decision, and we tell affected users the reasons for any restriction; (d) you may use any certified out-of-court dispute settlement body available in your Member State, in addition to Section 9.3 and your right to go to court; and (e) Pro Hosts who offer spaces to consumers in the EU as traders must give us their name, address, contact details and, where they have one, their trade register number, so that we can show them to consumers where the law requires.</p>
+
+    <h2>10. Disclaimer of Warranties</h2>
+    <div class="callout warn">
+      <p class="caps">THE PROHOST PLATFORM IS PROVIDED "AS IS" AND "AS AVAILABLE" WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, NON-INFRINGEMENT, ACCURACY, RELIABILITY OR CONTINUOUS AVAILABILITY. PROHOST DOES NOT WARRANT THAT THE PLATFORM WILL BE ERROR-FREE, SECURE OR UNINTERRUPTED, OR THAT ANY LISTING IS ACCURATE, SAFE OR SUITABLE FOR ANY PROFESSIONAL USE.</p>
+    </div>
+    <p>Nothing in this Section excludes or limits any warranty, guarantee, or right that cannot lawfully be excluded or limited under the law of your country of residence, including any statutory guarantee of acceptable quality or fitness for purpose available to consumers in that jurisdiction.</p>
+
+    <h2>11. Limitation of Liability</h2>
+    <div class="callout warn">
+      <p class="caps">TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, PROHOST, ITS OFFICERS, EMPLOYEES AND AFFILIATES SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, PUNITIVE OR EXEMPLARY DAMAGES ARISING OUT OF OR IN CONNECTION WITH YOUR USE OF THE PLATFORM, INCLUDING WITHOUT LIMITATION: LOSS OF REVENUE OR PROFIT, LOSS OF DATA, PERSONAL INJURY, PROPERTY DAMAGE, PROFESSIONAL MALPRACTICE CLAIMS, DAMAGE ARISING FROM A RENTAL AGREEMENT OR DISPUTE, OR BUSINESS INTERRUPTION, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</p>
+    </div>
+    <p>In jurisdictions that do not permit the total exclusion of liability, ProHost's aggregate liability to you for all claims arising out of or in connection with the platform shall not exceed the greater of: (a) the total amount of fees, if any, paid by you to ProHost in the twelve (12) months preceding the event giving rise to the claim; or (b) USD 100.</p>
+    <p>Nothing in these Terms limits liability for: (i) death or personal injury caused by ProHost's gross negligence; (ii) fraud or fraudulent misrepresentation; (iii) any liability that cannot be excluded by applicable law; or (iv) any right you have as a consumer under the mandatory law of your country of residence that cannot be waived by contract (see Section 17.3).</p>
+
+    <h2>12. Indemnification</h2>
+    <p>You agree to indemnify, defend and hold harmless ProHost, its officers, directors, employees, agents and affiliates (the "<strong>ProHost Parties</strong>") from and against any claims, actions, demands, liabilities, damages, losses, costs and expenses (including reasonable legal fees and costs of investigation) arising out of or related to:</p>
+    <ul>
+      <li>Your use of or access to the platform;</li>
+      <li>Any content you upload or transmit;</li>
+      <li>Your breach of these Terms;</li>
+      <li>Any rental agreement or transaction between you and another user;</li>
+      <li>Any professional activities conducted at a booked space, including malpractice, regulatory violations or injuries;</li>
+      <li>Your violation of any applicable law or regulation, including the sanctions and export-control obligations in Section 14;</li>
+      <li>Any claim that your content, or your use of the platform, infringes or misappropriates the rights of a third party.</li>
+    </ul>
+    <p><strong>Procedure.</strong> ProHost will give you prompt written notice of any claim subject to this indemnity, and reasonable cooperation and information you provide, at your expense, to assist in its defence. ProHost may, at its own expense, elect to assume control of the defence and settlement of any such claim with counsel of its own choosing, and you agree to cooperate with that defence; you may not settle any such claim in a manner that admits fault by, or imposes any obligation on, a ProHost Party without ProHost's prior written consent. This indemnification obligation survives termination of your account and these Terms, and applies regardless of where you or the claim are located, subject only to any limitation that cannot lawfully be excluded under the mandatory law of your country of residence.</p>
+
+    <h2>13. Force Majeure</h2>
+    <p>ProHost is not liable for any failure or delay in performance resulting from causes beyond its reasonable control, including acts of God, natural disaster, war, armed conflict, civil unrest, terrorism, epidemic or pandemic, governmental order or sanctions, currency or banking-system disruption, power or telecommunications or internet outages, failure of a third-party infrastructure provider (including Google Firebase, Google Play, the Apple App Store, Netlify, or Meta/WhatsApp), or labour disputes. This Section does not excuse your own payment obligations to another user or to ProHost that were already due before the event occurred.</p>
+
+    <h2>14. Export Controls and Sanctions Compliance</h2>
+    <p>You represent that you are not (a) located in a country or region subject to a comprehensive embargo under the trade-control or sanctions laws of the United Nations, the United States, the European Union, the United Kingdom, or Lebanon, or (b) listed on any denied-party, restricted-party, or sanctioned-person list maintained by those authorities. You agree not to use the platform in violation of any applicable export-control or sanctions law. ProHost may suspend or terminate your account without notice if we reasonably believe your use of the platform violates this Section.</p>
+
+    <h2>15. Third-Party Services</h2>
+    <h3>15.1 Infrastructure, communication and payment services</h3>
+    <p>ProHost uses Google Firebase infrastructure (Authentication, Firestore, Storage, Cloud Functions, Cloud Messaging) to operate the platform, and a hosting provider for the website. Your use of the platform is also governed by <a href="https://firebase.google.com/terms" target="_blank" rel="noopener">Google Firebase Terms of Service</a> and <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Google Terms of Service</a>. ProHost is not liable for any outage, data loss or security incident attributable to those providers' infrastructure.</p>
+    <p>Communications via WhatsApp and Instagram are governed by Meta's own Terms and Privacy Policy. ProHost has no access to, and no control over, the content of your WhatsApp conversations with other users. Purchases made through Google Play or the Apple App Store are governed by that store's own terms and refund policy.</p>
+    <h3>15.2 Maps</h3>
+    <p>Maps in the app are provided by Google Maps. By using them you also agree to the <a href="https://maps.google.com/help/terms_maps/" target="_blank" rel="noopener">Google Maps/Google Earth Additional Terms of Service</a>, and Google's <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy Policy</a> applies to the data Google receives. Locations and distances shown are indicative only.</p>
+    <h3>15.3 Apple App Store users (iOS)</h3>
+    <p>If you download the ProHost iOS app, these Terms are the end-user licence agreement for the app, and the following apply in addition to the rest of these Terms. These terms are between you and ProHost only, not Apple:</p>
+    <ul>
+      <li><strong>Acknowledgement.</strong> You and ProHost acknowledge that this agreement is concluded between you and ProHost only, and not with Apple Inc. ("Apple"); ProHost, not Apple, is solely responsible for the app and its content.</li>
+      <li><strong>Scope of licence.</strong> ProHost grants you a limited, non-transferable licence to use the app on Apple-branded products that you own or control and as permitted by the Usage Rules in the Apple Media Services Terms and Conditions, except that the app may also be accessed and used by other accounts associated with you through Family Sharing or volume purchasing.</li>
+      <li><strong>Maintenance and support.</strong> ProHost, not Apple, is solely responsible for providing maintenance and support for the app (contact admin@pro-host.tech). Apple has no obligation to furnish any maintenance or support services for the app.</li>
+      <li><strong>Warranty.</strong> ProHost is solely responsible for any product warranties, whether express or implied by law, to the extent not effectively disclaimed. If the app fails to conform to an applicable warranty, you may notify Apple, and Apple will refund the purchase price of the app (if any) to you; to the maximum extent permitted by law, Apple has no other warranty obligation with respect to the app, and any other claims, losses, liabilities, damages, costs or expenses attributable to a failure to conform to any warranty are ProHost's sole responsibility.</li>
+      <li><strong>Product claims.</strong> ProHost, not Apple, is responsible for addressing any claims by you or any third party relating to the app or your possession and/or use of it, including product liability claims, any claim that the app fails to conform to a legal or regulatory requirement, and claims under consumer protection, privacy or similar laws.</li>
+      <li><strong>Intellectual property claims.</strong> If a third party claims that the app or your possession and use of it infringes that party's intellectual property rights, ProHost, not Apple, is solely responsible for the investigation, defence, settlement and discharge of the claim.</li>
+      <li><strong>Legal compliance.</strong> You represent and warrant that you are not located in a country that is subject to a U.S. Government embargo or that has been designated by the U.S. Government as a "terrorist supporting" country, and that you are not listed on any U.S. Government list of prohibited or restricted parties.</li>
+      <li><strong>Developer contact.</strong> Questions, complaints or claims about the app can be sent to ProHost at <a href="mailto:admin@pro-host.tech">admin@pro-host.tech</a><!--OPERATOR-APPLE-->, or to Georges El Najjar, Maalaka North, Zahle, Central Bekaa, Lebanon, telephone +961 78 885 080.</li>
+      <li><strong>Third-party terms.</strong> You must comply with applicable third-party terms of agreement when using the app, for example your wireless data service agreement and the Apple Media Services Terms.</li>
+      <li><strong>Third-party beneficiary.</strong> Apple and its subsidiaries are third-party beneficiaries of this agreement, and when you accept it Apple will have the right (and will be deemed to have accepted the right) to enforce it against you as a third-party beneficiary.</li>
+    </ul>
+    <p>Where Apple's licensed-application terms and these Terms conflict about the matters above, the Apple terms prevail for those matters.</p>
+
+    <h2>16. Termination</h2>
+    <p>You may delete your account at any time via the app (Profile › Delete Account) or by contacting us. ProHost may suspend or permanently terminate your account at any time, with or without notice, for violation of these Terms, for inactivity, or for any reason at our discretion, subject to any notice period required by mandatory law in your jurisdiction. Upon termination, your access to the platform ceases immediately. Cancelling a subscription is done in the store where you bought it (Section 7.1). Sections 9.1 (as to content already uploaded), 10, 11, 12, 14, and 17 survive termination.</p>
+
+    <h2>17. Governing Law, Your Local Rights, and Dispute Resolution</h2>
+    <h3>17.1 Governing Law</h3>
+    <p>These Terms, and any dispute or claim arising out of or in connection with them or their subject matter, are governed by the laws of the Republic of Lebanon, without regard to its conflict-of-laws principles.</p>
+    <h3>17.2 Informal Resolution and Arbitration</h3>
+    <p>Before filing a claim, you agree to first contact us at <a href="mailto:admin@pro-host.tech">admin@pro-host.tech</a> and attempt in good faith to resolve the dispute informally for at least thirty (30) days. If not resolved, any dispute shall be finally and exclusively resolved by binding arbitration on an individual basis, rather than in court, except that either party may bring an individual claim in a small-claims court of competent jurisdiction, and either party may seek urgent injunctive or other equitable relief from a court of competent jurisdiction to prevent actual or threatened infringement, misappropriation, or violation of a party's intellectual-property or confidentiality rights. Unless you and ProHost agree otherwise, the arbitration will be conducted in Beirut, Lebanon, in the English language, before a single arbitrator, under a recognised international arbitration body's rules then in effect. Each party bears its own costs of arbitration, except as the arbitrator may otherwise award. <strong>YOU AND PROHOST EACH WAIVE ANY RIGHT TO A JURY TRIAL AND TO PARTICIPATE IN A CLASS, CONSOLIDATED, OR REPRESENTATIVE ACTION.</strong></p>
+    <h3>17.3 Your Local Mandatory Rights Are Not Affected</h3>
+    <p>ProHost operates worldwide, and Sections 17.1 and 17.2 are not intended to, and do not, deprive you of any protection you cannot lawfully waive under the mandatory law of your country or state of habitual residence — including, without limitation, your right as a consumer in the European Union or United Kingdom to rely on the mandatory consumer-protection provisions of your own country of residence and to bring proceedings before the courts of that country under Regulation (EU) No 1215/2012 or the equivalent UK provisions; your rights as a consumer in Australia under the Australian Consumer Law; and your rights as a consumer in California or another U.S. state under applicable state consumer-protection or arbitration law. Where mandatory law renders Section 17.2's arbitration or class-action waiver unenforceable as to you, that provision does not apply to you and the dispute will instead proceed before the competent courts identified by that mandatory law, or, failing that, the courts of Beirut, Lebanon under Section 17.1.</p>
+    <h3>17.4 Injunctive Relief</h3>
+    <p>Nothing in this Section prevents either party from seeking urgent injunctive or other equitable relief from a court of competent jurisdiction.</p>
+
+    <h2>18. Changes to These Terms</h2>
+    <p>We may amend these Terms at any time. When we make an important change, we notify registered users by in-app notification or email at the time of the change. The date of the latest change is at the top of this page, and the amended Terms apply from that date. Where the law asks for more, we do more: if a change needs your express agreement, it applies to you only after you agree; and if the law where you live requires a longer notice, you get it. Otherwise, continued use of the platform after that date constitutes your acceptance of the amended Terms; if you do not agree to a change, you can stop using the platform and delete your account at any time. The changes dated {{PUBLISHED_DATE}} apply to all users from that date.</p>
+
+    <h2>19. General</h2>
+    <ul>
+      <li><strong>Entire agreement:</strong> These Terms, together with the Privacy Policy, constitute the entire agreement between you and ProHost regarding the platform.</li>
+      <li><strong>Severability:</strong> If any provision is found unenforceable in your jurisdiction, it is severed as to that jurisdiction only, to the minimum extent necessary, and the remaining provisions continue in full force.</li>
+      <li><strong>Waiver:</strong> Failure by ProHost to enforce any provision is not a waiver of future enforcement.</li>
+      <li><strong>No assignment:</strong> You may not assign your rights or obligations under these Terms without ProHost's written consent; ProHost may assign these Terms in connection with a merger, acquisition, or sale of assets, or by operation of law, without restricting any right you have under mandatory law as a result.</li>
+      <li><strong>Language:</strong> These Terms are provided in English. Any translation is for convenience only; the English version governs in the event of conflict, except where mandatory local law requires the local-language version to control.</li>
+    </ul>
+
+    <div class="contact-box">
+      <h3>Contact</h3>
+      <p>For questions about these Terms:</p>
+      <ul>
+        <li>Email: <a href="mailto:admin@pro-host.tech">admin@pro-host.tech</a></li>
+        <li>Website: <a href="https://pro-host.tech">pro-host.tech</a></li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>

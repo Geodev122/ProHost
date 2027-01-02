@@ -87,7 +87,7 @@ test("every indexable page has a complete share card whose image exists", () => 
     for (const t of ["og:title", "og:description", "og:url", "twitter:card"]) assert.ok(html.includes(t), `${p} lacks ${t}`);
     const title = /<title>(.*?)<\/title>/s.exec(html)![1];
     assert.ok(title.length <= 66, `${p} title is ${title.length} chars`);
-    if (!["/privacy", "/privacy-ar", "/terms", "/delete-account"].includes(p)) assert.ok(html.includes("og:image:alt") && html.includes("twitter:title"), `${p} lacks image alt / twitter:title`);
+    if (!["/privacy", "/privacy-ar", "/terms", "/terms-ar", "/delete-account"].includes(p)) assert.ok(html.includes("og:image:alt") && html.includes("twitter:title"), `${p} lacks image alt / twitter:title`);
   }
 });
 
@@ -96,4 +96,9 @@ test("the news box on every page starts empty: a tick made for someone is no con
   const pages = readdirSync(pub).filter((f) => f.endsWith(".html") && f !== "admin.html").map((f) => readFileSync(join(pub, f), "utf8"));
   assert.ok(pages.some((h) => h.includes('name="subscribe"')), "the contact form still offers it");
   for (const h of pages) for (const box of h.match(/<input[^>]*type="checkbox"[^>]*>/g) ?? []) assert.ok(!/\schecked\b/.test(box), box);
+});
+
+test("the privacy policy says its own date the way the joining system reads it (social-agent, join/policy.ts)", () => {
+  const html = readFileSync(join(ROOT, "public", "privacy.html"), "utf8");
+  assert.match(html, /Last updated: (\d{1,2} (January|February|March|April|May|June|July|August|September|October|November|December) \d{4}|\{\{PUBLISHED_DATE\}\})/);
 });

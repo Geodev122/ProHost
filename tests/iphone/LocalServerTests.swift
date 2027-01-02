@@ -49,13 +49,25 @@ final class LocalServerTests: XCTestCase {
         type("auth_password_input", "phone-test-1a")
         shot("13_password")
         tap(id: "submit_email_button"); settle(8)
+        // "Network error… try again" when the test Mac answers too late: press again, as it says.
+        for _ in 0..<2 where byId("registration_full_name", 90) == nil {
+            guard let again = byId("submit_email_button", 1), again.isEnabled else { break }
+            note("     \(lang): no answer yet, Create account pressed again")
+            again.tap()
+        }
         check(byId("registration_full_name", 90) != nil, "sign-up reaches the name and WhatsApp page")
         type("registration_full_name", "New Member")
         type("registration_whatsapp", "70123456")
         shot("14_registration")
         for id in ["registration_primary_1", "registration_primary_0", "registration_primary_REG_PROFILE"] where byId(id, 1) != nil { tap(id: id); break }
         if byId("registration_full_name", 1) != nil { tap("finish") }
-        for _ in 0..<60 where byId("registration_full_name", 1) != nil { sleep(1) }
+        // A slow test Mac can answer after the app's 30 seconds ("check your connection and try again"): Finish again, as it says.
+        for round in 0..<3 {
+            for _ in 0..<60 where byId("registration_full_name", 1) != nil { sleep(1) }
+            guard round < 2, byId("registration_full_name", 1) != nil, sees("no_internet_try_again") else { break }
+            note("     \(lang): the answer came late, Finish pressed again")
+            tap("finish")
+        }
         check(byId("registration_full_name", 1) == nil, "registration finished")
         settle(4)
         check(contains(place, 20), "Explore lists the place"); shot("15_explore")
@@ -87,14 +99,14 @@ final class LocalServerTests: XCTestCase {
         reach("request_these_dates"); tap("request_these_dates"); settle(3); shot("24_request")
         reach("send"); tap("send"); settle(6); shot("25_sent")
         open("prohost://my_bookings")
-        tapText(String(format: word("pending_x"), "1")); settle(2)
+        for _ in 0..<2 where !contains(place, 1) { tapText(String(format: word("pending_x"), "1")); settle(2) }
         check(contains(place, 5), "My Rentals shows the request"); shot("26_rentals")
         open("prohost://profile"); shot("27_profile")
         tap(id: "top_bar_notifications_button"); settle(3)
         check(sees("close") || sees("no_notifications_yet"), "the bell opens"); shot("28_bell")
         tap("close"); settle(1)
         reach("check_update"); tap("check_update"); settle(1); shot("29_version")
-        check(contains(String(word("version_x_updates_from_app_store").suffix(18)), 2), "the version row points to the App Store")
+        check(sees("prohost_up_to_date"), "the version row says the app is up to date")
         reach("profile_details"); tap("profile_details"); settle(3)
         check(byId("profile_details_page", 4) != nil, "profile details opens"); shot("30_details")
         tap("back"); settle(1)
@@ -127,7 +139,20 @@ final class LocalServerTests: XCTestCase {
         tap("accept"); settle(5); shot("44_accepted")
         drawer("renting_progress"); shot("45_progress")
         check(contains(place, 8), "Renting progress shows the booking")
+        // The finished, unpaid rental is among the alerts, above the coming one: first that, then the coming one on its card.
+        if contains("08:00", 3) {
+            find(word("mark_as_paid"), exact: false).tap(); settle(5)
+            check(!contains("08:00", 2), "the finished rental's alert leaves once it is paid")
+        }
         reach("mark_as_paid"); tap("mark_as_paid"); settle(5); shot("46_paid")
+        check(sees("undo"), "the coming rental is marked as paid")
+        reach("undo"); tap("undo"); settle(4); shot("46_paid_undone")
+        check(!sees("undo") && sees("mark_as_paid"), "undo takes the paid mark back")
+        reach("mark_as_paid"); tap("mark_as_paid"); settle(5)
+        drawer("renting_requests")
+        tapText(word("past_bookings_x").replacingOccurrences(of: "%1$d", with: "2")); settle(3); shot("48_past")
+        check(contains(guest, 5), "the past list shows finished and cancelled bookings")
+        tap(id: "past_filter_CANCELLED"); settle(2); shot("48_past_cancelled")
         for key in ["financials", "prohost_premium"] { drawer(key); shot("47_\(key)") }
         open("prohost://owner_hub"); settle(2)
         check(app.state == .runningForeground, "the app still runs")
@@ -211,6 +236,35 @@ final class LocalServerTests: XCTestCase {
         drawer("renting_progress"); check(dark(), "Renting progress is dark"); shot("62_progress_dark")
     }
 
+    /// A newer version in the store (a made-up one): nothing in its first 24 hours, when a person's own App Store may not have it yet;
+    /// then Apple's own window, one button, still there after coming back.
+    func test6UpdateWindow() {
+        let window = app.alerts[word("update_window_title")]
+        app.launchEnvironment["PROHOST_TEST_STORE_VERSION"] = "99.0.0"
+        for (released, what) in [(hoursAgo(23), "released 23 hours ago"), ("", "released without a date")] {
+            app.terminate()
+            app.launchEnvironment["PROHOST_TEST_STORE_RELEASED"] = released
+            app.launch()
+            check(!window.waitForExistence(timeout: 15), "no update window: \(what)")
+            check(byId("auth_signin_button", 10)?.isHittable == true, "the app can be used: \(what)")
+        }
+        app.terminate()
+        app.launchEnvironment["PROHOST_TEST_STORE_RELEASED"] = hoursAgo(25)
+        app.launch()
+        check(window.waitForExistence(timeout: 30), "the update window opens with the app")
+        sleep(2); shot("70_update_window")
+        check(window.staticTexts[word("update_window_text")].exists, "it says why")
+        check(window.buttons.count == 1, "it has one button only")
+        check(app.buttons.matching(identifier: "auth_signin_button").firstMatch.isHittable == false, "the app behind it can't be used")
+        window.buttons[word("update_now")].tap()
+        // A busy Mac takes its time to bring the other app up.
+        check(app.wait(for: .runningBackground, timeout: 40) || app.state != .runningForeground, "its button leaves for the store"); shot("71_store_page")
+        app.activate(); sleep(3)
+        check(window.waitForExistence(timeout: 10), "without the update the window is still there"); shot("72_update_window_again")
+    }
+
+    private func hoursAgo(_ hours: Double) -> String { ISO8601DateFormatter().string(from: Date().addingTimeInterval(-hours * 3600)) }
+
     /// The page's own background: most of the picture is darker than the middle.
     private func dark() -> Bool {
         guard let image = XCUIScreen.main.screenshot().image.cgImage else { return false }
@@ -234,6 +288,8 @@ final class LocalServerTests: XCTestCase {
         tap(id: "auth_email_continue"); settle(2)
         if byId("auth_password_input", 10) == nil { tap(id: "auth_email_continue"); settle(2) }
         type("auth_password_input", "phone-test-1a")
+        // The simulator sometimes loses the typing: the button stays off while the password is empty, so type it again.
+        for _ in 0..<2 where byId("submit_email_button", 2)?.isEnabled == false { type("auth_password_input", "phone-test-1a") }
         tap(id: "submit_email_button")
         let form = app.descendants(matching: .any).matching(identifier: "login_auth_screen").firstMatch
         for n in 0..<100 where form.exists {
@@ -254,6 +310,8 @@ final class LocalServerTests: XCTestCase {
     private func drawer(_ key: String) {
         open("prohost://owner_hub")
         tap(id: "hamburger_menu_button"); settle(2)
+        // A busy Mac can be late to open the menu: wait for it, and press once more only if it never came.
+        if !contains(word(key), 10) { tap(id: "hamburger_menu_button"); settle(3) }
         reach(key); tap(key); settle(5)
     }
 
@@ -322,6 +380,8 @@ final class LocalServerTests: XCTestCase {
         return e.waitForExistence(timeout: timeout) ? e : nil
     }
     private func tap(id: String) {
+        // A first-run question that comes late covers the page: answer it, then look once more.
+        if byId(id, 6) == nil { questions() }
         guard let e = byId(id, 6) else { return check(false, "no \(id) to press") }
         e.tap()
     }

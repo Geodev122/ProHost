@@ -1111,7 +1111,8 @@ class ProHostRepository(
         cancelledByRole: String
     ): Boolean = bookingsRepo.cancelAcceptedBooking(requestId = requestId, reasonCode = reasonCode, note = note, cancelledByUid = cancelledByUid, cancelledByRole = cancelledByRole)
 
-    suspend fun acknowledgePayment(requestId: String, asHost: Boolean): Boolean = bookingsRepo.acknowledgePayment(requestId = requestId, asHost = asHost)
+    suspend fun acknowledgePayment(requestId: String, asHost: Boolean, paid: Boolean = true): Boolean =
+        bookingsRepo.acknowledgePayment(requestId = requestId, asHost = asHost, paid = paid)
 
     suspend fun addBlackoutSlot(spaceId: String, slot: BlackoutSlot): Boolean = bookingsRepo.addBlackoutSlot(spaceId = spaceId, slot = slot)
 

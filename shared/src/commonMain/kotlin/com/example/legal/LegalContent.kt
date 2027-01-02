@@ -46,15 +46,14 @@ object LegalContent {
                     "What changed on {{PUBLISHED_DATE}}: we added the incentive program (requests to join, " +
                     "identity pictures, electronic signing, members' accounts), referral codes and what a " +
                     "member sees when you use one, the people and businesses we contact ourselves, and " +
-                    "ProHost's reminders and announcements. We also made the rest more exact: what other " +
-                    "signed-in users see of a listing and its host, what stays after an account is deleted, " +
-                    "when the app asks for your location, what crash reports and usage analytics hold, which " +
-                    "providers we use (including voice-note transcription), where files are stored, and that " +
-                    "STOP stops our assistant's messages but does not delete a conversation. These changes " +
-                    "apply from {{PUBLISHED_DATE}} to new accounts and to anyone who asks to join the " +
-                    "incentive program, and from {{EFFECTIVE_DATE}} to existing users. We also changed how we " +
-                    "tell you about changes: registered users get a notice when an important change is made, " +
-                    "in place of 14 days before it (see Section 13)."
+                    "ProHost's reminders and news, with a way to turn the news off. We also made the rest " +
+                    "more exact: what other signed-in users see of a listing and its host, what stays after " +
+                    "an account is deleted, when the app asks for your location, what crash reports and usage " +
+                    "analytics hold, which providers we use (including voice-note transcription), where files " +
+                    "are stored, and that STOP stops our assistant's messages but does not delete a " +
+                    "conversation. These changes apply to everyone from {{PUBLISHED_DATE}}. We also changed " +
+                    "how we tell you about changes: registered users get a notice when an important change is " +
+                    "made, in place of 14 days before it (see Section 13)."
                 )
             ),
             LegalSection(
@@ -280,11 +279,13 @@ object LegalContent {
                     "about your own activity, for example a request without an answer, a booking that starts " +
                     "tomorrow, a monthly rental that is ending or a listing you have not finished.",
                     "• To tell you, in the app or by a notification on your phone, about ProHost itself, for " +
-                    "example new spaces in your city, publishing a space or the incentive program. This is on " +
-                    "when you start. You can turn it off at any time in the app, under Profile › " +
-                    "Notifications › ProHost news; messages about your bookings and your account keep coming. " +
-                    "On iPhone this news appears only in the app's own notification list, not on your screen. " +
-                    "Your phone's settings turn off all of ProHost's notifications.",
+                    "example new spaces in your city, publishing a space or the incentive program. This news " +
+                    "is on for everyone from the start; we do not ask you first. On Android it can also " +
+                    "appear on your phone's screen, if you allow ProHost's notifications. On iPhone it " +
+                    "appears only in the app's own notification list, not on your screen. You can turn it off " +
+                    "at any time in the app, under Profile › Notifications › ProHost news; messages about " +
+                    "your bookings and your account keep coming. Your phone's settings turn off all of " +
+                    "ProHost's notifications.",
                     "• To receive, sign, review and answer requests to join the incentive program, to make " +
                     "sure that a request is in the name of the person who sends it, to run the membership of " +
                     "those who are accepted, and to calculate and pay amounts due to them.",
@@ -316,10 +317,11 @@ object LegalContent {
                     "prevent requests in someone else's name and to prove what was signed; and contacting " +
                     "businesses and professionals who may want to use ProHost. We balance these against your " +
                     "rights, and you can object (Section 7).",
-                    "• Consent (GDPR Art. 6(1)(a)) — optional analytics, location, push notifications, " +
-                    "account look-ups by our assistant, the location you may add when signing, and the " +
-                    "newsletter; you may withdraw consent at any time without affecting the lawfulness of " +
-                    "processing before withdrawal.",
+                    "• Consent (GDPR Art. 6(1)(a)) — optional analytics, location, showing notifications on " +
+                    "your phone's screen (your phone's own permission, for all of ProHost's notifications " +
+                    "together; ProHost news has its own switch), account look-ups by our assistant, the " +
+                    "location you may add when signing, and the newsletter; you may withdraw consent at any " +
+                    "time without affecting the lawfulness of processing before withdrawal.",
                     "• Legal obligation (GDPR Art. 6(1)(c)) — compliance with applicable law, including " +
                     "responding to a lawful request from a competent authority."
                 )
@@ -572,8 +574,8 @@ object LegalContent {
                     "new purpose, we tell you before we do; if a change needs your consent, it applies to you " +
                     "only after you agree, and continuing to use ProHost does not count as agreeing; and if " +
                     "the law where you live requires a longer notice, you get it. You can always object under " +
-                    "Section 7 or delete your account. The changes dated {{PUBLISHED_DATE}} take effect for " +
-                    "existing users on {{EFFECTIVE_DATE}}."
+                    "Section 7 or delete your account. The changes dated {{PUBLISHED_DATE}} apply to all " +
+                    "users from that date."
                 )
             ),
             LegalSection(
@@ -604,14 +606,16 @@ object LegalContent {
                     "using any feature of ProHost, you agree to these Terms. If you do not agree, do not use " +
                     "the platform. These Terms apply to users worldwide; Section 17 explains how they " +
                     "interact with the mandatory consumer-protection laws of your own country of residence.",
+                    "What changed on {{PUBLISHED_DATE}}: only how we tell you about changes. Registered users " +
+                    "get a notice when an important change is made, in place of 14 days before it (Section " +
+                    "18). This applies to everyone from that date.",
                     "What changed on 8 November 2026: sign-in now uses email and password, Google or (on iOS) " +
                     "Sign in with Apple, instead of SMS codes; Premium can be bought on Google Play and on " +
                     "the Apple App Store (Section 7); we added content rules, reporting and moderation " +
                     "(Section 9), information required for EU users (Section 9.4), our automated assistant " +
                     "(Section 1.2), Google Maps and Apple terms (Section 15) and clearer account and " +
-                    "termination rules. These changes apply to new accounts, including iOS accounts, from " +
-                    "today and to existing users from 17 December 2026 (14 days' notice, Section 18). Section " +
-                    "17 (governing law and dispute resolution) is unchanged."
+                    "termination rules. These changes have applied to existing users since 17 December 2026. " +
+                    "Section 17 (governing law and dispute resolution) is unchanged."
                 )
             ),
             LegalSection(
@@ -1080,13 +1084,15 @@ object LegalContent {
             LegalSection(
                 "18. Changes to These Terms",
                 listOf(
-                    "We may amend these Terms at any time. We will give you at least fourteen (14) days' " +
-                    "notice of material changes via in-app notification or email (or a longer period where " +
-                    "required by mandatory law in your jurisdiction). Continued use of the platform after the " +
-                    "effective date of amended Terms constitutes your acceptance of those Terms; if you do " +
-                    "not agree to a material change, your remedy is to stop using the platform and delete " +
-                    "your account before it takes effect. The changes dated 8 November 2026 take effect for " +
-                    "existing users on 17 December 2026."
+                    "We may amend these Terms at any time. When we make an important change, we notify " +
+                    "registered users by in-app notification or email at the time of the change. The date of " +
+                    "the latest change is at the top of this page, and the amended Terms apply from that " +
+                    "date. Where the law asks for more, we do more: if a change needs your express agreement, " +
+                    "it applies to you only after you agree; and if the law where you live requires a longer " +
+                    "notice, you get it. Otherwise, continued use of the platform after that date constitutes " +
+                    "your acceptance of the amended Terms; if you do not agree to a change, you can stop " +
+                    "using the platform and delete your account at any time. The changes dated " +
+                    "{{PUBLISHED_DATE}} apply to all users from that date."
                 )
             ),
             LegalSection(

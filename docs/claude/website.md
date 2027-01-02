@@ -42,12 +42,15 @@
   `scripts/website/site3d/README.md`. Check: `node scripts/website/check-home3d.js` (both languages the same, words, widths, names on the building, 3D, films).
 - Incentive program at the top of `/` and `/ar` (owner, voice, 1 Jan 2027), OFF until `/refer` takes requests: a 3D section (own models, three.js, a
   still picture first), its link in the menu and every footer, and a side menu on phones and tablets, all with ONE switch:
-  `node scripts/website/home-top.js incentive on|off` (`home-top.json`; off = nothing of it in the pages). Same file, `quickCharacter`: the button that stays in the corner of phones with ProHost's character; off until the owner has approved
-  the character's picture. Do not revert a3acefe9 to open joining: the switch replaces that old band and its footer links. Words: member / منتسب, no
+  `node scripts/website/home-top.js incentive on|off` (`home-top.json`; off = nothing of it in the pages). Same file, `quickCharacter`: the button that
+  stays in the corner of phones with ProHost's character (robot 10, face approved by the owner on 2 Jan 2027; picture: `quick-character.py`), ON and live since that day (the website went out alone, `bb886793`; the phone pictures, films and a few lines of the coming look wait for the full update). It opens the program and the
+  app's download; while the program is off, the download alone. Every 5 s he comes
+  up and folds his arms, looks around or waves (owner, 2 Jan 2027): one picture of frames an act, about 100 KB, read by `/quick.js` after the page and only then; never with motion off or data saver. Do not revert a3acefe9 to open joining: the switch replaces that old band and its footer links. Words: member / منتسب, no
   percentage, no amounts. Checks: `check-home-top.js` (every state) and `check-home3d.js`; the 3D itself: `scripts/website/site3d/README.md`.
-  Privacy policy (Jan 2027, not live yet): `public/privacy-ar.html` is the Arabic version, line for line; change both together. Their `{{...}}`
-  dates are written by `scripts/legal/privacy_release.py dates`, and site-deploy refuses to publish without them. The app shows the file an admin
-  uploads (`docs/legal/privacy-for-the-app.html`), not `LegalContent.kt`. Steps: `docs/legal/legal-change-notice-2027-01.md`.
+  Privacy policy (Jan 2027, not live yet): `public/privacy-ar.html` and `public/terms-ar.html` are the Arabic versions, line for line; change both languages together. Its and the
+  Terms' `{{...}}` date (one day for everyone) is written by `scripts/legal/privacy_release.py date <day>`, and site-deploy refuses to publish without it.
+  The app shows the files an admin uploads (`docs/legal/privacy-for-the-app.html`, `docs/legal/terms-for-the-app.html`), not `LegalContent.kt`. Each holds both
+  languages and shows the one its address ends in (`#arabic`, `legalUrlInLanguage`; no script), so upload those files and not the website's pages. Steps: `docs/legal/legal-change-notice-2027-01.md`.
   Legal text (8 Nov 2026): `public/privacy.html`, `public/terms.html` and `public/delete-account.html` are the single source; the app's in-app Privacy/Terms
   (`shared/.../legal/LegalContent.kt`, between the GENERATED markers) are produced by `python3 scripts/legal/sync_legal_content.py` (CI runs `--check`), the function copy of the
   delete page is `functions/src/legal/deleteAccountPage.ts` (a test keeps it equal), and `EFFECTIVE_DATE` (Kotlin) must equal `CURRENT_CONSENT_VERSION`

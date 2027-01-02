@@ -64,10 +64,11 @@ class BookingsRepository(private val repo: ProHostRepository) {
             if (practitioner.id == space.ownerId) {
                 throw IllegalArgumentException(sharedText("host_cannot_book_own").ifBlank { "A host cannot book their own listing." })
             }
-            // Guard against duplicate submissions: reject if a PENDING request from this
-            // practitioner for this space already exists in the local cache (M7).
+            // Guard against duplicate submissions: reject if a PENDING request from this practitioner for this room already
+            // exists in the local cache (M7). Another room of the same place is its own request (owner, 2 Jan 2027).
             val hasPending = _bookingRequests.value.any { existing ->
                 existing.spaceId == space.id &&
+                (existing.subdivisionId.isNullOrBlank() || subdivisionId.isNullOrBlank() || existing.subdivisionId == subdivisionId) &&
                 existing.practitionerId == practitioner.id &&
                 existing.status == BookingRequestStatus.PENDING &&
                 existing.id != replacesBookingId
@@ -390,16 +391,16 @@ class BookingsRepository(private val repo: ProHostRepository) {
     /**
      * Mutual, independent "Mark as Paid" acknowledgment — record-keeping only, since
      * rent settlement happens entirely outside the app. Each side can only ever set
-     * their own flag (the caller decides which); this never touches the other side's.
+     * their own flag (the caller decides which); this never touches the other side's. [paid] false takes the mark back.
      */
-    suspend fun acknowledgePayment(requestId: String, asHost: Boolean): Boolean {
+    suspend fun acknowledgePayment(requestId: String, asHost: Boolean, paid: Boolean = true): Boolean {
         return with(repo) {
             val field = if (asHost) "paymentAcknowledgedByHost" else "paymentAcknowledgedBySpecialist"
-            val success = firestoreService.updateBookingFields(requestId, mapOf(field to true))
+            val success = firestoreService.updateBookingFields(requestId, mapOf(field to paid))
             if (success) {
                 _bookingRequests.value = _bookingRequests.value.map {
                     if (it.id == requestId) {
-                        if (asHost) it.copy(paymentAcknowledgedByHost = true) else it.copy(paymentAcknowledgedBySpecialist = true)
+                        if (asHost) it.copy(paymentAcknowledgedByHost = paid) else it.copy(paymentAcknowledgedBySpecialist = paid)
                     } else it
                 }
             }

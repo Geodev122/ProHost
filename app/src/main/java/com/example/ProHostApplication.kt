@@ -23,12 +23,12 @@ class ProHostApplication : Application() {
         com.example.ui.util.SharedText.lookup = { name, args ->
             val res = com.example.ui.util.UiText.resources
             val id = res?.getIdentifier(name, "string", packageName) ?: 0
-            if (res == null || id == 0) "" else if (args.isEmpty()) res.getString(id) else res.getString(id, *args)
+            if (res == null || id == 0) "" else if (args.isEmpty()) res.getString(id) else com.example.ui.util.latinDigits(res.getString(id, *args))
         }
         com.example.ui.util.SharedText.plural = { name, count, args ->
             val res = com.example.ui.util.UiText.resources
             val id = res?.getIdentifier(name, "plurals", packageName) ?: 0
-            if (res == null || id == 0) "" else if (args.isEmpty()) res.getQuantityString(id, count) else res.getQuantityString(id, count, *args)
+            if (res == null || id == 0) "" else if (args.isEmpty()) res.getQuantityString(id, count) else com.example.ui.util.latinDigits(res.getQuantityString(id, count, *args))
         }
         com.example.ui.util.SharedText.english = { name ->
             val res = com.example.ui.util.UiText.resources
@@ -94,9 +94,11 @@ class ProHostApplication : Application() {
 
     // Collection stays on in debug builds too: CI distributes debug APKs to testers
     // through Firebase App Distribution, and those crashes are the ones we need.
+    // Never from the unit tests: this class starts there too, and a test that ran out of memory reached the live dashboard
+    // as a crash of a version no phone had (1 Jan 2027).
     private fun initCrashlytics() {
         val crashlytics = FirebaseCrashlytics.getInstance()
-        crashlytics.isCrashlyticsCollectionEnabled = true
+        crashlytics.isCrashlyticsCollectionEnabled = android.os.Build.FINGERPRINT != "robolectric"
         crashlytics.setCustomKey("build_type", if (BuildConfig.DEBUG) "debug" else "release")
         crashlytics.setCustomKey("version_code", BuildConfig.VERSION_CODE)
         // No setUserId: public/privacy.html promises crash logs are anonymised.

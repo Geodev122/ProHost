@@ -34,7 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: The privacy policy has its dates
+      - name: The privacy policy and the terms have their date
         run: python3 scripts/legal/privacy_release.py ready
 
       - uses: actions/setup-node@v4
@@ -177,6 +177,8 @@ jobs:
           check / 200 "ProHost"
           check /privacy 200 "Sign in with Apple"
           check /terms 200 "Apple App Store"
+          check /privacy-ar 200 "ProHost"
+          check /terms-ar 200 "ProHost"
           check /delete-account 200
           check /get 200
           check /reddecember 302   # Red December ended 31 Dec 2026: its links go to /get

@@ -875,7 +875,9 @@ data class PremisesRules(
     val petsAllowed: Boolean = false,
     val visitorPolicy: String = "Clients & visitors welcomed in reception lounge",
     val offHoursAccess: Boolean = true,
-    val sharedAmenities: List<String> = listOf("Receptionist Desk", "Client Waiting Lounge", "Kitchenette / Coffee Bar", "Restroom & High-Speed Wi-Fi")
+    val sharedAmenities: List<String> = listOf("Receptionist Desk", "Client Waiting Lounge", "Kitchenette / Coffee Bar", "Restroom & High-Speed Wi-Fi"),
+    /** False for a listing that holds no rules at all: the defaults above are then not the host's words and are never shown. */
+    val setByHost: Boolean = true
 )
 
 /** Which of the two optional proofs a Pro Host uploaded to earn the Listing Verified
@@ -1221,7 +1223,7 @@ data class SpaceListing(
                     sharedAmenities = (rulesMap["sharedAmenities"] as? List<*>)?.mapNotNull { it as? String }
                         ?: listOf("Receptionist Desk", "Client Waiting Lounge", "Kitchenette", "Restroom")
                 )
-            } else PremisesRules()
+            } else PremisesRules(setByHost = false)
 
             val schedule = SpaceOperatingSchedule.fromFirestoreMap(data["schedule"] as? Map<*, *>) ?: SpaceOperatingSchedule()
 

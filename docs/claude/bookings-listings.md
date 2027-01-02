@@ -132,8 +132,9 @@
   refuse a place nobody can book, only when it **becomes** ACTIVE and has no bookings. A demotion tells the host by push. A save the
   rules refuse is `ListingCreateResult.Refused` with its own words, recorded as `LISTING_SAVE_FAILED` (`SaveFailures.kt`,
   `recordClientAuditLog`; one push to the admins per person each 6 h). `PublishFlowTest` walks the real wizard for all four ways to rent.
-- Times offered (`DateSlots.kt` ↔ `bookings/dateSlots.ts`, vectors `date-slots.json`): a division's blocked times and shifts that pass
-  midnight are never offered. A weekday or hour a booking uses can't be closed (`SlotUsage.kt` ↔ `slotUsage.ts`, `keepOpenTimes`).
+- Times offered (`DateSlots.kt` ↔ `bookings/dateSlots.ts`, vectors `date-slots.json`): a division's blocked times are never offered.
+  A shift that ends earlier than it starts runs past midnight (owner, 2 Jan 2027): it belongs to its start day and is stored as 20 to 26, so
+  every overlap check also looks at the day before and the day after (`heldAround`), and `clock(hour)` prints 26 as 02:00. A weekday or hour a booking uses can't be closed (`SlotUsage.kt` ↔ `slotUsage.ts`, `keepOpenTimes`).
 - Accepting: `SpaceCalculationUtils.findAcceptConflict` decides by the exact booked slots like `bookingConflictGuard.ts`, never by first
   to last hour (vectors `accept-conflicts.json`).
 - Price change: a booking moves from what it really pays (`paidPrices`, `priceChanges[].slotKey`), so a "Keep" before an "Update now" is counted.
@@ -141,3 +142,7 @@
   `confirmedOrNull` (12 s) and says "saved, will be sent", never "try again" (it is already queued).
 - One rule per question: what a listing card says is free (`ListingAvailability.kt`), the price it shows (`ListingPrice.kt`), which tab a
   booking is on (`RentalsTab.kt`), the host's counts (`HostStats.kt`), why a request ended (`DeclineReason.kt`, `reasonTexts.ts`).
+- Owner, 2 Jan 2027: one waiting request per **room**, not per place (`BookingsRepository.createBookingRequest`). "Received" / "Paid" have an Undo
+  (`acknowledgePayment(…, paid = false)`), which tells the other side. The host's requests page has a "Past (n)" chip: `PastBookings.kt` decides
+  what is past (ended, cancelled, refused; replaced bookings left out), `PastBookingsList.kt` shows it by month with filters. The host's house
+  rules show on the place's page (`HouseRulesLine`) only when the host set them (`PremisesRules.setByHost`).
