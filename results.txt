@@ -1,0 +1,14 @@
+OK   en: signed in as pro-en
+OK   en: Explore lists the place
+OK   en: the calendar names next month
+OK   en: My Rentals shows the request
+OK   en: the bell opens
+OK   en: the version row says the app is up to date
+OK   en: profile details opens
+OK   en: legal: terms_of_use opens
+OK   en: legal: privacy_policy opens
+OK   en: Premium opens
+OK   server en: the request sent from the phone (PENDING 2027-02-15 40)
+     en: recorded sign_in FIRESTOREBRIDGEEXCEPTION password (auth_password) x1, arm64, iOS 26.5, 1.0.0, en
+     en: recorded plans_load PLANS_NOT_RETURNED  (auth_providers) x1, arm64, iOS 26.5, 1.0.0, en
+     en: recorded as worked: sign_in 1, server_call 5, booking_request 1, explore_load 1
