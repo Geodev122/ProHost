@@ -7,7 +7,7 @@
   var $ = function (q, e) { return (e || doc).querySelector(q); }, $$ = function (q, e) { return Array.prototype.slice.call((e || doc).querySelectorAll(q)); };
   $("#yr").textContent = new Date().getFullYear();
 
-  // ---- may this phone or computer draw 3D? Only then is anything of it read. Used by /incentive.js too. ----
+  // ---- may this phone or computer draw 3D? Only then is anything of it read. ----
   var can;
   function fits() {
     if (can !== undefined) return can;
@@ -46,8 +46,7 @@
       return m.start({ building: host, phone: $("[data-phone3d]"), icons: $$(".ico[data-model]"), lang: AR ? "ar" : "en", rtl: root.dir === "rtl", v: V, test: test, onRoom: tell, onGiveUp: function () { live = false; } });
     }).then(function (s) { live = !!s; window.prohost3d.site = s; }).catch(function () { live = false; });
   }
-  // The incentive scene is first on the page when it is on: it goes first, the building right after it.
-  if ($("[data-incentive3d]")) window.prohost3d.next = bring; else requestAnimationFrame(function () { after($(".b3-view img"), bring); });
+  requestAnimationFrame(function () { after($(".b3-view img"), bring); });
 
   // ---- films: no sound, no tap. Read a screen or more before they come into view (not with the page: they are its biggest files), started in view, rested out of view,
   //      and, where the phone refuses (battery saver), starts it with the first touch anywhere. Motion off: the picture stays, with its controls. ----
