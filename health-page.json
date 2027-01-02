@@ -1,0 +1,135 @@
+{
+ "days": 7,
+ "reports": 4,
+ "phones": 1,
+ "functions": [
+  {
+   "op": "mark_received",
+   "started": 3,
+   "ok": 3,
+   "failed": 0,
+   "user": 0,
+   "queued": 0,
+   "rate": 100,
+   "versions": [
+    {
+     "app": "1.0.0",
+     "platform": "ios",
+     "ok": 3,
+     "failed": 0,
+     "rate": 100
+    }
+   ]
+  },
+  {
+   "op": "plans_load",
+   "started": 0,
+   "ok": 1,
+   "failed": 0,
+   "user": 0,
+   "queued": 0,
+   "rate": 100,
+   "versions": [
+    {
+     "app": "1.0.0",
+     "platform": "ios",
+     "ok": 1,
+     "failed": 0,
+     "rate": 100
+    }
+   ]
+  },
+  {
+   "op": "explore_load",
+   "started": 1,
+   "ok": 1,
+   "failed": 0,
+   "user": 0,
+   "queued": 0,
+   "rate": 100,
+   "versions": [
+    {
+     "app": "1.0.0",
+     "platform": "ios",
+     "ok": 1,
+     "failed": 0,
+     "rate": 100
+    }
+   ]
+  },
+  {
+   "op": "server_call",
+   "started": 1,
+   "ok": 1,
+   "failed": 0,
+   "user": 0,
+   "queued": 0,
+   "rate": 100,
+   "versions": [
+    {
+     "app": "1.0.0",
+     "platform": "ios",
+     "ok": 1,
+     "failed": 0,
+     "rate": 100
+    }
+   ]
+  },
+  {
+   "op": "sign_in",
+   "started": 1,
+   "ok": 1,
+   "failed": 0,
+   "user": 0,
+   "queued": 0,
+   "rate": 100,
+   "versions": [
+    {
+     "app": "1.0.0",
+     "platform": "ios",
+     "ok": 1,
+     "failed": 0,
+     "rate": 100
+    }
+   ]
+  },
+  {
+   "op": "booking_accept",
+   "started": 1,
+   "ok": 1,
+   "failed": 0,
+   "user": 0,
+   "queued": 0,
+   "rate": 100,
+   "versions": [
+    {
+     "app": "1.0.0",
+     "platform": "ios",
+     "ok": 1,
+     "failed": 0,
+     "rate": 100
+    }
+   ]
+  },
+  {
+   "op": "undo_received",
+   "started": 1,
+   "ok": 1,
+   "failed": 0,
+   "user": 0,
+   "queued": 0,
+   "rate": 100,
+   "versions": [
+    {
+     "app": "1.0.0",
+     "platform": "ios",
+     "ok": 1,
+     "failed": 0,
+     "rate": 100
+    }
+   ]
+  }
+ ],
+ "issues": [],
+ "failures": []
+}
