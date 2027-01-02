@@ -1,0 +1,154 @@
+{
+ "days": 7,
+ "reports": 3,
+ "phones": 1,
+ "functions": [
+  {
+   "op": "update_check",
+   "started": 5,
+   "ok": 0,
+   "failed": 5,
+   "user": 0,
+   "queued": 0,
+   "rate": 0,
+   "versions": [
+    {
+     "app": "1.0.64",
+     "platform": "android",
+     "ok": 0,
+     "failed": 5,
+     "rate": 0
+    }
+   ]
+  },
+  {
+   "op": "crash",
+   "started": 0,
+   "ok": 0,
+   "failed": 2,
+   "user": 0,
+   "queued": 0,
+   "rate": 0,
+   "versions": [
+    {
+     "app": "1.0.64",
+     "platform": "android",
+     "ok": 0,
+     "failed": 2,
+     "rate": 0
+    }
+   ]
+  },
+  {
+   "op": "sign_in",
+   "started": 2,
+   "ok": 0,
+   "failed": 0,
+   "user": 2,
+   "queued": 0,
+   "rate": null,
+   "versions": []
+  }
+ ],
+ "issues": [
+  {
+   "platform": "android",
+   "op": "update_check",
+   "detail": "",
+   "code": "ZZY",
+   "total": 5,
+   "sinceAlert": 5,
+   "isNew": true,
+   "versions": [
+    "1.0.64"
+   ],
+   "firstAt": 1798904827977,
+   "lastAt": 1798905333321,
+   "phones": 1
+  },
+  {
+   "platform": "android",
+   "op": "crash",
+   "detail": "",
+   "code": "NATIVE_CRASH",
+   "total": 1,
+   "sinceAlert": 1,
+   "isNew": true,
+   "versions": [
+    "1.0.64"
+   ],
+   "firstAt": 1798905327347,
+   "lastAt": 1798905327347,
+   "phones": 1
+  },
+  {
+   "platform": "android",
+   "op": "crash",
+   "detail": "",
+   "code": "ILLEGALSTATEEXCEPTION",
+   "total": 1,
+   "sinceAlert": 1,
+   "isNew": true,
+   "versions": [
+    "1.0.64"
+   ],
+   "firstAt": 1798905313035,
+   "lastAt": 1798905313035,
+   "phones": 1
+  }
+ ],
+ "failures": [
+  {
+   "at": 1798905333321,
+   "op": "update_check",
+   "code": "ZZY",
+   "detail": "",
+   "screen": "",
+   "n": 3,
+   "platform": "android",
+   "app": "1.0.64",
+   "os": "14",
+   "device": "Google sdk_gphone64_x86_64",
+   "lang": "en"
+  },
+  {
+   "at": 1798905327347,
+   "op": "crash",
+   "code": "NATIVE_CRASH",
+   "detail": "",
+   "screen": "",
+   "n": 1,
+   "platform": "android",
+   "app": "1.0.64",
+   "os": "14",
+   "device": "Google sdk_gphone64_x86_64",
+   "lang": "en"
+  },
+  {
+   "at": 1798905313035,
+   "op": "crash",
+   "code": "ILLEGALSTATEEXCEPTION",
+   "detail": "",
+   "screen": "auth_welcome",
+   "n": 1,
+   "platform": "android",
+   "app": "1.0.64",
+   "os": "14",
+   "device": "Google sdk_gphone64_x86_64",
+   "lang": "en"
+  },
+  {
+   "at": 1798904827977,
+   "op": "update_check",
+   "code": "ZZY",
+   "detail": "",
+   "screen": "",
+   "n": 2,
+   "platform": "android",
+   "app": "1.0.64",
+   "os": "14",
+   "device": "Google sdk_gphone64_x86_64",
+   "lang": "en"
+  }
+ ]
+}

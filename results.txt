@@ -1,0 +1,26 @@
+OK   en: a wrong password stays on the sign-in page
+FAIL en: no field to write in
+FAIL en: signed in as host-en
+FAIL en: no Open menu to press
+FAIL en: no Open Side Navigation Drawer to press
+FAIL en: no Renting Requests to press
+FAIL en: the request is there
+FAIL en: no Rima Guest to press
+FAIL en: no Accept to press
+FAIL en: no Accept to press
+OK   en: a refused accept doesn't stop the app
+OK   en: the app ended by itself (its own code)
+OK   en: and opens again
+OK   en: the app ended by itself (outside it)
+OK   en: and opens again
+     en: recorded update_check ZZY  () x3, Google sdk_gphone64_x86_64, android 14, 1.0.64, en
+     en: recorded crash NATIVE_CRASH  () x1, Google sdk_gphone64_x86_64, android 14, 1.0.64, en
+     en: recorded crash ILLEGALSTATEEXCEPTION  (auth_welcome) x1, Google sdk_gphone64_x86_64, android 14, 1.0.64, en
+     en: recorded update_check ZZY  () x2, Google sdk_gphone64_x86_64, android 14, 1.0.64, en
+     en: recorded as worked: nothing
+FAIL server en: the accept that the server refused is in the record
+OK   server en: the crash in the shared code is in the record, by its kind
+OK   server en: a crash outside it is in the record too
+OK   server en: each crash is counted once (2 for 2)
+FAIL server en: a wrong password is the person's own, then it worked (2, 0)
+OK   server en: nobody's name, email, number or place is in it

@@ -1,0 +1,19 @@
+--------- beginning of main
+01-02 15:47:05.914  2426  2426 D ProHostApplication: FirebaseAppCheck initialized with debug provider
+01-02 15:55:08.072  9198  9198 D ProHostApplication: FirebaseAppCheck initialized with debug provider
+--------- beginning of crash
+01-02 15:55:13.035  9198  9198 E AndroidRuntime: FATAL EXCEPTION: main
+01-02 15:55:13.035  9198  9198 E AndroidRuntime: Process: app.geonajjar.prohost, PID: 9198
+01-02 15:55:13.035  9198  9198 E AndroidRuntime: java.lang.IllegalStateException: crash for the test
+01-02 15:55:13.035  9198  9198 E AndroidRuntime: 	at com.example.testserver.TestServerProvider.lambda$onCreate$0(TestServerProvider.java:43)
+01-02 15:55:13.035  9198  9198 E AndroidRuntime: 	at com.example.testserver.TestServerProvider$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+01-02 15:55:13.035  9198  9198 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:958)
+01-02 15:55:13.035  9198  9198 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+01-02 15:55:13.035  9198  9198 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+01-02 15:55:13.035  9198  9198 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+01-02 15:55:13.035  9198  9198 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+01-02 15:55:13.035  9198  9198 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+01-02 15:55:13.035  9198  9198 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+01-02 15:55:13.035  9198  9198 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+01-02 15:55:17.702  9397  9397 D ProHostApplication: FirebaseAppCheck initialized with debug provider
+01-02 15:55:32.587  9545  9545 D ProHostApplication: FirebaseAppCheck initialized with debug provider
