@@ -8,6 +8,7 @@
  *
  * Slot keys: hourly = the start hour ("9"); shift = the shift name ("MORNING"); day = "DAY".
  * A booked slot occupies [startHour, endHour) on its date; two bookings clash when the ranges intersect on one date.
+ * A shift that ends the next day (owner, 2 Jan 2027: "20:00 to 02:00") keeps its own date and runs past 24: [20, 26).
  */
 import { addDays, addMonths, bookingTerm } from "./bookingTerms";
 
@@ -65,10 +66,14 @@ function blockedHours(schedule: Data, day: string): Array<[number, number]> {
 
 /**
  * The slots the host offers on [date] (ignores bookings, closed dates and the horizon). Monthly rooms offer none here.
- * Never one inside the host's blocked times, nor one that ends at or before its start (nobody can book across midnight).
+ * Never one inside the host's blocked times (the next day's too, for a shift that runs past midnight), nor one with no length.
  */
 export function offeredSlots(pricing: unknown, schedule: unknown, date: string): Slot[] {
-  const blocked = blockedHours(obj(schedule), weekdayOf(date));
+  if (!ISO_DAY.test(date)) return [];
+  const blocked = [
+    ...blockedHours(obj(schedule), weekdayOf(date)),
+    ...blockedHours(obj(schedule), weekdayOf(addDays(date, 1))).map(([a, b]) => [a + 24, b + 24] as [number, number]),
+  ];
   return weeklySlots(pricing, schedule, date)
     .filter((s) => s.startHour < s.endHour && !blocked.some(([start, end]) => start < s.endHour && s.startHour < end));
 }
@@ -101,7 +106,7 @@ function weeklySlots(pricing: unknown, schedule: unknown, date: string): Slot[] 
         const end = num(sh.endHour);
         const price = num(sh.price);
         if (start === null || end === null || price === null || price <= 0) continue;
-        out.push({ key: str(name), startHour: start, endHour: end, shiftName: str(name), priceUsd: price });
+        out.push({ key: str(name), startHour: start, endHour: end < start ? end + 24 : end, shiftName: str(name), priceUsd: price });
       }
       return out;
     }
@@ -163,6 +168,12 @@ export function occupiedOn(booking: unknown, date: string): Array<[number, numbe
   return days.length === 0 || days.includes(weekdayOf(date).toLowerCase()) ? [span] : [];
 }
 
+/** The hours a booking holds around [date], in [date]'s own hours: what runs over from the day before is below 0, the next day is 24 and up. */
+export function heldAround(booking: unknown, date: string): Array<[number, number]> {
+  const shift = (days: number) => occupiedOn(booking, addDays(date, days)).map(([a, b]) => [a + 24 * days, b + 24 * days] as [number, number]);
+  return [...shift(-1), ...shift(0), ...shift(1)];
+}
+
 const intersects = (a: [number, number], b: [number, number]) => a[0] < b[1] && b[0] < a[1];
 
 export interface DayInput {
@@ -189,7 +200,7 @@ export function dayView(input: DayInput): DayView {
   if (arr(input.closedDates).includes(date)) return { state: "closed", slots: [] };
   const offered = offeredSlots(input.pricing, input.schedule, date);
   if (!offered.length) return { state: "not_offered", slots: [] };
-  const busy = (input.bookings ?? []).flatMap((b) => occupiedOn(b, date));
+  const busy = (input.bookings ?? []).flatMap((b) => heldAround(b, date));
   return { state: "open", slots: offered.map((s) => ({ ...s, taken: busy.some((r) => intersects(r, [s.startHour, s.endHour])) })) };
 }
 
@@ -263,7 +274,8 @@ export function monthlyProblem(input: { start: string; months: number; today: st
   for (const b of input.bookings ?? []) {
     const dated = bookedSlotsOf(b);
     if (dated.length) {
-      if (dated.some((s) => term.start <= s.date && s.date < term.end)) return "Part of that period is already booked.";
+      const inTerm = (d: string) => term.start <= d && d < term.end;
+      if (dated.some((s) => inTerm(s.date) || (s.endHour > 24 && inTerm(addDays(s.date, 1))))) return "Part of that period is already booked.";
       continue;
     }
     const o = obj(b);

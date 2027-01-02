@@ -21,3 +21,10 @@ fun sharedPlural(name: String, count: Int, vararg args: Any?): String = SharedTe
 
 /** English text of the string resource [name], whatever the app language (for analytics, never shown). */
 fun sharedEnglish(name: String): String = SharedText.english(name)
+
+/**
+ * The digits 0-9 in place of the Arabic-Indic ones. Android writes a number inside an Arabic text as "٦", next to prices, hours and
+ * counts that read "6": one screen showed both. The iPhone already writes 0-9 everywhere (IosDateFormats).
+ */
+fun latinDigits(text: String): String =
+    if (text.none { it in '٠'..'٩' }) text else text.map { if (it in '٠'..'٩') '0' + (it - '٠') else it }.joinToString("")

@@ -91,7 +91,7 @@ object QuickPrice {
     private fun fittingShifts(shifts: List<ShiftDefinition>, openingHour: String, closingHour: String): List<String> {
         val open = hourOf(openingHour)
         val close = hourOf(closingHour).let { if (it <= open) 24 else it }
-        return shifts.filter { !it.isUnavailable && it.startHour < close && it.endHour > open }
+        return shifts.filter { !it.isUnavailable && it.startHour < close && DateSlots.shiftEnd(it.startHour, it.endHour) > open }
             .ifEmpty { shifts.filter { !it.isUnavailable } }
             .map { it.name.name }
     }

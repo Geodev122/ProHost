@@ -457,8 +457,10 @@ fun ShiftStrategyEditor(
                             onConfigChange(config.copy(shifts = config.shifts.map { if (it.name == shift.name) it.copy(endHour = h) else it }))
                         }
                     }
-                    if (shift.endHour <= shift.startHour) {
+                    if (shift.endHour == shift.startHour) {
                         Text(appString(Res.string.end_hour_after_start), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error)
+                    } else if (shift.endHour < shift.startHour) {
+                        Text(sharedText("shift_ends_next_day", com.example.ui.util.DateSlots.clock(shift.endHour)), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     // Single flat price per shift (item 7b) — the specialist
                     // configures occurrences (which dates, how many) at booking

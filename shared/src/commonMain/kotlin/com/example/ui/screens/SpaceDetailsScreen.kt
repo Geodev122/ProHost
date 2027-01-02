@@ -886,7 +886,7 @@ fun SpaceDetailsScreenContent(
                 else -> slots.sumOf { it.priceUsd }
             }
             val summary = if (isMonthly) com.example.ui.util.DateSlots.describeMonthly(monthlyStartDate.orEmpty(), months) else com.example.ui.util.DateSlots.describe(slots)
-            val hh = { hour: Int -> hour.toString().padStart(2, '0') + ":00" }
+            val hh = { hour: Int -> com.example.ui.util.DateSlots.clock(hour) }
             val startHour = if (isMonthly) schedule.openingHour else hh(slots.minOf { it.startHour })
             val endHour = if (isMonthly) schedule.closingHour else hh(slots.maxOf { it.endHour })
             val weekdays = slots.map { com.example.ui.util.DateSlots.weekdayOf(it.date) }.distinct()

@@ -18,6 +18,6 @@ object AndroidDateLabels {
     fun dayLabel(date: LocalDate): String {
         val locale = UiText.resources?.configuration?.locales?.get(0) ?: Locale.getDefault()
         val noon = Calendar.getInstance().apply { clear(); set(date.year, date.monthNumber - 1, date.dayOfMonth, 12, 0, 0) }
-        return SimpleDateFormat("EEE d MMM", locale).format(noon.time)
+        return latinDigits(SimpleDateFormat("EEE d MMM", locale).format(noon.time))
     }
 }

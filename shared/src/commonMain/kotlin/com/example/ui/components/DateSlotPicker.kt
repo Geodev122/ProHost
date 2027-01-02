@@ -100,7 +100,7 @@ fun datedLabel(iso: String, languageTag: String): String =
 fun datedLongLabel(iso: String, languageTag: String): String =
     IsoDate.parse(iso)?.let { LocaleDates.format(it, "d MMM yyyy", languageTag) } ?: iso
 
-private fun hourLabel(hour: Int): String = hour.toString().padStart(2, '0') + ":00"
+private fun hourLabel(hour: Int): String = com.example.ui.util.DateSlots.clock(hour)
 
 /** Slots of [selection] as the dated slots a request carries, priced from what each date offers today. */
 fun datedSlotsOf(

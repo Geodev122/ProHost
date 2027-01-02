@@ -21425,6 +21425,23 @@
         }
       }
     },
+    "shift_ends_next_day": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ends the next day at %1$@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنتهي في اليوم التالي عند %1$@"
+          }
+        }
+      }
+    },
     "shift_x_x": {
       "extractionState": "manual",
       "localizations": {

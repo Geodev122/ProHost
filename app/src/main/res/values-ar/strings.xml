@@ -1546,4 +1546,5 @@
     <string name="rule_pets_no">ممنوع الحيوانات الأليفة</string>
     <string name="rule_after_hours_yes">متاح بعد الدوام</string>
     <string name="rule_after_hours_no">غير متاح بعد الدوام</string>
+    <string name="shift_ends_next_day">تنتهي في اليوم التالي عند %1$s</string>
 </resources>

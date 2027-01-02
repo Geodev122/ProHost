@@ -368,6 +368,216 @@
    "clash": true
   },
   {
+   "name": "a night that ends at 02:00 holds the next morning",
+   "candidate": {
+    "spaceId": "s1",
+    "subdivisionId": "r1",
+    "status": "ACCEPTED",
+    "ownerId": "h",
+    "practitionerId": "p",
+    "formula": {
+     "type": "HOURLY",
+     "startHour": "01:00",
+     "endHour": "02:00"
+    },
+    "bookedSlots": [
+     {
+      "date": "2096-11-21",
+      "key": "1",
+      "startHour": 1,
+      "endHour": 2,
+      "priceUsd": 12
+     }
+    ],
+    "selectedCalendarDates": [
+     "2096-11-21"
+    ],
+    "startDate": "2096-11-21",
+    "dateModel": 1
+   },
+   "held": {
+    "spaceId": "s1",
+    "subdivisionId": "r1",
+    "status": "ACCEPTED",
+    "ownerId": "h",
+    "practitionerId": "p",
+    "formula": {
+     "type": "SHIFT",
+     "startHour": "20:00",
+     "endHour": "02:00"
+    },
+    "bookedSlots": [
+     {
+      "date": "2096-11-20",
+      "key": "20",
+      "startHour": 20,
+      "endHour": 26,
+      "priceUsd": 12
+     }
+    ],
+    "selectedCalendarDates": [
+     "2096-11-20"
+    ],
+    "startDate": "2096-11-20",
+    "dateModel": 1
+   },
+   "clash": true
+  },
+  {
+   "name": "the hour after that night is free",
+   "candidate": {
+    "spaceId": "s1",
+    "subdivisionId": "r1",
+    "status": "ACCEPTED",
+    "ownerId": "h",
+    "practitionerId": "p",
+    "formula": {
+     "type": "HOURLY",
+     "startHour": "02:00",
+     "endHour": "03:00"
+    },
+    "bookedSlots": [
+     {
+      "date": "2096-11-21",
+      "key": "2",
+      "startHour": 2,
+      "endHour": 3,
+      "priceUsd": 12
+     }
+    ],
+    "selectedCalendarDates": [
+     "2096-11-21"
+    ],
+    "startDate": "2096-11-21",
+    "dateModel": 1
+   },
+   "held": {
+    "spaceId": "s1",
+    "subdivisionId": "r1",
+    "status": "ACCEPTED",
+    "ownerId": "h",
+    "practitionerId": "p",
+    "formula": {
+     "type": "SHIFT",
+     "startHour": "20:00",
+     "endHour": "02:00"
+    },
+    "bookedSlots": [
+     {
+      "date": "2096-11-20",
+      "key": "20",
+      "startHour": 20,
+      "endHour": 26,
+      "priceUsd": 12
+     }
+    ],
+    "selectedCalendarDates": [
+     "2096-11-20"
+    ],
+    "startDate": "2096-11-20",
+    "dateModel": 1
+   },
+   "clash": false
+  },
+  {
+   "name": "a night before a booked morning clashes",
+   "candidate": {
+    "spaceId": "s1",
+    "subdivisionId": "r1",
+    "status": "ACCEPTED",
+    "ownerId": "h",
+    "practitionerId": "p",
+    "formula": {
+     "type": "SHIFT",
+     "startHour": "20:00",
+     "endHour": "02:00"
+    },
+    "bookedSlots": [
+     {
+      "date": "2096-11-20",
+      "key": "20",
+      "startHour": 20,
+      "endHour": 26,
+      "priceUsd": 12
+     }
+    ],
+    "selectedCalendarDates": [
+     "2096-11-20"
+    ],
+    "startDate": "2096-11-20",
+    "dateModel": 1
+   },
+   "held": {
+    "spaceId": "s1",
+    "subdivisionId": "r1",
+    "status": "ACCEPTED",
+    "ownerId": "h",
+    "practitionerId": "p",
+    "formula": {
+     "type": "HOURLY",
+     "startHour": "00:00",
+     "endHour": "01:00"
+    },
+    "bookedSlots": [
+     {
+      "date": "2096-11-21",
+      "key": "0",
+      "startHour": 0,
+      "endHour": 1,
+      "priceUsd": 12
+     }
+    ],
+    "selectedCalendarDates": [
+     "2096-11-21"
+    ],
+    "startDate": "2096-11-21",
+    "dateModel": 1
+   },
+   "clash": true
+  },
+  {
+   "name": "a month from the day after clashes",
+   "candidate": {
+    "spaceId": "s1",
+    "subdivisionId": "r1",
+    "status": "ACCEPTED",
+    "ownerId": "h",
+    "practitionerId": "p",
+    "formula": {
+     "type": "FULL_MONTH"
+    },
+    "startDate": "2096-11-21",
+    "durationMonths": 1
+   },
+   "held": {
+    "spaceId": "s1",
+    "subdivisionId": "r1",
+    "status": "ACCEPTED",
+    "ownerId": "h",
+    "practitionerId": "p",
+    "formula": {
+     "type": "SHIFT",
+     "startHour": "20:00",
+     "endHour": "02:00"
+    },
+    "bookedSlots": [
+     {
+      "date": "2096-11-20",
+      "key": "20",
+      "startHour": 20,
+      "endHour": 26,
+      "priceUsd": 12
+     }
+    ],
+    "selectedCalendarDates": [
+     "2096-11-20"
+    ],
+    "startDate": "2096-11-20",
+    "dateModel": 1
+   },
+   "clash": true
+  },
+  {
    "name": "another room is free",
    "candidate": {
     "spaceId": "s1",

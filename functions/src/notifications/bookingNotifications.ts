@@ -334,6 +334,7 @@ export const onBookingRequestStatusChanged = onDocumentUpdated(
  * Notifies both parties when either side marks the lease payment as acknowledged.
  * - Host marks paid → notifies the specialist (pro_rentals tab).
  * - Specialist marks paid → notifies the host (owner_progress tab).
+ * - Either side takes its own mark back → the other side, who was told it was paid, is told so too.
  */
 export const onBookingPaymentAcknowledged = onDocumentUpdated(
   { document: "booking_requests/{bookingId}", ...runAs("triggers") },
@@ -373,6 +374,28 @@ export const onBookingPaymentAcknowledged = onDocumentUpdated(
           }
         );
       }
+    }
+
+    if (before.status !== "ACCEPTED" || after.status !== "ACCEPTED") return;
+    const place = after.spaceTitle ?? "workspace";
+    const placeAr = after.spaceTitle ?? "المساحة";
+    if (before.paymentAcknowledgedByHost === true && after.paymentAcknowledgedByHost === false) {
+      await sendPushToUser(
+        after.practitionerId,
+        tr("Payment mark removed", "أُزيلت علامة الدفع"),
+        tr(`The host (${after.ownerName ?? "Host"}) took back the paid mark for "${place}".`,
+          `تراجع المضيف (${after.ownerName ?? "المضيف"}) عن تأكيد استلام دفعتك لحجز «${placeAr}».`),
+        { category: "PAYMENT_REMINDER", targetTab: "pro_rentals", bookingId: event.params.bookingId }
+      );
+    }
+    if (before.paymentAcknowledgedBySpecialist === true && after.paymentAcknowledgedBySpecialist === false && after.ownerId) {
+      await sendPushToUser(
+        after.ownerId as string,
+        tr("Payment mark removed", "أُزيلت علامة الدفع"),
+        tr(`${after.practitionerName ?? "The specialist"} took back the paid mark for "${place}".`,
+          `تراجع ${after.practitionerName ?? "الأخصائي"} عن إشارة الدفع لحجز «${placeAr}».`),
+        { category: "PAYMENT_REMINDER", targetTab: "owner_progress", bookingId: event.params.bookingId }
+      );
     }
   }
 );
