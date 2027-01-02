@@ -1534,6 +1534,14 @@
     <string name="choose_what_you_hear_from_us">اختر ما يصلك منّا</string>
     <string name="prohost_news">أخبار ProHost</string>
     <string name="prohost_news_hint">أخبار عن ProHost وأماكن جديدة في مدينتك. إشعارات حجوزاتك وحسابك لا تتغيّر.</string>
+    <string name="rule_smoking_yes">التدخين مسموح</string>
+    <string name="rule_smoking_no">ممنوع التدخين</string>
+    <string name="rule_food_yes">الأكل مسموح</string>
+    <string name="rule_food_no">ممنوع الأكل</string>
+    <string name="rule_pets_yes">الحيوانات الأليفة مسموحة</string>
+    <string name="rule_pets_no">ممنوع الحيوانات الأليفة</string>
+    <string name="rule_after_hours_yes">متاح بعد الدوام</string>
+    <string name="rule_after_hours_no">غير متاح بعد الدوام</string>
     <plurals name="x_dates">
         <item quantity="zero">%1$s • لا تواريخ</item>
         <item quantity="one">%1$s • تاريخ واحد</item>

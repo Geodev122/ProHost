@@ -269,22 +269,23 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
      * their configuration (locale, night mode) from the activity, not from the composition.
      */
     private fun applyVariantToActivity(variant: String) {
-        if (variant != "dark" && !isArabic(variant) && variant != SMALL) {
+        if (!isDark(variant) && !isArabic(variant) && variant != SMALL) {
             com.example.ui.util.UiText.init(compose.activity.resources)
             return
         }
         compose.runOnUiThread {
             val res = compose.activity.resources
             val config = Configuration(res.configuration)
-            if (variant == "dark") {
+            if (isDark(variant)) {
                 config.uiMode = (config.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or Configuration.UI_MODE_NIGHT_YES
-            } else if (variant == SMALL) {
+            }
+            if (variant == SMALL) {
                 // A 360 dp phone at the largest text the app allows (FontScaleCap): same pixels, higher density.
                 config.densityDpi = (res.displayMetrics.densityDpi * SMALL_SCALE).toInt()
                 config.screenWidthDp = SMALL_WIDTH_DP
                 config.screenHeightDp = (844 / SMALL_SCALE).toInt()
                 config.fontScale = com.example.ui.theme.FontScaleCap.MAX_FONT_SCALE
-            } else {
+            } else if (isArabic(variant)) {
                 config.setLocale(java.util.Locale("ar"))
                 config.setLayoutDirection(java.util.Locale("ar"))
             }
@@ -297,7 +298,7 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
     @Composable
     private fun Variant(variant: String, content: @Composable () -> Unit) {
         val config = Configuration(LocalConfiguration.current)
-        if (variant == "dark") {
+        if (isDark(variant)) {
             config.uiMode = (config.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or Configuration.UI_MODE_NIGHT_YES
         }
         if (isArabic(variant)) {
@@ -490,7 +491,7 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
                 onAllow = {}, onDeny = {}
             )
             "delete_listing" -> OwnerHubScreen(viewModel = vm, onSelectSpace = {})
-            "share_menu" -> SpaceDetailsScreenContent(
+            "house_rules", "share_menu" -> SpaceDetailsScreenContent(
                 space = mockSpace1, viewModel = vm, acceptedBookings = emptyList(),
                 myRequestsForThisSpace = emptyList(),
                 currentUserRole = UserRole.SPECIALIST, onWhatsAppClick = {},
@@ -580,7 +581,7 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
         val OVERLAYS = listOf(
             "splash", "auth_welcome", "auth_providers_signin", "auth_providers_create", "auth_email", "auth_password_signin",
             "auth_password_create", "auth_forgot", "auth_reset_sent", "registration", "registration_2", "registration_3",
-            "profile_verify_email", "profile_details", "filters", "filters_2", "availability_sheet", "request_sent", "requirements",
+            "profile_verify_email", "profile_details", "filters", "filters_2", "availability_sheet", "house_rules", "request_sent", "requirements",
             "requirements_host", "rebook", "edit_booking", "cancel_booking", "country_picker", "legal_documents", "notifications",
             "analytics_consent", "delete_account", "reject_request", "request_detail", "change_price",
             "listing_wizard_1", "listing_wizard_2", "listing_wizard_3", "listing_wizard_3_empty", "listing_division_sheet",
@@ -604,6 +605,8 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
             "listing_edit_2" to listOf(Tap.Scroll(R.string.max_capacity_hint)),
             "delete_listing" to listOf(Tap.Desc(R.string.delete_listing_2)),
             "share_menu" to listOf(Tap.Desc(R.string.share)),
+            // The host's rules, one line under the rooms (owner, 2 Jan 2027).
+            "house_rules" to listOf(Tap.Scroll(R.string.rule_smoking_no)),
             "change_price_slots" to listOf(Tap.Literal(mockSpace1.title)),
             "change_price_new" to listOf(Tap.Literal(mockSpace1.title), Tap.Label("Morning")),
             // The incentive program card (owner, 1 Jan 2027) on both account types, its sheet and the card after the request.
@@ -631,6 +634,7 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
         const val TABLET_WIDE = "tabletwide"
         const val TABLET_DENSITY = 2f // xhdpi, as in TabletScreenshotTest's @Config
         fun isTablet(variant: String) = variant.startsWith(TABLET)
+        fun isDark(variant: String) = variant.startsWith("dark")
         fun isArabic(variant: String) = variant == "ar" || variant.endsWith("_ar")
         /** -PdesignTablet=true renders the tablet set only; otherwise the phone set only (the Parity Gate's). */
         val tabletRun: Boolean get() = System.getProperty("design.tablet") == "true"
@@ -670,6 +674,6 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
         fun params(): List<Array<Any>> =
             if (tabletRun) emptyList()
             else if (TutorialData.enabled) TutorialData.SCREENS.flatMap { s -> TutorialData.VARIANTS.map { v -> arrayOf<Any>(s, v) } }
-            else (SCREENS + OVERLAYS).flatMap { s -> VARIANTS.map { v -> arrayOf<Any>(s, v) } }
+            else (SCREENS + OVERLAYS).flatMap { s -> (if (s == "house_rules") VARIANTS + "dark_ar" else VARIANTS).map { v -> arrayOf<Any>(s, v) } }
     }
 }

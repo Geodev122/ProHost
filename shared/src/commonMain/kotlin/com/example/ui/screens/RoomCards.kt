@@ -703,3 +703,28 @@ private fun RoomTile(room: Subdivision, selected: Boolean, price: String, full: 
         }
     }
 }
+
+/** The host's four house rules (wizard > More details) as one quiet line on the listing page, read before asking for a room (owner, 2 Jan 2027). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun HouseRulesLine(rules: PremisesRules, modifier: Modifier = Modifier) {
+    val items = listOf(
+        (if (rules.smokingAllowed) Icons.Default.SmokingRooms else Icons.Default.SmokeFree) to if (rules.smokingAllowed) "rule_smoking_yes" else "rule_smoking_no",
+        (if (rules.foodAllowed) Icons.Default.Restaurant else Icons.Default.NoFood) to if (rules.foodAllowed) "rule_food_yes" else "rule_food_no",
+        Icons.Default.Pets to if (rules.petsAllowed) "rule_pets_yes" else "rule_pets_no",
+        Icons.Default.Schedule to if (rules.offHoursAccess) "rule_after_hours_yes" else "rule_after_hours_no"
+    )
+    FlowRow(
+        modifier = modifier.fillMaxWidth().testTag("house_rules"),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+        verticalArrangement = Arrangement.spacedBy(Spacing.xs)
+    ) {
+        items.forEach { (icon, text) ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp))
+                Spacer(Modifier.width(4.dp))
+                Text(sharedText(text), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}

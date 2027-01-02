@@ -704,6 +704,7 @@ fun SpaceDetailsScreenContent(
                                 )
                             }
                         }
+                        if (liveSpace.rules.setByHost) HouseRulesLine(liveSpace.rules)
                     }
                 }
 

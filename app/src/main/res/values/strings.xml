@@ -1537,4 +1537,12 @@
     <string name="choose_what_you_hear_from_us">Choose what you hear from us</string>
     <string name="prohost_news">ProHost news</string>
     <string name="prohost_news_hint">News about ProHost and new places in your city. Notifications about your bookings and your account don\'t change.</string>
+    <string name="rule_smoking_yes">Smoking allowed</string>
+    <string name="rule_smoking_no">No smoking</string>
+    <string name="rule_food_yes">Food allowed</string>
+    <string name="rule_food_no">No food</string>
+    <string name="rule_pets_yes">Pets allowed</string>
+    <string name="rule_pets_no">No pets</string>
+    <string name="rule_after_hours_yes">Open after hours</string>
+    <string name="rule_after_hours_no">Not after hours</string>
 </resources>
