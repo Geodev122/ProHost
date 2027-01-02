@@ -225,7 +225,8 @@ final class LocalServerTests: XCTestCase {
         type("auth_email_input", "host-\(lang)@phone.test")
         tap(id: "auth_email_continue"); settle(2)
         type("auth_password_input", "wrong-1a")
-        tap(id: "submit_email_button"); settle(20)
+        tap(id: "submit_email_button"); settle(4)
+        for _ in 0..<60 where byId("submit_email_button", 1)?.isEnabled != true { sleep(2) } // the answer, on a busy Mac
         check(byId("submit_email_button", 2) != nil, "a wrong password stays on the sign-in page"); shot("80_wrong_password")
         app.terminate(); app.launch(); settle(8)
         guard signIn("host-\(lang)@phone.test") else { return }

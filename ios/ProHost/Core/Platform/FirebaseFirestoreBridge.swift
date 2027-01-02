@@ -12,7 +12,7 @@ final class FirebaseFirestoreBridge: NSObject, FirestoreBridge {
         onSnapshot: @escaping ([DocSnapshot]) -> Void, onError: @escaping (String) -> Void
     ) -> ListenerHandle {
         let registration = query(collectionPath, filters, orderByField, descending, limit).addSnapshotListener { snapshot, error in
-            if let error { return onError(error.localizedDescription) }
+            if let error { return onError(Self.told(error)) }
             onSnapshot(snapshot?.documents.map(Self.doc) ?? [])
         }
         return FirestoreListener(registration)
@@ -20,7 +20,7 @@ final class FirebaseFirestoreBridge: NSObject, FirestoreBridge {
 
     func listenDocument(docPath: String, onSnapshot: @escaping (DocSnapshot?) -> Void, onError: @escaping (String) -> Void) -> ListenerHandle {
         let registration = db.document(docPath).addSnapshotListener { snapshot, error in
-            if let error { return onError(error.localizedDescription) }
+            if let error { return onError(Self.told(error)) }
             onSnapshot(snapshot.flatMap(Self.docIfExists))
         }
         return FirestoreListener(registration)
@@ -31,41 +31,41 @@ final class FirebaseFirestoreBridge: NSObject, FirestoreBridge {
         completion: @escaping ([DocSnapshot]?, String?) -> Void
     ) {
         query(collectionPath, filters, orderByField, descending, limit).getDocuments { snapshot, error in
-            if let error { return completion(nil, error.localizedDescription) }
+            if let error { return completion(nil, Self.told(error)) }
             completion(snapshot?.documents.map(Self.doc) ?? [], nil)
         }
     }
 
     func getDocument(docPath: String, completion: @escaping (DocSnapshot?, String?) -> Void) {
         db.document(docPath).getDocument { snapshot, error in
-            if let error { return completion(nil, error.localizedDescription) }
+            if let error { return completion(nil, Self.told(error)) }
             completion(snapshot.flatMap(Self.docIfExists), nil)
         }
     }
 
     func setDocument(docPath: String, data: [String: Any], merge: Bool, completion: @escaping (String?) -> Void) {
-        db.document(docPath).setData(Self.toFirestore(data), merge: merge) { completion($0?.localizedDescription) }
+        db.document(docPath).setData(Self.toFirestore(data), merge: merge) { completion($0.map(Self.told)) }
     }
 
     /// Replaces each top-level field of `data` whole and leaves the document's other fields alone (mergeFields).
     func setDocumentFields(docPath: String, data: [String: Any], completion: @escaping (String?) -> Void) {
         let fields = Self.toFirestore(data)
-        db.document(docPath).setData(fields, mergeFields: Array(fields.keys)) { completion($0?.localizedDescription) }
+        db.document(docPath).setData(fields, mergeFields: Array(fields.keys)) { completion($0.map(Self.told)) }
     }
 
     func updateDocument(docPath: String, data: [String: Any], completion: @escaping (String?) -> Void) {
-        db.document(docPath).updateData(Self.toFirestore(data)) { completion($0?.localizedDescription) }
+        db.document(docPath).updateData(Self.toFirestore(data)) { completion($0.map(Self.told)) }
     }
 
     func deleteDocument(docPath: String, completion: @escaping (String?) -> Void) {
-        db.document(docPath).delete { completion($0?.localizedDescription) }
+        db.document(docPath).delete { completion($0.map(Self.told)) }
     }
 
     func batchUpdate(docPaths: [String], data: [String: Any], completion: @escaping (String?) -> Void) {
         let batch = db.batch()
         let fields = Self.toFirestore(data)
         docPaths.forEach { batch.updateData(fields, forDocument: db.document($0)) }
-        batch.commit { completion($0?.localizedDescription) }
+        batch.commit { completion($0.map(Self.told)) }
     }
 
     // MARK: - Queries
@@ -85,6 +85,18 @@ final class FirebaseFirestoreBridge: NSObject, FirestoreBridge {
     }
 
     // MARK: - Firestore -> Kotlin
+
+    /// The error as Android's SDK words it, the code first: shared code (`SaveFailures`) reads the code, and a name says what a sentence may not.
+    static func told(_ error: Error) -> String {
+        let e = error as NSError
+        guard e.domain == FirestoreErrorDomain, (1...names.count).contains(e.code) else { return error.localizedDescription }
+        return "\(names[e.code - 1]): \(error.localizedDescription)"
+    }
+    /// `FirestoreErrorCode` 1 to 16, in order.
+    private static let names = [
+        "CANCELLED", "UNKNOWN", "INVALID_ARGUMENT", "DEADLINE_EXCEEDED", "NOT_FOUND", "ALREADY_EXISTS", "PERMISSION_DENIED", "RESOURCE_EXHAUSTED",
+        "FAILED_PRECONDITION", "ABORTED", "OUT_OF_RANGE", "UNIMPLEMENTED", "INTERNAL", "UNAVAILABLE", "DATA_LOSS", "UNAUTHENTICATED",
+    ]
 
     private static func doc(_ snapshot: QueryDocumentSnapshot) -> DocSnapshot {
         DocSnapshot(id: snapshot.documentID, data: toKotlinMap(snapshot.data()))

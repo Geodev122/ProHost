@@ -20,7 +20,7 @@ const server = http.createServer((req, res) => {
 });
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
 const now = Math.floor(Date.now() / 1000);
-const token = `${b64({ alg: "none" })}.${b64({ role: "ADMIN", sub: "admin", user_id: "admin", email: "admin@example.com", iat: now, exp: now + 3600 })}.x`;
+const token = `${b64({ alg: "none" })}.${b64({ role: "ADMIN", sub: "admin", user_id: "admin", email: "admin@example.com", auth_time: now, iat: now, exp: now + 3600 })}.x`;
 
 (async () => {
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
