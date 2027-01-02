@@ -1,0 +1,10 @@
+OK   en: no update window: released 23 hours ago
+OK   en: the app can be used: released 23 hours ago
+OK   en: no update window: released without a date
+OK   en: the app can be used: released without a date
+OK   en: the update window opens with the app
+OK   en: it says why
+OK   en: it has one button only
+OK   en: the app behind it can't be used
+OK   en: its button leaves for the store
+OK   en: without the update the window is still there
