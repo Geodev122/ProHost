@@ -65,8 +65,10 @@ jobs:
       fail-fast: false
       matrix:
         lang: [en, ar]
+        part: [test1NewAccount, test2Professional, test3Host, test4Map, test5Dark]
     env:
       L: ${{ matrix.lang }}
+      T: ${{ matrix.part }}
       PAGES: ${{ github.workspace }}/iphone-pages
     steps:
       - uses: actions/checkout@v4
@@ -91,7 +93,7 @@ jobs:
           echo "EMAIL_VERIFICATION_SECRET=e2e-only-not-a-secret" > functions/.secret.local
           nohup firebase emulators:start --only auth,firestore,functions,storage --project demo-prohost > "$RUNNER_TEMP/server.log" 2>&1 &
           for i in $(seq 1 90); do grep -q "All emulators ready" "$RUNNER_TEMP/server.log" && break; sleep 2; done
-          node tests/iphone/seed.js || { tail -40 "$RUNNER_TEMP/server.log"; exit 1; }
+          node tests/iphone/seed.js "$L" || { tail -40 "$RUNNER_TEMP/server.log"; exit 1; }
 
       - name: Build the test
         working-directory: tests/iphone
@@ -109,20 +111,21 @@ jobs:
       - name: Use the app
         working-directory: tests/iphone
         run: |
-          for T in test1NewAccount test2Professional test3Host test4Map; do
-            xcrun simctl terminate "$SIM" app.geonajjar.prohost || true
-            xcrun simctl uninstall "$SIM" app.geonajjar.prohost || true
-            xcrun simctl keychain "$SIM" reset || true
-            xcrun simctl install "$SIM" ../../ios-app/ProHost.app
-            if [ "$T" = test4Map ]; then
-              xcrun simctl privacy "$SIM" grant location app.geonajjar.prohost || true
-              xcrun simctl location "$SIM" set 33.8938,35.5018 || true
-            fi
-            TEST_RUNNER_PAGES_LANG="$L" TEST_RUNNER_PAGES_DIR="$PAGES" TEST_RUNNER_STRINGS_DIR="$GITHUB_WORKSPACE/app/src/main/res" \
-              xcodebuild test-without-building -project ProHostPages.xcodeproj -scheme ProHostPages -destination "id=$SIM" -derivedDataPath build/dd \
-              -only-testing:"ProHostPages/LocalServerTests/$T" 2>&1 | grep -E "error:|Test Case|crash" | tail -40 || true
-          done
-          node check.js "$L" | tee -a "$PAGES/results.txt" || true
+          xcrun simctl terminate "$SIM" app.geonajjar.prohost || true
+          xcrun simctl uninstall "$SIM" app.geonajjar.prohost || true
+          xcrun simctl keychain "$SIM" reset || true
+          xcrun simctl install "$SIM" ../../ios-app/ProHost.app
+          # The keyboard's own first-time tip covers the keys.
+          xcrun simctl spawn "$SIM" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
+          if [ "$T" = test4Map ]; then
+            xcrun simctl privacy "$SIM" grant location app.geonajjar.prohost || true
+            xcrun simctl location "$SIM" set 33.8938,35.5018 || true
+          fi
+          [ "$T" = test5Dark ] && xcrun simctl ui "$SIM" appearance dark || true
+          TEST_RUNNER_PAGES_LANG="$L" TEST_RUNNER_PAGES_DIR="$PAGES" TEST_RUNNER_STRINGS_DIR="$GITHUB_WORKSPACE/app/src/main/res" \
+            xcodebuild test-without-building -project ProHostPages.xcodeproj -scheme ProHostPages -destination "id=$SIM" -derivedDataPath build/dd \
+            -only-testing:"ProHostPages/LocalServerTests/$T" 2>&1 | grep -E "error:|Test Case|crash" | tail -40 || true
+          node check.js "$L" "$T" | tee -a "$PAGES/results.txt" || true
           xcrun simctl spawn "$SIM" log show --last 60m --style compact --predicate 'process == "ProHost"' 2>/dev/null | grep -iE "firebase|firestore|prohost\]|exception|denied" | cut -c1-600 | tail -600 > "$PAGES/device.log" || true
 
       - name: Results
@@ -131,6 +134,6 @@ jobs:
           cp "$RUNNER_TEMP/server.log" "$PAGES/server.log" || true; cp firestore-debug.log "$PAGES/" || true
           cat "$PAGES/results.txt"
           grep -h FAIL "$PAGES/results.txt" | while read -r l; do echo "::error title=iPhone pages::$l"; done
-          cd "$PAGES" && git init -q && git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "iPhone pages: results of the last run ($L)"
-          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:refs/heads/claude/feature-check-iphone-$L"
+          cd "$PAGES" && git init -q && git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "iPhone pages: results of the last run ($L, $T)"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:refs/heads/claude/feature-check-iphone-$L-$T"
           cd .. && ! grep -q FAIL "$PAGES/results.txt"

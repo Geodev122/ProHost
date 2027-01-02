@@ -1,1 +1,1 @@
-com.example.ui.screens.PublishFlowTest
+com.example.ui.navigation.EveryPageTest

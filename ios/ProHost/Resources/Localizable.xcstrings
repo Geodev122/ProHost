@@ -27539,7 +27539,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ مشاهدة"
+            "value": "عرض %1$@"
           }
         }
       }

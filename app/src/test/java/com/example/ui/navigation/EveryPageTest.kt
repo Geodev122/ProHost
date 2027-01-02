@@ -283,6 +283,20 @@ class EveryPageTest : PhonesHarness() {
         sees(sharedText("you_marked_this_paid"))
     }
 
+    @Test fun `a booking without weekdays is announced with its own date, and the profession in the app's language`() {
+        start("ar")
+        accepted()
+        val (id, kept) = cloud.bookings.entries.single().let { it.key to it.value }
+        @Suppress("UNCHECKED_CAST") val formula = kept["formula"] as Map<String, Any?>
+        cloud.bookings[id] = kept + mapOf("selectedDays" to emptyList<String>(), "formula" to formula + ("daysOfWeek" to emptyList<String>()), "practitionerSpecialty" to "Specialist")
+        cloud.changed()
+        take(host, "owner_progress")
+        sees(sharedText("practice_schedule_x_has_an_upcoming_shift", "الأخصائية ريم", ""))
+        assertTrue("on and nothing", !isShown(sharedText("practice_schedule_x_has_an_upcoming_shift", "الأخصائية ريم", "") + sharedText("at_x", "").take(3)))
+        sees("أخصائي")
+        assertTrue(!isShown("Specialist"))
+    }
+
     @Test fun `accept with a rules file, and the professional opens it`() {
         RepositoryDefaults.storage = {
             object : StorageGateway {

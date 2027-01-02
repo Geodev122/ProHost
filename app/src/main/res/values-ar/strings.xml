@@ -683,7 +683,7 @@
     <string name="x_usd">%1$s دولار</string>
     <string name="x_usd_2">%1$s دولار</string>
     <string name="x_usdx">%1$s دولار%2$s</string>
-    <string name="x_view">%1$s مشاهدة</string>
+    <string name="x_view">عرض %1$s</string>
     <string name="x_views">%1$s مشاهدات</string>
     <string name="x_x_x_is_no_longer_offered">%1$s \u2066%2$s - %3$s\u2069 لم تعد معروضة</string>
     <string name="yield_this_month">العائد هذا الشهر</string>
