@@ -16,4 +16,10 @@ class IosKeyValueStore(private val name: String) : KeyValueStore {
         strings.forEach { (k, v) -> defaults.setObject(v, forKey = "$name.$k") }
         longs.forEach { (k, v) -> defaults.setInteger(v, forKey = "$name.$k") }
     }
+
+    /** Without waiting, what was written just before a crash can be lost: the system stores it a moment later. */
+    override fun putNow(strings: Map<String, String>) {
+        put(strings)
+        defaults.synchronize()
+    }
 }

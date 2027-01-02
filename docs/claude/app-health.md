@@ -27,7 +27,8 @@ records reads them every three days. Nothing here costs money: our own Firestore
 - Nothing in `AppHealth` may throw, wait or touch the disk on the caller's thread. Saved 1.5 s later, sent a minute later in one batch, retried
   slower each time (an hour at most), started again when the phone is back online. A batch keeps its number until answered, so it counts once.
 - Crashes: Android's uncaught handler before Crashlytics' own, and the system's list of ends (frozen, native crash, memory) at the next start; on
-  iPhone Kotlin's unhandled-exception hook, and Crashlytics' "crashed last time" for any other. The stack traces stay in Crashlytics only.
+  iPhone Kotlin's unhandled-exception hook, and Crashlytics' "crashed last time" for any other. What the hook notes goes through `putNow`: a plain
+  `put` can be lost as the app ends, and the next start then counted the same crash again. The stack traces stay in Crashlytics only.
 - Robolectric never records (it starts `ProHostApplication` too). Debug builds are recorded apart (`build: debug`) and never alert.
 
 ## Server

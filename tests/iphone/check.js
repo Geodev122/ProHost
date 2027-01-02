@@ -34,6 +34,8 @@ const ran = (test) => !part || part === test;
     say(has("booking_accept", "PERMISSION_DENIED"), "the accept that the server refused is in the record");
     say(phone.some((f) => f.op === "crash" && f.code === "ILLEGALSTATEEXCEPTION"), "the crash in the shared code is in the record, by its kind");
     say(has("crash", "APP_CRASH"), "a crash outside it is in the record too");
+    const crashes = phone.filter((f) => f.op === "crash").reduce((n, f) => n + f.n, 0);
+    say(crashes === 2, `each crash is counted once (${crashes} for 2)`);
     const signIn = page.functions.find((f) => f.op === "sign_in") ?? {};
     say(signIn.user >= 1 && signIn.ok >= 1, `a wrong password is the person's own, then it worked (${signIn.user}, ${signIn.ok})`);
     say(!/phone\.test|Rima|Hamra|Sam Host|ريما|الحمرا|سامي|96170/.test(JSON.stringify(page)), "nobody's name, email, number or place is in it");

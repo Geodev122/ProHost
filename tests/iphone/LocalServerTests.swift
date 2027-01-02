@@ -224,6 +224,7 @@ final class LocalServerTests: XCTestCase {
         tap(id: "auth_email_provider"); settle(1)
         type("auth_email_input", "host-\(lang)@phone.test")
         tap(id: "auth_email_continue"); settle(2)
+        if byId("auth_password_input", 10) == nil { tap(id: "auth_email_continue"); settle(2) } // as in signIn: a lost press
         type("auth_password_input", "wrong-1a")
         tap(id: "submit_email_button"); settle(4)
         for _ in 0..<60 where byId("submit_email_button", 1)?.isEnabled != true { sleep(2) } // the answer, on a busy Mac

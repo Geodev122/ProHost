@@ -27,12 +27,12 @@ internal object IosAppHealth {
             send = { RepositoryDefaults.functions().recordAppHealth(it) }
         )
         val store = KeyValueStores.open(STORE)
-        if (endedInACrash && store.getLong(NOTED, 0L) == 0L) AppHealth.crash("APP_CRASH", at = nowMillis())
-        store.put(longs = mapOf(NOTED to 0L))
+        if (endedInACrash && store.getString(NOTED).isNullOrEmpty()) AppHealth.crash("APP_CRASH", at = nowMillis())
+        store.put(mapOf(NOTED to ""))
         // Kotlin calls this for an exception nobody caught; the app then ends exactly as it did without it, and Crashlytics has the details.
         setUnhandledExceptionHook { e ->
             AppHealth.crash(e::class.simpleName ?: "KOTLIN_CRASH")
-            store.put(longs = mapOf(NOTED to 1L))
+            store.putNow(mapOf(NOTED to "1")) // on the disk before the app ends, or the next start would count this crash again
             terminateWithUnhandledException(e)
         }
     }
