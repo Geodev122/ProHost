@@ -1,0 +1,70 @@
+Attributes: Application, 0x114ee9cc0, pid: 12522, label: 'ProHost'
+Element subtree:
+ →Application, 0x114ee9cc0, pid: 12522, label: 'ProHost'
+    Window (Main), 0x114ee9e00, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x114ee9f40, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x114eea080, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x114eea1c0, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x114eea300, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x114eea440, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x114eea580, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x114eea6c0, {{0.0, 0.0}, {440.0, 956.0}}
+                ScrollView, 0x114eea800, {{0.0, 0.0}, {440.0, 956.0}}
+                  Other, 0x114eea940, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x114ee8f00, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x114ee9040, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x114ee9180, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x114ee92c0, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x114ee9400, {{0.0, 0.0}, {440.0, 956.0}}
+            ScrollView, 0x114ee9540, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x114ee9680, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x114ee97c0, {{0.0, 0.0}, {440.0, 956.0}}
+                  Other, 0x114ee9900, {{0.0, 0.0}, {440.0, 956.0}}
+                  Other, 0x114ee9a40, {{60.0, 188.0}, {320.0, 608.0}}
+                  Other, 0x114ee9b80, {{76.0, 200.0}, {296.0, 48.0}}
+                  Other, 0x114eeaa80, {{76.0, 211.7}, {248.0, 24.7}}, label: 'Notifications (4 new)'
+                    StaticText, 0x114eeabc0, {{76.0, 211.7}, {185.0, 24.7}}, label: 'Notifications (4 new)'
+                  Button, 0x114eead00, {{324.0, 200.0}, {48.0, 48.0}}, label: 'Close'
+                    Image, 0x114eeae40, {{336.0, 212.0}, {24.0, 24.0}}, label: 'Close'
+                  Button, 0x114eeaf80, {{252.3, 280.0}, {107.7, 48.0}}, label: 'Mark all read'
+                    StaticText, 0x114eeb0c0, {{264.3, 294.0}, {83.7, 20.0}}, label: 'Mark all read'
+                  StaticText, 0x114eeb200, {{80.0, 340.0}, {205.3, 14.0}}, label: 'Notifications are kept for 48 hours.'
+                  Other, 0x114eeb340, {{80.0, 366.0}, {280.0, 394.0}}
+                    Other, 0x114eeb480, {{80.0, 366.0}, {280.0, 161.0}}
+                    StaticText, 0x114eeb5c0, {{116.0, 394.0}, {141.3, 16.3}}, label: 'New Booking Request'
+                    Button, 0x114eeb700, {{289.0, 378.0}, {59.0, 48.0}}, label: 'Mark Read'
+                      StaticText, 0x114eeb840, {{289.0, 392.0}, {59.0, 20.0}}, label: 'Mark Read'
+                    StaticText, 0x114eeb980, {{92.0, 430.0}, {256.0, 33.0}}, label: 'Lina Nassar requested "Quiet Therapy Rooms" —'
+                    StaticText, 0x114eebac0, {{92.0, 484.0}, {65.0, 14.0}}, label: '17 min ago'
+                    Button, 0x114eebc00, {{286.0, 467.0}, {62.0, 48.0}}, label: 'Open'
+                      StaticText, 0x114eebd40, {{310.0, 484.0}, {30.0, 14.0}}, label: 'Open'
+                    Other, 0x114eebe80, {{80.0, 535.0}, {280.0, 161.0}}
+                    StaticText, 0x114f00000, {{116.0, 563.0}, {141.3, 16.3}}, label: 'New Booking Request'
+                    Button, 0x114f00140, {{289.0, 547.0}, {59.0, 48.0}}, label: 'Mark Read'
+                      StaticText, 0x114f00280, {{289.0, 561.0}, {59.0, 20.0}}, label: 'Mark Read'
+                    StaticText, 0x114f003c0, {{92.0, 599.0}, {256.0, 33.0}}, label: 'Lina Nassar requested "Bright Clinic Rooms" —'
+                    StaticText, 0x114f00500, {{92.0, 653.0}, {65.0, 14.0}}, label: '17 min ago'
+                    Button, 0x114f00640, {{286.0, 636.0}, {62.0, 48.0}}, label: 'Open'
+                      StaticText, 0x114f00780, {{310.0, 653.0}, {30.0, 14.0}}, label: 'Open'
+                    Other, 0x114f008c0, {{80.0, 704.0}, {280.0, 56.0}}
+                    StaticText, 0x114f00a00, {{116.0, 732.0}, {141.3, 16.3}}, label: 'New Booking Request'
+                    Button, 0x114f00b40, {{289.0, 716.0}, {59.0, 48.0}}, label: 'Mark Read'
+                      StaticText, 0x114f00c80, {{289.0, 730.0}, {59.0, 20.0}}, label: 'Mark Read'
+                    StaticText, 0x114f00dc0, {{92.0, 768.0}, {256.0, 33.0}}, label: 'Karim Saleh requested "Bright Clinic Rooms" —'
+                    StaticText, 0x114f00f00, {{92.0, 822.0}, {65.0, 14.0}}, label: '17 min ago'
+                    Button, 0x114f01040, {{286.0, 811.0}, {62.0, 36.0}}
+                    Button, 0x114f01180, {{289.0, 885.0}, {59.0, 48.0}}
+                    StaticText, 0x114f012c0, {{116.0, 901.0}, {141.3, 16.3}}, label: 'New Booking Request'
+                    StaticText, 0x114f01400, {{92.0, 937.0}, {256.0, 33.0}}, label: 'Karim Saleh requested "Quiet Therapy Rooms" —'
+                    StaticText, 0x114f01540, {{92.0, 991.0}, {65.0, 14.0}}, label: '17 min ago'
+                    Button, 0x114f01680, {{286.0, 980.0}, {62.0, 36.0}}
+    Window, 0x114f017c0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x114f01900, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x114f01a40, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x114ee9cc0, pid: 12522, label: 'ProHost'
+Query chain:
+ →Find: Application 'app.geonajjar.prohost'
+  Output: {
+    Application, 0x114f01b80, pid: 12522, label: 'ProHost'
+  }

@@ -1,0 +1,96 @@
+Attributes: Application, 0x11429f700, pid: 12522, label: 'ProHost'
+Element subtree:
+ →Application, 0x11429f700, pid: 12522, label: 'ProHost'
+    Window (Main), 0x11429f840, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x11429f980, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x11429fac0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x11429fc00, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x11429fd40, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x11429fe80, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x114294000, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x114294140, {{0.0, 0.0}, {440.0, 956.0}}
+                ScrollView, 0x114294280, {{0.0, 0.0}, {440.0, 956.0}}
+                  Other, 0x1142943c0, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x114294500, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x114294640, {{0.0, 0.0}, {440.0, 126.0}}
+                      Button, 0x114294780, {{8.0, 70.0}, {48.0, 48.0}}, identifier: 'top_bar_back_button', label: 'Back'
+                        Image, 0x1142948c0, {{20.0, 82.0}, {24.0, 24.0}}, label: 'Back'
+                      Other, 0x114294a00, {{0.0, 0.0}, {440.0, 956.0}}
+                      StaticText, 0x114294b40, {{64.0, 84.7}, {130.0, 18.7}}, label: 'ProHost Premium'
+                      Other, 0x114294c80, {{0.0, 126.0}, {440.0, 796.0}}
+                      Other, 0x114294dc0, {{16.0, 142.0}, {408.0, 764.0}}
+                        Other, 0x114294f00, {{16.0, 142.0}, {408.0, 72.0}}
+                        Other, 0x114295040, {{34.0, 154.0}, {372.0, 48.0}}
+                        Other, 0x114295180, {{34.0, 158.0}, {40.0, 40.0}}
+                        StaticText, 0x1142952c0, {{86.0, 161.0}, {130.0, 18.7}}, label: 'ProHost Premium'
+                        StaticText, 0x114295400, {{86.0, 179.7}, {190.3, 15.3}}, label: 'Publish and manage one listing.'
+                        Other, 0x114295540, {{16.0, 230.0}, {408.0, 48.0}}
+                          Button, 0x114295680, {{16.0, 230.0}, {94.0, 48.0}}, label: 'Manage'
+                            StaticText, 0x1142957c0, {{48.0, 247.0}, {46.0, 14.0}}, label: 'Manage'
+                          Button, 0x114295900, {{118.0, 230.0}, {86.7, 48.0}}, label: 'Orders'
+                            StaticText, 0x114295a40, {{150.0, 247.0}, {38.7, 14.0}}, label: 'Orders'
+                          Button, 0x114295b80, {{212.7, 230.0}, {92.3, 48.0}}, label: 'Restore'
+                            StaticText, 0x114295cc0, {{244.7, 247.0}, {44.3, 14.0}}, label: 'Restore'
+                        Other, 0x114295e00, {{16.0, 294.0}, {408.0, 124.7}}
+                        Other, 0x114295f40, {{32.0, 306.0}, {376.0, 16.3}}, label: 'CHOOSE YOUR PLAN'
+                        Button, 0x114296080, {{24.0, 342.3}, {194.0, 68.3}}, label: 'RECOMMENDED, 1 listing, From $8.99 / month', Selected
+                          Other, 0x1142961c0, {{67.7, 350.3}, {106.7, 18.0}}
+                            StaticText, 0x114296300, {{73.7, 352.3}, {94.7, 14.0}}, label: 'RECOMMENDED'
+                          StaticText, 0x114296440, {{95.3, 370.3}, {51.3, 16.3}}, label: '1 listing'
+                          StaticText, 0x114296580, {{64.0, 388.7}, {114.3, 14.0}}, label: 'From $8.99 / month'
+                        Button, 0x1142966c0, {{222.0, 342.3}, {194.0, 68.3}}, label: 'Unlimited listings, From $17.99 / month'
+                          StaticText, 0x114296800, {{263.0, 360.3}, {112.0, 16.3}}, label: 'Unlimited listings'
+                          StaticText, 0x114296940, {{258.3, 378.7}, {121.3, 14.0}}, label: 'From $17.99 / month'
+                        StaticText, 0x114296a80, {{20.0, 422.7}, {404.0, 30.0}}, label: 'Publish one space at a time. Upgrade to Unlimited whenever you add more.'
+                        Button, 0x114296bc0, {{16.0, 468.7}, {134.3, 48.0}}, label: '  Have a code?'
+                          StaticText, 0x114296d00, {{46.0, 482.7}, {92.3, 20.0}}, label: '  Have a code?'
+                        Button, 0x114296e40, {{16.0, 532.7}, {198.0, 172.7}}, label: 'FLEXIBLE, Monthly, $8.99, per month, Billed monthly'
+                          Other, 0x114296f80, {{16.0, 532.7}, {198.0, 172.7}}
+                            Other, 0x1142970c0, {{16.0, 522.7}, {198.0, 48.0}}
+                              StaticText, 0x114297200, {{95.3, 539.7}, {56.7, 14.0}}, label: 'FLEXIBLE'
+                            StaticText, 0x114297340, {{30.0, 575.7}, {148.0, 16.3}}, label: 'Monthly'
+                            StaticText, 0x114297480, {{30.0, 598.7}, {68.0, 32.7}}, label: '$8.99'
+                            StaticText, 0x1142975c0, {{30.0, 635.3}, {58.7, 14.0}}, label: 'per month'
+                            StaticText, 0x114297700, {{30.0, 653.3}, {84.3, 14.0}}, label: 'Billed monthly'
+                            Other, 0x114297840, {{30.0, 675.3}, {119.7, 18.0}}
+                              StaticText, 0x114297980, {{36.0, 677.3}, {107.7, 14.0}}, label: 'CANCEL ANYTIME'
+                        Button, 0x114297ac0, {{226.0, 532.7}, {198.0, 172.7}}, label: 'BEST VALUE, Yearly, Selected, $89.99, per year', Selected
+                          Other, 0x114297c00, {{226.0, 532.7}, {198.0, 172.7}}
+                            Other, 0x114297d40, {{226.0, 522.7}, {198.0, 48.0}}
+                              StaticText, 0x114297e80, {{296.3, 539.7}, {74.3, 14.0}}, label: 'BEST VALUE'
+                            StaticText, 0x113e74000, {{240.0, 575.7}, {148.0, 16.3}}, label: 'Yearly'
+                            Image, 0x113e74140, {{388.0, 572.7}, {22.0, 22.0}}, label: 'Selected'
+                            StaticText, 0x113e74280, {{240.0, 598.7}, {83.0, 32.7}}, label: '$89.99'
+                            StaticText, 0x113e743c0, {{240.0, 635.3}, {46.7, 14.0}}, label: 'per year'
+                            StaticText, 0x113e74500, {{240.0, 653.3}, {114.3, 14.0}}, label: '≈ USD 7.50 / month'
+                            Other, 0x113e74640, {{240.0, 675.3}, {153.3, 18.0}}
+                              StaticText, 0x113e74780, {{246.0, 677.3}, {141.3, 14.0}}, label: 'SAVE 17% VS MONTHLY'
+                        Other, 0x113e748c0, {{16.0, 717.3}, {408.0, 112.0}}
+                        StaticText, 0x113e74a00, {{54.0, 729.7}, {178.0, 15.3}}, label: 'Publish one workspace listing'
+                        StaticText, 0x113e74b40, {{54.0, 753.7}, {230.0, 15.3}}, label: 'Receive and manage booking requests'
+                        StaticText, 0x113e74c80, {{54.0, 777.7}, {248.7, 15.3}}, label: 'Host dashboard, occupancy and analytics'
+                        StaticText, 0x113e74dc0, {{54.0, 801.7}, {192.3, 15.3}}, label: 'Shown on Explore's list and map'
+                        Button, 0x113e74f00, {{16.0, 841.3}, {408.0, 52.0}}, label: 'Subscribe · Yearly'
+                          StaticText, 0x113e75040, {{175.3, 859.3}, {115.3, 16.3}}, label: 'Subscribe · Yearly'
+                        Other, 0x113e75180, {{16.0, 905.3}, {408.0, 0.7}}
+                        StaticText, 0x113e752c0, {{30.0, 919.3}, {95.0, 14.0}}, label: 'HOW IT WORKS'
+                        StaticText, 0x113e75400, {{70.0, 945.3}, {38.3, 16.3}}, label: 'Today'
+                        StaticText, 0x113e75540, {{70.0, 961.7}, {315.7, 15.3}}, label: '$89.99 for your first year, paid through the App Store.'
+                        StaticText, 0x113e75680, {{70.0, 989.0}, {111.3, 16.3}}, label: 'From Jan 2, 2028'
+                        StaticText, 0x113e757c0, {{70.0, 1005.3}, {225.7, 15.3}}, label: '$89.99 / year, renewing automatically.'
+                        StaticText, 0x113e75900, {{70.0, 1032.7}, {98.7, 16.3}}, label: 'Cancel anytime'
+                        StaticText, 0x113e75a40, {{70.0, 1049.0}, {340.0, 33.0}}, label: 'Cancel in the App Store before Jan 2, 2028 to avoid the renewal; Premium stays until then.'
+                        StaticText, 0x113e75b80, {{16.0, 1108.0}, {408.0, 30.0}}, label: '$89.99 / year · renews automatically until you cancel · via the App Store'
+                        StaticText, 0x113e75cc0, {{20.0, 1150.0}, {400.0, 30.0}}, label: 'ProHost Premium is needed only to publish listings, not to browse or book.'
+                        StaticText, 0x113e75e00, {{20.0, 1188.0}, {400.0, 62.0}}, label: 'Payment is charged to your Apple Account. Subscriptions renew automatically at the price and period shown until you cancel. Cancel anytime in Settings › Apple Account › Subscriptions; you keep access until the end of the paid period.'
+                        Button, 0x113e75f40, {{20.0, 1262.0}, {109.3, 40.0}}
+    Window, 0x113e76080, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x113e761c0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x113e76300, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x11429f700, pid: 12522, label: 'ProHost'
+Query chain:
+ →Find: Application 'app.geonajjar.prohost'
+  Output: {
+    Application, 0x113e76440, pid: 12522, label: 'ProHost'
+  }
