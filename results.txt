@@ -1,0 +1,7 @@
+OK   ar: Welcome is dark
+OK   ar: signed in as host-ar
+OK   ar: owner_hub is dark
+OK   ar: discovery is dark
+OK   ar: profile is dark
+OK   ar: owner_subscriptions is dark
+OK   ar: Renting progress is dark
