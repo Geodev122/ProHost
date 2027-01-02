@@ -269,6 +269,43 @@ test("dated requests: a valid date + slot stays pending, a wrong price or a day 
   assert.equal((await notifications(HOST)).filter((n) => n.bookingId === "D2" || n.bookingId === "D3").length, 0, "host never sees them");
 });
 
+// Owner, 2 Jan 2027: a shift may run past midnight (stored as 20 to 26 of its own day), and one person may wait on two rooms of a place.
+test("a shift past midnight is booked, holds the small hours of the next day, and two rooms can be asked for at once", async () => {
+  const monday = addDays(mon1, 42), tuesday = addDays(mon1, 43);
+  const shifts = { strategyType: "SHIFT_BASED", shiftBased: {
+    shifts: [{ name: "NIGHT", startHour: 20, endHour: 2, isUnavailable: false, price: 50 }, { name: "DAWN", startHour: 0, endHour: 6, isUnavailable: false, price: 30 }],
+    distribution: { Mon: ["NIGHT"], Tue: ["DAWN"] } } };
+  await db.collection("workspace_listings").doc("E2E-NIGHT").set({
+    ownerId: HOST, title: "E2E Night Studio", status: "ACTIVE", pricing: shifts,
+    schedule: { openingHour: "00:00", closingHour: "24:00", operatingDays: ["Mon", "Tue"], blackoutSlots: [], closedDates: [] },
+    subdivisions: ["N-1", "N-2"].map((id) => ({ id, name: id, type: "ROOMS", pricingMode: "STRATEGY_BASED", pricing: shifts })),
+  });
+  const ask = (id, who, room, date, slot) => db.collection("booking_requests").doc(id).set(booking(id, who, {
+    spaceId: "E2E-NIGHT", spaceTitle: "E2E Night Studio", subdivisionId: room, subdivisionName: room, dateModel: 2, startDate: date,
+    selectedCalendarDates: [date], selectedDays: [], bookedSlots: [{ date, ...slot }], totalAmountUsd: slot.priceUsd,
+  }));
+  const night = { key: "NIGHT", startHour: 20, endHour: 26, shiftName: "NIGHT", priceUsd: 50 };
+  const reachesHost = (id) => waitFor(`${id} reaches the host`, async () => {
+    const b = await get(id);
+    if (b?.status === "REJECTED") throw new Error(`${id} rejected: ${b.rejectionReason}`);
+    return (await notifications(HOST)).find((n) => n.bookingId === id);
+  });
+  await ask("NIGHT-1", SPEC1, "N-1", monday, night);
+  await ask("NIGHT-2", SPEC1, "N-2", monday, night); // the second room of the same place, same person
+  await reachesHost("NIGHT-1"); await reachesHost("NIGHT-2");
+  assert.equal((await get("NIGHT-1")).status, "PENDING");
+  await db.collection("booking_requests").doc("NIGHT-1").update({ status: "ACCEPTED", reviewedAt: Date.now() });
+  await waitFor("the night is held", async () => (await db.collection("booking_occupancy").doc("NIGHT-1").get()).exists);
+  // 00:00 to 06:00 of the next day meets the night's last two hours: accepting it in the same room is taken back.
+  await ask("DAWN-1", SPEC2, "N-1", tuesday, { key: "DAWN", startHour: 0, endHour: 6, shiftName: "DAWN", priceUsd: 30 });
+  await ask("DAWN-2", SPEC2, "N-2", tuesday, { key: "DAWN", startHour: 0, endHour: 6, shiftName: "DAWN", priceUsd: 30 });
+  await reachesHost("DAWN-1"); await reachesHost("DAWN-2");
+  for (const id of ["DAWN-1", "DAWN-2"]) await db.collection("booking_requests").doc(id).update({ status: "ACCEPTED", reviewedAt: Date.now() });
+  await waitFor("DAWN-1 taken back", async () => (await get("DAWN-1")).status === "PENDING");
+  await waitFor("DAWN-2 kept (the other room is free)", async () => (await db.collection("booking_occupancy").doc("DAWN-2").get()).exists);
+  assert.equal((await get("NIGHT-1")).status, "ACCEPTED");
+});
+
 // A host's own save, as the phone makes it: the app's payload (tests/vectors/listing-owner-write.json, pinned by
 // ListingWriteVectorTest) merged with the host's ID token, so firestore.rules decide, then the server's triggers.
 // A listing save as the apps send it, under the host's own token: set(fields, mergeFields = the sent keys) = PATCH with an
@@ -639,6 +676,10 @@ test("marked as paid by the professional, and the host's payment reminder, reach
     (await notifications(HOST)).find((n) => n.bookingId === id && /paid/i.test(`${n.title} ${n.body}`)));
   assert.ok(told.targetTab);
   assert.ok((await notifications(HOST)).length > before);
+  // Pressed by mistake: the mark is taken back, and the other side is told that too (owner, 2 Jan 2027).
+  await db.collection("booking_requests").doc(id).update({ paymentAcknowledgedBySpecialist: false });
+  await waitFor("the host is told the mark was removed", async () =>
+    (await notifications(HOST)).find((n) => n.bookingId === id && /removed/i.test(n.title)));
   // A request that isn't accepted has nothing to remind of.
   await db.collection("booking_requests").doc("E2E-PAID-2").set(booking("E2E-PAID-2", SPEC2));
   assert.equal((await callable("sendPaymentReminder", host, { bookingId: "E2E-PAID-2" })).error?.status, "FAILED_PRECONDITION");

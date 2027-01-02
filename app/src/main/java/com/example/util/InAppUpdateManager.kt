@@ -1,7 +1,6 @@
 package com.example.util
 
 import android.app.Activity
-import android.content.Context
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.result.ActivityResultLauncher
@@ -11,186 +10,85 @@ import com.google.android.play.core.appupdate.AppUpdateInfo
 import com.google.android.play.core.appupdate.AppUpdateManager
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import com.google.android.play.core.appupdate.AppUpdateOptions
-import com.google.android.play.core.install.InstallState
-import com.google.android.play.core.install.InstallStateUpdatedListener
 import com.google.android.play.core.install.model.AppUpdateType
-import com.google.android.play.core.install.model.InstallStatus
 import com.google.android.play.core.install.model.UpdateAvailability
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-class InAppUpdateManager(private val activity: ComponentActivity) : AppUpdater {
+/**
+ * Google Play's own full-screen update ("immediate" in-app update): Play downloads, installs and restarts the app itself. Play answers
+ * "available" only for a version this phone can really get. Whoever closes Play's screen finds [com.example.ui.components.UpdateWindow],
+ * whose button opens it again.
+ */
+class InAppUpdateManager(
+    private val activity: ComponentActivity,
+    private val play: AppUpdateManager = AppUpdateManagerFactory.create(activity),
+    private val now: () -> Long = ::nowMillis
+) : AppUpdater {
     private val tag = "InAppUpdateManager"
-    private var appUpdateManager: AppUpdateManager? = null
-
     private val _updateState = MutableStateFlow(UpdateState.IDLE)
     override val updateState: StateFlow<UpdateState> = _updateState.asStateFlow()
-
-    private val _downloadProgress = MutableStateFlow(0f)
-    override val downloadProgress: StateFlow<Float> = _downloadProgress.asStateFlow()
-
-    private var appUpdateInfo: AppUpdateInfo? = null
+    private var leftAt = 0L
 
     private val updateResultLauncher: ActivityResultLauncher<IntentSenderRequest> =
         activity.registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
-            if (result.resultCode != Activity.RESULT_OK) {
-                Log.w(tag, "Update flow failed or cancelled with result code: ${result.resultCode}")
-                _updateState.value = UpdateState.IDLE
-            }
+            // Closed or failed: the state stays REQUIRED, so the app's own window is what they come back to.
+            if (result.resultCode != Activity.RESULT_OK) Log.w(tag, "Update screen closed: ${result.resultCode}")
         }
 
-    private val installStateUpdatedListener = InstallStateUpdatedListener { state: InstallState ->
-        when (state.installStatus()) {
-            InstallStatus.DOWNLOADING -> {
-                val bytesDownloaded = state.bytesDownloaded()
-                val totalBytes = state.totalBytesToDownload()
-                val progress = if (totalBytes > 0) bytesDownloaded.toFloat() / totalBytes.toFloat() else 0f
-                _downloadProgress.value = progress
-                _updateState.value = UpdateState.DOWNLOADING
-                Log.d(tag, "In-app update downloading: ${(progress * 100).toInt()}%")
-            }
-            InstallStatus.DOWNLOADED -> {
-                _downloadProgress.value = 1.0f
-                _updateState.value = UpdateState.DOWNLOADED
-                Log.i(tag, "In-app update downloaded successfully. Ready for completeUpdate().")
-            }
-            InstallStatus.FAILED -> {
-                _updateState.value = UpdateState.FAILED
-                Log.e(tag, "In-app update installation failed: ${state.installErrorCode()}")
-            }
-            InstallStatus.CANCELED -> {
-                _updateState.value = UpdateState.IDLE
-                Log.d(tag, "In-app update cancelled by user")
-            }
-            InstallStatus.INSTALLED -> {
-                _updateState.value = UpdateState.UP_TO_DATE
-                Log.i(tag, "In-app update installed successfully")
-            }
-            else -> {
-                // Pending, Installing, Unknown
-            }
-        }
+    override fun checkForAppUpdate() = check(openPlay = true)
+
+    override fun openStoreUpdate() {
+        play.appUpdateInfo
+            .addOnSuccessListener { info -> if (!needed(info)) _updateState.value = UpdateState.UP_TO_DATE else startUpdate(info) }
+            .addOnFailureListener { openStorePage() }
     }
 
-    init {
-        try {
-            appUpdateManager = AppUpdateManagerFactory.create(activity)
-            appUpdateManager?.registerListener(installStateUpdatedListener)
-        } catch (e: Exception) {
-            Log.w(tag, "Failed to initialize AppUpdateManager: ${e.message}")
-        }
-    }
-
-    /**
-     * Checks for available updates from Google Play Store.
-     * @param preferImmediate If true or if updatePriority >= 4, prompts immediate fullscreen update.
-     */
-    override fun checkForAppUpdate(preferImmediate: Boolean) {
-        val manager = appUpdateManager ?: return
-        _updateState.value = UpdateState.CHECKING
-
-        manager.appUpdateInfo.addOnSuccessListener { info ->
-            appUpdateInfo = info
-            val availability = info.updateAvailability()
-            val priority = info.updatePriority()
-
-            Log.d(tag, "AppUpdateInfo: availability=$availability, priority=$priority, availableVersionCode=${info.availableVersionCode()}")
-
-            if (availability == UpdateAvailability.UPDATE_AVAILABLE) {
-                val isImmediateAllowed = info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)
-                val isFlexibleAllowed = info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)
-
-                if ((preferImmediate || priority >= 4) && isImmediateAllowed) {
-                    _updateState.value = UpdateState.UPDATE_AVAILABLE_IMMEDIATE
-                    startImmediateUpdate(info)
-                } else if (isFlexibleAllowed) {
-                    _updateState.value = UpdateState.UPDATE_AVAILABLE_FLEXIBLE
-                    startFlexibleUpdate(info)
-                } else if (isImmediateAllowed) {
-                    _updateState.value = UpdateState.UPDATE_AVAILABLE_IMMEDIATE
-                    startImmediateUpdate(info)
-                }
-            } else if (availability == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS) {
-                // An update is already in progress
-                startImmediateUpdate(info)
+    private fun check(openPlay: Boolean) {
+        if (_updateState.value != UpdateState.REQUIRED) _updateState.value = UpdateState.CHECKING
+        play.appUpdateInfo.addOnSuccessListener { info ->
+            if (needed(info)) {
+                _updateState.value = UpdateState.REQUIRED
+                if (openPlay && info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)) startUpdate(info)
             } else {
                 _updateState.value = UpdateState.UP_TO_DATE
             }
-        }.addOnFailureListener { exception ->
-            Log.w(tag, "Check for update failed: ${exception.message}")
-            _updateState.value = UpdateState.FAILED
+        }.addOnFailureListener { e ->
+            Log.w(tag, "Check for update failed: ${e.message}")
+            if (_updateState.value != UpdateState.REQUIRED) _updateState.value = UpdateState.FAILED
         }
     }
 
-    /**
-     * Start immediate update flow
-     */
-    fun startImmediateUpdate(info: AppUpdateInfo? = appUpdateInfo) {
-        val manager = appUpdateManager ?: return
-        val updateInfo = info ?: return
-        try {
-            manager.startUpdateFlowForResult(
-                updateInfo,
-                updateResultLauncher,
-                AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE).build()
-            )
-        } catch (e: Exception) {
-            Log.e(tag, "Error starting immediate update flow: ${e.message}")
-        }
+    private fun needed(info: AppUpdateInfo) = info.updateAvailability().let {
+        it == UpdateAvailability.UPDATE_AVAILABLE || it == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS
     }
 
-    /**
-     * Start flexible update flow in background
-     */
-    fun startFlexibleUpdate(info: AppUpdateInfo? = appUpdateInfo) {
-        val manager = appUpdateManager ?: return
-        val updateInfo = info ?: return
-        try {
-            manager.startUpdateFlowForResult(
-                updateInfo,
-                updateResultLauncher,
-                AppUpdateOptions.newBuilder(AppUpdateType.FLEXIBLE).build()
-            )
-        } catch (e: Exception) {
-            Log.e(tag, "Error starting flexible update flow: ${e.message}")
-        }
+    private fun startUpdate(info: AppUpdateInfo) {
+        val started = runCatching {
+            info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE) &&
+                play.startUpdateFlowForResult(info, updateResultLauncher, AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE).build())
+        }.onFailure { Log.w(tag, "Update screen didn't open: ${it.message}") }.getOrDefault(false)
+        if (!started) openStorePage()
     }
 
-    /**
-     * Trigger completion and restart of the app after flexible download completes
-     */
-    override fun completeUpdate() {
-        val manager = appUpdateManager ?: return
-        try {
-            manager.completeUpdate()
-        } catch (e: Exception) {
-            Log.e(tag, "Error executing completeUpdate(): ${e.message}")
-        }
+    /** Play can't show its screen over the app on this phone: the app's page in Play has the same Update button. */
+    private fun openStorePage() {
+        com.example.ui.util.AndroidPlatformActions.openUrl("https://play.google.com/store/apps/details?id=${activity.packageName}", newTask = true)
     }
 
-    /**
-     * Call on Activity onResume to handle resumed in-progress updates
-     */
+    /** An update already under way continues; coming back after a while asks Play again. Closing Play's screen alone doesn't reopen it. */
     fun onResume() {
-        val manager = appUpdateManager ?: return
-        manager.appUpdateInfo.addOnSuccessListener { info ->
-            if (info.installStatus() == InstallStatus.DOWNLOADED) {
-                _updateState.value = UpdateState.DOWNLOADED
-            } else if (info.updateAvailability() == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS) {
-                startImmediateUpdate(info)
+        val due = UpdateRules.dueOnReturn(leftAt, now())
+        leftAt = 0L
+        when {
+            _updateState.value == UpdateState.REQUIRED -> play.appUpdateInfo.addOnSuccessListener { info ->
+                if (info.updateAvailability() == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS) startUpdate(info)
+                else if (!needed(info)) _updateState.value = UpdateState.UP_TO_DATE
             }
+            due -> checkForAppUpdate()
         }
     }
 
-    /**
-     * Call on Activity onDestroy to unregister listeners
-     */
-    fun onDestroy() {
-        try {
-            appUpdateManager?.unregisterListener(installStateUpdatedListener)
-        } catch (e: Exception) {
-            Log.w(tag, "Error unregistering installStateUpdatedListener: ${e.message}")
-        }
-    }
+    fun onStop() { leftAt = now() }
 }

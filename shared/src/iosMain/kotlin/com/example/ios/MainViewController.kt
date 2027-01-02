@@ -37,6 +37,7 @@ fun MainViewController(): UIViewController {
     if (NSProcessInfo.processInfo.environment["PROHOST_TABLET_PREVIEW"] == "1") AdaptiveLayout.tabletEnabled = true
     // Edge swipe = back: Compose Multiplatform 1.12 sends the iOS back gesture to BackHandler by default
     // (PlatformBackHandler's iOS actual), so screens, sheets and dialogs close with it like Android's back gesture.
+    IosAppUpdater.start()
     return ComposeUIViewController { ProHostIosApp() }
 }
 
@@ -60,6 +61,7 @@ private fun ProHostIosContent() {
             deepLinkRoomId = target.roomId,
             deepLinkNonce = target.nonce,
             emailVerifiedDeepLink = target.emailVerified,
+            inAppUpdateManager = IosAppUpdater,
             slots = IosAppRootSlots
         )
     }

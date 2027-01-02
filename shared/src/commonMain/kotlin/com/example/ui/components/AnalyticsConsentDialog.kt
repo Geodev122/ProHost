@@ -28,6 +28,7 @@ import com.example.ui.util.sharedText
  */
 @Composable
 fun AnalyticsConsentDialog() {
+    val privacyPage = if (rememberAppLanguageTag().startsWith("ar")) "https://pro-host.tech/privacy-ar" else "https://pro-host.tech/privacy"
     SystemStylePermissionDialog(
         icon = Icons.Default.Insights,
         title = permissionTitle(sharedText("share_usage_analytics_2")),
@@ -41,7 +42,7 @@ fun AnalyticsConsentDialog() {
             TextButton(
                 onClick = {
                     runCatching {
-                        com.example.ui.util.PlatformActions.require().openUrl("https://pro-host.tech/privacy", newTask = true)
+                        com.example.ui.util.PlatformActions.require().openUrl(privacyPage, newTask = true)
                     }
                 }
             ) { Text(appString(Res.string.read_the_privacy_policy)) }

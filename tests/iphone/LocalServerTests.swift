@@ -94,7 +94,7 @@ final class LocalServerTests: XCTestCase {
         check(sees("close") || sees("no_notifications_yet"), "the bell opens"); shot("28_bell")
         tap("close"); settle(1)
         reach("check_update"); tap("check_update"); settle(1); shot("29_version")
-        check(contains(String(word("version_x_updates_from_app_store").suffix(18)), 2), "the version row points to the App Store")
+        check(sees("prohost_up_to_date"), "the version row says the app is up to date")
         reach("profile_details"); tap("profile_details"); settle(3)
         check(byId("profile_details_page", 4) != nil, "profile details opens"); shot("30_details")
         tap("back"); settle(1)
@@ -128,6 +128,14 @@ final class LocalServerTests: XCTestCase {
         drawer("renting_progress"); shot("45_progress")
         check(contains(place, 8), "Renting progress shows the booking")
         reach("mark_as_paid"); tap("mark_as_paid"); settle(5); shot("46_paid")
+        check(!sees("mark_as_paid"), "the rental is marked as paid")
+        reach("undo"); tap("undo"); settle(4); shot("46_paid_undone")
+        check(sees("mark_as_paid"), "undo takes the paid mark back")
+        reach("mark_as_paid"); tap("mark_as_paid"); settle(5)
+        drawer("renting_requests")
+        tapText(word("past_bookings_x").replacingOccurrences(of: "%1$d", with: "2")); settle(3); shot("48_past")
+        check(contains(guest, 5), "the past list shows finished and cancelled bookings")
+        tap(id: "past_filter_CANCELLED"); settle(2); shot("48_past_cancelled")
         for key in ["financials", "prohost_premium"] { drawer(key); shot("47_\(key)") }
         open("prohost://owner_hub"); settle(2)
         check(app.state == .runningForeground, "the app still runs")
@@ -163,6 +171,24 @@ final class LocalServerTests: XCTestCase {
             check(dark(), "\(page) is dark"); shot("61_\(page)_dark")
         }
         drawer("renting_progress"); check(dark(), "Renting progress is dark"); shot("62_progress_dark")
+    }
+
+    /// A newer version in the store (a made-up one): Apple's own window, one button, still there after coming back.
+    func test6UpdateWindow() {
+        app.terminate()
+        app.launchEnvironment["PROHOST_TEST_STORE_VERSION"] = "99.0.0"
+        app.launch()
+        let window = app.alerts[word("update_window_title")]
+        check(window.waitForExistence(timeout: 30), "the update window opens with the app")
+        sleep(2); shot("70_update_window")
+        check(window.staticTexts[word("update_window_text")].exists, "it says why")
+        check(window.buttons.count == 1, "it has one button only")
+        check(app.buttons.matching(identifier: "auth_signin_button").firstMatch.isHittable == false, "the app behind it can't be used")
+        window.buttons[word("update_now")].tap()
+        sleep(5); shot("71_store_page")
+        check(app.state != .runningForeground, "its button leaves for the store")
+        app.activate(); sleep(3)
+        check(window.waitForExistence(timeout: 10), "without the update the window is still there"); shot("72_update_window_again")
     }
 
     /// The page's own background: most of the picture is darker than the middle.

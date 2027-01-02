@@ -192,7 +192,6 @@
     <string name="done_x_selected">Done (%1$s selected)</string>
     <string name="download_authorization_template">Download Authorization Template</string>
     <string name="download_pdf_a5">Download PDF (A5)</string>
-    <string name="downloading_prohost_update">Downloading ProHost Update...</string>
     <string name="draft_auto_saved">Draft auto-saved</string>
     <string name="draft_saved_continue_it_anytime_from_my_li">Draft saved — continue it anytime from My Listings.</string>
     <string name="duration_lease">DURATION &amp; LEASE</string>
@@ -271,7 +270,6 @@
     <string name="increase_floor">Increase floor</string>
     <string name="indefinite_no_end_date">Indefinite (no end date)</string>
     <string name="inquiries">Inquiries</string>
-    <string name="install">Install</string>
     <string name="intended_use_team_size_special_equipment_n">Intended use, team size &amp; special equipment needed...</string>
     <string name="jump_to_x_s_availability">Jump to %1$s\'s availability</string>
     <string name="keep_booking">Keep Booking</string>
@@ -433,7 +431,6 @@
     <string name="prohost_portal">ProHost Portal</string>
     <string name="prohost_premium">ProHost Premium</string>
     <string name="prohost_premium_plans_will_appear_here_onc">ProHost Premium plans will appear here once Google Play responds.</string>
-    <string name="prohost_update_ready">ProHost Update Ready</string>
     <string name="proof_of_ownership">Proof of Ownership</string>
     <string name="provide_a_note_or_scheduling_reason_for_th">Provide a note or scheduling reason for the professional:</string>
     <string name="publish_a_workspace_listing_to_start_seein">Publish a workspace listing to start seeing real analytics here.</string>
@@ -479,7 +476,6 @@
     <string name="requirements_notes">Requirements &amp; Notes</string>
     <string name="reset">Reset</string>
     <string name="reset_all_filters">Reset All Filters</string>
-    <string name="restart">Restart</string>
     <string name="resume_listing">Resume Listing</string>
     <string name="retry">Retry</string>
     <string name="revenue_this_month">Revenue this month</string>
@@ -906,7 +902,6 @@
     <string name="request_x_2">• Request: %1$s</string>
     <string name="requested_schedule_x_x_x">Requested Schedule: %1$s @ %2$s (%3$s).\n</string>
     <string name="requested_via_live_slot_selection">Requested via live slot selection</string>
-    <string name="restart_the_app_to_apply_the_latest_featur">Restart the app to apply the latest features and security patches.</string>
     <string name="restore">Restore</string>
     <string name="resubscribe">Resubscribe</string>
     <string name="resume">Resume</string>
@@ -1039,7 +1034,6 @@
     <string name="closes_after_opens">Closing time must be after opening time.</string>
     <string name="sign_out_confirm">Are you sure you want to sign out of your account?</string>
     <string name="sign_out_confirm_email">Are you sure you want to sign out of your account (%1$s)?</string>
-    <string name="download_in_progress_x">Download in progress: %1$d%%</string>
     <string name="x_no_dates_selected_yet">%1$s • no dates selected yet</string>
     <string name="no_availability_room_yet">No availability configured for this room yet</string>
     <string name="no_availability_space_yet">No availability configured for this space yet</string>
@@ -1074,8 +1068,6 @@
     <string name="benefit_explore">Shown on Explore\'s list and map</string>
     <string name="update_checking">Checking for updates…</string>
     <string name="update_available_short">Update available</string>
-    <string name="update_downloading">Downloading update…</string>
-    <string name="update_ready_to_install">Ready to install</string>
     <string name="update_check_failed">Update check failed</string>
     <string name="prohost_up_to_date">ProHost is up to date</string>
     <string name="vs_x_last_month">vs %1$s last month</string>
@@ -1557,4 +1549,12 @@
     <string name="past_paid">Paid</string>
     <string name="past_not_paid">Not paid</string>
     <string name="past_show_more">Show more</string>
+    <string name="legal_privacy_about">How ProHost collects, uses, stores, and protects your personal data.</string>
+    <string name="legal_terms_about">The rules governing your use of the ProHost marketplace.</string>
+    <string name="legal_revocation">Revocation Policy</string>
+    <string name="legal_revocation_about">When and how ProHost may suspend, downgrade, or terminate an account.</string>
+    <string name="legal_rerental">Space Re-Rental Authorization Statement</string>
+    <string name="update_window_title">Update ProHost</string>
+    <string name="update_window_text">A new version is ready. Update now to keep using the app.</string>
+    <string name="update_now">Update</string>
 </resources>

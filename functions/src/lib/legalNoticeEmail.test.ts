@@ -16,7 +16,7 @@ test("notice: English + Arabic, the date, the links, the same number of changes,
   assert.ok(html.includes("<strong>15 January 2027</strong>"));
   assert.ok(html.includes("<strong>15 كانون الثاني 2027</strong>"));
   assert.ok(html.includes('dir="rtl"'));
-  for (const url of ["terms", "privacy", "privacy-ar", "delete-account"]) assert.ok(html.includes(`"https://pro-host.tech/${url}"`), url);
+  for (const url of ["terms", "terms-ar", "privacy", "privacy-ar", "delete-account"]) assert.ok(html.includes(`"https://pro-host.tech/${url}"`), url);
   const [en, ar] = html.split('dir="rtl"');
   assert.equal(en.split("<li>").length, ar.split("<li>").length);
   assert.ok(!/\$\s?\d/.test(html), "no prices");

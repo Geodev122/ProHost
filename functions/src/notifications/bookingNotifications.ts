@@ -6,6 +6,7 @@ import { getFirestore } from "firebase-admin/firestore";
 import { sendPushToUser, tr } from "../lib/push";
 import { sendEmail } from "../lib/email";
 import {
+  emailLanguage,
   newBookingRequestTemplate,
   bookingAcceptedTemplate,
   bookingRejectedTemplate,
@@ -16,6 +17,7 @@ import {
   isPerAttendee,
   quote,
   describeBooking,
+  describeBookingAr,
   AttendeeSubdivisionDoc,
   AttendeeTierDoc,
 } from "../lib/attendeePricing";
@@ -110,6 +112,7 @@ export const onBookingRequestCreated = onDocumentCreated(
     }
 
     const attendeeSummary = describeBooking(booking);
+    const attendeeSummaryAr = describeBookingAr(booking);
     // An edit of an existing booking reads as such, so the host knows accepting it replaces the old one.
     const isEdit = typeof booking.replacesBookingId === "string" && booking.replacesBookingId.length > 0;
     await sendPushToUser(
@@ -121,7 +124,7 @@ export const onBookingRequestCreated = onDocumentCreated(
           `يريد ${booking.practitionerName ?? "أخصائي"} تعديل حجزه في «${booking.spaceTitle ?? "مساحتك"}» إلى ${booking.selectedDateTimeRange ?? "مواعيد جديدة"}. قبول الطلب يستبدل الحجز الحالي.`)
         : tr(
           `${booking.practitionerName ?? "A specialist"} requested "${booking.spaceTitle ?? "your workspace"}" — ${booking.selectedDateTimeRange ?? ""}${attendeeSummary ? ` · ${attendeeSummary}` : ""}`.trim(),
-          `طلب ${booking.practitionerName ?? "أخصائي"} حجز «${booking.spaceTitle ?? "مساحتك"}» — ${booking.selectedDateTimeRange ?? ""}${attendeeSummary ? ` · ${attendeeSummary}` : ""}`.trim()),
+          `طلب ${booking.practitionerName ?? "أخصائي"} حجز «${booking.spaceTitle ?? "مساحتك"}» — ${booking.selectedDateTimeRange ?? ""}${attendeeSummaryAr ? ` · ${attendeeSummaryAr}` : ""}`.trim()),
       {
         category: "BOOKING_REQUEST",
         targetTab: "owner_requests",
@@ -138,6 +141,7 @@ export const onBookingRequestCreated = onDocumentCreated(
           fullName: ownerData.fullName ?? "Host",
           email: ownerData.email,
           role: (ownerData.role ?? "PRO_HOST") as UserContext["role"],
+          lang: emailLanguage(ownerData),
         };
         const bookingCtx: BookingContext = {
           bookingId: event.params.bookingId,
@@ -147,6 +151,7 @@ export const onBookingRequestCreated = onDocumentCreated(
           dateRange: booking.selectedDateTimeRange ?? "",
           totalUsd: Number(booking.totalAmountUsd ?? 0),
           attendeeSummary,
+          attendeeSummaryAr,
         };
         const tpl = newBookingRequestTemplate(ownerCtx, bookingCtx);
         await sendEmail({ to: ownerData.email, ...tpl });
@@ -188,6 +193,7 @@ export const onBookingRequestStatusChanged = onDocumentUpdated(
             fullName: practData.fullName ?? "Specialist",
             email: practData.email,
             role: (practData.role ?? "SPECIALIST") as UserContext["role"],
+            lang: emailLanguage(practData),
           };
           const bookingCtx: BookingContext = {
             bookingId: event.params.bookingId,
@@ -197,7 +203,9 @@ export const onBookingRequestStatusChanged = onDocumentUpdated(
             dateRange: after.selectedDateTimeRange ?? "",
             totalUsd: Number(after.totalAmountUsd ?? 0),
             attendeeSummary: describeBooking(after),
+            attendeeSummaryAr: describeBookingAr(after),
             rejectionReason: after.rejectionReason ?? null,
+            rejectionReasonAr: systemReason(after.rejectionReason, "ar") ?? after.rejectionReason ?? null,
           };
           const tpl = bookingAcceptedTemplate(specialistCtx, bookingCtx);
           await sendEmail({ to: practData.email, ...tpl });
@@ -233,6 +241,7 @@ export const onBookingRequestStatusChanged = onDocumentUpdated(
             fullName: practData.fullName ?? "Specialist",
             email: practData.email,
             role: (practData.role ?? "SPECIALIST") as UserContext["role"],
+            lang: emailLanguage(practData),
           };
           const bookingCtx: BookingContext = {
             bookingId: event.params.bookingId,
@@ -242,7 +251,9 @@ export const onBookingRequestStatusChanged = onDocumentUpdated(
             dateRange: after.selectedDateTimeRange ?? "",
             totalUsd: Number(after.totalAmountUsd ?? 0),
             attendeeSummary: describeBooking(after),
+            attendeeSummaryAr: describeBookingAr(after),
             rejectionReason: after.rejectionReason ?? null,
+            rejectionReasonAr: systemReason(after.rejectionReason, "ar") ?? after.rejectionReason ?? null,
           };
           const tpl = bookingRejectedTemplate(specialistCtx, bookingCtx);
           await sendEmail({ to: practData.email, ...tpl });

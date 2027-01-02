@@ -136,6 +136,10 @@
         "destination": "/terms.html"
       },
       {
+        "source": "/terms-ar",
+        "destination": "/terms-ar.html"
+      },
+      {
         "source": "/delete-account",
         "destination": "/delete-account.html"
       },

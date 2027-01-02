@@ -451,6 +451,8 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
             "legal_documents" -> DrawerDialogsHandler(dialogId = "legal_documents", viewModel = vm, onDismiss = {})
             "notifications" -> DrawerDialogsHandler(dialogId = "fcm_alerts", viewModel = vm, onDismiss = {})
             "analytics_consent" -> AnalyticsConsentDialog()
+            // A newer version in the store (owner, 2 Jan 2027): on Android under Google Play's own screen.
+            "update_window" -> com.example.ui.components.UpdateWindow(onUpdate = {})
             "delete_account", "profile_host", "profile_ready_host", "profile_incentive", "profile_incentive_host" -> SpecialistProfileScreen(viewModel = vm)
             "incentive_sheet", "incentive_sheet_2" -> com.example.ui.components.IncentiveProgramSheet(onApply = {}, onDismiss = {})
             "reject_request" -> OwnerRentalRequestsScreenContent(
@@ -608,7 +610,7 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
         val OVERLAYS = listOf(
             "splash", "auth_welcome", "auth_providers_signin", "auth_providers_create", "auth_email", "auth_password_signin",
             "auth_password_create", "auth_forgot", "auth_reset_sent", "registration", "registration_2", "registration_3",
-            "profile_verify_email", "profile_details", "filters", "filters_2", "availability_sheet", "house_rules", "past_bookings", "request_sent", "requirements",
+            "profile_verify_email", "profile_details", "filters", "filters_2", "availability_sheet", "update_window", "house_rules", "past_bookings", "request_sent", "requirements",
             "requirements_host", "rebook", "edit_booking", "cancel_booking", "country_picker", "legal_documents", "notifications",
             "analytics_consent", "delete_account", "reject_request", "request_detail", "change_price",
             "listing_wizard_1", "listing_wizard_2", "listing_wizard_3", "listing_wizard_3_empty", "listing_division_sheet",
@@ -632,9 +634,9 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
             "listing_edit_2" to listOf(Tap.Scroll(R.string.max_capacity_hint)),
             "delete_listing" to listOf(Tap.Desc(R.string.delete_listing_2)),
             "share_menu" to listOf(Tap.Desc(R.string.share)),
-            // The host's rules, one line under the rooms (owner, 2 Jan 2027).
             // The host's finished and cancelled bookings (owner, 2 Jan 2027).
             "past_bookings" to listOf(Tap.Tag("requests_filter_PAST")),
+            // The host's rules, one line under the rooms (owner, 2 Jan 2027).
             "house_rules" to listOf(Tap.Scroll(R.string.rule_smoking_no)),
             "change_price_slots" to listOf(Tap.Literal(mockSpace1.title)),
             "change_price_new" to listOf(Tap.Literal(mockSpace1.title), Tap.Label("Morning")),
@@ -651,7 +653,7 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
             "delete_listing", "change_price_slots", "change_price_new", "profile_host", "profile_ready_host", "profile_incentive_host"
         )
         /** Also rendered in Arabic in the dark look. */
-        val TWO_LANGUAGES_DARK = setOf("house_rules", "past_bookings")
+        val TWO_LANGUAGES_DARK = setOf("house_rules", "past_bookings", "update_window")
         /** Smallest common phone (360 dp wide) at the largest text the app allows. */
         const val SMALL = "small"
         const val SMALL_WIDTH_DP = 360
@@ -678,7 +680,7 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
          */
         val SELF_SIZED_OVERLAYS = setOf(
             "splash", "request_sent", "requirements", "requirements_host", "rebook", "edit_booking", "cancel_booking", "country_picker",
-            "legal_documents", "notifications", "analytics_consent", "request_detail", "change_price", "change_price_slots",
+            "legal_documents", "notifications", "analytics_consent", "update_window", "request_detail", "change_price", "change_price_slots",
             "change_price_new", "listing_division_sheet", "listing_division_sheet_2", "location_prompt", "incentive_sheet", "incentive_sheet_2"
         )
         /** Pages that are a tab (or open over one) and so sit beside the rail on a tablet: the role whose tabs show, and the tab. */

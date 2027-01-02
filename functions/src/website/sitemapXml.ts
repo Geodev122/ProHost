@@ -22,6 +22,7 @@ export const STATIC_PAGES: ReadonlyArray<[string, string, string]> = [
   ["/privacy", "yearly", "0.3"],
   ["/privacy-ar", "yearly", "0.3"],
   ["/terms", "yearly", "0.3"],
+  ["/terms-ar", "yearly", "0.3"],
   ["/delete-account", "yearly", "0.2"],
 ];
 
@@ -45,6 +46,8 @@ const ALTERNATES: Record<string, Array<[string, string]>> = {
   "/ar": [["en", "/"], ["ar", "/ar"], ["x-default", "/"]],
   "/privacy": [["en", "/privacy"], ["ar", "/privacy-ar"]],
   "/privacy-ar": [["en", "/privacy"], ["ar", "/privacy-ar"]],
+  "/terms": [["en", "/terms"], ["ar", "/terms-ar"]],
+  "/terms-ar": [["en", "/terms"], ["ar", "/terms-ar"]],
 };
 
 export function buildSitemap(listings: Array<{ id: string; updatedAt?: unknown }>, today = new Date().toISOString().slice(0, 10)): string {

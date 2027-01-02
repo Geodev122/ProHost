@@ -63,7 +63,7 @@ jobs:
       fail-fast: false
       matrix:
         lang: [en, ar]
-        part: [test1NewAccount, test2Professional, test3Host, test4Map, test5Dark]
+        part: [test1NewAccount, test2Professional, test3Host, test4Map, test5Dark, test6UpdateWindow]
     env:
       L: ${{ matrix.lang }}
       T: ${{ matrix.part }}

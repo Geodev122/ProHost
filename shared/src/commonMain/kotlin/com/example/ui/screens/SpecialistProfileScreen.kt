@@ -83,7 +83,6 @@ import com.example.shared.resources.full_name
 import com.example.shared.resources.governorate_area
 import com.example.shared.resources.help_legal_and_your_session
 import com.example.shared.resources.hosts_reach_you_here
-import com.example.shared.resources.install
 import com.example.shared.resources.keep_request
 import com.example.shared.resources.legal_privacy_terms_policies
 import com.example.shared.resources.list_your_space_and_receive_booking_reques
@@ -123,8 +122,6 @@ import com.example.shared.resources.up_to_date_on_all_devices
 import com.example.shared.resources.update_available_short
 import com.example.shared.resources.update_check_failed
 import com.example.shared.resources.update_checking
-import com.example.shared.resources.update_downloading
-import com.example.shared.resources.update_ready_to_install
 import com.example.shared.resources.verify_email_body_x
 import com.example.shared.resources.verify_email_title
 import com.example.shared.resources.view_rentals
@@ -626,12 +623,10 @@ fun SpecialistProfileScreen(
                             Text(
                                 text = listOfNotNull("v${com.example.util.AppInfo.versionName}", when (updateState) {
                                 UpdateState.CHECKING -> appString(Res.string.update_checking)
-                                UpdateState.UPDATE_AVAILABLE_FLEXIBLE, UpdateState.UPDATE_AVAILABLE_IMMEDIATE -> appString(Res.string.update_available_short)
-                                UpdateState.DOWNLOADING -> appString(Res.string.update_downloading)
-                                UpdateState.DOWNLOADED -> appString(Res.string.update_ready_to_install)
+                                UpdateState.REQUIRED -> appString(Res.string.update_available_short)
                                 UpdateState.FAILED -> appString(Res.string.update_check_failed)
                                 UpdateState.UP_TO_DATE -> appString(Res.string.prohost_up_to_date)
-                                // Not checked (iPhone: the App Store updates the app), so nothing is claimed.
+                                // Not checked, so nothing is claimed.
                                 UpdateState.IDLE -> null
                             }).joinToString(" • "),
                                 style = MaterialTheme.typography.labelMedium,
@@ -639,26 +634,18 @@ fun SpecialistProfileScreen(
                             )
                         }
 
-                        // Proper compact buttons (the audit's update-row fix): Install is the main action, Check update secondary.
-                        if (updateState == UpdateState.DOWNLOADED) {
-                            ProPrimaryButton(
-                                text = appString(Res.string.install),
-                                onClick = { inAppUpdateManager?.completeUpdate() }
-                            )
-                        } else {
-                            ProOutlinedButton(
-                                text = appString(Res.string.check_update),
-                                onClick = {
-                                    if (inAppUpdateManager != null) {
-                                        inAppUpdateManager.checkForAppUpdate(preferImmediate = false)
-                                        UiMessages.show(sharedText("checking_google_play_for_updates"))
-                                    } else {
-                                        UiMessages.show(sharedText("version_x_updates_from_app_store", com.example.util.AppInfo.versionName))
-                                    }
-                                },
-                                compact = true
-                            )
-                        }
+                        ProOutlinedButton(
+                            text = appString(Res.string.check_update),
+                            onClick = {
+                                if (inAppUpdateManager != null) {
+                                    inAppUpdateManager.checkForAppUpdate()
+                                    UiMessages.show(sharedText("checking_google_play_for_updates"))
+                                } else {
+                                    UiMessages.show(sharedText("version_x_updates_from_app_store", com.example.util.AppInfo.versionName))
+                                }
+                            },
+                            compact = true
+                        )
                     }
                 }
 

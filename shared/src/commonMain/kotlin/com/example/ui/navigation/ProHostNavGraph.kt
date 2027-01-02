@@ -632,8 +632,6 @@ private fun ProHostAppRootContent(
                     }
                 },
             ) { innerPadding ->
-                val updateState by (inAppUpdateManager?.updateState?.collectAsState() ?: remember { mutableStateOf(UpdateState.IDLE) })
-                val downloadProgress by (inAppUpdateManager?.downloadProgress?.collectAsState() ?: remember { mutableStateOf(0f) })
                 val isOfflineMode by viewModel.isOfflineMode.collectAsState()
 
                 // Admin has no bottom-nav "home" tab to fall back to (roleTabs is empty
@@ -718,12 +716,6 @@ private fun ProHostAppRootContent(
                 ) {
                   CompositionLocalProvider(LocalBottomNavInset provides bottomNavInset) {
                     Column(modifier = Modifier.fillMaxSize().padding(start = if (useNavRail) NavRailWidth else 0.dp)) {
-                        // In-App Update persistent banner when downloading or downloaded
-                        InAppUpdateBanner(
-                            updateState = updateState,
-                            downloadProgress = downloadProgress,
-                            onCompleteUpdate = { inAppUpdateManager?.completeUpdate() }
-                        )
                         OfflineStatusBanner(
                             isOffline = isOfflineMode
                         )
@@ -1093,13 +1085,19 @@ private fun ProHostAppRootContent(
     // Pushes follow the app language (owner, 19 Dec 2026): ProHostViewModel saves it on the profile.
     val appLanguageTag = com.example.ui.components.rememberAppLanguageTag()
     LaunchedEffect(appLanguageTag) { viewModel.appLanguageChanged(appLanguageTag) }
-    if (!showSplash && analyticsConsent == com.example.analytics.ConsentState.UNKNOWN) {
+    // A newer version in the store comes before every other question, signed in or not (owner, 2 Jan 2027).
+    val updateState by (inAppUpdateManager?.updateState?.collectAsState() ?: remember { mutableStateOf(UpdateState.IDLE) })
+    val mustUpdate = updateState == UpdateState.REQUIRED
+    if (mustUpdate && inAppUpdateManager?.drawsItsOwnWindow == false) {
+        com.example.ui.components.UpdateWindow(onUpdate = { inAppUpdateManager.openStoreUpdate() })
+    }
+    if (!showSplash && !mustUpdate && analyticsConsent == com.example.analytics.ConsentState.UNKNOWN) {
         com.example.ui.components.AnalyticsConsentDialog()
     }
     // Owner rule (28 Nov 2026): every start, ask for notifications and location if they are off (never when already on),
     // once the signed-in shell is on screen and the analytics choice is made, so prompts never stack.
     com.example.ui.components.LaunchPermissionPrompts(
-        enabled = !showSplash && analyticsConsent != com.example.analytics.ConsentState.UNKNOWN &&
+        enabled = !showSplash && !mustUpdate && analyticsConsent != com.example.analytics.ConsentState.UNKNOWN &&
             currentUser?.let { it.isProfileComplete() && !it.isSuspended } == true && !showKycGate,
     )
 }
