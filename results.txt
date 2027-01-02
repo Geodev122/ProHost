@@ -1,0 +1,11 @@
+OK   ar: welcome: terms_of_use opens
+OK   ar: welcome: privacy_policy opens
+OK   ar: providers: create an account
+OK   ar: providers: switched to sign in
+OK   ar: back from providers to welcome
+OK   ar: sign-up reaches the name and WhatsApp page
+OK   ar: registration finished
+OK   ar: Explore lists the place
+OK   ar: signed out to welcome
+OK   ar: the reset link was asked for
+OK   server ar: the account made on the phone (SPECIALIST, New Member)
