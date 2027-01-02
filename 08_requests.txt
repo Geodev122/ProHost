@@ -1,0 +1,64 @@
+Attributes: Application, 0x1171d1b80, pid: 8970, label: 'ProHost'
+Element subtree:
+ →Application, 0x1171d1b80, pid: 8970, label: 'ProHost'
+    Window (Main), 0x1171d1cc0, {{0.0, 0.0}, {1032.0, 1376.0}}
+      Other, 0x1171d1e00, {{0.0, 0.0}, {1032.0, 1376.0}}
+        Other, 0x1171d1f40, {{0.0, 0.0}, {1032.0, 1376.0}}
+          Other, 0x1171d2080, {{0.0, 0.0}, {1032.0, 1376.0}}
+            Other, 0x1171d21c0, {{0.0, 0.0}, {1032.0, 1376.0}}
+              Other, 0x1171d2300, {{0.0, 0.0}, {1032.0, 1376.0}}
+                Other, 0x1171d2440, {{0.0, 0.0}, {1032.0, 1376.0}}
+                  Other, 0x1171d2580, {{0.0, 0.0}, {1032.0, 1376.0}}
+                  Other, 0x1171d26c0, {{0.0, 0.0}, {1032.0, 1376.0}}
+                  ScrollView, 0x1171d2800, {{0.0, 0.0}, {1032.0, 1376.0}}
+                    Other, 0x1171d2940, {{0.0, 0.0}, {1032.0, 1376.0}}
+                      Other, 0x1171d0c80, {{0.0, 0.0}, {1032.0, 1376.0}}
+                        Other, 0x1171d1180, {{0.0, 0.0}, {1032.0, 96.0}}
+                        Button, 0x1171d12c0, {{8.0, 40.0}, {48.0, 48.0}}, identifier: 'hamburger_menu_button', label: 'Open Side Navigation Drawer'
+                          Image, 0x1171d1400, {{20.0, 52.0}, {24.0, 24.0}}, label: 'Open Side Navigation Drawer'
+                        Other, 0x1171d1540, {{0.0, 0.0}, {1032.0, 1376.0}}
+                        StaticText, 0x1171d1680, {{64.0, 54.5}, {129.0, 19.0}}, label: 'Renting Requests'
+                        Other, 0x1171d17c0, {{0.0, 96.0}, {1032.0, 1260.0}}
+                        Other, 0x1171d1900, {{0.0, 96.0}, {1032.0, 1260.0}}
+                        Other, 0x1171d1a40, {{0.0, 96.0}, {1032.0, 1260.0}}
+                          Other, 0x1171d2a80, {{172.0, 112.0}, {688.0, 44.0}}
+                          StaticText, 0x1171d2d00, {{220.0, 126.0}, {106.5, 16.5}}, label: '4 Total Requests'
+                          Other, 0x1171d2e40, {{172.0, 172.0}, {688.0, 318.5}}
+                          Other, 0x1171d2f80, {{188.0, 188.0}, {656.0, 39.5}}, label: 'Incoming Requests, 2 Action Needed, Review and confirm professional rental contracts'
+                            Other, 0x1171d30c0, {{165.5, 184.0}, {48.0, 48.0}}
+                            Other, 0x1171d1040, {{199.0, 192.0}, {32.0, 32.0}}
+                            StaticText, 0x1171d08c0, {{243.0, 188.0}, {168.0, 24.5}}, label: 'Incoming Requests'
+                            Other, 0x1171d0a00, {{714.0, 197.0}, {130.0, 22.0}}
+                              StaticText, 0x1171d0b40, {{739.0, 201.0}, {97.0, 14.0}}, label: '2 Action Needed'
+                            StaticText, 0x1171d0500, {{243.0, 212.5}, {292.5, 15.0}}, label: 'Review and confirm professional rental contracts'
+                          Other, 0x1171d0780, {{188.0, 243.5}, {656.0, 48.0}}
+                            Button, 0x1171d0640, {{188.0, 243.5}, {100.0, 48.0}}, identifier: 'requests_filter_PENDING', label: 'Pending (2)', Selected
+                              StaticText, 0x1171d0280, {{204.0, 260.5}, {68.0, 14.0}}, label: 'Pending (2)'
+                            Button, 0x1171d03c0, {{296.0, 243.5}, {107.0, 48.0}}, identifier: 'requests_filter_ACCEPTED', label: 'Accepted (2)'
+                              StaticText, 0x1171d0000, {{312.0, 260.5}, {75.0, 14.0}}, label: 'Accepted (2)'
+                            Button, 0x1171d0140, {{411.0, 243.5}, {103.0, 48.0}}, identifier: 'requests_filter_REJECTED', label: 'Declined (0)'
+                              StaticText, 0x1171d0dc0, {{427.0, 260.5}, {71.0, 14.0}}, label: 'Declined (0)'
+                            Button, 0x1171d0f00, {{522.0, 243.5}, {78.5, 48.0}}, identifier: 'requests_filter_PAST', label: 'Past (0)'
+                              StaticText, 0x1171d3200, {{538.0, 260.5}, {46.5, 14.0}}, label: 'Past (0)'
+                          Button, 0x1171d3340, {{188.0, 307.5}, {656.0, 77.5}}, label: 'Bright Clinic Rooms, Pending, Lina Nassar, $30 USD'
+                            StaticText, 0x1171d3480, {{202.0, 319.5}, {127.0, 16.5}}, label: 'Bright Clinic Rooms'
+                            Other, 0x1171d35c0, {{749.0, 325.5}, {81.0, 22.0}}
+                              StaticText, 0x1171d3700, {{774.0, 329.5}, {48.0, 14.0}}, label: 'Pending'
+                            StaticText, 0x1171d3840, {{202.0, 340.0}, {71.5, 15.0}}, label: 'Lina Nassar'
+                            StaticText, 0x1171d3980, {{202.0, 359.0}, {50.0, 14.0}}, label: '$30 USD'
+                          Button, 0x1171d3ac0, {{188.0, 397.0}, {656.0, 77.5}}, label: 'Quiet Therapy Rooms, Pending, Lina Nassar, $36 USD'
+                            StaticText, 0x1171d3c00, {{202.0, 409.0}, {137.5, 16.5}}, label: 'Quiet Therapy Rooms'
+                            Other, 0x1171d3d40, {{749.0, 415.0}, {81.0, 22.0}}
+                              StaticText, 0x1171d3e80, {{774.0, 419.0}, {48.0, 14.0}}, label: 'Pending'
+                            StaticText, 0x106a83ac0, {{202.0, 429.5}, {71.5, 15.0}}, label: 'Lina Nassar'
+                            StaticText, 0x106a83980, {{202.0, 448.5}, {50.0, 14.0}}, label: '$36 USD'
+    Window, 0x106a83700, {{0.0, 0.0}, {1032.0, 1376.0}}
+      Other, 0x106a83c00, {{0.0, 0.0}, {1032.0, 1376.0}}
+        Other, 0x106a83840, {{0.0, 0.0}, {1032.0, 1376.0}}
+Path to element:
+ →Application, 0x1171d1b80, pid: 8970, label: 'ProHost'
+Query chain:
+ →Find: Application 'app.geonajjar.prohost'
+  Output: {
+    Application, 0x106a83340, pid: 8970, label: 'ProHost'
+  }

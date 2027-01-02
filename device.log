@@ -1,0 +1,200 @@
+2027-01-02 13:06:39.083 Df ProHost[8970:8a6e] [com.google.firebase:[FirebaseCrashlytics]] 12.19.3 - [FirebaseCrashlytics][I-CLS000000] Warning: std::get_terminate is '_ZN12_GLOBAL__N_116TerminateHandler13kotlinHandlerEv' in '/Users/runner/Library/Developer/CoreSimulator/Devices/841ABD24-B6C9-421B-A1DA-AF75DFD7C874/data/Containers/Bundle/Application/95AF63AA-ED5C-47A5-8E61-289327AEF549/ProHost.app/
+2027-01-02 13:06:43.498 Df ProHost[8970:8a7f] [com.apple.network:connection] [C5 EC90A3FF-A81F-473F-9EE0-E79F4187E7C3 Hostname#f0cd36d2:443 quic-connection, url: https://firebaselogging-pa.googleapis.com/v1/firelog/legacy/batchlog, definite, attribution: developer, context: com.apple.CFNetwork.NSURLSession.{65025F23-08F0-4D14-B835-E6EAEA47B7FC}{(null)}{Y}{2}{0x0} (private), proc: 6194D867-4965-361
+2027-01-02 13:06:43.500 Df ProHost[8970:8a7f] [com.apple.network:connection] [C6 9B934EF8-A359-4507-873F-19B4F98DEA19 Hostname#fbf16fac:443 quic-connection, url: https://firebase-settings.crashlytics.com/spi/v2/platforms/ipados/gmp/1:100000000000:ios:0000000000000000000000/settings, definite, attribution: developer, context: com.apple.CFNetwork.NSURLSession.{A585B309-F68C-49D0-A935-F66163249DA9}{(
+2027-01-02 13:06:43.503 Df ProHost[8970:8a7f] [com.apple.network:connection] [C7 D591F536-156C-40DF-903A-99AE8E35CB12 IPv4#112881c2:443 quic-connection, url: https://firebase-settings.crashlytics.com/spi/v2/platforms/ipados/gmp/1:100000000000:ios:0000000000000000000000/settings, tls, definite, attribution: developer, context: com.apple.CFNetwork.NSURLSession.{A585B309-F68C-49D0-A935-F66163249DA9}{
+2027-01-02 13:06:44.305 E  ProHost[8970:8a7f] [com.google.firebase:[FirebaseSessions]] 12.19.3 - [FirebaseSessions][I-SES000000] [Settings] Fetching newest settings failed with error: JSONParseError("Failed to parse JSON to dictionary")
+2027-01-02 13:06:45.176 Df ProHost[8970:8a81] [com.apple.network:connection] [C5 EC90A3FF-A81F-473F-9EE0-E79F4187E7C3 Hostname#f0cd36d2:443 quic-connection, url: https://firebaselogging-pa.googleapis.com/v1/firelog/legacy/batchlog, definite, attribution: developer] cancel
+2027-01-02 13:06:45.176 Df ProHost[8970:8a81] [com.apple.network:connection] [C5 EC90A3FF-A81F-473F-9EE0-E79F4187E7C3 Hostname#f0cd36d2:443 quic-connection, url: https://firebaselogging-pa.googleapis.com/v1/firelog/legacy/batchlog, definite, attribution: developer] cancelled
+2027-01-02 13:06:46.395 Df ProHost[8970:8a6d] [com.google.firebase.analytics:[FirebaseAnalytics]] 12.19.3 - [FirebaseAnalytics][I-ACS023013] Analytics collection disabled
+2027-01-02 13:07:07.820 Df ProHost[8970:8a7f] [com.google.firebase:[FirebaseAppCheck]] 12.19.3 - [FirebaseAppCheck][I-FAA004002] Failed to exchange debug token. To use this token for app debugging, register it with your project.
+Firebase App Check debug token: CF2C44E0-7834-4DF9-B1D4-C7E0B74AF018
+You can do so in the Firebase Console: 
+https://console.firebase.google.com/project/demo-prohost/appcheck/apps?selectedAppId=1:100000000000:ios:0000000000000000000000 
+Or using the Firebase CLI: 
+firebase appcheck:debugtokens:create CF2C44E0-7834-4DF9-B1D4-C7E0B74AF018 --project demo-prohost --app 1:100000000000:ios:0000000000000000000000
+Firebase Console or the CLI (`firebase appcheck:debugtokens:delete`) when you finish debugging.
+Debug Token Guide: https://firebase.google.com/docs/app-check/ios/debug-provider
+Firebase CLI install instructions: https://firebase.google.com/docs/cli
+2027-01-02 13:07:28.836 Df ProHost[8970:9242] [com.google.firebase:[FirebaseAppCheck]] 12.19.3 - [FirebaseAppCheck][I-FAA004002] Failed to exchange debug token. To use this token for app debugging, register it with your project.
+Firebase App Check debug token: CF2C44E0-7834-4DF9-B1D4-C7E0B74AF018
+You can do so in the Firebase Console: 
+https://console.firebase.google.com/project/demo-prohost/appcheck/apps?selectedAppId=1:100000000000:ios:0000000000000000000000 
+Or using the Firebase CLI: 
+firebase appcheck:debugtokens:create CF2C44E0-7834-4DF9-B1D4-C7E0B74AF018 --project demo-prohost --app 1:100000000000:ios:0000000000000000000000
+Firebase Console or the CLI (`firebase appcheck:debugtokens:delete`) when you finish debugging.
+Debug Token Guide: https://firebase.google.com/docs/app-check/ios/debug-provider
+Firebase CLI install instructions: https://firebase.google.com/docs/cli
+2027-01-02 13:07:28.847 Df ProHost[8970:9242] [com.google.firebase:[FirebaseAuth]] 12.19.3 - [FirebaseAuth][I-AUT000018] Error getting App Check token; using placeholder token instead. Error: Error Domain=com.google.app_check_core Code=0 "The server responded with an error: 
+ - URL: https://firebaseappcheck.googleapis.com/v1/projects/demo-prohost/apps/1:100000000000:ios:0000000000000000000000:exchangeDebugToken 
+          "service": "firebaseappcheck.googleapis.com"
+2027-01-02 13:07:29.870 Df ProHost[8970:9242] [com.google.firebase:[FirebaseAppCheck]] 12.19.3 - [FirebaseAppCheck][I-FAA004002] Failed to exchange debug token. To use this token for app debugging, register it with your project.
+Firebase App Check debug token: CF2C44E0-7834-4DF9-B1D4-C7E0B74AF018
+You can do so in the Firebase Console: 
+https://console.firebase.google.com/project/demo-prohost/appcheck/apps?selectedAppId=1:100000000000:ios:0000000000000000000000 
+Or using the Firebase CLI: 
+firebase appcheck:debugtokens:create CF2C44E0-7834-4DF9-B1D4-C7E0B74AF018 --project demo-prohost --app 1:100000000000:ios:0000000000000000000000
+Firebase Console or the CLI (`firebase appcheck:debugtokens:delete`) when you finish debugging.
+Debug Token Guide: https://firebase.google.com/docs/app-check/ios/debug-provider
+Firebase CLI install instructions: https://firebase.google.com/docs/cli
+2027-01-02 13:07:29.870 Df ProHost[8970:9242] [com.google.firebase:[FirebaseAuth]] 12.19.3 - [FirebaseAuth][I-AUT000018] Error getting App Check token; using placeholder token instead. Error: Error Domain=com.google.app_check_core Code=0 "The server responded with an error: 
+ - URL: https://firebaseappcheck.googleapis.com/v1/projects/demo-prohost/apps/1:100000000000:ios:0000000000000000000000:exchangeDebugToken 
+          "service": "firebaseappcheck.googleapis.com"
+2027-01-02 13:07:29.870 Df ProHost[8970:9242] [com.google.firebase:[FirebaseMessaging]] 12.19.3 - [FirebaseMessaging][I-FCM002022] Declining request for FCM Token since no APNS Token specified
+2027-01-02 13:07:29.870 Df ProHost[8970:9242] [com.google.firebase:[FirebaseAppCheck]] 12.19.3 - [FirebaseAppCheck][I-FAA004002] Failed to exchange debug token. To use this token for app debugging, register it with your project.
+Firebase App Check debug token: CF2C44E0-7834-4DF9-B1D4-C7E0B74AF018
+You can do so in the Firebase Console: 
+https://console.firebase.google.com/project/demo-prohost/appcheck/apps?selectedAppId=1:100000000000:ios:0000000000000000000000 
+Or using the Firebase CLI: 
+firebase appcheck:debugtokens:create CF2C44E0-7834-4DF9-B1D4-C7E0B74AF018 --project demo-prohost --app 1:100000000000:ios:0000000000000000000000
+Firebase Console or the CLI (`firebase appcheck:debugtokens:delete`) when you finish debugging.
+Debug Token Guide: https://firebase.google.com/docs/app-check/ios/debug-provider
+Firebase CLI install instructions: https://firebase.google.com/docs/cli
+2027-01-02 13:07:29.870 Df ProHost[8970:9242] [com.google.firebase:[FirebaseFirestore]] 12.19.3 - [FirebaseFirestore][I-FST000001] AppCheck failed: 'The operation couldn’t be completed. The server responded with an error: 
+ - URL: https://firebaseappcheck.googleapis.com/v1/projects/demo-prohost/apps/1:100000000000:ios:0000000000000000000000:exchangeDebugToken 
+          "service": "firebaseappcheck.googleapis.com"
+2027-01-02 13:07:30.362 Df ProHost[8970:9242] [com.google.firebase:[FirebaseMessaging]] 12.19.3 - [FirebaseMessaging][I-FCM002022] APNS device token not set before retrieving FCM Token for Sender ID '100000000000'.Be sure to re-retrieve the FCM token once the APNS device token is set.
+2027-01-02 13:07:30.370 Df ProHost[8970:9242] [com.google.firebase:[FirebaseMessaging]] 12.19.3 - [FirebaseMessaging][I-FCM002022] Declining request for FCM Token since no APNS Token specified
+2027-01-02 13:07:30.376 Df ProHost[8970:9242] [com.google.firebase:[FirebaseMessaging]] 12.19.3 - [FirebaseMessaging][I-FCM002022] APNS device token not set before retrieving FCM Token for Sender ID '100000000000'.Be sure to re-retrieve the FCM token once the APNS device token is set.
+2027-01-02 13:07:30.376 Df ProHost[8970:9242] [com.google.firebase:[FirebaseMessaging]] 12.19.3 - [FirebaseMessaging][I-FCM002022] Declining request for FCM Token since no APNS Token specified
+2027-01-02 13:07:30.630 Df ProHost[8970:8a4c] [com.apple.UserNotifications:Connections] [app.geonajjar.prohost] Getting notification settings (async)
+2027-01-02 13:07:30.640 Df ProHost[8970:b0e2] [com.apple.UserNotifications:Connections] [app.geonajjar.prohost] Got notification settings [ hasResult: 1 hasCompletionHandler: 1 ]
+2027-01-02 13:07:30.824 Df ProHost[8970:b0e0] [com.google.firebase:[FirebaseMessaging]] 12.19.3 - [FirebaseMessaging][I-FCM002022] Declining request for FCM Token since no APNS Token specified
+2027-01-02 13:07:35.052 Df ProHost[8970:b003] [com.google.firebase:[FirebaseAppCheck]] 12.19.3 - [FirebaseAppCheck][I-FAA004002] Failed to exchange debug token. To use this token for app debugging, register it with your project.
+Firebase App Check debug token: CF2C44E0-7834-4DF9-B1D4-C7E0B74AF018
+You can do so in the Firebase Console: 
+https://console.firebase.google.com/project/demo-prohost/appcheck/apps?selectedAppId=1:100000000000:ios:0000000000000000000000 
+Or using the Firebase CLI: 
+firebase appcheck:debugtokens:create CF2C44E0-7834-4DF9-B1D4-C7E0B74AF018 --project demo-prohost --app 1:100000000000:ios:0000000000000000000000
+Firebase Console or the CLI (`firebase appcheck:debugtokens:delete`) when you finish debugging.
+Debug Token Guide: https://firebase.google.com/docs/app-check/ios/debug-provider
+Firebase CLI install instructions: https://firebase.google.com/docs/cli
+2027-01-02 13:07:35.052 Df ProHost[8970:b003] [com.google.firebase:[FirebaseFirestore]] 12.19.3 - [FirebaseFirestore][I-FST000001] AppCheck failed: 'The operation couldn’t be completed. The server responded with an error: 
+ - URL: https://firebaseappcheck.googleapis.com/v1/projects/demo-prohost/apps/1:100000000000:ios:0000000000000000000000:exchangeDebugToken 
+          "service": "firebaseappcheck.googleapis.com"
+2027-01-02 13:08:08.338 Df ProHost[8970:cc4b] [com.google.firebase:[FirebaseAppCheck]] 12.19.3 - [FirebaseAppCheck][I-FAA004002] Failed to exchange debug token. To use this token for app debugging, register it with your project.
+Firebase App Check debug token: CF2C44E0-7834-4DF9-B1D4-C7E0B74AF018
+You can do so in the Firebase Console: 
+https://console.firebase.google.com/project/demo-prohost/appcheck/apps?selectedAppId=1:100000000000:ios:0000000000000000000000 
+Or using the Firebase CLI: 
+firebase appcheck:debugtokens:create CF2C44E0-7834-4DF9-B1D4-C7E0B74AF018 --project demo-prohost --app 1:100000000000:ios:0000000000000000000000
+Firebase Console or the CLI (`firebase appcheck:debugtokens:delete`) when you finish debugging.
+Debug Token Guide: https://firebase.google.com/docs/app-check/ios/debug-provider
+Firebase CLI install instructions: https://firebase.google.com/docs/cli
+2027-01-02 13:08:34.378 Df ProHost[8970:dfe2] [com.google.firebase:[FirebaseAppCheck]] 12.19.3 - [FirebaseAppCheck][I-FAA004002] Failed to exchange debug token. To use this token for app debugging, register it with your project.
+Firebase App Check debug token: CF2C44E0-7834-4DF9-B1D4-C7E0B74AF018
+You can do so in the Firebase Console: 
+https://console.firebase.google.com/project/demo-prohost/appcheck/apps?selectedAppId=1:100000000000:ios:0000000000000000000000 
+Or using the Firebase CLI: 
+firebase appcheck:debugtokens:create CF2C44E0-7834-4DF9-B1D4-C7E0B74AF018 --project demo-prohost --app 1:100000000000:ios:0000000000000000000000
+Firebase Console or the CLI (`firebase appcheck:debugtokens:delete`) when you finish debugging.
+Debug Token Guide: https://firebase.google.com/docs/app-check/ios/debug-provider
+Firebase CLI install instructions: https://firebase.google.com/docs/cli
+2027-01-02 13:08:34.686 Df ProHost[8970:dfe2] [com.google.firebase:[FirebaseFirestore]] 12.19.3 - [FirebaseFirestore][I-FST000001] AppCheck failed: 'The operation couldn’t be completed. The server responded with an error: 
+ - URL: https://firebaseappcheck.googleapis.com/v1/projects/demo-prohost/apps/1:100000000000:ios:0000000000000000000000:exchangeDebugToken 
+          "service": "firebaseappcheck.googleapis.com"
+2027-01-02 13:09:21.308 Df ProHost[8970:e408] [com.google.firebase:[FirebaseMessaging]] 12.19.3 - [FirebaseMessaging][I-FCM002022] Declining request for FCM Token since no APNS Token specified
+2027-01-02 13:09:21.309 Df ProHost[8970:e408] [com.google.firebase:[FirebaseAppCheck]] 12.19.3 - [FirebaseAppCheck][I-FAA004002] Failed to exchange debug token. To use this token for app debugging, register it with your project.
+Firebase App Check debug token: CF2C44E0-7834-4DF9-B1D4-C7E0B74AF018
+You can do so in the Firebase Console: 
+https://console.firebase.google.com/project/demo-prohost/appcheck/apps?selectedAppId=1:100000000000:ios:0000000000000000000000 
+Or using the Firebase CLI: 
+firebase appcheck:debugtokens:create CF2C44E0-7834-4DF9-B1D4-C7E0B74AF018 --project demo-prohost --app 1:100000000000:ios:0000000000000000000000
+Firebase Console or the CLI (`firebase appcheck:debugtokens:delete`) when you finish debugging.
+Debug Token Guide: https://firebase.google.com/docs/app-check/ios/debug-provider
+Firebase CLI install instructions: https://firebase.google.com/docs/cli
+2027-01-02 13:09:38.366 Df ProHost[8970:10a4b] [com.google.firebase:[FirebaseMessaging]] 12.19.3 - [FirebaseMessaging][I-FCM002022] Declining request for FCM Token since no APNS Token specified
+2027-01-02 13:09:38.366 Df ProHost[8970:10a4b] [com.google.firebase:[FirebaseAppCheck]] 12.19.3 - [FirebaseAppCheck][I-FAA004002] Failed to exchange debug token. To use this token for app debugging, register it with your project.
+Firebase App Check debug token: CF2C44E0-7834-4DF9-B1D4-C7E0B74AF018
+You can do so in the Firebase Console: 
+https://console.firebase.google.com/project/demo-prohost/appcheck/apps?selectedAppId=1:100000000000:ios:0000000000000000000000 
+Or using the Firebase CLI: 
+firebase appcheck:debugtokens:create CF2C44E0-7834-4DF9-B1D4-C7E0B74AF018 --project demo-prohost --app 1:100000000000:ios:0000000000000000000000
+Firebase Console or the CLI (`firebase appcheck:debugtokens:delete`) when you finish debugging.
+Debug Token Guide: https://firebase.google.com/docs/app-check/ios/debug-provider
+Firebase CLI install instructions: https://firebase.google.com/docs/cli
+2027-01-02 13:10:08.652 Df ProHost[8970:101df] [com.google.firebase:[FirebaseAppCheck]] 12.19.3 - [FirebaseAppCheck][I-FAA004002] Failed to exchange debug token. To use this token for app debugging, register it with your project.
+Firebase App Check debug token: CF2C44E0-7834-4DF9-B1D4-C7E0B74AF018
+You can do so in the Firebase Console: 
+https://console.firebase.google.com/project/demo-prohost/appcheck/apps?selectedAppId=1:100000000000:ios:0000000000000000000000 
+Or using the Firebase CLI: 
+firebase appcheck:debugtokens:create CF2C44E0-7834-4DF9-B1D4-C7E0B74AF018 --project demo-prohost --app 1:100000000000:ios:0000000000000000000000
+Firebase Console or the CLI (`firebase appcheck:debugtokens:delete`) when you finish debugging.
+Debug Token Guide: https://firebase.google.com/docs/app-check/ios/debug-provider
+Firebase CLI install instructions: https://firebase.google.com/docs/cli
+2027-01-02 13:10:16.342 Df ProHost[8970:101de] [com.google.firebase:[FirebaseMessaging]] 12.19.3 - [FirebaseMessaging][I-FCM002022] APNS device token not set before retrieving FCM Token for Sender ID '100000000000'.Be sure to re-retrieve the FCM token once the APNS device token is set.
+2027-01-02 13:10:16.343 Df ProHost[8970:101de] [com.google.firebase:[FirebaseMessaging]] 12.19.3 - [FirebaseMessaging][I-FCM002022] Declining request for FCM Token since no APNS Token specified
+2027-01-02 13:10:16.649 Df ProHost[8970:10db1] [com.google.firebase:[FirebaseFirestore]] 12.19.3 - [FirebaseFirestore][I-FST000001] WatchStream (313033383939663538) Stream error: 'Unknown: Stream removed'
+2027-01-02 13:10:16.702 Df ProHost[8970:10db1] [com.google.firebase:[FirebaseMessaging]] 12.19.3 - [FirebaseMessaging][I-FCM002022] Declining request for FCM Token since no APNS Token specified
+2027-01-02 13:10:16.830 Df ProHost[8970:101de] [com.google.firebase:[FirebaseAppCheck]] 12.19.3 - [FirebaseAppCheck][I-FAA004002] Failed to exchange debug token. To use this token for app debugging, register it with your project.
+Firebase App Check debug token: CF2C44E0-7834-4DF9-B1D4-C7E0B74AF018
+You can do so in the Firebase Console: 
+https://console.firebase.google.com/project/demo-prohost/appcheck/apps?selectedAppId=1:100000000000:ios:0000000000000000000000 
+Or using the Firebase CLI: 
+firebase appcheck:debugtokens:create CF2C44E0-7834-4DF9-B1D4-C7E0B74AF018 --project demo-prohost --app 1:100000000000:ios:0000000000000000000000
+Firebase Console or the CLI (`firebase appcheck:debugtokens:delete`) when you finish debugging.
+Debug Token Guide: https://firebase.google.com/docs/app-check/ios/debug-provider
+Firebase CLI install instructions: https://firebase.google.com/docs/cli
+2027-01-02 13:10:16.830 Df ProHost[8970:101de] [com.google.firebase:[FirebaseFirestore]] 12.19.3 - [FirebaseFirestore][I-FST000001] AppCheck failed: 'The operation couldn’t be completed. The server responded with an error: 
+ - URL: https://firebaseappcheck.googleapis.com/v1/projects/demo-prohost/apps/1:100000000000:ios:0000000000000000000000:exchangeDebugToken 
+          "service": "firebaseappcheck.googleapis.com"
+2027-01-02 13:10:16.830 Df ProHost[8970:101de] [com.google.firebase:[FirebaseFirestore]] 12.19.3 - [FirebaseFirestore][I-FST000001] AppCheck failed: 'The operation couldn’t be completed. The server responded with an error: 
+ - URL: https://firebaseappcheck.googleapis.com/v1/projects/demo-prohost/apps/1:100000000000:ios:0000000000000000000000:exchangeDebugToken 
+          "service": "firebaseappcheck.googleapis.com"
+2027-01-02 13:10:43.727 Df ProHost[8970:12749] [com.apple.network:connection] [C7 D591F536-156C-40DF-903A-99AE8E35CB12 IPv4#112881c2:443 quic-connection, url: https://firebase-settings.crashlytics.com/spi/v2/platforms/ipados/gmp/1:100000000000:ios:0000000000000000000000/settings, tls, definite, attribution: developer] cancel
+2027-01-02 13:10:43.728 Df ProHost[8970:12749] [com.apple.network:connection] [C7 D591F536-156C-40DF-903A-99AE8E35CB12 IPv4#112881c2:443 quic-connection, url: https://firebase-settings.crashlytics.com/spi/v2/platforms/ipados/gmp/1:100000000000:ios:0000000000000000000000/settings, tls, definite, attribution: developer] cancelled
+2027-01-02 13:10:43.728 Df ProHost[8970:12749] [com.apple.network:connection] [C6 9B934EF8-A359-4507-873F-19B4F98DEA19 Hostname#fbf16fac:443 quic-connection, url: https://firebase-settings.crashlytics.com/spi/v2/platforms/ipados/gmp/1:100000000000:ios:0000000000000000000000/settings, definite, attribution: developer] cancel
+2027-01-02 13:10:43.728 Df ProHost[8970:12749] [com.apple.network:connection] [C6 9B934EF8-A359-4507-873F-19B4F98DEA19 Hostname#fbf16fac:443 quic-connection, url: https://firebase-settings.crashlytics.com/spi/v2/platforms/ipados/gmp/1:100000000000:ios:0000000000000000000000/settings, definite, attribution: developer] cancelled
+2027-01-02 13:11:01.826 Df ProHost[8970:12749] [com.google.firebase:[FirebaseAppCheck]] 12.19.3 - [FirebaseAppCheck][I-FAA004002] Failed to exchange debug token. To use this token for app debugging, register it with your project.
+Firebase App Check debug token: CF2C44E0-7834-4DF9-B1D4-C7E0B74AF018
+You can do so in the Firebase Console: 
+https://console.firebase.google.com/project/demo-prohost/appcheck/apps?selectedAppId=1:100000000000:ios:0000000000000000000000 
+Or using the Firebase CLI: 
+firebase appcheck:debugtokens:create CF2C44E0-7834-4DF9-B1D4-C7E0B74AF018 --project demo-prohost --app 1:100000000000:ios:0000000000000000000000
+Firebase Console or the CLI (`firebase appcheck:debugtokens:delete`) when you finish debugging.
+Debug Token Guide: https://firebase.google.com/docs/app-check/ios/debug-provider
+Firebase CLI install instructions: https://firebase.google.com/docs/cli
+2027-01-02 13:11:01.833 Df ProHost[8970:12749] [com.google.firebase:[FirebaseAuth]] 12.19.3 - [FirebaseAuth][I-AUT000018] Error getting App Check token; using placeholder token instead. Error: Error Domain=com.google.app_check_core Code=0 "The server responded with an error: 
+ - URL: https://firebaseappcheck.googleapis.com/v1/projects/demo-prohost/apps/1:100000000000:ios:0000000000000000000000:exchangeDebugToken 
+          "service": "firebaseappcheck.googleapis.com"
+2027-01-02 13:11:01.989 Df ProHost[8970:14437] [com.google.firebase:[FirebaseAppCheck]] 12.19.3 - [FirebaseAppCheck][I-FAA004002] Failed to exchange debug token. To use this token for app debugging, register it with your project.
+Firebase App Check debug token: CF2C44E0-7834-4DF9-B1D4-C7E0B74AF018
+You can do so in the Firebase Console: 
+https://console.firebase.google.com/project/demo-prohost/appcheck/apps?selectedAppId=1:100000000000:ios:0000000000000000000000 
+Or using the Firebase CLI: 
+firebase appcheck:debugtokens:create CF2C44E0-7834-4DF9-B1D4-C7E0B74AF018 --project demo-prohost --app 1:100000000000:ios:0000000000000000000000
+Firebase Console or the CLI (`firebase appcheck:debugtokens:delete`) when you finish debugging.
+Debug Token Guide: https://firebase.google.com/docs/app-check/ios/debug-provider
+Firebase CLI install instructions: https://firebase.google.com/docs/cli
+2027-01-02 13:11:01.990 Df ProHost[8970:14437] [com.google.firebase:[FirebaseAuth]] 12.19.3 - [FirebaseAuth][I-AUT000018] Error getting App Check token; using placeholder token instead. Error: Error Domain=com.google.app_check_core Code=0 "The server responded with an error: 
+ - URL: https://firebaseappcheck.googleapis.com/v1/projects/demo-prohost/apps/1:100000000000:ios:0000000000000000000000:exchangeDebugToken 
+          "service": "firebaseappcheck.googleapis.com"
+2027-01-02 13:11:02.007 Df ProHost[8970:14437] [com.google.firebase:[FirebaseMessaging]] 12.19.3 - [FirebaseMessaging][I-FCM002022] Declining request for FCM Token since no APNS Token specified
+2027-01-02 13:11:02.053 Df ProHost[8970:12749] [com.google.firebase:[FirebaseAppCheck]] 12.19.3 - [FirebaseAppCheck][I-FAA004002] Failed to exchange debug token. To use this token for app debugging, register it with your project.
+Firebase App Check debug token: CF2C44E0-7834-4DF9-B1D4-C7E0B74AF018
+You can do so in the Firebase Console: 
+https://console.firebase.google.com/project/demo-prohost/appcheck/apps?selectedAppId=1:100000000000:ios:0000000000000000000000 
+Or using the Firebase CLI: 
+firebase appcheck:debugtokens:create CF2C44E0-7834-4DF9-B1D4-C7E0B74AF018 --project demo-prohost --app 1:100000000000:ios:0000000000000000000000
+Firebase Console or the CLI (`firebase appcheck:debugtokens:delete`) when you finish debugging.
+Debug Token Guide: https://firebase.google.com/docs/app-check/ios/debug-provider
+Firebase CLI install instructions: https://firebase.google.com/docs/cli
+2027-01-02 13:11:02.054 Df ProHost[8970:12749] [com.google.firebase:[FirebaseFirestore]] 12.19.3 - [FirebaseFirestore][I-FST000001] AppCheck failed: 'The operation couldn’t be completed. The server responded with an error: 
+ - URL: https://firebaseappcheck.googleapis.com/v1/projects/demo-prohost/apps/1:100000000000:ios:0000000000000000000000:exchangeDebugToken 
+          "service": "firebaseappcheck.googleapis.com"
+2027-01-02 13:11:02.106 Df ProHost[8970:12da0] [com.google.firebase:[FirebaseMessaging]] 12.19.3 - [FirebaseMessaging][I-FCM002022] APNS device token not set before retrieving FCM Token for Sender ID '100000000000'.Be sure to re-retrieve the FCM token once the APNS device token is set.
+2027-01-02 13:11:02.107 Df ProHost[8970:12da0] [com.google.firebase:[FirebaseMessaging]] 12.19.3 - [FirebaseMessaging][I-FCM002022] Declining request for FCM Token since no APNS Token specified
+2027-01-02 13:11:02.107 Df ProHost[8970:12da0] [com.google.firebase:[FirebaseMessaging]] 12.19.3 - [FirebaseMessaging][I-FCM002022] APNS device token not set before retrieving FCM Token for Sender ID '100000000000'.Be sure to re-retrieve the FCM token once the APNS device token is set.
+2027-01-02 13:11:02.107 Df ProHost[8970:12da0] [com.google.firebase:[FirebaseMessaging]] 12.19.3 - [FirebaseMessaging][I-FCM002022] Declining request for FCM Token since no APNS Token specified
+2027-01-02 13:11:02.206 Df ProHost[8970:12d9d] [com.google.firebase:[FirebaseMessaging]] 12.19.3 - [FirebaseMessaging][I-FCM002022] Declining request for FCM Token since no APNS Token specified
+2027-01-02 13:11:02.875 Df ProHost[8970:1444f] [com.google.firebase:[FirebaseAppCheck]] 12.19.3 - [FirebaseAppCheck][I-FAA004002] Failed to exchange debug token. To use this token for app debugging, register it with your project.
+Firebase App Check debug token: CF2C44E0-7834-4DF9-B1D4-C7E0B74AF018
+You can do so in the Firebase Console: 
+https://console.firebase.google.com/project/demo-prohost/appcheck/apps?selectedAppId=1:100000000000:ios:0000000000000000000000 
+Or using the Firebase CLI: 
+firebase appcheck:debugtokens:create CF2C44E0-7834-4DF9-B1D4-C7E0B74AF018 --project demo-prohost --app 1:100000000000:ios:0000000000000000000000
+Firebase Console or the CLI (`firebase appcheck:debugtokens:delete`) when you finish debugging.
+Debug Token Guide: https://firebase.google.com/docs/app-check/ios/debug-provider
+Firebase CLI install instructions: https://firebase.google.com/docs/cli
+2027-01-02 13:11:02.875 Df ProHost[8970:1444f] [com.google.firebase:[FirebaseFirestore]] 12.19.3 - [FirebaseFirestore][I-FST000001] AppCheck failed: 'The operation couldn’t be completed. The server responded with an error: 
+ - URL: https://firebaseappcheck.googleapis.com/v1/projects/demo-prohost/apps/1:100000000000:ios:0000000000000000000000:exchangeDebugToken 
+          "service": "firebaseappcheck.googleapis.com"
