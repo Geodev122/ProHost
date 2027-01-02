@@ -1,0 +1,167 @@
+{
+ "days": 7,
+ "reports": 3,
+ "phones": 1,
+ "functions": [
+  {
+   "op": "sign_up",
+   "started": 1,
+   "ok": 1,
+   "failed": 1,
+   "user": 0,
+   "queued": 0,
+   "rate": 50,
+   "versions": [
+    {
+     "app": "1.0.0",
+     "platform": "ios",
+     "ok": 1,
+     "failed": 1,
+     "rate": 50
+    }
+   ]
+  },
+  {
+   "op": "server_call",
+   "started": 4,
+   "ok": 3,
+   "failed": 1,
+   "user": 0,
+   "queued": 0,
+   "rate": 75,
+   "versions": [
+    {
+     "app": "1.0.0",
+     "platform": "ios",
+     "ok": 3,
+     "failed": 1,
+     "rate": 75
+    }
+   ]
+  },
+  {
+   "op": "plans_load",
+   "started": 0,
+   "ok": 1,
+   "failed": 0,
+   "user": 0,
+   "queued": 0,
+   "rate": 100,
+   "versions": [
+    {
+     "app": "1.0.0",
+     "platform": "ios",
+     "ok": 1,
+     "failed": 0,
+     "rate": 100
+    }
+   ]
+  },
+  {
+   "op": "explore_load",
+   "started": 1,
+   "ok": 1,
+   "failed": 0,
+   "user": 0,
+   "queued": 0,
+   "rate": 100,
+   "versions": [
+    {
+     "app": "1.0.0",
+     "platform": "ios",
+     "ok": 1,
+     "failed": 0,
+     "rate": 100
+    }
+   ]
+  },
+  {
+   "op": "password_reset",
+   "started": 1,
+   "ok": 1,
+   "failed": 0,
+   "user": 0,
+   "queued": 0,
+   "rate": 100,
+   "versions": [
+    {
+     "app": "1.0.0",
+     "platform": "ios",
+     "ok": 1,
+     "failed": 0,
+     "rate": 100
+    }
+   ]
+  },
+  {
+   "op": "sign_in",
+   "started": 1,
+   "ok": 0,
+   "failed": 0,
+   "user": 0,
+   "queued": 0,
+   "rate": null,
+   "versions": []
+  }
+ ],
+ "issues": [
+  {
+   "platform": "ios",
+   "op": "server_call",
+   "detail": "recordClientAuditLog",
+   "code": "UNAUTHENTICATED",
+   "total": 1,
+   "sinceAlert": 1,
+   "isNew": true,
+   "versions": [
+    "1.0.0"
+   ],
+   "firstAt": 1798900282845,
+   "lastAt": 1798900282845,
+   "phones": 1
+  },
+  {
+   "platform": "ios",
+   "op": "sign_up",
+   "detail": "registration",
+   "code": "FIRESTOREBRIDGEEXCEPTION",
+   "total": 1,
+   "sinceAlert": 1,
+   "isNew": true,
+   "versions": [
+    "1.0.0"
+   ],
+   "firstAt": 1798900157686,
+   "lastAt": 1798900157686,
+   "phones": 1
+  }
+ ],
+ "failures": [
+  {
+   "at": 1798900282845,
+   "op": "server_call",
+   "code": "UNAUTHENTICATED",
+   "detail": "recordClientAuditLog",
+   "screen": "auth_welcome",
+   "n": 1,
+   "platform": "ios",
+   "app": "1.0.0",
+   "os": "26.5",
+   "device": "arm64",
+   "lang": "en"
+  },
+  {
+   "at": 1798900157686,
+   "op": "sign_up",
+   "code": "FIRESTOREBRIDGEEXCEPTION",
+   "detail": "registration",
+   "screen": "registration_profile",
+   "n": 1,
+   "platform": "ios",
+   "app": "1.0.0",
+   "os": "26.5",
+   "device": "arm64",
+   "lang": "en"
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+OK   en: welcome: terms_of_use opens
+OK   en: welcome: privacy_policy opens
+OK   en: providers: create an account
+OK   en: providers: switched to sign in
+OK   en: back from providers to welcome
+OK   en: sign-up reaches the name and WhatsApp page
+OK   en: registration finished
+OK   en: Explore lists the place
+OK   en: signed out to welcome
+OK   en: the reset link was asked for
+OK   server en: the account made on the phone (SPECIALIST, New Member)
+     en: recorded server_call UNAUTHENTICATED recordClientAuditLog (auth_welcome) x1, arm64, iOS 26.5, 1.0.0, en
+     en: recorded sign_up FIRESTOREBRIDGEEXCEPTION registration (registration_profile) x1, arm64, iOS 26.5, 1.0.0, en
+     en: recorded as worked: sign_up 1, server_call 3, plans_load 1, explore_load 1, password_reset 1
