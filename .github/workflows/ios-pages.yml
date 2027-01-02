@@ -134,6 +134,23 @@ jobs:
           cp "$RUNNER_TEMP/server.log" "$PAGES/server.log" || true; cp firestore-debug.log "$PAGES/" || true
           cat "$PAGES/results.txt"
           grep -h FAIL "$PAGES/results.txt" | while read -r l; do echo "::error title=iPhone pages::$l"; done
-          cd "$PAGES" && git init -q && git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "iPhone pages: results of the last run ($L, $T)"
-          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:refs/heads/claude/feature-check-iphone-$L-$T"
-          cd .. && ! grep -q FAIL "$PAGES/results.txt"
+          ! grep -q FAIL "$PAGES/results.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone-${{ matrix.lang }}-${{ matrix.part }}
+          path: iphone-pages
+          retention-days: 5
+
+  # Temporary (this check only): every part's pictures and lists on one results branch.
+  results:
+    needs: pages
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+      - run: |
+          cd out && git init -q && git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "iPhone pages: results of the last run"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/claude/feature-check-iphone
