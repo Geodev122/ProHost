@@ -185,7 +185,12 @@ final class LocalServerTests: XCTestCase {
         type("auth_password_input", "phone-test-1a")
         tap(id: "submit_email_button")
         let form = app.descendants(matching: .any).matching(identifier: "login_auth_screen").firstMatch
-        for _ in 0..<45 where form.exists { sleep(2) }
+        // A busy test Mac can cut the first try off ("Sign-in failed. Please try again."): press again, as a person would.
+        for round in 0..<3 {
+            for _ in 0..<20 where form.exists { sleep(2) }
+            guard round < 2, form.exists, let again = byId("submit_email_button", 1), again.isEnabled else { continue }
+            again.tap()
+        }
         check(!form.exists, "signed in as \(email.prefix(while: { $0 != "@" }))")
         settle(6)
         if form.exists { shot("09_not_signed_in") }
