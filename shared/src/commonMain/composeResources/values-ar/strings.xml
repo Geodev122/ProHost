@@ -34,7 +34,7 @@
     <string name="add_x">إضافة "%1$s"</string>
     <string name="additional_note_optional">ملاحظة إضافية (اختياري)</string>
     <string name="advertising_id_and_no_ads_you_can_change_t">معرّف إعلاني ولا إعلانات. يمكنك تغيير ذلك في أي وقت من الملف الشخصي › الخصوصية.</string>
-    <string name="agreement_x_usd">\u0020• الاتفاق: %1$s دولار</string>
+    <string name="agreement_x_usd">\u0020• الاتفاق: %1$s</string>
     <string name="alerts">التنبيهات</string>
     <string name="all_rental_applications">كل طلبات الإيجار</string>
     <string name="almost_there">اقتربت</string>
@@ -680,7 +680,7 @@
     <string name="x_total">%1$s إجمالًا</string>
     <string name="x_total_requests">%1$s طلبًا إجمالًا</string>
     <string name="x_usd">%1$s دولار</string>
-    <string name="x_usd_2">%1$s دولار</string>
+    <string name="x_usd_2">%1$s</string>
     <string name="x_usdx">%1$s دولار%2$s</string>
     <string name="x_view">عرض %1$s</string>
     <string name="x_views">%1$s مشاهدات</string>
