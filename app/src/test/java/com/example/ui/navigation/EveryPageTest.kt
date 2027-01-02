@@ -259,6 +259,19 @@ class EveryPageTest : PhonesHarness() {
         assertTrue(words().joinToString(), !isShown(sharedText("whatsapp")))
     }
 
+    @Test fun `a menu left open makes way for the page a tapped notification opens`() {
+        start("en")
+        take(host, "manage_listings")
+        fun menuIsOpen() = compose.onAllNodes(hasText(sharedText("explore_workspaces"))).fetchSemanticsNodes().any { it.boundsInRoot.right > 0f && it.boundsInRoot.width > 0f }
+        compose.onNode(androidx.compose.ui.test.hasTestTag("hamburger_menu_button")).performSemanticsAction(SemanticsActions.OnClick)
+        calm()
+        assertTrue("the menu opens", menuIsOpen())
+        take(host, "owner_requests")
+        calm()
+        assertTrue("the menu is closed", !menuIsOpen())
+        sees(sharedText("renting_requests"))
+    }
+
     // --- rentals, both sides ---
 
     private fun accepted() {
@@ -281,6 +294,20 @@ class EveryPageTest : PhonesHarness() {
         press(sharedText("mark_as_paid"))
         assertEquals(true, cloud.bookings.values.single()["paymentAcknowledgedBySpecialist"])
         sees(sharedText("you_marked_this_paid"))
+    }
+
+    @Test fun `a booking without weekdays is announced with its own date, and the profession in the app's language`() {
+        start("ar")
+        accepted()
+        val (id, kept) = cloud.bookings.entries.single().let { it.key to it.value }
+        @Suppress("UNCHECKED_CAST") val formula = kept["formula"] as Map<String, Any?>
+        cloud.bookings[id] = kept + mapOf("selectedDays" to emptyList<String>(), "formula" to formula + ("daysOfWeek" to emptyList<String>()), "practitionerSpecialty" to "Specialist")
+        cloud.changed()
+        take(host, "owner_progress")
+        sees(sharedText("practice_schedule_x_has_an_upcoming_shift", "الأخصائية ريم", ""))
+        assertTrue("on and nothing", !isShown(sharedText("practice_schedule_x_has_an_upcoming_shift", "الأخصائية ريم", "") + sharedText("at_x", "").take(3)))
+        sees("أخصائي")
+        assertTrue(!isShown("Specialist"))
     }
 
     @Test fun `accept with a rules file, and the professional opens it`() {

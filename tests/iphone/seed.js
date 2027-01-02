@@ -1,5 +1,5 @@
 // Made-up accounts and places for the iPhone pages test (ios/ProHostUITests/LocalServerTests.swift): local emulators only.
-//   node tests/iphone/seed.js   (functions built, emulators of project demo-prohost running)
+//   node tests/iphone/seed.js [en|ar] [the test]   (functions built, emulators of project demo-prohost running)
 const path = require("path");
 const fns = path.join(__dirname, "../../functions");
 const { initializeApp } = require(path.join(fns, "node_modules/firebase-admin/lib/app"));
@@ -33,9 +33,9 @@ async function person(uid, role, name, w, more = {}) {
 }
 
 (async () => {
-  for (const [lang, w] of Object.entries(WORDS)) {
-    await person(`host-${lang}`, "PRO_HOST", w.host, w, { ownerPackageId: "pro-montly" });
-    await person(`pro-${lang}`, "SPECIALIST", w.pro, w);
+  for (const [lang, w] of Object.entries(WORDS).filter(([l]) => !process.argv[2] || l === process.argv[2])) {
+    await person(`host-${lang}`, "PRO_HOST", w.host, w, { ownerPackageId: "pro-montly", ownerPackageExpiryMillis: Date.now() + 20 * 86400000, appLanguage: lang });
+    await person(`pro-${lang}`, "SPECIALIST", w.pro, w, { appLanguage: lang });
     const id = `PHONE-${lang.toUpperCase()}`;
     const room = (n, type, usd) => ({
       id: `SUB-${n}`, name: w.rooms[n - 1], type: "OFFICE", displayCode: null, imageUrls: ["https://example.com/r.jpg"], amenities: [], hashtags: [],
@@ -51,12 +51,15 @@ async function person(uid, role, name, w, more = {}) {
       ownerId: `host-${lang}`, ownerName: w.host, ownerPhone: "+96170000001", imageUrls: ["https://example.com/a.jpg"], baseMonthlyRateUsd: 450, status: "ACTIVE", updatedAt: Date.now(),
       isOwnerSuspended: false, isOwnerPackageLapsed: false, isActiveSubscription: true, isVerified: false,
     });
+    // The professional sends a request of their own (one waiting request for a place at a time).
+    if (process.argv[3] === "test2Professional") continue;
     // One request waiting for the host (the bell, the red count and the requests page have something to show).
     const day = new Date(Date.now() + 40 * 86400000).toISOString().slice(0, 10);
     await db.collection("booking_requests").doc(`WAIT-${lang}`).set({
       id: `WAIT-${lang}`, spaceId: id, spaceTitle: w.place, ownerId: `host-${lang}`, ownerName: w.host, practitionerId: `pro-${lang}`, practitionerName: w.pro,
       subdivisionId: "SUB-1", subdivisionName: w.rooms[0], formula: { type: "SHIFT", rateUsd: 40, startHour: "12:00", endHour: "16:00", daysOfWeek: [] },
-      selectedDays: [], selectedCalendarDates: [day], startDate: day, durationMonths: 1, totalAmountUsd: 40, status: "PENDING", createdAt: Date.now(),
+      selectedDays: [], selectedCalendarDates: [day], selectedDateTimeRange: `${day} 12:00 - 16:00`, dateModel: 2, startDate: day, durationMonths: 1, totalAmountUsd: 40,
+      bookedSlots: [{ date: day, key: "MID", startHour: 12, endHour: 16, shiftName: "MID", priceUsd: 40 }], status: "PENDING", createdAt: Date.now(),
     });
   }
   console.log("seeded");

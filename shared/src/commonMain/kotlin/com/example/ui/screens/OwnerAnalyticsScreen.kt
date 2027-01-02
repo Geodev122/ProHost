@@ -379,7 +379,7 @@ fun OwnerAnalyticsScreen(
                         val demandColors = listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary, MaterialTheme.proColors.warning, MaterialTheme.proColors.success)
                         specialtyDemand.forEachIndexed { index, (specialty, count) ->
                             DisciplineDemandBar(
-                                name = specialty,
+                                name = localizedLabel(specialty),
                                 percentage = HostStats.sharePercent(count, ownerBookings.size),
                                 color = demandColors[index % demandColors.size]
                             )

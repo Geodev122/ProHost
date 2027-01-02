@@ -103,6 +103,8 @@ internal object IosSeams {
             PlatformActions.current = IosPlatformActions
             com.example.util.SoundPlayer.current = IosSoundPlayer
             com.example.util.Geocoding.current = IosGeocoding
+            // The country under the middle of the map, as on Android (it was never set here, so the map named none).
+            com.example.util.CountryLookup.atPoint = { lat, lng -> com.example.util.CountryLookup.named(IosGeocoding, lat, lng, language()) }
             // The device's country, as Android's PhoneCountryDetector falls back to the locale (iOS gives apps no SIM country):
             // the region in Settings. Starts the sign-up WhatsApp and the hosting address on it instead of always Lebanon.
             com.example.util.CountryLookup.device = {

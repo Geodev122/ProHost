@@ -2,15 +2,13 @@ name: iOS pages on a local server
 
 # The iPhone app used as a member uses it (tests/iphone/LocalServerTests.swift), in English and Arabic, against the Firebase
 # emulators on the same Mac with made-up accounts. The live project is never reached: the debug app is set up for the made-up
-# project "demo-prohost" (TestServer.swift). The built app is kept between runs, so a change of the test alone runs in minutes.
+# project "demo-prohost" (TestServer.swift). Started by hand; each part's pictures and lists are in the run's artifacts. The built
+# app is kept between runs, so a change of the test alone needs no new build.
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/feature-check]
-    paths: [".github/workflows/ios-pages.yml", "ios/ProHost/Core/Platform/TestServer.swift", "tests/iphone/**"]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: ios-pages-${{ github.ref }}
@@ -65,8 +63,10 @@ jobs:
       fail-fast: false
       matrix:
         lang: [en, ar]
+        part: [test1NewAccount, test2Professional, test3Host, test4Map, test5Dark]
     env:
       L: ${{ matrix.lang }}
+      T: ${{ matrix.part }}
       PAGES: ${{ github.workspace }}/iphone-pages
     steps:
       - uses: actions/checkout@v4
@@ -89,9 +89,19 @@ jobs:
           npm install -g firebase-tools@15 >/dev/null 2>&1
           (cd functions && npm ci >/dev/null 2>&1 && npm run build)
           echo "EMAIL_VERIFICATION_SECRET=e2e-only-not-a-secret" > functions/.secret.local
+          export FUNCTIONS_DISCOVERY_TIMEOUT=120
           nohup firebase emulators:start --only auth,firestore,functions,storage --project demo-prohost > "$RUNNER_TEMP/server.log" 2>&1 &
           for i in $(seq 1 90); do grep -q "All emulators ready" "$RUNNER_TEMP/server.log" && break; sleep 2; done
-          node tests/iphone/seed.js || { tail -40 "$RUNNER_TEMP/server.log"; exit 1; }
+          node tests/iphone/seed.js "$L" "$T" || { tail -40 "$RUNNER_TEMP/server.log"; exit 1; }
+          # The made-up data starts many server jobs: let them end before the phone asks for anything.
+          for i in $(seq 1 30); do n=$(wc -l < "$RUNNER_TEMP/server.log"); sleep 8; [ "$n" = "$(wc -l < "$RUNNER_TEMP/server.log")" ] && break; done
+          # The first answer of a server that just started is slow (minutes on a busy Mac): wake what the app asks for before it asks.
+          for f in assignInitialRole sendPasswordResetLink; do
+            for i in $(seq 1 12); do
+              code=$(curl -s -m 90 -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d '{"data":{}}' "http://127.0.0.1:5001/demo-prohost/europe-west1/$f" || true)
+              echo "$f $code"; [ "$code" != 000 ] && [ "$code" != 500 ] && break; sleep 5
+            done
+          done
 
       - name: Build the test
         working-directory: tests/iphone
@@ -103,26 +113,31 @@ jobs:
           SIM=$(../../scripts/ios/pick_simulator.sh); echo "SIM=$SIM" >> "$GITHUB_ENV"
           xcrun simctl boot "$SIM" || true
           xcrun simctl bootstatus "$SIM" -b
-          xcodebuild build-for-testing -project ProHostPages.xcodeproj -scheme ProHostPages -destination "id=$SIM" -derivedDataPath build/dd \
-            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= 2>&1 | grep -E "error:|BUILD" | tail -30
+          # A busy Mac sometimes doesn't see its own simulator yet: ask again.
+          for i in 1 2 3; do
+            xcodebuild build-for-testing -project ProHostPages.xcodeproj -scheme ProHostPages -destination "id=$SIM" -derivedDataPath build/dd \
+              CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= 2>&1 | grep -E "error:|BUILD" | tail -30 && break
+            [ "$i" = 3 ] && exit 1; sleep 30
+          done
 
       - name: Use the app
         working-directory: tests/iphone
         run: |
-          for T in test1NewAccount test2Professional test3Host test4Map; do
-            xcrun simctl terminate "$SIM" app.geonajjar.prohost || true
-            xcrun simctl uninstall "$SIM" app.geonajjar.prohost || true
-            xcrun simctl keychain "$SIM" reset || true
-            xcrun simctl install "$SIM" ../../ios-app/ProHost.app
-            if [ "$T" = test4Map ]; then
-              xcrun simctl privacy "$SIM" grant location app.geonajjar.prohost || true
-              xcrun simctl location "$SIM" set 33.8938,35.5018 || true
-            fi
-            TEST_RUNNER_PAGES_LANG="$L" TEST_RUNNER_PAGES_DIR="$PAGES" TEST_RUNNER_STRINGS_DIR="$GITHUB_WORKSPACE/app/src/main/res" \
-              xcodebuild test-without-building -project ProHostPages.xcodeproj -scheme ProHostPages -destination "id=$SIM" -derivedDataPath build/dd \
-              -only-testing:"ProHostPages/LocalServerTests/$T" 2>&1 | grep -E "error:|Test Case|crash" | tail -40 || true
-          done
-          node check.js "$L" | tee -a "$PAGES/results.txt" || true
+          xcrun simctl terminate "$SIM" app.geonajjar.prohost || true
+          xcrun simctl uninstall "$SIM" app.geonajjar.prohost || true
+          xcrun simctl keychain "$SIM" reset || true
+          xcrun simctl install "$SIM" ../../ios-app/ProHost.app
+          # The keyboard's own first-time tip covers the keys.
+          xcrun simctl spawn "$SIM" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
+          if [ "$T" = test4Map ]; then
+            xcrun simctl privacy "$SIM" grant location app.geonajjar.prohost || true
+            xcrun simctl location "$SIM" set 33.8938,35.5018 || true
+          fi
+          [ "$T" = test5Dark ] && xcrun simctl ui "$SIM" appearance dark || true
+          TEST_RUNNER_PAGES_LANG="$L" TEST_RUNNER_PAGES_DIR="$PAGES" TEST_RUNNER_STRINGS_DIR="$GITHUB_WORKSPACE/app/src/main/res" \
+            xcodebuild test-without-building -project ProHostPages.xcodeproj -scheme ProHostPages -destination "id=$SIM" -derivedDataPath build/dd \
+            -only-testing:"ProHostPages/LocalServerTests/$T" 2>&1 | grep -E "error:|Test Case|crash" | tail -40 || true
+          node check.js "$L" "$T" | tee -a "$PAGES/results.txt" || true
           xcrun simctl spawn "$SIM" log show --last 60m --style compact --predicate 'process == "ProHost"' 2>/dev/null | grep -iE "firebase|firestore|prohost\]|exception|denied" | cut -c1-600 | tail -600 > "$PAGES/device.log" || true
 
       - name: Results
@@ -131,6 +146,12 @@ jobs:
           cp "$RUNNER_TEMP/server.log" "$PAGES/server.log" || true; cp firestore-debug.log "$PAGES/" || true
           cat "$PAGES/results.txt"
           grep -h FAIL "$PAGES/results.txt" | while read -r l; do echo "::error title=iPhone pages::$l"; done
-          cd "$PAGES" && git init -q && git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "iPhone pages: results of the last run ($L)"
-          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:refs/heads/claude/feature-check-iphone-$L"
-          cd .. && ! grep -q FAIL "$PAGES/results.txt"
+          # A test that never started must not pass: its first page is always in the list.
+          grep -qv " server " "$PAGES/results.txt" && ! grep -q FAIL "$PAGES/results.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone-${{ matrix.lang }}-${{ matrix.part }}
+          path: iphone-pages
+          retention-days: 5
+

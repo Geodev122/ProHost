@@ -194,7 +194,9 @@ fun OwnerRentingProgressScreenContent(
         // 3. Scheduling checklist reminder
         activeBookings.forEach { booking ->
             val daysOfWeek = booking.selectedDays.ifEmpty { booking.formula.daysOfWeek }
-            list.add(HostReminder(false, sharedText("practice_schedule_x_has_an_upcoming_shift", booking.practitionerName, daysOfWeek.joinToString { localizedLabel(it) }) +
+            // A month or single dates have no weekdays: say the booked time itself, never "on" and nothing.
+            val on = daysOfWeek.joinToString { localizedLabel(it) }.ifBlank { BookingTiming.lines(booking).joinToString("; ") }
+            list.add(HostReminder(false, sharedText("practice_schedule_x_has_an_upcoming_shift", booking.practitionerName, on) +
                 sharedText("at_x", booking.spaceTitle)))
         }
 
@@ -401,7 +403,7 @@ fun OwnerRentingProgressScreenContent(
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = booking.practitionerSpecialty,
+                                    text = localizedLabel(booking.practitionerSpecialty),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.primary,
                                     fontWeight = FontWeight.SemiBold
