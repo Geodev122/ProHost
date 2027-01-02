@@ -49,6 +49,12 @@ final class LocalServerTests: XCTestCase {
         type("auth_password_input", "phone-test-1a")
         shot("13_password")
         tap(id: "submit_email_button"); settle(8)
+        // "Network error… try again" when the test Mac answers too late: press again, as it says.
+        for _ in 0..<2 where byId("registration_full_name", 90) == nil {
+            guard let again = byId("submit_email_button", 1), again.isEnabled else { break }
+            note("     \(lang): no answer yet, Create account pressed again")
+            again.tap()
+        }
         check(byId("registration_full_name", 90) != nil, "sign-up reaches the name and WhatsApp page")
         type("registration_full_name", "New Member")
         type("registration_whatsapp", "70123456")
@@ -93,7 +99,7 @@ final class LocalServerTests: XCTestCase {
         reach("request_these_dates"); tap("request_these_dates"); settle(3); shot("24_request")
         reach("send"); tap("send"); settle(6); shot("25_sent")
         open("prohost://my_bookings")
-        tapText(String(format: word("pending_x"), "1")); settle(2)
+        for _ in 0..<2 where !contains(place, 1) { tapText(String(format: word("pending_x"), "1")); settle(2) }
         check(contains(place, 5), "My Rentals shows the request"); shot("26_rentals")
         open("prohost://profile"); shot("27_profile")
         tap(id: "top_bar_notifications_button"); settle(3)
@@ -326,6 +332,8 @@ final class LocalServerTests: XCTestCase {
         return e.waitForExistence(timeout: timeout) ? e : nil
     }
     private func tap(id: String) {
+        // A first-run question that comes late covers the page: answer it, then look once more.
+        if byId(id, 6) == nil { questions() }
         guard let e = byId(id, 6) else { return check(false, "no \(id) to press") }
         e.tap()
     }

@@ -6,6 +6,15 @@ name: iOS pages on a local server
 # app is kept between runs, so a change of the test alone needs no new build.
 on:
   workflow_dispatch:
+    inputs:
+      parts:
+        description: "Which parts, as a JSON list"
+        required: false
+        default: '["test1NewAccount","test2Professional","test3Host","test4Map","test5Dark","test6UpdateWindow"]'
+      langs:
+        description: "Which languages, as a JSON list"
+        required: false
+        default: '["en","ar"]'
 
 # contents: write only to store the pictures as a commit under refs/design-shots/ (not a branch), as design-screenshots.yml does, so they
 # can be read through the GitHub API where artifact downloads aren't reachable. Made-up people and places only.
@@ -13,7 +22,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: ios-pages-${{ github.ref }}
+  group: ios-pages-${{ github.ref }}-${{ inputs.langs }}-${{ inputs.parts }}
   cancel-in-progress: true
 
 jobs:
@@ -64,8 +73,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lang: [en, ar]
-        part: [test1NewAccount, test2Professional, test3Host, test4Map, test5Dark, test6UpdateWindow]
+        lang: ${{ fromJSON(inputs.langs) }}
+        part: ${{ fromJSON(inputs.parts) }}
     env:
       L: ${{ matrix.lang }}
       T: ${{ matrix.part }}
@@ -136,9 +145,14 @@ jobs:
             xcrun simctl location "$SIM" set 33.8938,35.5018 || true
           fi
           [ "$T" = test5Dark ] && xcrun simctl ui "$SIM" appearance dark || true
-          TEST_RUNNER_PAGES_LANG="$L" TEST_RUNNER_PAGES_DIR="$PAGES" TEST_RUNNER_STRINGS_DIR="$GITHUB_WORKSPACE/app/src/main/res" \
-            xcodebuild test-without-building -project ProHostPages.xcodeproj -scheme ProHostPages -destination "id=$SIM" -derivedDataPath build/dd \
-            -only-testing:"ProHostPages/LocalServerTests/$T" 2>&1 | grep -E "error:|Test Case|crash" | tail -40 || true
+          # Only when the simulator itself didn't start the app in time is the part started again; a failed check is never repeated.
+          for i in 1 2 3; do
+            TEST_RUNNER_PAGES_LANG="$L" TEST_RUNNER_PAGES_DIR="$PAGES" TEST_RUNNER_STRINGS_DIR="$GITHUB_WORKSPACE/app/src/main/res" \
+              xcodebuild test-without-building -project ProHostPages.xcodeproj -scheme ProHostPages -destination "id=$SIM" -derivedDataPath build/dd \
+              -only-testing:"ProHostPages/LocalServerTests/$T" 2>&1 | grep -E "error:|Test Case|crash" | tail -40 > "$RUNNER_TEMP/try.log" || true
+            cat "$RUNNER_TEMP/try.log"
+            grep -q "Timed out attempting to launch" "$RUNNER_TEMP/try.log" && [ ! -s "$PAGES/results.txt" ] || break
+          done
           node check.js "$L" "$T" | tee -a "$PAGES/results.txt" || true
           xcrun simctl spawn "$SIM" log show --last 60m --style compact --predicate 'process == "ProHost"' 2>/dev/null | grep -iE "firebase|firestore|prohost\]|exception|denied" | cut -c1-600 | tail -600 > "$PAGES/device.log" || true
 
