@@ -10,8 +10,10 @@ for kind, lang, variant in (("phone", "en", "light"), ("phone", "ar", "ar"), ("t
     for n, page in PAGES.items():
         f = AND / f"{page}_{variant}.png"
         if not f.is_file(): print("missing", f.name); continue
+        if kind == "wide" and n == 2: f = AND / f"{page}_tablet.png"  # the wide search page holds the map, which this runner cannot draw
         im = Image.open(f)
-        if kind == "wide": im = im.crop((0, int(32 * im.width / 1194), im.width, im.height))
+        if kind == "wide" and n == 2: im = im.crop((0, int(32 * im.width / 834), im.width, int(32 * im.width / 834) + int(im.width * .7)))
+        elif kind == "wide": im = im.crop((0, int(32 * im.width / 1194), im.width, im.height))
         put(im, kind, lang, n)
 for i, (kind, lang) in enumerate((("phone", "en"), ("phone", "ar"), ("tablet", "en"), ("tablet", "ar"))):
     f = APPLE[i] / "02_explore_map.png"

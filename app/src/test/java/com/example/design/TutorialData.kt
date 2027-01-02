@@ -177,11 +177,15 @@ object TutorialData {
             stay("BK-2", clinic, 0, "uid-design", karim, 9, "08:00", "12:00", 35.0, BookingRequestStatus.ACCEPTED),
             stay("BK-3", clinic, 1, "DR-9", lina, 12, "14:00", "16:00", 30.0, BookingRequestStatus.PENDING),
             stay("BK-4", therapy, 0, "DR-9", lina, 15, "16:00", "18:00", 36.0, BookingRequestStatus.PENDING)
-        )
+        ) + listOf(2L to "08:00", 2L to "16:00", 3L to "12:00", 4L to "08:00", 5L to "16:00").mapIndexed { i, (day, from) -> // the host's week, partly booked
+            stay("BK-1$i", clinic, 0, "DR-1$i", if (i % 2 == 0) lina else karim, day, from, if (from == "08:00") "12:00" else if (from == "12:00") "16:00" else "20:00", 35.0, BookingRequestStatus.ACCEPTED)
+        } + listOf(2L to "09:00", 4L to "14:00", 5L to "10:00").mapIndexed { i, (day, from) ->
+            stay("BK-2$i", clinic, 1, "DR-2$i", if (i % 2 == 0) karim else lina, day, from, "${from.take(2).toInt() + 3}:00", 45.0, BookingRequestStatus.ACCEPTED)
+        }
 
         /** Controls tapped (or scrolled to) before the capture, as in DesignScreenshotTest.TAPS. */
         val taps: Map<String, List<DesignScreenshotTest.Tap>> = mapOf(
-            "store_3_times" to listOf(DesignScreenshotTest.Tap.Desc(R.string.next_month), DesignScreenshotTest.Tap.Literal("14")),
+            "store_3_times" to listOf(DesignScreenshotTest.Tap.Desc(R.string.next_month), DesignScreenshotTest.Tap.Literal("16")),
             "listing_wizard_2" to listOf(DesignScreenshotTest.Tap.Res(R.string.more_details)),
             "listing_wizard_3" to listOf(DesignScreenshotTest.Tap.Res(R.string.next)),
             "listing_wizard_3_empty" to listOf(DesignScreenshotTest.Tap.Res(R.string.next)),
