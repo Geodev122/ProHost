@@ -1,0 +1,15 @@
+OK   en: signed in as host-en
+OK   en: My places lists the place
+OK   en: the menu opens
+OK   en: the bell tells of the request
+OK   en: the bell is marked read
+OK   en: the notification opens the request
+OK   en: Renting progress shows the booking
+OK   en: the finished rental's alert leaves once it is paid
+OK   en: the coming rental is marked as paid
+OK   en: undo takes the paid mark back
+OK   en: the past list shows finished and cancelled bookings
+OK   en: the app still runs
+OK   server en: the request accepted on the phone (ACCEPTED)
+OK   server en: marked as paid on the phone
+     en: recorded as worked: mark_received 3, plans_load 1, server_call 1, explore_load 1, sign_in 1, booking_accept 1, undo_received 1
