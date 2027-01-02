@@ -279,11 +279,13 @@ object LegalContent {
                     "about your own activity, for example a request without an answer, a booking that starts " +
                     "tomorrow, a monthly rental that is ending or a listing you have not finished.",
                     "• To tell you, in the app or by a notification on your phone, about ProHost itself, for " +
-                    "example new spaces in your city, publishing a space or the incentive program. This is on " +
-                    "when you start. You can turn it off at any time in the app, under Profile › " +
-                    "Notifications › ProHost news; messages about your bookings and your account keep coming. " +
-                    "On iPhone this news appears only in the app's own notification list, not on your screen. " +
-                    "Your phone's settings turn off all of ProHost's notifications.",
+                    "example new spaces in your city, publishing a space or the incentive program. This news " +
+                    "is on for everyone from the start; we do not ask you first. On Android it can also " +
+                    "appear on your phone's screen, if you allow ProHost's notifications. On iPhone it " +
+                    "appears only in the app's own notification list, not on your screen. You can turn it off " +
+                    "at any time in the app, under Profile › Notifications › ProHost news; messages about " +
+                    "your bookings and your account keep coming. Your phone's settings turn off all of " +
+                    "ProHost's notifications.",
                     "• To receive, sign, review and answer requests to join the incentive program, to make " +
                     "sure that a request is in the name of the person who sends it, to run the membership of " +
                     "those who are accepted, and to calculate and pay amounts due to them.",
@@ -315,10 +317,11 @@ object LegalContent {
                     "prevent requests in someone else's name and to prove what was signed; and contacting " +
                     "businesses and professionals who may want to use ProHost. We balance these against your " +
                     "rights, and you can object (Section 7).",
-                    "• Consent (GDPR Art. 6(1)(a)) — optional analytics, location, push notifications, " +
-                    "account look-ups by our assistant, the location you may add when signing, and the " +
-                    "newsletter; you may withdraw consent at any time without affecting the lawfulness of " +
-                    "processing before withdrawal.",
+                    "• Consent (GDPR Art. 6(1)(a)) — optional analytics, location, showing notifications on " +
+                    "your phone's screen (your phone's own permission, for all of ProHost's notifications " +
+                    "together; ProHost news has its own switch), account look-ups by our assistant, the " +
+                    "location you may add when signing, and the newsletter; you may withdraw consent at any " +
+                    "time without affecting the lawfulness of processing before withdrawal.",
                     "• Legal obligation (GDPR Art. 6(1)(c)) — compliance with applicable law, including " +
                     "responding to a lawful request from a competent authority."
                 )
