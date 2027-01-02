@@ -1,7 +1,7 @@
 /* The quick button on phones (/quick.js): ProHost's character in the corner, and a small list of quick actions above it. */
 .quick { display: none; }
 @media (max-width: 900px) {
-  .quick.in { display: block; position: fixed; z-index: 45; inset-inline-end: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateY(calc(-1px * var(--up, 0))); transition: transform .25s cubic-bezier(.2,.7,.2,1); animation: quick-in .5s cubic-bezier(.2,.8,.2,1.1) backwards; }
+  .quick.in { display: block; position: fixed; z-index: 45; inset-inline-end: 14px; bottom: calc(14px + var(--foot, 0) * 1px + env(safe-area-inset-bottom)); transform: translateY(calc(-1px * var(--up, 0))); transition: transform .25s cubic-bezier(.2,.7,.2,1); animation: quick-in .5s cubic-bezier(.2,.8,.2,1.1) backwards; }
   .quick.in.aside { transform: translateX(calc(100% - 14px)); }
   html[dir="rtl"] .quick.in.aside { transform: translateX(calc(14px - 100%)); }
   @keyframes quick-in { from { opacity: 0; transform: translateY(40px) scale(.7); } }

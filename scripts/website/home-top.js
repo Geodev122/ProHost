@@ -14,7 +14,7 @@ const path = require("path");
 const SETTINGS = path.join(__dirname, "home-top.json");
 const PUB = path.join(__dirname, "..", "..", "public");
 /** Bump with every change to incentive.css, incentive.js, /3d/, quick.css, quick.js or anything in /img/incentive/. */
-const V = "4";
+const V = "5";
 const read = () => JSON.parse(fs.readFileSync(SETTINGS, "utf8"));
 const set = read();
 

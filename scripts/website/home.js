@@ -7,7 +7,7 @@ const path = require("path");
 const zlib = require("zlib");
 
 /** Cache-busting version of /home.js and everything under /3d/ and /img/3d/; bump it with every change to them. */
-const V = "20270102";
+const V = "20270103";
 const CSS = fs.readFileSync(path.join(__dirname, "home.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s*\n\s*/g, "").replace(/\s{2,}/g, " ");
 /** Where each room's name stands over the still picture of the building, in % of its box: written by site3d/still.js. */
 const PLACES = JSON.parse(fs.readFileSync(path.join(__dirname, "site3d", "places.json"), "utf8"));
