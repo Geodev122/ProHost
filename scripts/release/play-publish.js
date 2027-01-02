@@ -11,6 +11,9 @@
  *   node scripts/release/play-publish.js publish <track> <aab> <notes.txt> [userFraction] [mapping.txt] [native-symbols.zip]
  *       Uploads the bundle (+ R8 mapping and native symbols), puts it on <track> with the notes, and commits.
  *       userFraction < 1 makes a staged rollout ("inProgress"); 1 releases to everyone ("completed").
+ *   node scripts/release/play-publish.js halt <versionCode> [apply]
+ *       Stops a bad production release: nobody else gets it, new installs get the release before it again. Phones that already
+ *       updated keep it, so the repair is still a newer version. Without "apply" Google only checks the change and nothing is kept.
  *
  * Results are printed as GitHub annotations (::notice / ::error) so they are readable without the logs.
  */
@@ -226,14 +229,37 @@ async function promote(track, versionCode, notesFile, fraction = "0.2") {
   }
 }
 
+/** The release that holds `versionCode` on production goes to "halted" (Google: also after 100 %, when an earlier release can serve again). */
+async function halt(versionCode, apply) {
+  if (!/^\d+$/.test(String(versionCode))) throw new Error(`versionCode must be a number, got ${versionCode}`);
+  const c = await client();
+  const edit = await call(c, { url: `${API}/edits`, method: "POST", data: {} });
+  let committed = false;
+  try {
+    const track = await call(c, { url: `${API}/edits/${edit.id}/tracks/production` });
+    const release = (track.releases || []).find((r) => (r.versionCodes || []).includes(String(versionCode)));
+    if (!release) throw new Error(`version code ${versionCode} isn't on production`);
+    if (release.status === "halted") return notice(`version code ${versionCode} is already halted`);
+    await call(c, { url: `${API}/edits/${edit.id}/tracks/production`, method: "PUT", data: { track: "production", releases: [{ versionCodes: [String(versionCode)], status: "halted" }] } });
+    await call(c, { url: `${API}/edits/${edit.id}:validate`, method: "POST" });
+    if (apply !== "apply") return notice(`dry run: Google accepts halting ${release.name || versionCode} (now ${release.status}); nothing changed`);
+    await call(c, { url: `${API}/edits/${edit.id}:commit`, method: "POST" });
+    committed = true;
+    notice(`HALTED ${release.name || versionCode} on production`);
+  } finally {
+    if (!committed) await call(c, { url: `${API}/edits/${edit.id}`, method: "DELETE" }).catch(() => {});
+  }
+}
+
 (async () => {
   const [cmd, ...args] = process.argv.slice(2);
   try {
     if (cmd === "probe") await probe();
     else if (cmd === "publish") await publish(...args);
     else if (cmd === "promote") await promote(...args);
+    else if (cmd === "halt") await halt(...args);
     else if (cmd === "closetesters") await closeTesters();
-    else fail("usage: play-publish.js probe | publish <track> <aab> <notes> [fraction] [mapping] [symbols] | promote <track> <versionCode> <notes> [fraction] | closetesters");
+    else fail("usage: play-publish.js probe | publish <track> <aab> <notes> [fraction] [mapping] [symbols] | promote <track> <versionCode> <notes> [fraction] | halt <versionCode> [apply] | closetesters");
   } catch (e) {
     fail(e.message);
   }

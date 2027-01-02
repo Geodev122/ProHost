@@ -1799,3 +1799,6 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   rules on the place's page, e-mails and Terms in both languages, the update window. On the day: functions first (`bookingConflictGuard`, `dateSlots`
   and the mails; no new function, rule or index), the two app files of `docs/legal/` uploaded in the admin console, the website (`/terms-ar` is
   new). Arabic Terms: for the lawyer's read before they go live.
+- 2 Jan 2027 — Release tool, on the update branch only (no live step): `release-bundle.yml` has `halt-check` (Google only checks, nothing changes) and
+  `halt` (stops giving the current versionCode to anyone else; new installs get the release before it again, phones that updated keep it). Never run
+  for real: tried against a pretend Google only.
