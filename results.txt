@@ -1,0 +1,18 @@
+OK   ar: a wrong password stays on the sign-in page
+OK   ar: signed in as host-ar
+OK   ar: the request is there
+OK   ar: a refused accept doesn't stop the app
+OK   ar: the app ended by itself (shared)
+OK   ar: and opens again
+OK   ar: the app ended by itself (native)
+OK   ar: and opens again
+     ar: recorded crash APP_CRASH  () x1, arm64, iOS 26.5, 1.0.0, ar
+     ar: recorded crash ILLEGALSTATEEXCEPTION  (splash) x1, arm64, iOS 26.5, 1.0.0, ar
+     ar: recorded booking_accept PERMISSION_DENIED  (renting_requests) x1, arm64, iOS 26.5, 1.0.0, ar
+     ar: recorded as worked: plans_load 6, explore_load 4, server_call 4, session_restore 3, sign_in 1
+OK   server ar: the accept that the server refused is in the record
+OK   server ar: the crash in the shared code is in the record, by its kind
+OK   server ar: a crash outside it is in the record too
+OK   server ar: each crash is counted once (2 for 2)
+OK   server ar: a wrong password is the person's own, then it worked (1, 1)
+OK   server ar: nobody's name, email, number or place is in it
