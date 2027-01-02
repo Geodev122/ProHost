@@ -97,3 +97,8 @@ test("the news box on every page starts empty: a tick made for someone is no con
   assert.ok(pages.some((h) => h.includes('name="subscribe"')), "the contact form still offers it");
   for (const h of pages) for (const box of h.match(/<input[^>]*type="checkbox"[^>]*>/g) ?? []) assert.ok(!/\schecked\b/.test(box), box);
 });
+
+test("the privacy policy says its own date the way the joining system reads it (social-agent, join/policy.ts)", () => {
+  const html = readFileSync(join(ROOT, "public", "privacy.html"), "utf8");
+  assert.match(html, /Last updated: (\d{1,2} (January|February|March|April|May|June|July|August|September|October|November|December) \d{4}|\{\{PUBLISHED_DATE\}\})/);
+});
