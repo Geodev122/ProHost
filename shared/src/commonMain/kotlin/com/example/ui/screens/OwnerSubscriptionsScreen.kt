@@ -671,7 +671,7 @@ private fun PremiumHero(
                         when {
                             currentPrice != null -> currentPrice
                             currentPlanId != null -> sharedText(if (oneListing) "plan_one_listing_summary" else "unlimited_listings_and_booking_requests")
-                            else -> playDescription ?: sharedText("publish_your_workspaces_and_take_bookings")
+                            else -> planIntro(playDescription, sharedText("publish_your_workspaces_and_take_bookings"))
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = on,
@@ -1034,6 +1034,12 @@ private fun PlanChip(text: String, container: Color, content: Color) {
             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
         )
     }
+}
+
+/** The store's line about the plan, when it is in the app's language: a store answers in its own, so an Arabic page could show an English sentence. */
+fun planIntro(store: String?, own: String): String {
+    fun arabic(text: String) = text.any { it in '\u0600'..'\u06FF' }
+    return store?.takeIf { arabic(it) == arabic(own) } ?: own
 }
 
 /** What Premium unlocks — compact checklist. Play's own product description, when set, is the hero's subtitle. */
