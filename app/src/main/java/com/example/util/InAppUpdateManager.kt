@@ -58,7 +58,7 @@ class InAppUpdateManager(
             }
         }.addOnFailureListener { e ->
             Log.w(tag, "Check for update failed: ${e.message}")
-            AndroidAppHealth.updateCheckFailed(e)
+            AndroidAppHealth.updateCheckFailed(activity, e)
             if (_updateState.value != UpdateState.REQUIRED) _updateState.value = UpdateState.FAILED
         }
     }

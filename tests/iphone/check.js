@@ -38,6 +38,8 @@ const ran = (test) => !part || part === test;
     say(has("crash", platform === "ios" ? "APP_CRASH" : "NATIVE_CRASH"), "a crash outside it is in the record too");
     const crashes = phone.filter((f) => f.op === "crash").reduce((n, f) => n + f.n, 0);
     say(crashes === 2, `each crash is counted once (${crashes} for 2)`);
+    const other = phone.filter((f) => !["crash", "booking_accept", "session_restore"].includes(f.op)).map((f) => `${f.op} ${f.code}`);
+    say(!other.length, `nothing else is reported as failed (${other.join(", ") || "nothing"})`);
     const signIn = page.functions.find((f) => f.op === "sign_in") ?? {};
     say(signIn.user >= 1 && signIn.ok >= 1, `a wrong password is the person's own, then it worked (${signIn.user}, ${signIn.ok})`);
     say(!/phone\.test|Rima|Hamra|Sam Host|ريما|الحمرا|سامي|96170/.test(JSON.stringify(page)), "nobody's name, email, number or place is in it");

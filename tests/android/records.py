@@ -76,6 +76,7 @@ def tap(text, seconds=40):
 def field(value):
     end = time.time() + 30
     while time.time() < end:
+        if "mInputShown=true" in sh("dumpsys input_method"): sh("input keyevent KEYCODE_BACK"); time.sleep(1)  # the keyboard can cover the field
         boxes = [n for n in nodes() if n.get("class") == "android.widget.EditText"]
         if boxes:
             sh("input tap %d %d" % middle(boxes[0])); time.sleep(2)

@@ -47,3 +47,5 @@ records reads them every three days. Nothing here costs money: our own Firestore
   system, function and period; "Test builds" shows the debug ones. Its picture: `refs/design-shots/console` (Admin Web workflow, made-up answers).
 - Tests: `AppHealthTest.kt`, `functions/src/health/appHealth.test.ts`, "app health" in `tests/e2e/flows.test.js`, and `test7Records` of the iPhone pages
   (`ios-pages.yml`): a refused accept, a wrong password and two real crashes, read back from the server.
+  The same on an Android phone emulator: `tests/android/records.py` (`android-records.yml`, results at `refs/design-shots/android-records`), with a debug
+  build made with `-PwithTestServer` (`app/src/testServer`) that is set up for the local server only and can't reach the live project.

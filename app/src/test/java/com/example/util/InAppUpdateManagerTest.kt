@@ -66,4 +66,12 @@ class InAppUpdateManagerTest {
         assertTrue(play.isImmediateFlowVisible)
         assertNull(shadowOf(activity).nextStartedActivity)
     }
+
+    @Test fun `a phone without Google Play, or a copy from elsewhere, is no failure of the update check`() {
+        fun code(e: Exception, hasPlay: Boolean = true) = AndroidAppHealth.updateFailure(e, hasPlay)
+        assertNull("no Google Play", code(IllegalStateException("Failed to bind to the service."), hasPlay = false))
+        assertNull("not from Google Play", code(com.google.android.play.core.install.InstallException(-10)))
+        assertEquals("PLAY_MINUS_100", code(com.google.android.play.core.install.InstallException(-100)))
+        assertEquals("one name for Play's nameless exceptions", "PLAY_NO_ANSWER", code(IllegalStateException("x")))
+    }
 }

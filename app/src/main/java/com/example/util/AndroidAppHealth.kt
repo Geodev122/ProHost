@@ -61,13 +61,21 @@ object AndroidAppHealth {
         else -> null
     }
 
-    /** A copy that didn't come from Google Play, or a phone without it, can't be told of an update: that is not a failure. */
-    fun updateCheckFailed(e: Exception) {
-        when (val code = (e as? InstallException)?.errorCode) {
-            InstallErrorCode.ERROR_APP_NOT_OWNED, InstallErrorCode.ERROR_API_NOT_AVAILABLE, InstallErrorCode.ERROR_PLAY_STORE_NOT_FOUND ->
-                AppHealth.user(HealthOp.UPDATE_CHECK)
-            null -> AppHealth.failed(HealthOp.UPDATE_CHECK, e)
-            else -> AppHealth.failed(HealthOp.UPDATE_CHECK, "PLAY_MINUS_${-code}")
+    fun updateCheckFailed(context: Context, e: Exception) {
+        val hasPlay = runCatching { context.packageManager.getPackageInfo("com.android.vending", 0) }.isSuccess
+        when (val code = updateFailure(e, hasPlay)) {
+            null -> AppHealth.user(HealthOp.UPDATE_CHECK)
+            else -> AppHealth.failed(HealthOp.UPDATE_CHECK, code)
         }
+    }
+
+    /**
+     * Null for a copy that didn't come from Google Play, or a phone without it: it can't be told of an update, which is not a failure.
+     * Play's other exceptions have shortened class names ("zzy") that say nothing, so they get one name of ours.
+     */
+    internal fun updateFailure(e: Exception, hasPlay: Boolean): String? = when (val code = (e as? InstallException)?.errorCode) {
+        InstallErrorCode.ERROR_APP_NOT_OWNED, InstallErrorCode.ERROR_API_NOT_AVAILABLE, InstallErrorCode.ERROR_PLAY_STORE_NOT_FOUND -> null
+        null -> if (hasPlay) "PLAY_NO_ANSWER" else null
+        else -> "PLAY_MINUS_${-code}"
     }
 }
