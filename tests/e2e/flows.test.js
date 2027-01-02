@@ -871,10 +871,17 @@ test("app health: a phone's failures are kept without the person, seen by the ad
   }
   nine += DAY; // after everything above, whatever the clock says now
   const mails = async () => (await db.collection("mail").get()).docs.map((d) => d.data()).filter((m) => m.message.subject.startsWith("[ProHost health]"));
-  // A live place without the flags that Explore asks for, as in December 2026: made, completed by the server, then broken by hand.
-  const broken = db.doc("workspace_listings/E2E-HIDDEN");
-  await broken.set({ ownerId: "e2e-health-host", status: "ACTIVE", title: "x" });
-  await waitFor("the creation trigger", async () => typeof (await broken.get()).data().isOwnerSuspended === "boolean");
+  // A live place without a flag that Explore asks for, as in December 2026: published as a host does, then broken by hand.
+  const OWNER = "e2e-health-host", broken = db.doc("workspace_listings/E2E-HIDDEN");
+  await db.collection("user_profiles").doc(OWNER).set({ role: "SPECIALIST", fullName: "host", email: `${OWNER}@e2e.test`, phone: "" });
+  await idTokenFor(OWNER, "SPECIALIST");
+  assert.ok((await callable("forceProHostUpgrade", admin, { targetUid: OWNER, tier: "unlimited", sendEmail: false })).result);
+  const save = listingSaver(await idTokenFor(OWNER, "PRO_HOST"));
+  const place = { ...JSON.parse(readFileSync(new URL("../vectors/listing-owner-write.json", import.meta.url), "utf8")).ownerWrite, id: broken.id, ownerId: OWNER, updatedAt: Date.now() };
+  assert.equal(await save(broken.id, place), 200, "draft");
+  assert.equal(await save(broken.id, { ...place, status: "ACTIVE", updatedAt: Date.now() }), 200, "Publish");
+  await waitFor("the place in Explore", async () => (await exploreAs(pro)).includes(broken.id));
+  await new Promise((r) => setTimeout(r, 2000));
   await broken.update({ isOwnerSuspended: require("firebase-admin/firestore").FieldValue.delete() });
   await db.doc("app_config/app_health").set({ mailTo: ["agent@e2e.test"] });
   await healthRound(db, nine);

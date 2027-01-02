@@ -56,14 +56,22 @@ const token = `${b64({ alg: "none" })}.${b64({ role: "ADMIN", sub: "admin", user
   const problems = [];
   try {
     await page.goto(`${home}/`);
-    await press("Email"); await page.keyboard.type("admin@example.com");
-    await press("Password"); await page.keyboard.type("made-up-1");
-    await press("Sign in");
+    // The fields have no name of their own among those elements: they stand under this line.
+    const line = await waitFor("Sign in with your admin email and password.");
+    if (!line) throw new Error("no sign-in page");
+    const field = async (below, text) => { await page.mouse.click(line.x + 60, line.y + below); await page.waitForTimeout(500); await page.keyboard.type(text, { delay: 30 }); await page.waitForTimeout(300); };
+    await field(58, "admin@example.com");
+    await field(136, "made-up-1");
+    await page.mouse.click(590, line.y + 200);
     await press(tabName);
     await page.waitForTimeout(3000);
     if (!asked.includes(callable)) problems.push(`${callable} was never asked`);
     for (const w of words) if (!(await find(w))) problems.push(`the page doesn't say "${w}"`);
-  } catch (e) { problems.push(String(e.message || e)); }
+  } catch (e) {
+    problems.push(String(e.message || e));
+    console.log("asked:", asked.join(" "));
+    console.log("said:", await page.evaluate(() => { const all = []; const walk = (r) => { for (const el of r.querySelectorAll("*")) { if (el.shadowRoot) walk(el.shadowRoot); const t = el.getAttribute("aria-label") || (el.children.length ? "" : el.textContent); if (t) all.push(t.slice(0, 60)); } }; walk(document); return all.slice(0, 80).join(" | "); }));
+  }
   await page.screenshot({ path: out, type: "jpeg", quality: 80 });
   await browser.close(); server.close();
   console.log(problems.length ? problems.map((p) => `PROBLEM ${p}`).join("\n") : `${tabName}: OK`);

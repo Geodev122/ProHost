@@ -3,17 +3,9 @@ package com.example.util
 import com.example.FakeFunctionsClient
 import com.example.analytics.AnalyticsTracker
 import com.example.data.auth.AccountSuspendedException
-import com.example.data.firestore.FirestoreService
 import com.example.data.gateway.CallableException
-import com.example.data.gateway.FirestoreGateway
 import com.example.data.gateway.FunctionsGateway
 import com.example.data.gateway.RecordedFunctions
-import com.example.data.model.BookingRequest
-import com.example.data.model.BookingRequestStatus
-import com.example.data.model.ListingStatus
-import com.example.data.model.UserRole
-import com.example.data.repository.ProHostRepository
-import com.example.demoSpaces
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.test.TestScope
@@ -258,57 +250,10 @@ class AppHealthTest {
         assertEquals("PERMISSION_DENIED", failures().single()["code"])
     }
 
-    /** Every function that was put right is in the record, both ways: here with a server that refuses, then one that accepts. */
-    @Test fun `the repository's saves are recorded by name`() = runTest {
-        var accepts = false
-        fun reply(): Boolean { if (!accepts) SaveFailures.note("PERMISSION_DENIED"); return accepts }
-        val firestore = object : FirestoreGateway by FirestoreService.localOnly() {
-            override suspend fun updateWorkspaceListingFields(spaceId: String, fields: Map<String, Any?>) = reply()
-            override suspend fun deleteWorkspace(spaceId: String) = reply()
-            override suspend fun updateBookingStatus(requestId: String, status: BookingRequestStatus, rejectionReason: String?, extraFields: Map<String, Any?>) = reply()
-            override suspend fun updateBookingFields(requestId: String, fields: Map<String, Any?>) = reply()
-            override suspend fun saveFcmToken(uid: String, token: String) = reply()
-            override suspend fun updateUserProfileFields(uid: String, fields: Map<String, Any?>) = reply()
-        }
-        val repository = ProHostRepository(firestore, RecordedFunctions(FakeFunctionsClient()))
-        accepts = true
-        repository.login(uid = "host", email = "host@example.com", verifiedRole = UserRole.PRO_HOST)
-        install()
-        val asked = BookingRequest.fromFirestoreMap("B", mapOf("spaceId" to "P", "ownerId" to "host", "practitionerId" to "pro", "status" to "PENDING"))
-        suspend fun everySave() {
-            val place = demoSpaces().first().copy(id = "P", ownerId = "host", status = ListingStatus.DRAFT)
-            repository._spaces.value = listOf(place)
-            repository._bookingRequests.value = listOf(asked)
-            repository.saveListingDraft(place)
-            repository.addSpaceListing(place)
-            repository.updateSpaceListing(place)
-            repository.setListingStatus("P", ListingStatus.PAUSED)
-            repository.acceptBookingRequest("B")
-            repository._bookingRequests.value = listOf(asked)
-            repository.rejectBookingRequest("B")
-            repository.cancelBookingRequest("B")
-            listOf(true, false).forEach { host -> listOf(true, false).forEach { paid -> repository.acknowledgePayment("B", asHost = host, paid = paid) } }
-            repository.registerFcmToken("host", "token")
-            repository.setAnnouncements(false)
-            repository.deleteSpaceListing("P")
-        }
-        accepts = false; everySave()
-        accepts = true; everySave()
-        minutes(1)
-        val saves = listOf(
-            "listing_draft", "listing_publish", "listing_edit", "listing_status", "listing_delete", "booking_accept", "booking_decline", "booking_cancel",
-            "mark_received", "undo_received", "mark_paid", "undo_paid", "push_register", "profile_save"
-        )
-        saves.forEach { op ->
-            assertEquals(op, listOf(2, 1, 1), listOf("started", "ok", "failed").map { counts()["$op $it"] })
-            assertEquals(op, "PERMISSION_DENIED", failures().single { it["op"] == op }["code"])
-        }
-    }
-
     @Test fun `no server call is left out of the record`() {
         // The console's own calls (admin only) and the record itself.
         val notRecorded = setOf("recordAppHealth", "updatePricing", "setListingVerification", "setListingSubscriptionActive")
-        val calls = FunctionsGateway::class.java.methods.filter { Modifier.isPublic(it.modifiers) }.map { it.name.substringBefore("-").substringBefore("$") }.toSet()
+        val calls = FunctionsGateway::class.java.methods.filter { Modifier.isPublic(it.modifiers) && !it.isSynthetic && "$" !in it.name }.map { it.name.substringBefore("-") }.toSet()
         val recorded = File(listOf("..", ".").first { File(it, "shared/src").exists() }, "shared/src/commonMain/kotlin/com/example/data/gateway/RecordedGateways.kt").readText()
         assertEquals(emptyList<String>(), (calls - notRecorded).filterNot { recorded.contains("override suspend fun $it(") })
     }

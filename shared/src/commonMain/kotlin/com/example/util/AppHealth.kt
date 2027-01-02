@@ -121,7 +121,7 @@ object AppHealth {
     fun failed(op: HealthOp, code: String, detail: String = "") = quietly {
         if (phone == null) return@quietly
         val clean = cleanCode(code)
-        if (Connectivity.offline.value && isNetwork(clean)) return@quietly user(op)
+        if (Connectivity.offline.value && (op == HealthOp.OTHER || isNetwork(clean))) return@quietly user(op)
         note(op, clean, detail, now())
         changed()
     }
