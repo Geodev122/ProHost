@@ -1,0 +1,54 @@
+OK   ar: welcome: terms_of_use opens
+OK   ar: welcome: privacy_policy opens
+OK   ar: providers: create an account
+OK   ar: providers: switched to sign in
+OK   ar: back from providers to welcome
+OK   ar: sign-up reaches the name and WhatsApp page
+FAIL ar: registration finished
+FAIL ar: Explore lists the place
+FAIL ar: nothing to press that says "تسجيل الخروج"
+FAIL ar: signed out to welcome
+FAIL ar: no auth_signin_button to press
+FAIL ar: no auth_email_provider to press
+FAIL ar: no field auth_email_input
+FAIL ar: no auth_email_continue to press
+FAIL ar: no forgot_password_button to press
+FAIL ar: no send_reset_button to press
+OK   ar: the reset link was asked for
+OK   ar: signed in as pro-ar
+FAIL ar: Explore lists the place
+FAIL ar: nothing to press that says "غرفة خضرا"
+FAIL ar: nothing to press that says "تحقق من التوفّر"
+FAIL ar: nothing to press that says "الشهر التالي"
+FAIL ar: the calendar names next month
+FAIL ar: nothing to press that says "15"
+FAIL ar: nothing to press that says "08:00"
+FAIL ar: nothing to press that says "اطلب هذه التواريخ"
+FAIL ar: nothing to press that says "إرسال"
+FAIL ar: nothing to press that says "قيد الانتظار (2)"
+FAIL ar: My Rentals shows the request
+OK   ar: the bell opens
+FAIL ar: the version row points to the App Store
+FAIL ar: profile details opens
+FAIL ar: nothing to press that says "رجوع"
+OK   ar: Premium opens
+OK   ar: the dark look keeps the app running
+OK   ar: signed in as host-ar
+OK   ar: My places lists the place
+OK   ar: the bell tells of the request
+OK   ar: the bell is marked read
+OK   ar: the notification opens the request
+OK   ar: Renting progress shows the booking
+OK   ar: the app still runs
+OK   ar: signed in as host-ar
+FAIL ar: nothing to press that says "تحديد الموقع بدقة عالية"
+OK   ar: the map names the country
+FAIL ar: a dragged map offers Search this area
+FAIL ar: nothing to press that says "ابحث في هذه المنطقة"
+OK   ar: the area was searched
+FAIL ar: the pin fills the country
+OK   ar: the place has its pin
+FAIL server ar: the request sent from the phone (ACCEPTED 2027-02-11 40)
+OK   server ar: the request accepted on the phone (ACCEPTED)
+OK   server ar: marked as paid on the phone
+OK   server ar: the account made on the phone (SPECIALIST, New Member)

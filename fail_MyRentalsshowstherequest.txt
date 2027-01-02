@@ -1,0 +1,61 @@
+Attributes: Application, 0x106a66f80, pid: 35277, label: 'ProHost'
+Element subtree:
+ →Application, 0x106a66f80, pid: 35277, label: 'ProHost'
+    Window (Main), 0x106a67980, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x106a67c00, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x106a67d40, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x106a67340, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x1176b21c0, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x1176b1f40, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x1176b0280, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x1176b2300, {{0.0, 0.0}, {402.0, 874.0}}
+                ScrollView, 0x1176b3980, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x1176b26c0, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x1176b2580, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x1176b3480, {{0.0, 0.0}, {402.0, 126.0}}
+                      Image, 0x1176b0a00, {{348.0, 77.0}, {34.0, 34.0}}, label: 'شعار ProHost'
+                      StaticText, 0x1176b0b40, {{280.3, 77.3}, {59.7, 18.7}}, label: 'ProHost'
+                      Button, 0x1176b2a80, {{8.0, 70.0}, {48.0, 48.0}}, identifier: 'top_bar_notifications_button', label: 'الإشعارات'
+                        Image, 0x1176b0000, {{20.0, 82.0}, {24.0, 24.0}}, label: 'الإشعارات'
+                      Other, 0x1176b2bc0, {{0.0, 0.0}, {402.0, 874.0}}
+                      StaticText, 0x1176b0dc0, {{296.3, 96.0}, {43.7, 15.0}}, label: 'إيجاراتي'
+                      Other, 0x1176b0c80, {{0.0, 126.0}, {402.0, 626.0}}, identifier: 'my_bookings_screen'
+                      Other, 0x1176b0640, {{0.0, 126.0}, {402.0, 714.0}}
+                      Other, 0x1176b0140, {{0.0, 126.0}, {402.0, 72.0}}
+                      Other, 0x1176b2d00, {{16.0, 138.0}, {370.0, 48.0}}
+                      Button, 0x1176b3c00, {{262.0, 138.0}, {124.0, 48.0}}, label: 'نشطة (0)', Selected
+                        StaticText, 0x1176b2440, {{313.3, 154.7}, {47.3, 15.0}}, label: 'نشطة (0)'
+                        Other, 0x1176b3840, {{272.3, 138.3}, {48.0, 48.0}}
+                      Button, 0x1176b3ac0, {{140.0, 138.0}, {122.0, 48.0}}, label: 'قيد الانتظار (1)'
+                        StaticText, 0x11b549400, {{163.7, 154.7}, {74.7, 15.0}}, label: 'قيد الانتظار (1)'
+                      Button, 0x11b549e00, {{16.0, 138.0}, {124.0, 48.0}}, label: 'السابقة (0)'
+                        StaticText, 0x11b549f40, {{50.3, 154.7}, {55.3, 15.0}}, label: 'السابقة (0)'
+                      Other, 0x11b54a080, {{0.0, 198.0}, {402.0, 554.0}}
+                      Other, 0x11b54a1c0, {{0.0, 349.0}, {402.0, 252.3}}, identifier: 'empty_state_browse_button'
+                      Other, 0x11b54a300, {{169.0, 381.0}, {64.0, 64.0}}
+                      StaticText, 0x11b54a440, {{146.0, 461.0}, {110.0, 20.0}}, label: 'لا حجوزات نشطة'
+                      StaticText, 0x11b54a580, {{90.0, 489.0}, {222.3, 16.3}}, label: 'ابحث عن مساحة وأرسل طلب حجز — سيظهر هنا.'
+                      Button, 0x11b54a940, {{131.0, 521.3}, {140.0, 48.0}}, label: 'استكشف المساحات'
+                        StaticText, 0x11b54aa80, {{155.0, 538.0}, {92.0, 15.0}}, label: 'استكشف المساحات'
+                      Other, 0x11b54abc0, {{16.0, 764.0}, {370.0, 64.0}}
+                      Other, 0x11b54be80, {{16.0, 764.0}, {370.0, 64.0}}, identifier: 'bottom_navigation_bar'
+                      Button, 0x11b54bac0, {{320.3, 772.0}, {48.0, 48.0}}, identifier: 'nav_item_search_map', label: 'استكشف'
+                        Image, 0x11b54bd40, {{333.3, 785.0}, {22.0, 22.0}}, label: 'استكشف'
+                      Button, 0x11b54bc00, {{264.0, 772.0}, {48.0, 48.0}}, identifier: 'nav_item_my_favorites', label: 'المحفوظة'
+                        Image, 0x11b54b980, {{277.0, 785.0}, {22.0, 22.0}}, label: 'المحفوظة'
+                      Button, 0x11b54b840, {{141.7, 772.0}, {112.7, 48.0}}, identifier: 'nav_item_pro_rentals', label: 'إيجاراتي', Selected
+                        StaticText, 0x11b54b700, {{157.7, 786.3}, {50.7, 19.7}}, label: 'إيجاراتي'
+                      Button, 0x11b54b5c0, {{84.0, 772.0}, {48.0, 48.0}}, identifier: 'nav_item_pro_profile', label: 'حسابي'
+                        Image, 0x11b54b480, {{97.0, 785.0}, {22.0, 22.0}}, label: 'حسابي'
+                      Button, 0x11b54b340, {{30.7, 772.0}, {48.0, 48.0}}, label: 'إخفاء شريط التنقّل'
+                        Image, 0x11b54b0c0, {{42.7, 784.0}, {24.0, 24.0}}, label: 'إخفاء شريط التنقّل'
+    Window, 0x11b54b200, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x11b54af80, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x11b54ae40, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x106a66f80, pid: 35277, label: 'ProHost'
+Query chain:
+ →Find: Application 'app.geonajjar.prohost'
+  Output: {
+    Application, 0x11b5492c0, pid: 35277, label: 'ProHost'
+  }

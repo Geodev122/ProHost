@@ -1,0 +1,39 @@
+Attributes: Application, 0x105262f80, pid: 16434, label: 'ProHost'
+Element subtree:
+ →Application, 0x105262f80, pid: 16434, label: 'ProHost'
+    Window (Main), 0x105263d40, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x105263e80, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x105263ac0, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x105263c00, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x115e34000, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x115e34140, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x115e34280, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x115e343c0, {{0.0, 0.0}, {402.0, 874.0}}
+                ScrollView, 0x115e34500, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x115e34640, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x115e34780, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x115e348c0, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x115e34a00, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x115e34b40, {{16.0, 62.0}, {370.0, 778.0}}, identifier: 'login_auth_screen'
+                      Button, 0x115e34c80, {{338.0, 66.0}, {48.0, 48.0}}, identifier: 'auth_back', label: 'رجوع'
+                        Image, 0x115e34dc0, {{350.0, 78.0}, {24.0, 24.0}}, label: 'رجوع'
+                      Other, 0x115e34f00, {{16.0, 118.0}, {370.0, 646.0}}
+                        Image, 0x115e35040, {{267.0, 118.0}, {119.0, 56.0}}, label: 'تسجيل الدخول إلى ProHost'
+                        Other, 0x115e35180, {{245.3, 186.0}, {140.7, 28.0}}, label: 'أنشئ حسابك عبر'
+                        Button, 0x115e352c0, {{16.0, 246.0}, {370.0, 48.0}}, label: 'المتابعة باستخدام Google'
+                          StaticText, 0x115e35400, {{111.7, 257.7}, {146.7, 25.0}}, label: 'المتابعة باستخدام Google'
+                        Button, 0x115e35540, {{16.0, 306.0}, {370.0, 48.0}}, identifier: 'auth_email_provider', label: 'المتابعة بالبريد الإلكتروني'
+                          StaticText, 0x115e35680, {{115.7, 321.3}, {145.0, 17.7}}, label: 'المتابعة بالبريد الإلكتروني'
+                      StaticText, 0x115e357c0, {{209.0, 791.3}, {93.7, 17.7}}, label: 'لديك حساب بالفعل؟'
+                      Button, 0x115e35900, {{99.7, 776.0}, {109.3, 48.0}}, identifier: 'switch_auth_mode_button', label: 'تسجيل الدخول'
+                        StaticText, 0x115e35a40, {{111.7, 789.7}, {85.3, 21.0}}, label: 'تسجيل الدخول'
+    Window, 0x115e35b80, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x115e35cc0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x115e35e00, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x105262f80, pid: 16434, label: 'ProHost'
+Query chain:
+ →Find: Application 'app.geonajjar.prohost'
+  Output: {
+    Application, 0x115e35f40, pid: 16434, label: 'ProHost'
+  }
