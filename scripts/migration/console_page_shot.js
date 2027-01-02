@@ -27,7 +27,9 @@ const token = `${b64({ alg: "none" })}.${b64({ role: "ADMIN", sub: "admin", user
   const home = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch({ args: ["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
   const page = await browser.newPage({ viewport: { width: 1180, height: 1500 }, deviceScaleFactor: 1.5 });
-  const asked = [];
+  const asked = [], told = [];
+  page.on("pageerror", (e) => told.push(`pageerror ${e.message} ${(e.stack || "").slice(0, 600)}`));
+  page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") told.push(`${m.type()} ${m.text().slice(0, 400)}`); });
   await page.route((url) => url.origin !== home, async (route) => {
     const url = route.request().url(), name = url.split("?")[0].split("/").pop();
     asked.push(name);
@@ -63,6 +65,8 @@ const token = `${b64({ alg: "none" })}.${b64({ role: "ADMIN", sub: "admin", user
     await field(58, "admin@example.com");
     await field(136, "made-up-1");
     await page.mouse.click(590, line.y + 200);
+    // The session stays in the browser: a page that hangs on its first sign-in opens signed in the second time.
+    if (!(await waitFor(tabName, 15000))) { told.push("opened again"); await page.goto(`${home}/`); }
     await press(tabName);
     await page.waitForTimeout(3000);
     if (!asked.includes(callable)) problems.push(`${callable} was never asked`);
@@ -70,6 +74,7 @@ const token = `${b64({ alg: "none" })}.${b64({ role: "ADMIN", sub: "admin", user
   } catch (e) {
     problems.push(String(e.message || e));
     console.log("asked:", asked.join(" "));
+    console.log("told:", told.slice(0, 12).join("\n  "));
     console.log("said:", await page.evaluate(() => { const all = []; const walk = (r) => { for (const el of r.querySelectorAll("*")) { if (el.shadowRoot) walk(el.shadowRoot); const t = el.getAttribute("aria-label") || (el.children.length ? "" : el.textContent); if (t) all.push(t.slice(0, 60)); } }; walk(document); return all.slice(0, 80).join(" | "); }));
   }
   await page.screenshot({ path: out, type: "jpeg", quality: 80 });
