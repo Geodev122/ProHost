@@ -7,8 +7,10 @@ name: iOS pages on a local server
 on:
   workflow_dispatch:
 
+# contents: write only to store the pictures as a commit under refs/design-shots/ (not a branch), as design-screenshots.yml does, so they
+# can be read through the GitHub API where artifact downloads aren't reachable. Made-up people and places only.
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: ios-pages-${{ github.ref }}
@@ -154,4 +156,13 @@ jobs:
           name: iphone-${{ matrix.lang }}-${{ matrix.part }}
           path: iphone-pages
           retention-days: 5
+      - name: Store the pictures as a git commit (refs/design-shots/iphone-<language>-<part>)
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/store" && cp "$PAGES"/*.jpg "$PAGES/results.txt" "$RUNNER_TEMP/store/" || exit 0
+          cd "$RUNNER_TEMP/store" && git init -q && git add -A
+          git -c user.name="design-shots" -c user.email="design-shots@users.noreply.github.com" commit -q -m "iPhone pages $L $T for ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/design-shots/iphone-$L-$T"
 

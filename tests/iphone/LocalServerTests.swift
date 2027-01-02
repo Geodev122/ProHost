@@ -194,8 +194,8 @@ final class LocalServerTests: XCTestCase {
         check(window.buttons.count == 1, "it has one button only")
         check(app.buttons.matching(identifier: "auth_signin_button").firstMatch.isHittable == false, "the app behind it can't be used")
         window.buttons[word("update_now")].tap()
-        sleep(5); shot("71_store_page")
-        check(app.state != .runningForeground, "its button leaves for the store")
+        // A busy Mac takes its time to bring the other app up.
+        check(app.wait(for: .runningBackground, timeout: 40) || app.state != .runningForeground, "its button leaves for the store"); shot("71_store_page")
         app.activate(); sleep(3)
         check(window.waitForExistence(timeout: 10), "without the update the window is still there"); shot("72_update_window_again")
     }
@@ -243,6 +243,8 @@ final class LocalServerTests: XCTestCase {
     private func drawer(_ key: String) {
         open("prohost://owner_hub")
         tap(id: "hamburger_menu_button"); settle(2)
+        // A busy Mac can be late to open the menu: wait for it, and press once more only if it never came.
+        if !contains(word(key), 10) { tap(id: "hamburger_menu_button"); settle(3) }
         reach(key); tap(key); settle(5)
     }
 

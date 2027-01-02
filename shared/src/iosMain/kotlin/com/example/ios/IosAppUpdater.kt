@@ -96,7 +96,11 @@ internal object IosAppUpdater : AppUpdater {
     }
 
     override fun openStoreUpdate() {
-        NSURL.URLWithString(STORE_PAGE)?.let { UIApplication.sharedApplication.openURL(it, emptyMap<Any?, Any>(), null) }
+        NSURL.URLWithString(STORE_PAGE)?.let {
+            UIApplication.sharedApplication.openURL(it, options = emptyMap<Any?, Any?>(), completionHandler = { opened ->
+                if (!opened) AppLog.w("IosAppUpdater", "the App Store page didn't open")
+            })
+        }
     }
 
     private class InStore(val version: String?, val neededSystem: String?, val releasedAt: String?)
