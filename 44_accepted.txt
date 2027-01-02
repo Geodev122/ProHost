@@ -1,0 +1,56 @@
+Attributes: Application, 0x117c31900, pid: 63377, label: 'ProHost'
+Element subtree:
+ →Application, 0x117c31900, pid: 63377, label: 'ProHost'
+    Window (Main), 0x117c32300, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x117c33e80, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x117c33d40, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x117c33ac0, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x117c32bc0, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x117c32a80, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x117c30140, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x117c30000, {{0.0, 0.0}, {402.0, 874.0}}
+                ScrollView, 0x117c317c0, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x117c31b80, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x117c31a40, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x117c33840, {{0.0, 0.0}, {402.0, 126.0}}
+                      Button, 0x117c32f80, {{8.0, 70.0}, {48.0, 48.0}}, identifier: 'hamburger_menu_button', label: 'Open Side Navigation Drawer'
+                        Image, 0x117c330c0, {{20.0, 82.0}, {24.0, 24.0}}, label: 'Open Side Navigation Drawer'
+                      Other, 0x117c33200, {{0.0, 0.0}, {402.0, 874.0}}
+                      StaticText, 0x117c33340, {{64.0, 84.7}, {128.7, 18.7}}, label: 'Renting Requests'
+                      Other, 0x117c33480, {{0.0, 126.0}, {402.0, 714.0}}
+                      Other, 0x117c31540, {{0.0, 126.0}, {402.0, 714.0}}
+                        Other, 0x117c30640, {{16.0, 142.0}, {370.0, 44.0}}
+                        StaticText, 0x117c30500, {{64.0, 156.0}, {99.3, 16.3}}, label: '1 Total Request'
+                        Other, 0x117c31f40, {{16.0, 202.0}, {370.0, 415.3}}
+                        Other, 0x117c31cc0, {{32.0, 218.0}, {338.0, 57.7}}, label: 'Incoming Requests, 1 Total, Review and confirm professional rental contracts'
+                          Other, 0x117c31180, {{9.7, 223.0}, {48.0, 48.0}}
+                          Other, 0x117c32e40, {{43.0, 231.0}, {32.0, 32.0}}
+                          StaticText, 0x117c31400, {{87.0, 218.0}, {168.0, 24.7}}, label: 'Incoming Requests'
+                          Other, 0x117c303c0, {{297.0, 236.0}, {73.0, 22.0}}
+                            StaticText, 0x117c33700, {{322.0, 240.0}, {40.0, 14.0}}, label: '1 Total'
+                          StaticText, 0x117c33980, {{87.0, 242.7}, {202.0, 33.0}}, label: 'Review and confirm professional rental contracts'
+                        Other, 0x117c32d00, {{32.0, 291.7}, {338.0, 48.0}}
+                          Button, 0x117c32080, {{32.0, 291.7}, {99.7, 48.0}}, label: 'Pending (0)', Selected
+                            StaticText, 0x117c30280, {{48.0, 308.7}, {67.7, 14.0}}, label: 'Pending (0)'
+                          Button, 0x117c32440, {{139.7, 291.7}, {107.0, 48.0}}, label: 'Accepted (1)'
+                            StaticText, 0x117c32580, {{155.7, 308.7}, {75.0, 14.0}}, label: 'Accepted (1)'
+                          Button, 0x117c32800, {{254.7, 291.7}, {102.7, 48.0}}, label: 'Declined (0)'
+                            StaticText, 0x117c326c0, {{270.7, 308.7}, {70.7, 14.0}}, label: 'Declined (0)'
+                        Other, 0x117c32940, {{169.0, 399.7}, {64.0, 64.0}}
+                        StaticText, 0x117c335c0, {{125.7, 479.7}, {151.0, 18.7}}, label: 'No pending requests'
+                        StaticText, 0x117c33c00, {{64.0, 506.3}, {274.0, 51.0}}, label: 'All incoming booking requests are processed. New professional inquiries will appear here immediately.'
+                      Other, 0x11924cf00, {{12.0, 768.0}, {378.0, 72.0}}
+                      Other, 0x11924e800, {{24.0, 780.0}, {354.0, 48.0}}
+                      StaticText, 0x11924e940, {{40.0, 795.7}, {206.0, 16.3}}, label: 'B-VMXDB1 — Booking accepted.'
+                      Button, 0x11924d2c0, {{330.0, 780.0}, {48.0, 48.0}}, label: 'Dismiss'
+                        Image, 0x11924ee40, {{342.0, 792.0}, {24.0, 24.0}}, label: 'Dismiss'
+    Window, 0x11924ef80, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x11924f340, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x11924d040, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x117c31900, pid: 63377, label: 'ProHost'
+Query chain:
+ →Find: Application 'app.geonajjar.prohost'
+  Output: {
+    Application, 0x11924f0c0, pid: 63377, label: 'ProHost'
+  }

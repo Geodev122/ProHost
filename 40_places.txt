@@ -1,0 +1,101 @@
+Attributes: Application, 0x117c321c0, pid: 63377, label: 'ProHost'
+Element subtree:
+ →Application, 0x117c321c0, pid: 63377, label: 'ProHost'
+    Window (Main), 0x117c312c0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x117c30b40, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x117c30c80, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x117c30dc0, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x117c30f00, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x117c31040, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x117c30500, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x117c31cc0, {{0.0, 0.0}, {402.0, 874.0}}
+                ScrollView, 0x117c31680, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x117c31e00, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x117c31900, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x117c31f40, {{0.0, 0.0}, {402.0, 126.0}}
+                      Button, 0x117c30000, {{8.0, 70.0}, {48.0, 48.0}}, identifier: 'hamburger_menu_button', label: 'Open menu'
+                        Image, 0x117c31180, {{20.0, 82.0}, {24.0, 24.0}}, label: 'Open menu'
+                      Image, 0x117c303c0, {{64.0, 77.0}, {34.0, 34.0}}, label: 'ProHost Logo'
+                      StaticText, 0x117c31400, {{106.0, 77.7}, {59.7, 18.7}}, label: 'ProHost'
+                      Button, 0x117c31540, {{346.0, 70.0}, {48.0, 48.0}}, identifier: 'top_bar_notifications_button', label: 'Notifications, 1 unread'
+                        Image, 0x117c317c0, {{358.0, 82.0}, {24.0, 24.0}}, label: 'Notifications, 1 unread'
+                      Other, 0x117c31a40, {{364.0, 56.0}, {38.0, 48.0}}
+                      StaticText, 0x117c31b80, {{384.3, 73.0}, {7.7, 14.0}}, label: '1'
+                      Other, 0x117c32080, {{0.0, 0.0}, {402.0, 874.0}}
+                      StaticText, 0x117c30140, {{106.0, 96.3}, {68.0, 14.0}}, label: 'My Listings'
+                      Other, 0x117c30280, {{0.0, 126.0}, {402.0, 714.0}}
+                      Other, 0x117c32300, {{0.0, 126.0}, {402.0, 614.3}}
+                        Other, 0x117c32440, {{0.0, 392.0}, {42.0, 48.0}}
+                        Other, 0x117c32580, {{16.0, 142.0}, {370.0, 202.0}}
+                        Image, 0x117c326c0, {{16.0, 142.0}, {370.0, 202.0}}, label: 'Owner Dashboard Banner'
+                        Other, 0x117c32800, {{16.0, 142.0}, {370.0, 202.0}}
+                        Other, 0x117c32940, {{36.0, 162.0}, {121.0, 22.0}}
+                        StaticText, 0x117c32a80, {{62.0, 166.0}, {87.0, 14.0}}, label: 'ProHost Portal'
+                        Other, 0x117c32bc0, {{303.0, 162.0}, {63.0, 22.0}}
+                        StaticText, 0x117c32d00, {{311.0, 166.0}, {47.0, 14.0}}, label: 'Monthly'
+                        StaticText, 0x117c32e40, {{36.0, 196.0}, {236.3, 24.7}}, label: 'ProHost Premium · Monthly'
+                        StaticText, 0x117c32f80, {{36.0, 232.7}, {330.0, 31.3}}, label: 'List your space, set subdivisions, choose renting modal, and keep your business active.'
+                        Button, 0x117c330c0, {{36.0, 276.0}, {159.0, 48.0}}, label: 'Renew'
+                          StaticText, 0x117c33200, {{108.3, 293.0}, {38.3, 14.0}}, label: 'Renew'
+                        Other, 0x117c33340, {{207.0, 280.0}, {159.0, 40.0}}
+                        StaticText, 0x117c33480, {{262.7, 293.0}, {48.0, 14.0}}, label: '1 Active'
+                        Other, 0x117c335c0, {{16.0, 360.0}, {370.0, 40.0}}, label: 'My Listings (1), Your listings & availability'
+                          Other, 0x117c33700, {{0.0, 356.0}, {41.7, 48.0}}
+                          Other, 0x117c33840, {{27.0, 364.0}, {32.0, 32.0}}
+                          StaticText, 0x117c33980, {{71.0, 360.0}, {126.3, 24.7}}, label: 'My Listings (1)'
+                          StaticText, 0x117c33ac0, {{71.0, 384.7}, {152.3, 15.3}}, label: 'Your listings & availability'
+                        Other, 0x117c33c00, {{16.0, 416.0}, {370.0, 308.3}}
+                        Other, 0x117c33d40, {{36.0, 433.3}, {87.0, 22.0}}
+                        StaticText, 0x117c33e80, {{61.0, 437.3}, {54.0, 14.0}}, label: 'Available'
+                        Other, 0x10761fac0, {{280.0, 432.0}, {90.0, 24.3}}
+                        StaticText, 0x10761fc00, {{288.0, 436.0}, {74.0, 16.3}}, label: '$15 USD/hr'
+                        StaticText, 0x10761fd40, {{36.0, 468.3}, {93.7, 18.7}}, label: 'Hamra Clinic'
+                        StaticText, 0x10761fe80, {{36.0, 487.0}, {93.0, 15.3}}, label: 'Beirut, Lebanon'
+                        Button, 0x10761ef80, {{36.0, 506.3}, {334.0, 48.0}}, label: 'Earn Verified Badge, Tap to Submit Proof ➔'
+                          StaticText, 0x10761f0c0, {{72.0, 523.3}, {114.7, 14.0}}, label: 'Earn Verified Badge'
+                          StaticText, 0x10761f200, {{226.0, 523.3}, {132.0, 14.0}}, label: 'Tap to Submit Proof ➔'
+                        Other, 0x10761f340, {{36.0, 558.3}, {334.0, 48.0}}
+                        StaticText, 0x10761f480, {{62.0, 566.3}, {71.7, 14.0}}, label: '⁦08:00-20:00⁩'
+                        StaticText, 0x10761f5c0, {{296.7, 566.3}, {63.3, 14.0}}, label: 'Rented: 0h'
+                        StaticText, 0x10761f700, {{62.0, 584.3}, {62.0, 14.0}}, label: 'Closed: 0h'
+                        Other, 0x10761f840, {{268.3, 567.3}, {48.0, 48.0}}
+                        StaticText, 0x10761f980, {{300.3, 584.3}, {59.7, 14.0}}, label: 'Open: 84h'
+                        Other, 0x117e7c000, {{36.0, 618.3}, {84.0, 30.0}}
+                        StaticText, 0x117e7c140, {{66.0, 626.3}, {46.0, 14.0}}, label: '0 Views'
+                        Other, 0x117e7c280, {{128.0, 618.3}, {100.7, 30.0}}
+                        StaticText, 0x117e7c3c0, {{158.0, 626.3}, {62.7, 14.0}}, label: '0 Inquiries'
+                        Other, 0x117e7c500, {{236.7, 618.3}, {83.3, 30.0}}
+                        StaticText, 0x117e7c640, {{266.7, 626.3}, {45.3, 14.0}}, label: '0 saved'
+                        Button, 0x117e7c780, {{36.0, 660.3}, {146.0, 48.0}}, label: 'Manage'
+                          StaticText, 0x117e7c8c0, {{95.0, 677.3}, {46.0, 14.0}}, label: 'Manage'
+                        Button, 0x117e7ca00, {{190.0, 660.3}, {54.7, 48.0}}, label: 'Edit Listing'
+                          Image, 0x117e7cb40, {{205.3, 672.3}, {24.0, 24.0}}, label: 'Edit Listing'
+                        Button, 0x117e7cc80, {{252.7, 660.3}, {54.7, 48.0}}, label: 'Pause Listing'
+                          Image, 0x117e7cdc0, {{268.0, 672.3}, {24.0, 24.0}}, label: 'Pause Listing'
+                        Button, 0x117e7cf00, {{315.3, 660.3}, {54.7, 48.0}}, label: 'Delete Listing'
+                          Image, 0x117e7d040, {{330.7, 680.0}, {24.0, 16.3}}, label: 'Delete Listing'
+                      Button, 0x117e7d180, {{330.0, 624.0}, {56.0, 56.0}}, label: 'Add Listing'
+                        Image, 0x117e7d2c0, {{345.0, 639.0}, {26.0, 26.0}}, label: 'Add Listing'
+                        Other, 0x117e7d400, {{346.0, 616.0}, {48.0, 48.0}}
+                      Other, 0x117e7d540, {{16.0, 764.0}, {370.0, 64.0}}
+                      Other, 0x117e7d680, {{16.0, 764.0}, {370.0, 64.0}}, identifier: 'bottom_navigation_bar'
+                      Button, 0x117e7d7c0, {{33.7, 772.0}, {118.0, 48.0}}, identifier: 'nav_item_manage_listings', label: 'Listings', Selected
+                        StaticText, 0x117e7d900, {{79.7, 786.7}, {56.0, 19.0}}, label: 'Listings'
+                      Button, 0x117e7da40, {{160.3, 772.0}, {48.0, 48.0}}, identifier: 'nav_item_search_map', label: 'Explore'
+                        Image, 0x117e7db80, {{173.3, 785.0}, {22.0, 22.0}}, label: 'Explore'
+                      Button, 0x117e7dcc0, {{216.0, 772.0}, {48.0, 48.0}}, identifier: 'nav_item_pro_rentals', label: 'My Rentals'
+                        Image, 0x117e7de00, {{229.0, 785.0}, {22.0, 22.0}}, label: 'My Rentals'
+                      Button, 0x117e7df40, {{271.7, 772.0}, {48.0, 48.0}}, identifier: 'nav_item_pro_profile', label: 'Profile'
+                        Image, 0x117e7e080, {{284.7, 785.0}, {22.0, 22.0}}, label: 'Profile'
+                      Button, 0x117e7e1c0, {{324.3, 772.0}, {48.0, 48.0}}, label: 'Hide navigation'
+                        Image, 0x117e7e300, {{336.3, 784.0}, {24.0, 24.0}}, label: 'Hide navigation'
+    Window, 0x117e7e440, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x117e7e580, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x117e7e6c0, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x117c321c0, pid: 63377, label: 'ProHost'
+Query chain:
+ →Find: Application 'app.geonajjar.prohost'
+  Output: {
+    Application, 0x117e7e800, pid: 63377, label: 'ProHost'
+  }

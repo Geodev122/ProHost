@@ -1,0 +1,47 @@
+Attributes: Application, 0x10761f0c0, pid: 63377, label: 'ProHost'
+Element subtree:
+ →Application, 0x10761f0c0, pid: 63377, label: 'ProHost'
+    Window (Main), 0x10761fac0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x10761fc00, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10761fd40, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x10761fe80, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x10761f200, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x10761f340, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x10761ef80, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x10761f5c0, {{0.0, 0.0}, {402.0, 874.0}}
+                ScrollView, 0x10761f480, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x10761f700, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10761f840, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x10761f980, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x11924f480, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x11924f200, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x11924f0c0, {{0.0, 0.0}, {402.0, 874.0}}
+            ScrollView, 0x117c30b40, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x117c321c0, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x117c312c0, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x117c30c80, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x117c30dc0, {{41.0, 254.7}, {320.0, 393.0}}
+                  Other, 0x117c30f00, {{41.0, 254.7}, {320.0, 393.0}}
+                  Other, 0x117e7c000, {{57.0, 260.7}, {288.0, 48.0}}
+                  Other, 0x117e7c140, {{57.0, 266.7}, {36.0, 36.0}}
+                  Other, 0x117e7c280, {{105.0, 275.3}, {240.0, 18.7}}
+                  StaticText, 0x117e7c3c0, {{105.0, 275.3}, {115.3, 18.7}}, label: 'Accept Booking'
+                  StaticText, 0x117e7c500, {{65.0, 330.7}, {272.0, 87.0}}, label: 'Optionally share your space rules, entry instructions, or any special access info with your tenant. You can skip this — the specialist will be informed if nothing is provided.'
+                  StaticText, 0x117e7c640, {{65.0, 429.7}, {246.3, 14.0}}, label: 'Space Rules & Access Guidance (Optional)'
+                  Button, 0x117e7c780, {{65.0, 447.7}, {272.0, 120.0}}, label: 'Tap to Take a Photo or Upload a File, PDF, JPG, or PNG — the specialist can view this from My Bookings'
+                    StaticText, 0x117e7c8c0, {{97.3, 499.7}, {207.3, 14.0}}, label: 'Tap to Take a Photo or Upload a File'
+                    StaticText, 0x117e7ca00, {{81.0, 521.7}, {240.0, 30.0}}, label: 'PDF, JPG, or PNG — the specialist can view this from My Bookings'
+                  Button, 0x117e7cb40, {{168.3, 583.7}, {67.7, 48.0}}, label: 'Cancel'
+                    StaticText, 0x117e7cc80, {{180.3, 597.7}, {43.7, 20.0}}, label: 'Cancel'
+                  Button, 0x117e7cdc0, {{244.0, 583.7}, {93.0, 48.0}}, label: 'Accept'
+                    StaticText, 0x117e7cf00, {{268.0, 597.7}, {45.0, 20.0}}, label: 'Accept'
+    Window, 0x117e7d040, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x117e7d180, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x117e7d2c0, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x10761f0c0, pid: 63377, label: 'ProHost'
+Query chain:
+ →Find: Application 'app.geonajjar.prohost'
+  Output: {
+    Application, 0x117e7d400, pid: 63377, label: 'ProHost'
+  }

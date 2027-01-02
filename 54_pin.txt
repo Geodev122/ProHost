@@ -1,0 +1,67 @@
+Attributes: Application, 0x1152d1b80, pid: 75359, label: 'ProHost'
+Element subtree:
+ →Application, 0x1152d1b80, pid: 75359, label: 'ProHost'
+    Window (Main), 0x1152d1cc0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x1152d2440, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x1152d1900, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x1152d1e00, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x1152d1680, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x1152d12c0, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x1152d1540, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x1152d0f00, {{0.0, 0.0}, {402.0, 874.0}}
+                ScrollView, 0x1152d1040, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x1152d1400, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x1152d1180, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x1152d2300, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x1152d1f40, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x1152d2080, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x1152d26c0, {{0.0, 0.0}, {402.0, 874.0}}
+            ScrollView, 0x1152d21c0, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x1152d2580, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x1152d2a80, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x1152d35c0, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x1152d0dc0, {{0.0, 62.0}, {402.0, 778.0}}
+                  Button, 0x1152d0c80, {{16.0, 132.0}, {48.0, 48.0}}, label: 'Close'
+                    Image, 0x1152d2e40, {{28.0, 144.0}, {24.0, 24.0}}, label: 'Close'
+                  Other, 0x1152d03c0, {{68.0, 136.7}, {118.3, 24.7}}, label: 'Create listing'
+                  Button, 0x1152d2f80, {{296.7, 132.0}, {89.3, 48.0}}, label: 'Save draft'
+                    StaticText, 0x1152d0640, {{308.7, 148.0}, {65.3, 16.3}}, label: 'Save draft'
+                  StaticText, 0x1152d0b40, {{68.0, 161.3}, {62.7, 14.0}}, label: 'Step 1 of 2'
+                  Other, 0x1152d08c0, {{16.0, 192.0}, {181.0, 34.0}}, value: Your place, Selected
+                  Other, 0x1152d0780, {{16.0, 174.0}, {181.0, 48.0}}
+                  Other, 0x1152d0a00, {{205.0, 192.0}, {181.0, 34.0}}, value: Divisions
+                  Other, 0x1152d3700, {{205.0, 174.0}, {181.0, 48.0}}
+                  StaticText, 0x1152d3480, {{16.0, 208.0}, {61.0, 14.0}}, label: 'Your place'
+                  StaticText, 0x1152d3340, {{205.0, 208.0}, {52.0, 14.0}}, label: 'Divisions'
+                  Other, 0x1152d3200, {{16.0, 238.0}, {370.0, 465.0}}
+                    TextView, 0x1152d2bc0, {{16.0, 237.0}, {370.0, 1.0}}, label: 'Category', value: Private Office
+                      Other, 0x1152d30c0, {{16.0, 246.0}, {370.0, 56.0}}
+                      StaticText, 0x1152d0500, {{32.0, 238.0}, {57.3, 16.3}}, label: 'Category'
+                      Other, 0x1152d0280, {{32.0, 250.3}, {302.0, 48.0}}
+                    Button, 0x1152d2d00, {{16.0, 238.0}, {370.0, 64.0}}
+                    TextView, 0x1152dde00, {{16.0, 313.0}, {370.0, 65.0}}, label: 'Space name'
+                      Other, 0x1152ddf40, {{16.0, 322.0}, {370.0, 56.0}}
+                      Other, 0x1152de080, {{32.0, 326.0}, {338.0, 48.0}}
+                      StaticText, 0x1152de1c0, {{32.0, 342.0}, {78.7, 16.3}}, label: 'Space name'
+                    Other, 0x1152de300, {{16.0, 398.0}, {55.3, 16.3}}, label: 'Location'
+                    Other, 0x1152de440, {{16.0, 426.3}, {370.0, 240.0}}
+                    Image, 0x1152de580, {{183.0, 510.3}, {36.0, 36.0}}, label: 'Center Crosshair'
+                    Button, 0x1152de6c0, {{332.0, 612.3}, {48.0, 48.0}}, label: 'Locate Me'
+                      Image, 0x1152de800, {{346.0, 626.3}, {20.0, 20.0}}, label: 'Locate Me'
+                    StaticText, 0x1152de940, {{16.0, 678.3}, {261.3, 14.0}}, label: 'Move the map until the pin sits on your place.'
+                    Button, 0x1152dea80, {{283.0, 708.3}, {103.0, 40.0}}
+                    StaticText, 0x1152df980, {{38.0, 720.3}, {245.0, 16.3}}, label: 'Beirut, Lebanon'
+                    Button, 0x1152dfac0, {{16.0, 764.3}, {370.0, 70.3}}
+                  StaticText, 0x1152dfc00, {{16.0, 728.0}, {188.7, 14.0}}, label: 'Add the space name to continue.'
+                  Button, 0x1152dfd40, {{16.0, 750.0}, {370.0, 48.0}}, label: 'Next', Disabled
+                    StaticText, 0x1152dfe80, {{186.0, 766.0}, {30.0, 16.3}}, label: 'Next'
+    Window, 0x1152df840, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x1152debc0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x1152ded00, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x1152d1b80, pid: 75359, label: 'ProHost'
+Query chain:
+ →Find: Application 'app.geonajjar.prohost'
+  Output: {
+    Application, 0x1152dda40, pid: 75359, label: 'ProHost'
+  }

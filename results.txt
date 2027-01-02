@@ -1,0 +1,57 @@
+OK   en: welcome: terms_of_use opens
+OK   en: welcome: privacy_policy opens
+OK   en: providers: create an account
+OK   en: providers: switched to sign in
+OK   en: back from providers to welcome
+FAIL en: no field auth_password_input
+FAIL en: no submit_email_button to press
+FAIL en: sign-up reaches the name and WhatsApp page
+FAIL en: no field registration_full_name
+FAIL en: no field registration_whatsapp
+OK   en: registration finished
+FAIL en: Explore lists the place
+FAIL en: nothing to press that says "Sign Out"
+FAIL en: signed out to welcome
+FAIL en: no auth_signin_button to press
+FAIL en: no auth_email_provider to press
+FAIL en: no forgot_password_button to press
+FAIL en: no send_reset_button to press
+FAIL en: the reset link was asked for
+OK   en: signed in as pro-en
+FAIL en: Explore lists the place
+FAIL en: nothing to press that says "Green room"
+FAIL en: nothing to press that says "Check Availability"
+FAIL en: nothing to press that says "Next month"
+FAIL en: the calendar names next month
+FAIL en: nothing to press that says "15"
+FAIL en: nothing to press that says "08:00"
+FAIL en: nothing to press that says "Request these dates"
+FAIL en: nothing to press that says "Send"
+FAIL en: nothing to press that says "Pending (2)"
+FAIL en: My Rentals shows the request
+OK   en: the bell opens
+FAIL en: the version row points to the App Store
+OK   en: profile details opens
+OK   en: legal: terms_of_use opens
+OK   en: legal: privacy_policy opens
+OK   en: Premium opens
+OK   en: the dark look keeps the app running
+OK   en: signed in as host-en
+OK   en: My places lists the place
+OK   en: the bell tells of the request
+OK   en: the bell is marked read
+OK   en: the notification opens the request
+OK   en: Renting progress shows the booking
+OK   en: the app still runs
+OK   en: signed in as host-en
+FAIL en: nothing to press that says "High-Accuracy GPS Locate"
+FAIL en: the map names the country
+FAIL en: a dragged map offers Search this area
+FAIL en: nothing to press that says "Search this area"
+OK   en: the area was searched
+OK   en: the pin fills the country
+OK   en: the place has its pin
+FAIL server en: the request sent from the phone (ACCEPTED 2027-02-11 40)
+OK   server en: the request accepted on the phone (ACCEPTED)
+OK   server en: marked as paid on the phone
+FAIL server en: the account made on the phone (none)

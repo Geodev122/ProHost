@@ -1,0 +1,38 @@
+Attributes: Application, 0x112e4d540, pid: 42934, label: 'ProHost'
+Element subtree:
+ →Application, 0x112e4d540, pid: 42934, label: 'ProHost'
+    Window (Main), 0x112e4f0c0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x112e4db80, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x112e4ed00, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x112e4e1c0, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x112e4c8c0, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x112e4f840, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x112e4d400, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x112e4d680, {{0.0, 0.0}, {402.0, 874.0}}
+                ScrollView, 0x112e4c280, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x112e4fc00, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x112e4e080, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x112e4de00, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x112e4f980, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x112e4c780, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x112e4c500, {{0.0, 0.0}, {402.0, 874.0}}
+            ScrollView, 0x112e4e440, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x112e4d180, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x112e4cb40, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x112e4d2c0, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x112e4ee40, {{0.0, 62.0}, {402.0, 778.0}}
+                  Other, 0x112e4ef80, {{0.0, 62.0}, {402.0, 68.0}}
+                  StaticText, 0x112e4e580, {{12.0, 86.7}, {103.7, 18.7}}, label: 'Privacy Policy'
+                  Button, 0x112e4d900, {{342.0, 72.0}, {48.0, 48.0}}, label: 'Close'
+                    Image, 0x112e4d040, {{354.0, 84.0}, {24.0, 24.0}}, label: 'Close'
+                  StaticText, 0x112e4fe80, {{16.0, 461.0}, {370.0, 48.0}}, label: 'This document hasn't been published yet — check back soon.'
+    Window, 0x112e4c3c0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x112e4e300, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x112e4d7c0, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x112e4d540, pid: 42934, label: 'ProHost'
+Query chain:
+ →Find: Application 'app.geonajjar.prohost'
+  Output: {
+    Application, 0x112e4f480, pid: 42934, label: 'ProHost'
+  }

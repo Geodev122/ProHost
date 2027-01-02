@@ -1,0 +1,40 @@
+Attributes: Application, 0x112e4fac0, pid: 42934, label: 'ProHost'
+Element subtree:
+ →Application, 0x112e4fac0, pid: 42934, label: 'ProHost'
+    Window (Main), 0x112e4ea80, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x112e4c140, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x112e4e800, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x112e4d7c0, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x112e4cb40, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x112e4c500, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x112e4d040, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x112e4fe80, {{0.0, 0.0}, {402.0, 874.0}}
+                ScrollView, 0x112e4e580, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x112e4c3c0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x112e4dcc0, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x112e4f480, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x112e4de00, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x112e4d2c0, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x112e4f980, {{0.0, 0.0}, {402.0, 874.0}}
+            ScrollView, 0x112e4e300, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x112e4f200, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x112e4ebc0, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x112e4c780, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x112e4c000, {{41.0, 312.0}, {320.0, 278.3}}
+                  Other, 0x112e4cc80, {{57.0, 324.0}, {296.0, 48.0}}
+                  Other, 0x112e4e440, {{57.0, 335.7}, {248.0, 24.7}}, label: 'Notifications'
+                    StaticText, 0x112e4cdc0, {{57.0, 335.7}, {114.7, 24.7}}, label: 'Notifications'
+                  Button, 0x112e4e6c0, {{305.0, 324.0}, {48.0, 48.0}}, label: 'Close'
+                    Image, 0x112e4d180, {{317.0, 336.0}, {24.0, 24.0}}, label: 'Close'
+                  StaticText, 0x112e4f340, {{136.0, 484.0}, {130.3, 16.3}}, label: 'No notifications yet.'
+                  StaticText, 0x112e4cf00, {{101.0, 500.3}, {200.0, 30.0}}, label: 'Real-time updates received via push messaging will appear here.'
+    Window, 0x112e4e080, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x112e4fc00, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x116c88000, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x112e4fac0, pid: 42934, label: 'ProHost'
+Query chain:
+ →Find: Application 'app.geonajjar.prohost'
+  Output: {
+    Application, 0x116c88140, pid: 42934, label: 'ProHost'
+  }

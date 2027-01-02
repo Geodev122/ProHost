@@ -1,0 +1,40 @@
+Attributes: Application, 0x115ac4000, pid: 19820, label: 'ProHost'
+Element subtree:
+ →Application, 0x115ac4000, pid: 19820, label: 'ProHost'
+    Window (Main), 0x115ac4140, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x115ac4280, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x115ac43c0, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x115ac4500, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x115ac4640, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x115ac4780, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x115ac48c0, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x115ac4a00, {{0.0, 0.0}, {402.0, 874.0}}
+                ScrollView, 0x115ac4b40, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x115ac4c80, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x115ac4dc0, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x115ac4f00, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x115ac5040, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x115ac5180, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x115ac52c0, {{0.0, 0.0}, {402.0, 874.0}}
+            ScrollView, 0x115ac5400, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x115ac5540, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x115ac5680, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x115ac57c0, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x115ac5900, {{0.0, 62.0}, {402.0, 778.0}}
+                  Other, 0x115ac5a40, {{0.0, 62.0}, {402.0, 68.0}}
+                  StaticText, 0x115ac5b80, {{12.0, 86.7}, {98.0, 18.7}}, label: 'Terms of Use'
+                  Button, 0x115ac5cc0, {{342.0, 72.0}, {48.0, 48.0}}, label: 'Close'
+                    Image, 0x115ac5e00, {{354.0, 84.0}, {24.0, 24.0}}, label: 'Close'
+                  StaticText, 0x115ac5f40, {{22.7, 449.0}, {357.0, 24.0}}, label: 'No internet. Check your connection and try again.'
+                  Button, 0x115ac6080, {{172.0, 473.0}, {58.3, 48.0}}, label: 'Retry'
+                    StaticText, 0x115ac61c0, {{184.0, 487.0}, {34.3, 20.0}}, label: 'Retry'
+    Window, 0x115ac6300, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x115ac6440, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x115ac6580, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x115ac4000, pid: 19820, label: 'ProHost'
+Query chain:
+ →Find: Application 'app.geonajjar.prohost'
+  Output: {
+    Application, 0x115ac66c0, pid: 19820, label: 'ProHost'
+  }

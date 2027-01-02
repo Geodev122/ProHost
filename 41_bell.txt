@@ -1,0 +1,50 @@
+Attributes: Application, 0x11924e800, pid: 63377, label: 'ProHost'
+Element subtree:
+ →Application, 0x11924e800, pid: 63377, label: 'ProHost'
+    Window (Main), 0x11924e940, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x11924ea80, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x11924ebc0, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x11924ed00, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x11924ee40, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x11924ef80, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x11924f0c0, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x11924f200, {{0.0, 0.0}, {402.0, 874.0}}
+                ScrollView, 0x11924f340, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x11924f480, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x11924da40, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x11924db80, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x11924dcc0, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x11924de00, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x11924df40, {{0.0, 0.0}, {402.0, 874.0}}
+            ScrollView, 0x11924e080, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x11924e1c0, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x11924e300, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x11924e440, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x11924e580, {{41.0, 272.3}, {320.0, 357.3}}
+                  Other, 0x11924e6c0, {{57.0, 284.3}, {296.0, 48.0}}
+                  Other, 0x11924f5c0, {{57.0, 296.0}, {248.0, 24.7}}, label: 'Notifications (1 new)'
+                    StaticText, 0x11924f700, {{57.0, 296.0}, {181.7, 24.7}}, label: 'Notifications (1 new)'
+                  Button, 0x11924f840, {{305.0, 284.3}, {48.0, 48.0}}, label: 'Close'
+                    Image, 0x11924f980, {{317.0, 296.3}, {24.0, 24.0}}, label: 'Close'
+                  Button, 0x11924fac0, {{233.3, 364.3}, {107.7, 48.0}}, label: 'Mark all read'
+                    StaticText, 0x11924fc00, {{245.3, 378.3}, {83.7, 20.0}}, label: 'Mark all read'
+                  StaticText, 0x11924fd40, {{61.0, 424.3}, {205.3, 14.0}}, label: 'Notifications are kept for 48 hours.'
+                  Other, 0x11924fe80, {{61.0, 450.3}, {280.0, 143.3}}
+                    Other, 0x11929c000, {{61.0, 450.3}, {280.0, 143.3}}
+                    StaticText, 0x11929c140, {{97.0, 478.3}, {141.3, 16.3}}, label: 'New Booking Request'
+                    Button, 0x11929c280, {{270.0, 462.3}, {59.0, 48.0}}, label: 'Mark Read'
+                      StaticText, 0x11929c3c0, {{270.0, 476.3}, {59.0, 20.0}}, label: 'Mark Read'
+                    StaticText, 0x11929c500, {{73.0, 514.3}, {234.3, 15.3}}, label: 'Rima Guest requested "Hamra Clinic" —'
+                    StaticText, 0x11929c640, {{73.0, 550.7}, {65.0, 14.0}}, label: '28 min ago'
+                    Button, 0x11929c780, {{267.0, 533.7}, {62.0, 48.0}}, label: 'Open'
+                      StaticText, 0x11929c8c0, {{291.0, 550.7}, {30.0, 14.0}}, label: 'Open'
+    Window, 0x11929ca00, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x11929cb40, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x11929cc80, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x11924e800, pid: 63377, label: 'ProHost'
+Query chain:
+ →Find: Application 'app.geonajjar.prohost'
+  Output: {
+    Application, 0x11929cdc0, pid: 63377, label: 'ProHost'
+  }

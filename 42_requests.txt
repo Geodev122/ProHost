@@ -1,0 +1,54 @@
+Attributes: Application, 0x117c31040, pid: 63377, label: 'ProHost'
+Element subtree:
+ →Application, 0x117c31040, pid: 63377, label: 'ProHost'
+    Window (Main), 0x117c31680, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x117c31e00, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x117c31900, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x117c32300, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x117c33e80, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x117c33d40, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x117c33c00, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x117c335c0, {{0.0, 0.0}, {402.0, 874.0}}
+                ScrollView, 0x117c33ac0, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x117c32bc0, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x117c32a80, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x117c32940, {{0.0, 0.0}, {402.0, 126.0}}
+                      Button, 0x117c32800, {{8.0, 70.0}, {48.0, 48.0}}, identifier: 'hamburger_menu_button', label: 'Open Side Navigation Drawer'
+                        Image, 0x117c326c0, {{20.0, 82.0}, {24.0, 24.0}}, label: 'Open Side Navigation Drawer'
+                      Other, 0x117c32580, {{0.0, 0.0}, {402.0, 874.0}}
+                      StaticText, 0x117c32440, {{64.0, 84.7}, {128.7, 18.7}}, label: 'Renting Requests'
+                      Other, 0x117c30280, {{0.0, 126.0}, {402.0, 714.0}}
+                      Other, 0x117c30140, {{0.0, 126.0}, {402.0, 714.0}}
+                        Other, 0x117c32080, {{16.0, 142.0}, {370.0, 44.0}}
+                        StaticText, 0x117c32d00, {{64.0, 156.0}, {99.3, 16.3}}, label: '1 Total Request'
+                        Other, 0x117c33980, {{16.0, 202.0}, {370.0, 289.0}}
+                        Other, 0x117c33840, {{32.0, 218.0}, {338.0, 99.3}}, label: 'Incoming Requests, 1 Action Needed, Review and confirm professional rental contracts'
+                          Other, 0x117c33700, {{9.7, 243.7}, {48.0, 48.0}}
+                          Other, 0x117c33480, {{43.0, 251.7}, {32.0, 32.0}}
+                          StaticText, 0x117c33340, {{87.0, 218.0}, {145.0, 48.3}}, label: 'Incoming Requests'
+                          Other, 0x117c330c0, {{240.0, 256.7}, {130.0, 22.0}}
+                            StaticText, 0x117c33200, {{265.0, 260.7}, {97.0, 14.0}}, label: '1 Action Needed'
+                          StaticText, 0x117c32f80, {{87.0, 266.3}, {145.0, 51.0}}, label: 'Review and confirm professional rental contracts'
+                        Other, 0x117c32e40, {{32.0, 333.3}, {338.0, 48.0}}
+                          Button, 0x117c31b80, {{32.0, 333.3}, {99.7, 48.0}}, label: 'Pending (1)', Selected
+                            StaticText, 0x117c31a40, {{48.0, 350.3}, {67.7, 14.0}}, label: 'Pending (1)'
+                          Button, 0x117c31540, {{139.7, 333.3}, {107.0, 48.0}}, label: 'Accepted (0)'
+                            StaticText, 0x117c317c0, {{155.7, 350.3}, {75.0, 14.0}}, label: 'Accepted (0)'
+                          Button, 0x117c31400, {{254.7, 333.3}, {102.7, 48.0}}, label: 'Declined (0)'
+                            StaticText, 0x117c303c0, {{270.7, 350.3}, {70.7, 14.0}}, label: 'Declined (0)'
+                        Button, 0x117c30000, {{32.0, 397.3}, {338.0, 77.7}}, label: 'Hamra Clinic, Pending, Rima Guest, $40 USD'
+                          StaticText, 0x117c31180, {{46.0, 409.3}, {82.0, 16.3}}, label: 'Hamra Clinic'
+                          Other, 0x117c31f40, {{275.0, 415.3}, {81.0, 22.0}}
+                            StaticText, 0x117c31cc0, {{300.0, 419.3}, {48.0, 14.0}}, label: 'Pending'
+                          StaticText, 0x117c30500, {{46.0, 429.7}, {69.0, 15.3}}, label: 'Rima Guest'
+                          StaticText, 0x117c30640, {{46.0, 449.0}, {49.7, 14.0}}, label: '$40 USD'
+    Window, 0x11924cf00, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x11924e800, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x11924e940, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x117c31040, pid: 63377, label: 'ProHost'
+Query chain:
+ →Find: Application 'app.geonajjar.prohost'
+  Output: {
+    Application, 0x11924d2c0, pid: 63377, label: 'ProHost'
+  }

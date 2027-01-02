@@ -1,0 +1,97 @@
+Attributes: Application, 0x117e7d7c0, pid: 63377, label: 'ProHost'
+Element subtree:
+ →Application, 0x117e7d7c0, pid: 63377, label: 'ProHost'
+    Window (Main), 0x117e7d900, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x117e7da40, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x117e7db80, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x117e7dcc0, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x117e7de00, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x117e7df40, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x117e7e080, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x117e7e1c0, {{0.0, 0.0}, {402.0, 874.0}}
+                ScrollView, 0x117e7e300, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x117e7e440, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x117e7ca00, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x117e7d040, {{0.0, 0.0}, {402.0, 126.0}}
+                      Button, 0x117e7d180, {{8.0, 70.0}, {48.0, 48.0}}, identifier: 'hamburger_menu_button', label: 'Open Side Navigation Drawer'
+                        Image, 0x117e7d2c0, {{20.0, 82.0}, {24.0, 24.0}}, label: 'Open Side Navigation Drawer'
+                      Other, 0x117e7d400, {{0.0, 0.0}, {402.0, 874.0}}
+                      StaticText, 0x117e7d540, {{64.0, 84.7}, {74.3, 18.7}}, label: 'Financials'
+                      Other, 0x117e7d680, {{0.0, 126.0}, {402.0, 714.0}}
+                      Other, 0x117e7e580, {{0.0, 126.0}, {402.0, 714.0}}, identifier: 'owner_analytics_screen'
+                        Other, 0x117e7e800, {{16.0, 142.0}, {370.0, 603.0}}
+                        Other, 0x117e7e940, {{32.0, 158.0}, {338.0, 40.0}}, label: 'Analytics & Revenue, Live Telemetry'
+                          Other, 0x117e7ea80, {{9.7, 154.0}, {48.0, 48.0}}
+                          Other, 0x117e7ebc0, {{43.0, 162.0}, {32.0, 32.0}}
+                          StaticText, 0x117e7ed00, {{87.0, 158.0}, {177.7, 24.7}}, label: 'Analytics & Revenue'
+                          StaticText, 0x117e7cf00, {{87.0, 182.7}, {86.7, 15.3}}, label: 'Live Telemetry'
+                        Other, 0x117e7c640, {{32.0, 214.0}, {163.0, 131.0}}
+                        Other, 0x117e7c780, {{32.0, 191.7}, {163.0, 48.0}}
+                        Other, 0x117e7c8c0, {{207.0, 214.0}, {163.0, 131.0}}
+                        Other, 0x117e7c3c0, {{207.0, 191.7}, {163.0, 48.0}}
+                        StaticText, 0x117e7c500, {{48.0, 242.0}, {95.0, 14.0}}, label: 'Listings'
+                        Other, 0x117e7c140, {{147.0, 233.0}, {32.0, 32.0}}
+                        StaticText, 0x117e7c280, {{223.0, 242.0}, {95.0, 14.0}}, label: 'Inquiries'
+                        Other, 0x117e7c000, {{322.0, 233.0}, {32.0, 32.0}}
+                        StaticText, 0x117e7cb40, {{48.0, 273.0}, {11.0, 32.7}}, label: '1'
+                        StaticText, 0x117e7cc80, {{223.0, 273.0}, {16.3, 32.7}}, label: '0'
+                        StaticText, 0x117e7cdc0, {{48.0, 313.7}, {83.3, 15.3}}, label: 'Active spaces'
+                        StaticText, 0x117e7ee40, {{223.0, 313.7}, {101.0, 15.3}}, label: 'WhatsApp Leads'
+                        Other, 0x117e7ef80, {{32.0, 361.0}, {163.0, 131.0}}
+                        Other, 0x117e7f0c0, {{32.0, 338.7}, {163.0, 48.0}}
+                        Other, 0x117e7f200, {{207.0, 361.0}, {163.0, 131.0}}
+                        Other, 0x117e7f340, {{207.0, 338.7}, {163.0, 48.0}}
+                        StaticText, 0x117e7f480, {{48.0, 389.0}, {95.0, 14.0}}, label: 'Est. MRR'
+                        Other, 0x117e7f5c0, {{147.0, 380.0}, {32.0, 32.0}}
+                        StaticText, 0x117e7f700, {{223.0, 389.0}, {95.0, 14.0}}, label: 'Saved'
+                        Other, 0x117e7f840, {{322.0, 380.0}, {32.0, 32.0}}
+                        StaticText, 0x117e7f980, {{48.0, 420.0}, {60.7, 32.7}}, label: '$450'
+                        StaticText, 0x117e7fac0, {{223.0, 420.0}, {16.3, 32.7}}, label: '0'
+                        StaticText, 0x117e7fc00, {{48.0, 460.7}, {105.0, 15.3}}, label: 'Monthly Potential'
+                        StaticText, 0x117e7fd40, {{223.0, 460.7}, {83.3, 15.3}}, label: 'By Specialists'
+                        Other, 0x117e7fe80, {{32.0, 524.7}, {338.0, 57.3}}
+                        StaticText, 0x10761fe80, {{80.0, 532.7}, {84.3, 27.3}}, label: '$40 USD'
+                        StaticText, 0x10761f980, {{325.7, 538.3}, {32.3, 16.3}}, label: '+$40'
+                        StaticText, 0x10761f0c0, {{80.0, 560.0}, {115.7, 14.0}}, label: 'Revenue this month'
+                        StaticText, 0x10761f340, {{279.0, 554.7}, {79.0, 14.0}}, label: 'vs last month'
+                        Other, 0x10761fd40, {{32.0, 598.0}, {163.0, 131.0}}
+                        Other, 0x10761f700, {{32.0, 575.7}, {163.0, 48.0}}
+                        Other, 0x10761f200, {{207.0, 598.0}, {163.0, 131.0}}
+                        Other, 0x10761ef80, {{207.0, 575.7}, {163.0, 48.0}}
+                        StaticText, 0x10761f480, {{48.0, 626.0}, {95.0, 14.0}}, label: 'Bookings'
+                        Other, 0x10761f5c0, {{147.0, 617.0}, {32.0, 32.0}}
+                        StaticText, 0x10761f840, {{223.0, 626.0}, {95.0, 14.0}}, label: 'Pending'
+                        Other, 0x10761fac0, {{322.0, 617.0}, {32.0, 32.0}}
+                        StaticText, 0x10761fc00, {{48.0, 657.0}, {11.0, 32.7}}, label: '1'
+                        StaticText, 0x117c31900, {{223.0, 657.0}, {31.7, 32.7}}, label: '$0'
+                        StaticText, 0x117c32300, {{48.0, 697.7}, {114.7, 15.3}}, label: 'Confirmed this mo.'
+                        StaticText, 0x117c33e80, {{223.0, 697.7}, {106.7, 15.3}}, label: 'Awaiting approval'
+                        Other, 0x117c32bc0, {{16.0, 761.0}, {370.0, 79.0}}
+                        Other, 0x117c32a80, {{32.0, 777.0}, {338.0, 32.0}}, label: 'Attracted Discipline'
+                          Other, 0x117c317c0, {{9.7, 769.0}, {48.0, 48.0}}
+                          Other, 0x117c312c0, {{43.0, 777.0}, {32.0, 32.0}}
+                          StaticText, 0x117c31b80, {{87.0, 780.7}, {173.0, 24.7}}, label: 'Attracted Discipline'
+                        StaticText, 0x117c31a40, {{32.0, 837.0}, {63.0, 3.0}}, label: 'Specialist'
+                        StaticText, 0x117c32940, {{289.3, 838.3}, {80.7, 1.7}}, label: '100% demand'
+                        Other, 0x117c32800, {{32.0, 847.3}, {338.0, 28.0}}, value: 100%
+                        Other, 0x117c326c0, {{32.0, 913.3}, {338.0, 40.0}}
+                        StaticText, 0x117c32d00, {{32.0, 965.3}, {94.3, 16.3}}, label: 'Shift-Based · 1'
+                        StaticText, 0x117c32440, {{289.3, 966.7}, {80.7, 14.0}}, label: '100% demand'
+                        Other, 0x117c32580, {{32.0, 975.7}, {338.0, 28.0}}, value: 100%
+                        StaticText, 0x117c30280, {{32.0, 997.7}, {188.3, 14.0}}, label: '1 accepted · $40 accepted value'
+                        Other, 0x117c31cc0, {{16.0, 1043.7}, {370.0, 40.0}}
+                        StaticText, 0x117c303c0, {{86.0, 1115.7}, {81.7, 16.3}}, label: 'Hamra Clinic'
+                        StaticText, 0x117c33980, {{280.7, 1122.7}, {81.3, 14.0}}, label: 'Private Office'
+                        StaticText, 0x117c33700, {{86.0, 1132.0}, {144.3, 15.3}}, label: 'Beirut, Lebanon • $15/hr'
+                        StaticText, 0x117c32e40, {{325.0, 1144.7}, {45.0, 14.0}}, label: '0 saved'
+                        StaticText, 0x117c31180, {{86.0, 1147.3}, {91.7, 14.0}}, label: 'Premium active'
+    Window, 0x117c31f40, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x117c33340, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x117c30500, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x117e7d7c0, pid: 63377, label: 'ProHost'
+Query chain:
+ →Find: Application 'app.geonajjar.prohost'
+  Output: {
+    Application, 0x117c31400, pid: 63377, label: 'ProHost'
+  }

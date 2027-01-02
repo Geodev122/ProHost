@@ -1,0 +1,73 @@
+Attributes: Application, 0x117e7c780, pid: 63377, label: 'ProHost'
+Element subtree:
+ →Application, 0x117e7c780, pid: 63377, label: 'ProHost'
+    Window (Main), 0x117e7c8c0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x117e7ca00, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x117e7cb40, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x117e7cc80, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x117e7cdc0, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x117e7cf00, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x117e7d040, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x117e7d180, {{0.0, 0.0}, {402.0, 874.0}}
+                ScrollView, 0x117e7d2c0, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x117e7d400, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x117e7d540, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x117e7df40, {{0.0, 0.0}, {402.0, 126.0}}
+                      Button, 0x117e7e080, {{8.0, 70.0}, {48.0, 48.0}}, identifier: 'hamburger_menu_button', label: 'Open Side Navigation Drawer'
+                        Image, 0x117e7e1c0, {{20.0, 82.0}, {24.0, 24.0}}, label: 'Open Side Navigation Drawer'
+                      Other, 0x117e7e300, {{0.0, 0.0}, {402.0, 874.0}}
+                      StaticText, 0x117e7e440, {{64.0, 84.7}, {126.3, 18.7}}, label: 'Renting Progress'
+                      Other, 0x117e7e580, {{0.0, 126.0}, {402.0, 714.0}}
+                      Other, 0x117e7e6c0, {{0.0, 126.0}, {402.0, 708.7}}
+                        Other, 0x117e7e800, {{16.0, 142.0}, {370.0, 64.0}}
+                        StaticText, 0x117e7e940, {{54.0, 167.0}, {84.7, 14.0}}, label: '1 Active Lease'
+                        Button, 0x117e7ea80, {{246.7, 150.0}, {127.3, 48.0}}, label: 'View Requests'
+                          StaticText, 0x117e7ebc0, {{276.7, 167.0}, {85.3, 14.0}}, label: 'View Requests'
+                        Other, 0x117e7ed00, {{16.0, 222.0}, {370.0, 212.3}}
+                        Other, 0x117e7de00, {{32.0, 238.0}, {338.0, 57.7}}, label: 'Alerts, Real-time alerts for contracts, schedules & dues'
+                          Other, 0x117e7c000, {{9.7, 243.0}, {48.0, 48.0}}
+                          Other, 0x117e7c140, {{43.0, 251.0}, {32.0, 32.0}}
+                          StaticText, 0x117e7c280, {{87.0, 238.0}, {53.0, 24.7}}, label: 'Alerts'
+                          StaticText, 0x117e7c3c0, {{87.0, 262.7}, {283.0, 33.0}}, label: 'Real-time alerts for contracts, schedules & dues'
+                        Other, 0x117e7c500, {{32.0, 307.7}, {338.0, 51.3}}
+                        StaticText, 0x117e7d680, {{70.0, 317.7}, {290.0, 31.3}}, label: 'Outside-app rent due from Rima Guest for slot '⁦12:00 - 16:00⁩' (amount: $40 USD).'
+                        Other, 0x117e7d7c0, {{32.0, 367.0}, {338.0, 51.3}}
+                        StaticText, 0x117e7d900, {{70.0, 377.0}, {290.0, 31.3}}, label: 'Practice Schedule: Rima Guest has an upcoming shift on  at 'Hamra Clinic'.'
+                        Other, 0x117e7da40, {{16.0, 450.3}, {370.0, 57.7}}, label: 'Active Tenancies (1), Contract timeline, elapsed days, and practitioner contact'
+                          Other, 0x117e7db80, {{0.0, 455.3}, {41.7, 48.0}}
+                          Other, 0x117e7dcc0, {{27.0, 463.3}, {32.0, 32.0}}
+                          StaticText, 0x117e7ee40, {{71.0, 450.3}, {175.7, 24.7}}, label: 'Active Tenancies (1)'
+                          StaticText, 0x117e7ef80, {{71.0, 475.0}, {315.0, 33.0}}, label: 'Contract timeline, elapsed days, and practitioner contact'
+                        Other, 0x117e7f0c0, {{16.0, 524.0}, {370.0, 294.7}}
+                        StaticText, 0x117e7f200, {{30.0, 538.0}, {84.3, 18.7}}, label: 'Rima Guest'
+                        Other, 0x117e7f340, {{279.3, 551.7}, {92.7, 22.0}}
+                        StaticText, 0x117e7f480, {{304.3, 555.7}, {59.7, 14.0}}, label: '1 Day Left'
+                        StaticText, 0x117e7f5c0, {{30.0, 556.7}, {59.7, 15.3}}, label: 'Specialist'
+                        StaticText, 0x117e7f700, {{30.0, 572.0}, {120.3, 15.3}}, label: 'Space: Hamra Clinic'
+                        Other, 0x117e7f840, {{30.0, 599.3}, {342.0, 49.3}}
+                        StaticText, 0x117e7f980, {{38.0, 607.3}, {130.7, 15.3}}, label: 'Shift:  (⁦12:00 - 16:00⁩)'
+                        StaticText, 0x117e7fac0, {{38.0, 626.7}, {248.0, 14.0}}, label: 'Rate: $40 USD/shift • Agreement: $40 USD'
+                        StaticText, 0x117e7fc00, {{30.0, 677.7}, {117.7, 14.0}}, label: 'Not marked paid yet'
+                        Button, 0x117e7fd40, {{170.3, 660.7}, {101.3, 48.0}}, label: 'Change price'
+                          StaticText, 0x117e7fe80, {{182.3, 677.7}, {77.3, 14.0}}, label: 'Change price'
+                        Button, 0x10761fac0, {{271.7, 660.7}, {100.3, 48.0}}, label: 'Mark as Paid'
+                          StaticText, 0x10761fc00, {{283.7, 677.7}, {76.3, 14.0}}, label: 'Mark as Paid'
+                        Other, 0x10761f840, {{30.0, 720.7}, {342.0, 6.0}}, value: 0%
+                        StaticText, 0x10761f0c0, {{30.0, 730.7}, {170.7, 14.0}}, label: 'Duration: 1 shift (0d elapsed)'
+                        StaticText, 0x10761f980, {{305.7, 730.7}, {66.3, 14.0}}, label: '0% Elapsed'
+                        Button, 0x10761fd40, {{30.0, 756.7}, {124.3, 48.0}}, label: 'WhatsApp'
+                          StaticText, 0x10761fe80, {{72.0, 773.7}, {58.7, 14.0}}, label: 'WhatsApp'
+                        Button, 0x10761f200, {{162.3, 756.7}, {161.7, 48.0}}, label: 'Remind Dues'
+                          StaticText, 0x10761f340, {{214.3, 773.7}, {76.0, 14.0}}, label: 'Remind Dues'
+                        Button, 0x10761f480, {{328.0, 756.7}, {48.0, 48.0}}, label: 'Cancel Booking'
+                          Image, 0x10761f700, {{343.0, 771.7}, {18.0, 18.0}}, label: 'Cancel Booking'
+    Window, 0x10761f5c0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x10761ef80, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x117c31900, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x117e7c780, pid: 63377, label: 'ProHost'
+Query chain:
+ →Find: Application 'app.geonajjar.prohost'
+  Output: {
+    Application, 0x117c32300, pid: 63377, label: 'ProHost'
+  }
