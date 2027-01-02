@@ -393,12 +393,12 @@ if (F.kind === "phone") {
   document.body.style.background = "linear-gradient(130deg,#EAF1F9 0%,#F6F2F1 55%,#FCE3DD 100%)";
   dev.innerHTML = `<div class="win" style="left:840px;top:${REAL ? 150 : 70}px;width:980px">
       <div class="bar"><img src="${R}public/logo.png" style="width:22px;height:22px;object-fit:contain">ProHost<span style="flex:1"></span>${I("remove")}${I("crop_square")}${I("close")}</div>
-      <div class="screen" style="width:980px;height:${REAL ? 684 : 866}px;overflow:hidden;background:var(--bg)"><div class="dp tex" id="dp"></div></div></div>
+      <div class="screen" style="width:980px;height:${REAL ? 659 : 866}px;overflow:hidden;background:var(--bg)"><div class="dp tex" id="dp"></div></div></div>
     <div class="shelf"><span></span><span></span><img src="${R}public/logo.png"><span></span><span></span><b class="clock">9:41</b></div>`;
 } else {
   document.body.style.background = `#2a2f36 url(xr-room.jpg) center/cover`;
   dev.innerHTML = `<div class="panel" style="left:860px;top:${REAL ? 170 : 70}px;width:960px">
-      <div class="screen" style="width:960px;height:${REAL ? 670 : 880}px;overflow:hidden;background:var(--bg)"><div class="dp tex" id="dp"></div></div></div>
+      <div class="screen" style="width:960px;height:${REAL ? 645 : 880}px;overflow:hidden;background:var(--bg)"><div class="dp tex" id="dp"></div></div></div>
     <div class="grab" style="left:${860 + 480 - 65}px;top:${REAL ? 870 : 972}px"></div>`;
 }
 const dp = document.getElementById("dp");

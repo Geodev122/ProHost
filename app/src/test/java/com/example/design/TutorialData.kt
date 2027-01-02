@@ -185,7 +185,7 @@ object TutorialData {
 
         /** Controls tapped (or scrolled to) before the capture, as in DesignScreenshotTest.TAPS. */
         val taps: Map<String, List<DesignScreenshotTest.Tap>> = mapOf(
-            "store_3_times" to listOf(DesignScreenshotTest.Tap.Desc(R.string.next_month), DesignScreenshotTest.Tap.Literal("16")),
+            "store_3_times" to listOf(DesignScreenshotTest.Tap.Desc(R.string.next_month), DesignScreenshotTest.Tap.Literal("16"), DesignScreenshotTest.Tap.Label("Morning"), DesignScreenshotTest.Tap.Scroll(R.string.request_these_dates)),
             "listing_wizard_2" to listOf(DesignScreenshotTest.Tap.Res(R.string.more_details)),
             "listing_wizard_3" to listOf(DesignScreenshotTest.Tap.Res(R.string.next)),
             "listing_wizard_3_empty" to listOf(DesignScreenshotTest.Tap.Res(R.string.next)),

@@ -234,6 +234,7 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
         }
         when (target) {
             is Tap.Scroll -> Unit
+            is Tap.Label -> compose.onAllNodes(matcher, useUnmergedTree = true).onLast().let { if (screen.startsWith("store_")) runCatching { it.performScrollTo() }; it.performClick() }
             is Tap.Type -> compose.onAllNodes(matcher).onFirst().performTextInput(target.text)
             is Tap.LastLiteral -> compose.onAllNodes(matcher, useUnmergedTree = true).onLast().performClick()
             else -> compose.onAllNodes(matcher, useUnmergedTree = true).onFirst().performClick()
@@ -338,7 +339,7 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
                     onTabSelected = {},
                     highlightWithSecondary = role == UserRole.PRO_HOST,
                     modifier = Modifier.align(androidx.compose.ui.Alignment.CenterStart)
-                        .width(NavRailWidth)
+                        .padding(top = if (screen.startsWith("store_")) 32.dp else 0.dp).width(NavRailWidth)
                 )
             }
         }
