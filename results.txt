@@ -1,0 +1,5 @@
+OK   ar: signed in as host-ar
+OK   ar: a dragged map offers Search this area
+OK   ar: the area was searched
+OK   ar: the map names the country
+OK   ar: the place has its pin
