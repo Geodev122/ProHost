@@ -20,7 +20,7 @@ final class LocalServerTests: XCTestCase {
         try XCTSkipIf(lang.isEmpty, "runs only from ios-pages.yml")
         continueAfterFailure = true
         try? FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
-        app.launchArguments += ["-AppleLanguages", "(\(lang))", "-AppleLocale", lang == "ar" ? "ar_LB" : "en_US"]
+        app.launchArguments += ["-AppleLanguages", "(\(lang))", "-AppleLocale", lang == "ar" ? "ar" : "en_US"]
         app.launchEnvironment["PROHOST_TEST_SERVER"] = "127.0.0.1"
         app.launch()
         settle(8)
@@ -216,7 +216,7 @@ final class LocalServerTests: XCTestCase {
 
     private func monthName(_ ahead: Int) -> String {
         let f = DateFormatter()
-        f.locale = Locale(identifier: lang == "ar" ? "ar_LB" : "en_US")
+        f.locale = Locale(identifier: lang == "ar" ? "ar" : "en_US")
         f.dateFormat = "LLLL"
         return f.string(from: Calendar.current.date(byAdding: .month, value: ahead, to: Date())!)
     }

@@ -277,3 +277,4 @@ show the old price until the next release.
 8. Deleting a place with accepted renters: warned with the number of bookings it cancels (default), or refused?
 9. The house rules a host sets in the wizard (smoking, food, pets, after hours) are saved and shown to nobody: shown on the place's page, or left
    as they are (default)? Only the rules file shared when accepting reaches the professional.
+10. Month names in Arabic: فبراير (default, both phones) or the Lebanese شباط.

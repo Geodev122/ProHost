@@ -2,15 +2,13 @@ name: iOS pages on a local server
 
 # The iPhone app used as a member uses it (tests/iphone/LocalServerTests.swift), in English and Arabic, against the Firebase
 # emulators on the same Mac with made-up accounts. The live project is never reached: the debug app is set up for the made-up
-# project "demo-prohost" (TestServer.swift). The built app is kept between runs, so a change of the test alone runs in minutes.
+# project "demo-prohost" (TestServer.swift). Started by hand; each part's pictures and lists are in the run's artifacts. The built
+# app is kept between runs, so a change of the test alone needs no new build.
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/feature-check]
-    paths: [".github/workflows/ios-pages.yml", "ios/ProHost/Core/Platform/TestServer.swift", "tests/iphone/**"]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: ios-pages-${{ github.ref }}
@@ -65,7 +63,7 @@ jobs:
       fail-fast: false
       matrix:
         lang: [en, ar]
-        part: [test2Professional]
+        part: [test1NewAccount, test2Professional, test3Host, test4Map, test5Dark]
     env:
       L: ${{ matrix.lang }}
       T: ${{ matrix.part }}
@@ -157,15 +155,3 @@ jobs:
           path: iphone-pages
           retention-days: 5
 
-  # Temporary (this check only): every part's pictures and lists on one results branch.
-  results:
-    needs: pages
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          path: out
-      - run: |
-          cd out && git init -q && git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "iPhone pages: results of the last run"
-          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/claude/feature-check-iphone
