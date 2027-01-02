@@ -155,6 +155,45 @@ final class LocalServerTests: XCTestCase {
         check(!sees("step1_needs_pin"), "the place has its pin")
     }
 
+    /// The store pictures (store-pictures.yml only): Explore, the map, a place, its calendar, rentals, plans, then the host's pages.
+    func test5StorePictures() throws {
+        try XCTSkipIf(env["STORE_PICTURES"] != "1", "runs only from store-pictures.yml")
+        let clinic = lang == "ar" ? "غرفة استشارات" : "Consultation room"
+        guard signIn("pro-\(lang)@phone.test") else { return }
+        open("prohost://discovery"); settle(6)
+        for key in ["list_view", "list"] where strings[key] != nil && find(word(key), exact: true).exists { tap(key); settle(4); break }
+        picture("01_explore")
+        for key in ["map_view", "map"] where strings[key] != nil && find(word(key), exact: true).exists { tap(key); settle(10); break }
+        picture("02_explore_map")
+        for key in ["list_view", "list"] where strings[key] != nil && find(word(key), exact: true).exists { tap(key); settle(4); break }
+        tapText(clinic); settle(6)
+        picture("03_listing")
+        tap("check_availability"); settle(3)
+        tap("next_month"); settle(2)
+        tapText("15", exact: true); settle(2)
+        picture("04_availability")
+        open("prohost://my_bookings"); settle(5)
+        picture("06_rentals")
+        open("prohost://owner_subscriptions"); settle(10)
+        picture("05_premium")
+        signOut()
+        guard signIn("host-\(lang)@phone.test") else { return }
+        open("prohost://owner_hub"); settle(6)
+        picture("07_places")
+        tap(id: "top_bar_notifications_button"); settle(3); shot("x_bell"); if sees("close") { tap("close"); settle(1) }
+        if byId("nav_item_owner_requests", 3) != nil { tap(id: "nav_item_owner_requests") }
+        else if byId("rail_item_owner_requests", 3) != nil { tap(id: "rail_item_owner_requests") }
+        else { drawer("renting_requests") }
+        settle(5)
+        picture("08_requests")
+    }
+
+    /// Full quality, and the page's text beside it.
+    private func picture(_ name: String) {
+        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: outDir.appendingPathComponent("\(name).png"))
+        try? app.debugDescription.write(to: outDir.appendingPathComponent("\(name).txt"), atomically: true, encoding: .utf8)
+    }
+
     // MARK: - steps
 
     /// False = still on the sign-in page: nothing after it can work, so the test ends there.

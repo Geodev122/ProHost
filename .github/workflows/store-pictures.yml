@@ -1,0 +1,130 @@
+name: Store pictures on a local server
+
+# The App Store pictures of the one update (test5StorePictures), iPhone 6.9" and iPad 13", English and Arabic, with made-up places and
+# people on emulators on the same Mac: the live project is never reached and nothing is uploaded to a store. Each run's pictures are kept
+# under refs/design-shots/store-pictures-<device>-<language>.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/store-pictures]
+    paths: [".github/workflows/store-pictures.yml", "tests/iphone/**"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: store-pictures
+  cancel-in-progress: true
+
+jobs:
+  app:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: app
+        with:
+          path: ios-app
+          key: ios-pages-app-${{ hashFiles('shared/src/**', 'shared/build.gradle.kts', 'gradle/libs.versions.toml', 'ios/project.yml', 'ios/ProHost/**', 'app/src/main/res/values*/strings.xml') }}
+      - uses: actions/setup-java@v4
+        if: steps.app.outputs.cache-hit != 'true'
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.app.outputs.cache-hit != 'true'
+        timeout-minutes: 15
+        with:
+          gradle-version: "9.7.1"
+      - name: Build the app for the simulator
+        if: steps.app.outputs.cache-hit != 'true'
+        working-directory: ios
+        env:
+          # The map's own key, as in the store builds (drawing the map only).
+          MAPS_IOS_API_KEY: ${{ secrets.MAPS_IOS_API_KEY }}
+        run: |
+          latest=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
+          sudo xcode-select -s "$latest/Contents/Developer"
+          brew install xcodegen && xcodegen generate
+          # This build only: plain HTTP to the emulators on this Mac.
+          /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" ProHost/Info.plist
+          set -o pipefail
+          SIM=$(../scripts/ios/pick_simulator.sh)
+          # Ad-hoc signing: without it the simulator gives the app no keychain and sign-in fails.
+          xcodebuild build -project ProHost.xcodeproj -scheme ProHost -destination "id=$SIM" -derivedDataPath build/dd \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= \
+            MAPS_IOS_API_KEY="$MAPS_IOS_API_KEY" 2>&1 | grep -E "error:|BUILD" | tail -30
+          mkdir -p ../ios-app && ditto build/dd/Build/Products/Debug-iphonesimulator/ProHost.app ../ios-app/ProHost.app
+
+  pages:
+    needs: app
+    runs-on: macos-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [en, ar]
+        device: [iphone, ipad]
+    env:
+      L: ${{ matrix.lang }}
+      PAGES: ${{ github.workspace }}/iphone-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: ios-app
+          key: ios-pages-app-${{ hashFiles('shared/src/**', 'shared/build.gradle.kts', 'gradle/libs.versions.toml', 'ios/project.yml', 'ios/ProHost/**', 'app/src/main/res/values*/strings.xml') }}
+          fail-on-cache-miss: true
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Local server with made-up accounts
+        run: |
+          mkdir -p "$PAGES"
+          npm install -g firebase-tools@15 >/dev/null 2>&1
+          (cd functions && npm ci >/dev/null 2>&1 && npm run build)
+          echo "EMAIL_VERIFICATION_SECRET=e2e-only-not-a-secret" > functions/.secret.local
+          nohup firebase emulators:start --only auth,firestore,functions,storage --project demo-prohost > "$RUNNER_TEMP/server.log" 2>&1 &
+          for i in $(seq 1 90); do grep -q "All emulators ready" "$RUNNER_TEMP/server.log" && break; sleep 2; done
+          (cd public/img && nohup python3 -m http.server 8090 >/dev/null 2>&1 &)
+          STORE_LANG="$L" node tests/iphone/store-seed.js || { tail -40 "$RUNNER_TEMP/server.log"; exit 1; }
+
+      - name: Build the test
+        working-directory: tests/iphone
+        run: |
+          latest=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
+          sudo xcode-select -s "$latest/Contents/Developer"
+          brew install xcodegen && xcodegen generate
+          set -o pipefail
+          SIM=$(xcrun simctl list devices available -j | WANT="${{ matrix.device == 'ipad' && 'iPad Pro 13' || 'Pro Max' }}" python3 -c '
+          import json,os,sys
+          d=json.load(sys.stdin)["devices"]
+          print(next(x["udid"] for rt,devs in sorted(d.items(), reverse=True) if "iOS" in rt for x in devs if os.environ["WANT"] in x["name"]))'); echo "SIM=$SIM" >> "$GITHUB_ENV"
+          xcrun simctl boot "$SIM" || true
+          xcrun simctl bootstatus "$SIM" -b
+          xcodebuild build-for-testing -project ProHostPages.xcodeproj -scheme ProHostPages -destination "id=$SIM" -derivedDataPath build/dd \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= 2>&1 | grep -E "error:|BUILD" | tail -30
+
+      - name: Take the pictures
+        working-directory: tests/iphone
+        run: |
+          xcrun simctl status_bar "$SIM" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 \
+            --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
+          xcrun simctl install "$SIM" ../../ios-app/ProHost.app
+          TEST_RUNNER_STORE_PICTURES=1 TEST_RUNNER_PAGES_LANG="$L" TEST_RUNNER_PAGES_DIR="$PAGES" TEST_RUNNER_STRINGS_DIR="$GITHUB_WORKSPACE/app/src/main/res" \
+            xcodebuild test-without-building -project ProHostPages.xcodeproj -scheme ProHostPages -destination "id=$SIM" -derivedDataPath build/dd \
+            -only-testing:"ProHostPages/LocalServerTests/test5StorePictures" 2>&1 | grep -E "error:|Test Case|crash" | tail -40 || true
+          xcrun simctl spawn "$SIM" log show --last 30m --style compact --predicate 'process == "ProHost"' 2>/dev/null | grep -iE "firebase|firestore|prohost\]|exception|denied" | cut -c1-400 | tail -200 > "$PAGES/device.log" || true
+
+      - name: Keep them
+        if: always()
+        run: |
+          tail -200 "$RUNNER_TEMP/server.log" > "$PAGES/server.log" || true
+          cd "$PAGES" && ls -la && git init -q && git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Store pictures (${{ matrix.device }}, $L)"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:refs/design-shots/store-pictures-${{ matrix.device }}-$L"
