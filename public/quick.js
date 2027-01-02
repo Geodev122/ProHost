@@ -13,7 +13,7 @@
   var up = 0, due = 0, late = 0, own = Array.prototype.filter.call(document.querySelectorAll("main .btn, main .play, main button, main input, main select, main textarea, main summary, footer a"), function (x) { return !q.contains(x); });
   function place() {
     due = 0;
-    var me = b.getBoundingClientRect(), left = me.left - 6, right = me.right + 6, base = me.bottom + now(), h = me.height, boxes = [];
+    var me = b.getBoundingClientRect(), by = now(), left = me.left - by.m41 - 6, right = me.right - by.m41 + 6, base = me.bottom - by.m42, h = me.height, boxes = []; // its own corner, wherever it stands now
     own.forEach(function (x) { var r = x.getBoundingClientRect(); if (r.width && r.bottom > base - h - 190 && r.top < base + 6 && r.right > left && r.left < right) boxes.push(r); });
     boxes.sort(function (m, n) { return n.bottom - m.bottom; });
     var want = 0;
@@ -22,7 +22,7 @@
     q.classList.toggle("aside", want > 170 && list.hidden); if (want > 170) want = 0;
     if (Math.abs(want - up) > 1) { up = want; q.style.setProperty("--up", up.toFixed(0)); }
   }
-  function now() { var m = new DOMMatrixReadOnly(getComputedStyle(q).transform); return -m.m42; }
+  function now() { return new DOMMatrixReadOnly(getComputedStyle(q).transform); }
   function soon() { if (!due) due = requestAnimationFrame(place); clearTimeout(late); late = setTimeout(place, 400); }
   function begin() { q.classList.add("in"); document.body.classList.add("has-quick"); addEventListener("scroll", soon, { passive: true }); addEventListener("resize", soon); document.addEventListener("transitionend", function (e) { if (!q.contains(e.target) && !due) due = requestAnimationFrame(place); }); setTimeout(soon, 600); }
   if (document.readyState === "complete") begin(); else addEventListener("load", function () { setTimeout(begin, 300); });
