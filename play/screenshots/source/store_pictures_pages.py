@@ -1,0 +1,21 @@
+"""Puts the app's own pages where shots.html?real=1 looks for them. usage: store_pictures_pages.py <android folder> <iphone en> <iphone ar> <ipad en> <ipad ar>
+Pages 2-8 are the Android app's; the map (page 1) needs Google's map, so it is the same page taken on the simulator, without its status bar."""
+import pathlib, sys
+from PIL import Image
+AND, *APPLE = map(pathlib.Path, sys.argv[1:6]); OUT = pathlib.Path(__file__).parent / "real"
+PAGES = {2: "store_1_explore", 3: "store_2_place", 4: "store_3_times", 5: "store_4_rentals", 6: "store_5_places", 7: "store_6_requests", 8: "store_7_manage"}
+def put(im, kind, lang, n):
+    d = OUT / kind / lang; d.mkdir(parents=True, exist_ok=True); im.convert("RGB").save(d / f"{n}.png")
+for kind, lang, variant in (("phone", "en", "light"), ("phone", "ar", "ar"), ("tablet", "en", "tablet"), ("tablet", "ar", "tablet_ar"), ("wide", "en", "tabletwide")):
+    for n, page in PAGES.items():
+        f = AND / f"{page}_{variant}.png"
+        if not f.is_file(): print("missing", f.name); continue
+        im = Image.open(f)
+        if kind == "wide": im = im.crop((0, int(32 * im.width / 1194), im.width, im.height))
+        put(im, kind, lang, n)
+for i, (kind, lang) in enumerate((("phone", "en"), ("phone", "ar"), ("tablet", "en"), ("tablet", "ar"))):
+    f = APPLE[i] / "02_explore_map.png"
+    if not f.is_file(): print("missing map", kind, lang); continue
+    im = Image.open(f); top = int(im.width * (24 / 440 if kind == "phone" else 0))
+    put(im.crop((0, top, im.width, im.height)), kind, lang, 1)
+    if kind == "tablet" and lang == "en": put(im.crop((0, int(im.height * .02), im.width, int(im.height * .02) + int(im.width * .7))), "wide", "en", 1)

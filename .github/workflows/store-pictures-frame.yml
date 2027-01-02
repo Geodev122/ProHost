@@ -1,0 +1,43 @@
+name: Store pictures framed for Google Play
+
+# This branch only: puts the pages already taken (refs/design-shots/store-pictures-*) into the Google Play picture design, English and Arabic.
+# Result: refs/design-shots/store-pictures-play. Uploaded to no store.
+on:
+  push:
+    branches: [claude/store-pictures]
+    paths: [".github/workflows/store-pictures-frame.yml", "play/screenshots/source/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  frame:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Pages
+        run: |
+          for n in android iphone-en iphone-ar ipad-en ipad-ar; do
+            mkdir -p "$RUNNER_TEMP/$n"
+            git fetch -q --depth 1 origin "refs/design-shots/store-pictures-$n" && git archive FETCH_HEAD | tar -x -C "$RUNNER_TEMP/$n" || echo "::warning::no $n yet"
+          done
+          python3 -m pip install -q pillow --break-system-packages
+          cd "$RUNNER_TEMP" && python3 "$GITHUB_WORKSPACE/play/screenshots/source/store_pictures_pages.py" android iphone-en iphone-ar ipad-en ipad-ar
+      - name: Frames
+        run: |
+          cd "$RUNNER_TEMP" && mkdir pw && cd pw && npm init -y >/dev/null && npm i playwright@1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+          NODE_PATH="$PWD/node_modules" node "$GITHUB_WORKSPACE/play/screenshots/source/store-pictures-frame.js" "$RUNNER_TEMP/out"
+          python3 - <<'EOF'
+          import glob, os
+          from PIL import Image
+          for f in glob.glob(os.environ["RUNNER_TEMP"] + "/out/**/*.png", recursive=True): Image.open(f).convert("RGB").save(f, optimize=True)
+          EOF
+      - name: Keep them
+        run: |
+          cd "$RUNNER_TEMP/out" && git init -q && git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Google Play pictures, framed"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:refs/design-shots/store-pictures-play"

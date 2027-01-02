@@ -351,6 +351,8 @@ const SHOTS = {
       </div>` },
 };
 
+// ?real=1: the app's own page (real/<phone|tablet|wide>/<lang>/<n>.png, made by store-pictures-frame.js) in place of the redrawn one.
+const REAL = new URLSearchParams(location.search).get("real") === "1";
 const n = +(location.hash.slice(1) || 1);
 const s = SHOTS[n];
 // Captions: Arabic for the App Store's Arabic listing (?lang=ar); the App Store set names no country.
@@ -384,20 +386,20 @@ const dev = document.getElementById("dev");
 if (F.kind === "phone") {
   dev.innerHTML = `<div class="phone"><div class="screen"><div class="dp tex" id="dp"></div></div></div>`;
 } else if (F.kind === "tablet") {
-  const fw = 880, fh = 1390, b = 24;
+  const fw = 880, fh = REAL ? 1243 : 1390, b = 24;
   dev.innerHTML = `<div class="tablet" style="left:${(F.cw - fw) / 2}px;top:500px;width:${fw}px;height:${fh}px"><div class="cam"></div>
     <div class="screen" style="left:${b}px;top:${b + 4}px;width:${fw - 2 * b}px;height:${fh - 2 * b - 4}px;overflow:hidden;background:var(--bg)"><div class="dp tex" id="dp"></div></div></div>`;
 } else if (F.kind === "desk") {
   document.body.style.background = "linear-gradient(130deg,#EAF1F9 0%,#F6F2F1 55%,#FCE3DD 100%)";
-  dev.innerHTML = `<div class="win" style="left:840px;top:70px;width:980px">
+  dev.innerHTML = `<div class="win" style="left:840px;top:${REAL ? 150 : 70}px;width:980px">
       <div class="bar"><img src="${R}public/logo.png" style="width:22px;height:22px;object-fit:contain">ProHost<span style="flex:1"></span>${I("remove")}${I("crop_square")}${I("close")}</div>
-      <div class="screen" style="width:980px;height:866px;overflow:hidden;background:var(--bg)"><div class="dp tex" id="dp"></div></div></div>
+      <div class="screen" style="width:980px;height:${REAL ? 684 : 866}px;overflow:hidden;background:var(--bg)"><div class="dp tex" id="dp"></div></div></div>
     <div class="shelf"><span></span><span></span><img src="${R}public/logo.png"><span></span><span></span><b class="clock">9:41</b></div>`;
 } else {
   document.body.style.background = `#2a2f36 url(xr-room.jpg) center/cover`;
-  dev.innerHTML = `<div class="panel" style="left:860px;top:70px;width:960px">
-      <div class="screen" style="width:960px;height:880px;overflow:hidden;background:var(--bg)"><div class="dp tex" id="dp"></div></div></div>
-    <div class="grab" style="left:${860 + 480 - 65}px;top:972px"></div>`;
+  dev.innerHTML = `<div class="panel" style="left:860px;top:${REAL ? 170 : 70}px;width:960px">
+      <div class="screen" style="width:960px;height:${REAL ? 670 : 880}px;overflow:hidden;background:var(--bg)"><div class="dp tex" id="dp"></div></div></div>
+    <div class="grab" style="left:${860 + 480 - 65}px;top:${REAL ? 870 : 972}px"></div>`;
 }
 const dp = document.getElementById("dp");
 const scr = dp.parentElement;
@@ -407,7 +409,12 @@ F.H = Math.round(scr.clientHeight / scale);
 const noSB = F.kind === "desk" || F.kind === "xr";
 const H = F.H + (noSB ? 28 : 0);
 Object.assign(dp.style, { width: F.W + "px", height: H + "px", transform: `scale(${scale})`, top: (noSB ? -28 * scale : 0) + "px" });
-dp.innerHTML = s.screen();
+const shotLang = LANG === "ar" && portrait ? "ar" : "en";
+const shotKind = F.kind === "phone" ? "phone" : F.kind === "tablet" ? "tablet" : "wide";
+if (REAL) {
+  Object.assign(dp.style, { height: F.H + "px", top: 0 });
+  dp.innerHTML = `<img src="real/${shotKind}/${shotLang}/${n}.png" style="position:absolute;left:0;top:0;width:${F.W}px">${noSB ? "" : SB}`;
+} else dp.innerHTML = s.screen();
 const b1 = document.getElementById("b1"), b2 = document.getElementById("b2");
 Object.assign(b1.style, { width: "720px", height: "720px", left: "-300px", top: "-180px", background: s.host ? "#FFD9D2" : "#CFE0F3", opacity: F.kind === "xr" ? 0 : .9 });
 Object.assign(b2.style, { width: "760px", height: "760px", right: "-340px", top: portrait ? "900px" : "300px", background: s.host ? "#CFE0F3" : "#FFE1DB", opacity: F.kind === "xr" || F.kind === "desk" ? 0 : .8 });

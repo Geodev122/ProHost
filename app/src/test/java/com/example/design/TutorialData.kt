@@ -336,7 +336,7 @@ object TutorialData {
     @Composable
     private fun Shell(role: UserRole?, tab: com.example.ui.navigation.AppNavTab?, title: String?, content: @Composable () -> Unit) {
         val phone = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 600
-        Box(Modifier.fillMaxSize().proHostScreenBackground()) {
+        Box(Modifier.fillMaxSize().proHostScreenBackground().padding(bottom = if (phone) 38.dp else 0.dp)) {
             Column(Modifier.fillMaxSize()) {
                 androidx.compose.foundation.layout.Spacer(Modifier.height(32.dp))
                 if (title != null && role != null) com.example.ui.components.ProHostTopAppBar(
