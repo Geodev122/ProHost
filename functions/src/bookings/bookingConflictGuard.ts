@@ -1,4 +1,4 @@
-import { bookedSlotsOf, occupiedOn } from "./dateSlots";
+import { bookedSlotsOf, heldAround } from "./dateSlots";
 import { onDocumentWritten } from "firebase-functions/v2/firestore";
 import { getFirestore } from "firebase-admin/firestore";
 import { recordAuditLog } from "../lib/auditLog";
@@ -71,7 +71,7 @@ function datedClash(a: BookingDoc, b: BookingDoc): boolean | null {
   const sb = bookedSlotsOf(b);
   if (!sa.length && !sb.length) return null;
   const [withSlots, other] = sa.length ? [sa, b] : [sb, a];
-  return withSlots.some((s) => occupiedOn(other, s.date).some(([start, end]) => start < s.endHour && s.startHour < end));
+  return withSlots.some((s) => heldAround(other, s.date).some(([start, end]) => start < s.endHour && s.startHour < end));
 }
 
 function bookingScope(booking: BookingDoc): string | undefined {
@@ -105,11 +105,12 @@ export function findConflict(
     if (bookingScope(other) !== bookingScope(candidate)) return false;
     // Terms: a finished booking never blocks, and bookings on different dates never clash.
     if (hasEnded(other, today)) return false;
-    if (!termsOverlap(other, candidate)) return false;
     // Booking on real dates: when either side carries dated slots, compare the exact date and hours. Before the monthly rule: a
     // month that lies between two booked days is free (a monthly booking holds the whole day, on the days of its term only).
+    // Before the terms too: a shift that ends after midnight holds the next morning, a day its term doesn't name.
     const dated = datedClash(candidate, other);
     if (dated !== null) return dated;
+    if (!termsOverlap(other, candidate)) return false;
     if (other.formula?.type === "FULL_MONTH" || candidate.formula?.type === "FULL_MONTH") return true;
     if (!hoursOverlap(other.formula?.startHour, other.formula?.endHour, candidate.formula?.startHour, candidate.formula?.endHour)) {
       return false;

@@ -37,11 +37,10 @@ class EveryPageTest : PhonesHarness() {
 
     private class Updates(state: UpdateState) : AppUpdater {
         override val updateState = MutableStateFlow(state)
-        override val downloadProgress = MutableStateFlow(0.4f)
         var checks = 0
-        var installs = 0
-        override fun checkForAppUpdate(preferImmediate: Boolean) { checks++ }
-        override fun completeUpdate() { installs++ }
+        var opened = 0
+        override fun checkForAppUpdate() { checks++ }
+        override fun openStoreUpdate() { opened++ }
     }
 
     // --- account ---
@@ -96,7 +95,7 @@ class EveryPageTest : PhonesHarness() {
         assertEquals(0, cloud.bookings.size)
     }
 
-    @Test fun `the version row says what the check found, and a downloaded update is installed from its strip`() {
+    @Test fun `the version row says what the check found, and a newer version stops the app until it is updated`() {
         val updates = Updates(UpdateState.UP_TO_DATE)
         updater = updates
         start("en")
@@ -108,14 +107,17 @@ class EveryPageTest : PhonesHarness() {
         settle()
         sees(sharedText("update_check_failed"))
         assertTrue(words().joinToString(), !isShown(sharedText("prohost_up_to_date")))
-        updates.updateState.value = UpdateState.DOWNLOADING
+        updates.updateState.value = UpdateState.REQUIRED
         settle()
-        sees(sharedText("download_in_progress_x", 40))
-        updates.updateState.value = UpdateState.DOWNLOADED
+        sees(sharedText("update_window_title"))
+        // Back and a tap beside it leave it where it is; its one button opens the store, and it is still there after.
+        org.robolectric.shadows.ShadowDialog.getLatestDialog().onBackPressed()
         settle()
-        sees(sharedText("prohost_update_ready"))
-        press(sharedText("restart"))
-        assertEquals(1, updates.installs)
+        sees(sharedText("update_window_text"))
+        compose.onNode(androidx.compose.ui.test.hasTestTag("update_now")).performSemanticsAction(SemanticsActions.OnClick)
+        settle()
+        assertEquals(1, updates.opened)
+        sees(sharedText("update_window_title"))
     }
 
     @Test fun `without a store check the version row points to the App Store`() {

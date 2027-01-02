@@ -166,6 +166,21 @@ class BookingMessagesTest {
     }
 
     @Test
+    fun aSecondRoomOfTheSamePlaceIsItsOwnRequest() {
+        val pending = mockBooking1.copy(status = BookingRequestStatus.PENDING, subdivisionId = "room-1")
+        val vm = viewModel(FirestoreService.localOnly(), pending)
+        fun ask(room: String) = vm.submitBookingRequest(mockSpace1, ProHostViewModel.BookingSubmissionRequest(
+            formula = mockFormula1, startDate = "2099-01-01", durationMonths = 1, notes = "", subdivisionId = room
+        ))
+        ask("room-2")
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(0, timesShown(R.string.pending_request_here_already))
+        ask("room-1")
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(1, timesShown(R.string.pending_request_here_already))
+    }
+
+    @Test
     fun theReasonOfADeclinedOrUnsentRequestIsSaid() {
         val declined = mockBooking1.copy(status = BookingRequestStatus.REJECTED, rejectionReason = "We are full that week")
         assertEquals(activity.getString(R.string.declined_x, "We are full that week"), DeclineReason.line(declined))

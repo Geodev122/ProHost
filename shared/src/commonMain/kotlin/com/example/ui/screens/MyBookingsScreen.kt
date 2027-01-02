@@ -56,7 +56,6 @@ import com.example.shared.resources.extend_re_book
 import com.example.shared.resources.find_a_space_and_send_a_booking_request_it
 import com.example.shared.resources.formula_timing
 import com.example.shared.resources.keep_request
-import com.example.shared.resources.mark_as_paid
 import com.example.shared.resources.more_actions
 import com.example.shared.resources.no_space_rules_or_access_guidance_provided
 import com.example.shared.resources.not_marked_paid_yet
@@ -378,7 +377,7 @@ fun MyBookingsScreen(
                             cancelTargetBooking = booking
                         },
                         onMarkPaid = {
-                            viewModel.acknowledgePayment(booking.id, asHost = false)
+                            viewModel.acknowledgePayment(booking.id, asHost = false, paid = !booking.paymentAcknowledgedBySpecialist)
                         }
                     )
                 }
@@ -752,10 +751,9 @@ fun BookingReservationCard(
                             color = if (booking.paymentAcknowledgedBySpecialist) MaterialTheme.proColors.success else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    if (!booking.paymentAcknowledgedBySpecialist) {
-                        TextButton(onClick = onMarkPaid) {
-                            Text(appString(Res.string.mark_as_paid), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                        }
+                    // Marked by mistake: the same place takes it back (owner, 2 Jan 2027).
+                    TextButton(onClick = onMarkPaid) {
+                        Text(sharedText(if (booking.paymentAcknowledgedBySpecialist) "undo" else "mark_as_paid"), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                     }
                 }
             }

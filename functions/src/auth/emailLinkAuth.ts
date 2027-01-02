@@ -4,7 +4,7 @@ import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
 import * as logger from "firebase-functions/logger";
 import { maskEmail, sendEmail, skipsDelivery } from "../lib/email";
-import { signInLinkTemplate, emailVerificationTemplate, UserContext } from "../lib/emailTemplates";
+import { emailLanguage, signInLinkTemplate, emailVerificationTemplate, UserContext } from "../lib/emailTemplates";
 import { takeEmailSendSlot, isPlausibleEmail } from "../lib/emailRateLimit";
 import "../lib/admin";
 import { emailVerificationLink } from "../lib/authLinks";
@@ -120,6 +120,7 @@ export const sendVerificationEmailLink = onCall(
       fullName: (data.fullName as string | undefined) ?? "Member",
       email: fbUser.email,
       role: ((data.role as string | undefined) ?? "SPECIALIST") as UserContext["role"],
+      lang: emailLanguage(data),
     };
     const tpl = emailVerificationTemplate(userCtx, link);
     const delivered = await sendEmail({ to: fbUser.email, ...tpl });

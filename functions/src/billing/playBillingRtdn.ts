@@ -3,7 +3,7 @@ import { getFirestore } from "firebase-admin/firestore";
 import { logger } from "firebase-functions/v2";
 import { pushDate, sendPushToUser, tr } from "../lib/push";
 import { sendEmail } from "../lib/email";
-import { subscriptionActivatedTemplate, subscriptionRenewedTemplate, UserContext } from "../lib/emailTemplates";
+import { emailLanguage, subscriptionActivatedTemplate, subscriptionRenewedTemplate, UserContext } from "../lib/emailTemplates";
 import { recordAuditLog } from "../lib/auditLog";
 import { PACKAGE_NAME, queryPlaySubscription, acknowledgeIfNeeded } from "./billingHelpers";
 import { isSupportedProduct, planInterval, planLabel } from "./playCatalog";
@@ -190,6 +190,7 @@ export const playBillingRtdn = onMessagePublished(
           fullName: userData.fullName ?? "Member",
           email: userData.email,
           role: "PRO_HOST",
+          lang: emailLanguage(userData),
           activeListingCount: (userData.activeListingCount ?? 0) as number,
         };
         await sendEmail({ to: userData.email, ...build(ctx) });
@@ -217,8 +218,7 @@ export const playBillingRtdn = onMessagePublished(
             category: "PACKAGE_RENEWED",
             targetTab: "owner_subscriptions",
           });
-          const expiryDate = new Date(purchase.expiryMillis).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-          await emailTo((ctx) => subscriptionRenewedTemplate(ctx, planName, expiryDate));
+          await emailTo((ctx) => subscriptionRenewedTemplate(ctx, planName, pushDate(purchase.expiryMillis)));
         }
         break;
       case SUBSCRIPTION_CANCELED: {

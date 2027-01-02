@@ -638,6 +638,19 @@
    }
   }
  },
+ "blockedBookings": [
+  {
+   "bookedSlots": [
+    {
+     "date": "2026-11-17",
+     "key": "NIGHT",
+     "startHour": 20,
+     "endHour": 26,
+     "priceUsd": 30
+    }
+   ]
+  }
+ ],
  "blockedCases": [
   {
    "room": "blockedHourly",
@@ -800,6 +813,14 @@
       "shiftName": "MORNING",
       "priceUsd": 40,
       "taken": false
+     },
+     {
+      "key": "NIGHT",
+      "startHour": 20,
+      "endHour": 26,
+      "shiftName": "NIGHT",
+      "priceUsd": 30,
+      "taken": true
      }
     ]
    }
@@ -824,6 +845,14 @@
       "endHour": 18,
       "shiftName": "MID",
       "priceUsd": 20,
+      "taken": false
+     },
+     {
+      "key": "NIGHT",
+      "startHour": 20,
+      "endHour": 26,
+      "shiftName": "NIGHT",
+      "priceUsd": 30,
       "taken": false
      }
     ]
@@ -850,6 +879,14 @@
       "shiftName": "MORNING",
       "priceUsd": 40,
       "taken": false
+     },
+     {
+      "key": "NIGHT",
+      "startHour": 20,
+      "endHour": 26,
+      "shiftName": "NIGHT",
+      "priceUsd": 30,
+      "taken": false
      }
     ]
    }
@@ -866,6 +903,14 @@
       "endHour": 18,
       "shiftName": "MID",
       "priceUsd": 20,
+      "taken": false
+     },
+     {
+      "key": "NIGHT",
+      "startHour": 20,
+      "endHour": 26,
+      "shiftName": "NIGHT",
+      "priceUsd": 30,
       "taken": false
      }
     ]

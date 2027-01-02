@@ -61,6 +61,16 @@ async function person(uid, role, name, w, more = {}) {
       selectedDays: [], selectedCalendarDates: [day], selectedDateTimeRange: `${day} 12:00 - 16:00`, dateModel: 2, startDate: day, durationMonths: 1, totalAmountUsd: 40,
       bookedSlots: [{ date: day, key: "MID", startHour: 12, endHour: 16, shiftName: "MID", priceUsd: 40 }], status: "PENDING", createdAt: Date.now(),
     });
+    // And two of the past, for the host's Past list: one finished and not paid, one cancelled.
+    for (const [key, ago, more] of [["DONE", 12, { status: "ACCEPTED" }], ["CANCEL", 45, { status: "CANCELLED", cancellationReasonCode: "SCHEDULE_CONFLICT", cancelledByRole: "SPECIALIST" }]]) {
+      const at = new Date(Date.now() - ago * 86400000).toISOString().slice(0, 10);
+      await db.collection("booking_requests").doc(`PAST-${key}-${lang}`).set({
+        id: `PAST-${key}-${lang}`, spaceId: id, spaceTitle: w.place, ownerId: `host-${lang}`, ownerName: w.host, practitionerId: `pro-${lang}`, practitionerName: w.pro,
+        subdivisionId: "SUB-1", subdivisionName: w.rooms[0], formula: { type: "SHIFT", rateUsd: 40, startHour: "08:00", endHour: "12:00", daysOfWeek: [] },
+        selectedDays: [], selectedCalendarDates: [at], selectedDateTimeRange: `${at} 08:00 - 12:00`, dateModel: 2, startDate: at, durationMonths: 1, totalAmountUsd: 40,
+        bookedSlots: [{ date: at, key: "MORNING", startHour: 8, endHour: 12, shiftName: "MORNING", priceUsd: 40 }], createdAt: Date.now() - (ago + 5) * 86400000, ...more,
+      });
+    }
   }
   console.log("seeded");
 })();

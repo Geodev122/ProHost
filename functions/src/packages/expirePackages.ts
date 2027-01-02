@@ -3,10 +3,10 @@ import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
 import { logger } from "firebase-functions/v2";
 import { recordAuditLog } from "../lib/auditLog";
-import { arabicDays, sendPushToUser, tr } from "../lib/push";
+import { arabicDays, pushDate, sendPushToUser, tr } from "../lib/push";
 import { setClaimsThenFirestore } from "../lib/roles";
 import { sendEmail } from "../lib/email";
-import { subscriptionExpiringTemplate, subscriptionExpiredTemplate, UserContext } from "../lib/emailTemplates";
+import { emailLanguage, subscriptionExpiringTemplate, subscriptionExpiredTemplate, UserContext } from "../lib/emailTemplates";
 import { PLAY_PRODUCT_ID, planInterval, planLabel } from "../billing/playCatalog";
 import { queryPlaySubscription } from "../billing/billingHelpers";
 import { syncSubscription } from "../billing/subscriptionService";
@@ -82,10 +82,10 @@ export const expirePackages = onSchedule({ ...runAs("billing"), ...ONE_INSTANCE,
             fullName: data.fullName ?? "Member",
             email: data.email as string,
             role: "PRO_HOST",
+            lang: emailLanguage(data),
             activeListingCount: (data.activeListingCount ?? 0) as number,
           };
-          const expiryDate = new Date(expiry).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-          const tpl = subscriptionExpiringTemplate(ctx, planLabel(data.ownerPackageId as string | undefined), daysLeft, expiryDate);
+          const tpl = subscriptionExpiringTemplate(ctx, planLabel(data.ownerPackageId as string | undefined), daysLeft, pushDate(expiry));
           await sendEmail({ to: data.email as string, ...tpl });
         }
       } catch (_) { /* email is best-effort */ }
@@ -213,6 +213,7 @@ export const expirePackages = onSchedule({ ...runAs("billing"), ...ONE_INSTANCE,
                 fullName: expiredData.fullName ?? "Member",
                 email: expiredData.email as string,
                 role: "SPECIALIST",
+                lang: emailLanguage(expiredData),
               };
               const tpl = subscriptionExpiredTemplate(ctx);
               await sendEmail({ to: expiredData.email as string, ...tpl });

@@ -24,13 +24,13 @@ object UiText {
 
     fun get(@StringRes id: Int, vararg args: Any?): String {
         val res = resources ?: return ""
-        return if (args.isEmpty()) res.getString(id) else res.getString(id, *args)
+        return if (args.isEmpty()) res.getString(id) else latinDigits(res.getString(id, *args))
     }
 
     /** A plural resource for [count] (Arabic has six forms: zero, one, two, few, many, other). */
     fun plural(@PluralsRes id: Int, count: Int, vararg args: Any?): String {
         val res = resources ?: return ""
-        return if (args.isEmpty()) res.getQuantityString(id, count) else res.getQuantityString(id, count, *args)
+        return if (args.isEmpty()) res.getQuantityString(id, count) else latinDigits(res.getQuantityString(id, count, *args))
     }
 
     /** The English text of [id] whatever the app language (falls back to the current language before init). */

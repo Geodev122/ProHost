@@ -87,7 +87,7 @@ test("every indexable page has a complete share card whose image exists", () => 
     for (const t of ["og:title", "og:description", "og:url", "twitter:card"]) assert.ok(html.includes(t), `${p} lacks ${t}`);
     const title = /<title>(.*?)<\/title>/s.exec(html)![1];
     assert.ok(title.length <= 66, `${p} title is ${title.length} chars`);
-    if (!["/privacy", "/privacy-ar", "/terms", "/delete-account"].includes(p)) assert.ok(html.includes("og:image:alt") && html.includes("twitter:title"), `${p} lacks image alt / twitter:title`);
+    if (!["/privacy", "/privacy-ar", "/terms", "/terms-ar", "/delete-account"].includes(p)) assert.ok(html.includes("og:image:alt") && html.includes("twitter:title"), `${p} lacks image alt / twitter:title`);
   }
 });
 

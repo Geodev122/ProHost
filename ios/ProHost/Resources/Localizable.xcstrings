@@ -6797,23 +6797,6 @@
         }
       }
     },
-    "download_in_progress_x": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Download in progress: %1$lld%%"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "جارٍ التنزيل: %1$lld%%"
-          }
-        }
-      }
-    },
     "download_my_data": {
       "extractionState": "manual",
       "localizations": {
@@ -6895,23 +6878,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "تنزيل PDF (A5)"
-          }
-        }
-      }
-    },
-    "downloading_prohost_update": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Downloading ProHost Update..."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "جارٍ تنزيل تحديث ProHost..."
           }
         }
       }
@@ -10248,23 +10214,6 @@
         }
       }
     },
-    "install": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Install"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تثبيت"
-          }
-        }
-      }
-    },
     "intended_use_team_size_special_equipment_n": {
       "extractionState": "manual",
       "localizations": {
@@ -10435,6 +10384,23 @@
         }
       }
     },
+    "legal_privacy_about": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How ProHost collects, uses, stores, and protects your personal data."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف يجمع ProHost بياناتك الشخصية ويستعملها ويحفظها ويحميها."
+          }
+        }
+      }
+    },
     "legal_privacy_terms_policies": {
       "extractionState": "manual",
       "localizations": {
@@ -10448,6 +10414,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "قانوني (الخصوصية والشروط والسياسات)"
+          }
+        }
+      }
+    },
+    "legal_rerental": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Space Re-Rental Authorization Statement"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إفادة تفويض بإعادة تأجير المساحة"
+          }
+        }
+      }
+    },
+    "legal_revocation": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revocation Policy"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سياسة إيقاف الحسابات"
+          }
+        }
+      }
+    },
+    "legal_revocation_about": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When and how ProHost may suspend, downgrade, or terminate an account."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متى وكيف يعلّق ProHost حسابًا أو يخفّض صلاحياته أو ينهيه."
+          }
+        }
+      }
+    },
+    "legal_terms_about": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The rules governing your use of the ProHost marketplace."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "القواعد التي تنظّم استعمالك منصة ProHost."
           }
         }
       }
@@ -14366,6 +14400,193 @@
         }
       }
     },
+    "past_all_places": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All places"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل الأماكن"
+          }
+        }
+      }
+    },
+    "past_bookings_x": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Past (%1$lld)"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السابقة (%1$lld)"
+          }
+        }
+      }
+    },
+    "past_filter_all": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الكل"
+          }
+        }
+      }
+    },
+    "past_filter_cancelled": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelled"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الملغاة"
+          }
+        }
+      }
+    },
+    "past_filter_finished": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finished"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المنتهية"
+          }
+        }
+      }
+    },
+    "past_filter_unpaid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not paid"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غير المدفوعة"
+          }
+        }
+      }
+    },
+    "past_none_text": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finished and cancelled bookings are kept here."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الحجوزات المنتهية والملغاة تُحفظ هنا."
+          }
+        }
+      }
+    },
+    "past_none_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing here yet"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا شيء هنا بعد"
+          }
+        }
+      }
+    },
+    "past_not_paid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not paid"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غير مدفوع"
+          }
+        }
+      }
+    },
+    "past_paid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paid"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مدفوع"
+          }
+        }
+      }
+    },
+    "past_show_more": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show more"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عرض المزيد"
+          }
+        }
+      }
+    },
     "past_x": {
       "extractionState": "manual",
       "localizations": {
@@ -17555,23 +17776,6 @@
         }
       }
     },
-    "prohost_update_ready": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ProHost Update Ready"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تحديث ProHost جاهز"
-          }
-        }
-      }
-    },
     "prohost_user": {
       "extractionState": "manual",
       "localizations": {
@@ -19759,40 +19963,6 @@
         }
       }
     },
-    "restart": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Restart"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "إعادة التشغيل"
-          }
-        }
-      }
-    },
-    "restart_the_app_to_apply_the_latest_featur": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Restart the app to apply the latest features and security patches."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أعد تشغيل التطبيق لتطبيق أحدث الميزات وتحديثات الأمان."
-          }
-        }
-      }
-    },
     "restore": {
       "extractionState": "manual",
       "localizations": {
@@ -20214,6 +20384,142 @@
           "stringUnit": {
             "state": "translated",
             "value": "مساحات للإيجار (%1$lld)"
+          }
+        }
+      }
+    },
+    "rule_after_hours_no": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not after hours"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غير متاح بعد الدوام"
+          }
+        }
+      }
+    },
+    "rule_after_hours_yes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open after hours"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متاح بعد الدوام"
+          }
+        }
+      }
+    },
+    "rule_food_no": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No food"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ممنوع الأكل"
+          }
+        }
+      }
+    },
+    "rule_food_yes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Food allowed"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأكل مسموح"
+          }
+        }
+      }
+    },
+    "rule_pets_no": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No pets"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ممنوع الحيوانات الأليفة"
+          }
+        }
+      }
+    },
+    "rule_pets_yes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pets allowed"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الحيوانات الأليفة مسموحة"
+          }
+        }
+      }
+    },
+    "rule_smoking_no": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No smoking"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ممنوع التدخين"
+          }
+        }
+      }
+    },
+    "rule_smoking_yes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smoking allowed"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التدخين مسموح"
           }
         }
       }
@@ -21285,6 +21591,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "بالمناوبة"
+          }
+        }
+      }
+    },
+    "shift_ends_next_day": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ends the next day at %1$@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنتهي في اليوم التالي عند %1$@"
           }
         }
       }
@@ -25714,36 +26037,53 @@
         }
       }
     },
-    "update_downloading": {
+    "update_now": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Downloading update…"
+            "value": "Update"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "جارٍ تنزيل التحديث…"
+            "value": "تحديث"
           }
         }
       }
     },
-    "update_ready_to_install": {
+    "update_window_text": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ready to install"
+            "value": "A new version is ready. Update now to keep using the app."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "جاهز للتثبيت"
+            "value": "صدرت نسخة جديدة. حدّث التطبيق الآن لتتابع استعماله."
+          }
+        }
+      }
+    },
+    "update_window_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update ProHost"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حدّث ProHost"
           }
         }
       }

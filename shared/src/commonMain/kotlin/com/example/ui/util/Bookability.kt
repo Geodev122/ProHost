@@ -8,7 +8,7 @@ import com.example.data.model.Subdivision
 
 /**
  * Whether anyone could book a priced place at all (pure; BookabilityTest): the last check before Publish. A price alone is not
- * enough: with no open day, closing before opening, a shift that ends before it starts or months that are over, the listing went
+ * enough: with no open day, closing before opening, a shift with no length or months that are over, the listing went
  * live with nothing to book. Uses [DateSlots], the booking sheet's own rules.
  */
 object Bookability {
@@ -22,9 +22,9 @@ object Bookability {
         NOTHING_OFFERED("publish_nothing_offered")
     }
 
-    /** A shift in use, or the day price's own hours, ends at or before its start. Nobody can book across midnight today. */
+    /** A shift in use has no length (one that ends earlier than it starts ends the next day), or the day price's own hours end at or before their start. */
     fun endsBeforeStart(pricing: RentalPricingConfig, schedule: SpaceOperatingSchedule): Boolean = when (pricing.strategyType) {
-        RentalStrategyType.SHIFT_BASED -> pricing.shiftBased?.shifts.orEmpty().any { !it.isUnavailable && it.endHour <= it.startHour }
+        RentalStrategyType.SHIFT_BASED -> pricing.shiftBased?.shifts.orEmpty().any { !it.isUnavailable && it.endHour == it.startHour }
         RentalStrategyType.DAY_BASED -> pricing.dayBased?.let { d ->
             !d.useFacilityHours &&
                 (d.customEndHour ?: hourOf(schedule.closingHour) ?: 24) <= (d.customStartHour ?: hourOf(schedule.openingHour) ?: 0)

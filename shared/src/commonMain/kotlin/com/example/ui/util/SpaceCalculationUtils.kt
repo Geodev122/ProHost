@@ -197,9 +197,9 @@ object SpaceCalculationUtils {
 
     private fun hoursOverlap(aStart: String, aEnd: String, bStart: String, bEnd: String): Boolean {
         val s1 = parseHour(aStart) ?: return false
-        val e1 = parseHour(aEnd) ?: return false
+        val e1 = DateSlots.shiftEnd(s1, parseHour(aEnd) ?: return false)
         val s2 = parseHour(bStart) ?: return false
-        val e2 = parseHour(bEnd) ?: return false
+        val e2 = DateSlots.shiftEnd(s2, parseHour(bEnd) ?: return false)
         return s1 < e2 && s2 < e1
     }
 
@@ -309,7 +309,11 @@ object SpaceCalculationUtils {
             bookingCoversDate(req, isoDate) &&
             if (req.bookedSlots.isNotEmpty()) {
                 // Only the hours really booked that day; a booking of 9:00 and 15:00 leaves the hours between free.
-                DateSlots.occupiedOn(req, isoDate).any { (start, end) -> hoursOverlap(hourText(start), hourText(end), slot.startTime, slot.endTime) }
+                DateSlots.heldAround(req, isoDate).any { (start, end) ->
+                    val from = parseHour(slot.startTime) ?: return@any false
+                    val to = DateSlots.shiftEnd(from, parseHour(slot.endTime) ?: return@any false)
+                    start < to && from < end
+                }
             } else (req.formula.type == RentalFormulaType.FULL_MONTH ||
                 (hoursOverlap(req.formula.startHour, req.formula.endHour, slot.startTime, slot.endTime) &&
                     if (req.selectedCalendarDates.isNotEmpty()) {
@@ -340,16 +344,16 @@ object SpaceCalculationUtils {
             other.status == BookingRequestStatus.ACCEPTED &&
             other.spaceId == candidate.spaceId &&
             !hasEnded(other) &&
-            termsOverlap(other, candidate) &&
             bookingScope(other, candidate.spaceId) == bookingScope(candidate, candidate.spaceId) &&
-            (datedClash(other, candidate) ?: (other.formula.type == RentalFormulaType.FULL_MONTH ||
+            // The exact dates come before the terms: a shift that ends after midnight holds the next morning, a day its term doesn't name.
+            (datedClash(other, candidate) ?: (termsOverlap(other, candidate) && (other.formula.type == RentalFormulaType.FULL_MONTH ||
                 candidate.formula.type == RentalFormulaType.FULL_MONTH ||
                 (hoursOverlap(other.formula.startHour, other.formula.endHour, candidate.formula.startHour, candidate.formula.endHour) &&
                     if (other.selectedCalendarDates.isNotEmpty() && candidate.selectedCalendarDates.isNotEmpty()) {
                         other.selectedCalendarDates.any { it in candidate.selectedCalendarDates }
                     } else {
                         bookingDays(other).any { it in bookingDays(candidate) }
-                    })))
+                    }))))
     }
 
     /**
@@ -363,10 +367,8 @@ object SpaceCalculationUtils {
             b.bookedSlots.isNotEmpty() -> b to a
             else -> return null
         }
-        return dated.bookedSlots.any { s -> DateSlots.occupiedOn(other, s.date).any { it.first < s.endHour && s.startHour < it.second } }
+        return dated.bookedSlots.any { s -> DateSlots.heldAround(other, s.date).any { it.first < s.endHour && s.startHour < it.second } }
     }
-
-    private fun hourText(hour: Int) = hour.toString().padStart(2, '0') + ":00"
 
     data class PriceDisplay(
         val amount: Double,

@@ -77,8 +77,8 @@ class DateSlotsVectorsTest {
     )
 
     @Test
-    fun `blocked times and shifts past midnight are never offered`() = checkDays(
-        "blockedRooms", "blockedCases", SpaceOperatingSchedule.fromFirestoreMap(map(doc.getValue("blockedSchedule")))!!, emptyList(), emptyList(), 20
+    fun `blocked times are never offered and a night shift ends the next day`() = checkDays(
+        "blockedRooms", "blockedCases", SpaceOperatingSchedule.fromFirestoreMap(map(doc.getValue("blockedSchedule")))!!, emptyList(), bookings("blockedBookings"), 20
     )
 
     @Test

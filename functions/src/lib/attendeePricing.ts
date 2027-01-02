@@ -72,6 +72,16 @@ export function quote(sub: AttendeeSubdivisionDoc, count: number, fallback: Atte
 }
 
 /** "20 attendees × $8/person (Standard)" for emails and pushes. */
+/** [describeBooking] for an Arabic reader: "20 مشاركًا × $8 للشخص (Standard)". */
+export function describeBookingAr(booking: Parameters<typeof describeBooking>[0]): string | null {
+  const count = booking.attendeeCount ?? 0;
+  if (count <= 0) return null;
+  const price = booking.attendeePackagePriceUsd ?? 0;
+  const people = count === 1 ? "مشارك واحد" : count === 2 ? "مشاركان" : count <= 10 ? `${count} مشاركين` : `${count} مشاركًا`;
+  const perPerson = price > 0 ? ` × $${Number.isInteger(price) ? price : price.toFixed(2)} للشخص` : "";
+  return `${people}${perPerson}${booking.attendeePackageName ? ` (${booking.attendeePackageName})` : ""}`;
+}
+
 export function describeBooking(booking: { attendeeCount?: number; attendeePackagePriceUsd?: number; attendeePackageName?: string | null }): string | null {
   const count = booking.attendeeCount ?? 0;
   if (count <= 0) return null;

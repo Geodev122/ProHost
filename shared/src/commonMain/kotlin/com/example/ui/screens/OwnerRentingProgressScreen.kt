@@ -132,7 +132,7 @@ fun OwnerRentingProgressScreen(
             cancelTargetBooking = booking
         },
         onMarkPaid = { booking ->
-            viewModel.acknowledgePayment(booking.id, asHost = true)
+            viewModel.acknowledgePayment(booking.id, asHost = true, paid = !booking.paymentAcknowledgedByHost)
         },
         onOpenRequests = onOpenRequests,
         onChangePrice = { booking -> changePriceFor = booking }
@@ -467,10 +467,9 @@ fun OwnerRentingProgressScreenContent(
                                 TextButton(onClick = { onChangePrice(booking) }) {
                                     Text(appString(Res.string.change_price), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                                 }
-                                if (!booking.paymentAcknowledgedByHost) {
-                                    TextButton(onClick = { onMarkPaid(booking) }) {
-                                        Text(appString(Res.string.mark_as_paid), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                                    }
+                                // Marked by mistake: the same place takes it back (owner, 2 Jan 2027).
+                                TextButton(onClick = { onMarkPaid(booking) }) {
+                                    Text(sharedText(if (booking.paymentAcknowledgedByHost) "undo" else "mark_as_paid"), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }

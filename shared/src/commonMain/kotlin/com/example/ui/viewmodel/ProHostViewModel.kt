@@ -1464,16 +1464,16 @@ class ProHostViewModel(
         }
     }
 
-    /** sharedText("mark_as_paid") — record-keeping only; asHost decides which side's own flag gets set. */
-    fun acknowledgePayment(requestId: String, asHost: Boolean) {
+    /** sharedText("mark_as_paid") — record-keeping only; asHost decides which side's own flag gets set. [paid] false takes the mark back (owner, 2 Jan 2027). */
+    fun acknowledgePayment(requestId: String, asHost: Boolean, paid: Boolean = true) {
         viewModelScope.launch {
             try {
-                val success = confirmedOrNull { repository.acknowledgePayment(requestId, asHost) }
+                val success = confirmedOrNull { repository.acknowledgePayment(requestId, asHost, paid) }
                 if (success == null) {
                     UiMessages.show(sharedText("saved_will_send_when_online"), long = true)
                     return@launch
                 }
-                if (success) {
+                if (success && paid) {
                     val amount = bookingRequests.value.firstOrNull { it.id == requestId }?.totalAmountUsd
                     com.example.analytics.AnalyticsTracker.paymentAcknowledged(amount)
                 }

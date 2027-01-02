@@ -193,7 +193,6 @@
     <string name="done_x_selected">تم (%1$s محدد)</string>
     <string name="download_authorization_template">تنزيل نموذج التفويض</string>
     <string name="download_pdf_a5">تنزيل PDF (A5)</string>
-    <string name="downloading_prohost_update">جارٍ تنزيل تحديث ProHost...</string>
     <string name="draft_auto_saved">حُفظت المسودة تلقائيًا</string>
     <string name="draft_saved_continue_it_anytime_from_my_li">حُفظت المسودة — يمكنك متابعتها في أي وقت من إعلاناتي.</string>
     <string name="duration_lease">المدة والعقد</string>
@@ -272,7 +271,6 @@
     <string name="increase_floor">رفع الطابق</string>
     <string name="indefinite_no_end_date">مفتوح (بلا تاريخ انتهاء)</string>
     <string name="inquiries">الاستفسارات</string>
-    <string name="install">تثبيت</string>
     <string name="intended_use_team_size_special_equipment_n">الغرض من الاستخدام، حجم الفريق والمعدات الخاصة المطلوبة...</string>
     <string name="jump_to_x_s_availability">انتقل إلى توفّر %1$s</string>
     <string name="keep_booking">إبقاء الحجز</string>
@@ -434,7 +432,6 @@
     <string name="prohost_portal">بوابة ProHost</string>
     <string name="prohost_premium">ProHost Premium</string>
     <string name="prohost_premium_plans_will_appear_here_onc">ستظهر خطط ProHost Premium هنا عندما يستجيب Google Play.</string>
-    <string name="prohost_update_ready">تحديث ProHost جاهز</string>
     <string name="proof_of_ownership">إثبات الملكية</string>
     <string name="provide_a_note_or_scheduling_reason_for_th">اكتب ملاحظة أو سببًا للمواعيد للأخصائي:</string>
     <string name="publish_a_workspace_listing_to_start_seein">انشر إعلانًا لمساحتك لتبدأ برؤية تحليلات حقيقية هنا.</string>
@@ -480,7 +477,6 @@
     <string name="requirements_notes">المتطلبات والملاحظات</string>
     <string name="reset">إعادة ضبط</string>
     <string name="reset_all_filters">إعادة ضبط كل الفلاتر</string>
-    <string name="restart">إعادة التشغيل</string>
     <string name="resume_listing">استئناف الإعلان</string>
     <string name="retry">إعادة المحاولة</string>
     <string name="revenue_this_month">الإيرادات هذا الشهر</string>
@@ -907,7 +903,6 @@
     <string name="request_x_2">• الطلب: %1$s</string>
     <string name="requested_schedule_x_x_x">الجدول المطلوب: %1$s @ %2$s (%3$s).\n</string>
     <string name="requested_via_live_slot_selection">طُلب عبر اختيار الفترات المباشر</string>
-    <string name="restart_the_app_to_apply_the_latest_featur">أعد تشغيل التطبيق لتطبيق أحدث الميزات وتحديثات الأمان.</string>
     <string name="restore">استعادة</string>
     <string name="resubscribe">إعادة الاشتراك</string>
     <string name="resume">استئناف</string>
@@ -1040,7 +1035,6 @@
     <string name="closes_after_opens">يجب أن يكون وقت الإغلاق بعد وقت الفتح.</string>
     <string name="sign_out_confirm">هل تريد تسجيل الخروج من حسابك؟</string>
     <string name="sign_out_confirm_email">هل تريد تسجيل الخروج من حسابك (%1$s)؟</string>
-    <string name="download_in_progress_x">جارٍ التنزيل: %1$d%%</string>
     <string name="x_no_dates_selected_yet">%1$s • لم تُختر تواريخ بعد</string>
     <string name="no_availability_room_yet">لم يُضبط توفّر لهذه الغرفة بعد</string>
     <string name="no_availability_space_yet">لم يُضبط توفّر لهذه المساحة بعد</string>
@@ -1075,8 +1069,6 @@
     <string name="benefit_explore">الظهور في قائمة الاستكشاف وخريطته</string>
     <string name="update_checking">جارٍ البحث عن تحديثات…</string>
     <string name="update_available_short">يتوفر تحديث</string>
-    <string name="update_downloading">جارٍ تنزيل التحديث…</string>
-    <string name="update_ready_to_install">جاهز للتثبيت</string>
     <string name="update_check_failed">تعذّر البحث عن تحديث</string>
     <string name="prohost_up_to_date">ProHost محدَّث</string>
     <string name="vs_x_last_month">مقابل %1$s الشهر الماضي</string>
@@ -1538,4 +1530,32 @@
     <string name="choose_what_you_hear_from_us">اختر ما يصلك منّا</string>
     <string name="prohost_news">أخبار ProHost</string>
     <string name="prohost_news_hint">أخبار عن ProHost وأماكن جديدة في مدينتك. إشعارات حجوزاتك وحسابك لا تتغيّر.</string>
+    <string name="rule_smoking_yes">التدخين مسموح</string>
+    <string name="rule_smoking_no">ممنوع التدخين</string>
+    <string name="rule_food_yes">الأكل مسموح</string>
+    <string name="rule_food_no">ممنوع الأكل</string>
+    <string name="rule_pets_yes">الحيوانات الأليفة مسموحة</string>
+    <string name="rule_pets_no">ممنوع الحيوانات الأليفة</string>
+    <string name="rule_after_hours_yes">متاح بعد الدوام</string>
+    <string name="rule_after_hours_no">غير متاح بعد الدوام</string>
+    <string name="shift_ends_next_day">تنتهي في اليوم التالي عند %1$s</string>
+    <string name="past_bookings_x">السابقة (%1$d)</string>
+    <string name="past_filter_all">الكل</string>
+    <string name="past_filter_finished">المنتهية</string>
+    <string name="past_filter_unpaid">غير المدفوعة</string>
+    <string name="past_filter_cancelled">الملغاة</string>
+    <string name="past_all_places">كل الأماكن</string>
+    <string name="past_none_title">لا شيء هنا بعد</string>
+    <string name="past_none_text">الحجوزات المنتهية والملغاة تُحفظ هنا.</string>
+    <string name="past_paid">مدفوع</string>
+    <string name="past_not_paid">غير مدفوع</string>
+    <string name="past_show_more">عرض المزيد</string>
+    <string name="legal_privacy_about">كيف يجمع ProHost بياناتك الشخصية ويستعملها ويحفظها ويحميها.</string>
+    <string name="legal_terms_about">القواعد التي تنظّم استعمالك منصة ProHost.</string>
+    <string name="legal_revocation">سياسة إيقاف الحسابات</string>
+    <string name="legal_revocation_about">متى وكيف يعلّق ProHost حسابًا أو يخفّض صلاحياته أو ينهيه.</string>
+    <string name="legal_rerental">إفادة تفويض بإعادة تأجير المساحة</string>
+    <string name="update_window_title">حدّث ProHost</string>
+    <string name="update_window_text">صدرت نسخة جديدة. حدّث التطبيق الآن لتتابع استعماله.</string>
+    <string name="update_now">تحديث</string>
 </resources>

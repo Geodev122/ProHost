@@ -23,12 +23,12 @@ class ProHostApplication : Application() {
         com.example.ui.util.SharedText.lookup = { name, args ->
             val res = com.example.ui.util.UiText.resources
             val id = res?.getIdentifier(name, "string", packageName) ?: 0
-            if (res == null || id == 0) "" else if (args.isEmpty()) res.getString(id) else res.getString(id, *args)
+            if (res == null || id == 0) "" else if (args.isEmpty()) res.getString(id) else com.example.ui.util.latinDigits(res.getString(id, *args))
         }
         com.example.ui.util.SharedText.plural = { name, count, args ->
             val res = com.example.ui.util.UiText.resources
             val id = res?.getIdentifier(name, "plurals", packageName) ?: 0
-            if (res == null || id == 0) "" else if (args.isEmpty()) res.getQuantityString(id, count) else res.getQuantityString(id, count, *args)
+            if (res == null || id == 0) "" else if (args.isEmpty()) res.getQuantityString(id, count) else com.example.ui.util.latinDigits(res.getQuantityString(id, count, *args))
         }
         com.example.ui.util.SharedText.english = { name ->
             val res = com.example.ui.util.UiText.resources

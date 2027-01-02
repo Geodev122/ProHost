@@ -1820,7 +1820,7 @@ async function profilereminder(db, auth, arg) {
 // The once-only notice that the Privacy Policy and the Terms changed, sent the day the update goes live, only on the owner's yes (2 Jan
 // 2027: no 14 days before). code "<yyyy-MM-dd>" = dry run (counts; the day the pages went live); "apply <yyyy-MM-dd>" sends once: one
 // email per account with a deliverable address (English then Arabic) + one push (in-app notification and every device). Refuses unless
-// the live /terms, /privacy and /privacy-ar already show that date. Marker: app_config/legal_notice_2027_01 (December's was _2026_12).
+// the live /terms, /terms-ar, /privacy and /privacy-ar already show that date. Marker: app_config/legal_notice_2027_01 (December's was _2026_12).
 async function legalnotice(db, arg) {
   const parts = String(arg || "").trim().split(/\s+/).filter(Boolean);
   const apply = parts[0] === "apply";
@@ -1832,13 +1832,13 @@ async function legalnotice(db, arg) {
   const sent = (await marker.get()).data();
   if (sent && sent.sentAt) { notice(`legalnotice: already sent ${new Date(sent.sentAt).toISOString()} (emails ${sent.emails}, push ${sent.pushes}); nothing to do`); return; }
   const live = {};
-  for (const page of ["terms", "privacy", "privacy-ar"]) {
+  for (const page of ["terms", "terms-ar", "privacy", "privacy-ar"]) {
     try {
       const r = await fetch(`https://pro-host.tech/${page}?nocache=${Date.now()}`, { headers: { "Cache-Control": "no-cache" } });
-      live[page] = r.ok && (await r.text()).includes(page === "privacy-ar" ? d.ar : d.en);
+      live[page] = r.ok && (await r.text()).includes(page.endsWith("-ar") ? d.ar : d.en);
     } catch (_) { live[page] = false; }
   }
-  notice(`legalnotice: effective date ${d.en} / ${d.ar}; live pages show it: terms=${live.terms} privacy=${live.privacy} privacy-ar=${live["privacy-ar"]}`);
+  notice(`legalnotice: effective date ${d.en} / ${d.ar}; live pages show it: terms=${live.terms} terms-ar=${live["terms-ar"]} privacy=${live.privacy} privacy-ar=${live["privacy-ar"]}`);
   const { sendEmail, isUndeliverableAddress } = require(`${LIB}/lib/email`);
   const snap = await db.collection("user_profiles").select("role", "isDemo", "email", "fullName").get();
   const counts = { profiles: snap.size, admins: 0, demo: 0, eligible: 0, withEmail: 0, noOrUndeliverableEmail: 0 };
@@ -1855,7 +1855,7 @@ async function legalnotice(db, arg) {
   }
   notice(`legalnotice: ${JSON.stringify(counts)} (every eligible account gets the push; withEmail also get the email)`);
   if (!apply) { notice(`legalnotice: dry run (code: apply ${iso} sends once)`); return; }
-  if (!live.terms || !live.privacy || !live["privacy-ar"]) throw new Error(`the live pages don't show ${d.en} yet: deploy them first`);
+  if (!live.terms || !live["terms-ar"] || !live.privacy || !live["privacy-ar"]) throw new Error(`the live pages don't show ${d.en} yet: deploy them first`);
   const { ADMIN_FROM, ADMIN_REPLY_TO } = require(`${LIB}/lib/premiumGrantEmail`);
   const { sendPushToUser } = require(`${LIB}/lib/push`);
   const push = legalNoticePush();

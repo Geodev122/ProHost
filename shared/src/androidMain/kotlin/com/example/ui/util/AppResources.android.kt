@@ -14,7 +14,7 @@ actual fun appString(resource: StringResource, vararg formatArgs: Any): String {
     val id = remember(resource.key) { context.resources.getIdentifier(resource.key, "string", context.packageName) }
     if (id == 0) return org.jetbrains.compose.resources.stringResource(resource, *formatArgs)
     return if (formatArgs.isEmpty()) androidx.compose.ui.res.stringResource(id)
-    else androidx.compose.ui.res.stringResource(id, *formatArgs)
+    else latinDigits(androidx.compose.ui.res.stringResource(id, *formatArgs))
 }
 
 @SuppressLint("DiscouragedApi")
@@ -24,5 +24,5 @@ actual fun appPlural(resource: PluralStringResource, quantity: Int, vararg forma
     val id = remember(resource.key) { context.resources.getIdentifier(resource.key, "plurals", context.packageName) }
     if (id == 0) return org.jetbrains.compose.resources.pluralStringResource(resource, quantity, *formatArgs)
     return if (formatArgs.isEmpty()) androidx.compose.ui.res.pluralStringResource(id, quantity)
-    else androidx.compose.ui.res.pluralStringResource(id, quantity, *formatArgs)
+    else latinDigits(androidx.compose.ui.res.pluralStringResource(id, quantity, *formatArgs))
 }

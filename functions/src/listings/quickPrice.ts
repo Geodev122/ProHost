@@ -77,7 +77,7 @@ export function applyQuickPrice(config: PricingMap, price: number, operatingDays
       const close = c <= open ? 24 : c;
       const shifts = (config.shiftBased?.shifts ?? defaultShifts()).map((s) => (s.isUnavailable ? s : { ...s, price }));
       // Shifts that overlap the opening hours are offered every open day; none overlapping offers them all.
-      let fitting = shifts.filter((s) => !s.isUnavailable && s.startHour < close && s.endHour > open);
+      let fitting = shifts.filter((s) => !s.isUnavailable && s.startHour < close && (s.endHour < s.startHour ? s.endHour + 24 : s.endHour) > open);
       if (!fitting.length) fitting = shifts.filter((s) => !s.isUnavailable);
       const names = fitting.map((s) => s.name);
       return { ...config, shiftBased: { shifts, distribution: Object.fromEntries(operatingDays.map((d) => [d, names])) } };

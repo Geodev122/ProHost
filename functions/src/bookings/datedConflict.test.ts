@@ -53,6 +53,10 @@ test("accepting a booking: shared pairs", () => {
     ...room, formula: { type: "HOURLY", startHour: "09:00", endHour: "18:00" }, bookedSlots: dates.map((d) => slot(d, 9, 18)),
     selectedCalendarDates: dates, startDate: dates[0], dateModel: 1,
   });
+  const night = (date: string) => ({
+    ...room, formula: { type: "SHIFT", startHour: "20:00", endHour: "02:00" }, bookedSlots: [slot(date, 20, 26)],
+    selectedCalendarDates: [date], startDate: date, dateModel: 1,
+  });
   const month = (start: string, months: number) => ({ ...room, formula: { type: "FULL_MONTH" }, startDate: start, durationMonths: months });
   const pairs: Array<[string, Record<string, unknown>, Record<string, unknown>, boolean]> = [
     ["an hour between two booked hours is free", hours("2096-11-20", 12), hours("2096-11-20", 9, 15), false],
@@ -63,6 +67,10 @@ test("accepting a booking: shared pairs", () => {
     ["a day after a rented month is free", days("2097-01-01"), month("2096-12-01", 1), false],
     ["two months that touch are free", month("2097-01-01", 1), month("2096-12-01", 1), false],
     ["two months that cross clash", month("2096-12-15", 1), month("2096-12-01", 1), true],
+    ["a night that ends at 02:00 holds the next morning", hours("2096-11-21", 1), night("2096-11-20"), true],
+    ["the hour after that night is free", hours("2096-11-21", 2), night("2096-11-20"), false],
+    ["a night before a booked morning clashes", night("2096-11-20"), hours("2096-11-21", 0), true],
+    ["a month from the day after clashes", month("2096-11-21", 1), night("2096-11-20"), true],
     ["another room is free", { ...hours("2096-11-20", 9), subdivisionId: "r2" }, hours("2096-11-20", 9), false],
   ];
   const cases = pairs.map(([name, candidate, held, clash]) => {

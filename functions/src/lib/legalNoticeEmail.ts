@@ -25,6 +25,7 @@ export function legalDate(iso: string): { en: string; ar: string } {
 
 export const LEGAL_LINKS = {
   terms: "https://pro-host.tech/terms",
+  termsAr: "https://pro-host.tech/terms-ar",
   privacy: "https://pro-host.tech/privacy",
   privacyAr: "https://pro-host.tech/privacy-ar",
   deleteAccount: "https://pro-host.tech/delete-account",
@@ -78,7 +79,7 @@ export function legalNoticeTemplate(displayName: string | null | undefined, effe
       <p>في ProHost تحديث جديد، وتغيّرت معه سياسة الخصوصية وشروط الاستخدام. ما الذي تغيّر:</p>
       ${list(CHANGES_AR)}
       <div class="notice"><p>تسري النسختان الجديدتان ابتداءً من <strong>${d.ar}</strong>.</p></div>
-      <p>سياسة الخصوصية: <a href="${L.privacyAr}">${L.privacyAr}</a><br/>شروط الاستخدام (بالإنكليزية): <a href="${L.terms}">${L.terms}</a></p>
+      <p>سياسة الخصوصية: <a href="${L.privacyAr}">${L.privacyAr}</a><br/>شروط الاستخدام: <a href="${L.termsAr}">${L.termsAr}</a></p>
       <p>إذا لم توافق، يمكنك حذف حسابك من الملف الشخصي › المزيد › حذف الحساب، أو من
         <a href="${L.deleteAccount}">${L.deleteAccount}</a>. لأي سؤال، ردّ على هذه الرسالة.</p>
       <p>فريق ProHost</p>

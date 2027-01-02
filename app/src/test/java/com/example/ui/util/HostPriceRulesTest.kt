@@ -169,12 +169,15 @@ class BookabilityTest {
     }
 
     @Test
-    fun aShiftMustEndAfterItStarts() {
+    fun aShiftNeedsALengthAndMayEndTheNextDay() {
         assertNull(problem(shift(20, 24)))
-        assertEquals(Problem.ENDS_BEFORE_START, problem(shift(20, 2)))
+        assertNull("20:00 to 02:00 is offered and bookable", problem(shift(20, 2)))
         assertEquals(Problem.ENDS_BEFORE_START, problem(shift(8, 8)))
-        assertTrue(Bookability.endsBeforeStart(shift(20, 2), open))
-        assertFalse(Bookability.endsBeforeStart(shift(20, 2, off = true), open))
+        assertFalse(Bookability.endsBeforeStart(shift(20, 2), open))
+        assertTrue(Bookability.endsBeforeStart(shift(8, 8), open))
+        assertFalse(Bookability.endsBeforeStart(shift(8, 8, off = true), open))
+        assertEquals("02:00", DateSlots.clock(26))
+        assertEquals("24:00", DateSlots.clock(24))
         val ownHours = RentalPricingConfig(
             RentalStrategyType.DAY_BASED,
             dayBased = DayBasedConfig(useFacilityHours = false, customStartHour = 18, customEndHour = 9, distribution = mapOf("Mon" to DayPricing(80.0)))

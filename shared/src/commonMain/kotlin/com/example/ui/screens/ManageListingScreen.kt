@@ -648,4 +648,4 @@ private fun AvailabilitySlotCell(slot: DateSlots.Slot, strategy: RentalStrategyT
     }
 }
 
-private fun hourLabel(hour: Int): String = hour.toString().padStart(2, '0') + ":00"
+private fun hourLabel(hour: Int): String = com.example.ui.util.DateSlots.clock(hour)

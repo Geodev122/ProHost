@@ -26,10 +26,42 @@ import com.example.shared.resources.an_error_occurred_please_try_again
 import com.example.shared.resources.close
 import com.example.shared.resources.download_pdf_a5
 import com.example.shared.resources.legal
+import com.example.shared.resources.legal_privacy_about
+import com.example.shared.resources.legal_rerental
+import com.example.shared.resources.legal_revocation
+import com.example.shared.resources.legal_revocation_about
+import com.example.shared.resources.legal_terms_about
+import com.example.shared.resources.privacy_policy
+import com.example.shared.resources.terms_of_use
 import com.example.shared.resources.no_internet_try_again
 import com.example.shared.resources.retry
 import com.example.shared.resources.this_document_hasn_t_been_published_yet_ch
 import com.example.ui.util.appString
+
+/** The document's name in the app's language (the texts inside come in both languages, [legalUrlInLanguage]). */
+@Composable
+private fun LegalDocument.titleInAppLanguage(): String = when (id) {
+    "privacy_policy" -> appString(Res.string.privacy_policy)
+    "terms_of_use" -> appString(Res.string.terms_of_use)
+    "revocation_policy" -> appString(Res.string.legal_revocation)
+    LegalDocumentVersion.RERENTAL_TEMPLATE_DOC_ID -> appString(Res.string.legal_rerental)
+    else -> title
+}
+
+@Composable
+private fun LegalDocument.aboutInAppLanguage(): String = when (id) {
+    "privacy_policy" -> appString(Res.string.legal_privacy_about)
+    "terms_of_use" -> appString(Res.string.legal_terms_about)
+    "revocation_policy" -> appString(Res.string.legal_revocation_about)
+    else -> shortDescription
+}
+
+/**
+ * The uploaded page holds English and Arabic (docs/legal/, built by scripts/legal/privacy_release.py) and shows the one its address
+ * ends in; a page uploaded in one language only ignores the ending.
+ */
+fun legalUrlInLanguage(url: String, languageTag: String): String =
+    url.substringBefore('#') + if (languageTag.startsWith("ar", ignoreCase = true)) "#arabic" else "#english"
 
 /**
  * Full-screen "HTML popup" for a legal document (Privacy Policy / Terms of Use /
@@ -107,7 +139,7 @@ fun LegalDocumentDialog(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(document.title, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyLarge)
+                        Text(document.titleInAppLanguage(), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyLarge)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             if (!isAdminManaged) {
                                 TextButton(
@@ -192,7 +224,7 @@ fun LegalDocumentDialog(
                     }
                     else -> {
                         val version = adminVersion!!
-                        HtmlDocumentView(html = null, url = version.url, modifier = Modifier.fillMaxSize().readingWidth().padding(top = 4.dp))
+                        HtmlDocumentView(html = null, url = legalUrlInLanguage(version.url, rememberAppLanguageTag()), modifier = Modifier.fillMaxSize().readingWidth().padding(top = 4.dp))
                     }
                 }
             }
@@ -230,8 +262,8 @@ fun LegalDocumentsMenu(onDismiss: () -> Unit) {
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text(doc.title, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
-                                    Text(doc.shortDescription, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(doc.titleInAppLanguage(), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
+                                    Text(doc.aboutInAppLanguage(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 Icon(
                                     Icons.AutoMirrored.Filled.ArrowForward,

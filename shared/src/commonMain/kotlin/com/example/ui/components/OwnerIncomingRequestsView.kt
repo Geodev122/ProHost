@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -72,7 +73,7 @@ fun OwnerIncomingRequestsView(
 ) {
     val hasLoadedBookingsOnce by viewModel.hasLoadedBookingsOnce.collectAsState()
     val isOffline by viewModel.isOfflineMode.collectAsState()
-    var selectedFilter by remember { mutableStateOf("PENDING") } // PENDING, ACCEPTED, REJECTED
+    var selectedFilter by remember { mutableStateOf("PENDING") } // PENDING, ACCEPTED, REJECTED, PAST
     var rejectingRequestId by remember { mutableStateOf<String?>(null) }
     var rejectionReasonInput by remember { mutableStateOf("") }
     var acceptingRequestId by remember { mutableStateOf<String?>(null) }
@@ -81,12 +82,14 @@ fun OwnerIncomingRequestsView(
     var changePriceFor by remember { mutableStateOf<BookingRequest?>(null) }
 
     val pendingCount = requests.count { it.status == BookingRequestStatus.PENDING }
-    val acceptedCount = requests.count { it.status == BookingRequestStatus.ACCEPTED }
+    // A finished rental is history: it moves from Accepted to Past (owner, 2 Jan 2027).
+    val running = remember(requests) { HostStats.running(requests) }
+    val pastCount = remember(requests) { com.example.ui.util.PastBookings.list(requests).size }
     val rejectedCount = requests.count { it.status == BookingRequestStatus.REJECTED }
 
     val filteredRequests = remember(requests, selectedFilter) {
         when (selectedFilter) {
-            "ACCEPTED" -> requests.filter { it.status == BookingRequestStatus.ACCEPTED }
+            "ACCEPTED" -> running
             "REJECTED" -> requests.filter { it.status == BookingRequestStatus.REJECTED }
             else -> requests.filter { it.status == BookingRequestStatus.PENDING }
         }
@@ -121,14 +124,16 @@ fun OwnerIncomingRequestsView(
                 items(
                     listOf(
                         "PENDING" to sharedText("pending_x", pendingCount),
-                        "ACCEPTED" to sharedText("requests_accepted_x", acceptedCount),
-                        "REJECTED" to sharedText("requests_declined_x", rejectedCount)
+                        "ACCEPTED" to sharedText("requests_accepted_x", running.size),
+                        "REJECTED" to sharedText("requests_declined_x", rejectedCount),
+                        "PAST" to sharedText("past_bookings_x", pastCount)
                     )
                 ) { (filterKey, label) ->
                     val isSelected = selectedFilter == filterKey
                     FilterChip(
                         selected = isSelected,
                         onClick = { selectedFilter = filterKey },
+                        modifier = Modifier.testTag("requests_filter_$filterKey"),
                         label = { Text(label, style = MaterialTheme.typography.labelSmall) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -171,6 +176,8 @@ fun OwnerIncomingRequestsView(
                         )
                     }
                 }
+            } else if (selectedFilter == "PAST") {
+                PastBookingsList(requests = requests, onOpen = { detailRequest = it })
             } else if (filteredRequests.isEmpty()) {
                 ProEmptyState(
                     title = sharedText(
@@ -197,36 +204,39 @@ fun OwnerIncomingRequestsView(
                         )
                     }
                 }
-                // Detail sheet
-                detailRequest?.let { req ->
-                    OwnerRequestDetailSheet(
-                        request = req,
-                        viewModel = viewModel,
-                        onDismiss = { detailRequest = null },
-                        onAccept = {
-                            detailRequest = null
-                            acceptingRequestId = req.id
-                            agreementDocState = DocumentPickerState()
-                        },
-                        onReject = {
-                            detailRequest = null
-                            rejectingRequestId = req.id
-                            rejectionReasonInput = ""
-                        },
-                        onWhatsApp = {
-                            viewModel.launchWhatsAppToPractitioner(req)
-                        },
-                        onChangePrice = {
-                            detailRequest = null
-                            changePriceFor = req
-                        }
-                    )
-                }
-                changePriceFor?.let { req ->
-                    ChangePriceSheet(viewModel = viewModel, onDismiss = { changePriceFor = null }, booking = req)
-                }
             }
         }
+    }
+
+    // Detail sheet, over whichever list it was opened from; it follows the booking as it changes (a paid mark, a new price).
+    detailRequest?.let { opened -> requests.firstOrNull { it.id == opened.id } ?: opened }?.let { req ->
+        OwnerRequestDetailSheet(
+            request = req,
+            viewModel = viewModel,
+            onDismiss = { detailRequest = null },
+            onAccept = {
+                detailRequest = null
+                acceptingRequestId = req.id
+                agreementDocState = DocumentPickerState()
+            },
+            onReject = {
+                detailRequest = null
+                rejectingRequestId = req.id
+                rejectionReasonInput = ""
+            },
+            onWhatsApp = {
+                viewModel.launchWhatsAppToPractitioner(req)
+            },
+            // The price of a booking that is over can't change any more.
+            onChangePrice = if (com.example.ui.util.PastBookings.isPast(req)) null else ({
+                detailRequest = null
+                changePriceFor = req
+            }),
+            onMarkPaid = { viewModel.acknowledgePayment(req.id, asHost = true, paid = !req.paymentAcknowledgedByHost) }
+        )
+    }
+    changePriceFor?.let { req ->
+        ChangePriceSheet(viewModel = viewModel, onDismiss = { changePriceFor = null }, booking = req)
     }
 
     // Rejection Reason Modal Dialog
@@ -400,6 +410,8 @@ fun OwnerRequestDetailSheet(
     onReject: () -> Unit,
     onWhatsApp: () -> Unit,
     onChangePrice: (() -> Unit)? = null,
+    /** Marks an accepted booking as paid, or takes the mark back; null hides the line. */
+    onMarkPaid: (() -> Unit)? = null,
     // Report / Block the person who sent the request (three-dot menu in the header); null hides it.
     viewModel: ProHostViewModel? = null
 ) {
@@ -494,6 +506,20 @@ fun OwnerRequestDetailSheet(
                         color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.padding(8.dp)
                     )
+                }
+            }
+
+            if (onMarkPaid != null && request.status == BookingRequestStatus.ACCEPTED) {
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(
+                        sharedText(if (request.paymentAcknowledgedByHost) "you_marked_this_paid_2" else "not_marked_paid_yet"),
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (request.paymentAcknowledgedByHost) MaterialTheme.proColors.success else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    TextButton(onClick = onMarkPaid) {
+                        Text(sharedText(if (request.paymentAcknowledgedByHost) "undo" else "mark_as_paid"), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                    }
                 }
             }
 
