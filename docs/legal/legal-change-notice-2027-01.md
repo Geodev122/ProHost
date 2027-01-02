@@ -1,6 +1,7 @@
 # Privacy Policy and Terms of January 2027: the change, the notice and the release (nothing sent, nothing live)
 
 Texts: `public/privacy.html` (English), `public/privacy-ar.html` (Arabic, new), `public/terms.html` (only Section 18 and the date changed),
+`public/terms-ar.html` (Arabic, new; the English governs; still needs a lawyer's read),
 and for the app `docs/legal/privacy-for-the-app.html` and `docs/legal/terms-for-the-app.html`. They carry `{{...}}` marks for the day until
 `scripts/legal/privacy_release.py date <yyyy-MM-dd>` writes it; `site-deploy.yml` refuses to publish while a mark is left.
 

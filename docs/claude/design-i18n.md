@@ -61,3 +61,6 @@
   server sentence needs its Arabic there. Plurals use `%1$d`: a plain `%d` is not filled on iPhone.
 - iPhone formatters are installed in `IosSeams.install()` (dates, weekdays, Gregorian). A seam with only an Android version silently shows
   its plain default on iPhone: add both, or a test.
+- E-mails (owner, 2 Jan 2027): `functions/src/lib/emailTemplates.ts` writes each booking, subscription and verification mail in the language the
+  person uses the app in (`user_profiles.appLanguage`), right to left in Arabic; both languages while that is unknown, and for codes and sign-in
+  links. A new sentence needs both (`write(lang, en, ar)`); `emailTemplates.test.ts` fails on a mail with English left in the Arabic one.

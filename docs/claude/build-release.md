@@ -144,3 +144,10 @@ staged rollouts is history.**
   reads what reached the server (`check.js`). Debug builds only: `PROHOST_TEST_SERVER` makes `TestServer.swift` set Firebase up for the
   made-up project `demo-prohost`. Lessons: on iOS `Firestore.useEmulator` keeps encryption on, so set `FirestoreSettings` with
   `isSSLEnabled = false`; the simulator app needs ad-hoc signing for the keychain; the first keyboard shows a tip that eats the first tap.
+- Update window (owner, 2 Jan 2027: no ribbon; only updating leaves it): `AppUpdater`. Android = Google Play's immediate update
+  (`InAppUpdateManager`), with `UpdateWindow` under it for whoever closes Play's screen. iPhone = Apple's alert in its own window
+  (`IosAppUpdater`), fed by `itunes.apple.com/lookup` in the phone's country, release builds only. Asked at start and when the app comes back after
+  10 minutes. So: **every release must raise the version people see** (`marketing_version`, `versionName`), and a release that only some phones may
+  get must not be the one in the store. A Play staged rollout stops only the people it reached. There is no way to switch the window off from the
+  server: a bad release is answered with a newer one. Apple's lookup can lag the store by some hours. Tests: `InAppUpdateManagerTest` (Google's
+  pretend Play), `UpdateRulesTest`, `test6UpdateWindow` in `tests/iphone` (`PROHOST_TEST_STORE_VERSION`).

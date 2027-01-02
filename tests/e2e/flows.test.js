@@ -296,13 +296,18 @@ test("a shift past midnight is booked, holds the small hours of the next day, an
   assert.equal((await get("NIGHT-1")).status, "PENDING");
   await db.collection("booking_requests").doc("NIGHT-1").update({ status: "ACCEPTED", reviewedAt: Date.now() });
   await waitFor("the night is held", async () => (await db.collection("booking_occupancy").doc("NIGHT-1").get()).exists);
-  // 00:00 to 06:00 of the next day meets the night's last two hours: accepting it in the same room is taken back.
-  await ask("DAWN-1", SPEC2, "N-1", tuesday, { key: "DAWN", startHour: 0, endHour: 6, shiftName: "DAWN", priceUsd: 30 });
-  await ask("DAWN-2", SPEC2, "N-2", tuesday, { key: "DAWN", startHour: 0, endHour: 6, shiftName: "DAWN", priceUsd: 30 });
-  await reachesHost("DAWN-1"); await reachesHost("DAWN-2");
-  for (const id of ["DAWN-1", "DAWN-2"]) await db.collection("booking_requests").doc(id).update({ status: "ACCEPTED", reviewedAt: Date.now() });
-  await waitFor("DAWN-1 taken back", async () => (await get("DAWN-1")).status === "PENDING");
-  await waitFor("DAWN-2 kept (the other room is free)", async () => (await db.collection("booking_occupancy").doc("DAWN-2").get()).exists);
+  // 00:00 to 06:00 of the next day meets the night's last two hours: refused in the same room, taken in the other one.
+  const dawn = { key: "DAWN", startHour: 0, endHour: 6, shiftName: "DAWN", priceUsd: 30 };
+  await ask("DAWN-1", SPEC2, "N-1", tuesday, dawn);
+  await ask("DAWN-2", SPEC2, "N-2", tuesday, dawn);
+  const refused = await waitFor("DAWN-1 refused", async () => { const b = await get("DAWN-1"); return b.status === "REJECTED" && b; });
+  assert.equal(refused.rejectedBySystem, true);
+  await reachesHost("DAWN-2");
+  await db.collection("booking_requests").doc("DAWN-2").update({ status: "ACCEPTED", reviewedAt: Date.now() });
+  await waitFor("DAWN-2 kept", async () => (await db.collection("booking_occupancy").doc("DAWN-2").get()).exists);
+  // The other room's night can't be accepted over that dawn any more.
+  await db.collection("booking_requests").doc("NIGHT-2").update({ status: "ACCEPTED", reviewedAt: Date.now() });
+  await waitFor("NIGHT-2 taken back", async () => (await get("NIGHT-2")).status === "PENDING" && hasNotification(HOST, "Accept Reverted")());
   assert.equal((await get("NIGHT-1")).status, "ACCEPTED");
 });
 
