@@ -136,7 +136,7 @@ async function quick(browser, s, p, withProgram) {
 (async () => {
   // One browser per page under test, so that none waits for another's drawing.
   const own = async (f, ...a) => { const b = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] }); try { return await f(b, ...a); } finally { await b.close(); } };
-  const face = ["quickCharacter", "/logo.png"];   // any picture will do for the check
+  const face = ["quickCharacter", "/img/quick-character.webp"];
   const sites = await Promise.all([site("off", [["incentive", "off"], ["quickCharacter", "off"]]), site("on", [["incentive", "on"], ["quickCharacter", "off"]]), site("both", [["incentive", "on"], face]), site("quick", [["incentive", "off"], face])]);
   sites[1].was = await own(off, sites[0]);
   await Promise.all([own(on, sites[1], "/"), own(on, sites[1], "/ar")]);
