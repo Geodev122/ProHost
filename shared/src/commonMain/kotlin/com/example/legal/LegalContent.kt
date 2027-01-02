@@ -46,15 +46,14 @@ object LegalContent {
                     "What changed on {{PUBLISHED_DATE}}: we added the incentive program (requests to join, " +
                     "identity pictures, electronic signing, members' accounts), referral codes and what a " +
                     "member sees when you use one, the people and businesses we contact ourselves, and " +
-                    "ProHost's reminders and announcements. We also made the rest more exact: what other " +
-                    "signed-in users see of a listing and its host, what stays after an account is deleted, " +
-                    "when the app asks for your location, what crash reports and usage analytics hold, which " +
-                    "providers we use (including voice-note transcription), where files are stored, and that " +
-                    "STOP stops our assistant's messages but does not delete a conversation. These changes " +
-                    "apply from {{PUBLISHED_DATE}} to new accounts and to anyone who asks to join the " +
-                    "incentive program, and from {{EFFECTIVE_DATE}} to existing users. We also changed how we " +
-                    "tell you about changes: registered users get a notice when an important change is made, " +
-                    "in place of 14 days before it (see Section 13)."
+                    "ProHost's reminders and news, with a way to turn the news off. We also made the rest " +
+                    "more exact: what other signed-in users see of a listing and its host, what stays after " +
+                    "an account is deleted, when the app asks for your location, what crash reports and usage " +
+                    "analytics hold, which providers we use (including voice-note transcription), where files " +
+                    "are stored, and that STOP stops our assistant's messages but does not delete a " +
+                    "conversation. These changes apply to everyone from {{PUBLISHED_DATE}}. We also changed " +
+                    "how we tell you about changes: registered users get a notice when an important change is " +
+                    "made, in place of 14 days before it (see Section 13)."
                 )
             ),
             LegalSection(
@@ -572,8 +571,8 @@ object LegalContent {
                     "new purpose, we tell you before we do; if a change needs your consent, it applies to you " +
                     "only after you agree, and continuing to use ProHost does not count as agreeing; and if " +
                     "the law where you live requires a longer notice, you get it. You can always object under " +
-                    "Section 7 or delete your account. The changes dated {{PUBLISHED_DATE}} take effect for " +
-                    "existing users on {{EFFECTIVE_DATE}}."
+                    "Section 7 or delete your account. The changes dated {{PUBLISHED_DATE}} apply to all " +
+                    "users from that date."
                 )
             ),
             LegalSection(
@@ -604,14 +603,16 @@ object LegalContent {
                     "using any feature of ProHost, you agree to these Terms. If you do not agree, do not use " +
                     "the platform. These Terms apply to users worldwide; Section 17 explains how they " +
                     "interact with the mandatory consumer-protection laws of your own country of residence.",
+                    "What changed on {{PUBLISHED_DATE}}: only how we tell you about changes. Registered users " +
+                    "get a notice when an important change is made, in place of 14 days before it (Section " +
+                    "18). This applies to everyone from that date.",
                     "What changed on 8 November 2026: sign-in now uses email and password, Google or (on iOS) " +
                     "Sign in with Apple, instead of SMS codes; Premium can be bought on Google Play and on " +
                     "the Apple App Store (Section 7); we added content rules, reporting and moderation " +
                     "(Section 9), information required for EU users (Section 9.4), our automated assistant " +
                     "(Section 1.2), Google Maps and Apple terms (Section 15) and clearer account and " +
-                    "termination rules. These changes apply to new accounts, including iOS accounts, from " +
-                    "today and to existing users from 17 December 2026 (14 days' notice, Section 18). Section " +
-                    "17 (governing law and dispute resolution) is unchanged."
+                    "termination rules. These changes have applied to existing users since 17 December 2026. " +
+                    "Section 17 (governing law and dispute resolution) is unchanged."
                 )
             ),
             LegalSection(
@@ -1080,13 +1081,15 @@ object LegalContent {
             LegalSection(
                 "18. Changes to These Terms",
                 listOf(
-                    "We may amend these Terms at any time. We will give you at least fourteen (14) days' " +
-                    "notice of material changes via in-app notification or email (or a longer period where " +
-                    "required by mandatory law in your jurisdiction). Continued use of the platform after the " +
-                    "effective date of amended Terms constitutes your acceptance of those Terms; if you do " +
-                    "not agree to a material change, your remedy is to stop using the platform and delete " +
-                    "your account before it takes effect. The changes dated 8 November 2026 take effect for " +
-                    "existing users on 17 December 2026."
+                    "We may amend these Terms at any time. When we make an important change, we notify " +
+                    "registered users by in-app notification or email at the time of the change. The date of " +
+                    "the latest change is at the top of this page, and the amended Terms apply from that " +
+                    "date. Where the law asks for more, we do more: if a change needs your express agreement, " +
+                    "it applies to you only after you agree; and if the law where you live requires a longer " +
+                    "notice, you get it. Otherwise, continued use of the platform after that date constitutes " +
+                    "your acceptance of the amended Terms; if you do not agree to a change, you can stop " +
+                    "using the platform and delete your account at any time. The changes dated " +
+                    "{{PUBLISHED_DATE}} apply to all users from that date."
                 )
             ),
             LegalSection(
