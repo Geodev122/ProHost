@@ -386,7 +386,7 @@ const dev = document.getElementById("dev");
 if (F.kind === "phone") {
   dev.innerHTML = `<div class="phone"><div class="screen"><div class="dp tex" id="dp"></div></div></div>`;
 } else if (F.kind === "tablet") {
-  const fw = 880, fh = REAL ? 1243 : 1390, b = 24;
+  const fw = 880, fh = REAL ? (n === 1 ? 1161 : 1243) : 1390, b = 24;
   dev.innerHTML = `<div class="tablet" style="left:${(F.cw - fw) / 2}px;top:500px;width:${fw}px;height:${fh}px"><div class="cam"></div>
     <div class="screen" style="left:${b}px;top:${b + 4}px;width:${fw - 2 * b}px;height:${fh - 2 * b - 4}px;overflow:hidden;background:var(--bg)"><div class="dp tex" id="dp"></div></div></div>`;
 } else if (F.kind === "desk") {
