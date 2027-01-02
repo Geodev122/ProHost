@@ -1,7 +1,7 @@
 name: Store pictures framed for Google Play
 
 # This branch only: puts the pages already taken (refs/design-shots/store-pictures-*) into the Google Play picture design, English and Arabic.
-# Result: refs/design-shots/store-pictures-play. Uploaded to no store.
+# Result: refs/design-shots/store-pictures-play. Uploaded to no store. (Framed again 2 Jan, 15:50, from ab7f8ddb.)
 on:
   push:
     branches: [claude/store-pictures]
