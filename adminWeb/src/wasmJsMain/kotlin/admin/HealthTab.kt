@@ -119,16 +119,18 @@ fun HealthTab(gateway: AdminGateway) {
         }
         functions.forEach { f ->
           HorizontalDivider()
+          // A crash only ever counts as one: a share of crashes that "worked" would say nothing.
+          val crash = f["op"].str() == "crash"
           Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
               Text(opLabel(f["op"].str()), fontWeight = FontWeight.SemiBold)
               Text(
-                f["versions"].list().take(4).joinToString("   ") { v -> "${systemName(v["platform"].str())} ${v["app"].str()}: ${percent(v["rate"].num())}" },
+                f["versions"].list().take(4).joinToString("   ") { v -> "${systemName(v["platform"].str())} ${v["app"].str()}: ${if (crash) "${v["failed"].int()}" else percent(v["rate"].num())}" },
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
               )
             }
-            Cell(percent(f["rate"].num()), color = rateColor(f["rate"].num()), bold = true)
-            Cell("${f["ok"].int()}")
+            if (crash) Cell("–") else Cell(percent(f["rate"].num()), color = rateColor(f["rate"].num()), bold = true)
+            Cell(if (crash) "–" else "${f["ok"].int()}")
             Cell("${f["failed"].int()}", color = if (f["failed"].int() > 0) StatusError else null, bold = f["failed"].int() > 0)
             Cell("${f["user"].int()}"); Cell("${f["queued"].int()}")
           }
