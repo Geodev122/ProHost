@@ -1,0 +1,10 @@
+OK   ar: no update window: released 23 hours ago
+OK   ar: the app can be used: released 23 hours ago
+OK   ar: no update window: released without a date
+OK   ar: the app can be used: released without a date
+OK   ar: the update window opens with the app
+OK   ar: it says why
+OK   ar: it has one button only
+OK   ar: the app behind it can't be used
+OK   ar: its button leaves for the store
+OK   ar: without the update the window is still there
