@@ -128,6 +128,10 @@ async function quick(browser, s, p, withProgram) {
       for (n = 0; r.act && n < 200; n++) { r.tick(0.05); if (r.act && btn.classList.contains("moves")) { const [k, s] = c(); low = Math.min(low, k); seen.add(s); } } if (r.act || btn.classList.contains("moves")) out.push(`"${want}" never ends`); if (low < 0.4 || seen.size < 12) out.push(`"${want}" draws ${seen.size} pictures, ${low.toFixed(2)} full`); if (Math.abs(btn.getBoundingClientRect().height - box) > 1) out.push(`"${want}" moves the button`); }
     return out; }); moves.forEach((x) => bad.push(`${tag}: ${x}`));
   for (const [what, o] of [["motion off", { reduce: true }], ["data saver", { init: () => Object.defineProperty(navigator, "connection", { value: { saveData: true } }) }]]) { const g = await open(browser, s, p, { query: "", ...o }); await g.waitForSelector(".quick.in"); await g.waitForTimeout(3600); say(!g.seen.some((u) => /quick-(fold|look|wave)/.test(u)), `${tag}: he moves with ${what}`); await done(g, tag); }
+  // The host puts its own badge in the corner on the live site (not on a copy): he stands above it, and goes back down when it goes.
+  const low = (await page.locator(q).boundingBox()).y; await page.evaluate((r) => { const f = document.createElement("iframe"); f.id = "nl-badge-frame"; f.style.cssText = `position:fixed;bottom:0;${r ? "left" : "right"}:0;width:194px;height:64px;border:0`; document.body.appendChild(f); }, p === "/ar");
+  say(await soon(page, () => document.querySelector(".quick-btn").getBoundingClientRect().bottom <= document.getElementById("nl-badge-frame").getBoundingClientRect().top + 1), `${tag}: he stands under the host's badge`);
+  await page.evaluate(() => document.getElementById("nl-badge-frame").remove()); await page.waitForTimeout(700); say(Math.abs((await page.locator(q).boundingBox()).y - low) < 2, `${tag}: he stays up when the host's badge is gone`);
   // Down the whole page: it stays on the screen and never sits on a button or a field that it could step over.
   const covered = new Set(); const H = await page.evaluate(() => document.documentElement.scrollHeight);
   for (let y = 0; y < H + 130; y += 130) {
