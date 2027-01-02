@@ -34,7 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: The privacy policy has its dates
+      - name: The privacy policy and the terms have their date
         run: python3 scripts/legal/privacy_release.py ready
 
       - uses: actions/setup-node@v4

@@ -1784,6 +1784,9 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   month's or a single date's booking "on" nothing, and showed the profession in English in Arabic; iPhone never named the country
   under the map (the lookup was only set on Android); a menu left open stayed over the page that a tapped notification opens.
   Order on the go: functions and rules, `exploreflags apply` (after its dry run), then both stores with the console.
+- 2 Jan 2027: Firebase's mails of 1 Jan about `java.lang.OutOfMemoryError` in Android 1.0.64 were most likely CI, not a phone: Google Play (probe run, read only) has
+  never received versionCode 64, production is 1.0.63. The first mail (19:28 UTC) came while CI's unit tests ran out of memory (from 19:25 UTC), and the
+  tests start `ProHostApplication` with the live Crashlytics. Since then the tests have 2 GB, and crash reports are off in them.
 - 1 Jan 2027 (branch `claude/incentive-join-web`, NOT live): two privacy points before joining opens. The contact form's news box starts
   empty. `lookupUser` names an account only to the agent whose own code it used (`name_hidden` otherwise), and to an admin.
 - 1 Jan 2027 (same branch, NOT live; owner, 25 Dec): no agent links an account by hand. `tagAgent` answers only an admin call; the

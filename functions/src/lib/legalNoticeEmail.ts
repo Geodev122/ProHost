@@ -1,18 +1,19 @@
 /**
- * One-time notice to existing users that the Terms of Use and Privacy Policy changed (tracker F4, owner OK 3 Dec 2026).
- * Terms §18 and Privacy §13 promise at least 14 days' notice by email or in-app notification; the pages name the date the
- * new versions apply to existing users. Sent once by Maintenance `legalnotice`. English then Arabic (profiles hold no
- * language), from admin@pro-host.tech. Pure (unit-tested in legalNoticeEmail.test.ts). Never quotes a price.
+ * One-time notice to every user that the Privacy Policy and the Terms of Use changed, sent the day the update goes live (owner,
+ * 2 Jan 2027: no 14 days before; the texts and the notice come at the same moment). Sent once by Maintenance `legalnotice`, on the
+ * owner's yes. The email is English then Arabic; the push is in the app's language. Pure (unit-tested in legalNoticeEmail.test.ts).
+ * Never quotes a price. December 2026's notice is in docs/legal/legal-change-notice-2026-12.md.
  */
 import { esc, layout, rtl } from "./emailTemplates";
 import { firstName } from "./premiumGrantEmail";
+import { Localized, tr } from "./push";
 
 const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
   "November", "December"];
-const MONTHS_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر",
-  "ديسمبر"];
+const MONTHS_AR = ["كانون الثاني", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "تشرين الأول", "تشرين الثاني",
+  "كانون الأول"];
 
-/** "2026-12-17" -> { en: "17 December 2026", ar: "17 ديسمبر 2026" }; throws on anything that is not a real yyyy-MM-dd date. */
+/** "2026-12-17" -> { en: "17 December 2026", ar: "17 كانون الأول 2026" }; throws on anything that is not a real yyyy-MM-dd date. */
 export function legalDate(iso: string): { en: string; ar: string } {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso.trim());
   if (!m) throw new Error(`not a yyyy-MM-dd date: ${iso}`);
@@ -25,60 +26,63 @@ export function legalDate(iso: string): { en: string; ar: string } {
 export const LEGAL_LINKS = {
   terms: "https://pro-host.tech/terms",
   privacy: "https://pro-host.tech/privacy",
+  privacyAr: "https://pro-host.tech/privacy-ar",
   deleteAccount: "https://pro-host.tech/delete-account",
 };
 
-/** The push sent with the email (one bilingual text: profiles hold no language). */
-export function legalNoticePush(effectiveIso: string): { title: string; body: string } {
-  const d = legalDate(effectiveIso);
+/** The notice in the app and on the phone, in the person's app language. */
+export function legalNoticePush(): { title: Localized; body: Localized } {
   return {
-    title: "We've updated our Terms and Privacy Policy · حدّثنا الشروط وسياسة الخصوصية",
-    body: `They apply from ${d.en}. Tap to read what changed. · تسري اعتباراً من ${d.ar}.`,
+    title: tr("Our Privacy Policy and Terms have changed", "تغيّرت سياسة الخصوصية والشروط"),
+    body: tr("What others see of you, the incentive program, ProHost news, and how we tell you about changes. Read them at pro-host.tech/privacy",
+      "ما يراه الآخرون عنك، وبرنامج الحوافز، وأخبار ProHost، وكيف نبلغك بالتغييرات. اقرأها على pro-host.tech/privacy-ar"),
   };
 }
+
+const CHANGES_EN: Array<[string, string]> = [
+  ["What others see", "exactly what other users see of you and your listing, and what a host receives with a booking request."],
+  ["Incentive program", "new and optional. If you ask to join, we need a picture of your ID and your signature. If you use a member's code, that member can see that you joined, listed a place or paid."],
+  ["ProHost news", "reminders and news in the app. You can turn the news off in Profile › Notifications › ProHost news."],
+  ["Contacting businesses", "how we contact clinics and workspace owners, and how to say no."],
+  ["Deleting your account", "what goes at once and what stays, such as bookings that are also the other person's record."],
+  ["The services we use", "a fuller list, and where files are kept."],
+  ["How we tell you about changes", "you get a notice when an important change is made, in place of 14 days before. This is the only change in the Terms of Use."],
+];
+const CHANGES_AR: Array<[string, string]> = [
+  ["ما يراه الآخرون", "ما يراه المستخدمون الآخرون عنك وعن إعلانك بالضبط، وما يتلقاه المضيف مع طلب الحجز."],
+  ["برنامج الحوافز", "جديد واختياري. إذا طلبت الانتساب، نحتاج إلى صورة هويتك وتوقيعك. وإذا استعملت رمز منتسب، يستطيع هذا المنتسب أن يرى أنك انضممت أو نشرت مكانًا أو دفعت."],
+  ["أخبار ProHost", "تذكيرات وأخبار داخل التطبيق. يمكنك إيقاف الأخبار من الملف الشخصي › الإشعارات › أخبار ProHost."],
+  ["التواصل مع المؤسسات", "كيف نتواصل مع العيادات وأصحاب مساحات العمل، وكيف ترفض ذلك."],
+  ["حذف الحساب", "ما يُحذف فورًا وما يبقى، مثل الحجوزات التي هي أيضًا سجل الطرف الآخر."],
+  ["الخدمات التي نعتمد عليها", "قائمة أكمل، ومكان حفظ الملفات."],
+  ["كيف نبلغك بالتغييرات", "يصلك إشعار عند إجراء تغيير مهم، بدلًا من إشعار قبله بـ14 يومًا. هذا هو التغيير الوحيد في شروط الاستخدام."],
+];
+const list = (items: Array<[string, string]>) => `<ul>${items.map(([k, v]) => `<li><strong>${k}:</strong> ${v}</li>`).join("")}</ul>`;
 
 export function legalNoticeTemplate(displayName: string | null | undefined, effectiveIso: string): { subject: string; html: string } {
   const d = legalDate(effectiveIso);
   const name = firstName(displayName);
   const L = LEGAL_LINKS;
-  const subject = "We've updated ProHost's Terms and Privacy Policy · حدّثنا شروط الاستخدام وسياسة الخصوصية في ProHost";
+  const subject = "ProHost's Privacy Policy and Terms have changed · تغيّرت سياسة الخصوصية والشروط في ProHost";
   const html = layout(subject, `
     <h2>Hello${name ? ` ${esc(name)}` : ""},</h2>
-    <p>We've rewritten ProHost's Terms of Use and Privacy Policy now that ProHost is on both Google Play and the App Store. The main changes:</p>
-    <ul>
-      <li><strong>Sign-in:</strong> email and password, Google or Sign in with Apple (no more SMS codes).</li>
-      <li><strong>Subscriptions:</strong> ProHost Premium can be bought through Google Play or the App Store; each store's own terms
-        apply to billing, renewals and refunds.</li>
-      <li><strong>Our services:</strong> we name the providers we use (for example Google Firebase, Google Maps, and an AI assistant
-        that answers messages on our social accounts), and how long we keep data: notifications 48 hours, copies of emails 30 days,
-        verification documents and rental agreements 1 year.</li>
-      <li><strong>Your rights:</strong> how to download your data (Profile › More › Download my data, in the latest app version),
-        delete your account, report content or block someone, and contact us.</li>
-    </ul>
-    <div class="notice"><p>The new versions apply to you from <strong>${d.en}</strong>.</p></div>
-    <p>Terms: <a href="${L.terms}">${L.terms}</a><br/>Privacy: <a href="${L.privacy}">${L.privacy}</a></p>
-    <p>If you don't agree, you can delete your account before that date in Profile › More › Delete account, or at
+    <p>ProHost has an update, and our Privacy Policy and Terms of Use changed with it. What changed:</p>
+    ${list(CHANGES_EN)}
+    <div class="notice"><p>The new versions apply from <strong>${d.en}</strong>.</p></div>
+    <p>Privacy Policy: <a href="${L.privacy}">${L.privacy}</a><br/>Terms of Use: <a href="${L.terms}">${L.terms}</a></p>
+    <p>If you don't agree, you can delete your account in Profile › More › Delete account, or at
       <a href="${L.deleteAccount}">${L.deleteAccount}</a>. Questions? Just reply to this email.</p>
     <p>The ProHost team</p>
     ${rtl(`
-      <h2>مرحباً${name ? ` ${esc(name)}` : ""}،</h2>
-      <p>أعدنا كتابة شروط الاستخدام وسياسة الخصوصية في ProHost بعد أن أصبح التطبيق متوفراً على Google Play وApp Store. أهم التغييرات:</p>
-      <ul>
-        <li><strong>تسجيل الدخول:</strong> بالبريد الإلكتروني وكلمة المرور، أو Google، أو Sign in with Apple (لا رموز SMS بعد الآن).</li>
-        <li><strong>الاشتراكات:</strong> يمكن شراء ProHost Premium عبر Google Play أو App Store، وتطبَّق شروط كل متجر على الدفع والتجديد
-          والاسترداد.</li>
-        <li><strong>خدماتنا:</strong> نذكر مزوّدي الخدمة الذين نعتمد عليهم (مثل Google Firebase وGoogle Maps ومساعد ذكاء اصطناعي يجيب عن
-          الرسائل على حساباتنا في وسائل التواصل)، ومدة حفظ البيانات: الإشعارات 48 ساعة، نسخ الرسائل الإلكترونية 30 يوماً، مستندات التحقق
-          وعقود الإيجار سنة واحدة.</li>
-        <li><strong>حقوقك:</strong> كيف تنزّل بياناتك (الملف الشخصي › المزيد › تنزيل بياناتي، في أحدث إصدار من التطبيق)، وتحذف حسابك،
-          وتبلّغ عن محتوى أو تحظر شخصاً، وتتواصل معنا.</li>
-      </ul>
-      <div class="notice"><p>تسري النسخ الجديدة عليك اعتباراً من <strong>${d.ar}</strong>.</p></div>
-      <p>الشروط: <a href="${L.terms}">${L.terms}</a><br/>الخصوصية: <a href="${L.privacy}">${L.privacy}</a></p>
-      <p>إذا لم توافق، يمكنك حذف حسابك قبل هذا التاريخ من الملف الشخصي › المزيد › حذف الحساب، أو من
+      <h2>مرحبًا${name ? ` ${esc(name)}` : ""}،</h2>
+      <p>في ProHost تحديث جديد، وتغيّرت معه سياسة الخصوصية وشروط الاستخدام. ما الذي تغيّر:</p>
+      ${list(CHANGES_AR)}
+      <div class="notice"><p>تسري النسختان الجديدتان ابتداءً من <strong>${d.ar}</strong>.</p></div>
+      <p>سياسة الخصوصية: <a href="${L.privacyAr}">${L.privacyAr}</a><br/>شروط الاستخدام (بالإنكليزية): <a href="${L.terms}">${L.terms}</a></p>
+      <p>إذا لم توافق، يمكنك حذف حسابك من الملف الشخصي › المزيد › حذف الحساب، أو من
         <a href="${L.deleteAccount}">${L.deleteAccount}</a>. لأي سؤال، ردّ على هذه الرسالة.</p>
       <p>فريق ProHost</p>
     `)}
-  `, `Our updated Terms and Privacy Policy apply from ${d.en}`);
+  `, `What changed in our Privacy Policy and Terms on ${d.en}`);
   return { subject, html };
 }

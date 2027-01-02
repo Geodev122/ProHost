@@ -206,9 +206,13 @@ jobs:
       - name: Deploy Firebase Backend Resources
         run: |
           set -o pipefail
+          # The website waits for the legal pages' date here too, as in site-deploy.yml: the server may go first, without it.
+          WHAT=functions,firestore,storage
+          if python3 scripts/legal/privacy_release.py ready; then WHAT="$WHAT,hosting"
+          else echo "::warning title=website not published::the legal pages have no date yet"; fi
           npx --yes firebase-tools@14 deploy \
             --project prohost-f766f \
-            --only functions,firestore,storage,hosting \
+            --only "$WHAT" \
             --non-interactive --force 2>&1 | tee "$RUNNER_TEMP/deploy.log" || {
             # Quota failures only leave some functions on old code, and a failed IAM invoker write (seen 28 Nov on a scheduled
             # function) leaves one function half-deployed: the next step redeploys exactly those (and fails the job if any stay
