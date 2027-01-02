@@ -1,0 +1,11 @@
+OK   ar: signed in as pro-ar
+OK   ar: Explore lists the place
+OK   ar: the calendar names next month
+OK   ar: My Rentals shows the request
+OK   ar: the bell opens
+OK   ar: the version row says the app is up to date
+OK   ar: profile details opens
+OK   ar: legal: terms_of_use opens
+OK   ar: legal: privacy_policy opens
+OK   ar: Premium opens
+OK   server ar: the request sent from the phone (PENDING 2027-02-15 40)
