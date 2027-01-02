@@ -213,7 +213,10 @@ final class LocalServerTests: XCTestCase {
         type("auth_password_input", "phone-test-1a")
         tap(id: "submit_email_button")
         let form = app.descendants(matching: .any).matching(identifier: "login_auth_screen").firstMatch
-        for _ in 0..<100 where form.exists { sleep(2) }
+        for n in 0..<100 where form.exists {
+            sleep(2) // the small machine's first answer can come too late for the app: press again, as a person would
+            if n % 10 == 9, let b = byId("submit_email_button", 1), b.isEnabled, b.isHittable { b.tap() }
+        }
         check(!form.exists, "signed in as \(email.prefix(while: { $0 != "@" }))")
         settle(6)
         if form.exists { shot("09_not_signed_in") }

@@ -5,8 +5,9 @@ from PIL import Image
 AND, *APPLE = map(pathlib.Path, sys.argv[1:6]); OUT = pathlib.Path(__file__).parent / "real"
 PAGES = {2: "store_1_explore", 3: "store_2_place", 4: "store_3_times", 5: "store_4_rentals", 6: "store_5_places", 7: "store_6_requests", 8: "store_7_manage"}
 def clean_corner(im, pt):
-    """The iPad's window handle in the bottom right corner, covered with the pixels just left of it."""
-    w, h = im.size; a = int(30 * pt); im.paste(im.crop((w - 2 * a, h - a, w - a, h)), (w - a, h - a))
+    """The iPad's window handle in the bottom corners (right, or left on an Arabic iPad), covered with the pixels beside it."""
+    w, h = im.size; a = int(30 * pt)
+    for x, src in ((w - a, w - 2 * a), (0, a)): im.paste(im.crop((src, h - a, src + a, h)), (x, h - a))
 def put(im, kind, lang, n):
     d = OUT / kind / lang; d.mkdir(parents=True, exist_ok=True); im.convert("RGB").save(d / f"{n}.png")
 for kind, lang, variant in (("phone", "en", "light"), ("phone", "ar", "ar"), ("tablet", "en", "tablet"), ("tablet", "ar", "tablet_ar"), ("wide", "en", "tabletwide")):

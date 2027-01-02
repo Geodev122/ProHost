@@ -121,6 +121,11 @@ jobs:
           xcrun simctl status_bar "$SIM" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 \
             --cellularMode active --cellularBars 4 --batteryState discharging --batteryLevel 100
           xcrun simctl install "$SIM" ../../ios-app/ProHost.app
+          # sign-in's own functions load slowly the first time: wake them before the app asks
+          for f in assignInitialRole recordClientAuditLog; do for i in 1 2 3 4 5 6; do
+            a=$(curl -s -m 90 -X POST -H 'Content-Type: application/json' -d '{"data":{}}' "http://127.0.0.1:5001/demo-prohost/europe-west1/$f" || true); echo "$f: ${a:0:80}"
+            case "$a" in *'"error"'*|*'"result"'*) break;; esac; sleep 5
+          done; done
           TEST_RUNNER_STORE_PICTURES=1 TEST_RUNNER_PAGES_LANG="$L" TEST_RUNNER_PAGES_DIR="$PAGES" TEST_RUNNER_STRINGS_DIR="$GITHUB_WORKSPACE/app/src/main/res" \
             xcodebuild test-without-building -project ProHostPages.xcodeproj -scheme ProHostPages -destination "id=$SIM" -derivedDataPath build/dd \
             -only-testing:"ProHostPages/LocalServerTests/test5StorePictures" 2>&1 | grep -E "error:|Test Case|crash" | tail -40 || true
