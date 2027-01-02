@@ -117,4 +117,16 @@ class GeocodingTest {
         assertEquals(34.0, r.lat, 0.0); assertEquals(36.0, r.lng, 0.0)
         assertNull(Recording(emptyMap()).resolveTypedAddress("ar", "nowhere"))
     }
+
+    @Test fun `the country under the map is the phone's own name for it, and the borders' when the phone doesn't answer`() = kotlinx.coroutines.runBlocking {
+        fun phone(hit: PlaceHit?) = object : Geocoding {
+            override suspend fun reverse(latitude: Double, longitude: Double, languageTag: String): PlaceHit? = hit
+            override suspend fun forward(query: String, languageTag: String): PlaceHit? = error("not used")
+            override fun englishCountryName(countryCode: String): String? = null
+        }
+        assertEquals("لبنان", CountryLookup.named(phone(ar), 33.9, 35.5, "ar"))
+        assertEquals("Lebanon", CountryLookup.named(phone(null), 33.9, 35.5, "ar"))
+        assertEquals("Cyprus", CountryLookup.named(phone(null), 35.1, 33.4, "en"))
+        assertEquals(null, CountryLookup.named(phone(null), 48.8, 2.3, "en"))
+    }
 }

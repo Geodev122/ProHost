@@ -115,8 +115,12 @@ jobs:
           SIM=$(../../scripts/ios/pick_simulator.sh); echo "SIM=$SIM" >> "$GITHUB_ENV"
           xcrun simctl boot "$SIM" || true
           xcrun simctl bootstatus "$SIM" -b
-          xcodebuild build-for-testing -project ProHostPages.xcodeproj -scheme ProHostPages -destination "id=$SIM" -derivedDataPath build/dd \
-            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= 2>&1 | grep -E "error:|BUILD" | tail -30
+          # A busy Mac sometimes doesn't see its own simulator yet: ask again.
+          for i in 1 2 3; do
+            xcodebuild build-for-testing -project ProHostPages.xcodeproj -scheme ProHostPages -destination "id=$SIM" -derivedDataPath build/dd \
+              CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= 2>&1 | grep -E "error:|BUILD" | tail -30 && break
+            [ "$i" = 3 ] && exit 1; sleep 30
+          done
 
       - name: Use the app
         working-directory: tests/iphone

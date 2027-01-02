@@ -1781,7 +1781,8 @@ First deploy since 2b1d587 (runs 336-338 were blocked by a missing PARITY.md row
   `SignInPagesTest`, `HostPagesTest`, `PublishFlowTest`) and on the iPhone simulator against the local emulators
   (`.github/workflows/ios-pages.yml`, `tests/iphone`, English and Arabic; `TestServer.swift` is in debug builds only). Found: the
   contract template said nothing when its PDF couldn't be made or opened (now said on the page); Renting progress announced a
-  month's or a single date's booking "on" nothing, and showed the profession in English in Arabic.
+  month's or a single date's booking "on" nothing, and showed the profession in English in Arabic; iPhone never named the country
+  under the map (the lookup was only set on Android); a menu left open stayed over the page that a tapped notification opens.
   Order on the go: functions and rules, `exploreflags apply` (after its dry run), then both stores with the console.
 - 1 Jan 2027 (branch `claude/incentive-join-web`, NOT live): two privacy points before joining opens. The contact form's news box starts
   empty. `lookupUser` names an account only to the agent whose own code it used (`name_hidden` otherwise), and to an admin.

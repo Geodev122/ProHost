@@ -1,1 +1,2 @@
 com.example.ui.navigation.EveryPageTest
+com.example.util.GeocodingTest

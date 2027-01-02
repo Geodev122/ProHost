@@ -511,6 +511,8 @@ private fun ProHostAppRootContent(
         val currentRole = currentUser?.role ?: UserRole.SPECIALIST
         val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
         val scope = rememberCoroutineScope()
+        // A tapped push or link opens its page: a menu left open would stay over it.
+        LaunchedEffect(deepLinkNonce) { if (drawerState.isOpen) drawerState.close() }
 
         // Determine visible bottom-nav tabs strictly according to role
         val roleTabs: List<AppNavTab> = bottomTabsFor(currentRole)

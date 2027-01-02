@@ -259,6 +259,19 @@ class EveryPageTest : PhonesHarness() {
         assertTrue(words().joinToString(), !isShown(sharedText("whatsapp")))
     }
 
+    @Test fun `a menu left open makes way for the page a tapped notification opens`() {
+        start("en")
+        take(host, "manage_listings")
+        fun menuIsOpen() = compose.onAllNodes(hasText(sharedText("explore_workspaces"))).fetchSemanticsNodes().any { it.boundsInRoot.right > 0f && it.boundsInRoot.width > 0f }
+        compose.onNode(androidx.compose.ui.test.hasTestTag("hamburger_menu_button")).performSemanticsAction(SemanticsActions.OnClick)
+        calm()
+        assertTrue("the menu opens", menuIsOpen())
+        take(host, "owner_requests")
+        calm()
+        assertTrue("the menu is closed", !menuIsOpen())
+        sees(sharedText("renting_requests"))
+    }
+
     // --- rentals, both sides ---
 
     private fun accepted() {
