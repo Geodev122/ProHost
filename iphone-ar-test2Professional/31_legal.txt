@@ -1,0 +1,47 @@
+Attributes: Application, 0x116e3fd40, pid: 17488, label: 'ProHost'
+Element subtree:
+ →Application, 0x116e3fd40, pid: 17488, label: 'ProHost'
+    Window (Main), 0x116e3fac0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x116e3ef80, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x116e3ee40, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x116e3f5c0, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x116e3f200, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x116e3e800, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x116e3e440, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x116e3e080, {{0.0, 0.0}, {402.0, 874.0}}
+                ScrollView, 0x116e3f0c0, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x116e3f480, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x116e3c640, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x116e3d180, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x116e3ca00, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x116e3c000, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x116e3c8c0, {{0.0, 0.0}, {402.0, 874.0}}
+            ScrollView, 0x116e3df40, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x116e3c500, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x116e3f700, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x116e3da40, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x116e3c140, {{41.0, 257.0}, {320.0, 388.0}}
+                  Other, 0x116e3c3c0, {{57.0, 257.7}, {288.0, 48.0}}
+                  Other, 0x116e3c280, {{57.0, 269.0}, {288.0, 25.0}}, label: 'قانوني'
+                    StaticText, 0x116e3d680, {{292.7, 269.0}, {52.3, 25.0}}, label: 'قانوني'
+                  Button, 0x116e3d2c0, {{57.0, 322.0}, {288.0, 70.3}}, label: 'Privacy Policy, How ProHost collects, uses, stores, and protects your personal data.'
+                    StaticText, 0x116e3ed00, {{242.0, 334.0}, {91.0, 16.3}}, label: 'Privacy Policy'
+                    StaticText, 0x116e3fe80, {{101.0, 350.3}, {232.0, 30.0}}, label: 'How ProHost collects, uses, stores, and protects your personal data.'
+                  Button, 0x116e3fc00, {{57.0, 408.3}, {288.0, 70.3}}, label: 'Terms of Use, The rules governing your use of the ProHost marketplace.'
+                    StaticText, 0x116e3f840, {{247.0, 420.3}, {86.0, 16.3}}, label: 'Terms of Use'
+                    StaticText, 0x116e3f980, {{101.0, 436.7}, {232.0, 30.0}}, label: 'The rules governing your use of the ProHost marketplace.'
+                  Button, 0x116e3d7c0, {{57.0, 494.7}, {288.0, 70.3}}, label: 'Revocation Policy, When and how ProHost may suspend, downgrade, or terminate an account.'
+                    StaticText, 0x116e3ea80, {{218.0, 506.7}, {115.0, 16.3}}, label: 'Revocation Policy'
+                    StaticText, 0x116e3ebc0, {{101.0, 523.0}, {232.0, 30.0}}, label: 'When and how ProHost may suspend, downgrade, or terminate an account.'
+                  Button, 0x116e3f340, {{57.0, 581.0}, {58.0, 48.0}}, label: 'إغلاق'
+                    StaticText, 0x116e3cdc0, {{70.3, 594.7}, {31.3, 21.0}}, label: 'إغلاق'
+    Window, 0x116e3dcc0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x116e3e580, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x116e3db80, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x116e3fd40, pid: 17488, label: 'ProHost'
+Query chain:
+ →Find: Application 'app.geonajjar.prohost'
+  Output: {
+    Application, 0x116e3d400, pid: 17488, label: 'ProHost'
+  }

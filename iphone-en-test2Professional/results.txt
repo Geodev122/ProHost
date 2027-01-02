@@ -1,0 +1,11 @@
+OK   en: signed in as pro-en
+OK   en: Explore lists the place
+OK   en: the calendar names next month
+OK   en: My Rentals shows the request
+OK   en: the bell opens
+OK   en: the version row points to the App Store
+OK   en: profile details opens
+OK   en: legal: terms_of_use opens
+OK   en: legal: privacy_policy opens
+OK   en: Premium opens
+OK   server en: the request sent from the phone (PENDING 2027-02-15 40)

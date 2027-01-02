@@ -1,0 +1,112 @@
+Attributes: Application, 0x117130b40, pid: 11845, label: 'ProHost'
+Element subtree:
+ →Application, 0x117130b40, pid: 11845, label: 'ProHost'
+    Window (Main), 0x117130c80, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x117130dc0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x117130f00, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x117131040, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x117131180, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x1171312c0, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x117131400, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x117131540, {{0.0, 0.0}, {402.0, 874.0}}
+                ScrollView, 0x117131680, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x1171317c0, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x117131900, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x117132940, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x117132a80, {{0.0, 62.0}, {402.0, 778.0}}
+                      Other, 0x117132bc0, {{0.0, 62.0}, {402.0, 778.0}}
+                      Other, 0x117132d00, {{0.0, 62.0}, {402.0, 644.7}}
+                        Button, 0x117132e40, {{8.0, -180.0}, {42.0, 42.0}}
+                        Button, 0x117132f80, {{266.0, -180.0}, {42.0, 42.0}}
+                        Button, 0x1171330c0, {{309.0, -180.0}, {42.0, 42.0}}
+                        Button, 0x117133200, {{352.0, -180.0}, {42.0, 42.0}}
+                        StaticText, 0x117133340, {{184.3, -85.3}, {33.3, 32.7}}, label: 'SH'
+                        StaticText, 0x117133480, {{22.0, -36.7}, {241.3, 14.0}}, label: 'Private Office • Shared co-working space'
+                        StaticText, 0x1171335c0, {{14.0, -10.7}, {125.7, 27.3}}, label: 'Hamra Clinic'
+                        StaticText, 0x117133700, {{32.0, 16.7}, {192.0, 15.3}}, label: 'Hamra, Beirut, Lebanon • Floor 1'
+                        Other, 0x117132800, {{16.0, 62.0}, {370.0, 644.7}}
+                        Other, 0x117131a40, {{32.0, 78.0}, {338.0, 40.0}}, label: 'Spaces to rent (3), Tap a space to see its details and availability'
+                          Other, 0x117131b80, {{9.7, 74.0}, {48.0, 48.0}}
+                          Other, 0x117131cc0, {{43.0, 82.0}, {32.0, 32.0}}
+                          StaticText, 0x117131e00, {{87.0, 78.0}, {156.7, 24.7}}, label: 'Spaces to rent (3)'
+                          StaticText, 0x117131f40, {{87.0, 102.7}, {265.7, 15.3}}, label: 'Tap a space to see its details and availability'
+                        Button, 0x117132080, {{32.0, 130.0}, {165.0, 154.7}}, identifier: 'room_tile_SUB-1', label: 'Green room, Open, Green room, Office · Up to 2, from $40/shift'
+                          Other, 0x1171321c0, {{32.0, 130.0}, {165.0, 84.0}}
+                            Image, 0x117132300, {{32.0, 130.0}, {165.0, 84.0}}, label: 'Green room'
+                            Other, 0x117132440, {{144.7, 136.0}, {46.3, 18.0}}
+                              StaticText, 0x117132580, {{152.7, 138.0}, {30.3, 14.0}}, label: 'Open'
+                          StaticText, 0x1171326c0, {{42.0, 224.0}, {75.0, 16.3}}, label: 'Green room'
+                          StaticText, 0x117133840, {{42.0, 242.3}, {86.3, 14.0}}, label: 'Office · Up to 2'
+                          StaticText, 0x117133980, {{42.0, 258.3}, {92.7, 16.3}}, label: 'from $40/shift'
+                        Button, 0x117133ac0, {{205.0, 130.0}, {165.0, 154.7}}, identifier: 'room_tile_SUB-2', label: 'Blue room, Open, Blue room, Office · Up to 2, from $15/hr'
+                          Other, 0x117133c00, {{205.0, 130.0}, {165.0, 84.0}}
+                            Image, 0x117133d40, {{205.0, 130.0}, {165.0, 84.0}}, label: 'Blue room'
+                            Other, 0x117133e80, {{317.7, 136.0}, {46.3, 18.0}}
+                              StaticText, 0x117160000, {{325.7, 138.0}, {30.3, 14.0}}, label: 'Open'
+                          StaticText, 0x117160140, {{215.0, 224.0}, {65.3, 16.3}}, label: 'Blue room'
+                          StaticText, 0x117160280, {{215.0, 242.3}, {86.3, 14.0}}, label: 'Office · Up to 2'
+                          StaticText, 0x1171603c0, {{215.0, 258.3}, {77.0, 16.3}}, label: 'from $15/hr'
+                        Button, 0x117160500, {{32.0, 292.7}, {165.0, 154.7}}, identifier: 'room_tile_SUB-3', label: 'White room, Open, White room, Office · Up to 2, $450/mo'
+                          Other, 0x117160640, {{32.0, 292.7}, {165.0, 84.0}}
+                            Image, 0x117160780, {{32.0, 292.7}, {165.0, 84.0}}, label: 'White room'
+                            Other, 0x1171608c0, {{144.7, 298.7}, {46.3, 18.0}}
+                              StaticText, 0x117160a00, {{152.7, 300.7}, {30.3, 14.0}}, label: 'Open'
+                          StaticText, 0x117160b40, {{42.0, 386.7}, {73.7, 16.3}}, label: 'White room'
+                          StaticText, 0x117160c80, {{42.0, 405.0}, {86.3, 14.0}}, label: 'Office · Up to 2'
+                          StaticText, 0x117160dc0, {{42.0, 421.0}, {58.3, 16.3}}, label: '$450/mo'
+                        Button, 0x117160f00, {{32.0, 459.3}, {338.0, 247.3}}, label: 'Green room, Green room, Office, Shift-Based · from $40/shift, Up to 2'
+                          Other, 0x117161040, {{32.0, 459.3}, {338.0, 130.0}}
+                            Other, 0x117161180, {{32.0, 459.3}, {338.0, 130.0}}
+                              Image, 0x1171612c0, {{32.0, 459.3}, {338.0, 130.0}}, label: 'Green room'
+                          StaticText, 0x117161400, {{44.0, 598.3}, {258.3, 16.3}}, label: 'Green room'
+                          Other, 0x117161540, {{310.3, 597.3}, {47.7, 18.0}}
+                            StaticText, 0x117161680, {{316.3, 599.3}, {35.7, 14.0}}, label: 'Office'
+                          StaticText, 0x1171617c0, {{44.0, 623.3}, {163.0, 14.0}}, label: 'Shift-Based · from $40/shift'
+                          Other, 0x117161900, {{44.0, 645.3}, {69.7, 18.0}}
+                            StaticText, 0x117161a40, {{66.0, 647.3}, {41.7, 14.0}}, label: 'Up to 2'
+                        Button, 0x117161b80, {{44.0, 671.3}, {314.0, 35.3}}, label: 'Check Availability'
+                          StaticText, 0x117161cc0, {{161.3, 688.3}, {103.3, 14.0}}, label: 'Check Availability'
+                        StaticText, 0x117161e00, {{88.0, 788.3}, {71.3, 18.7}}, label: 'Sam Host'
+                        StaticText, 0x117161f40, {{42.7, 793.3}, {22.7, 24.0}}, label: 'SH'
+                        StaticText, 0x117162080, {{308.0, 798.3}, {54.0, 14.0}}, label: 'Available'
+                        StaticText, 0x1171621c0, {{88.0, 807.0}, {66.7, 15.3}}, label: 'Space host'
+                        Button, 0x117162300, {{32.0, 839.3}, {338.0, 48.0}}
+                        Other, 0x117162440, {{32.0, 943.3}, {338.0, 40.0}}
+                        StaticText, 0x117162580, {{60.0, 997.3}, {29.7, 14.0}}, label: 'Wi-Fi'
+                        StaticText, 0x1171626c0, {{262.7, 1077.3}, {99.3, 14.0}}, label: '252 hrs/wk Open'
+                        StaticText, 0x117162800, {{60.0, 1076.3}, {113.0, 16.3}}, label: 'Smart Availability'
+                        StaticText, 0x117162940, {{48.0, 1119.3}, {139.3, 14.0}}, label: 'Operating: 08:00 - 20:00'
+                        StaticText, 0x117162a80, {{203.3, 1111.3}, {166.7, 30.0}}, label: 'Mon, Tue, Wed, Thu, Fri, Sat, Sun'
+                        StaticText, 0x117162bc0, {{32.0, 1157.3}, {114.3, 14.0}}, label: 'Capacity Allocation'
+                        StaticText, 0x117162d00, {{308.3, 1157.3}, {61.7, 14.0}}, label: '0% Rented'
+                        StaticText, 0x117162e40, {{44.0, 1189.3}, {70.7, 14.0}}, label: 'Rented (0 h)'
+                        StaticText, 0x117162f80, {{138.7, 1189.3}, {125.3, 14.0}}, label: 'Blackout/Closed (0 h)'
+                        StaticText, 0x1171630c0, {{288.0, 1189.3}, {82.0, 30.0}}, label: 'Available (252 h)'
+                        StaticText, 0x117163200, {{44.0, 1245.3}, {12.3, 24.7}}, label: '0'
+                        StaticText, 0x117163340, {{217.0, 1245.3}, {27.3, 24.7}}, label: '112'
+                        StaticText, 0x117163480, {{44.0, 1270.0}, {72.3, 14.0}}, label: 'Rented slots'
+                        StaticText, 0x1171635c0, {{217.0, 1270.0}, {93.0, 14.0}}, label: 'Remaining slots'
+                        StaticText, 0x117163700, {{32.0, 1310.0}, {228.0, 14.0}}, label: 'Slots over the next 7 days · 112 in total'
+                      Other, 0x117163840, {{0.0, 706.7}, {402.0, 133.3}}
+                      Other, 0x117163980, {{177.0, 692.7}, {48.0, 28.3}}
+                      Button, 0x117163ac0, {{16.0, 721.0}, {370.0, 48.0}}, label: 'Green room, 21 slots open, Open availability'
+                        Other, 0x117163c00, {{16.0, 730.7}, {119.0, 28.3}}
+                          StaticText, 0x117163d40, {{50.0, 736.7}, {75.0, 16.3}}, label: 'Green room'
+                        Other, 0x117163e80, {{186.0, 721.0}, {48.0, 48.0}}
+                        StaticText, 0x117164000, {{220.0, 738.0}, {78.0, 14.0}}, label: '21 slots open'
+                        Image, 0x117164140, {{304.0, 735.0}, {20.0, 20.0}}, label: 'Open availability'
+                      StaticText, 0x117164280, {{16.0, 784.0}, {35.0, 24.7}}, label: '$40'
+                      StaticText, 0x1171643c0, {{51.0, 791.7}, {59.0, 14.0}}, label: ' USD/shift'
+                      Button, 0x117164500, {{257.3, 780.0}, {128.7, 48.0}}, label: 'Availability'
+                        StaticText, 0x117164640, {{299.3, 796.0}, {70.7, 16.3}}, label: 'Availability'
+                      StaticText, 0x117164780, {{16.0, 808.7}, {133.3, 15.3}}, label: 'Shift / Time-Slot Basis'
+    Window, 0x1171648c0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x117164a00, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x117164b40, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x117130b40, pid: 11845, label: 'ProHost'
+Query chain:
+ →Find: Application 'app.geonajjar.prohost'
+  Output: {
+    Application, 0x117164c80, pid: 11845, label: 'ProHost'
+  }

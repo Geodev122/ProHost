@@ -1,0 +1,74 @@
+Attributes: Application, 0x117160b40, pid: 11845, label: 'ProHost'
+Element subtree:
+ →Application, 0x117160b40, pid: 11845, label: 'ProHost'
+    Window (Main), 0x117160c80, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x1171608c0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x117160a00, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x117160500, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x117160640, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x117160280, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x1171603c0, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x117160000, {{0.0, 0.0}, {402.0, 874.0}}
+                ScrollView, 0x117160140, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x117160dc0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x117160f00, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x117161f40, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x117162080, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x1171621c0, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x117162300, {{0.0, 0.0}, {402.0, 874.0}}
+            ScrollView, 0x117162440, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x117162580, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x1171626c0, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x117162800, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x117162940, {{0.0, 62.0}, {402.0, 778.0}}, identifier: 'profile_details_page'
+                  Other, 0x117162a80, {{0.0, 62.0}, {402.0, 64.0}}
+                  Button, 0x117162bc0, {{8.0, 70.0}, {48.0, 48.0}}, identifier: 'top_bar_back_button', label: 'Back'
+                    Image, 0x117162d00, {{20.0, 82.0}, {24.0, 24.0}}, label: 'Back'
+                  StaticText, 0x117161cc0, {{64.0, 84.7}, {101.7, 18.7}}, label: 'Profile details'
+                  Other, 0x117160780, {{0.0, 126.0}, {402.0, 714.0}}
+                    Other, 0x117161040, {{16.0, 142.0}, {370.0, 698.0}}
+                    StaticText, 0x117161180, {{32.0, 158.0}, {338.0, 33.0}}, label: 'Your name, photo, WhatsApp number and location. Hosts see these when you send a request.'
+                    Button, 0x1171612c0, {{32.0, 207.0}, {88.0, 88.0}}, label: 'Profile picture'
+                      Image, 0x117161400, {{32.0, 207.0}, {88.0, 88.0}}, label: 'Profile picture'
+                    StaticText, 0x117161540, {{132.0, 237.0}, {82.7, 14.0}}, label: 'Profile picture'
+                    StaticText, 0x117161680, {{132.0, 251.0}, {83.0, 14.0}}, label: 'Tap to replace'
+                    TextView, 0x1171617c0, {{32.0, 310.0}, {338.0, 65.0}}, label: 'Full name', value: Rima Guest
+                      Other, 0x117161900, {{32.0, 319.0}, {338.0, 56.0}}
+                      StaticText, 0x117161a40, {{48.0, 311.0}, {62.0, 16.3}}, label: 'Full name'
+                      Other, 0x117161b80, {{84.0, 323.0}, {270.0, 48.0}}
+                    TextView, 0x117162e40, {{32.0, 390.0}, {338.0, 65.0}}, label: 'Profession / job title (optional)'
+                      Other, 0x117162f80, {{32.0, 399.0}, {338.0, 56.0}}
+                      Other, 0x1171630c0, {{84.0, 403.0}, {270.0, 48.0}}
+                      StaticText, 0x117163200, {{84.0, 419.0}, {194.7, 16.3}}, label: 'Profession / job title (optional)'
+                    Other, 0x117163340, {{32.0, 471.0}, {338.0, 64.0}}
+                    TextView, 0x117163480, {{32.0, 470.0}, {338.0, 65.0}}, label: 'WhatsApp Contact Number, 🇱🇧 +961 ', value: 70000001
+                      Other, 0x1171635c0, {{32.0, 479.0}, {338.0, 56.0}}
+                      StaticText, 0x117163700, {{48.0, 471.0}, {174.0, 16.3}}, label: 'WhatsApp Contact Number'
+                      Other, 0x117163840, {{84.0, 483.3}, {54.0, 48.0}}
+                        StaticText, 0x117163980, {{84.0, 498.0}, {54.0, 18.3}}, label: '🇱🇧 +961 '
+                      Other, 0x117163ac0, {{140.0, 483.0}, {158.0, 48.0}}
+                    Button, 0x117163c00, {{302.0, 483.0}, {68.0, 48.0}}, label: 'Change'
+                      StaticText, 0x117163d40, {{314.0, 500.0}, {44.0, 14.0}}, label: 'Change'
+                    Button, 0x117163e80, {{32.0, 551.0}, {338.0, 60.3}}, label: 'Country, 🇱🇧 Lebanon'
+                      StaticText, 0x105a83ac0, {{74.0, 565.0}, {46.0, 14.0}}, label: 'Country'
+                      StaticText, 0x105a83480, {{74.0, 579.0}, {73.0, 18.3}}, label: '🇱🇧 Lebanon'
+                    TextView, 0x105a82f80, {{32.0, 626.3}, {338.0, 65.0}}, label: 'Governorate / area'
+                      Other, 0x105a83700, {{32.0, 635.3}, {338.0, 56.0}}
+                      Other, 0x105a83d40, {{84.0, 639.3}, {270.0, 48.0}}
+                      StaticText, 0x105a83340, {{84.0, 655.3}, {119.0, 16.3}}, label: 'Governorate / area'
+                    TextView, 0x105a83200, {{32.0, 706.3}, {338.0, 65.0}}, label: 'City', value: Beirut
+                      Other, 0x105a830c0, {{32.0, 715.3}, {338.0, 56.0}}
+                      StaticText, 0x105a83980, {{48.0, 707.3}, {24.3, 16.3}}, label: 'City'
+                      Other, 0x105a83e80, {{84.0, 719.3}, {270.0, 48.0}}
+                    Button, 0x105a83840, {{32.0, 807.3}, {338.0, 48.0}}, label: 'Save Profile Changes'
+                      StaticText, 0x105a835c0, {{145.7, 823.3}, {136.7, 16.3}}, label: 'Save Profile Changes'
+    Window, 0x115c361c0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x115c37200, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x115c35f40, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x117160b40, pid: 11845, label: 'ProHost'
+Query chain:
+ →Find: Application 'app.geonajjar.prohost'
+  Output: {
+    Application, 0x115c34b40, pid: 11845, label: 'ProHost'
+  }

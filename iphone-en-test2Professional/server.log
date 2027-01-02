@@ -1,0 +1,314 @@
+[31m[1m⬢  emulators:[22m[39m firebase-tools will drop support for Java version < 25 soon in firebase-tools@16. Please install a JDK at version 25 or above to get a compatible runtime.
+[36m[1mi  emulators:[22m[39m Starting emulators: auth, functions, firestore, storage
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-prohost", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[33m[1m⚠ [22m[39m It appears you are running in a CI environment. You can avoid downloading the Firestore Emulator repeatedly by caching the /Users/runner/.cache/firebase/emulators directory.
+[36m[1mi  firestore:[22m[39m downloading cloud-firestore-emulator-v1.22.0.jar...
+
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m✔  firestore:[22m[39m Firestore Emulator was started in standard edition.
+[32m[1m✔  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[33m[1m⚠ [22m[39m It appears you are running in a CI environment. You can avoid downloading the Storage Emulator repeatedly by caching the /Users/runner/.cache/firebase/emulators directory.
+[36m[1mi  storage:[22m[39m downloading cloud-storage-rules-runtime-v1.1.3.jar...
+
+[33m[1m⚠  emulators:[22m[39m The Emulator UI is not starting because none of the running emulators have a UI component.
+[36m[1mi  functions:[22m[39m Watching "/Users/runner/work/ProHost/ProHost/functions" for Cloud Functions...
+[33m[1m⚠ [22m[39m [1m[33mfunctions: [39m[22mpackage.json indicates an outdated version of firebase-functions. Please upgrade using [1mnpm install --save firebase-functions@latest[22m in your functions directory.
+[33m[1m⚠ [22m[39m [1m[33mfunctions: [39m[22mPlease note that there will be breaking changes when you upgrade.
+[32m[1m✔  functions:[22m[39m Using node@22 from host.
+Serving at port 8482
+
+[32m[1m✔  functions:[22m[39m Loaded functions definitions from source: assignInitialRole, grantAdminRole, setAccountSuspended, reportContent, blockUser, unblockUser, adminResolveReport, suggestSchemaItem, adminSchemaSuggestions, resolveSchemaSuggestion, revokeProHostRole, deleteOwnAccount, exportMyData, onAuthUserDeleted, updatePricing, forceProHostUpgrade, lookupUserForGrant, getAdminAnalytics, backfillProHostUpgradeDates, setListingVerification, setListingSubscriptionActive, requestListingVerification, adminVerificationDocUrl, configureGa4ApiSecret, backfillEmailVerified, migrateLegacyListingFields, purgeDemoContent, billingHealthCheck, adminBillingPending, adminActivatePurchase, billingRtdnSelfTest, adminCounts, adminSearch, adminUserDossier, adminExportUsers, backfillSearchNames, onUserProfileWrittenSearchName, onListingWrittenSearchName, recordClientAuditLog, onBookingRequestCreated, onBookingRequestStatusChanged, onBookingPaymentAcknowledged, sendPaymentReminder, sendNotices, onWorkspaceListingCreated, onWorkspaceListingDeleted, onWorkspaceListingStatusChanged, onWorkspaceListingPublishValidation, onWorkspaceListingDeletedCleanup, listingShareLanding, siteSitemap, onMaintenanceRequest, changeSlotPrice, legalDocumentPage, onBookingAcceptConflictGuard, onBookingOccupancySync, expireStaleBookingRequests, onUserFavoritesChanged, expirePackages, verifyEmailLink, sendEmailOtp, verifyEmailOtp, clickEmailOtpLink, sendPasswordResetLink, passwordSetupLink, websiteContact, websiteSubscribe, mailingUnsubscribe, websiteOfficeLead, agentAdapter, salesAdapter, claimJoinLink, claimAgentCode, incentiveProgram, salesPaymentToConsole, salesLinkBackfill, salesPushRetry, salesVoidedSweep, salesInvitedToConsole, salesActivatedToConsole, salesListingToConsole, mailingAdminLogin, mailingAdminData, mailingAdminSetSubscribed, mailingAdminPreview, mailingAdminSend, mailingAdminCampaign, mailingAdminRetry, mailingAdminWhatsApp, sendSignInEmailLink, sendVerificationEmailLink, playBillingRtdn, verifyAndRestorePurchase, verifyAppleTransaction, appStoreNotifications, appleSyncJob, appleOfferEligibility, retryPendingPlayActivations, billingSyncJob, runBillingSync, onUserProfileCreatedAssignCode, onBookingCreatedAssignCode, onListingWrittenAssignCodes, backfillDisplayCodes.
+[32m[1m✔  functions[europe-west1-assignInitialRole]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/assignInitialRole).
+[32m[1m✔  functions[europe-west1-grantAdminRole]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/grantAdminRole).
+[32m[1m✔  functions[europe-west1-setAccountSuspended]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/setAccountSuspended).
+[32m[1m✔  functions[europe-west1-reportContent]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/reportContent).
+[32m[1m✔  functions[europe-west1-blockUser]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/blockUser).
+[32m[1m✔  functions[europe-west1-unblockUser]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/unblockUser).
+[32m[1m✔  functions[europe-west1-adminResolveReport]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/adminResolveReport).
+[32m[1m✔  functions[europe-west1-suggestSchemaItem]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/suggestSchemaItem).
+[32m[1m✔  functions[europe-west1-adminSchemaSuggestions]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/adminSchemaSuggestions).
+[32m[1m✔  functions[europe-west1-resolveSchemaSuggestion]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/resolveSchemaSuggestion).
+[32m[1m✔  functions[europe-west1-revokeProHostRole]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/revokeProHostRole).
+[32m[1m✔  functions[europe-west1-deleteOwnAccount]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/deleteOwnAccount).
+[32m[1m✔  functions[europe-west1-exportMyData]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/exportMyData).
+[32m[1m✔  functions[europe-west1-onAuthUserDeleted]:[22m[39m [1mauth[22m function initialized.
+[32m[1m✔  functions[europe-west1-updatePricing]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/updatePricing).
+[32m[1m✔  functions[europe-west1-forceProHostUpgrade]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/forceProHostUpgrade).
+[32m[1m✔  functions[europe-west1-lookupUserForGrant]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/lookupUserForGrant).
+[32m[1m✔  functions[europe-west1-getAdminAnalytics]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/getAdminAnalytics).
+[32m[1m✔  functions[europe-west1-backfillProHostUpgradeDates]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/backfillProHostUpgradeDates).
+[32m[1m✔  functions[europe-west1-setListingVerification]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/setListingVerification).
+[32m[1m✔  functions[europe-west1-setListingSubscriptionActive]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/setListingSubscriptionActive).
+[32m[1m✔  functions[europe-west1-requestListingVerification]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/requestListingVerification).
+[32m[1m✔  functions[europe-west1-adminVerificationDocUrl]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/adminVerificationDocUrl).
+[32m[1m✔  functions[europe-west1-configureGa4ApiSecret]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/configureGa4ApiSecret).
+[32m[1m✔  functions[europe-west1-backfillEmailVerified]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/backfillEmailVerified).
+[32m[1m✔  functions[europe-west1-migrateLegacyListingFields]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/migrateLegacyListingFields).
+[32m[1m✔  functions[europe-west1-purgeDemoContent]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/purgeDemoContent).
+[32m[1m✔  functions[europe-west1-billingHealthCheck]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/billingHealthCheck).
+[32m[1m✔  functions[europe-west1-adminBillingPending]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/adminBillingPending).
+[32m[1m✔  functions[europe-west1-adminActivatePurchase]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/adminActivatePurchase).
+[32m[1m✔  functions[europe-west1-billingRtdnSelfTest]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/billingRtdnSelfTest).
+[32m[1m✔  functions[europe-west1-adminCounts]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/adminCounts).
+[32m[1m✔  functions[europe-west1-adminSearch]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/adminSearch).
+[32m[1m✔  functions[europe-west1-adminUserDossier]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/adminUserDossier).
+[32m[1m✔  functions[europe-west1-adminExportUsers]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/adminExportUsers).
+[32m[1m✔  functions[europe-west1-backfillSearchNames]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/backfillSearchNames).
+[32m[1m✔  functions[europe-west1-onUserProfileWrittenSearchName]:[22m[39m [1mfirestore[22m function initialized.
+[32m[1m✔  functions[europe-west1-onListingWrittenSearchName]:[22m[39m [1mfirestore[22m function initialized.
+[32m[1m✔  functions[europe-west1-recordClientAuditLog]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/recordClientAuditLog).
+[32m[1m✔  functions[europe-west1-onBookingRequestCreated]:[22m[39m [1mfirestore[22m function initialized.
+[32m[1m✔  functions[europe-west1-onBookingRequestStatusChanged]:[22m[39m [1mfirestore[22m function initialized.
+[32m[1m✔  functions[europe-west1-onBookingPaymentAcknowledged]:[22m[39m [1mfirestore[22m function initialized.
+[32m[1m✔  functions[europe-west1-sendPaymentReminder]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/sendPaymentReminder).
+[36m[1mi  functions[europe-west1-sendNotices]:[22m[39m function ignored because the pubsub emulator does not exist or is not running.
+[32m[1m✔  functions[europe-west1-onWorkspaceListingCreated]:[22m[39m [1mfirestore[22m function initialized.
+[32m[1m✔  functions[europe-west1-onWorkspaceListingDeleted]:[22m[39m [1mfirestore[22m function initialized.
+[32m[1m✔  functions[europe-west1-onWorkspaceListingStatusChanged]:[22m[39m [1mfirestore[22m function initialized.
+[32m[1m✔  functions[europe-west1-onWorkspaceListingPublishValidation]:[22m[39m [1mfirestore[22m function initialized.
+[32m[1m✔  functions[europe-west1-onWorkspaceListingDeletedCleanup]:[22m[39m [1mfirestore[22m function initialized.
+[32m[1m✔  functions[europe-west1-listingShareLanding]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/listingShareLanding).
+[32m[1m✔  functions[europe-west1-siteSitemap]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/siteSitemap).
+[32m[1m✔  functions[europe-west1-onMaintenanceRequest]:[22m[39m [1mfirestore[22m function initialized.
+[32m[1m✔  functions[europe-west1-changeSlotPrice]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/changeSlotPrice).
+[32m[1m✔  functions[europe-west1-legalDocumentPage]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/legalDocumentPage).
+[32m[1m✔  functions[europe-west1-onBookingAcceptConflictGuard]:[22m[39m [1mfirestore[22m function initialized.
+[32m[1m✔  functions[europe-west1-onBookingOccupancySync]:[22m[39m [1mfirestore[22m function initialized.
+[36m[1mi  functions[europe-west1-expireStaleBookingRequests]:[22m[39m function ignored because the pubsub emulator does not exist or is not running.
+[32m[1m✔  functions[europe-west1-onUserFavoritesChanged]:[22m[39m [1mfirestore[22m function initialized.
+[36m[1mi  functions[europe-west1-expirePackages]:[22m[39m function ignored because the pubsub emulator does not exist or is not running.
+[32m[1m✔  functions[europe-west1-verifyEmailLink]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/verifyEmailLink).
+[32m[1m✔  functions[europe-west1-sendEmailOtp]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/sendEmailOtp).
+[32m[1m✔  functions[europe-west1-verifyEmailOtp]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/verifyEmailOtp).
+[32m[1m✔  functions[europe-west1-clickEmailOtpLink]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/clickEmailOtpLink).
+[32m[1m✔  functions[europe-west1-sendPasswordResetLink]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/sendPasswordResetLink).
+[32m[1m✔  functions[europe-west1-passwordSetupLink]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/passwordSetupLink).
+[32m[1m✔  functions[europe-west1-websiteContact]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/websiteContact).
+[32m[1m✔  functions[europe-west1-websiteSubscribe]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/websiteSubscribe).
+[32m[1m✔  functions[europe-west1-mailingUnsubscribe]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/mailingUnsubscribe).
+[32m[1m✔  functions[europe-west1-websiteOfficeLead]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/websiteOfficeLead).
+[32m[1m✔  functions[europe-west1-agentAdapter]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/agentAdapter).
+[32m[1m✔  functions[europe-west1-salesAdapter]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/salesAdapter).
+[32m[1m✔  functions[europe-west1-claimJoinLink]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/claimJoinLink).
+[32m[1m✔  functions[europe-west1-claimAgentCode]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/claimAgentCode).
+[32m[1m✔  functions[europe-west1-incentiveProgram]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/incentiveProgram).
+[32m[1m✔  functions[europe-west1-salesPaymentToConsole]:[22m[39m [1mfirestore[22m function initialized.
+[32m[1m✔  functions[europe-west1-salesLinkBackfill]:[22m[39m [1mfirestore[22m function initialized.
+[36m[1mi  functions[europe-west1-salesPushRetry]:[22m[39m function ignored because the pubsub emulator does not exist or is not running.
+[36m[1mi  functions[europe-west1-salesVoidedSweep]:[22m[39m function ignored because the pubsub emulator does not exist or is not running.
+[32m[1m✔  functions[europe-west1-salesInvitedToConsole]:[22m[39m [1mfirestore[22m function initialized.
+[32m[1m✔  functions[europe-west1-salesActivatedToConsole]:[22m[39m [1mfirestore[22m function initialized.
+[32m[1m✔  functions[europe-west1-salesListingToConsole]:[22m[39m [1mfirestore[22m function initialized.
+[32m[1m✔  functions[europe-west1-mailingAdminLogin]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/mailingAdminLogin).
+[32m[1m✔  functions[europe-west1-mailingAdminData]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/mailingAdminData).
+[32m[1m✔  functions[europe-west1-mailingAdminSetSubscribed]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/mailingAdminSetSubscribed).
+[32m[1m✔  functions[europe-west1-mailingAdminPreview]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/mailingAdminPreview).
+[32m[1m✔  functions[europe-west1-mailingAdminSend]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/mailingAdminSend).
+[32m[1m✔  functions[europe-west1-mailingAdminCampaign]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/mailingAdminCampaign).
+[32m[1m✔  functions[europe-west1-mailingAdminRetry]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/mailingAdminRetry).
+[32m[1m✔  functions[europe-west1-mailingAdminWhatsApp]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/mailingAdminWhatsApp).
+[32m[1m✔  functions[europe-west1-sendSignInEmailLink]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/sendSignInEmailLink).
+[32m[1m✔  functions[europe-west1-sendVerificationEmailLink]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/sendVerificationEmailLink).
+[36m[1mi  functions[europe-west1-playBillingRtdn]:[22m[39m function ignored because the pubsub emulator does not exist or is not running.
+[32m[1m✔  functions[europe-west1-verifyAndRestorePurchase]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/verifyAndRestorePurchase).
+[32m[1m✔  functions[europe-west1-verifyAppleTransaction]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/verifyAppleTransaction).
+[32m[1m✔  functions[europe-west1-appStoreNotifications]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/appStoreNotifications).
+[36m[1mi  functions[europe-west1-appleSyncJob]:[22m[39m function ignored because the pubsub emulator does not exist or is not running.
+[32m[1m✔  functions[europe-west1-appleOfferEligibility]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/appleOfferEligibility).
+[36m[1mi  functions[europe-west1-retryPendingPlayActivations]:[22m[39m function ignored because the pubsub emulator does not exist or is not running.
+[36m[1mi  functions[europe-west1-billingSyncJob]:[22m[39m function ignored because the pubsub emulator does not exist or is not running.
+[32m[1m✔  functions[europe-west1-runBillingSync]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/runBillingSync).
+[32m[1m✔  functions[europe-west1-onUserProfileCreatedAssignCode]:[22m[39m [1mfirestore[22m function initialized.
+[32m[1m✔  functions[europe-west1-onBookingCreatedAssignCode]:[22m[39m [1mfirestore[22m function initialized.
+[32m[1m✔  functions[europe-west1-onListingWrittenAssignCodes]:[22m[39m [1mfirestore[22m function initialized.
+[32m[1m✔  functions[europe-west1-backfillDisplayCodes]:[22m[39m [1mhttp[22m function initialized (http://127.0.0.1:5001/demo-prohost/europe-west1/backfillDisplayCodes).
+
+┌─────────────────────────────────────────────────────────────┐
+│ [32m✔[39m  [1mAll emulators ready! It is now safe to connect your app.[22m │
+└─────────────────────────────────────────────────────────────┘
+
+┌────────────────┬────────────────┐
+│ Emulator       │ Host:Port      │
+├────────────────┼────────────────┤
+│ Authentication │ 127.0.0.1:9099 │
+├────────────────┼────────────────┤
+│ Functions      │ 127.0.0.1:5001 │
+├────────────────┼────────────────┤
+│ Firestore      │ 127.0.0.1:8080 │
+├────────────────┼────────────────┤
+│ Storage        │ 127.0.0.1:9199 │
+└────────────────┴────────────────┘
+[90m  Emulator Hub host: 127.0.0.1 port: 4400[39m
+[90m  Other reserved ports:[39m 4500, 9150
+
+Issues? Report them at [4m[1mhttps://github.com/firebase/firebase-tools/issues[22m[24m and attach the *-debug.log files.
+ 
+[33m[1m⚠  emulators:[22m[39m firebase-tools will drop support for Java version < 25 soon in firebase-tools@16. Please install a JDK at version 25 or above to get a compatible runtime.
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-salesActivatedToConsole"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-salesActivatedToConsole" in 133.365333ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onUserProfileWrittenSearchName"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onUserProfileWrittenSearchName" in 151.884042ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onUserProfileCreatedAssignCode"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onUserProfileCreatedAssignCode" in 251.829792ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-salesActivatedToConsole"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-salesActivatedToConsole" in 17.922125ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onUserProfileWrittenSearchName"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onUserProfileWrittenSearchName" in 16.065ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onUserProfileCreatedAssignCode"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onUserProfileCreatedAssignCode" in 38.845709ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onListingWrittenAssignCodes"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onListingWrittenAssignCodes" in 211.836208ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onListingWrittenSearchName"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onListingWrittenSearchName" in 199.746125ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-salesListingToConsole"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-salesListingToConsole" in 7.800209ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onWorkspaceListingPublishValidation"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onWorkspaceListingPublishValidation" in 139.497541ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onWorkspaceListingCreated"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onWorkspaceListingCreated" in 175.553458ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-salesActivatedToConsole"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-salesActivatedToConsole" in 6.690625ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onUserProfileWrittenSearchName"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onUserProfileWrittenSearchName" in 2.921ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onUserFavoritesChanged"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onUserFavoritesChanged" in 11.884667ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-salesActivatedToConsole"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-salesActivatedToConsole" in 3.3755ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onUserProfileWrittenSearchName"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onUserProfileWrittenSearchName" in 5.190167ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onUserFavoritesChanged"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onUserFavoritesChanged" in 4.513167ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-salesActivatedToConsole"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-salesActivatedToConsole" in 2.26425ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onUserProfileWrittenSearchName"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onUserProfileWrittenSearchName" in 3.149333ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onUserFavoritesChanged"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onUserFavoritesChanged" in 2.391125ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-salesActivatedToConsole"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-salesActivatedToConsole" in 2.367458ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onUserProfileWrittenSearchName"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onUserProfileWrittenSearchName" in 2.386625ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onUserFavoritesChanged"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onUserFavoritesChanged" in 6.765875ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onWorkspaceListingStatusChanged"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onWorkspaceListingStatusChanged" in 10.161125ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onListingWrittenAssignCodes"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onListingWrittenAssignCodes" in 33.252ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onListingWrittenSearchName"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onListingWrittenSearchName" in 21.3355ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-salesListingToConsole"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-salesListingToConsole" in 175.853916ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onWorkspaceListingPublishValidation"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onWorkspaceListingPublishValidation" in 29.832875ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onWorkspaceListingStatusChanged"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onWorkspaceListingStatusChanged" in 4.710708ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onListingWrittenAssignCodes"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onListingWrittenAssignCodes" in 25.129416ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onListingWrittenSearchName"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onListingWrittenSearchName" in 5.636667ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-salesListingToConsole"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-salesListingToConsole" in 5.51725ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onWorkspaceListingPublishValidation"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onWorkspaceListingPublishValidation" in 4.635042ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onWorkspaceListingStatusChanged"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onWorkspaceListingStatusChanged" in 4.680334ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onListingWrittenAssignCodes"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onListingWrittenAssignCodes" in 28.718125ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onListingWrittenSearchName"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onListingWrittenSearchName" in 3.829708ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-salesListingToConsole"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-salesListingToConsole" in 3.216917ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onWorkspaceListingPublishValidation"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onWorkspaceListingPublishValidation" in 3.519166ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-salesActivatedToConsole"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-salesActivatedToConsole" in 2.898417ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onUserProfileWrittenSearchName"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onUserProfileWrittenSearchName" in 2.397541ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onUserFavoritesChanged"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onUserFavoritesChanged" in 2.190792ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onWorkspaceListingStatusChanged"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onWorkspaceListingStatusChanged" in 4.491542ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onListingWrittenAssignCodes"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onListingWrittenAssignCodes" in 34.387291ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onListingWrittenSearchName"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onListingWrittenSearchName" in 3.809208ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-salesListingToConsole"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-salesListingToConsole" in 3.571583ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onWorkspaceListingPublishValidation"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onWorkspaceListingPublishValidation" in 3.7935ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-assignInitialRole"
+[90m> [39m {"verifications":{"app":"MISSING","auth":"MISSING"},"logging.googleapis.com/labels":{"firebase-log-type":"callable-request-verification"},"severity":"DEBUG","message":"Callable request verification passed"}
+[90m> [39m {"fn":"assignInitialRole","uid":null,"severity":"WARNING","message":"app_check_unverified"}
+[36m[1mi  functions:[22m[39m Finished "europe-west1-assignInitialRole" in 20.763417ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-sendPasswordResetLink"
+[90m> [39m {"verifications":{"app":"MISSING","auth":"MISSING"},"logging.googleapis.com/labels":{"firebase-log-type":"callable-request-verification"},"severity":"DEBUG","message":"Callable request verification passed"}
+[90m> [39m {"fn":"sendPasswordResetLink","uid":null,"severity":"WARNING","message":"app_check_unverified"}
+[36m[1mi  functions:[22m[39m Finished "europe-west1-sendPasswordResetLink" in 12.342ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-assignInitialRole"
+[90m> [39m {"verifications":{"app":"VALID","auth":"VALID"},"logging.googleapis.com/labels":{"firebase-log-type":"callable-request-verification"},"severity":"DEBUG","message":"Callable request verification passed"}
+[90m> [39m {"fn":"assignInitialRole","severity":"INFO","message":"app_check_verified"}
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-salesActivatedToConsole"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-assignInitialRole" in 8523.297209ms
+[36m[1mi  functions:[22m[39m Finished "europe-west1-salesActivatedToConsole" in 2590.115084ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onUserProfileWrittenSearchName"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onUserProfileWrittenSearchName" in 701.70725ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onUserFavoritesChanged"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onUserFavoritesChanged" in 579.718208ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-salesActivatedToConsole"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-salesActivatedToConsole" in 42.734167ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onUserProfileWrittenSearchName"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onUserProfileWrittenSearchName" in 102.118ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onUserFavoritesChanged"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onUserFavoritesChanged" in 52.959292ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-salesActivatedToConsole"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-salesActivatedToConsole" in 19.892042ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onUserProfileWrittenSearchName"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onUserProfileWrittenSearchName" in 10.018458ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onUserFavoritesChanged"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onUserFavoritesChanged" in 24.329125ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-salesActivatedToConsole"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-salesActivatedToConsole" in 13.111584ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onUserProfileWrittenSearchName"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onUserProfileWrittenSearchName" in 13.477875ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onUserFavoritesChanged"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onUserFavoritesChanged" in 50.5175ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-recordClientAuditLog"
+[90m> [39m {"verifications":{"app":"VALID","auth":"VALID"},"logging.googleapis.com/labels":{"firebase-log-type":"callable-request-verification"},"severity":"DEBUG","message":"Callable request verification passed"}
+[90m> [39m {"fn":"recordClientAuditLog","severity":"INFO","message":"app_check_verified"}
+[36m[1mi  functions:[22m[39m Finished "europe-west1-recordClientAuditLog" in 504.033ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onWorkspaceListingStatusChanged"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onWorkspaceListingStatusChanged" in 635.669291ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onListingWrittenAssignCodes"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onListingWrittenAssignCodes" in 725.566125ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onListingWrittenSearchName"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onListingWrittenSearchName" in 466.985916ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-salesListingToConsole"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-salesListingToConsole" in 498.762125ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onWorkspaceListingPublishValidation"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onWorkspaceListingPublishValidation" in 817.246208ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onBookingCreatedAssignCode"
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-incentiveProgram"
+[90m> [39m {"verifications":{"app":"VALID","auth":"VALID"},"logging.googleapis.com/labels":{"firebase-log-type":"callable-request-verification"},"severity":"DEBUG","message":"Callable request verification passed"}
+[90m> [39m {"fn":"incentiveProgram","severity":"INFO","message":"app_check_verified"}
+[36m[1mi  functions:[22m[39m Finished "europe-west1-incentiveProgram" in 1043.268834ms
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onBookingCreatedAssignCode" in 1157.350625ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onBookingAcceptConflictGuard"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onBookingAcceptConflictGuard" in 17.157083ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onBookingOccupancySync"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onBookingOccupancySync" in 349.566375ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onBookingRequestCreated"
+[90m> [39m {"severity":"INFO","message":"sendPushToUser: no device token on file for host-en, stored in-app only"}
+[90m> [39m {"to":"h***@phone.test","subject":"New booking request — Hamra Clinic","id":"2cXm0TTiR0sR2BsgFF9V","severity":"INFO","message":"email_queued"}
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onBookingRequestCreated" in 663.377792ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onBookingPaymentAcknowledged"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onBookingPaymentAcknowledged" in 13.789583ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onBookingAcceptConflictGuard"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onBookingAcceptConflictGuard" in 7.256708ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onBookingOccupancySync"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onBookingOccupancySync" in 85.597708ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-onBookingRequestStatusChanged"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-onBookingRequestStatusChanged" in 66.612458ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-claimAgentCode"
+[90m> [39m {"verifications":{"app":"VALID","auth":"VALID"},"logging.googleapis.com/labels":{"firebase-log-type":"callable-request-verification"},"severity":"DEBUG","message":"Callable request verification passed"}
+[90m> [39m {"fn":"claimAgentCode","severity":"INFO","message":"app_check_verified"}
+[36m[1mi  functions:[22m[39m Finished "europe-west1-claimAgentCode" in 612.093208ms

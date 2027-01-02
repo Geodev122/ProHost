@@ -1,0 +1,94 @@
+Attributes: Application, 0x115c361c0, pid: 11845, label: 'ProHost'
+Element subtree:
+ →Application, 0x115c361c0, pid: 11845, label: 'ProHost'
+    Window (Main), 0x115c37200, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x115c35f40, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x115c34b40, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x115c348c0, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x115c34dc0, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x115c35e00, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x115c37ac0, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x115c34a00, {{0.0, 0.0}, {402.0, 874.0}}
+                ScrollView, 0x115c34000, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x115c34280, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x115c352c0, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x115c35b80, {{0.0, 0.0}, {402.0, 126.0}}
+                      Image, 0x115c36a80, {{20.0, 77.0}, {34.0, 34.0}}, label: 'ProHost Logo'
+                      StaticText, 0x115c37840, {{62.0, 77.7}, {59.7, 18.7}}, label: 'ProHost'
+                      Button, 0x115c36d00, {{346.0, 70.0}, {48.0, 48.0}}, identifier: 'top_bar_notifications_button', label: 'Notifications'
+                        Image, 0x115c36f80, {{358.0, 82.0}, {24.0, 24.0}}, label: 'Notifications'
+                      Other, 0x115c36080, {{0.0, 0.0}, {402.0, 874.0}}
+                      StaticText, 0x115c34f00, {{62.0, 96.3}, {39.7, 14.0}}, label: 'Profile'
+                      Other, 0x115c366c0, {{0.0, 126.0}, {402.0, 714.0}}
+                      Other, 0x115c35900, {{0.0, 126.0}, {402.0, 626.0}}, identifier: 'specialist_profile_screen'
+                      Other, 0x115c36bc0, {{12.0, 660.0}, {378.0, 92.0}}
+                      Other, 0x115c370c0, {{16.0, 142.0}, {370.0, 518.0}}
+                        StaticText, 0x115c37980, {{104.0, 154.0}, {100.0, 24.7}}, label: 'Rima Guest'
+                        Other, 0x115c34c80, {{16.0, 142.0}, {370.0, 226.0}}
+                        Other, 0x115c36800, {{32.0, 154.0}, {338.0, 202.0}}
+                        Image, 0x115c36300, {{212.0, 157.3}, {18.0, 18.0}}, label: 'Verified Member'
+                        Other, 0x115c375c0, {{32.0, 155.7}, {56.0, 56.0}}
+                        Other, 0x115c35540, {{66.0, 189.7}, {22.0, 22.0}}
+                        Image, 0x115c36440, {{70.7, 194.3}, {13.0, 13.0}}, label: 'Verified'
+                        StaticText, 0x115c37700, {{104.0, 178.7}, {62.3, 16.3}}, label: 'Specialist'
+                        StaticText, 0x115c357c0, {{104.0, 199.0}, {111.7, 14.0}}, label: 'pro-en@phone.test'
+                        StaticText, 0x115c36e40, {{50.0, 238.0}, {35.0, 14.0}}, label: 'Beirut'
+                        StaticText, 0x115c35400, {{225.0, 238.0}, {81.0, 14.0}}, label: 'ID: U-1AJW48'
+                        Other, 0x115c36940, {{32.0, 264.0}, {338.0, 32.0}}
+                        StaticText, 0x115c34140, {{68.0, 272.3}, {202.0, 15.3}}, label: '1 request awaiting host response.'
+                        Button, 0x115c37e80, {{32.0, 308.0}, {165.0, 48.0}}, label: 'Find Space'
+                          StaticText, 0x115c343c0, {{95.0, 325.0}, {63.3, 14.0}}, label: 'Find Space'
+                        Button, 0x115c37480, {{205.0, 308.0}, {165.0, 48.0}}, label: 'View Rentals'
+                          StaticText, 0x115c34640, {{262.3, 325.0}, {74.3, 14.0}}, label: 'View Rentals'
+                        Button, 0x115c37d40, {{16.0, 410.0}, {370.0, 58.3}}, label: 'Become a Pro Host, List your space and receive booking requests'
+                          StaticText, 0x115c34780, {{68.0, 426.0}, {122.7, 16.3}}, label: 'Become a Pro Host'
+                          StaticText, 0x115c37340, {{68.0, 442.3}, {264.0, 14.0}}, label: 'List your space and receive booking requests'
+                        Other, 0x115c37c00, {{30.0, 400.0}, {158.3, 18.0}}
+                        StaticText, 0x115c35680, {{53.0, 402.0}, {127.3, 14.0}}, label: 'FOR SPACE OWNERS'
+                        Other, 0x115c34500, {{16.0, 484.3}, {370.0, 175.7}}
+                        StaticText, 0x115c35cc0, {{58.0, 503.3}, {271.3, 16.3}}, label: 'Your requests'
+                        Other, 0x115c36580, {{329.3, 500.3}, {40.7, 22.0}}
+                        StaticText, 0x105a835c0, {{354.3, 504.3}, {7.7, 14.0}}, label: '1'
+                        StaticText, 0x105a83840, {{32.0, 537.3}, {218.0, 16.3}}, label: 'Hamra Clinic'
+                        Other, 0x105a83e80, {{258.0, 534.3}, {112.0, 22.0}}
+                        StaticText, 0x105a83980, {{283.0, 538.3}, {79.0, 14.0}}, label: 'Pending Host'
+                        StaticText, 0x105a830c0, {{32.0, 560.3}, {5.0, 14.0}}, label: '•'
+                        StaticText, 0x105a83200, {{45.0, 560.3}, {222.3, 14.0}}, label: 'Mon 15 Feb · Morning (⁦08:00 – 12:00⁩)'
+                        StaticText, 0x105a83340, {{32.0, 578.3}, {71.3, 14.0}}, label: '1 shift · ⁦$40⁩'
+                        Button, 0x105a83700, {{32.0, 596.3}, {165.0, 48.0}}, label: 'WhatsApp Host'
+                          StaticText, 0x105a83d40, {{79.0, 613.3}, {89.0, 14.0}}, label: 'WhatsApp Host'
+                        Button, 0x105a83480, {{205.0, 596.3}, {165.0, 48.0}}, label: 'View request'
+                          StaticText, 0x105a82f80, {{241.0, 613.3}, {75.3, 14.0}}, label: 'View request'
+                        StaticText, 0x105a83ac0, {{54.0, 705.3}, {36.3, 14.0}}, label: 'v1.0.0'
+                        Button, 0x117285180, {{270.0, 692.3}, {104.0, 40.0}}
+                        Other, 0x117285040, {{32.0, 776.3}, {338.0, 40.0}}
+                        Button, 0x117284dc0, {{32.0, 824.3}, {158.3, 40.0}}
+                        Other, 0x117286300, {{32.0, 916.3}, {338.0, 40.0}}
+                        Switch, 0x117285e00, {{32.0, 960.3}, {338.0, 128.0}}, Selected
+                        Other, 0x117285a40, {{32.0, 1136.3}, {338.0, 40.0}}
+                        Switch, 0x117285f40, {{302.0, 1200.3}, {52.0, 32.0}}
+                        Other, 0x1172843c0, {{32.0, 1180.3}, {338.0, 108.0}}
+                      Other, 0x117284640, {{24.0, 672.0}, {354.0, 68.0}}
+                      StaticText, 0x117284a00, {{40.0, 689.0}, {322.0, 36.7}}, label: 'ProHost v1.0.0. Updates come through the App Store.'
+                      Other, 0x117287d40, {{16.0, 764.0}, {370.0, 64.0}}
+                      Other, 0x117287340, {{16.0, 764.0}, {370.0, 64.0}}, identifier: 'bottom_navigation_bar'
+                      Button, 0x1172870c0, {{34.3, 772.0}, {48.0, 48.0}}, identifier: 'nav_item_search_map', label: 'Explore'
+                        Image, 0x117287700, {{47.3, 785.0}, {22.0, 22.0}}, label: 'Explore'
+                      Button, 0x117285900, {{91.3, 772.0}, {48.0, 48.0}}, identifier: 'nav_item_my_favorites', label: 'Saved'
+                        Image, 0x117284f00, {{104.3, 785.0}, {22.0, 22.0}}, label: 'Saved'
+                      Button, 0x1172857c0, {{148.7, 772.0}, {48.0, 48.0}}, identifier: 'nav_item_pro_rentals', label: 'My Rentals'
+                        Image, 0x117285cc0, {{161.7, 785.0}, {22.0, 22.0}}, label: 'My Rentals'
+                      Button, 0x117287e80, {{207.0, 772.0}, {108.7, 48.0}}, identifier: 'nav_item_pro_profile', label: 'Profile', Selected
+                        StaticText, 0x117284780, {{253.0, 786.7}, {46.7, 19.0}}, label: 'Profile'
+                      Button, 0x117287840, {{322.7, 772.0}, {48.0, 48.0}}, label: 'Hide navigation'
+                        Image, 0x117287c00, {{334.7, 784.0}, {24.0, 24.0}}, label: 'Hide navigation'
+    Window, 0x117287ac0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x117284500, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x117287980, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x115c361c0, pid: 11845, label: 'ProHost'
+Query chain:
+ →Find: Application 'app.geonajjar.prohost'
+  Output: {
+    Application, 0x117284140, pid: 11845, label: 'ProHost'
+  }
