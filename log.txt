@@ -1,0 +1,13 @@
+off /: past the edge already, without the section: {"320":0,"360":0,"390":0}
+off /ar: past the edge already, without the section: {"320":24,"360":0,"390":0}
+on / 390px: section 434px, app headline at 612px
+on /ar 390px: section 425px, app headline at 607px
+on / 1440px: section 379px, app headline at 588px
+on /: 25 links checked
+on /ar 1440px: section 358px, app headline at 612px
+on /ar: 25 links checked
+quick /ar: ok to read
+quick / (program off): ok to read
+quick /: ok to read
+
+home-top: OK
