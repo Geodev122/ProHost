@@ -79,20 +79,13 @@ object TutorialData {
 
     val VARIANTS = listOf("light", "ar")
 
-    val SCREENS = listOf(
-        // Video 1: sign-in to a published listing
-        "auth_welcome", "auth_providers_create", "registration_2", "profile", "premium", "premium_tiles",
-        "requirements_host", "pro_host_welcome", "owner_hub_empty", "listing_wizard_1", "listing_wizard_2",
-        "listing_wizard_3_empty", "listing_division_sheet", "listing_wizard_3", "publish_success",
-        // Video 2: requests, availability, price, progress, revenue
-        "notifications", "drawer_host", "renting_requests", "request_detail", "accept_booking", "reject_request",
-        "owner_hub", "manage_listing", "manage_availability", "listing_edit", "change_price", "change_price_slots",
-        "change_price_new", "change_price_impact", "renting_progress", "owner_analytics", "owner_analytics_yield"
-    )
+    /** This branch only (claude/store-pictures): the pages of the Google Play pictures. */
+    val SCREENS = listOf("store_1_explore", "store_2_place", "store_3_times", "store_4_rentals", "store_5_places", "store_6_requests", "store_7_manage", "store_8_numbers")
 
     /** Rendered as a Specialist (before the upgrade); every other screen as the Pro Host. */
     private val SPECIALIST_SCREENS = setOf(
-        "auth_welcome", "auth_providers_create", "registration_2", "profile", "premium", "premium_tiles", "requirements_host"
+        "auth_welcome", "auth_providers_create", "registration_2", "profile", "premium", "premium_tiles", "requirements_host",
+        "store_1_explore", "store_2_place", "store_3_times", "store_4_rentals"
     )
 
     /** A text field in a dialog, or a Snackbar that a frame clock would dismiss: rendered on the manual clock. */
@@ -137,8 +130,58 @@ object TutorialData {
             category = "BOOKING_REQUEST", targetTab = "owner_requests", bookingId = pending.id, spaceId = pending.spaceId
         )
 
+        // --- store pictures: made-up places and people, the website's own photos (public/img, read from design.photoDir) ---
+        private val days = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
+        private fun photo(name: String) = "https://images.unsplash.com/$name"
+        private fun price(type: com.example.data.model.RentalStrategyType, usd: Double) = com.example.ui.util.QuickPrice.apply(
+            com.example.data.model.RentalPricingConfig(type), usd, days, "08:00", "20:00",
+            java.time.LocalDate.now().let { kotlinx.datetime.LocalDate(it.year, it.monthValue, it.dayOfMonth) })
+        private fun room(n: Int, name: String, type: com.example.data.model.Level2Type, img: String, strategy: com.example.data.model.RentalStrategyType, usd: Double, fits: Int) =
+            com.example.data.model.Subdivision(id = "R$n", name = name, type = type, imageUrls = listOf(photo(img)),
+                amenities = listOf("High-Speed Wi-Fi", "Natural Lighting"), pricing = price(strategy, usd), capacity = fits)
+        private fun place(id: String, title: String, type: com.example.data.model.SpaceType, area: String, verified: Boolean, owner: String, rooms: List<com.example.data.model.Subdivision>) =
+            mockSpace1.copy(
+                id = id, title = title, description = "", spaceType = type, district = area, city = t("Beirut", "بيروت"), cityEn = "Beirut", country = t("Lebanon", "لبنان"),
+                streetAddress = "", floorInfo = "", isShared = false, complementarySpecialties = emptyList(), residentPractitioners = emptyList(), equipment = emptyList(),
+                essentialFacilities = listOf("High-Speed Fiber Wi-Fi", "Client Accessibility / Elevator"), pricing = rooms.first().pricing, subdivisions = rooms,
+                schedule = com.example.data.model.SpaceOperatingSchedule(openingHour = "08:00", closingHour = "20:00", operatingDays = days),
+                ownerId = owner, ownerName = if (owner == "OWNER-01") t("Maya Haddad", "مايا حداد") else t("Rami Khalil", "رامي خليل"), ownerEmail = "host@example.com", ownerPhone = "+96170000001",
+                isVerified = verified, imageUrls = rooms.flatMap { it.imageUrls }
+            )
+        private val shift = com.example.data.model.RentalStrategyType.SHIFT_BASED
+        private val hourly = com.example.data.model.RentalStrategyType.HOURLY
+        val clinic = place("ST-1", t("Bright Clinic Rooms", "غرف عيادة مضيئة"), com.example.data.model.SpaceType.POLYCLINIC, t("Hamra", "الحمرا"), true, "OWNER-01", listOf(
+            room(1, t("Consultation room", "غرفة استشارات"), com.example.data.model.Level2Type.OFFICE, "clinic", shift, 35.0, 4),
+            room(2, t("Examination room", "غرفة فحص"), com.example.data.model.Level2Type.ROOMS, "medical", hourly, 15.0, 3)))
+        val therapy = place("ST-2", t("Quiet Therapy Rooms", "غرف علاج هادئة"), com.example.data.model.SpaceType.CENTER, t("Achrafieh", "الأشرفية"), true, "OWNER-01", listOf(
+            room(3, t("Therapy room", "غرفة علاج"), com.example.data.model.Level2Type.ROOMS, "therapy", hourly, 18.0, 3)))
+        val offices = place("ST-3", t("Garden Offices", "مكاتب الحديقة"), com.example.data.model.SpaceType.COWORKING_SPACE, t("Badaro", "بدارو"), false, "OWNER-02", listOf(
+            room(4, t("Meeting room", "قاعة اجتماعات"), com.example.data.model.Level2Type.CONFERENCE_ROOM, "meeting", hourly, 25.0, 10)))
+        val store = listOf(clinic, therapy, offices)
+
+        private fun inDays(n: Long) = java.time.LocalDate.now().plusDays(n).toString()
+        private fun stay(id: String, p: SpaceListing, r: Int, who: String, name: String, inDays: Long, from: String, to: String, usd: Double, status: BookingRequestStatus) = mockBooking1.copy(
+            id = id, spaceId = p.id, spaceTitle = p.title, spaceDistrict = p.district, ownerId = p.ownerId, ownerName = p.ownerName, ownerPhone = p.ownerPhone,
+            practitionerId = who, practitionerName = name, practitionerEmail = "member@example.com", practitionerPhone = "+96170000002", practitionerSpecialty = t("Psychologist", "معالج نفسي"),
+            formula = com.example.data.model.RentalFormula(
+                type = if (p.subdivisions[r].pricing.strategyType == hourly) com.example.data.model.RentalFormulaType.HOURLY else com.example.data.model.RentalFormulaType.SHIFT,
+                rateUsd = usd, scheduleDescription = "", startHour = from, endHour = to, daysOfWeek = emptyList()),
+            startDate = inDays(inDays), selectedCalendarDates = listOf(inDays(inDays)), selectedStartHour = from, selectedEndHour = to,
+            selectedDateTimeRange = "${inDays(inDays)} ($from - $to)", durationMonths = 1, totalAmountUsd = usd, status = status,
+            subdivisionId = p.subdivisions[r].id, subdivisionName = p.subdivisions[r].name
+        )
+        private val karim = t("Karim Saleh", "كريم صالح")
+        private val lina = t("Lina Nassar", "لينا نصار")
+        val stays = listOf(
+            stay("BK-1", therapy, 0, "uid-design", karim, 6, "10:00", "12:00", 36.0, BookingRequestStatus.ACCEPTED),
+            stay("BK-2", clinic, 0, "uid-design", karim, 9, "08:00", "12:00", 35.0, BookingRequestStatus.ACCEPTED),
+            stay("BK-3", clinic, 1, "DR-9", lina, 12, "14:00", "16:00", 30.0, BookingRequestStatus.PENDING),
+            stay("BK-4", therapy, 0, "DR-9", lina, 15, "16:00", "18:00", 36.0, BookingRequestStatus.PENDING)
+        )
+
         /** Controls tapped (or scrolled to) before the capture, as in DesignScreenshotTest.TAPS. */
         val taps: Map<String, List<DesignScreenshotTest.Tap>> = mapOf(
+            "store_3_times" to listOf(DesignScreenshotTest.Tap.Desc(R.string.next_month), DesignScreenshotTest.Tap.Literal("14")),
             "listing_wizard_2" to listOf(DesignScreenshotTest.Tap.Res(R.string.more_details)),
             "listing_wizard_3" to listOf(DesignScreenshotTest.Tap.Res(R.string.next)),
             "listing_wizard_3_empty" to listOf(DesignScreenshotTest.Tap.Res(R.string.next)),
@@ -162,6 +205,16 @@ object TutorialData {
     fun viewModel(screen: String, sample: Sample): ProHostViewModel {
         val host = screen !in SPECIALIST_SCREENS
         val repository = hermeticRepository()
+        if (screen.startsWith("store_")) {
+            repository.replaceSpacesForTest(sample.store)
+            runBlocking {
+                repository.login(uid = if (host) "OWNER-01" else "uid-design", email = "member@example.com", verifiedRole = if (host) UserRole.PRO_HOST else UserRole.SPECIALIST)
+                repository.toggleSavedSpace(sample.therapy.id)
+            }
+            repository._bookingRequests.value = if (host) sample.stays else sample.stays.take(2)
+            repository._hasLoadedBookingsOnce.value = true
+            return ProHostViewModel(repository)
+        }
         repository.replaceSpacesForTest(if (host) sample.spaces else emptyList())
         runBlocking {
             repository.login(
@@ -182,6 +235,34 @@ object TutorialData {
         ProHostTheme {
             val user by vm.currentUser.collectAsState()
             when (screen) {
+                "store_1_explore" -> Shell(UserRole.SPECIALIST, com.example.ui.navigation.AppNavTab.SearchMap, null) {
+                    com.example.ui.screens.DiscoveryScreenContent(
+                        spaces = sample.store, filterState = com.example.ui.state.DiscoveryFilterState(), savedSpaceIds = listOf(sample.therapy.id),
+                        isMapView = false, showFilterSheet = false, onSearchQueryChange = {}, onToggleMapView = {}, onSetFilterSheetVisible = {}, onSelectCategories = {},
+                        onSelectDivisionTypes = {}, onSelectStrategies = {}, onPriceRangeChange = {}, onToggleVerifiedOnly = {}, onToggleSavedSpace = {}, onResetFilters = {},
+                        onSelectSpace = { _, _ -> }, onQuickWhatsApp = { _, _ -> }, showBrand = true
+                    )
+                }
+                "store_2_place", "store_3_times" -> Shell(null, null, null) {
+                    com.example.ui.screens.SpaceDetailsScreenContent(
+                        space = sample.clinic, viewModel = vm, acceptedBookings = emptyList(), myRequestsForThisSpace = emptyList(), currentUserRole = UserRole.SPECIALIST,
+                        onWhatsAppClick = {}, onShareClick = {}, openAvailability = screen == "store_3_times", onBack = {}
+                    )
+                }
+                "store_4_rentals" -> Shell(UserRole.SPECIALIST, com.example.ui.navigation.AppNavTab.ProfessionalRentals, stringResource(R.string.push_action_my_rentals)) {
+                    com.example.ui.screens.MyBookingsScreen(viewModel = vm, onNavigateToDiscovery = {}, onSelectSpace = {})
+                }
+                "store_5_places" -> Shell(UserRole.PRO_HOST, com.example.ui.navigation.AppNavTab.ManageListings, stringResource(R.string.my_listings)) {
+                    OwnerHubScreenContent(
+                        ownerSpaces = sample.store.take(2), allBookingRequests = sample.stays, currentPlanId = mockPlanId,
+                        ownerPackageExpiryMillis = System.currentTimeMillis() + 240 * 86400000L, onSelectSpace = {}, onManageSpace = {}, onOpenRenewal = {}, onOpenCreateListing = {}, onOpenPackageSelection = {}
+                    )
+                }
+                "store_6_requests" -> Shell(UserRole.PRO_HOST, com.example.ui.navigation.AppNavTab.OwnerRentalRequests, stringResource(R.string.renting_requests)) {
+                    OwnerRentalRequestsScreenContent(incomingRequests = sample.stays, spaces = sample.store, viewModel = vm)
+                }
+                "store_7_manage" -> Shell(null, null, null) { ManageListingScreen(space = sample.clinic, viewModel = vm, onBack = {}) }
+                "store_8_numbers" -> Shell(UserRole.PRO_HOST, null, null) { OwnerAnalyticsScreen(viewModel = vm) }
                 "auth_welcome" -> LoginAuthScreen(onLoginSuccess = {}, authViewModel = AuthViewModel(vm.repository))
                 "auth_providers_create" -> LoginAuthScreen(onLoginSuccess = {}, authViewModel = AuthViewModel(vm.repository),
                     initialStepName = "PROVIDERS", initialIntentName = "CREATE")
@@ -248,6 +329,25 @@ object TutorialData {
                 )
                 "owner_analytics", "owner_analytics_yield" -> OwnerAnalyticsScreen(viewModel = vm)
             }
+        }
+    }
+
+    /** The app's own frame around a page: room for the status bar, the top bar and, on a phone, the bottom tabs. */
+    @Composable
+    private fun Shell(role: UserRole?, tab: com.example.ui.navigation.AppNavTab?, title: String?, content: @Composable () -> Unit) {
+        val phone = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 600
+        Box(Modifier.fillMaxSize().proHostScreenBackground()) {
+            Column(Modifier.fillMaxSize()) {
+                androidx.compose.foundation.layout.Spacer(Modifier.height(32.dp))
+                if (title != null && role != null) com.example.ui.components.ProHostTopAppBar(
+                    currentRole = role, unreadAlertCount = if (role == UserRole.PRO_HOST) 2 else 0, onMenuClick = {}, onAlertsClick = {}, pageTitle = title, showMenu = role == UserRole.PRO_HOST
+                )
+                Box(Modifier.weight(1f)) { content() }
+            }
+            if (phone && role != null && tab != null) com.example.ui.components.ProHostBottomNavBar(
+                tabs = com.example.ui.navigation.bottomTabsFor(role), activeTabId = tab.id, onTabSelected = {}, highlightWithSecondary = role == UserRole.PRO_HOST,
+                modifier = Modifier.align(Alignment.BottomCenter), onExpandChange = {}
+            )
         }
     }
 

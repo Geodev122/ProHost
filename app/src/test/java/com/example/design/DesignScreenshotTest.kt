@@ -635,7 +635,8 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
         /** -PdesignTablet=true renders the tablet set only; otherwise the phone set only (the Parity Gate's). */
         val tabletRun: Boolean get() = System.getProperty("design.tablet") == "true"
         fun tabletParams(variants: List<String>): List<Array<Any>> =
-            if (!tabletRun || TutorialData.enabled) emptyList()
+            if (!tabletRun) emptyList()
+            else if (TutorialData.enabled) TutorialData.SCREENS.flatMap { s -> variants.map { v -> arrayOf<Any>(s, v) } }
             else (SCREENS + OVERLAYS).flatMap { s -> variants.map { v -> arrayOf<Any>(s, v) } }
         /**
          * Overlays rendered on their own that size themselves on a tablet: Material sheets (at most 640 dp wide) and dialogs at the
@@ -648,6 +649,10 @@ open class DesignScreenshotTest(private val screen: String, private val variant:
         )
         /** Pages that are a tab (or open over one) and so sit beside the rail on a tablet: the role whose tabs show, and the tab. */
         val TABLET_TABS: Map<String, Pair<UserRole, com.example.ui.navigation.AppNavTab>> = mapOf(
+            "store_1_explore" to (UserRole.SPECIALIST to com.example.ui.navigation.AppNavTab.SearchMap),
+            "store_4_rentals" to (UserRole.SPECIALIST to com.example.ui.navigation.AppNavTab.ProfessionalRentals),
+            "store_5_places" to (UserRole.PRO_HOST to com.example.ui.navigation.AppNavTab.ManageListings),
+            "store_6_requests" to (UserRole.PRO_HOST to com.example.ui.navigation.AppNavTab.OwnerRentalRequests),
             "explore_list" to (UserRole.SPECIALIST to com.example.ui.navigation.AppNavTab.SearchMap),
             "explore_map" to (UserRole.SPECIALIST to com.example.ui.navigation.AppNavTab.SearchMap),
             "filters" to (UserRole.SPECIALIST to com.example.ui.navigation.AppNavTab.SearchMap),

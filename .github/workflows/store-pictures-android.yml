@@ -1,0 +1,97 @@
+name: Store pictures for Android
+
+# This branch only (claude/store-pictures): the real pages of the one update with made-up places and people (TutorialData.kt), phone and
+# tablet, English and Arabic, for the Google Play pictures. Kept under refs/design-shots/store-pictures-android; uploaded to no store.
+on:
+  push:
+    branches: [claude/store-pictures]
+    paths: [".github/workflows/store-pictures-android.yml", "app/src/test/java/com/example/design/**"]
+
+# contents: write only to store the PNGs as a commit under refs/design-shots/ (not a branch), so the images can be
+# read through the GitHub API (git trees/blobs) where artifact downloads aren't reachable.
+permissions:
+  contents: write
+
+concurrency:
+  group: store-pictures-android
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    name: Render design screenshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.7.1"
+
+      - name: Generate Debug Keystore
+        run: |
+          keytool -genkey -v -keystore debug.keystore -storepass android \
+            -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 \
+            -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+
+      - name: Cache Robolectric's android-all jars (every shard downloaded them from Maven Central at once and got throttled)
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-android-all-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: robolectric-android-all-
+      - name: Install libfaketime (renders run at the golden's capture date; see app/build.gradle.kts)
+        run: bash scripts/migration/install_faketime.sh && mkdir -p app/build/design-photos && cp public/img/*.jpg app/build/design-photos/
+      - name: Warm up Robolectric at the real time (downloads android-all; the frozen clock rejects newer TLS certificates)
+        run: |
+          # Seven jobs download at once (Maven Central 429s, Robolectric jar fetches): any warm-up failure is retried twice before failing.
+          for attempt in 1 2 3; do
+            if gradle :app:testDebugUnitTest -Proborazzi.test.record=true --tests "com.example.design.*" -PdesignOnly=splash -PdesignRealTime=1 $([ "$attempt" -ge 3 ] && echo -ProbolectricMirror=1) --no-build-cache --no-daemon -q > gradle-warmup.log 2>&1; then break; fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "::warning title=warm-up::warm-up failed (attempt $attempt): $(grep -m1 -E "status code|Could not|FAILED|Exception" gradle-warmup.log | cut -c1-150), retrying in $((attempt * 30)) s"; sleep $((attempt * 30)); continue
+            fi
+            echo "::error title=warm-up::Robolectric warm-up failed: $(grep -h -m1 -oE '(Exception|Error)[^<]{0,200}' app/build/test-results/testDebugUnitTest/TEST-*.xml 2>/dev/null | head -1)"; tail -40 gradle-warmup.log; exit 1
+          done
+          rm -rf app/build/design-shots
+          # The frozen-clock render runs Robolectric offline from these jars, so it never opens a TLS connection.
+          mkdir -p app/build/robolectric-deps
+          find ~/.m2/repository/org/robolectric -name 'android-all*.jar' -exec cp {} app/build/robolectric-deps/ \;
+          ls app/build/robolectric-deps | grep -q . || { echo "::error title=warm-up::no android-all jar found after the warm-up"; exit 1; }
+          echo "::notice title=robolectric-deps::$(ls app/build/robolectric-deps | tr '\n' ' ')"
+      - name: Record screenshots
+        run: |
+          set -o pipefail
+          for tablet in "" true; do
+            gradle :app:testDebugUnitTest -Proborazzi.test.record=true --tests "com.example.design.*" -PdesignData=tutorial -PdesignTablet="$tablet" -PdesignRealTime=1 --no-build-cache --no-daemon --stacktrace 2>&1 | tee -a gradle.log
+          done
+
+      # Logs aren't readable from every client; surface compile errors as annotations instead.
+      - name: Report compile errors
+        if: failure()
+        run: |
+          grep -iE "^e: |error|FAILED|aapt" gradle.log | head -40 | while IFS= read -r line; do echo "::error title=build::${line}"; done
+
+      - name: Store screenshots as a git commit (refs/design-shots/<branch>)
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          [ -d app/build/design-shots ] || exit 0
+          cd app/build/design-shots
+          git init -q
+          git add -A
+          git -c user.name="design-shots" -c user.email="design-shots@users.noreply.github.com" \
+            commit -q -m "Design screenshots for ${GITHUB_SHA}"
+          name=store-pictures-android
+          ref="refs/design-shots/${name}"
+          git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${ref}"
+          echo "::notice title=design-shots::$(git rev-parse HEAD) ${ref} for ${GITHUB_SHA}"
+
