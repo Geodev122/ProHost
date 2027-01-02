@@ -27,7 +27,7 @@ Data collected, all **linked to the user** unless noted. Tracking = **No** (no d
 | Purchases | Purchase history | App functionality | App Store transaction ids and status |
 | Location | Precise location, Coarse location | App functionality | Optional; only when the user taps "Locate me"; approximate while the map is open |
 | Usage data | Product interaction | Analytics | Only if the user chooses Allow; mark as optional |
-| Diagnostics | Crash data, Performance data | App functionality | Crashlytics; **not linked** to identity |
+| Diagnostics | Crash data, Performance data; Other diagnostic data from the release that records app health | App functionality | Crashlytics, and our own record of which functions worked or failed; **not linked** to identity |
 Also answer for the third-party SDKs: Firebase (Auth, Firestore, Functions, Messaging, Storage, App Check, Crashlytics, Analytics) and Google Maps SDK. Their own privacy manifests ship with the SDKs.
 Not collected: financial info (cards), health and fitness, contacts, browsing history, search history outside analytics, advertising data.
 

@@ -4,6 +4,7 @@ import FirebaseFirestore
 import FirebaseFunctions
 import FirebaseStorage
 import Foundation
+import ProHostShared
 
 /// The app's storage bucket, and (debug builds only) the local test server: when a UI test launches the app with
 /// PROHOST_TEST_SERVER set, Firebase is set up for the made-up project "demo-prohost" on that machine's emulators, so the real
@@ -35,7 +36,16 @@ enum TestServer {
         Storage.storage(url: bucket).useEmulator(withHost: host, port: 9199)
         return true
     }
+
+    /// The records part of the UI test: the app ends a few seconds after it opened, in the shared code or outside it.
+    static func crashWhenAsked() {
+        guard host != nil, let kind = ProcessInfo.processInfo.environment["PROHOST_TEST_CRASH"], !kind.isEmpty else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
+            if kind == "shared" { IosPlatform.shared.crashForTest() } else { fatalError("crash for the test") }
+        }
+    }
     #else
+    static func crashWhenAsked() {}
     static var bucket: String { liveBucket }
     #endif
 }

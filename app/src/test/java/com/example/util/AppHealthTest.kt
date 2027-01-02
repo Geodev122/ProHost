@@ -21,6 +21,10 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -110,6 +114,22 @@ class AppHealthTest {
         assertEquals(listOf("payment_reminder", "INTERNAL", "sendPaymentReminder", "space_details", 1), listOf("op", "code", "detail", "screen", "n").map { failure[it] })
         assertEquals("2027-01-02", rows(report, "counts").first()["day"])
         listOf("rima", "Hamra", "example.com").forEach { assertFalse(report.toString().contains(it)) }
+    }
+
+    /** The server's own test reads the same report and keeps every line of it. */
+    @Test fun `the phone sends exactly the report that the server reads`() = runTest {
+        install()
+        AnalyticsTracker.screen("renting_requests")
+        AppHealth.watch(HealthOp.BOOKING_ACCEPT) { true }
+        AppHealth.watch(HealthOp.BOOKING_ACCEPT) { SaveFailures.note("PERMISSION_DENIED"); false }
+        minutes(1)
+        fun plain(v: Any?): JsonElement = when (v) {
+            is Map<*, *> -> JsonObject(v.entries.filter { it.key != "batch" && it.key != "install" }.associate { it.key as String to plain(it.value) })
+            is List<*> -> JsonArray(v.map(::plain))
+            is Number -> JsonPrimitive(v)
+            else -> JsonPrimitive(v as String)
+        }
+        assertEquals(vector().getValue("report"), plain(sent.single()))
     }
 
     @Test fun `what the person stopped or has to change is not a failure of the app`() = runTest {
@@ -254,16 +274,17 @@ class AppHealthTest {
         accepts = true
         repository.login(uid = "host", email = "host@example.com", verifiedRole = UserRole.PRO_HOST)
         install()
+        val asked = BookingRequest.fromFirestoreMap("B", mapOf("spaceId" to "P", "ownerId" to "host", "practitionerId" to "pro", "status" to "PENDING"))
         suspend fun everySave() {
             val place = demoSpaces().first().copy(id = "P", ownerId = "host", status = ListingStatus.DRAFT)
             repository._spaces.value = listOf(place)
-            repository._bookingRequests.value = listOf(BookingRequest(id = "B", spaceId = "P", ownerId = "host", practitionerId = "pro"))
+            repository._bookingRequests.value = listOf(asked)
             repository.saveListingDraft(place)
             repository.addSpaceListing(place)
             repository.updateSpaceListing(place)
             repository.setListingStatus("P", ListingStatus.PAUSED)
             repository.acceptBookingRequest("B")
-            repository._bookingRequests.value = listOf(BookingRequest(id = "B", spaceId = "P", ownerId = "host", practitionerId = "pro"))
+            repository._bookingRequests.value = listOf(asked)
             repository.rejectBookingRequest("B")
             repository.cancelBookingRequest("B")
             listOf(true, false).forEach { host -> listOf(true, false).forEach { paid -> repository.acknowledgePayment("B", asHost = host, paid = paid) } }

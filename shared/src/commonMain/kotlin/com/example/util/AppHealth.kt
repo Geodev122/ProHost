@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlinx.datetime.Instant
+import kotlinx.datetime.LocalDate
 
 /** The functions that are watched. The ids are the contract with the server (`healthRules.ts` OPS, `tests/vectors/app-health.json`). */
 enum class HealthOp(val id: String) {
@@ -365,7 +365,7 @@ object AppHealth {
         }
     }
 
-    private fun dayOf(ms: Long) = Instant.fromEpochMilliseconds(ms).toString().take(10)
+    private fun dayOf(ms: Long) = LocalDate.fromEpochDays(ms.floorDiv(86_400_000L).toInt()).toString()
     private fun randomId() = Ids.uuid().replace("-", "")
 
     private inline fun quietly(block: () -> Unit) {

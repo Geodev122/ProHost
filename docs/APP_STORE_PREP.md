@@ -44,10 +44,12 @@ strings and `apple-app-site-association` live. Next Apple items are on the track
    | Crash Data | App Functionality | No | No |
    | Performance Data | App Functionality | No | No |
 
+   - **To add with the release that records app health (2 Jan 2027, `docs/claude/app-health.md`), not yet published:** Diagnostics →
+     **Other Diagnostic Data**: App Functionality, not linked, not tracking. It makes 14 types. The owner publishes it, just before that release.
    - Never tick Third-Party Advertising, Developer's Advertising or Marketing, Product Personalization or Other Purposes.
    - Leave unticked: Physical Address, Other Contact Info, Health, Fitness, Payment Info, Credit Info, Other Financial Info, Contacts, Emails or
      Text Messages, Audio Data, Gameplay Content, Customer Support, Browsing History, Search History, Advertising Data, Other Usage Data,
-     Other Diagnostic Data, Sensitive Info, Surroundings, Body, Other Data Types.
+     Sensitive Info, Surroundings, Body, Other Data Types.
    - Press **Publish**. Why each answer: `docs/APPLE_DECLARATIONS.md` section 3.
 3. ~~Review contact~~, 4. ~~legal name~~, 5. ~~age 18+~~: given 14 Nov 2026 and applied. Please look once at App Store Connect → ProHost →
    **App Information** → Age Rating and confirm it reads 18+ (Apple's older data field only goes up to 17+).

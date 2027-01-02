@@ -871,6 +871,11 @@ test("app health: a phone's failures are kept without the person, seen by the ad
   }
   nine += DAY; // after everything above, whatever the clock says now
   const mails = async () => (await db.collection("mail").get()).docs.map((d) => d.data()).filter((m) => m.message.subject.startsWith("[ProHost health]"));
+  // A live place without the flags that Explore asks for, as in December 2026: made, completed by the server, then broken by hand.
+  const broken = db.doc("workspace_listings/E2E-HIDDEN");
+  await broken.set({ ownerId: "e2e-health-host", status: "ACTIVE", title: "x" });
+  await waitFor("the creation trigger", async () => typeof (await broken.get()).data().isOwnerSuspended === "boolean");
+  await broken.update({ isOwnerSuspended: require("firebase-admin/firestore").FieldValue.delete() });
   await db.doc("app_config/app_health").set({ mailTo: ["agent@e2e.test"] });
   await healthRound(db, nine);
   let sent = await mails();
@@ -887,4 +892,5 @@ test("app health: a phone's failures are kept without the person, seen by the ad
   await healthRound(db, nine + 3 * DAY);
   sent = await mails();
   assert.equal(sent.filter((m) => m.message.subject.includes("Summary")).length, 4, "three days later, the next summary");
+  await broken.delete();
 });

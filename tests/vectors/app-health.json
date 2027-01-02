@@ -17,5 +17,16 @@
     { "in": "+961 70 123 456", "out": "UNKNOWN" },
     { "in": "Could not save Hamra Clinic for Rima", "out": "UNKNOWN" },
     { "in": "", "out": "UNKNOWN" }
-  ]
+  ],
+  "report": {
+    "phone": { "platform": "android", "app": "1.0.9", "build": "release", "os": "15", "device": "Pixel 9", "lang": "ar" },
+    "counts": [
+      { "day": "2027-01-02", "op": "booking_accept", "outcome": "started", "n": 2 },
+      { "day": "2027-01-02", "op": "booking_accept", "outcome": "ok", "n": 1 },
+      { "day": "2027-01-02", "op": "booking_accept", "outcome": "failed", "n": 1 }
+    ],
+    "failures": [
+      { "op": "booking_accept", "code": "PERMISSION_DENIED", "detail": "", "screen": "renting_requests", "at": 1798891200000, "n": 1 }
+    ]
+  }
 }

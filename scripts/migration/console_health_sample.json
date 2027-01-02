@@ -1,0 +1,308 @@
+{
+ "days": 7,
+ "reports": 214,
+ "phones": 38,
+ "functions": [
+  {
+   "op": "listing_draft",
+   "started": 31,
+   "ok": 25,
+   "failed": 4,
+   "user": 0,
+   "queued": 2,
+   "rate": 86.2,
+   "versions": [
+    {
+     "platform": "android",
+     "app": "1.0.66",
+     "ok": 17,
+     "failed": 0,
+     "rate": 100
+    },
+    {
+     "platform": "android",
+     "app": "1.0.65",
+     "ok": 6,
+     "failed": 4,
+     "rate": 60
+    },
+    {
+     "platform": "ios",
+     "app": "1.0.66",
+     "ok": 2,
+     "failed": 0,
+     "rate": 100
+    }
+   ]
+  },
+  {
+   "op": "booking_accept",
+   "started": 12,
+   "ok": 10,
+   "failed": 1,
+   "user": 0,
+   "queued": 1,
+   "rate": 90.9,
+   "versions": [
+    {
+     "platform": "android",
+     "app": "1.0.66",
+     "ok": 9,
+     "failed": 1,
+     "rate": 90
+    },
+    {
+     "platform": "ios",
+     "app": "1.0.66",
+     "ok": 1,
+     "failed": 0,
+     "rate": 100
+    }
+   ]
+  },
+  {
+   "op": "crash",
+   "started": 0,
+   "ok": 0,
+   "failed": 1,
+   "user": 0,
+   "queued": 0,
+   "rate": 0,
+   "versions": [
+    {
+     "platform": "android",
+     "app": "1.0.65",
+     "ok": 0,
+     "failed": 1,
+     "rate": 0
+    }
+   ]
+  },
+  {
+   "op": "explore_load",
+   "started": 412,
+   "ok": 412,
+   "failed": 0,
+   "user": 0,
+   "queued": 0,
+   "rate": 100,
+   "versions": [
+    {
+     "platform": "android",
+     "app": "1.0.66",
+     "ok": 301,
+     "failed": 0,
+     "rate": 100
+    },
+    {
+     "platform": "ios",
+     "app": "1.0.66",
+     "ok": 111,
+     "failed": 0,
+     "rate": 100
+    }
+   ]
+  },
+  {
+   "op": "sign_in",
+   "started": 64,
+   "ok": 55,
+   "failed": 0,
+   "user": 9,
+   "queued": 0,
+   "rate": 100,
+   "versions": [
+    {
+     "platform": "android",
+     "app": "1.0.66",
+     "ok": 39,
+     "failed": 0,
+     "rate": 100
+    },
+    {
+     "platform": "ios",
+     "app": "1.0.66",
+     "ok": 16,
+     "failed": 0,
+     "rate": 100
+    }
+   ]
+  },
+  {
+   "op": "booking_request",
+   "started": 18,
+   "ok": 15,
+   "failed": 0,
+   "user": 0,
+   "queued": 3,
+   "rate": 100,
+   "versions": [
+    {
+     "platform": "android",
+     "app": "1.0.66",
+     "ok": 11,
+     "failed": 0,
+     "rate": 100
+    },
+    {
+     "platform": "ios",
+     "app": "1.0.66",
+     "ok": 4,
+     "failed": 0,
+     "rate": 100
+    }
+   ]
+  },
+  {
+   "op": "mark_received",
+   "started": 9,
+   "ok": 9,
+   "failed": 0,
+   "user": 0,
+   "queued": 0,
+   "rate": 100,
+   "versions": [
+    {
+     "platform": "android",
+     "app": "1.0.66",
+     "ok": 7,
+     "failed": 0,
+     "rate": 100
+    },
+    {
+     "platform": "ios",
+     "app": "1.0.66",
+     "ok": 2,
+     "failed": 0,
+     "rate": 100
+    }
+   ]
+  },
+  {
+   "op": "plan_activation",
+   "started": 3,
+   "ok": 3,
+   "failed": 0,
+   "user": 0,
+   "queued": 0,
+   "rate": 100,
+   "versions": [
+    {
+     "platform": "android",
+     "app": "1.0.66",
+     "ok": 2,
+     "failed": 0,
+     "rate": 100
+    },
+    {
+     "platform": "ios",
+     "app": "1.0.66",
+     "ok": 1,
+     "failed": 0,
+     "rate": 100
+    }
+   ]
+  }
+ ],
+ "issues": [
+  {
+   "platform": "android",
+   "op": "crash",
+   "detail": "",
+   "code": "NOT_RESPONDING",
+   "total": 1,
+   "sinceAlert": 1,
+   "isNew": true,
+   "versions": [
+    "1.0.65"
+   ],
+   "firstAt": 1798891500000,
+   "lastAt": 1798891500000,
+   "phones": 1
+  },
+  {
+   "platform": "android",
+   "op": "booking_accept",
+   "detail": "",
+   "code": "PERMISSION_DENIED",
+   "total": 1,
+   "sinceAlert": 1,
+   "isNew": true,
+   "versions": [
+    "1.0.66"
+   ],
+   "firstAt": 1798887900000,
+   "lastAt": 1798887900000,
+   "phones": 1
+  },
+  {
+   "platform": "android",
+   "op": "listing_draft",
+   "detail": "",
+   "code": "PERMISSION_DENIED",
+   "total": 4,
+   "sinceAlert": 0,
+   "isNew": false,
+   "versions": [
+    "1.0.65"
+   ],
+   "firstAt": 1798463100000,
+   "lastAt": 1798635900000,
+   "phones": 2
+  }
+ ],
+ "failures": [
+  {
+   "at": 1798891500000,
+   "op": "crash",
+   "code": "NOT_RESPONDING",
+   "detail": "",
+   "screen": "",
+   "n": 1,
+   "platform": "android",
+   "app": "1.0.65",
+   "os": "13",
+   "device": "samsung SM-A536B",
+   "lang": "ar"
+  },
+  {
+   "at": 1798887900000,
+   "op": "booking_accept",
+   "code": "PERMISSION_DENIED",
+   "detail": "",
+   "screen": "owner_requests",
+   "n": 1,
+   "platform": "android",
+   "app": "1.0.66",
+   "os": "15",
+   "device": "Google Pixel 9",
+   "lang": "en"
+  },
+  {
+   "at": 1798635900000,
+   "op": "listing_draft",
+   "code": "PERMISSION_DENIED",
+   "detail": "",
+   "screen": "create_listing",
+   "n": 3,
+   "platform": "android",
+   "app": "1.0.65",
+   "os": "14",
+   "device": "samsung SM-S911B",
+   "lang": "ar"
+  },
+  {
+   "at": 1798549500000,
+   "op": "listing_draft",
+   "code": "PERMISSION_DENIED",
+   "detail": "",
+   "screen": "create_listing",
+   "n": 1,
+   "platform": "android",
+   "app": "1.0.65",
+   "os": "12",
+   "device": "Xiaomi 2201117TG",
+   "lang": "ar"
+  }
+ ]
+}

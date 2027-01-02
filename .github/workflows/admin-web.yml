@@ -14,10 +14,12 @@ on:
       - "build.gradle.kts"
       - "settings.gradle.kts"
       - "scripts/migration/web_smoke.js"
+      - "scripts/migration/console_*"
       - ".github/workflows/admin-web.yml"
 
+# contents: write only to store the picture under refs/design-shots/ (not a branch), as design-screenshots.yml does. Made-up answers only.
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: admin-web-${{ github.ref }}
@@ -68,6 +70,20 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           NODE_PATH="$RUNNER_TEMP/pw/node_modules" node scripts/migration/web_smoke.js adminWeb/build/dist/wasmJs/productionExecutable \
             --expect-title "ProHost Admin" --shot admin-web.png
+      - name: A picture of App health, with made-up answers
+        run: |
+          NODE_PATH="$RUNNER_TEMP/pw/node_modules" node scripts/migration/console_page_shot.js adminWeb/build/dist/wasmJs/productionExecutable \
+            "App health" adminAppHealth scripts/migration/console_health_sample.json console-app-health.jpg "How often each function worked" "Newest first"
+      - name: Store the picture as a git commit (refs/design-shots/console)
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          [ -s console-app-health.jpg ] || exit 0
+          mkdir -p "$RUNNER_TEMP/store" && cp console-app-health.jpg "$RUNNER_TEMP/store/"
+          cd "$RUNNER_TEMP/store" && git init -q && git add -A
+          git -c user.name="design-shots" -c user.email="design-shots@users.noreply.github.com" commit -q -m "Console pages for ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/design-shots/console"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

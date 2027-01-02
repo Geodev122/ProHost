@@ -54,7 +54,7 @@ Collected data (all encrypted in transit):
 | Files and docs | Verification document of a listing (Pro Hosts) | Optional | Fraud prevention and security |
 | Financial info | Purchase history (Play subscription token, order, plan, status) | Only for subscribers | App functionality, fraud prevention |
 | App activity | App interactions, searches and filters | Optional (analytics only if the user chooses Allow) | Analytics |
-| App info and performance | Crash logs, diagnostics | Required (anonymised, not linked to the account) | Analytics |
+| App info and performance | Crash logs, diagnostics (Crashlytics, and our own record of which functions worked or failed: nothing to add) | Required (anonymised, not linked to the account) | Analytics |
 | Device or other IDs | Firebase installation id, push token | Required for push; analytics id optional | App functionality, analytics |
 - **Shared with third parties:** No. Google (Firebase, Play) acts as processor; the booking contact exchange between a Specialist and a Pro Host is started by the user.
 - **Re-check 22 Nov 2026 (owner ticked it in Play Console the same day):** add **App activity → Other user-generated content** (optional; App functionality, fraud prevention and security)

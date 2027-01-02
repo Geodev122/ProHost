@@ -217,6 +217,37 @@ final class LocalServerTests: XCTestCase {
         check(window.waitForExistence(timeout: 10), "without the update the window is still there"); shot("72_update_window_again")
     }
 
+    /// The app's own record of what fails: a wrong password, an accept that the server refuses (this part's server refuses every change of a
+    /// booking), and two crashes. `check.js` then looks for each on the server and for what must never be there.
+    func test7Records() {
+        tap(id: "auth_signin_button"); settle(2)
+        tap(id: "auth_email_provider"); settle(1)
+        type("auth_email_input", "host-\(lang)@phone.test")
+        tap(id: "auth_email_continue"); settle(2)
+        type("auth_password_input", "wrong-1a")
+        tap(id: "submit_email_button"); settle(20)
+        check(byId("submit_email_button", 2) != nil, "a wrong password stays on the sign-in page"); shot("80_wrong_password")
+        app.terminate(); app.launch(); settle(8)
+        guard signIn("host-\(lang)@phone.test") else { return }
+        drawer("renting_requests")
+        check(contains(guest, 10), "the request is there")
+        tapText(guest); settle(2)
+        tap("accept"); settle(2)
+        tap("accept"); settle(8); shot("81_refused")
+        check(app.state == .runningForeground, "a refused accept doesn't stop the app")
+        for kind in ["shared", "native"] {
+            app.terminate()
+            app.launchEnvironment["PROHOST_TEST_CRASH"] = kind
+            app.launch()
+            check(app.wait(for: .notRunning, timeout: 60), "the app ended by itself (\(kind))")
+            app.launchEnvironment["PROHOST_TEST_CRASH"] = nil
+            app.launch(); settle(10)
+            check(app.state == .runningForeground, "and opens again")
+        }
+        sleep(100) // sent a minute after the last of it
+        shot("82_after")
+    }
+
     private func hoursAgo(_ hours: Double) -> String { ISO8601DateFormatter().string(from: Date().addingTimeInterval(-hours * 3600)) }
 
     /// The page's own background: most of the picture is darker than the middle.

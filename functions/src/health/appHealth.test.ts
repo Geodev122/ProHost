@@ -20,6 +20,15 @@ test("the phone and the server know the same functions, outcomes and codes", () 
   assert.deepEqual(Object.keys(OP_NAMES).sort(), [...OPS].sort());
 });
 
+test("the report a phone really sends is read whole", () => {
+  // The same report is what the app's own test produces (AppHealthTest.kt).
+  const at = Date.parse("2027-01-02T12:05:00Z");
+  const r = readReport({ ...vectors.report, batch, phone: { ...vectors.report.phone, install: phone.install } }, at)!;
+  assert.deepEqual(r.phone, { ...vectors.report.phone, install: phone.install });
+  assert.deepEqual(r.counts, vectors.report.counts);
+  assert.deepEqual(r.failures.map(({ id: _id, ...f }) => f), vectors.report.failures);
+});
+
 test("nothing a person wrote, and nobody's identity, is kept", () => {
   const r = readReport({
     batch, phone: { ...phone, device: "Rima's phone <b>", uid: "abc", email: "rima@example.com" },

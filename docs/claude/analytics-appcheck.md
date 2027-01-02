@@ -41,3 +41,4 @@
   every decode, so integrity was never enforced before 1.0.44. Decode failures still allow sign-in but log
   `play_integrity_decode_failed {status, body}`; success logs `play_integrity_ok`. Maintenance `integrity` checks the API
   and decodes a dummy token (400 = credentials and Play Console link OK, 403 = not linked / no access; `code=enable`).
+- Our own record of which functions work or fail (no account, no consent needed): `docs/claude/app-health.md`.

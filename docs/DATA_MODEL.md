@@ -161,6 +161,13 @@ the original `ig_*` collections and `app_config/instagram*`, plus an optional `i
 - Shared vectors now also cover per-attendee pricing (`tests/vectors/attendee-pricing.json`) and saved keys
   (`tests/vectors/saved-keys.json`).
 
+## App health (server-only, added 2 Jan 2027; `docs/claude/app-health.md`)
+- `app_health_failures/{batch-n}`: one failure from a phone or the server: `op`, `code`, `detail`, `screen`, `at`, `n`, `platform`, `app`, `build`, `os`,
+  `device`, `lang`, `install` (random), `issue`. 30 days.
+- `app_health_issues/{hash of platform, op, detail, code}`: the kind of failure: `total`, `sinceAlert`, `due`, `alertedAt`, `firstAt`, `lastAt`, `versions`. 90 days after the last one.
+- `app_health_daily/{day_platform_app_build}`: `ops.{op}.{started|ok|failed|user|queued}`, `reports`, `phones` (the random numbers). 90 days.
+- `app_health_batches/{batch}`: batches already counted. 20 days. Settings: `app_config/app_health`.
+
 ## Data export (added 2 Dec 2026, tracker E13)
 
 - Callable `exportMyData` (no parameters, always the caller): profile (without push tokens or secret-like keys), up to 500

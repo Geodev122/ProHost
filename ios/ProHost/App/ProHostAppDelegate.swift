@@ -56,6 +56,7 @@ final class ProHostAppDelegate: NSObject, UIApplicationDelegate {
         IosPlatform.shared.installAnalytics(sink: FirebaseAnalyticsSink()) {
             DispatchQueue.main.async { application.registerForRemoteNotifications() }
         }
+        TestServer.crashWhenAsked()
         return true
     }
 

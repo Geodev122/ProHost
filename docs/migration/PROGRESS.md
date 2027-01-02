@@ -932,3 +932,7 @@ Store texts (Play files, App Store metadata) match. CI: libfaketime install made
   verified phone, weekly repeat, one-tap accept, one dashboard, number never shared, live pins, requests on WhatsApp); the two films that still offered "4 months free"
   are new ones in both languages; the building, phone and small models are real Blender models (`scripts/website/site3d/`), and everything starts without a tap.
   Still saying "free to book" outside the website: both stores' texts, old marketing scripts. Not live.
+- 2 Jan 2027 — App health (owner, voice: any crash and any malfunction recorded, one who checks it every 3 days). Branch `claude/failure-log` on top of
+  the one update, not merged, nothing deployed: record on both phones and in the server functions, console tab, alert mail, summary every third day
+  (`docs/claude/app-health.md`). Deploy order: functions + rules + indexes (TTL), console, then the apps. Before the release: the privacy policy's sentence
+  and Apple's "Other Diagnostic Data" (`docs/APP_STORE_PREP.md`); after the deploy: Maintenance `apphealth` with `admins on`.

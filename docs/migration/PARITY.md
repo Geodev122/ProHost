@@ -14,21 +14,21 @@ prefixes in `refs/design-shots/golden-v1047` that must stay pixel-identical (`di
 | Unit (file) | Lines | Class | Seams / reasons | Goldens | Tests | Android diff = 0 | iOS sheet | Status |
 |---|---|---|---|---|---|---|---|---|
 | `MainActivity.kt` | 173 | C | Context removal, PlatformActions |  |  | ☐ | ☐ | todo |
-| `ProHostApplication.kt` | 146 | C | Firebase gateways, KeyValueStore, Logger |  |  | ☐ | ☐ | todo |
+| `ProHostApplication.kt` | 150 | C | Firebase gateways, KeyValueStore, Logger |  |  | ☐ | ☐ | todo |
 | `analytics/AndroidAnalytics.kt` | 22 | B | Context removal, Firebase gateways |  |  | ☐ | ☐ | todo |
 | `analytics/FirebaseAnalyticsSink.kt` | 60 | B | Context removal, Firebase gateways |  |  | ☐ | ☐ | todo |
 | `data/auth/AdminDirectoryModels.kt` | 246 | X | admin → adminWeb |  |  | ☐ | ☐ | adminWeb |
 | `data/auth/AndroidCallableFailures.kt` | 19 | A1 | Firebase gateways |  |  | ☐ | ☐ | todo |
 | `data/auth/AuthErrors.kt` | 18 | A1 | Firebase gateways |  |  | ☐ | ☐ | todo |
 | `data/auth/FirebaseAuthService.kt` | 121 | C | Context removal, Firebase gateways, Logger |  |  | ☐ | ☐ | todo |
-| `data/auth/FirebaseFunctionsClient.kt` | 689 | C | Firebase gateways, Logger |  |  | ☐ | ☐ | todo |
+| `data/auth/FirebaseFunctionsClient.kt` | 698 | C | Firebase gateways, Logger |  |  | ☐ | ☐ | todo |
 | `data/auth/FirebaseSessionFinisher.kt` | 42 | B | Context removal, Firebase gateways |  |  | ☐ | ☐ | todo |
 | `data/auth/FirebaseSignedInUser.kt` | 8 | A1 | Firebase gateways |  |  | ☐ | ☐ | todo |
 | `data/auth/GoogleCredentialState.kt` | 38 | C | Context removal, GoogleSignIn, Logger |  |  | ☐ | ☐ | todo |
-| `data/billing/PlayBillingManager.kt` | 458 | C | Context removal, Logger, MediaPicker(PickedFile), PlatformActions, SubscriptionStore |  |  | ☐ | ☐ | todo |
+| `data/billing/PlayBillingManager.kt` | 459 | C | Context removal, Logger, MediaPicker(PickedFile), PlatformActions, SubscriptionStore |  |  | ☐ | ☐ | todo |
 | `data/billing/PlayBillingSecurity.kt` | 98 | C | Logger |  |  | ☐ | ☐ | todo |
 | `data/billing/PlayProductMapper.kt` | 28 | B | SubscriptionStore |  |  | ☐ | ☐ | todo |
-| `data/firestore/FirestoreService.kt` | 863 | C | Firebase gateways, Logger |  |  | ☐ | ☐ | todo |
+| `data/firestore/FirestoreService.kt` | 888 | C | Firebase gateways, Logger |  |  | ☐ | ☐ | todo |
 | `data/sales/InstallReferrerCode.kt` | 55 | B | Context removal |  |  | ☐ | ☐ | todo |
 | `data/storage/FirebaseStorageService.kt` | 329 | C | Context removal, Firebase gateways, ImageCodec/Pdf, Logger, MediaPicker(PickedFile) |  |  | ☐ | ☐ | todo |
 | `legal/AndroidLegalPdfs.kt` | 12 | B | Context removal |  |  | ☐ | ☐ | todo |
@@ -51,7 +51,7 @@ prefixes in `refs/design-shots/golden-v1047` that must stay pixel-identical (`di
 | `ui/screens/admin/AdminPackagesTab.kt` | 154 | X | admin → adminWeb |  |  | ☐ | ☐ | adminWeb |
 | `ui/screens/admin/AdminSchemaTab.kt` | 909 | X | admin → adminWeb |  |  | ☐ | ☐ | adminWeb |
 | `ui/screens/admin/AdminSecurityTab.kt` | 376 | X | admin → adminWeb |  |  | ☐ | ☐ | adminWeb |
-| `ui/screens/admin/AdminUsersTab.kt` | 647 | X | admin → adminWeb |  |  | ☐ | ☐ | adminWeb |
+| `ui/screens/admin/AdminUsersTab.kt` | 643 | X | admin → adminWeb |  |  | ☐ | ☐ | adminWeb |
 | `ui/state/AdminUiState.kt` | 133 | X | admin → adminWeb |  |  | ☐ | ☐ | adminWeb |
 | `ui/theme/FontScaleCap.kt` | 20 | C | Context removal |  |  | ☐ | ☐ | todo |
 | `ui/theme/Theme.kt` | 38 | B | — |  |  | ☐ | ☐ | todo |
@@ -64,22 +64,24 @@ prefixes in `refs/design-shots/golden-v1047` that must stay pixel-identical (`di
 | `ui/util/UiText.kt` | 45 | B | — |  |  | ☐ | ☐ | todo |
 | `ui/viewmodel/AdminViewModel.kt` | 1309 | X | admin → adminWeb |  |  | ☐ | ☐ | adminWeb |
 | `ui/viewmodel/BillingAccess.kt` | 6 | A1 | — |  |  | ☐ | ☐ | todo |
-| `ui/viewmodel/BillingController.kt` | 589 | C | Context removal, Firebase gateways, MediaPicker(PickedFile), Messenger, PlatformActions, SubscriptionStore |  |  | ☐ | ☐ | todo |
+| `ui/viewmodel/BillingController.kt` | 599 | C | Context removal, Firebase gateways, MediaPicker(PickedFile), Messenger, PlatformActions, SubscriptionStore |  |  | ☐ | ☐ | todo |
+| `util/AndroidAppHealth.kt` | 74 | B | Context removal |  |  | ☐ | ☐ | todo |
 | `util/AndroidAppLog.kt` | 18 | B | Logger |  |  | ☐ | ☐ | todo |
 | `util/AndroidConnectivity.kt` | 23 | B | Context removal |  |  | ☐ | ☐ | todo |
 | `util/AndroidFiles.kt` | 32 | B | Context removal, MediaPicker(PickedFile) |  |  | ☐ | ☐ | todo |
 | `util/AndroidGeocoding.kt` | 39 | B | Context removal, Location/Geocoder |  |  | ☐ | ☐ | todo |
-| `util/AndroidKeyValueStore.kt` | 24 | B | Context removal, KeyValueStore |  |  | ☐ | ☐ | todo |
+| `util/AndroidKeyValueStore.kt` | 30 | B | Context removal, KeyValueStore |  |  | ☐ | ☐ | todo |
 | `util/AndroidLocationProvider.kt` | 41 | B | Context removal, Location/Geocoder |  |  | ☐ | ☐ | todo |
 | `util/AndroidSoundPlayer.kt` | 38 | B | Context removal, Logger, SoundPlayer |  |  | ☐ | ☐ | todo |
 | `util/AppSystemDebugger.kt` | 387 | X | admin → adminWeb |  |  | ☐ | ☐ | adminWeb |
 | `util/FileUtils.kt` | 17 | B | Context removal, MediaPicker(PickedFile) |  |  | ☐ | ☐ | todo |
-| `util/InAppUpdateManager.kt` | 197 | C | Context removal, Logger, MediaPicker/Permissions |  |  | ☐ | ☐ | todo |
+| `util/InAppUpdateManager.kt` | 98 | C | Logger, MediaPicker/Permissions |  |  | ☐ | ☐ | todo |
 | `util/NotificationPermissionManager.kt` | 50 | C | Context removal, Logger, MediaPicker/Permissions |  |  | ☐ | ☐ | todo |
-| `util/PhoneCountryDetector.kt` | 95 | C | Context removal, Location/Geocoder |  |  | ☐ | ☐ | todo |
+| `util/PhoneCountryDetector.kt` | 77 | C | Context removal, Location/Geocoder |  |  | ☐ | ☐ | todo |
 | `util/PlayIntegrityManager.kt` | 51 | C | Context removal, Logger |  |  | ☐ | ☐ | todo |
 <!-- PARITY-TABLE:END -->
 
+Automatic class totals (files / lines): A1 8 / 387, A2 4 / 781, B 20 / 814, C 18 / 4198, X 16 / 6987.
 Automatic class totals (files / lines): A1 8 / 387, A2 4 / 781, B 19 / 734, C 18 / 4266, X 16 / 6991.
 Automatic class totals (files / lines): A1 8 / 387, A2 4 / 1053, B 18 / 706, C 18 / 4251, X 16 / 6992.
 Automatic class totals (files / lines): A1 8 / 393, A2 4 / 1053, B 17 / 651, C 18 / 4205, X 16 / 6992.

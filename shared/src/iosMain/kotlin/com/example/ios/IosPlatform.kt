@@ -78,6 +78,11 @@ object IosPlatform {
      */
     fun installHealth(device: String, endedInACrash: Boolean) = IosAppHealth.install(device, endedInACrash)
 
+    /** Only `TestServer.swift` in debug builds: an exception that nobody catches, as a real one comes. */
+    fun crashForTest() {
+        kotlinx.coroutines.MainScope().launch { error("crash for the test") }
+    }
+
     var calendar: CalendarBridge? = null
         private set
 

@@ -10,7 +10,7 @@ on:
       parts:
         description: "Which parts, as a JSON list"
         required: false
-        default: '["test1NewAccount","test2Professional","test3Host","test4Map","test5Dark","test6UpdateWindow"]'
+        default: '["test1NewAccount","test2Professional","test3Host","test4Map","test5Dark","test6UpdateWindow","test7Records"]'
       langs:
         description: "Which languages, as a JSON list"
         required: false
@@ -107,7 +107,7 @@ jobs:
           # The made-up data starts many server jobs: let them end before the phone asks for anything.
           for i in $(seq 1 30); do n=$(wc -l < "$RUNNER_TEMP/server.log"); sleep 8; [ "$n" = "$(wc -l < "$RUNNER_TEMP/server.log")" ] && break; done
           # The first answer of a server that just started is slow (minutes on a busy Mac): wake what the app asks for before it asks.
-          for f in assignInitialRole sendPasswordResetLink; do
+          for f in assignInitialRole sendPasswordResetLink recordAppHealth; do
             for i in $(seq 1 12); do
               code=$(curl -s -m 90 -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d '{"data":{}}' "http://127.0.0.1:5001/demo-prohost/europe-west1/$f" || true)
               echo "$f $code"; [ "$code" != 000 ] && [ "$code" != 500 ] && break; sleep 5
@@ -176,6 +176,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p "$RUNNER_TEMP/store" && cp "$PAGES"/*.jpg "$PAGES/results.txt" "$RUNNER_TEMP/store/" || exit 0
+          cp "$PAGES/health-page.json" "$RUNNER_TEMP/store/" || true
           cd "$RUNNER_TEMP/store" && git init -q && git add -A
           git -c user.name="design-shots" -c user.email="design-shots@users.noreply.github.com" commit -q -m "iPhone pages $L $T for ${GITHUB_SHA}"
           git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/design-shots/iphone-$L-$T"

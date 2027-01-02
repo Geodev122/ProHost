@@ -29,6 +29,7 @@ Hard rules first; the full detail (every rule, path and lesson, moved verbatim o
 | Instagram content studio | `docs/claude/content-studio.md` | `marketing/studio/`, studio skills, `captions.json`, `igpublish`, `iginsights` |
 | Releases, build and CI | `docs/claude/build-release.md` | Gradle, workflows, release scripts, deploys |
 | Analytics, Crashlytics, App Check | `docs/claude/analytics-appcheck.md` | `analytics/`, `lib/ga4.ts`, `lib/callable.ts` |
+| App health (what works, what fails) | `docs/claude/app-health.md` | `AppHealth.kt`, `RecordedGateways.kt`, `functions/src/health/`, any new save, server call or function |
 | Play policy, Google Cloud, signing | `docs/claude/policy-gcp-signing.md` | manifest permissions, IAM, keys |
 
 ## Hard rules by area (one line each; details in the topic file)

@@ -72,5 +72,15 @@ async function person(uid, role, name, w, more = {}) {
       });
     }
   }
+  // The records part: this server refuses every change of a booking, as the live one did when a rule was wrong.
+  if (process.argv[3] === "test7Records") {
+    const rules = require("fs").readFileSync(path.join(__dirname, "../../firestore.rules"), "utf8");
+    const was = "match /booking_requests/{bookingId} {", i = rules.indexOf("allow update: if ", rules.indexOf(was));
+    const content = `${rules.slice(0, i)}allow update: if false && ${rules.slice(i + "allow update: if ".length)}`;
+    const done = await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/emulator/v1/projects/demo-prohost:securityRules`, {
+      method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ rules: { files: [{ name: "security.rules", content }] } }),
+    });
+    if (!done.ok) throw new Error(`rules not loaded: ${done.status} ${await done.text()}`);
+  }
   console.log("seeded");
 })();
