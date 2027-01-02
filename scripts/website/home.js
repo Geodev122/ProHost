@@ -181,7 +181,7 @@ ${top.section ? top.section + "\n" : ""}<section class="hero">
   <div class="wrap">
     ${head(t("How it works", "كيف يعمل"), t("From empty room to accepted booking in three steps.", "من غرفة فارغة إلى حجز مقبول بثلاث خطوات."))}
     <div class="steps">
-      <div class="step">${ico("list")}<h3>${t("List your space", "اعرض مساحتك")}</h3><p>${t("Add photos, rooms and amenities. Your listing appears on the ProHost map for professionals nearby.", "أضف الصور والغرف والتجهيزات، فيظهر إعلانك على خريطة ProHost للمهنيين القريبين منك.")}</p></div>
+      <div class="step">${ico("list")}<h3>${t("List your space", "اعرض مساحتك")}</h3><p>${t("Add photos, rooms, amenities and opening hours, and publish your listing from the app.", "أضف الصور والغرف والتجهيزات وساعات العمل، وانشر إعلانك من التطبيق.")}</p></div>
       <div class="step">${ico("terms")}<h3>${t("Set your terms", "حدّد شروطك")}</h3><p>${t("Choose how each room is rented and at what price. Change prices any time; your tenants are notified for you.", "اختر طريقة تأجير كل غرفة وسعرها. غيّر الأسعار متى شئت، والتطبيق يُبلغ المستأجرين عنك.")}</p>
         <div class="chips">${[["Hourly", "بالساعة"], ["Shift", "بالمناوبة"], ["Daily", "باليوم"], ["Monthly", "بالشهر"], ["Per attendee", "لكل شخص"]].map((x) => `<span class="chip">${p(x)}</span>`).join("")}</div></div>
       <div class="step">${ico("accept")}<h3>${t("Accept and get booked", "اقبل واحصل على الحجز")}</h3><p>${t("Requests land in one inbox. Accept, talk on WhatsApp, and your availability updates itself, so there are no double bookings.", "تصلك الطلبات في مكان واحد. اقبل، وتحدّث على واتساب، ويتحدّث توفّرك تلقائياً، فلا حجز مزدوج.")}</p></div>

@@ -134,7 +134,7 @@ ${header()}
 <section id="how" class="white"><div class="wrap">
   <div class="sec-head"><span class="eyebrow">How it works</span><h2>${hosts ? "From empty room to accepted booking in three steps" : "From search to confirmed booking in three steps"}</h2></div>
   <ol class="steps">${(hosts
-    ? [["List your space", "Add photos, rooms, amenities and opening hours. Your listing appears on the ProHost map for professionals nearby."],
+    ? [["List your space", "Add photos, rooms, amenities and opening hours, and publish your listing from the app."],
        ["Set how each room is rented", `Choose ${p.modes.join(", ").toLowerCase()} pricing, room by room, and change prices whenever you need.`],
        ["Accept requests", "Requests land in one inbox with every detail. Accept, talk on WhatsApp, and your availability updates itself."]]
     : [["Search the map", "Open ProHost, filter by date, space type, room and pricing formula, and see what is available in your area."],
@@ -147,8 +147,8 @@ ${header()}
 <section><div class="wrap two">
   <div><span class="eyebrow">${hosts ? "Who lists on ProHost" : "Who books on ProHost"}</span><h2 class="h2s">${hosts ? "Built for every kind of space" : "Made for independent professionals"}</h2>
     <ul class="list">${p.who.map((w) => `<li>${w}</li>`).join("")}</ul></div>
-  <div><span class="eyebrow">Where</span><h2 class="h2s">${hosts ? "Found by professionals near your space" : "Spaces near you"}</h2>
-    <p class="muted">${hosts ? "Every listing appears on a live map, so professionals searching in your area find your rooms and open their live availability." : "Every listing appears on a live map. Search your area, filter by date, space type and pricing, and see which rooms are free then."}</p>
+  <div><span class="eyebrow">Where</span><h2 class="h2s">${hosts ? "For professionals near your space" : "Spaces near you"}</h2>
+    <p class="muted">${hosts ? "Professionals search ProHost's map by area, open a room and see its live availability before they ask." : "Listings show on a live map. Search your area, filter by date, space type and pricing, and see which rooms are free then."}</p>
     <p class="fine" style="margin-top:.8rem">Availability changes daily. Open the map in the app to see the spaces listed near you right now.</p></div>
 </div></section>
 
