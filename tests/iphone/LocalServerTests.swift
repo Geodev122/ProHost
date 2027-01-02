@@ -55,7 +55,13 @@ final class LocalServerTests: XCTestCase {
         shot("14_registration")
         for id in ["registration_primary_1", "registration_primary_0", "registration_primary_REG_PROFILE"] where byId(id, 1) != nil { tap(id: id); break }
         if byId("registration_full_name", 1) != nil { tap("finish") }
-        for _ in 0..<60 where byId("registration_full_name", 1) != nil { sleep(1) }
+        // A slow test Mac can answer after the app's 30 seconds ("check your connection and try again"): Finish again, as it says.
+        for round in 0..<3 {
+            for _ in 0..<60 where byId("registration_full_name", 1) != nil { sleep(1) }
+            guard round < 2, byId("registration_full_name", 1) != nil, sees("no_internet_try_again") else { break }
+            note("     \(lang): the answer came late, Finish pressed again")
+            tap("finish")
+        }
         check(byId("registration_full_name", 1) == nil, "registration finished")
         settle(4)
         check(contains(place, 20), "Explore lists the place"); shot("15_explore")
@@ -127,9 +133,13 @@ final class LocalServerTests: XCTestCase {
         tap("accept"); settle(5); shot("44_accepted")
         drawer("renting_progress"); shot("45_progress")
         check(contains(place, 8), "Renting progress shows the booking")
+        // The finished, unpaid rental is among the alerts, above the coming one: first that, then the coming one on its card.
+        if contains("08:00", 3) {
+            find(word("mark_as_paid"), exact: false).tap(); settle(5)
+            check(!contains("08:00", 2), "the finished rental's alert leaves once it is paid")
+        }
         reach("mark_as_paid"); tap("mark_as_paid"); settle(5); shot("46_paid")
-        // The finished, unpaid rental keeps its own "Mark as paid" line, so Undo is what tells.
-        check(sees("undo"), "the rental is marked as paid")
+        check(sees("undo"), "the coming rental is marked as paid")
         reach("undo"); tap("undo"); settle(4); shot("46_paid_undone")
         check(!sees("undo") && sees("mark_as_paid"), "undo takes the paid mark back")
         reach("mark_as_paid"); tap("mark_as_paid"); settle(5)
@@ -222,6 +232,8 @@ final class LocalServerTests: XCTestCase {
         tap(id: "auth_email_continue"); settle(2)
         if byId("auth_password_input", 10) == nil { tap(id: "auth_email_continue"); settle(2) }
         type("auth_password_input", "phone-test-1a")
+        // The simulator sometimes loses the typing: the button stays off while the password is empty, so type it again.
+        for _ in 0..<2 where byId("submit_email_button", 2)?.isEnabled == false { type("auth_password_input", "phone-test-1a") }
         tap(id: "submit_email_button")
         let form = app.descendants(matching: .any).matching(identifier: "login_auth_screen").firstMatch
         // A busy test Mac can cut the first try off ("Sign-in failed. Please try again."): press again, as a person would.
