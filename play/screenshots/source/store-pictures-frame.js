@@ -23,3 +23,4 @@ const FORMATS = { phone: ["phone", 1080, 1920, 1], tab7: ["tablet-7in", 1080, 19
   }
   await b.close();
 })();
+// Run again whenever the pages under refs/design-shots/store-pictures-* are taken again.
