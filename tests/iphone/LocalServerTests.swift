@@ -171,7 +171,7 @@ final class LocalServerTests: XCTestCase {
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))); sleep(1)
         }
         picture("03_listing")
-        tap("check_availability"); settle(3)
+        reach("check_availability"); tap("check_availability"); settle(3)
         tap("next_month"); settle(2)
         tapText("16", exact: true); settle(2)
         reachText(lang == "ar" ? "صباحية ·" : "Morning ·"); tapText(lang == "ar" ? "صباحية ·" : "Morning ·"); settle(1)
