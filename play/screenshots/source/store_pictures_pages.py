@@ -4,6 +4,9 @@ import pathlib, sys
 from PIL import Image
 AND, *APPLE = map(pathlib.Path, sys.argv[1:6]); OUT = pathlib.Path(__file__).parent / "real"
 PAGES = {2: "store_1_explore", 3: "store_2_place", 4: "store_3_times", 5: "store_4_rentals", 6: "store_5_places", 7: "store_6_requests", 8: "store_7_manage"}
+def clean_corner(im, pt):
+    """The iPad's window handle in the bottom right corner, covered with the pixels just left of it."""
+    w, h = im.size; a = int(30 * pt); im.paste(im.crop((w - 2 * a, h - a, w - a, h)), (w - a, h - a))
 def put(im, kind, lang, n):
     d = OUT / kind / lang; d.mkdir(parents=True, exist_ok=True); im.convert("RGB").save(d / f"{n}.png")
 for kind, lang, variant in (("phone", "en", "light"), ("phone", "ar", "ar"), ("tablet", "en", "tablet"), ("tablet", "ar", "tablet_ar"), ("wide", "en", "tabletwide")):
@@ -18,6 +21,9 @@ for kind, lang, variant in (("phone", "en", "light"), ("phone", "ar", "ar"), ("t
 for i, (kind, lang) in enumerate((("phone", "en"), ("phone", "ar"), ("tablet", "en"), ("tablet", "ar"))):
     f = APPLE[i] / "02_explore_map.png"
     if not f.is_file(): print("missing map", kind, lang); continue
-    im = Image.open(f); top = int(im.width * (24 / 440 if kind == "phone" else 0))
-    put(im.crop((0, top, im.width, im.height)), kind, lang, 1)
-    if kind == "tablet" and lang == "en": put(im.crop((0, int(im.height * .02), im.width, int(im.height * .02) + int(im.width * .7))), "wide", "en", 1)
+    im = Image.open(f).convert("RGB"); pt = im.width / (440 if kind == "phone" else 1032)
+    # Apple's clock line goes (the frame draws its own), and so does the iPad's window handle in the corner.
+    bar = int((61 if kind == "phone" else 25) * pt); im.paste(im.crop((0, bar, im.width, bar + 1)).resize((im.width, bar)), (0, 0))
+    if kind == "tablet": clean_corner(im, pt)
+    put(im.crop((0, int(28 * pt) if kind == "phone" else 0, im.width, im.height)), kind, lang, 1)
+    if kind == "tablet" and lang == "en": put(im.crop((0, bar, im.width, bar + int(im.width * .7))), "wide", "en", 1)
