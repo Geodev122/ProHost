@@ -1,0 +1,249 @@
+{
+ "days": 7,
+ "reports": 5,
+ "phones": 1,
+ "functions": [
+  {
+   "op": "crash",
+   "started": 0,
+   "ok": 0,
+   "failed": 2,
+   "user": 0,
+   "queued": 0,
+   "rate": 0,
+   "versions": [
+    {
+     "app": "1.0.0",
+     "platform": "ios",
+     "ok": 0,
+     "failed": 2,
+     "rate": 0
+    }
+   ]
+  },
+  {
+   "op": "booking_accept",
+   "started": 1,
+   "ok": 0,
+   "failed": 1,
+   "user": 0,
+   "queued": 0,
+   "rate": 0,
+   "versions": [
+    {
+     "app": "1.0.0",
+     "platform": "ios",
+     "ok": 0,
+     "failed": 1,
+     "rate": 0
+    }
+   ]
+  },
+  {
+   "op": "session_restore",
+   "started": 4,
+   "ok": 0,
+   "failed": 1,
+   "user": 0,
+   "queued": 0,
+   "rate": 0,
+   "versions": [
+    {
+     "app": "1.0.0",
+     "platform": "ios",
+     "ok": 0,
+     "failed": 1,
+     "rate": 0
+    }
+   ]
+  },
+  {
+   "op": "plans_load",
+   "started": 0,
+   "ok": 6,
+   "failed": 0,
+   "user": 0,
+   "queued": 0,
+   "rate": 100,
+   "versions": [
+    {
+     "app": "1.0.0",
+     "platform": "ios",
+     "ok": 6,
+     "failed": 0,
+     "rate": 100
+    }
+   ]
+  },
+  {
+   "op": "explore_load",
+   "started": 1,
+   "ok": 1,
+   "failed": 0,
+   "user": 0,
+   "queued": 0,
+   "rate": 100,
+   "versions": [
+    {
+     "app": "1.0.0",
+     "platform": "ios",
+     "ok": 1,
+     "failed": 0,
+     "rate": 100
+    }
+   ]
+  },
+  {
+   "op": "sign_in",
+   "started": 2,
+   "ok": 1,
+   "failed": 0,
+   "user": 1,
+   "queued": 0,
+   "rate": 100,
+   "versions": [
+    {
+     "app": "1.0.0",
+     "platform": "ios",
+     "ok": 1,
+     "failed": 0,
+     "rate": 100
+    }
+   ]
+  },
+  {
+   "op": "server_call",
+   "started": 2,
+   "ok": 1,
+   "failed": 0,
+   "user": 1,
+   "queued": 0,
+   "rate": 100,
+   "versions": [
+    {
+     "app": "1.0.0",
+     "platform": "ios",
+     "ok": 1,
+     "failed": 0,
+     "rate": 100
+    }
+   ]
+  }
+ ],
+ "issues": [
+  {
+   "platform": "ios",
+   "op": "session_restore",
+   "detail": "",
+   "code": "TIMEOUT",
+   "total": 1,
+   "sinceAlert": 1,
+   "isNew": true,
+   "versions": [
+    "1.0.0"
+   ],
+   "firstAt": 1798904303646,
+   "lastAt": 1798904303646,
+   "phones": 1
+  },
+  {
+   "platform": "ios",
+   "op": "crash",
+   "detail": "",
+   "code": "APP_CRASH",
+   "total": 1,
+   "sinceAlert": 1,
+   "isNew": true,
+   "versions": [
+    "1.0.0"
+   ],
+   "firstAt": 1798904288227,
+   "lastAt": 1798904288227,
+   "phones": 1
+  },
+  {
+   "platform": "ios",
+   "op": "crash",
+   "detail": "",
+   "code": "ILLEGALSTATEEXCEPTION",
+   "total": 1,
+   "sinceAlert": 1,
+   "isNew": true,
+   "versions": [
+    "1.0.0"
+   ],
+   "firstAt": 1798904248285,
+   "lastAt": 1798904248285,
+   "phones": 1
+  },
+  {
+   "platform": "ios",
+   "op": "booking_accept",
+   "detail": "",
+   "code": "PERMISSION_DENIED",
+   "total": 1,
+   "sinceAlert": 1,
+   "isNew": true,
+   "versions": [
+    "1.0.0"
+   ],
+   "firstAt": 1798904224096,
+   "lastAt": 1798904224096,
+   "phones": 1
+  }
+ ],
+ "failures": [
+  {
+   "at": 1798904303646,
+   "op": "session_restore",
+   "code": "TIMEOUT",
+   "detail": "",
+   "screen": "splash",
+   "n": 1,
+   "platform": "ios",
+   "app": "1.0.0",
+   "os": "26.5",
+   "device": "arm64",
+   "lang": "en"
+  },
+  {
+   "at": 1798904288227,
+   "op": "crash",
+   "code": "APP_CRASH",
+   "detail": "",
+   "screen": "",
+   "n": 1,
+   "platform": "ios",
+   "app": "1.0.0",
+   "os": "26.5",
+   "device": "arm64",
+   "lang": "en"
+  },
+  {
+   "at": 1798904248285,
+   "op": "crash",
+   "code": "ILLEGALSTATEEXCEPTION",
+   "detail": "",
+   "screen": "splash",
+   "n": 1,
+   "platform": "ios",
+   "app": "1.0.0",
+   "os": "26.5",
+   "device": "arm64",
+   "lang": "en"
+  },
+  {
+   "at": 1798904224096,
+   "op": "booking_accept",
+   "code": "PERMISSION_DENIED",
+   "detail": "",
+   "screen": "renting_requests",
+   "n": 1,
+   "platform": "ios",
+   "app": "1.0.0",
+   "os": "26.5",
+   "device": "arm64",
+   "lang": "en"
+  }
+ ]
+}
