@@ -109,7 +109,7 @@ private fun PlaceFilter(places: List<Pair<String, String>>, selected: String?, o
 private fun PastBookingRow(booking: BookingRequest, showPlace: Boolean, onClick: () -> Unit) {
     val cancelled = booking.status == BookingRequestStatus.CANCELLED
     val lines = BookingTiming.lines(booking)
-    val whenText = lines.firstOrNull().orEmpty() + if (lines.size > 1) " \u200E+${lines.size - 1}" else ""
+    val whenText = lines.firstOrNull().orEmpty() + if (lines.size > 1) " \u2066+${lines.size - 1}\u2069" else ""
     val where = (if (showPlace) booking.spaceTitle else null) ?: booking.subdivisionName?.takeIf { it.isNotBlank() }
     Column(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 10.dp).testTag("past_${booking.id}"),
