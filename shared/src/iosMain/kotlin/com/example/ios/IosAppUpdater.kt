@@ -45,8 +45,9 @@ import platform.darwin.dispatch_get_main_queue
 /**
  * iPhone's update window (owner, 2 Jan 2027): Apple's own alert over the whole app, with one button that opens ProHost's page in the App
  * Store; it is there again when the person comes back without updating. Apple has no update screen of its own inside an app, so the
- * version comes from Apple's public lookup of the store, in the phone's country: nothing shows before Apple lists the new version, and
- * nothing shows when Apple can't be reached or the new version needs a newer iOS.
+ * version comes from Apple's public lookup of the store, in the phone's country: nothing shows before Apple has listed the new version
+ * for 24 hours (every person's own App Store has it by then), nor when Apple can't be reached, gives no release date, or the new version
+ * needs a newer iOS ([UpdateRules.fromAppStore]).
  * A build made for testing (debug) never asks Apple: its version number isn't a real one.
  */
 internal object IosAppUpdater : AppUpdater {
@@ -64,6 +65,7 @@ internal object IosAppUpdater : AppUpdater {
     /** The store's version in a UI test on a local server (tests/iphone), where the App Store doesn't exist. */
     private val testStoreVersion: String? =
         (NSProcessInfo.processInfo.environment["PROHOST_TEST_STORE_VERSION"] as? String)?.takeIf { it.isNotEmpty() }
+    private val testReleasedAt: String? = (NSProcessInfo.processInfo.environment["PROHOST_TEST_STORE_RELEASED"] as? String)
 
     @OptIn(ExperimentalNativeApi::class)
     private val asksApple = !Platform.isDebugBinary
@@ -84,12 +86,12 @@ internal object IosAppUpdater : AppUpdater {
     }
 
     override fun checkForAppUpdate() {
-        if (testStoreVersion != null) return answer(testStoreVersion, null)
+        if (testStoreVersion != null) return answer(InStore(testStoreVersion, null, testReleasedAt))
         if (!asksApple) { _updateState.value = UpdateState.UP_TO_DATE; return }
         if (_updateState.value != UpdateState.REQUIRED) _updateState.value = UpdateState.CHECKING
         val country = (NSLocale.currentLocale.objectForKey(NSLocaleCountryCode) as? String)?.lowercase()
         lookup(country) { found ->
-            if (found == null && country != null) lookup(null) { answer(it?.version, it?.neededSystem) } else answer(found?.version, found?.neededSystem)
+            if (found == null && country != null) lookup(null) { answer(it) } else answer(found)
         }
     }
 
@@ -97,15 +99,16 @@ internal object IosAppUpdater : AppUpdater {
         NSURL.URLWithString(STORE_PAGE)?.let { UIApplication.sharedApplication.openURL(it, emptyMap<Any?, Any>(), null) }
     }
 
-    private class InStore(val version: String?, val neededSystem: String?)
+    private class InStore(val version: String?, val neededSystem: String?, val releasedAt: String?)
 
-    private fun answer(version: String?, neededSystem: String?) {
-        val needed = UpdateRules.isNewer(version, AppInfo.versionName) && UpdateRules.runsHere(neededSystem, UIDevice.currentDevice.systemVersion)
-        when {
-            needed -> { _updateState.value = UpdateState.REQUIRED; showWindow() }
-            version != null -> { _updateState.value = UpdateState.UP_TO_DATE; hideWindow() }
-            _updateState.value != UpdateState.REQUIRED -> _updateState.value = UpdateState.FAILED
-        }
+    private fun answer(app: InStore?) {
+        val means = UpdateRules.fromAppStore(
+            app?.version, app?.neededSystem, app?.releasedAt, AppInfo.versionName, UIDevice.currentDevice.systemVersion, nowMillis()
+        )
+        // No answer changes nothing for a window that is already up.
+        if (means == UpdateState.FAILED && _updateState.value == UpdateState.REQUIRED) return
+        _updateState.value = means
+        if (means == UpdateState.REQUIRED) showWindow() else hideWindow()
     }
 
     /** What Apple lists for ProHost now, on the main thread; null = no answer, or not in that country's store. */
@@ -118,7 +121,7 @@ internal object IosAppUpdater : AppUpdater {
             if (error != null) AppLog.w("IosAppUpdater", "store lookup: ${error.localizedDescription}")
             val root = data?.let { NSJSONSerialization.JSONObjectWithData(it, 0uL, null) } as? Map<*, *>
             val app = (root?.get("results") as? List<*>)?.firstOrNull() as? Map<*, *>
-            val found = app?.let { InStore(it["version"] as? String, it["minimumOsVersion"] as? String) }
+            val found = app?.let { InStore(it["version"] as? String, it["minimumOsVersion"] as? String, it["currentVersionReleaseDate"] as? String) }
             dispatch_async(dispatch_get_main_queue()) { done(found) }
         }.resume()
     }

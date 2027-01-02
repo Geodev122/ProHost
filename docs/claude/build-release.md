@@ -146,8 +146,10 @@ staged rollouts is history.**
   `isSSLEnabled = false`; the simulator app needs ad-hoc signing for the keychain; the first keyboard shows a tip that eats the first tap.
 - Update window (owner, 2 Jan 2027: no ribbon; only updating leaves it): `AppUpdater`. Android = Google Play's immediate update
   (`InAppUpdateManager`), with `UpdateWindow` under it for whoever closes Play's screen. iPhone = Apple's alert in its own window
-  (`IosAppUpdater`), fed by `itunes.apple.com/lookup` in the phone's country, release builds only. Asked at start and when the app comes back after
+  (`IosAppUpdater`), fed by `itunes.apple.com/lookup` in the phone's country, release builds only, and
+  only 24 hours after the `currentVersionReleaseDate` in the same answer (no date = no window): a person's own App Store can take a day to show a
+  version that list already has, and the button would open a page that still says "Open". Asked at start and when the app comes back after
   10 minutes. So: **every release must raise the version people see** (`marketing_version`, `versionName`), and a release that only some phones may
   get must not be the one in the store. A Play staged rollout stops only the people it reached. There is no way to switch the window off from the
-  server: a bad release is answered with a newer one. Apple's lookup can lag the store by some hours. Tests: `InAppUpdateManagerTest` (Google's
-  pretend Play), `UpdateRulesTest`, `test6UpdateWindow` in `tests/iphone` (`PROHOST_TEST_STORE_VERSION`).
+  server: a bad release is answered with a newer one. Tests: `InAppUpdateManagerTest` (Google's
+  pretend Play), `UpdateRulesTest`, `test6UpdateWindow` in `tests/iphone` (`PROHOST_TEST_STORE_VERSION`, `PROHOST_TEST_STORE_RELEASED`).

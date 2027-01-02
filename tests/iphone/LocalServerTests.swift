@@ -173,12 +173,21 @@ final class LocalServerTests: XCTestCase {
         drawer("renting_progress"); check(dark(), "Renting progress is dark"); shot("62_progress_dark")
     }
 
-    /// A newer version in the store (a made-up one): Apple's own window, one button, still there after coming back.
+    /// A newer version in the store (a made-up one): nothing in its first 24 hours, when a person's own App Store may not have it yet;
+    /// then Apple's own window, one button, still there after coming back.
     func test6UpdateWindow() {
-        app.terminate()
-        app.launchEnvironment["PROHOST_TEST_STORE_VERSION"] = "99.0.0"
-        app.launch()
         let window = app.alerts[word("update_window_title")]
+        app.launchEnvironment["PROHOST_TEST_STORE_VERSION"] = "99.0.0"
+        for (released, what) in [(hoursAgo(23), "released 23 hours ago"), ("", "released without a date")] {
+            app.terminate()
+            app.launchEnvironment["PROHOST_TEST_STORE_RELEASED"] = released
+            app.launch()
+            check(!window.waitForExistence(timeout: 15), "no update window: \(what)")
+            check(byId("auth_signin_button", 10)?.isHittable == true, "the app can be used: \(what)")
+        }
+        app.terminate()
+        app.launchEnvironment["PROHOST_TEST_STORE_RELEASED"] = hoursAgo(25)
+        app.launch()
         check(window.waitForExistence(timeout: 30), "the update window opens with the app")
         sleep(2); shot("70_update_window")
         check(window.staticTexts[word("update_window_text")].exists, "it says why")
@@ -190,6 +199,8 @@ final class LocalServerTests: XCTestCase {
         app.activate(); sleep(3)
         check(window.waitForExistence(timeout: 10), "without the update the window is still there"); shot("72_update_window_again")
     }
+
+    private func hoursAgo(_ hours: Double) -> String { ISO8601DateFormatter().string(from: Date().addingTimeInterval(-hours * 3600)) }
 
     /// The page's own background: most of the picture is darker than the middle.
     private func dark() -> Bool {

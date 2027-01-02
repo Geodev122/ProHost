@@ -1,6 +1,7 @@
 package com.example.util
 
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.datetime.Instant
 
 enum class UpdateState {
     /** Not checked yet. */
@@ -51,6 +52,25 @@ object UpdateRules {
 
     /** False when the store's version needs a newer phone system than this one: that person can't update, so they are not stopped. */
     fun runsHere(neededSystem: String?, thisSystem: String?): Boolean = !isNewer(neededSystem, thisSystem)
+
+    /**
+     * Apple's public list knows a new version up to a day before every person's own App Store shows it. Until then its page still says
+     * "Open", and a window that only updating closes would trap them: so iPhone waits this long after the release Apple names.
+     */
+    const val STORE_SETTLES_MILLIS = 24 * 60 * 60 * 1000L
+
+    fun settledInStore(releasedAt: String?, nowMillis: Long): Boolean {
+        val released = releasedAt?.let { runCatching { Instant.parse(it).toEpochMilliseconds() }.getOrNull() } ?: return false
+        return nowMillis - released >= STORE_SETTLES_MILLIS
+    }
+
+    /** What Apple's answer means for this iPhone. IDLE = a newer version is listed, but too recently, or with no date: nothing is shown or said. */
+    fun fromAppStore(version: String?, neededSystem: String?, releasedAt: String?, installed: String, thisSystem: String, nowMillis: Long): UpdateState = when {
+        version == null -> UpdateState.FAILED
+        !isNewer(version, installed) || !runsHere(neededSystem, thisSystem) -> UpdateState.UP_TO_DATE
+        settledInStore(releasedAt, nowMillis) -> UpdateState.REQUIRED
+        else -> UpdateState.IDLE
+    }
 
     private fun parts(version: String?): List<Int>? =
         version?.trim()?.takeIf { it.isNotEmpty() }?.split('.')?.map { it.toIntOrNull() ?: return null }

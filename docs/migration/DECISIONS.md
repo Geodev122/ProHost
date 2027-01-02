@@ -275,7 +275,7 @@ show the old price until the next release.
 6. E-mails and the Terms of Use: both languages, following the app's. The Arabic legal text still needs a lawyer's read; the English governs.
    The Revocation Policy's text and the contract template stay in English (their names are translated).
 7. Update: no ribbon in the page. A window over the whole app that only updating leaves: Google Play's own screen on Android, Apple's own alert
-   on iPhone, which opens the App Store page. Only when that store really has a newer version the phone can run; works from this version on.
+   on iPhone, which opens the App Store page. Only when that store really has a newer version the phone can run (iPhone: 24 hours after Apple's release date); works from this version on.
 8. Deleting a place with accepted renters: as is (warned with the number of bookings it cancels).
 9. House rules: one short line on the place's page before a request (picture approved 10:13).
 10. Month names in Arabic stay as they are (فبراير).

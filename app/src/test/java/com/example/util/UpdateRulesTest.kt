@@ -20,6 +20,22 @@ class UpdateRulesTest {
         assertEquals(true, UpdateRules.runsHere(null, "16.4"))
     }
 
+    @Test fun `iPhone waits 24 hours after Apple's release date, and without a date shows nothing`() {
+        val released = "2027-01-10T08:00:00Z"
+        val at = java.time.Instant.parse(released).toEpochMilli()
+        val day = 24 * 60 * 60 * 1000L
+        fun means(date: String?, now: Long, store: String? = "1.0.8", system: String? = "16.0") =
+            UpdateRules.fromAppStore(store, system, date, installed = "1.0.7", thisSystem = "17.2", nowMillis = now)
+        assertEquals(UpdateState.IDLE, means(released, at))
+        assertEquals(UpdateState.IDLE, means(released, at + day - 1))
+        assertEquals(UpdateState.REQUIRED, means(released, at + day))
+        assertEquals(UpdateState.REQUIRED, means(released, at + 30 * day))
+        for (date in listOf(null, "", "soon")) assertEquals("date: $date", UpdateState.IDLE, means(date, at + 30 * day))
+        assertEquals(UpdateState.UP_TO_DATE, means(released, at + 30 * day, store = "1.0.7"))
+        assertEquals(UpdateState.UP_TO_DATE, means(released, at + 30 * day, system = "18.0"))
+        assertEquals(UpdateState.FAILED, means(null, at, store = null))
+    }
+
     @Test fun `the app asks again only after a while away`() {
         assertEquals(false, UpdateRules.dueOnReturn(0, 99_999_999))
         assertEquals(false, UpdateRules.dueOnReturn(1_000, 1_000 + UpdateRules.AWAY_MILLIS - 1))
