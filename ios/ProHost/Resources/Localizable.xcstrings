@@ -1251,7 +1251,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": " • الاتفاق: %1$@ دولار"
+            "value": " • الاتفاق: %1$@"
           }
         }
       }
@@ -10543,7 +10543,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "List your space, set subdivisions, choose renting modal, and keep your business active."
+            "value": "List your space, set subdivisions, choose a renting model, and keep your business active."
           }
         },
         "ar": {
@@ -27505,7 +27505,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ دولار"
+            "value": "%1$@"
           }
         }
       }
