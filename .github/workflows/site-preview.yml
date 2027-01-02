@@ -1,0 +1,38 @@
+name: Site preview pictures
+on:
+  push:
+    branches: ["preview/website-incentive"]
+permissions:
+  contents: write
+concurrency: { group: site-preview, cancel-in-progress: true }
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix: { part: [still, check, building, pages-en, pages-ar, iphone, button, bfilm-en, bfilm-ar, films-owners-en, films-owners-ar, films-pros-en, films-pros-ar, film-computer-en, film-computer-ar, film-phone-en, film-phone-ar, speed, og, live] }
+    env: { NODE_PATH: "${{ github.workspace }}/scripts/website/site3d/node_modules" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: cd scripts/website/site3d && npm i --no-audit --no-fund --no-save --no-package-lock sharp@0.35.6 playwright@1.63.0 axe-core three@0.188.0 esbuild@0.28.2 @fontsource/plus-jakarta-sans @fontsource/inter @fontsource/cairo && npx playwright install chromium-headless-shell --with-deps 2>&1 | tail -2
+      - run: |
+          set -o pipefail; mkdir -p shots; git config user.name x
+          grep -qw ${{ matrix.part }} scripts/website/site3d/parts.txt || exit 0
+          if grep -qw quick scripts/website/site3d/parts.txt; then export QUICK=0.1,2.6,4.9,7,8,9.3,10.5,11.6,13.4,15.2; fi
+          case ${{ matrix.part }} in
+            still) node scripts/website/site3d/still.js $([ -f public/incentive.js ] || echo site) --look shots 2>&1 | tee shots/log.txt; mkdir -p shots/img; cp -r public/img/3d public/img/incentive shots/img/; cp scripts/website/site3d/places.json shots/;;
+            check) node scripts/website/check-home-top.js 2>&1 | tee shots/log.txt;;
+            building) node scripts/website/check-home3d.js 2>&1 | tee shots/log.txt;;
+            films-*) which ffmpeg >/dev/null || sudo apt-get install -y -qq ffmpeg >/dev/null; node scripts/website/site3d/film.js $(echo ${{ matrix.part }} | sed 's/films-//; s/-/ /') shots 2>&1 | tee shots/log.txt;;
+            live) node scripts/website/site3d/live.js 2>&1 | tee shots/log.txt;;
+            iphone) (cd scripts/website/site3d && npx playwright install webkit --with-deps 2>&1 | tail -2); node scripts/website/site3d/iphone.js 2>&1 | tee shots/log.txt;;
+            og) OUT=shots node scripts/website/build-og-images.js 2>&1 | tee shots/log.txt;;
+            *) which ffmpeg >/dev/null || sudo apt-get install -y -qq ffmpeg >/dev/null; node scripts/website/site3d/preview.js ${{ matrix.part }} 2>&1 | tee shots/log.txt;;
+          esac
+      - if: always()
+        run: |
+          cd shots && git init -q && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm shots --allow-empty
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/site-shots/${{ matrix.part }}
