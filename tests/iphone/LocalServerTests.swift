@@ -281,7 +281,7 @@ final class LocalServerTests: XCTestCase {
         }
         check(!form.exists, "signed in as \(email.prefix(while: { $0 != "@" }))")
         settle(6)
-        if form.exists { shot("09_not_signed_in") }
+        if form.exists { shot("09_not_signed_in"); sleep(70) } // the app's record of why is sent within a minute
         return !form.exists
     }
 

@@ -152,9 +152,11 @@ class AppHealthTest {
         AnalyticsTracker.premiumPurchaseFailed("monthly", "billing_error", 6)
         AnalyticsTracker.premiumPlansLoadFailed("response_12")
         AnalyticsTracker.authError("password", "ERROR_INTERNAL_ERROR")
+        // iPhone: the exception's name says nothing, the server's code does.
+        AnalyticsTracker.authError("registration", "CallableException", CallableException("INTERNAL", "x"))
         minutes(1)
         assertEquals(
-            listOf("plan_activation FAILED_PRECONDITION", "purchase STORE_6", "plans_load NETWORK_STORE", "sign_in UNAVAILABLE"),
+            listOf("plan_activation FAILED_PRECONDITION", "purchase STORE_6", "plans_load NETWORK_STORE", "sign_in UNAVAILABLE", "sign_up INTERNAL"),
             failures().map { "${it["op"]} ${it["code"]}" }
         )
         assertFalse(sent.toString().contains("secret-token"))
@@ -251,8 +253,8 @@ class AppHealthTest {
     }
 
     @Test fun `no server call is left out of the record`() {
-        // The console's own calls (admin only) and the record itself.
-        val notRecorded = setOf("recordAppHealth", "updatePricing", "setListingVerification", "setListingSubscriptionActive")
+        // The console's own calls (admin only), the record itself and the activity log.
+        val notRecorded = setOf("recordAppHealth", "recordAuditLog", "updatePricing", "setListingVerification", "setListingSubscriptionActive")
         val calls = FunctionsGateway::class.java.methods.filter { Modifier.isPublic(it.modifiers) && !it.isSynthetic && "$" !in it.name }.map { it.name.substringBefore("-") }.toSet()
         val recorded = File(listOf("..", ".").first { File(it, "shared/src").exists() }, "shared/src/commonMain/kotlin/com/example/data/gateway/RecordedGateways.kt").readText()
         assertEquals(emptyList<String>(), (calls - notRecorded).filterNot { recorded.contains("override suspend fun $it(") })

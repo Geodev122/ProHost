@@ -11,6 +11,7 @@ records reads them every three days. Nothing here costs money: our own Firestore
 - **Server**: every function that throws something other than an `HttpsError` of its own (`serverFailures.ts` `watched`, `noteCaught`). Write new
   triggers and schedules with the wrappers in `lib/triggers.ts`, new callables with `lib/callable.ts`: both are watched. A function that runs out of
   time or memory is only in Cloud Logging.
+- Not recorded: the activity log call (its last line after signing out is always refused) and `recordAppHealth` itself.
 - **Never**: what people type, names, emails, phones, places, ids, tokens, prices, messages, the account. Every value passes `cleanCode` (a short
   machine code, else UNKNOWN) or `cleanName` on the phone and again on the server (`healthRules.ts`). Don't add a free-text field.
 - It doesn't ask for Analytics consent, like crash reports: no account, no behaviour, only whether a function worked. `public/privacy.html` has

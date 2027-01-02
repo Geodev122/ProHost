@@ -101,8 +101,8 @@ class AuthViewModel(
         }
     }
 
-    private fun fail(error: AuthError, analyticsCode: String = error.name.lowercase()) {
-        AnalyticsTracker.authError(authMethod, analyticsCode)
+    private fun fail(error: AuthError, analyticsCode: String = error.name.lowercase(), cause: Throwable? = null) {
+        AnalyticsTracker.authError(authMethod, analyticsCode, cause)
         _isAuthenticating.value = false
         _lastAuthError.value = error
         _authErrorMessage.value = sharedText(error.messageKey)
@@ -115,7 +115,7 @@ class AuthViewModel(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            fail(AuthDefaults.classify(e), AnalyticsTracker.errorCode(e))
+            fail(AuthDefaults.classify(e), AnalyticsTracker.errorCode(e), e)
         }
     }
 
@@ -257,7 +257,7 @@ class AuthViewModel(
             auth.signOut()
             _authErrorMessage.value = suspendedText(e)
         } catch (e: Exception) {
-            AnalyticsTracker.authError(authMethod, AnalyticsTracker.errorCode(e))
+            AnalyticsTracker.authError(authMethod, AnalyticsTracker.errorCode(e), e)
             _isAuthenticating.value = false
             _authErrorMessage.value = e.toUserMessage(sharedText("sign_in_failed_please_try_again"))
         }
@@ -331,7 +331,7 @@ class AuthViewModel(
                 _isAuthenticating.value = false
                 _authErrorMessage.value = suspendedText(e)
             } catch (e: Exception) {
-                AnalyticsTracker.authError("registration", AnalyticsTracker.errorCode(e))
+                AnalyticsTracker.authError("registration", AnalyticsTracker.errorCode(e), e)
                 _isAuthenticating.value = false
                 _authErrorMessage.value = e.toUserMessage(sharedText("registration_failed_please_try_again"))
             }

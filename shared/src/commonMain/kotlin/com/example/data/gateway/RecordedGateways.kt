@@ -6,15 +6,14 @@ import com.example.util.PickedFile
 
 /**
  * The server calls of both phones, each recorded as worked or failed ([AppHealth]) without changing what the caller gets. Installed once around
- * the platform's own client (Android `ProHostApplication`, iPhone `IosPlatform`). `recordAppHealth` itself is never recorded.
+ * the platform's own client (Android `ProHostApplication`, iPhone `IosPlatform`). Not recorded: `recordAppHealth` itself, and the activity log,
+ * whose last line after signing out is always refused and reaches nobody's screen.
  */
 class RecordedFunctions(private val inner: FunctionsGateway) : FunctionsGateway by inner {
     private suspend fun <T> plain(name: String, call: suspend () -> Result<T>) = AppHealth.watchCall(HealthOp.SERVER_CALL, name, call = call)
 
     override suspend fun ensureInitialRole(registrationDraft: Map<String, Any?>?, integrityToken: String?) =
         plain("assignInitialRole") { inner.ensureInitialRole(registrationDraft, integrityToken) }
-    override suspend fun recordAuditLog(actionType: String, details: String, severity: String) =
-        plain("recordClientAuditLog") { inner.recordAuditLog(actionType, details, severity) }
     override suspend fun verifyAndRestorePurchase(purchaseToken: String, productId: String, fromCheckout: Boolean) =
         AppHealth.watchCall(if (fromCheckout) HealthOp.PLAN_ACTIVATION else HealthOp.RESTORE_PURCHASE, "verifyAndRestorePurchase", everyNo = true) {
             inner.verifyAndRestorePurchase(purchaseToken, productId, fromCheckout)

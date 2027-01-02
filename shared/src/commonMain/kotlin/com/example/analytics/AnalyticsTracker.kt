@@ -240,8 +240,9 @@ object AnalyticsTracker {
         log(Event.AUTH_START, mapOf(Param.METHOD to method))
     }
     fun authFallback(from: String, to: String) = log(Event.AUTH_FALLBACK, mapOf(Param.FROM to from, Param.TO to to))
-    fun authError(method: String, code: String?) {
-        AppHealth.authFailed(method, code)
+    /** [error], where there is one, gives the record the server's own code instead of the exception's name. */
+    fun authError(method: String, code: String?, error: Throwable? = null) {
+        AppHealth.authFailed(method, error?.let(AppHealth::codeOf) ?: code)
         log(Event.AUTH_ERROR, mapOf(Param.METHOD to method, Param.CODE to (code ?: "unknown")))
     }
     fun login(method: String) {
