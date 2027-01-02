@@ -2502,6 +2502,55 @@ async function incentive(db, arg) {
 }
 
 /**
+ * The app's Privacy Policy and Terms of Use (docs/legal/*-for-the-app.html), published as Admin console > Security > Legal documents does
+ * it by hand: a new, permanent version in Storage, its record, then the pointer the apps read. Code: empty = what the apps show now;
+ * <yyyy-MM-dd> = dry run; <yyyy-MM-dd> apply publishes (owner's yes first). It refuses a file without that day, and while the website
+ * doesn't show the day yet; a file that is already the published one is left alone, so a second run changes nothing.
+ */
+async function legalfiles(db, arg) {
+  const m = /^(\d{4}-\d{2}-\d{2})( apply)?$/.exec(String(arg || "").trim());
+  if (arg && !m) return fail("legalfiles: code is empty, <yyyy-MM-dd> or <yyyy-MM-dd> apply");
+  const { createHash, randomUUID } = require("crypto"), fs = require("fs"), path = require("path");
+  const { legalDate } = require(`${LIB}/lib/legalNoticeEmail`);
+  const bucket = admin.storage().bucket(), sha = (t) => createHash("sha256").update(t).digest("hex");
+  const FILES = [["privacy_policy", "privacy-for-the-app.html", "privacy"], ["terms_of_use", "terms-for-the-app.html", "terms"]];
+  const day = m && legalDate(m[1]), jobs = [];
+  for (const [id, name, page] of FILES) {
+    const ref = db.collection("legal_documents").doc(id), cur = (await ref.get()).data() || {};
+    const text = fs.readFileSync(path.join(__dirname, "../../docs/legal", name), "utf8");
+    const shown = cur.url ? await fetch(cur.url).then((r) => (r.ok ? r.text() : "")).catch(() => "") : "";
+    const same = shown !== "" && sha(shown) === sha(text);
+    notice(`legalfiles: ${id}: the apps show v${cur.version || 0}${cur.uploadedAtMillis ? ` of ${new Date(cur.uploadedAtMillis).toISOString().slice(0, 10)}` : ""}; ${name} ${same ? "is that version" : "is new"}`);
+    if (!day) continue;
+    if (/\{\{/.test(text) || !text.includes(day.en)) return fail(`legalfiles: ${name} doesn't carry ${day.en}: run scripts/legal/privacy_release.py date ${m[1]} first`);
+    const live = await fetch(`https://pro-host.tech/${page}?nocache=${Date.now()}`, { headers: { "Cache-Control": "no-cache" } }).then((r) => (r.ok ? r.text() : "")).catch(() => "");
+    // A run that stopped halfway can leave a file without its record: versions are never written over, so the next free number is taken.
+    let next = (Number(cur.version) || 0) + 1;
+    while (!same && (await bucket.file(`legal_documents/${id}/v${next}.html`).exists())[0]) next++;
+    jobs.push({ id, ref, name, text, same, next, live: live.includes(day.en) });
+  }
+  if (!day) return;
+  const allowed = (await bucket.iam.testPermissions(["storage.objects.create"]).catch(() => [{}]))[0]["storage.objects.create"];
+  notice(`legalfiles: the website shows ${day.en}: ${jobs.map((j) => `${j.id}=${j.live}`).join(" ")}; may write to Storage: ${allowed === undefined ? "unknown" : allowed}`);
+  if (!m[2]) return notice(`legalfiles: dry run; '${m[1]} apply' publishes ${jobs.filter((j) => !j.same).map((j) => `${j.id} v${j.next}`).join(", ") || "nothing, both are published"}`);
+  if (jobs.some((j) => !j.live)) return fail(`legalfiles: the website doesn't show ${day.en} yet: it goes first`);
+  for (const j of jobs.filter((x) => !x.same)) {
+    const file = `legal_documents/${j.id}/v${j.next}.html`, token = randomUUID();
+    await bucket.file(file).save(Buffer.from(j.text, "utf8"), { resumable: false, preconditionOpts: { ifGenerationMatch: 0 },
+      metadata: { contentType: "text/html", metadata: { firebaseStorageDownloadTokens: token } } });
+    const url = `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/${encodeURIComponent(file)}?alt=media&token=${token}`;
+    const back = await fetch(url).then((r) => (r.ok ? r.text() : "")).catch(() => "");
+    if (sha(back) !== sha(j.text)) return fail(`legalfiles: ${file} was written but doesn't read back as sent: the apps still show v${j.next - 1}`);
+    const body = { version: j.next, url, fileName: j.name, uploadedAtMillis: Date.now(), uploadedByEmail: "maintenance", contentType: "text/html" };
+    await j.ref.collection("versions").doc(String(j.next)).create(body);
+    await j.ref.set(body, { merge: true });
+    await require(`${LIB}/lib/auditLog`).recordAuditLog({ actionType: "LEGAL_DOCUMENT_PUBLISHED", details: `Maintenance published ${j.id} v${j.next} ("${j.name}")`, actorEmail: "maintenance", severity: "SECURE" });
+    notice(`legalfiles: PUBLISHED ${j.id} v${j.next}`);
+  }
+  notice("legalfiles: done; the apps show both files");
+}
+
+/**
  * G4 (10 Dec 2026): deletes a function the deploy left behind (removed from the code, still deployed) plus its Cloud Scheduler job.
  * Only names on the list; code empty = dry run (state only), `apply` deletes. The research functions moved to the social agent
  * (13 Dec 2026).
@@ -3206,6 +3255,7 @@ async function listingoptions(db) {
   else if (task === "reddecember") await reddecember(db, arg);
   else if (task === "agentoffers") await agentoffers(db, arg);
   else if (task === "incentive") await incentive(db, arg);
+  else if (task === "legalfiles") await legalfiles(db, arg);
   else if (task === "profilereminder") await profilereminder(db, auth, arg);
   else if (task === "clearsaves") await clearsaves(db, arg);
   else if (task === "smsauth") await smsauth(db, arg);
