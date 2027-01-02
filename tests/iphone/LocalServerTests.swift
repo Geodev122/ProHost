@@ -87,7 +87,7 @@ final class LocalServerTests: XCTestCase {
         reach("request_these_dates"); tap("request_these_dates"); settle(3); shot("24_request")
         reach("send"); tap("send"); settle(6); shot("25_sent")
         open("prohost://my_bookings")
-        tapText(String(format: word("pending_x"), "2")); settle(2)
+        tapText(String(format: word("pending_x"), "1")); settle(2)
         check(contains(place, 5), "My Rentals shows the request"); shot("26_rentals")
         open("prohost://profile"); shot("27_profile")
         tap(id: "top_bar_notifications_button"); settle(3)
@@ -182,6 +182,7 @@ final class LocalServerTests: XCTestCase {
         tap(id: "auth_email_provider"); settle(1)
         type("auth_email_input", email)
         tap(id: "auth_email_continue"); settle(2)
+        if byId("auth_password_input", 10) == nil { tap(id: "auth_email_continue"); settle(2) }
         type("auth_password_input", "phone-test-1a")
         tap(id: "submit_email_button")
         let form = app.descendants(matching: .any).matching(identifier: "login_auth_screen").firstMatch

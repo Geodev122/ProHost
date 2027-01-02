@@ -1,5 +1,5 @@
 // Made-up accounts and places for the iPhone pages test (ios/ProHostUITests/LocalServerTests.swift): local emulators only.
-//   node tests/iphone/seed.js [en|ar]   (functions built, emulators of project demo-prohost running)
+//   node tests/iphone/seed.js [en|ar] [the test]   (functions built, emulators of project demo-prohost running)
 const path = require("path");
 const fns = path.join(__dirname, "../../functions");
 const { initializeApp } = require(path.join(fns, "node_modules/firebase-admin/lib/app"));
@@ -51,6 +51,8 @@ async function person(uid, role, name, w, more = {}) {
       ownerId: `host-${lang}`, ownerName: w.host, ownerPhone: "+96170000001", imageUrls: ["https://example.com/a.jpg"], baseMonthlyRateUsd: 450, status: "ACTIVE", updatedAt: Date.now(),
       isOwnerSuspended: false, isOwnerPackageLapsed: false, isActiveSubscription: true, isVerified: false,
     });
+    // The professional sends a request of their own (one waiting request for a place at a time).
+    if (process.argv[3] === "test2Professional") continue;
     // One request waiting for the host (the bell, the red count and the requests page have something to show).
     const day = new Date(Date.now() + 40 * 86400000).toISOString().slice(0, 10);
     await db.collection("booking_requests").doc(`WAIT-${lang}`).set({
