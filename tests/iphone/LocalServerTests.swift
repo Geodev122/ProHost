@@ -128,9 +128,10 @@ final class LocalServerTests: XCTestCase {
         drawer("renting_progress"); shot("45_progress")
         check(contains(place, 8), "Renting progress shows the booking")
         reach("mark_as_paid"); tap("mark_as_paid"); settle(5); shot("46_paid")
-        check(!sees("mark_as_paid"), "the rental is marked as paid")
+        // The finished, unpaid rental keeps its own "Mark as paid" line, so Undo is what tells.
+        check(sees("undo"), "the rental is marked as paid")
         reach("undo"); tap("undo"); settle(4); shot("46_paid_undone")
-        check(sees("mark_as_paid"), "undo takes the paid mark back")
+        check(!sees("undo") && sees("mark_as_paid"), "undo takes the paid mark back")
         reach("mark_as_paid"); tap("mark_as_paid"); settle(5)
         drawer("renting_requests")
         tapText(word("past_bookings_x").replacingOccurrences(of: "%1$d", with: "2")); settle(3); shot("48_past")
