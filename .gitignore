@@ -37,3 +37,6 @@ hs_err_pid*.log
 public/console/
 docs/business/charts/
 maintenance-out/
+
+# Emulator logs
+*-debug.log
