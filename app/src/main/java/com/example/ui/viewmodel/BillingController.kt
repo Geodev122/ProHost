@@ -145,7 +145,10 @@ class BillingController(
                         if (!event.fromCheckout && purchase.isTaggedForAnotherUser(currentUser.value?.id)) return@collect
                         if (!processedPurchaseTokens.add(purchase.purchaseToken)) return@collect
                         // Play confirmed payment: only now is there something to activate.
-                        if (event.fromCheckout) showBillingActivationPending()
+                        if (event.fromCheckout) {
+                            com.example.util.AppHealth.ok(com.example.util.HealthOp.PURCHASE)
+                            showBillingActivationPending()
+                        }
                         val result = try {
                             repository.verifyAndRestorePlayPurchase(purchase.purchaseToken, productId, fromCheckout = event.fromCheckout)
                         } catch (e: kotlinx.coroutines.CancellationException) {

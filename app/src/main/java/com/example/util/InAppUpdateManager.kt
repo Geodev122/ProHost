@@ -47,7 +47,9 @@ class InAppUpdateManager(
 
     private fun check(openPlay: Boolean) {
         if (_updateState.value != UpdateState.REQUIRED) _updateState.value = UpdateState.CHECKING
+        AppHealth.started(HealthOp.UPDATE_CHECK)
         play.appUpdateInfo.addOnSuccessListener { info ->
+            AppHealth.ok(HealthOp.UPDATE_CHECK)
             if (needed(info)) {
                 _updateState.value = UpdateState.REQUIRED
                 if (openPlay && info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)) startUpdate(info)
@@ -56,6 +58,7 @@ class InAppUpdateManager(
             }
         }.addOnFailureListener { e ->
             Log.w(tag, "Check for update failed: ${e.message}")
+            AndroidAppHealth.updateCheckFailed(e)
             if (_updateState.value != UpdateState.REQUIRED) _updateState.value = UpdateState.FAILED
         }
     }

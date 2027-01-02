@@ -56,6 +56,8 @@ interface FunctionsGateway {
     /** App Store (iOS): Apple's signed answer whether this account may take [productId]'s introductory offer (`appleOfferEligibility`). */
     suspend fun appleOfferEligibility(productId: String, transactionId: String): Result<AppleOfferEligibility> =
         Result.failure(UnsupportedOperationException("appleOfferEligibility is iOS only"))
+    /** The phone's own record of what worked and what failed (`AppHealth`, server `recordAppHealth`): technical values only, no account. */
+    suspend fun recordAppHealth(report: Map<String, Any?>): Result<Unit> = Result.failure(UnsupportedOperationException("recordAppHealth"))
 }
 
 /** [jws] is handed to StoreKit as it is; [eligible] says what it holds. */

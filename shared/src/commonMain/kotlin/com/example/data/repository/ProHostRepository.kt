@@ -6,6 +6,8 @@ import com.example.data.auth.RegistrationDetails
 import com.example.data.demo.DemoDataGenerator
 import com.example.data.firestore.FirestoreSchema
 import com.example.data.model.*
+import com.example.util.AppHealth
+import com.example.util.HealthOp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -209,10 +211,14 @@ class ProHostRepository(
             // there used to be a second, separate "prospace_bookings" collection that writes
             // went to while this listener read from "booking_requests", so a booking from one
             // device never reached another device's listener. That split is now gone.
+            // The first answer is what counts; the listeners then repeat it with every change.
+            var exploreAnswered = false
+            if (scopeUser != null) AppHealth.started(HealthOp.EXPLORE_LOAD)
             firestoreService.attachLiveListeners(
                 currentUid = scopeUser?.id,
                 isAdminCaller = scopeUser?.role == UserRole.ADMIN,
                 onWorkspacesUpdated = { updatedSpaces ->
+                    if (!exploreAnswered) { exploreAnswered = true; AppHealth.ok(HealthOp.EXPLORE_LOAD) }
                     _spaces.value = updatedSpaces
                     _hasLoadedSpacesOnce.value = true
                     _spacesLoadError.value = null
@@ -252,6 +258,8 @@ class ProHostRepository(
                 },
                 onNotificationsUpdated = { onNotificationsSynced(it) },
                 onWorkspacesError = { error ->
+                    // Signing out ends these listeners with a refusal of its own.
+                    if (scopeUser != null && _currentUser.value?.id == scopeUser.id) AppHealth.failed(HealthOp.EXPLORE_LOAD, error)
                     if (_spaces.value.isEmpty()) {
                         _spacesLoadError.value = error.toUserMessage(
                             com.example.ui.util.sharedText("workspaces_load_failed").ifBlank { "We couldn't load workspaces. Please try again." }
@@ -398,7 +406,7 @@ class ProHostRepository(
         // the whole write denied by firestore.rules' protected-fields check.
         val current = _spaces.value.find { it.id == listing.id }
         val safeListing = listing.keepingServerOwnedFields(current)
-        val success = firestoreService.updateWorkspaceListingFields(safeListing.id, safeListing.toOwnerWriteMap())
+        val success = AppHealth.watch(HealthOp.LISTING_PUBLISH) { firestoreService.updateWorkspaceListingFields(safeListing.id, safeListing.toOwnerWriteMap()) }
         if (success) {
             putSpace(safeListing)
             addAuditLog(
@@ -471,7 +479,7 @@ class ProHostRepository(
     suspend fun saveListingDraft(listing: SpaceListing): Boolean {
         val current = _spaces.value.find { it.id == listing.id }
         val draft = listing.copy(status = ListingStatus.DRAFT).keepingServerOwnedFields(current)
-        val success = firestoreService.updateWorkspaceListingFields(draft.id, draft.toOwnerWriteMap())
+        val success = AppHealth.watch(HealthOp.LISTING_DRAFT) { firestoreService.updateWorkspaceListingFields(draft.id, draft.toOwnerWriteMap()) }
         if (success) {
             putSpace(draft)
             addAuditLog(
@@ -518,7 +526,7 @@ class ProHostRepository(
     suspend fun updateSpaceListing(updated: SpaceListing): Boolean {
         val current = _spaces.value.find { it.id == updated.id }
         val safeUpdate = updated.keepingServerOwnedFields(current)
-        val success = firestoreService.updateWorkspaceListingFields(safeUpdate.id, safeUpdate.toOwnerWriteMap())
+        val success = AppHealth.watch(HealthOp.LISTING_EDIT) { firestoreService.updateWorkspaceListingFields(safeUpdate.id, safeUpdate.toOwnerWriteMap()) }
         if (success) {
             _spaces.value = _spaces.value.map { if (it.id == safeUpdate.id) safeUpdate else it }
             addAuditLog(
@@ -553,7 +561,7 @@ class ProHostRepository(
      */
     suspend fun deleteSpaceListing(spaceId: String): Boolean {
         val target = _spaces.value.find { it.id == spaceId }
-        val success = firestoreService.deleteWorkspace(spaceId)
+        val success = AppHealth.watch(HealthOp.LISTING_DELETE) { firestoreService.deleteWorkspace(spaceId) }
         if (success) {
             _spaces.value = _spaces.value.filterNot { it.id == spaceId }
             storage.purgeListingStorage(spaceId)
@@ -998,7 +1006,7 @@ class ProHostRepository(
      * keeps activeListingCount in sync with the transition server-side.
      */
     suspend fun setListingStatus(spaceId: String, status: ListingStatus): Boolean {
-        val success = firestoreService.updateWorkspaceListingFields(spaceId, mapOf("status" to status.name))
+        val success = AppHealth.watch(HealthOp.LISTING_STATUS) { firestoreService.updateWorkspaceListingFields(spaceId, mapOf("status" to status.name)) }
         if (success) {
             _spaces.value = _spaces.value.map {
                 if (it.id == spaceId) it.copy(status = status) else it
@@ -1059,10 +1067,10 @@ class ProHostRepository(
      * get the whole write denied, permanently, for that listing. Schedule, blackout
      * and formula saves all funnel through here and never had this protection.
      */
-    suspend fun saveUpdatedSpace(updated: SpaceListing): Boolean {
+    suspend fun saveUpdatedSpace(updated: SpaceListing, op: HealthOp = HealthOp.LISTING_EDIT): Boolean {
         val current = _spaces.value.find { it.id == updated.id }
         val safeUpdate = updated.keepingServerOwnedFields(current)
-        val success = firestoreService.updateWorkspaceListingFields(safeUpdate.id, safeUpdate.toOwnerWriteMap())
+        val success = AppHealth.watch(op) { firestoreService.updateWorkspaceListingFields(safeUpdate.id, safeUpdate.toOwnerWriteMap()) }
         if (success) {
             _spaces.value = _spaces.value.map { if (it.id == safeUpdate.id) safeUpdate else it }
         }

@@ -44,8 +44,8 @@ class ProHostApplication : Application() {
         com.example.util.AndroidConnectivity.install(this)
         com.example.util.AndroidAppLog.install()
         com.example.data.repository.RepositoryDefaults.firestore = { com.example.data.firestore.FirestoreService.getInstance() }
-        com.example.data.repository.RepositoryDefaults.functions = { com.example.data.auth.FirebaseFunctionsClient() }
-        com.example.data.repository.RepositoryDefaults.storage = { com.example.data.storage.FirebaseStorageService.getInstance() }
+        com.example.data.repository.RepositoryDefaults.functions = { com.example.data.gateway.RecordedFunctions(com.example.data.auth.FirebaseFunctionsClient()) }
+        com.example.data.repository.RepositoryDefaults.storage = { com.example.data.gateway.RecordedStorage(com.example.data.storage.FirebaseStorageService.getInstance()) }
         com.example.ui.viewmodel.BillingDefaults.create = { scope, repo, user, draft -> com.example.ui.viewmodel.BillingController(scope, repo, user, draft) }
         com.example.data.auth.SessionAuth.currentUser = { com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.toSignedInUser() }
         com.example.data.auth.SessionAuth.refreshIdToken = { com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.getIdToken(true)?.await() }
@@ -86,6 +86,8 @@ class ProHostApplication : Application() {
             initAppCheck()
             // Opt-in: AnalyticsConsent keeps collection off until the person accepts.
             com.example.analytics.AndroidAnalytics.init(this, if (BuildConfig.DEBUG) "debug" else "release")
+            // After Crashlytics, so that its crash handler still runs.
+            com.example.util.AndroidAppHealth.install(this)
         } catch (e: Exception) {
             Log.e("ProHostApplication", "Failed to initialize FirebaseApp or App Check: ${e.message}", e)
         }

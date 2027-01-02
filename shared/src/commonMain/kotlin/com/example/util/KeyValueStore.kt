@@ -8,6 +8,8 @@ interface KeyValueStore {
     fun getLong(key: String, default: Long): Long
     /** Writes all values in one go (asynchronously on Android, like SharedPreferences.apply()). */
     fun put(strings: Map<String, String> = emptyMap(), longs: Map<String, Long> = emptyMap())
+    /** [put] that is on the disk when it returns: only for the app's last moment (a crash). */
+    fun putNow(strings: Map<String, String>) = put(strings)
 }
 
 object KeyValueStores {

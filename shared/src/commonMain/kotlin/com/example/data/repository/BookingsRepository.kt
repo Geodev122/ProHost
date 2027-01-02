@@ -6,6 +6,8 @@ import com.example.data.demo.DemoDataGenerator
 import com.example.data.firestore.FirestoreSchema
 import com.example.data.model.*
 import com.example.ui.util.sharedText
+import com.example.util.AppHealth
+import com.example.util.HealthOp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -141,7 +143,7 @@ class BookingsRepository(private val repo: ProHostRepository) {
             )
 
             _bookingRequests.value = listOf(request) + _bookingRequests.value
-            val synced = firestoreService.saveBookingRequest(request)
+            val synced = AppHealth.watch(HealthOp.BOOKING_REQUEST) { firestoreService.saveBookingRequest(request) }
             if (synced) {
                 _isOfflineMode.value = false
                 _syncStatusMessage.value = "Booking Synced with Firebase Cloud"
@@ -215,11 +217,13 @@ class BookingsRepository(private val repo: ProHostRepository) {
                 // A reason left by an earlier accept that the conflict guard reverted no longer applies.
                 if (request.rejectionReason != null) put("rejectionReason", null)
             }
-            val success = firestoreService.updateBookingStatus(
-                requestId,
-                BookingRequestStatus.ACCEPTED,
-                extraFields = extraFields
-            )
+            val success = AppHealth.watch(HealthOp.BOOKING_ACCEPT) {
+                firestoreService.updateBookingStatus(
+                    requestId,
+                    BookingRequestStatus.ACCEPTED,
+                    extraFields = extraFields
+                )
+            }
             if (!success) return false
 
             _bookingRequests.value = _bookingRequests.value.map {
@@ -271,7 +275,7 @@ class BookingsRepository(private val repo: ProHostRepository) {
             val now = com.example.util.nowMillis()
             val reason = note ?: com.example.ui.util.DeclineReason.NONE_GIVEN
 
-            val success = firestoreService.updateBookingStatus(requestId, BookingRequestStatus.REJECTED, reason)
+            val success = AppHealth.watch(HealthOp.BOOKING_DECLINE) { firestoreService.updateBookingStatus(requestId, BookingRequestStatus.REJECTED, reason) }
             if (!success) return false
 
             _bookingRequests.value = _bookingRequests.value.map {
@@ -298,11 +302,13 @@ class BookingsRepository(private val repo: ProHostRepository) {
 
             // The requester withdraws it: firestore.rules pins the practitioner side to SPECIALIST
             // (a Pro Host cancelling a rental made before upgrading is that side too).
-            val success = firestoreService.updateBookingStatus(
-                requestId,
-                BookingRequestStatus.CANCELLED,
-                extraFields = mapOf("cancelledByRole" to "SPECIALIST")
-            )
+            val success = AppHealth.watch(HealthOp.BOOKING_CANCEL) {
+                firestoreService.updateBookingStatus(
+                    requestId,
+                    BookingRequestStatus.CANCELLED,
+                    extraFields = mapOf("cancelledByRole" to "SPECIALIST")
+                )
+            }
             if (!success) return false
 
             _bookingRequests.value = _bookingRequests.value.map {
@@ -353,15 +359,17 @@ class BookingsRepository(private val repo: ProHostRepository) {
                 else -> "ADMIN"
             }
 
-            val success = firestoreService.updateBookingStatus(
-                requestId,
-                BookingRequestStatus.CANCELLED,
-                extraFields = mapOf(
-                    "cancellationReasonCode" to reasonCode.name,
-                    "cancellationNote" to note,
-                    "cancelledByRole" to cancelledByRole
+            val success = AppHealth.watch(HealthOp.BOOKING_CANCEL) {
+                firestoreService.updateBookingStatus(
+                    requestId,
+                    BookingRequestStatus.CANCELLED,
+                    extraFields = mapOf(
+                        "cancellationReasonCode" to reasonCode.name,
+                        "cancellationNote" to note,
+                        "cancelledByRole" to cancelledByRole
+                    )
                 )
-            )
+            }
             if (!success) return false
 
             _bookingRequests.value = _bookingRequests.value.map {
@@ -396,7 +404,9 @@ class BookingsRepository(private val repo: ProHostRepository) {
     suspend fun acknowledgePayment(requestId: String, asHost: Boolean, paid: Boolean = true): Boolean {
         return with(repo) {
             val field = if (asHost) "paymentAcknowledgedByHost" else "paymentAcknowledgedBySpecialist"
-            val success = firestoreService.updateBookingFields(requestId, mapOf(field to paid))
+            val op = if (asHost) (if (paid) HealthOp.MARK_RECEIVED else HealthOp.UNDO_RECEIVED)
+            else (if (paid) HealthOp.MARK_PAID else HealthOp.UNDO_PAID)
+            val success = AppHealth.watch(op) { firestoreService.updateBookingFields(requestId, mapOf(field to paid)) }
             if (success) {
                 _bookingRequests.value = _bookingRequests.value.map {
                     if (it.id == requestId) {
@@ -412,7 +422,7 @@ class BookingsRepository(private val repo: ProHostRepository) {
         return with(repo) {
             val space = _spaces.value.find { it.id == spaceId } ?: return false
             val updated = space.copy(schedule = space.schedule.copy(blackoutSlots = space.schedule.blackoutSlots + slot))
-            val success = saveUpdatedSpace(updated)
+            val success = saveUpdatedSpace(updated, HealthOp.BLACKOUT)
             if (success) {
                 addAuditLog(
                     actionType = "SCHEDULE_BLACKOUT_ADDED",
@@ -428,7 +438,7 @@ class BookingsRepository(private val repo: ProHostRepository) {
         return with(repo) {
             val space = _spaces.value.find { it.id == spaceId } ?: return false
             val updated = space.copy(schedule = space.schedule.copy(blackoutSlots = space.schedule.blackoutSlots.filter { it.id != slotId }))
-            return saveUpdatedSpace(updated)
+            return saveUpdatedSpace(updated, HealthOp.BLACKOUT)
         }
     }
 

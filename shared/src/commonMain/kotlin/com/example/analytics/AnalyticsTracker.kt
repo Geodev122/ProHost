@@ -1,5 +1,7 @@
 package com.example.analytics
 
+import com.example.util.AppHealth
+import com.example.util.HealthOp
 import com.example.util.AppLock
 import com.example.util.Sha256
 import com.example.util.nowMillis
@@ -177,6 +179,9 @@ object AnalyticsTracker {
     private val overlays = ArrayList<ScreenEntry>()
     private val overlaysLock = AppLock()
 
+    /** The page or sheet in front now, by its fixed name ([ScreenNames]), for a failure's record; nothing of it goes to Analytics. */
+    val shownScreen: String? get() = overlaysLock.withLock { overlays.lastOrNull() ?: baseScreen }?.name
+
     /**
      * The page under everything (from the shell's resolver, [ScreenNames]). Logged unless a sheet or dialog
      * is on top; [params] adds context such as the listing and where it was opened from.
@@ -230,13 +235,22 @@ object AnalyticsTracker {
 
     // ---- auth -------------------------------------------------------------------------
 
-    fun authStart(method: String) = log(Event.AUTH_START, mapOf(Param.METHOD to method))
+    fun authStart(method: String) {
+        AppHealth.authStarted(method)
+        log(Event.AUTH_START, mapOf(Param.METHOD to method))
+    }
     fun authFallback(from: String, to: String) = log(Event.AUTH_FALLBACK, mapOf(Param.FROM to from, Param.TO to to))
-    fun authError(method: String, code: String?) =
+    fun authError(method: String, code: String?) {
+        AppHealth.authFailed(method, code)
         log(Event.AUTH_ERROR, mapOf(Param.METHOD to method, Param.CODE to (code ?: "unknown")))
-    fun login(method: String) = log(Event.LOGIN, mapOf(Param.METHOD to method))
+    }
+    fun login(method: String) {
+        AppHealth.ok(HealthOp.SIGN_IN)
+        log(Event.LOGIN, mapOf(Param.METHOD to method))
+    }
     fun signUp(method: String, role: UserRole) {
         setSignupMethod(method)
+        AppHealth.ok(HealthOp.SIGN_UP)
         log(Event.SIGN_UP, mapOf(Param.METHOD to method, Param.ROLE to role.name))
     }
     fun logout() {
@@ -484,20 +498,30 @@ object AnalyticsTracker {
     /** A plan tile tapped (selection), unlike [premiumPlanViewed] which is an impression. */
     fun premiumPlanSelect(plan: String, hasOffer: Boolean) =
         log(Event.PREMIUM_PLAN_SELECT, mapOf(Param.PLAN to plan, Param.RESULT to if (hasOffer) "offer" else "regular"))
-    fun premiumPlansLoadFailed(reason: String) = log(Event.PREMIUM_PLANS_LOAD_FAILED, mapOf(Param.REASON to reason))
+    fun premiumPlansLoadFailed(reason: String) {
+        AppHealth.plansFailed(reason)
+        log(Event.PREMIUM_PLANS_LOAD_FAILED, mapOf(Param.REASON to reason))
+    }
 
-    fun premiumCheckoutStarted(plan: String?, priceMicros: Long?, currency: String?) =
+    fun premiumCheckoutStarted(plan: String?, priceMicros: Long?, currency: String?) {
+        AppHealth.started(HealthOp.PURCHASE)
         log(Event.PREMIUM_CHECKOUT_STARTED, mapOf(
             Param.PLAN to plan,
             Param.PRODUCT_ID to com.example.data.billing.PlayCatalog.PRODUCT_ID,
             Param.CURRENCY to currency,
             Param.VALUE to priceMicros?.let { it / 1_000_000.0 }
         ))
+    }
 
     /** [reason]: "user_cancelled", "billing_error", "server_activation", … */
-    fun premiumPurchaseFailed(plan: String?, reason: String, responseCode: Int? = null) =
+    fun premiumPurchaseFailed(plan: String?, reason: String, responseCode: Int? = null) {
+        AppHealth.purchaseFailed(reason, responseCode)
         log(Event.PREMIUM_PURCHASE_FAILED, mapOf(Param.PLAN to plan, Param.REASON to reason, Param.RESPONSE_CODE to responseCode))
-    fun premiumPurchasePending(plan: String?) = log(Event.PREMIUM_PURCHASE_PENDING, mapOf(Param.PLAN to plan))
+    }
+    fun premiumPurchasePending(plan: String?) {
+        AppHealth.queued(HealthOp.PURCHASE)
+        log(Event.PREMIUM_PURCHASE_PENDING, mapOf(Param.PLAN to plan))
+    }
     /** [trigger]: "user" (Restore button) or "auto" (silent check on app resume). */
     fun premiumRestoreResult(result: String, trigger: String = "user") =
         log(Event.PREMIUM_RESTORE_RESULT, mapOf(Param.RESULT to result, Param.TRIGGER to trigger))
@@ -517,7 +541,10 @@ object AnalyticsTracker {
         log(Event.ADMIN_ACTION, mapOf(Param.ACTION to action, Param.RESULT to if (success) "success" else "failure"))
 
     /** [code] is a short machine code (exception class or Firebase error code) — never a message. */
-    fun appError(area: String, code: String) = log(Event.APP_ERROR, mapOf(Param.AREA to area, Param.CODE to code))
+    fun appError(area: String, code: String) {
+        AppHealth.other(area, code)
+        log(Event.APP_ERROR, mapOf(Param.AREA to area, Param.CODE to code))
+    }
 
     /**
      * A stable, low-cardinality app_error area from a user-facing fallback message: its first five words,

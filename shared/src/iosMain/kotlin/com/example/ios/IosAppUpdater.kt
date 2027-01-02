@@ -90,6 +90,7 @@ internal object IosAppUpdater : AppUpdater {
         if (!asksApple) { _updateState.value = UpdateState.UP_TO_DATE; return }
         if (_updateState.value != UpdateState.REQUIRED) _updateState.value = UpdateState.CHECKING
         val country = (NSLocale.currentLocale.objectForKey(NSLocaleCountryCode) as? String)?.lowercase()
+        com.example.util.AppHealth.started(com.example.util.HealthOp.UPDATE_CHECK)
         lookup(country) { found ->
             if (found == null && country != null) lookup(null) { answer(it) } else answer(found)
         }
@@ -109,6 +110,9 @@ internal object IosAppUpdater : AppUpdater {
         val means = UpdateRules.fromAppStore(
             app?.version, app?.neededSystem, app?.releasedAt, AppInfo.versionName, UIDevice.currentDevice.systemVersion, nowMillis()
         )
+        com.example.util.HealthOp.UPDATE_CHECK.let {
+            if (means == UpdateState.FAILED) com.example.util.AppHealth.failed(it, "UNAVAILABLE") else com.example.util.AppHealth.ok(it)
+        }
         // No answer changes nothing for a window that is already up.
         if (means == UpdateState.FAILED && _updateState.value == UpdateState.REQUIRED) return
         _updateState.value = means

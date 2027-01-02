@@ -148,6 +148,7 @@ class PlayBillingManager(
                 val unfetched = queryProductDetailsResult.unfetchedProductList
                 Log.d(TAG, "Retrieved ${list.size} subscription products from Google Play; ${unfetched.size} unfetched")
                 _productDetailsList.value = list
+                if (list.isNotEmpty()) com.example.util.AppHealth.ok(com.example.util.HealthOp.PLANS_LOAD)
                 if (unfetched.isNotEmpty()) {
                     val reasons = unfetched.joinToString { "${it.productId} (status ${it.statusCode})" }
                     Log.w(TAG, "Play couldn't fetch: $reasons")

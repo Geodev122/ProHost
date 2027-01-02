@@ -26,6 +26,8 @@ final class ProHostAppDelegate: NSObject, UIApplicationDelegate {
         #endif
         // Shared Kotlin gateways (C1): Cloud Functions, Auth, Firestore and Storage.
         IosPlatform.shared.installFunctions(transport: FirebaseCallableTransport())
+        // What works and what fails in the app, as technical codes only (docs/claude/app-health.md).
+        IosPlatform.shared.installHealth(device: Self.deviceModel, endedInACrash: Crashlytics.crashlytics().didCrashDuringPreviousExecution())
         IosPlatform.shared.installAuth(bridge: FirebaseAuthBridge())
         IosPlatform.shared.installFirestore(bridge: FirebaseFirestoreBridge())
         IosPlatform.shared.installStorage(native: FirebaseStorageBridge())
@@ -55,6 +57,13 @@ final class ProHostAppDelegate: NSObject, UIApplicationDelegate {
             DispatchQueue.main.async { application.registerForRemoteNotifications() }
         }
         return true
+    }
+
+    /// Apple's model name, such as "iPhone16,2".
+    private static var deviceModel: String {
+        var info = utsname()
+        uname(&info)
+        return withUnsafeBytes(of: &info.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
     }
 
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {

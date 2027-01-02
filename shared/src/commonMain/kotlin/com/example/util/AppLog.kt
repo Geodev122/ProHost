@@ -16,5 +16,9 @@ object AppLog {
     fun d(tag: String, message: String) = sink('d', tag, message, null)
     fun i(tag: String, message: String) = sink('i', tag, message, null)
     fun w(tag: String, message: String, error: Throwable? = null) = sink('w', tag, message, error)
-    fun e(tag: String, message: String, error: Throwable? = null) = sink('e', tag, message, error)
+    fun e(tag: String, message: String, error: Throwable? = null) {
+        sink('e', tag, message, error)
+        // Only where it happened and the kind of error; the message stays in the phone's own log.
+        AppHealth.other(tag, error?.let(AppHealth::codeOf) ?: "LOGGED_ERROR")
+    }
 }

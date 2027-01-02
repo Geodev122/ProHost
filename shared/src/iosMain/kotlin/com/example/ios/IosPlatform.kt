@@ -39,7 +39,7 @@ object IosPlatform {
     }
 
     fun installFunctions(transport: CallableTransport) {
-        val gateway = CallableFunctionsGateway(transport)
+        val gateway = com.example.data.gateway.RecordedFunctions(CallableFunctionsGateway(transport))
         functions = gateway
         RepositoryDefaults.functions = { gateway }
     }
@@ -67,10 +67,16 @@ object IosPlatform {
     }
 
     fun installStorage(native: IosStorageNative) {
-        val gateway = BridgedStorageGateway(IosStorageBridge(native))
+        val gateway = com.example.data.gateway.RecordedStorage(BridgedStorageGateway(IosStorageBridge(native)))
         storage = gateway
         RepositoryDefaults.storage = { gateway }
     }
+
+    /**
+     * The record of what works and what fails ([com.example.util.AppHealth]), right after Firebase. [device] is Apple's model name ("iPhone16,2");
+     * [endedInACrash] is Crashlytics' word on the run before this one.
+     */
+    fun installHealth(device: String, endedInACrash: Boolean) = IosAppHealth.install(device, endedInACrash)
 
     var calendar: CalendarBridge? = null
         private set

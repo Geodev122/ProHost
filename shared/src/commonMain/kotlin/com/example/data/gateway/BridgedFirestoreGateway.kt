@@ -75,7 +75,12 @@ class BridgedFirestoreGateway(private val bridge: FirestoreBridge) : FirestoreGa
 
     // ---- suspend helpers over the callbacks ----
     private suspend fun write(op: ((String?) -> Unit) -> Unit) {
-        val error = suspendCancellableCoroutine<String?> { cont -> op { cont.resumeOnce(it) } }
+        val error = suspendCancellableCoroutine<String?> { cont ->
+            op {
+                // Nobody waits any more: the save was kept on the phone and this is the server's answer to it.
+                if (cont.isActive) cont.resumeOnce(it) else com.example.util.AppHealth.lateAnswer(it)
+            }
+        }
         if (error != null) throw FirestoreBridgeException(error)
     }
 

@@ -12,6 +12,17 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 
 /**
+ * [await] for a save. Without internet the SDK keeps it on the phone and its caller stops waiting after a while: the server's answer that
+ * comes later is then recorded ([com.example.util.AppHealth.lateAnswer]).
+ */
+private suspend fun <T> com.google.android.gms.tasks.Task<T>.awaitWrite(): T = try {
+    await()
+} catch (e: kotlinx.coroutines.CancellationException) {
+    addOnCompleteListener { if (!it.isCanceled) com.example.util.AppHealth.lateAnswer(it.exception?.let { failure -> failure.message ?: "" }) }
+    throw e
+}
+
+/**
  * FirestoreService
  *
  * The single Firestore access layer for ProHost: collection/document CRUD, real-time
@@ -371,9 +382,10 @@ class FirestoreService(
     override suspend fun deleteWorkspace(spaceId: String): Boolean {
         return try {
             val db = firestore ?: return localOnly
-            db.collection(FirestoreSchema.Collections.WORKSPACE_LISTINGS).document(spaceId).delete().await()
+            db.collection(FirestoreSchema.Collections.WORKSPACE_LISTINGS).document(spaceId).delete().awaitWrite()
             true
         } catch (e: Exception) {
+            com.example.util.SaveFailures.note(e.message)
             Log.e(TAG, "Error deleting workspace: ${e.message}", e)
             false
         }
@@ -385,9 +397,10 @@ class FirestoreService(
             db.collection(FirestoreSchema.Collections.WORKSPACE_LISTINGS)
                 .document(space.id)
                 .set(space.toFirestoreMap(), SetOptions.merge())
-                .await()
+                .awaitWrite()
             true
         } catch (e: Exception) {
+            com.example.util.SaveFailures.note(e.message)
             Log.e(TAG, "Error saving workspace: ${e.message}", e)
             false
         }
@@ -410,7 +423,7 @@ class FirestoreService(
             db.collection(FirestoreSchema.Collections.WORKSPACE_LISTINGS)
                 .document(spaceId)
                 .set(data, SetOptions.mergeFields(data.keys.toList()))
-                .await()
+                .awaitWrite()
             true
         } catch (e: Exception) {
             Log.e(TAG, "Error updating workspace listing fields: ${e.message}", e)
@@ -434,9 +447,10 @@ class FirestoreService(
             db.collection(FirestoreSchema.Collections.WORKSPACE_LISTINGS)
                 .document(spaceId)
                 .update(field, FieldValue.increment(1))
-                .await()
+                .awaitWrite()
             true
         } catch (e: Exception) {
+            com.example.util.SaveFailures.note(e.message)
             Log.e(TAG, "Error incrementing $field for workspace $spaceId: ${e.message}", e)
             false
         }
@@ -464,10 +478,11 @@ class FirestoreService(
                         ),
                         SetOptions.merge()
                     )
-                    .await()
+                    .awaitWrite()
             }
             true
         } catch (e: Exception) {
+            com.example.util.SaveFailures.note(e.message)
             Log.e(TAG, "Error recording hashtag usage: ${e.message}", e)
             false
         }
@@ -487,10 +502,11 @@ class FirestoreService(
                         mapOf("read" to true, "readAt" to now)
                     )
                 }
-                batch.commit().await()
+                batch.commit().awaitWrite()
             }
             true
         } catch (e: Exception) {
+            com.example.util.SaveFailures.note(e.message)
             if (e is kotlinx.coroutines.CancellationException) throw e
             Log.w(TAG, "markNotificationsRead failed: ${e.message}")
             false
@@ -599,9 +615,10 @@ class FirestoreService(
             db.collection(FirestoreSchema.Collections.USER_PROFILES)
                 .document(user.id)
                 .set(user.toFirestoreMap(), SetOptions.merge())
-                .await()
+                .awaitWrite()
             true
         } catch (e: Exception) {
+            com.example.util.SaveFailures.note(e.message)
             Log.e(TAG, "Error saving user profile: ${e.message}", e)
             false
         }
@@ -613,9 +630,10 @@ class FirestoreService(
             db.collection(FirestoreSchema.Collections.USER_PROFILES)
                 .document(uid)
                 .set(fields + ("updatedAt" to System.currentTimeMillis()), SetOptions.merge())
-                .await()
+                .awaitWrite()
             true
         } catch (e: Exception) {
+            com.example.util.SaveFailures.note(e.message)
             Log.e(TAG, "Error updating user profile fields: ${e.message}", e)
             false
         }
@@ -634,9 +652,10 @@ class FirestoreService(
                     "savedSpaceIds", if (saved) FieldValue.arrayUnion(spaceId) else FieldValue.arrayRemove(spaceId),
                     "updatedAt", System.currentTimeMillis()
                 )
-                .await()
+                .awaitWrite()
             true
         } catch (e: Exception) {
+            com.example.util.SaveFailures.note(e.message)
             Log.e(TAG, "Error updating saved listings: ${e.message}", e)
             false
         }
@@ -659,9 +678,10 @@ class FirestoreService(
                     mapOf("fcmToken" to token, "fcmTokens" to FieldValue.arrayUnion(token), "updatedAt" to System.currentTimeMillis()),
                     SetOptions.merge()
                 )
-                .await()
+                .awaitWrite()
             true
         } catch (e: Exception) {
+            com.example.util.SaveFailures.note(e.message)
             Log.e(TAG, "Error saving FCM token: ${e.message}", e)
             false
         }
@@ -674,9 +694,10 @@ class FirestoreService(
                 if (token != null) put("fcmTokens", FieldValue.arrayRemove(token))
                 if (clearLatest) put("fcmToken", FieldValue.delete())
             }
-            if (fields.isNotEmpty()) db.collection(FirestoreSchema.Collections.USER_PROFILES).document(uid).update(fields).await()
+            if (fields.isNotEmpty()) db.collection(FirestoreSchema.Collections.USER_PROFILES).document(uid).update(fields).awaitWrite()
             true
         } catch (e: Exception) {
+            com.example.util.SaveFailures.note(e.message)
             Log.e(TAG, "Error removing FCM token: ${e.message}", e)
             false
         }
@@ -743,9 +764,10 @@ class FirestoreService(
             db.collection(FirestoreSchema.Collections.BOOKING_REQUESTS)
                 .document(booking.id)
                 .set(booking.toFirestoreMap(), SetOptions.merge())
-                .await()
+                .awaitWrite()
             true
         } catch (e: Exception) {
+            com.example.util.SaveFailures.note(e.message)
             Log.e(TAG, "Error saving booking request: ${e.message}", e)
             false
         }
@@ -754,9 +776,10 @@ class FirestoreService(
     override suspend fun deleteBookingRequest(bookingId: String): Boolean {
         return try {
             val db = firestore ?: return localOnly
-            db.collection(FirestoreSchema.Collections.BOOKING_REQUESTS).document(bookingId).delete().await()
+            db.collection(FirestoreSchema.Collections.BOOKING_REQUESTS).document(bookingId).delete().awaitWrite()
             true
         } catch (e: Exception) {
+            com.example.util.SaveFailures.note(e.message)
             Log.e(TAG, "Error deleting booking request: ${e.message}", e)
             false
         }
@@ -782,9 +805,10 @@ class FirestoreService(
             db.collection(FirestoreSchema.Collections.BOOKING_REQUESTS)
                 .document(requestId)
                 .set(updates, SetOptions.merge())
-                .await()
+                .awaitWrite()
             true
         } catch (e: Exception) {
+            com.example.util.SaveFailures.note(e.message)
             Log.e(TAG, "Error updating booking status: ${e.message}", e)
             false
         }
@@ -802,9 +826,10 @@ class FirestoreService(
             db.collection(FirestoreSchema.Collections.BOOKING_REQUESTS)
                 .document(requestId)
                 .set(fields, SetOptions.merge())
-                .await()
+                .awaitWrite()
             true
         } catch (e: Exception) {
+            com.example.util.SaveFailures.note(e.message)
             Log.e(TAG, "Error updating booking fields: ${e.message}", e)
             false
         }

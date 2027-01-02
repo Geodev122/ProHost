@@ -9,6 +9,8 @@ import com.example.data.auth.isSessionRefused
 import com.example.data.auth.toUserMessage
 import com.example.data.model.*
 import com.example.data.repository.ProHostRepository
+import com.example.util.AppHealth
+import com.example.util.HealthOp
 import com.example.util.confirmedOrNull
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.*
@@ -135,17 +137,22 @@ class ProHostViewModel(
                     null
                 }
             }
+            AppHealth.started(HealthOp.SESSION_RESTORE)
             val openedOffline = try {
                 completeStoredLogin(firebaseUser)
+                AppHealth.ok(HealthOp.SESSION_RESTORE)
                 false
             } catch (e: com.example.data.auth.AccountSuspendedException) {
+                AppHealth.user(HealthOp.SESSION_RESTORE)
                 endSuspendedSession()
                 false
             } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
+                AppHealth.failed(HealthOp.SESSION_RESTORE, "TIMEOUT")
                 openWithoutServer(firebaseUser, e, stored)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
+                AppHealth.failed(HealthOp.SESSION_RESTORE, e)
                 openWithoutServer(firebaseUser, e, stored)
             } finally {
                 stored.cancel()
@@ -1756,8 +1763,8 @@ class ProHostViewModel(
     /** Logs the failure and gives its message, for a sheet or page that shows it itself. */
     private fun failureText(e: Exception, fallback: String): String {
         val english = com.example.ui.util.sharedEnglish(fallback)
-        com.example.util.AppLog.e("ProHostVM", english, e)
         com.example.analytics.AnalyticsTracker.appError(com.example.analytics.AnalyticsTracker.areaKey(english), com.example.analytics.AnalyticsTracker.errorCode(e))
+        com.example.util.AppLog.e("ProHostVM", english, e)
         return e.toUserMessage(com.example.ui.util.sharedText(fallback))
     }
 }

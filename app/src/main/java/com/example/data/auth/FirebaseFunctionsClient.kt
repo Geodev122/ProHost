@@ -70,6 +70,15 @@ open class FirebaseFunctionsClient : com.example.data.gateway.FunctionsGateway {
         }
     }
 
+    override suspend fun recordAppHealth(report: Map<String, Any?>): Result<Unit> = try {
+        functions.getHttpsCallable("recordAppHealth").call(report).await()
+        Result.success(Unit)
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+
     // The free self-service requestSpaceOwnerUpgrade() path (backed by the
     // requestRoleUpgrade Cloud Function) is gone: PRO_HOST is no longer a role
     // anyone can just ask for. It's granted exclusively, server-side, by

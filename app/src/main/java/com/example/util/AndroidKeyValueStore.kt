@@ -14,6 +14,12 @@ class AndroidKeyValueStore(context: Context, name: String) : KeyValueStore {
         e.apply()
     }
 
+    override fun putNow(strings: Map<String, String>) {
+        val e = prefs.edit()
+        strings.forEach { (k, v) -> e.putString(k, v) }
+        e.commit()
+    }
+
     companion object {
         fun install(context: Context) {
             val app = context.applicationContext

@@ -80,12 +80,14 @@ class IosAppBilling(
                 if (mapped.isNotEmpty()) {
                     _products.value = mapped
                     _connected.value = true
+                    com.example.util.AppHealth.ok(com.example.util.HealthOp.PLANS_LOAD)
                     // The plans are here: "couldn't be loaded" is no longer true.
                     if (plansLoadError != null && _error.value == plansLoadError) _error.value = null
                     plansLoadError = null
                     return@launch
                 }
                 AppLog.w(TAG, "StoreKit returned no ProHost products ($error)")
+                com.example.util.AppHealth.failed(com.example.util.HealthOp.PLANS_LOAD, "PLANS_NOT_RETURNED")
                 // The app reads the plans at start: a failed read matters only once the Premium page asked for them, and only
                 // while none of them are there (a later failed read keeps the ones already shown).
                 if (premiumOpened && _products.value.isEmpty()) {
@@ -185,8 +187,11 @@ class IosAppBilling(
         store.purchaseStoreProduct(basePlanId, AppleCatalog.appAccountTokenFor(uid), introEligibilityJws) { reply ->
             scope.launch {
                 when (reply.outcome) {
-                    0 -> reply.transaction?.let { verify(it, fromCheckout = true, userInitiated = true) }
-                    1 -> Unit
+                    0 -> {
+                        com.example.util.AppHealth.ok(com.example.util.HealthOp.PURCHASE)
+                        reply.transaction?.let { verify(it, fromCheckout = true, userInitiated = true) }
+                    }
+                    1 -> com.example.util.AppHealth.user(com.example.util.HealthOp.PURCHASE)
                     2 -> {
                         AnalyticsTracker.premiumPurchasePending(plan)
                         _info.value = sharedText("app_store_purchase_pending")
@@ -222,7 +227,11 @@ class IosAppBilling(
             store.syncStorePurchases { transactions, error ->
                 scope.launch {
                     if (error.isNotEmpty()) {
-                        if (error != "cancelled") _error.value = sharedText("app_store_restore_failed")
+                        if (error == "cancelled") com.example.util.AppHealth.user(com.example.util.HealthOp.RESTORE_PURCHASE)
+                        else {
+                            com.example.util.AppHealth.failed(com.example.util.HealthOp.RESTORE_PURCHASE, "STORE_ERROR")
+                            _error.value = sharedText("app_store_restore_failed")
+                        }
                         AnalyticsTracker.premiumRestoreResult("error")
                         return@launch
                     }

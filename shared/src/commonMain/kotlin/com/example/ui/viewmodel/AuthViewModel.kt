@@ -291,6 +291,7 @@ class AuthViewModel(
                     onSuccess()
                     return@launch
                 }
+                com.example.util.AppHealth.started(com.example.util.HealthOp.SIGN_UP)
                 val profilePictureUrl = registration.profilePicture?.let { session.uploadProfilePicture(it) }
                 // The profile write is answered only once the server has it: without internet it would wait for ever. Finish can be
                 // pressed again, it writes the same fields.

@@ -5,6 +5,8 @@ import com.example.data.auth.RegistrationDetails
 import com.example.data.demo.DemoDataGenerator
 import com.example.data.firestore.FirestoreSchema
 import com.example.data.model.*
+import com.example.util.AppHealth
+import com.example.util.HealthOp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -251,7 +253,7 @@ class ProfilesRepository(private val repo: ProHostRepository) {
             // right after a role grant the local cache hasn't refreshed yet) and get the
             // *entire* write rejected by firestore.rules' protected-fields check, even
             // though the caller only meant to change their name.
-            val success = firestoreService.updateUserProfileFields(
+            val success = AppHealth.watch(HealthOp.PROFILE_SAVE) { firestoreService.updateUserProfileFields(
                 current.id,
                 mapOf(
                     "fullName" to updated.fullName,
@@ -262,7 +264,7 @@ class ProfilesRepository(private val repo: ProHostRepository) {
                     "city" to updated.city,
                     "profilePictureUrl" to updated.profilePictureUrl
                 )
-            )
+            ) }
             if (success) {
                 _currentUser.value = updated
                 _users.value = _users.value.map { if (it.id == updated.id) updated else it }
@@ -275,10 +277,10 @@ class ProfilesRepository(private val repo: ProHostRepository) {
     suspend fun saveWhatsAppNumber(e164Phone: String): Boolean {
         return with(repo) {
             val current = _currentUser.value ?: return false
-            val success = firestoreService.updateUserProfileFields(
+            val success = AppHealth.watch(HealthOp.PROFILE_SAVE) { firestoreService.updateUserProfileFields(
                 current.id,
                 mapOf("phone" to e164Phone)
-            )
+            ) }
             if (success) {
                 val updated = current.copy(phone = e164Phone)
                 _currentUser.value = updated
@@ -322,7 +324,7 @@ class ProfilesRepository(private val repo: ProHostRepository) {
             _currentUser.value = updated
             _users.value = _users.value.map { if (it.id == updated.id) updated else it }
 
-            val success = firestoreService.setSavedSpace(current.id, spaceId, saved = spaceId in updatedIds)
+            val success = AppHealth.watch(HealthOp.PROFILE_SAVE) { firestoreService.setSavedSpace(current.id, spaceId, saved = spaceId in updatedIds) }
             // Revert only if nothing has changed currentUser since this call made
             // its own optimistic write — comparing against [updated] (not
             // overwriting with [current] unconditionally) so a rapid second toggle
@@ -337,7 +339,7 @@ class ProfilesRepository(private val repo: ProHostRepository) {
 
     /** Registers this device's FCM token against [uid]'s profile — see FirestoreService.saveFcmToken. */
     suspend fun registerFcmToken(uid: String, token: String): Boolean =
-        with(repo) { firestoreService.saveFcmToken(uid, token) }
+        with(repo) { AppHealth.watch(HealthOp.PUSH_REGISTER) { firestoreService.saveFcmToken(uid, token) } }
 
     /** `listingStartedAt`: when the host last opened the empty wizard (the server's "your place isn't published yet" notice). */
     suspend fun noteListingStarted(uid: String) {
@@ -370,7 +372,7 @@ class ProfilesRepository(private val repo: ProHostRepository) {
     suspend fun setAnnouncements(on: Boolean): Boolean {
         return with(repo) {
             val current = _currentUser.value ?: return false
-            val success = firestoreService.updateUserProfileFields(current.id, mapOf("announcementsOff" to !on))
+            val success = AppHealth.watch(HealthOp.PROFILE_SAVE) { firestoreService.updateUserProfileFields(current.id, mapOf("announcementsOff" to !on)) }
             if (success) _currentUser.value = (_currentUser.value ?: current).copy(announcementsOff = !on)
             return success
         }
@@ -380,7 +382,7 @@ class ProfilesRepository(private val repo: ProHostRepository) {
     suspend fun updateAddress(country: String, city: String): Boolean {
         return with(repo) {
             val current = _currentUser.value ?: return false
-            val success = firestoreService.updateUserProfileFields(current.id, mapOf("country" to country, "city" to city))
+            val success = AppHealth.watch(HealthOp.PROFILE_SAVE) { firestoreService.updateUserProfileFields(current.id, mapOf("country" to country, "city" to city)) }
             if (success) _currentUser.value = current.copy(country = country, city = city)
             return success
         }
@@ -390,7 +392,7 @@ class ProfilesRepository(private val repo: ProHostRepository) {
     suspend fun updateProfilePicture(profilePictureUrl: String): Boolean {
         return with(repo) {
             val current = _currentUser.value ?: return false
-            val success = firestoreService.updateUserProfileFields(current.id, mapOf("profilePictureUrl" to profilePictureUrl))
+            val success = AppHealth.watch(HealthOp.PROFILE_SAVE) { firestoreService.updateUserProfileFields(current.id, mapOf("profilePictureUrl" to profilePictureUrl)) }
             if (success) _currentUser.value = current.copy(profilePictureUrl = profilePictureUrl)
             return success
         }
