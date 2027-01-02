@@ -6,6 +6,7 @@
  *    verified the same way. Its URL goes into App Store Connect (production and sandbox).
  * Both end in `syncAppleSubscription`, so a purchase, renewal or refund always produces the same role as on Android.
  */
+import { noteCaught } from "../health/serverFailures";
 import { HttpsError, onRequest } from "firebase-functions/v2/https";
 import { logger } from "firebase-functions/v2";
 import { onCall } from "../lib/callable";
@@ -111,6 +112,7 @@ export const appStoreNotifications = onRequest({ ...runAs("billing") }, async (r
   } catch (e) {
     // Apple retries a non-2xx notification; a transient failure gets another chance.
     logger.error(`appStoreNotifications: ${type} failed: ${(e as Error).message}`);
+    await noteCaught("app_store_notification", e);
     res.status(500).send("retry");
   }
 });

@@ -1,3 +1,4 @@
+import { noteCaught } from "../health/serverFailures";
 import * as logger from "firebase-functions/logger";
 import { FieldValue, getFirestore, Timestamp } from "firebase-admin/firestore";
 import "./admin";
@@ -125,6 +126,7 @@ async function queueEmail(payload: EmailPayload, more: Record<string, unknown> =
       subject: payload.subject,
       error: e instanceof Error ? e.message : String(e),
     });
+    await noteCaught("email_queue", e);
     return null;
   }
 }

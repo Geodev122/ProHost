@@ -1,4 +1,5 @@
-import { onSchedule } from "firebase-functions/v2/scheduler";
+import { noteCaught } from "../health/serverFailures";
+import { onSchedule } from "../lib/triggers";
 import { getFirestore } from "firebase-admin/firestore";
 import { logger } from "firebase-functions/v2";
 import { recordAuditLog } from "../lib/auditLog";
@@ -132,6 +133,7 @@ export const retryPendingPlayActivations = onSchedule({ ...runAs("billing"), ...
       await doc.ref.update(update);
     } catch (e) {
       logger.error(`retryPendingPlayActivations: attempt failed uid=${uid} product=${productId}`, e);
+      await noteCaught("retry_activation", e);
       await doc.ref.update({ attempts, lastError: String(e).slice(0, 500), updatedAt: now }).catch(() => undefined);
     }
   }

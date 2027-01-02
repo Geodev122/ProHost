@@ -6,7 +6,7 @@
  * ASC_ISSUER_ID; it is never logged. Without the doc the job does nothing.
  */
 import { logger } from "firebase-functions/v2";
-import { onSchedule } from "firebase-functions/v2/scheduler";
+import { onSchedule } from "../lib/triggers";
 import { getFirestore } from "firebase-admin/firestore";
 import { APIException, AppStoreServerAPIClient, Environment } from "@apple/app-store-server-library";
 import { runAs } from "../lib/runtimeIdentity";

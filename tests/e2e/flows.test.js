@@ -825,3 +825,66 @@ test("automatic notices: off until switched on, each once, in the person's langu
   await config({});
   assert.deepEqual(await runNotices(db, at(17)), {}, "switched off again");
 });
+
+// Owner, 2 Jan 2027: every crash and every malfunction is recorded, technical only.
+test("app health: a phone's failures are kept without the person, seen by the admin only, mailed once, and summed up every third day", async () => {
+  const { healthRound } = require("./lib/health/appHealth.js");
+  const HOUR = 3600000, DAY = 24 * HOUR;
+  const report = (batch, extra = {}) => ({
+    batch, phone: { platform: "ios", app: "9.9.9", build: "release", os: "18.2", device: "iPhone16,1", lang: "ar", install: "feedfacefeedface" },
+    counts: [{ day: iso(new Date()), op: "booking_accept", outcome: "started", n: 3 }, { day: iso(new Date()), op: "booking_accept", outcome: "ok", n: 2 }, { day: iso(new Date()), op: "booking_accept", outcome: "failed", n: 1 }],
+    failures: [{ op: "booking_accept", code: "PERMISSION_DENIED", screen: "renting_requests", at: Date.now(), name: "Rima", email: "rima@e2e.test" }], ...extra,
+  });
+  const send = async (data, token) => (await (await fetch(`${FUNCTIONS}/recordAppHealth`, {
+    method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ data }),
+  })).json());
+  const first = "aaaaaaaaaaaaaaaaaaaaaaaa";
+  // Signed out, and signed in: the account is not kept either way. The same batch twice counts once.
+  assert.ok((await send(report(first))).result);
+  assert.ok((await send(report(first))).result);
+  assert.ok((await send(report("bbbbbbbbbbbbbbbbbbbbbbbb"), await idTokenFor("e2e-health-user", "SPECIALIST"))).result);
+  assert.ok((await send({ hello: 1 })).error, "anything else is refused");
+  const kept = (await db.collection("app_health_failures").where("app", "==", "9.9.9").get()).docs.map((d) => d.data());
+  assert.equal(kept.length, 2);
+  assert.ok(!/rima|e2e-health-user/i.test(JSON.stringify(kept)), "nothing says who");
+  assert.ok(kept[0].expireAt.toMillis() > Date.now() + 29 * DAY);
+
+  // A server function that breaks is kept too, and the phone still gets its error.
+  const { noteCaught } = require("./lib/health/serverFailures.js");
+  await noteCaught("push", { code: "messaging/internal-error" });
+
+  const pro = await idTokenFor("e2e-health-user", "SPECIALIST"), admin = await idTokenFor("e2e-health-admin", "ADMIN");
+  assert.ok((await callable("adminAppHealth", pro, { days: 7 })).error, "admins only");
+  const page = (await callable("adminAppHealth", admin, { days: 7 })).result;
+  const row = page.functions.find((f) => f.op === "booking_accept");
+  assert.deepEqual([row.started, row.ok, row.failed, row.rate], [6, 4, 2, 66.7]);
+  const kind = page.issues.find((i) => i.op === "booking_accept" && i.platform === "ios");
+  assert.deepEqual([kind.code, kind.total, kind.phones, kind.versions], ["PERMISSION_DENIED", 2, 1, ["9.9.9"]]);
+  assert.ok(page.issues.some((i) => i.platform === "server" && i.detail === "push"));
+
+  // The round, at 9 in Beirut: one alert for everything that is new, one summary; an hour later neither again.
+  const day = iso(new Date());
+  let nine = 0;
+  for (let u = 0; u < 24; u++) {
+    const t = Date.parse(`${day}T${String(u).padStart(2, "0")}:00:00Z`);
+    if (Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Beirut", hour: "2-digit", hourCycle: "h23" }).format(t)) === 9) nine = t;
+  }
+  nine += DAY; // after everything above, whatever the clock says now
+  const mails = async () => (await db.collection("mail").get()).docs.map((d) => d.data()).filter((m) => m.message.subject.startsWith("[ProHost health]"));
+  await db.doc("app_config/app_health").set({ mailTo: ["agent@e2e.test"] });
+  await healthRound(db, nine);
+  let sent = await mails();
+  assert.equal(sent.length, 4, "an alert and a summary, to admin@ and to the address in the settings");
+  const alert = sent.find((m) => m.message.subject.includes("Alert")), summary = sent.find((m) => m.message.subject.includes("Summary"));
+  assert.match(alert.message.text, /Accepting a booking .* iPhone · PERMISSION_DENIED · NEW, 2 times/);
+  assert.match(alert.message.text, /A live place shows in Explore .* MISSING_FIELDS/, "a live place that Explore can't return is found by the server itself");
+  assert.match(summary.message.text, /- booking_accept \(Accepting a booking\): tries 6, failures 2, worked 66\.7%/);
+  await healthRound(db, nine + HOUR);
+  assert.equal((await mails()).length, 4, "nothing new, nothing sent");
+  await send(report("cccccccccccccccccccccccc"));
+  await healthRound(db, nine + 2 * HOUR);
+  assert.equal((await mails()).length, 4, "the same failure once more is no new mail");
+  await healthRound(db, nine + 3 * DAY);
+  sent = await mails();
+  assert.equal(sent.filter((m) => m.message.subject.includes("Summary")).length, 4, "three days later, the next summary");
+});

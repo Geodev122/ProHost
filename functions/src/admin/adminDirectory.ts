@@ -1,5 +1,5 @@
 import { HttpsError, CallableRequest } from "firebase-functions/v2/https";
-import { onDocumentWritten } from "firebase-functions/v2/firestore";
+import { onDocumentWritten } from "../lib/triggers";
 import {
   DocumentReference,
   DocumentSnapshot,

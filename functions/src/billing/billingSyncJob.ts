@@ -1,4 +1,5 @@
-import { onSchedule } from "firebase-functions/v2/scheduler";
+import { noteCaught } from "../health/serverFailures";
+import { onSchedule } from "../lib/triggers";
 import { HttpsError } from "firebase-functions/v2/https";
 import { getFirestore } from "firebase-admin/firestore";
 import { logger } from "firebase-functions/v2";
@@ -68,6 +69,7 @@ export async function runBillingSyncOnce(): Promise<BillingSyncReport> {
       const err = e instanceof PlayApiError ? e : classifyPlayError(e);
       report.failed++;
       logger.error(`billingSync: ${doc.id} [${err.kind}] ${err.message}`);
+      await noteCaught("billing_sync", { code: `PLAY_${err.kind}` });
       // Without Play access nothing else can succeed; don't hammer the API.
       if (err.kind === "config") { report.stoppedOnConfigError = true; break; }
     }

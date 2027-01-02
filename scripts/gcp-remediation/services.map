@@ -1,8 +1,10 @@
+adminapphealth admin
 admincounts admin
 adminexportusers admin
 adminsearch admin
 adminuserdossier admin
 adminverificationdocurl admin
+apphealthround triggers
 assigninitialrole admin
 backfilldisplaycodes admin
 backfillemailverified admin
@@ -17,6 +19,7 @@ grantadminrole admin
 lookupuserforgrant admin
 migratelegacylistingfields admin
 purgedemocontent admin
+recordapphealth triggers
 recordclientauditlog admin
 revokeprohostrole admin
 salesadapter admin

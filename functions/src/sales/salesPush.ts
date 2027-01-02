@@ -15,8 +15,8 @@
  * entry holds the event itself (`kind: "status"`), a payment's entry points at its ledger row.
  */
 import * as logger from "firebase-functions/logger";
-import { onDocumentWritten } from "firebase-functions/v2/firestore";
-import { onSchedule } from "firebase-functions/v2/scheduler";
+import { onDocumentWritten } from "../lib/triggers";
+import { onSchedule } from "../lib/triggers";
 import { getFirestore } from "firebase-admin/firestore";
 import "../lib/admin";
 import { runAs } from "../lib/runtimeIdentity";

@@ -1,0 +1,21 @@
+{
+  "ops": [
+    "sign_in", "sign_up", "password_reset", "session_restore",
+    "explore_load", "explore_check",
+    "listing_draft", "listing_publish", "listing_edit", "listing_status", "listing_delete", "photo_upload", "price_change", "blackout", "verification_request",
+    "booking_request", "booking_accept", "booking_decline", "booking_cancel", "mark_received", "mark_paid", "undo_received", "undo_paid", "payment_reminder",
+    "plans_load", "purchase", "plan_activation", "restore_purchase",
+    "profile_save", "push_register", "offline_send", "update_check", "server_call",
+    "report_block", "account_delete", "data_export", "other", "crash"
+  ],
+  "outcomes": ["started", "ok", "failed", "user", "queued"],
+  "codes": [
+    { "in": "PERMISSION_DENIED", "out": "PERMISSION_DENIED" },
+    { "in": "permission-denied", "out": "PERMISSION_DENIED" },
+    { "in": "java.lang.IllegalStateException", "out": "JAVA_LANG_ILLEGALSTATEEXCEPTION" },
+    { "in": "someone@example.com", "out": "UNKNOWN" },
+    { "in": "+961 70 123 456", "out": "UNKNOWN" },
+    { "in": "Could not save Hamra Clinic for Rima", "out": "UNKNOWN" },
+    { "in": "", "out": "UNKNOWN" }
+  ]
+}

@@ -1,4 +1,4 @@
-import { onMessagePublished } from "firebase-functions/v2/pubsub";
+import { onMessagePublished } from "../lib/triggers";
 import { getFirestore } from "firebase-admin/firestore";
 import { logger } from "firebase-functions/v2";
 import { pushDate, sendPushToUser, tr } from "../lib/push";

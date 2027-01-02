@@ -8,6 +8,7 @@
  * subscription activates — and is acknowledged before Play's 3-day auto-refund —
  * even if the buyer never opens the app again. Server-only collection (rules deny).
  */
+import { noteCaught } from "../health/serverFailures";
 import { getFirestore } from "firebase-admin/firestore";
 import { logger } from "firebase-functions/v2";
 import { acknowledgeIfNeeded, queryPlaySubscription } from "./billingHelpers";
@@ -49,6 +50,7 @@ export async function activatePlayPurchase(
   } catch (e) {
     const error = classifyPlayError(e);
     logger.error(`${logTag}: Play lookup failed uid=${uid} product=${productIdHint} [${error.kind}] ${error.message}`);
+    if (error.kind !== "invalid") await noteCaught("play_lookup", { code: `PLAY_${error.kind}` });
     return { status: "play_error", error };
   }
   const productId = purchase.productId || productIdHint;

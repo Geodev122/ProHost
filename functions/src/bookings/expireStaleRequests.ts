@@ -3,7 +3,7 @@
  * could otherwise accept a booking for yesterday, and the specialist's request stayed "pending" for ever.
  * Pure rule `isStalePending` (unit-tested) + a job every 6 hours.
  */
-import { onSchedule } from "firebase-functions/v2/scheduler";
+import { onSchedule } from "../lib/triggers";
 import { getFirestore } from "firebase-admin/firestore";
 import { logger } from "firebase-functions/v2";
 import { runAs } from "../lib/runtimeIdentity";

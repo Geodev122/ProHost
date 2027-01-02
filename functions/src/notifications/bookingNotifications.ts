@@ -1,7 +1,7 @@
 import { STALE_REASON } from "../bookings/expireStaleRequests";
 import { cancellationReason, systemReason } from "./reasonTexts";
 import { logger } from "firebase-functions/v2";
-import { onDocumentCreated, onDocumentUpdated } from "firebase-functions/v2/firestore";
+import { onDocumentCreated, onDocumentUpdated } from "../lib/triggers";
 import { getFirestore } from "firebase-admin/firestore";
 import { sendPushToUser, tr } from "../lib/push";
 import { sendEmail } from "../lib/email";

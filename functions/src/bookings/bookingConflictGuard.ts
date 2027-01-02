@@ -1,5 +1,5 @@
 import { bookedSlotsOf, heldAround } from "./dateSlots";
-import { onDocumentWritten } from "firebase-functions/v2/firestore";
+import { onDocumentWritten } from "../lib/triggers";
 import { getFirestore } from "firebase-admin/firestore";
 import { recordAuditLog } from "../lib/auditLog";
 import { sendPushToUser, tr } from "../lib/push";

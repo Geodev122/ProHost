@@ -1,4 +1,4 @@
-import { onDocumentDeleted } from "firebase-functions/v2/firestore";
+import { onDocumentDeleted } from "../lib/triggers";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import { getStorage } from "firebase-admin/storage";
 import { recordAuditLog } from "../lib/auditLog";

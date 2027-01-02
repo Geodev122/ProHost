@@ -7,7 +7,7 @@
  * What an account already is when it gets linked is sent by salesLinkBackfill (salesPush.ts). Only linked accounts are reported.
  */
 import * as logger from "firebase-functions/logger";
-import { onDocumentCreated, onDocumentWritten } from "firebase-functions/v2/firestore";
+import { onDocumentCreated, onDocumentWritten } from "../lib/triggers";
 import { getFirestore } from "firebase-admin/firestore";
 import "../lib/admin";
 import { runAs } from "../lib/runtimeIdentity";

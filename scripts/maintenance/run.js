@@ -1877,6 +1877,21 @@ async function legalnotice(db, arg) {
   notice(`legalnotice: emails queued ${emails} of ${counts.withEmail}; push sent to ${pushes} of ${targets.length} accounts; a copy went to admin@`);
 }
 
+// App health (functions/src/health/appHealth.ts): code empty = whether it records and mails, as numbers only (this log is public);
+// "admins on" / "admins off" = send its mails to the admins' own mailboxes too, besides admin@.
+async function apphealth(db, arg) {
+  const code = String(arg || "").trim();
+  if (code && code !== "admins on" && code !== "admins off") throw new Error('code: empty, "admins on" or "admins off"');
+  const ref = db.doc("app_config/app_health");
+  if (code) await ref.set({ mailAdmins: code === "admins on" }, { merge: true });
+  const config = (await ref.get()).data() || {};
+  const admins = (await db.collection("user_profiles").where("role", "==", "ADMIN").count().get()).data().count;
+  const since = Date.now() - 3 * 86400000;
+  const n = async (q) => (await q.count().get()).data().count;
+  notice(`apphealth: mails go to admin@${config.mailAdmins ? ` and ${admins} admin mailbox(es)` : " only"}; last summary ${config.lastSummaryAt ? new Date(config.lastSummaryAt).toISOString().slice(0, 16) : "never"}`);
+  notice(`apphealth: last 3 days: ${await n(db.collection("app_health_failures").where("at", ">=", since))} failures, ${await n(db.collection("app_health_issues").where("lastAt", ">=", since))} kinds, ${await n(db.collection("app_health_issues").where("due", "==", true))} waiting for the next mail`);
+}
+
 // Automatic notices (functions/src/notifications/notices.ts): code empty = what is switched on and how many people each notice would reach
 // now (counts only, sends nothing); "on <name>…" / "off <name>…" / "off all" switches them. Names: request_waiting, booking_tomorrow,
 // lease_ending, unfinished_listing, new_place, incentive_program, publish_place. "on" makes the hourly job send to real people:
@@ -3229,6 +3244,7 @@ async function listingoptions(db) {
   else if (task === "iamaudit") await iamaudit();
   else if (task === "iamtrim") await iamtrim(arg);
   else if (task === "legalnotice") await legalnotice(db, arg);
+  else if (task === "apphealth") await apphealth(db, arg);
   else if (task === "notices") await notices(db, arg);
   else if (task === "activityaudit") await activityaudit(arg);
   else if (task === "keysecurity") await keysecurity(arg);

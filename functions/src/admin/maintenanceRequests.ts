@@ -15,7 +15,7 @@
  *                       promotion type/code. Never returns purchase tokens or uids.
  */
 import * as logger from "firebase-functions/logger";
-import { onDocumentCreated } from "firebase-functions/v2/firestore";
+import { onDocumentCreated } from "../lib/triggers";
 import { getFirestore } from "firebase-admin/firestore";
 import "../lib/admin";
 import { lintOffers, readPlayCatalog, readSinglePlanCatalog } from "../billing/playCatalogLive";

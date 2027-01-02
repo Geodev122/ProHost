@@ -1,4 +1,4 @@
-import { onDocumentUpdated } from "firebase-functions/v2/firestore";
+import { onDocumentUpdated } from "../lib/triggers";
 import { savedListingOf } from "./savedKeys";
 import { getFirestore } from "firebase-admin/firestore";
 import * as logger from "firebase-functions/logger";

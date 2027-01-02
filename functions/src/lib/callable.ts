@@ -6,6 +6,7 @@ import {
   CallableResponse,
 } from "firebase-functions/v2/https";
 import * as logger from "firebase-functions/logger";
+import { watched } from "../health/serverFailures";
 
 /**
  * Single switch for App Check on every callable. Leave false until the App Check
@@ -33,7 +34,7 @@ function withAppCheckAudit<T, Return, Stream>(handler: Handler<T, Return, Stream
   };
 }
 
-/** Drop-in replacement for firebase-functions/v2/https `onCall` that applies the App Check policy. */
+/** Drop-in replacement for firebase-functions/v2/https `onCall` that applies the App Check policy and notes what goes wrong inside (App health). */
 export function onCall<T = any, Return = any | Promise<any>, Stream = unknown>(
   opts: CallableOptions<T>,
   handler: Handler<T, Return, Stream>
@@ -49,6 +50,6 @@ export function onCall<T = any, Return = any | Promise<any>, Stream = unknown>(
   const handler = (typeof optsOrHandler === "function" ? optsOrHandler : maybeHandler) as Handler<T, Return, Stream>;
   return v2OnCall<T, Return, Stream>(
     { enforceAppCheck: ENFORCE_APP_CHECK, ...opts },
-    withAppCheckAudit(handler)
+    watched(withAppCheckAudit(handler)) as Handler<T, Return, Stream>
   );
 }

@@ -742,6 +742,21 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // App health (functions/src/health): what failed on phones and on the server, technical only. Server-only, for admins too: the
+    // console asks the adminAppHealth callable.
+    match /app_health_failures/{id} {
+      allow read, write: if false;
+    }
+    match /app_health_issues/{id} {
+      allow read, write: if false;
+    }
+    match /app_health_daily/{id} {
+      allow read, write: if false;
+    }
+    match /app_health_batches/{id} {
+      allow read, write: if false;
+    }
+
     // Default deny for anything not explicitly matched above.
     match /{document=**} {
       allow read, write: if false;

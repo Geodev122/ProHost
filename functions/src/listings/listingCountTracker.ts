@@ -1,4 +1,4 @@
-import { onDocumentCreated, onDocumentDeleted, onDocumentUpdated } from "firebase-functions/v2/firestore";
+import { onDocumentCreated, onDocumentDeleted, onDocumentUpdated } from "../lib/triggers";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import { runAs } from "../lib/runtimeIdentity";
 

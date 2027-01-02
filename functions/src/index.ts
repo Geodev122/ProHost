@@ -35,6 +35,7 @@ export {
 } from "./admin/adminDirectory";
 
 export { recordClientAuditLog } from "./audit/recordClientAuditLog";
+export { recordAppHealth, adminAppHealth, appHealthRound } from "./health/appHealth";
 
 export { onBookingRequestCreated, onBookingRequestStatusChanged, onBookingPaymentAcknowledged } from "./notifications/bookingNotifications";
 export { sendPaymentReminder } from "./notifications/sendPaymentReminder";

@@ -1,3 +1,4 @@
+import { noteCaught } from "../health/serverFailures";
 import { FieldValue, Timestamp, getFirestore } from "firebase-admin/firestore";
 import { getMessaging } from "firebase-admin/messaging";
 import { logger } from "firebase-functions/v2";
@@ -196,6 +197,7 @@ export async function sendPushToUser(
     }
   } catch (e) {
     logger.error(`sendPushToUser failed for ${uid}: ${(e as Error).message}`);
+    await noteCaught("push", e);
   }
 }
 

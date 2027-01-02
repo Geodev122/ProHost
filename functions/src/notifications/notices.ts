@@ -5,7 +5,7 @@
  * Once only: `notice_log/{key}` is created before the send, so a second run, a retry or two instances can't send it again (a crash in
  * between loses that one notice rather than doubling it). Server-only collection; the person's rows go with the account.
  */
-import { onSchedule } from "firebase-functions/v2/scheduler";
+import { onSchedule } from "../lib/triggers";
 import { Firestore, getFirestore } from "firebase-admin/firestore";
 import { logger } from "firebase-functions/v2";
 import "../lib/admin";
