@@ -167,6 +167,9 @@ final class LocalServerTests: XCTestCase {
         picture("02_explore_map")
         view(lang == "ar" ? "قائمة مشاهدة" : "List view"); settle(4)
         tapText(clinic); settle(6)
+        for _ in 0..<2 { // back to the top: the page opens at the room that was pressed
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))); sleep(1)
+        }
         picture("03_listing")
         tap("check_availability"); settle(3)
         tap("next_month"); settle(2)
